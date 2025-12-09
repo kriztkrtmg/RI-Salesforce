@@ -18,7 +18,8 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         markAsLost: false,
         productOfferings: false,
         submitPolicy: false,
-        activities: false
+        activities: false,
+        quoteAssist: false
     };
     @track actionRow;
     @track selectedPolicies = [];
@@ -44,28 +45,33 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             'Pre-Qualification': [
                 { label: 'Explore Markets', eventName: 'exploremarkets' },
                 { label: 'Create Proposal', eventName: 'addquote' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
                 { label: 'Create Proposal', eventName: 'addquote' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Submission to Carrier(s)': [
                 { label: 'Create Proposal', eventName: 'addquote' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
@@ -74,7 +80,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     get defaultActions() {
-        return [{ label: 'No Actions Available', eventName: 'noaction', disabled: true }];
+        return [{ label: 'Send Portal Link', eventName: 'sendportallink' }];
     }
 
     get columns() {
@@ -304,6 +310,9 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             case 'communication':
                 this.handleOpenActivitiesModal();
                 break;
+            case 'quoteassist':
+                this.handleOpenQuoteAssistModal();
+                break;
         }
     }
 
@@ -314,6 +323,15 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
     handleCloseAddQuoteModal() {
         this.modals.addQuote = false;
+    }
+
+    handleOpenQuoteAssistModal() {
+        this.modals.quoteAssist = true;
+        logInteraction({ actionName: 'Quote Assist Button', apiPath: 'Policy_Pipeline', description: 'Quote Assist button clicked on the policy pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseQuoteAssistModal() {
+        this.modals.quoteAssist = false;
     }
 
     handleOpenMarkAsLostModal() {

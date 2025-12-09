@@ -127,11 +127,15 @@ private class RI_CommunicationAutomationUtils_TEST {
     static void testProcessDynamicDatesWithNoReplacements() {
         Test.startTest();
 
-        String result = RI_CommunicationAutomationUtils.processDynamicDates('Status__c = \'Active\'');
+        String result = RI_CommunicationAutomationUtils.processDynamicDates('VRNA__Status__c = \'New\'');
 
         Test.stopTest();
 
-        System.assertEquals('Status__c = \'Active\'', result, 'Should return unchanged clause when no dynamic dates');
+        System.assertEquals(
+            'VRNA__Status__c = \'New\'',
+            result,
+            'Should return unchanged clause when no dynamic dates'
+        );
     }
 
     @IsTest
@@ -184,22 +188,22 @@ private class RI_CommunicationAutomationUtils_TEST {
     static void testNormalizeWhereClauseBasic() {
         Test.startTest();
 
-        String result = RI_CommunicationAutomationUtils.normalizeWhereClause('Status__c = \'Active\'');
+        String result = RI_CommunicationAutomationUtils.normalizeWhereClause('VRNA__Status__c = \'New\'');
 
         Test.stopTest();
 
-        System.assertEquals('Status__c = \'Active\'', result, 'Should normalize basic where clause');
+        System.assertEquals('VRNA__Status__c = \'New\'', result, 'Should normalize basic where clause');
     }
 
     @IsTest
     static void testNormalizeWhereClauseWithExtraSpaces() {
         Test.startTest();
 
-        String result = RI_CommunicationAutomationUtils.normalizeWhereClause('  Status__c   =   \'Active\'  ');
+        String result = RI_CommunicationAutomationUtils.normalizeWhereClause('  VRNA__Status__c   =   \'New\'  ');
 
         Test.stopTest();
 
-        System.assertEquals('Status__c = \'Active\'', result, 'Should remove extra spaces');
+        System.assertEquals('VRNA__Status__c = \'New\'', result, 'Should remove extra spaces');
     }
 
     @IsTest
@@ -207,14 +211,14 @@ private class RI_CommunicationAutomationUtils_TEST {
         Test.startTest();
 
         String result = RI_CommunicationAutomationUtils.normalizeWhereClause(
-            'Status__c != \'Inactive\' AND CreatedDate > 2024-01-01'
+            'VRNA__Status__c != \'Cancelled\' AND CreatedDate > 2024-01-01'
         );
 
         Test.stopTest();
 
         // The actual implementation adds spaces around operators
         System.assertEquals(
-            'Status__c ! = \'Inactive\' AND CreatedDate > 2024-01-01',
+            'VRNA__Status__c ! = \'Cancelled\' AND CreatedDate > 2024-01-01',
             result,
             'Should normalize multiple operators'
         );
@@ -247,14 +251,14 @@ private class RI_CommunicationAutomationUtils_TEST {
         Test.startTest();
 
         String result = RI_CommunicationAutomationUtils.normalizeWhereClause(
-            '( Status__c = \'Active\' ) AND ( CreatedDate > 2024-01-01 )'
+            '( VRNA__Status__c = \'New\' ) AND ( CreatedDate > 2024-01-01 )'
         );
 
         Test.stopTest();
 
         // The actual implementation removes spaces around parentheses but doesn't add spaces around AND
         System.assertEquals(
-            '(Status__c = \'Active\')AND(CreatedDate > 2024-01-01)',
+            '(VRNA__Status__c = \'New\')AND(CreatedDate > 2024-01-01)',
             result,
             'Should normalize parentheses'
         );
@@ -265,14 +269,14 @@ private class RI_CommunicationAutomationUtils_TEST {
         Test.startTest();
 
         String result = RI_CommunicationAutomationUtils.normalizeWhereClause(
-            '  (  Status__c   =   \'Active\'   )   AND   (  CreatedDate   >   2024-01-01   OR   Name   LIKE   \'%Test%\'   )  '
+            '  (  VRNA__Status__c   =   \'New\'   )   AND   (  CreatedDate   >   2024-01-01   OR   Name   LIKE   \'%Test%\'   )  '
         );
 
         Test.stopTest();
 
         // The actual implementation removes spaces around parentheses but doesn't add spaces around AND
         System.assertEquals(
-            '(Status__c = \'Active\')AND(CreatedDate > 2024-01-01 OR Name LIKE \'%Test%\')',
+            '(VRNA__Status__c = \'New\')AND(CreatedDate > 2024-01-01 OR Name LIKE \'%Test%\')',
             result,
             'Should normalize complex expression'
         );
@@ -328,13 +332,13 @@ private class RI_CommunicationAutomationUtils_TEST {
         Test.startTest();
 
         String result = RI_CommunicationAutomationUtils.normalizeWhereClause(
-            'Status__c = \'Active\' OR Status__c = \'Pending\''
+            'VRNA__Status__c = \'New\' OR VRNA__Status__c = \'Pending\''
         );
 
         Test.stopTest();
 
         System.assertEquals(
-            'Status__c = \'Active\' OR Status__c = \'Pending\'',
+            'VRNA__Status__c = \'New\' OR VRNA__Status__c = \'Pending\'',
             result,
             'Should normalize OR operator'
         );
@@ -345,14 +349,14 @@ private class RI_CommunicationAutomationUtils_TEST {
         Test.startTest();
 
         String result = RI_CommunicationAutomationUtils.normalizeWhereClause(
-            'Status__c = \'Active\' and CreatedDate > 2024-01-01'
+            'VRNA__Status__c = \'New\' and CreatedDate > 2024-01-01'
         );
 
         Test.stopTest();
 
         // The actual implementation doesn't convert case, it preserves the original case
         System.assertEquals(
-            'Status__c = \'Active\' and CreatedDate > 2024-01-01',
+            'VRNA__Status__c = \'New\' and CreatedDate > 2024-01-01',
             result,
             'Should preserve original case'
         );

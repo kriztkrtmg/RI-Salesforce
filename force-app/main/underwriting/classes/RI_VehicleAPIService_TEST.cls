@@ -239,7 +239,7 @@ private class RI_VehicleAPIService_TEST {
                 res.setBody('{"data": [{"name": "Toyota", "code": "Toyota"}, {"name": "Honda", "code": "Honda"}]}');
             } else if (endpoint.contains('models')) {
                 res.setBody('{"data": [{"name": "Camry", "code": "Camry"}, {"name": "Accord", "code": "Accord"}]}');
-            } else if (endpoint.contains('body-types')) {
+            } else if (endpoint.contains('attributes')) {
                 res.setBody('{"data": [{"name": "Sedan", "code": "Sedan"}, {"name": "SUV", "code": "SUV"}]}');
             }
 

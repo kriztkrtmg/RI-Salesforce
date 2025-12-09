@@ -70,6 +70,9 @@ public with sharing class RI_SubmitToUnderwriterController {
                 VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c,
                 VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c,
                 VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__r.Name,
+                Prior_Issuing_Carrier__c,
+                Prior_Issuing_Carrier__r.Name,
+                Prior_Policy_Initial_Premium_Amount__c,
                 VRNA__Account__r.BillingAddress,
                 VRNA__Account__r.ShippingAddress,
                 Risk_Address__c,
@@ -99,7 +102,13 @@ public with sharing class RI_SubmitToUnderwriterController {
 
     private static VRNA__Policy__c fetchPolicyForUpdate(Id policyId) {
         return [
-            SELECT Id, VRNA__Target_Premium__c, VRNA__Account__c, VRNA__Status__c, OwnerId
+            SELECT
+                Id,
+                VRNA__Target_Premium__c,
+                VRNA__Account__c,
+                VRNA__Status__c,
+                VRNA__Prior_Expired_Policy__c,
+                OwnerId
             FROM VRNA__Policy__c
             WHERE Id = :policyId
         ];

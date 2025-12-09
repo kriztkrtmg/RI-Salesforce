@@ -344,7 +344,7 @@ private class RI_CommAutomationScheduler_TEST {
             'Test Policy Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         insert testAutomation;
 
         RI_CommAutomationScheduler scheduler = new RI_CommAutomationScheduler(testAutomation.Id);

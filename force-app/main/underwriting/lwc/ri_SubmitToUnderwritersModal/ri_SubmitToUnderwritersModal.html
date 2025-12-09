@@ -90,6 +90,7 @@
                             label="Date Business Started"
                             value={dateBusinessStartedDisplay}
                             name="dateBusinessStarted"
+                            data-id="dateBusinessStarted"
                             onchange={handleFieldChange}
                             required
                             message-when-value-missing={dateBusinessStartedError}
@@ -108,6 +109,7 @@
                             label="DBA"
                             value={dba}
                             name="dba"
+                            data-id="dba"
                             onchange={handleFieldChange}
                             required
                             message-when-value-missing={dbaError}
@@ -125,6 +127,7 @@
                             label="Federal Tax ID"
                             value={federalTaxID}
                             name="federalTaxID"
+                            data-id="federalTaxID"
                             onchange={handleFieldChange}
                             required
                             message-when-value-missing={federalTaxIDError}
@@ -144,6 +147,7 @@
                             label="Number of Locations"
                             value={numberOfLocations}
                             name="numberOfLocations"
+                            data-id="numberOfLocations"
                             onchange={handleFieldChange}
                             required
                             message-when-value-missing={numberOfLocationsError}
@@ -163,6 +167,7 @@
                             label="Number of Employees"
                             value={numberOfEmployees}
                             name="numberOfEmployees"
+                            data-id="numberOfEmployees"
                             onchange={handleFieldChange}
                             required
                             message-when-value-missing={numberOfEmployeesError}
@@ -182,6 +187,7 @@
                             label="Annual Revenue"
                             value={annualRevenue}
                             name="annualRevenue"
+                            data-id="annualRevenue"
                             onchange={handleFieldChange}
                             required
                             message-when-value-missing={annualRevenueError}
@@ -201,6 +207,7 @@
                             label="Estimated Payroll"
                             value={estimatedPayroll}
                             name="estimatedPayroll"
+                            data-id="estimatedPayroll"
                             onchange={handleFieldChange}
                             required
                             message-when-value-missing={estimatedPayrollError}
@@ -220,6 +227,7 @@
                             options={yearsOfExperienceOptions}
                             value={yearsOfExperience}
                             name="yearsOfExperience"
+                            data-id="yearsOfExperience"
                             onchange={handleFieldChange}
                             required
                             message-when-value-missing={yearsOfExperienceError}
@@ -242,6 +250,7 @@
                         <lightning-input
                             label="NAICS Code"
                             value={naicsCode}
+                            data-id="naicsCode"
                             required
                             message-when-value-missing={naicsCodeError}
                             variant={naicsCodeHasError}
@@ -257,6 +266,7 @@
                         <lightning-input
                             label="NAICS Description"
                             value={naicsDescription}
+                            data-id="naicsDescription"
                             required
                             message-when-value-missing={naicsDescriptionError}
                             variant={naicsDescriptionHasError}
@@ -272,6 +282,7 @@
                         <lightning-input
                             label="Industry"
                             value={industry}
+                            data-id="industry"
                             required
                             message-when-value-missing={industryError}
                             variant={industryHasError}
@@ -318,17 +329,25 @@
             <lightning-accordion-section name="priorCarrier" label="Prior Carrier Information">
                 <div class="slds-grid slds-wrap slds-gutters">
                     <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
+                        <lightning-record-picker
+                            data-id="priorAgencyCarrierPicker"
                             label="Prior Agency Carrier"
-                            value={priorAgencyCarrier}
-                            disabled
-                        ></lightning-input>
+                            placeholder="Search Carrier..."
+                            object-api-name="Account"
+                            value={priorAgencyCarrierId}
+                            filter={carrierFilter}
+                            onchange={handlePriorAgencyCarrierChange}
+                            disabled={hasPriorExpiredPolicy}
+                        ></lightning-record-picker>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
+                            type="number"
                             label="Initial Premium Amount"
                             value={expiringPremium}
-                            disabled
+                            name="expiringPremium"
+                            onchange={handleFieldChange}
+                            disabled={hasPriorExpiredPolicy}
                         ></lightning-input>
                     </div>
                 </div>
@@ -340,6 +359,7 @@
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-combobox
                             name="submissionReason"
+                            data-id="submissionReason"
                             label="Underwriter Submission Reason"
                             value={submissionReason}
                             placeholder="Select a submission reason"
@@ -361,6 +381,7 @@
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-textarea
                             name="coverageLimits"
+                            data-id="coverageLimits"
                             label="Coverage and Limits Requested"
                             value={coverageLimits}
                             required
@@ -380,6 +401,7 @@
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
                             name="targetPremium"
+                            data-id="targetPremium"
                             label="Target Premium"
                             type="number"
                             value={targetPremium}

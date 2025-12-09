@@ -44,7 +44,7 @@ public with sharing class RI_CommAutomationEmailProcessor {
 
             // Send the email
             try {
-                Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ emailMessage });
+                Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ emailMessage }, false);
                 return true;
             } catch (Exception e) {
                 Logger.Error('Error sending email: ' + e.getMessage());
@@ -68,7 +68,7 @@ public with sharing class RI_CommAutomationEmailProcessor {
             }
 
             // Send all emails in bulk
-            Messaging.SendEmailResult[] results = Messaging.sendEmail(emailMessages);
+            Messaging.SendEmailResult[] results = Messaging.sendEmail(emailMessages, false);
             for (Messaging.SendEmailResult result : results) {
                 if (!result.isSuccess()) {
                     Logger.Error('Bulk email send failed: ' + result.getErrors());

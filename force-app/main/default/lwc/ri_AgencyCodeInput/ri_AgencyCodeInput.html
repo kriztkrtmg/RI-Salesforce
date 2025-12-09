@@ -1,297 +1,388 @@
 <!--
   @description       : Agency Code Lookup Utility Component
   @author            : Renegade
-  @last modified on  : 10-15-2025
+  @last modified on  : 11-25-2025
 -->
 <template>
-    <template lwc:if={shouldShowComponent}>
-        <lightning-card title="Agency Code Lookup Utility" icon-name="standard:code_set">
-            <!-- Info/Description Box -->
-            <div class="slds-p-horizontal_small slds-p-top_x-small">
-                <div class="slds-text-color_weak slds-text-body_small slds-box">
-                    <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
-                    <span><i>Updates the Policy record.<br></i></span>
-                    <span><strong>Agency Code is required for policy submission.</strong></span>
-                </div>
+    <lightning-card title="Agency Code & Underwriting Contact Lookup" icon-name="standard:code_set"
+        class="lookup-utility-card">
+        <!-- Loading Overlay -->
+        <template if:true={loading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
             </div>
-
-            <!-- Main Content -->
-            <div class="slds-p-around_medium" style="position:relative;">
-            
-            <!-- Billing Company Selector (shown when carrier is missing) -->
-            <template lwc:if={showCarrierSelector}>
-                <div class="slds-m-bottom_medium" style="position: relative;">
-                    <template lwc:if={currentBillingCompanyName}>
-                        <div class="slds-text-body_small slds-m-bottom_small">
-                            <strong>Current Billing Company:</strong> {currentBillingCompanyName}
-                        </div>
-                    </template>
-                    <template lwc:else>
-                        <div class="slds-text-body_small slds-m-bottom_small">
-                            Please select a Billing Company before selecting an Agency Code.
-                        </div>
-                    </template>
-                    
-                    <div class="slds-form-element">
-                        <label class="slds-form-element__label" for="carrier-search">
-                            <abbr class="slds-required" title="required">* </abbr>Billing Company
-                        </label>
-                        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
-                            <lightning-icon 
-                                icon-name={carrierIconName} 
-                                size="x-small" 
-                                class="slds-icon slds-input__icon slds-input__icon_left">
-                            </lightning-icon>
-                            <input
-                                id="carrier-search"
-                                type="text"
-                                class="slds-input"
-                                placeholder="Search Billing Company..."
-                                value={carrierInputValue}
-                                onkeyup={handleCarrierSearchChange}
-                                onfocus={handleCarrierFocus}
-                                onblur={handleCarrierBlur}
-                                disabled={loading}
-                                autocomplete="off"
-                            />
-                            <template lwc:if={showCarrierClearButton}>
-                                <button 
-                                    class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" 
-                                    title="Clear" 
-                                    onclick={clearCarrierSearch}
-                                    tabindex="-1">
-                                    <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
-                                    <span class="slds-assistive-text">Clear</span>
-                                </button>
-                            </template>
-                        </div>
+        </template>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Error Message Display -->
+            <template if:true={submitError}>
+                <div class="submission-error">
+                    <div class="error-container">
+                        <lightning-icon icon-name="utility:error" size="x-small" class="error-icon"></lightning-icon>
+                        <span class="error-message">{submitError}</span>
                     </div>
-                    
+                </div>
+            </template>
+
+            <!-- Success Message Display -->
+            <template if:true={successMessage}>
+                <div class="submission-success">
+                    <div class="success-container">
+                        <lightning-icon icon-name="utility:success" size="x-small"
+                            class="success-icon"></lightning-icon>
+                        <span class="success-message">{successMessage}</span>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Billing Company Selector -->
+            <div class="section-container">
+                <div class="form-section">
+                    <label class="form-label" for="carrier-search">
+                        <abbr class="required-indicator" title="required">*</abbr>
+                        Billing Company
+                        <lightning-helptext 
+                            content="If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com." 
+                            class="slds-m-left_x-small">
+                        </lightning-helptext>
+                    </label>
+                    <div class="input-wrapper">
+                        <lightning-icon icon-name={carrierIconName} size="small"
+                            class="input-icon-left"></lightning-icon>
+                        <input id="carrier-search" type="text" class="form-input"
+                            placeholder="Search Billing Company..." value={carrierInputValue}
+                            onkeyup={handleCarrierSearchChange} onfocus={handleCarrierFocus} onblur={handleCarrierBlur}
+                            disabled={loading} autocomplete="off" />
+                        <template lwc:if={showCarrierClearButton}>
+                            <button class="clear-button" title="Clear" onclick={clearCarrierSearch} tabindex="-1">
+                                <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
+                                <span class="slds-assistive-text">Clear</span>
+                            </button>
+                        </template>
+                    </div>
+
                     <!-- Carrier Dropdown Results -->
                     <template lwc:if={showCarrierDropdown}>
-                        <div class="slds-dropdown slds-dropdown_fluid search-results-container">
-                            <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+                        <div class="dropdown-container">
+                            <ul class="dropdown-list" role="listbox">
                                 <template for:each={filteredCarrierOptions} for:item="carrier">
-                                    <li key={carrier.id} role="presentation" class="slds-listbox__item">
-                                        <div 
-                                            class="slds-listbox__option"
-                                            role="option"
-                                            onclick={handleCarrierOptionClick}
+                                    <li key={carrier.id} role="presentation" class="dropdown-item">
+                                        <div class="dropdown-option" role="option" onclick={handleCarrierOptionClick}
                                             data-id={carrier.id}>
-                                            <span class="slds-media slds-listbox__option_entity">
-                                                <span class="slds-media__figure">
-                                                    <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
-                                                </span>
-                                                <span class="slds-media__body">
-                                                    <span class="slds-listbox__option-text">
-                                                        <strong>{carrier.name}</strong>
-                                                    </span>
-                                                </span>
-                                            </span>
+                                            <lightning-icon icon-name="standard:account" size="small"
+                                                class="option-icon"></lightning-icon>
+                                            <span class="option-text">{carrier.name}</span>
                                         </div>
                                     </li>
                                 </template>
                             </ul>
                         </div>
                     </template>
-                    
                 </div>
-            </template>
-            
-            <template lwc:if={hasOptions}>
-                <div class="slds-form-element">
-                    <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
-                        <lightning-icon 
-                            icon-name="utility:search" 
-                            size="x-small" 
-                            class="slds-icon slds-input__icon slds-input__icon_left">
-                        </lightning-icon>
-                        <input
-                            id="agency-code-input"
-                            type="text"
-                            class="slds-input agency-code-input"
-                            placeholder="Search Agency Code to update Policy"
-                            value={searchKey}
-                            onkeyup={handleSearchKeyChange}
-                            onkeydown={handleKeyDown}
-                            onfocus={handleFocus}
-                            onblur={handleBlur}
-                            disabled={isDisabled}
-                            autocomplete="off"
-                        />
-                        <template lwc:if={searchKey}>
-                            <button 
-                                class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" 
-                                title="Clear" 
-                                onclick={clearSearch}
-                                tabindex="-1">
-                                <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
-                                <span class="slds-assistive-text">Clear</span>
-                            </button>
-                        </template>
-                    </div>
+            </div>
+
+            <!-- Billed via Broker Field -->
+            <div class="section-container">
+                <div class="form-section">
+                    <lightning-input type="checkbox" label="Billed via Broker" checked={billedViaBroker}
+                        onchange={handleBilledViaBrokerChange} disabled={loading} class="form-field">
+                    </lightning-input>
                 </div>
+            </div>
 
-                <!-- Loading Spinner -->
-                <template lwc:if={loading}>
-                    <div class="slds-is-relative slds-p-vertical_x-small">
-                        <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            <template lwc:if={hasBillingCompany}>
+                <template lwc:if={showSections}>
+                <!-- Agency Code Section -->
+                <div class="section-container">
+                    <div class="section-header">
+                        <div class="section-header-content" role="button" tabindex="0" onclick={toggleAgencyCodeSection}
+                            onkeydown={handleAgencyCodeToggleKeydown} aria-expanded={isAgencyCodeSectionExpanded}>
+                            <h3 class="section-title">Agency Code</h3>
+                            <lightning-icon icon-name={agencyCodeToggleIcon} size="x-small"
+                                class="toggle-icon"></lightning-icon>
+                        </div>
+                        <p class="section-subtitle">
+                            Agency Code is mandatory for Agency billed policies.
+                        </p>
                     </div>
-                </template>
 
-                <!-- Dropdown Results -->
-                <template lwc:if={showDropdown}>
-                    <div class="slds-dropdown slds-dropdown_fluid search-results-container">
-                        <ul class="slds-listbox slds-listbox_vertical" role="listbox">
-                            <template for:each={filteredOptions} for:item="option">
-                                <li key={option.id} role="presentation" class="slds-listbox__item">
-                                    <div 
-                                        class="slds-listbox__option"
-                                        role="option"
-                                        onclick={handleOptionClick}
-                                        data-id={option.id}>
-                                        <span class="slds-media slds-listbox__option_entity">
-                                            <span class="slds-media__figure">
-                                                <lightning-icon icon-name="standard:code_set" size="small"></lightning-icon>
-                                            </span>
-                                            <span class="slds-media__body">
-                                                <span class="slds-listbox__option-text">
-                                                    <strong>{option.code}</strong>
-                                                    <template lwc:if={option.carrierName}>
-                                                        <br>
-                                                        <small class="slds-text-body_x-small slds-text-color_weak">
-                                                            Carrier: {option.carrierName}
-                                                        </small>
-                                                    </template>
-                                                    <template lwc:if={option.formattedState}>
-                                                        <br>
-                                                        <small class="slds-text-body_x-small slds-text-color_weak">
-                                                            Appointed State: {option.formattedState}
-                                                        </small>
-                                                    </template>
-                                                    <template lwc:if={option.source}>
-                                                        <br>
-                                                        <small class="slds-text-body_x-small slds-text-color_weak">
-                                                            Source: {option.source}
-                                                        </small>
-                                                    </template>
-                                                </span>
-                                            </span>
-                                        </span>
-                                    </div>
-                                </li>
-                            </template>
-                        </ul>
-                    </div>
-                </template>
-
-                <!-- Selected Value Display -->
-                <template lwc:if={showSelectedValue}>
-                    <div class="slds-p-top_medium">
-                        <div class="slds-box slds-theme_shade">
-                            <div>
-                                <div class="slds-m-bottom_xx-small">
-                                    <span class="slds-text-heading_small">
-                                        <strong>Selected Agency Code:</strong> {selectedOption.code}
-                                    </span>
+                    <template lwc:if={isAgencyCodeSectionExpanded}>
+                        <template lwc:if={hasAgencyCodeOptions}>
+                            <div class="form-section">
+                                <div class="input-wrapper">
+                                    <lightning-icon icon-name="utility:search" size="small"
+                                        class="input-icon-left"></lightning-icon>
+                                    <input id="agency-code-input" type="text" class="form-input"
+                                        placeholder="Search Agency Code..." value={searchKey}
+                                        onkeyup={handleSearchKeyChange} onkeydown={handleKeyDown} onfocus={handleFocus}
+                                        onblur={handleBlur} disabled={loading} autocomplete="off" />
+                                    <template lwc:if={searchKey}>
+                                        <button class="clear-button" title="Clear" onclick={clearSearch} tabindex="-1">
+                                            <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
+                                            <span class="slds-assistive-text">Clear</span>
+                                        </button>
+                                    </template>
                                 </div>
-                                <template lwc:if={selectedOption.carrierName}>
-                                    <div class="slds-m-top_xx-small">
-                                        <small class="slds-text-body_small slds-text-color_weak">
-                                            <strong>Carrier:</strong> {selectedOption.carrierName}
-                                        </small>
+
+                                <!-- Dropdown Results -->
+                                <template lwc:if={showAgencyCodeDropdown}>
+                                    <div class="dropdown-container">
+                                        <ul class="dropdown-list" role="listbox">
+                                            <template for:each={filteredOptions} for:item="option">
+                                                <li key={option.id} role="presentation" class="dropdown-item">
+                                                    <div class="dropdown-option" role="option"
+                                                        onclick={handleOptionClick} data-id={option.id}>
+                                                        <lightning-icon icon-name="standard:code_set" size="small"
+                                                            class="option-icon"></lightning-icon>
+                                                        <div class="option-content">
+                                                            <div class="option-primary">
+                                                                {option.code}
+                                                            </div>
+                                                            <template lwc:if={option.carrierName}>
+                                                                <div class="option-secondary">
+                                                                    Carrier: {option.carrierName}
+                                                                </div>
+                                                            </template>
+                                                            <template lwc:if={option.formattedState}>
+                                                                <div class="option-secondary">
+                                                                    Appointed State:
+                                                                    {option.formattedState}
+                                                                </div>
+                                                            </template>
+                                                            <template lwc:if={option.source}>
+                                                                <div class="option-secondary">
+                                                                    Source: {option.source}
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            </template>
+                                        </ul>
                                     </div>
                                 </template>
-                                <template lwc:if={selectedOption.formattedState}>
-                                    <div class="slds-m-top_xx-small">
-                                        <small class="slds-text-body_small slds-text-color_weak">
-                                            <strong>Appointed State:</strong> {selectedOption.formattedState}
-                                        </small>
-                                    </div>
-                                </template>
-                                <template lwc:if={selectedOption.source}>
-                                    <div class="slds-m-top_xx-small">
-                                        <small class="slds-text-body_small slds-text-color_weak">
-                                            <strong>Source:</strong> {selectedOption.source}
-                                        </small>
+
+                                <!-- Selected Value Display -->
+                                <template lwc:if={showSelectedValue}>
+                                    <div class="selected-contact-display">
+                                        <div class="selected-contact-header">
+                                            <lightning-icon icon-name="utility:check" size="x-small"
+                                                class="selected-icon"></lightning-icon>
+                                            <strong>Selected Agency Code:</strong>
+                                            <button type="button" class="clear-button" title="Clear Selection"
+                                                onclick={clearSelection} aria-label="Clear Agency Code Selection">
+                                                <lightning-icon icon-name="utility:clear"
+                                                    size="x-small"></lightning-icon>
+                                                <span class="slds-assistive-text">Clear</span>
+                                            </button>
+                                        </div>
+                                        <div class="selected-option-display">
+                                            <lightning-icon icon-name="standard:code_set" size="small"
+                                                class="option-icon"></lightning-icon>
+                                            <div class="option-content">
+                                                <div class="option-primary">
+                                                    {selectedOption.code}
+                                                </div>
+                                                <template lwc:if={selectedOption.carrierName}>
+                                                    <div class="option-secondary">
+                                                        Carrier: {selectedOption.carrierName}
+                                                    </div>
+                                                </template>
+                                                <template lwc:if={selectedOption.formattedState}>
+                                                    <div class="option-secondary">
+                                                        Appointed State:
+                                                        {selectedOption.formattedState}
+                                                    </div>
+                                                </template>
+                                                <template lwc:if={selectedOption.source}>
+                                                    <div class="option-secondary">
+                                                        Source: {selectedOption.source}
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
                                     </div>
                                 </template>
                             </div>
-                            <div class="slds-p-top_small slds-text-align_right">
-                                <template lwc:if={showCarrierSelector}>
-                                    <lightning-button 
-                                        variant="brand" 
-                                        label="Save Billing Company & Agency Code" 
-                                        onclick={handleSaveBoth}
-                                        disabled={isUpdateDisabled}>
-                                    </lightning-button>
-                                </template>
-                                <template lwc:else>
-                                    <lightning-button 
-                                        variant="brand" 
-                                        label="Update Agency Code" 
-                                        onclick={handleUpdate}
-                                        disabled={isUpdateDisabled}>
-                                    </lightning-button>
-                                </template>
+                        </template>
+
+                        <!-- Manual Agency Code Input Option - Only show if no options available -->
+                        <template lwc:if={showManualAgencyCodeInput}>
+                            <div class="manual-input-section">
+                                <div class="info-hint">
+                                    <lightning-icon icon-name="utility:info" size="x-small"
+                                        class="hint-icon"></lightning-icon>
+                                    <span>No agency codes found.</span>
+                                </div>
+                                <div class="input-wrapper">
+                                    <input id="manual-agency-code" type="text" class="form-input"
+                                        placeholder="Enter Agency Code ..." value={manualAgencyCode}
+                                        oninput={handleManualAgencyCodeChange} disabled={loading} />
+                                </div>
                             </div>
+                        </template>
+                    </template>
+                </div>
+
+                <!-- UW Contact Section -->
+                <div class="section-container">
+                    <div class="section-header">
+                        <div class="section-header-content" role="button" tabindex="0" onclick={toggleUWContactSection}
+                            onkeydown={handleUWContactToggleKeydown} aria-expanded={isUWContactSectionExpanded}>
+                            <h3 class="section-title">Underwriting Contact</h3>
+                            <lightning-icon icon-name={uwContactToggleIcon} size="x-small"
+                                class="toggle-icon"></lightning-icon>
                         </div>
+                        <p class="section-subtitle">
+                            Underwriting Contact is mandatory for Agency/Broker billed CL policies.
+                        </p>
                     </div>
-                </template>
-            </template>
-            <template lwc:else>
-                <!-- Manual Agency Code Input -->
-                <template lwc:if={showManualInput}>
-                    <div class="slds-p-around_small slds-box slds-theme_shade">
-                        <div class="slds-text-body_small slds-m-bottom_small">
-                            <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
-                            No agency codes found in appointments or carrier codes. You can manually enter the agency code below.
-                        </div>
-                        <div class="slds-form-element">
-                            <label class="slds-form-element__label" for="manual-agency-code">
-                                <abbr class="slds-required" title="required">* </abbr>Agency Code
-                            </label>
-                            <div class="slds-form-element__control">
-                                <input
-                                    id="manual-agency-code"
-                                    type="text"
-                                    class="slds-input"
-                                    placeholder="Enter Agency Code..."
-                                    value={manualAgencyCode}
-                                    oninput={handleManualAgencyCodeChange}
-                                    disabled={loading}
-                                />
+
+                    <template lwc:if={isUWContactSectionExpanded}>
+                        <template lwc:if={hasUWContactOptions}>
+                            <div class="form-section">
+                                <div class="input-wrapper">
+                                    <lightning-icon icon-name="utility:search" size="small"
+                                        class="input-icon-left"></lightning-icon>
+                                    <input id="uw-contact-input" type="text" class="form-input"
+                                        placeholder="Search Underwriting Contact ..." value={uwContactSearchKey}
+                                        onkeyup={handleUWContactSearchChange} onkeydown={handleUWContactKeyDown}
+                                        onfocus={handleUWContactFocus} onblur={handleUWContactBlur} disabled={loading}
+                                        autocomplete="off" />
+                                    <template lwc:if={uwContactSearchKey}>
+                                        <button class="clear-button" title="Clear" onclick={clearUWContactSearch}
+                                            tabindex="-1">
+                                            <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
+                                            <span class="slds-assistive-text">Clear</span>
+                                        </button>
+                                    </template>
+                                </div>
+
+                                <!-- UW Contact Dropdown Results -->
+                                <template lwc:if={showUWContactDropdownResults}>
+                                    <div class="dropdown-container">
+                                        <ul class="dropdown-list" role="listbox">
+                                            <template for:each={filteredContacts} for:item="contact">
+                                                <li key={contact.id} role="presentation" class="dropdown-item">
+                                                    <div class="dropdown-option" role="option"
+                                                        onclick={handleUWContactClick} data-id={contact.id}>
+                                                        <lightning-icon icon-name="standard:contact" size="small"
+                                                            class="option-icon"></lightning-icon>
+                                                        <div class="option-content">
+                                                            <div class="option-primary">
+                                                                {contact.name}
+                                                            </div>
+                                                            <template lwc:if={contact.email}>
+                                                                <div class="option-secondary">
+                                                                    Email: {contact.email}
+                                                                </div>
+                                                            </template>
+                                                            <template lwc:if={contact.phone}>
+                                                                <div class="option-secondary">
+                                                                    Phone: {contact.phone}
+                                                                </div>
+                                                            </template>
+                                                            <template lwc:if={contact.title}>
+                                                                <div class="option-secondary">
+                                                                    Type: {contact.title}
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </template>
+
+                                <!-- Selected UW Contact Display -->
+                                <template lwc:if={showSelectedUWContact}>
+                                    <div class="selected-contact-display">
+                                        <div class="selected-contact-header">
+                                            <lightning-icon icon-name="utility:check" size="x-small"
+                                                class="selected-icon"></lightning-icon>
+                                            <strong>Selected UW Contact:</strong>
+                                            <button type="button" class="clear-button" title="Clear Selection"
+                                                onclick={clearUWContactSelection}
+                                                aria-label="Clear UW Contact Selection">
+                                                <lightning-icon icon-name="utility:clear"
+                                                    size="x-small"></lightning-icon>
+                                                <span class="slds-assistive-text">Clear</span>
+                                            </button>
+                                        </div>
+                                        <div class="selected-option-display">
+                                            <lightning-icon icon-name="standard:contact" size="small"
+                                                class="option-icon"></lightning-icon>
+                                            <div class="option-content">
+                                                <div class="option-primary">
+                                                    {selectedContact.name}
+                                                </div>
+                                                <template lwc:if={selectedContact.email}>
+                                                    <div class="option-secondary">
+                                                        Email: {selectedContact.email}
+                                                    </div>
+                                                </template>
+                                                <template lwc:if={selectedContact.phone}>
+                                                    <div class="option-secondary">
+                                                        Phone: {selectedContact.phone}
+                                                    </div>
+                                                </template>
+                                                <template lwc:if={selectedContact.title}>
+                                                    <div class="option-secondary">
+                                                        Type: {selectedContact.title}
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
-                        </div>
-                        <div class="slds-m-top_small slds-text-align_right">
-                            <template lwc:if={showCarrierSelector}>
-                                <lightning-button 
-                                    variant="brand" 
-                                    label="Save Billing Company & Agency Code" 
-                                    onclick={handleManualAgencyCodeSave}
-                                    disabled={isManualSaveDisabled}>
-                                </lightning-button>
+                        </template>
+
+                        <!-- Create New Contact Option -->
+                        <div class="manual-input-section">
+                            <div class="info-hint">
+                                <lightning-icon icon-name="utility:info" size="x-small"
+                                    class="hint-icon"></lightning-icon>
+                                <span>Can't find the contact? Create a new one</span>
+                            </div>
+                            <template lwc:if={showCreateForm}>
+                                <div class="create-form">
+                                    <div class="create-form-header">
+                                        <h4 class="create-form-title">
+                                            Create New Underwriting Contact
+                                        </h4>
+                                    </div>
+                                    <lightning-input label="First Name" value={firstName}
+                                        onchange={handleFirstNameChange} required class="form-field"></lightning-input>
+
+                                    <lightning-input label="Last Name" value={lastName} onchange={handleLastNameChange}
+                                        required class="form-field"></lightning-input>
+
+                                    <lightning-input type="email" label="Email" value={email}
+                                        onchange={handleEmailChange} required class="form-field"></lightning-input>
+
+                                    <lightning-input type="tel" label="Phone" value={phone} onchange={handlePhoneChange}
+                                        class="form-field"></lightning-input>
+                                </div>
                             </template>
                             <template lwc:else>
-                                <lightning-button 
-                                    variant="brand" 
-                                    label="Save Agency Code" 
-                                    onclick={handleManualAgencyCodeSave}
-                                    disabled={isManualSaveDisabled}>
-                                </lightning-button>
+                                <lightning-button variant="neutral" label="Create New Contact" icon-name="utility:add"
+                                    onclick={handleToggleCreateForm} class="create-button"></lightning-button>
                             </template>
                         </div>
-                    </div>
-                </template>
-                <!-- No Options Message (when not showing manual input) -->
-                <template lwc:else>
-                    <div class="slds-text-color_weak slds-p-around_small slds-box">
-                        <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                        No agency codes available. Please select correct Billing Company.
-                    </div>
+                    </template>
+                </div>
                 </template>
             </template>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <lightning-button variant="neutral" label="Cancel" onclick={handleCancel}></lightning-button>
+                <lightning-button variant="brand" label="Save" onclick={handleSave}
+                    disabled={isSaveAllDisabled}></lightning-button>
+            </div>
         </div>
     </lightning-card>
-    </template>
 </template>

@@ -1,335 +1,203 @@
 <!--
-  @description       : Quote Assist Modal
-  @author            : Ranjan Koirala
-  @group             : Quote Management
-  @last modified on  : 08-21-2025
-  @last modified by  : Ranjan Koirala
+  @description Quote Assist Modal Component
+  @author      Ranjan Koirala
+  @date        2025-11-25
 -->
 <template>
-    <!-- Quick Action Render -->
-    <template if:true={isQuickAction}>
-        <template if:true={isVisible}>
-            <div class="form-container">
-                <h2 class="modal-title">Quote Assist Request</h2>
-                <!-- Form Header -->
-                <div class="form-header">
-                    <lightning-icon
-                        icon-name="standard:quotes"
-                        size="small"
-                        class="header-icon"
-                    ></lightning-icon>
-                    <p class="form-description">
-                        Request quote assistance for policy:
-                        <strong> {policyName}</strong>
+    <div class="quote-assist-container">
+        <!-- Custom Header with Gradient -->
+        <header class="custom-header">
+            <div class="header-content">
+                <lightning-icon
+                    icon-name="standard:quotes"
+                    size="large"
+                    class="header-icon"
+                    aria-hidden="true"
+                ></lightning-icon>
+                <div class="header-text">
+                    <h1 class="header-title">Quote Assist</h1>
+                    <p class="header-subtitle">
+                        Submit a request for quote assistance or hand-off.
                     </p>
                 </div>
+            </div>
+        </header>
 
-                <!-- Status Messages -->
-                <template if:true={showSuccess}>
-                    <div class="status-message success">
-                        <lightning-icon
-                            icon-name="utility:success"
-                            size="x-small"
-                            class="status-icon"
-                        ></lightning-icon>
-                        <span class="status-text">{successMessage}</span>
-                    </div>
-                </template>
+        <!-- Main Content -->
+        <main class="content-wrapper">
+            <!-- Loading State -->
+            <template if:true={isLoading}>
+                <div class="loading-container" role="status" aria-live="polite">
+                    <lightning-spinner
+                        alternative-text="Loading quote assist form"
+                        size="small"
+                    ></lightning-spinner>
+                </div>
+            </template>
 
-                <template if:true={showError}>
-                    <div class="status-message error">
-                        <lightning-icon
-                            icon-name="utility:error"
-                            size="x-small"
-                            class="status-icon"
-                        ></lightning-icon>
-                        <span class="status-text">{errorMessage}</span>
-                    </div>
-                </template>
-
-                <!-- Form Content -->
-                <div class="form-content">
-                    <!-- Quote Specialist Selection -->
-                    <div class="form-section">
-                        <lightning-record-edit-form
-                            record-id={recordId}
-                            object-api-name="VRNA__Policy__c"
-                            onsubmit={handleFormSubmit}
-                            onsuccess={handleFormSuccess}
-                            onload={handleFormLoad}
+            <!-- Form Content -->
+            <template if:false={isLoading}>
+                <form
+                    onsubmit={handleFormSubmit}
+                    class={formContentClass}
+                    aria-label="Quote Assist Request Form"
+                    novalidate
+                >
+                    <!-- Error Message -->
+                    <template if:true={errorMessage}>
+                        <div
+                            class="message-container"
+                            role="alert"
+                            aria-live="assertive"
+                            id="error-message"
                         >
-                            <lightning-input-field
-                                data-id="quoteSpecialistField"
-                                field-name="Quote_Specialist__c"
-                                onchange={handleSpecialistChange}
-                                class={quoteSpecialistFieldClass}
-                                required
-                            ></lightning-input-field>
-                        </lightning-record-edit-form>
-                        <template if:true={hasQuoteSpecialistError}>
-                            <div class="field-error">{quoteSpecialistError}</div>
-                        </template>
-                    </div>
-
-                    <!-- Support Type Selection -->
-                    <div class="form-section">
-                        <lightning-radio-group
-                            name="supportType"
-                            label="Support Type"
-                            options={supportTypeOptions}
-                            value={selectedSupportType}
-                            onchange={handleSupportTypeChange}
-                            required
-                        ></lightning-radio-group>
-                        <template if:true={hasSupportTypeError}>
-                            <div class="field-error">{supportTypeError}</div>
-                        </template>
-                    </div>
-
-                    <!-- Issuing Carriers Selection -->
-                    <div class="form-section">
-                        <lightning-record-picker
-                            name="issuingCarrierFilter"
-                            label="Issuing Carriers"
-                            placeholder="Search and select carriers..."
-                            object-api-name="Account"
-                            onchange={handleIssuingCarrierChange}
-                            filter={issuingCarrierFilter}
-                            multiple
-                        ></lightning-record-picker>
-
-                        <template if:true={selectedIssuingCarriers.length}>
-                            <div class="carrier-pills">
-                                <lightning-pill-container
-                                    items={selectedIssuingCarriers}
-                                    onitemremove={handleRemoveIssuingCarrier}
-                                ></lightning-pill-container>
+                            <div class="message-box message-error">
+                                <div class="slds-media">
+                                    <div class="slds-media__figure">
+                                        <lightning-icon
+                                            icon-name="utility:error"
+                                            size="small"
+                                            variant="error"
+                                            aria-hidden="true"
+                                        ></lightning-icon>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <div class="slds-text-body_small">{errorMessage}</div>
+                                    </div>
+                                </div>
                             </div>
-                        </template>
+                        </div>
+                    </template>
+
+                    <!-- Success Message -->
+                    <template if:true={successMessage}>
+                        <div
+                            class="message-container"
+                            role="status"
+                            aria-live="polite"
+                            id="success-message"
+                        >
+                            <div class="message-box message-success">
+                                <div class="slds-media">
+                                    <div class="slds-media__figure">
+                                        <lightning-icon
+                                            icon-name="utility:success"
+                                            size="small"
+                                            variant="success"
+                                            aria-hidden="true"
+                                        ></lightning-icon>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <div class="slds-text-body_small">{successMessage}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Quote Assist Type -->
+                    <div class="form-field">
+                        <lightning-combobox
+                            label="Quote Assist Type"
+                            value={quoteAssistType}
+                            placeholder="Select Type"
+                            options={quoteAssistTypeOptions}
+                            onchange={handleQuoteAssistTypeChange}
+                            required
+                            aria-required="true"
+                        ></lightning-combobox>
                     </div>
 
-                    <!-- Additional Information -->
-                    <div class="form-section">
+                    <!-- Assignee Field (Dynamic based on type) -->
+                    <template if:true={showAssigneeDisplay}>
+                        <div class="form-field">
+                            <div class="queue-display" role="status" aria-live="polite">
+                                <strong>Assigned To: </strong>
+                                {assigneeDisplayName}
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Quote Assist Reason -->
+                    <div class="form-field">
                         <lightning-textarea
-                            name="additionalInfo"
-                            label="Additional Information"
-                            value={additionalInfo}
-                            onchange={handleAdditionalInfoChange}
-                            placeholder="Enter any additional information or special requirements..."
-                            rows="3"
+                            label="Quote Assist Reason"
+                            value={quoteAssistReason}
+                            placeholder="Enter reason for quote assist request"
+                            onchange={handleReasonChange}
+                            max-length="1000"
+                            required
+                            aria-required="true"
                         ></lightning-textarea>
                     </div>
 
-                    <!-- Document Upload Section -->
-                    <div class="form-section">
-                        <c-ri_document-uploader
-                            record-id={taskId}
-                            document-type=""
-                            comments=""
-                            custom-document-type-name="Quote Assist"
-                            show-upload-button={showUploadButton}
-                            show-document-type={showDocumentType}
-                            is-multiple={isMultiple}
-                            is-upload-required={isUploadRequired}
-                            show-uploaded-documents={showUploadedDocuments}
-                            ref="documentUploader"
-                        ></c-ri_document-uploader>
+                    <!-- Needed In Days -->
+                    <div class="form-field">
+                        <lightning-input
+                            type="number"
+                            label="Needed In (Days)"
+                            value={neededInDays}
+                            min="1"
+                            placeholder="Enter number of days"
+                            onchange={handleNeededInDaysChange}
+                            required
+                            aria-required="true"
+                        ></lightning-input>
                     </div>
-                </div>
 
-                <!-- Loading Overlay -->
-                <template if:true={showOverlay}>
-                    <div class="overlay">
-                        <div class="overlay-content">
-                            <lightning-spinner alternative-text="Creating Quote Assist Request..." size="medium"></lightning-spinner>
-                            <p class="overlay-text">Creating Quote Assist Request...</p>
-                        </div>
+                    <!-- Carriers Requested -->
+                    <div class="form-field">
+                        <lightning-textarea
+                            label="Carriers Requested"
+                            value={carriersRequested}
+                            placeholder="Enter carriers requested (separate multiple carriers with semicolons)"
+                            onchange={handleCarriersRequestedChange}
+                            max-length="1000"
+                        ></lightning-textarea>
                     </div>
-                </template>
 
-                <!-- Form Actions -->
-                <div class="form-actions">
-                    <lightning-button
-                        variant="neutral"
-                        label="Cancel"
-                        onclick={closeModal}
-                    ></lightning-button>
-                    <lightning-button
-                        variant="brand"
-                        label="Send Request"
-                        onclick={handleSave}
-                        disabled={isSaving}
-                        class="submit-button"
-                    ></lightning-button>
-                </div>
-            </div>
-        </template>
-    </template>
+                    <!-- Action Buttons -->
+                    <div class="form-buttons">
+                        <button
+                            type="button"
+                            class="slds-button slds-button_neutral"
+                            onclick={handleCancel}
+                            aria-label="Cancel quote assist request"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            class="slds-button slds-button_brand"
+                            disabled={isSubmittingDisabled}
+                            aria-label="Submit quote assist request"
+                            aria-busy={isSubmitting}
+                        >
+                            Submit Request
+                        </button>
+                    </div>
+                </form>
 
-    <!-- Pipeline Component -->
-    <template if:false={isQuickAction}>
-        <template if:true={isModalOpen}>
-            <lightning-card
-                title="Quote Assist Request"
-                icon-name="standard:quotes"
-                class="card-container"
-            >
-                <template if:true={isVisible}>
-                    <div class="form-container">
-                        <!-- Form Header -->
-                        <div class="form-header">
-                            <lightning-icon
-                                icon-name="standard:quotes"
-                                size="small"
-                                class="header-icon"
-                            ></lightning-icon>
-                            <p class="form-description">
-                                Request quote assistance for policy:
-                                <strong>{policyName}</strong>
-                            </p>
-                        </div>
-
-                        <!-- Status Messages -->
-                        <template if:true={showSuccess}>
-                            <div class="status-message success">
-                                <lightning-icon
-                                    icon-name="utility:success"
-                                    size="x-small"
-                                    class="status-icon"
-                                ></lightning-icon>
-                                <span class="status-text">{successMessage}</span>
-                            </div>
-                        </template>
-
-                        <template if:true={showError}>
-                            <div class="status-message error">
-                                <lightning-icon
-                                    icon-name="utility:error"
-                                    size="x-small"
-                                    class="status-icon"
-                                ></lightning-icon>
-                                <span class="status-text">{errorMessage}</span>
-                            </div>
-                        </template>
-
-                        <!-- Form Content -->
-                        <div class="form-content">
-                            <!-- Quote Specialist Selection -->
-                            <div class="form-section">
-                                <lightning-record-edit-form
-                                    record-id={recordId}
-                                    object-api-name="VRNA__Policy__c"
-                                    onsubmit={handleFormSubmit}
-                                    onsuccess={handleFormSuccess}
-                                    onload={handleFormLoad}
-                                >
-                                    <lightning-input-field
-                                        data-id="quoteSpecialistField"
-                                        field-name="Quote_Specialist__c"
-                                        onchange={handleSpecialistChange}
-                                        class={quoteSpecialistFieldClass}
-                                        required
-                                    ></lightning-input-field>
-                                </lightning-record-edit-form>
-                                <template if:true={hasQuoteSpecialistError}>
-                                    <div class="field-error">{quoteSpecialistError}</div>
-                                </template>
-                            </div>
-
-                            <!-- Support Type Selection -->
-                            <div class="form-section">
-                                <lightning-radio-group
-                                    name="supportType"
-                                    label="Support Type"
-                                    options={supportTypeOptions}
-                                    value={selectedSupportType}
-                                    onchange={handleSupportTypeChange}
-                                    required
-                                ></lightning-radio-group>
-                                <template if:true={hasSupportTypeError}>
-                                    <div class="field-error">{supportTypeError}</div>
-                                </template>
-                            </div>
-
-                            <!-- Issuing Carriers Selection -->
-                            <div class="form-section">
-                                <lightning-record-picker
-                                    name="issuingCarrierFilter"
-                                    label="Issuing Carriers"
-                                    placeholder="Search and select carriers..."
-                                    object-api-name="Account"
-                                    onchange={handleIssuingCarrierChange}
-                                    filter={issuingCarrierFilter}
-                                    multiple
-                                ></lightning-record-picker>
-
-                                <template if:true={selectedIssuingCarriers.length}>
-                                    <div class="carrier-pills">
-                                        <lightning-pill-container
-                                            items={selectedIssuingCarriers}
-                                            onitemremove={handleRemoveIssuingCarrier}
-                                        ></lightning-pill-container>
-                                    </div>
-                                </template>
-                            </div>
-
-                            <!-- Additional Information -->
-                            <div class="form-section">
-                                <lightning-textarea
-                                    name="additionalInfo"
-                                    label="Additional Information"
-                                    value={additionalInfo}
-                                    onchange={handleAdditionalInfoChange}
-                                    placeholder="Enter any additional information or special requirements..."
-                                    rows="3"
-                                ></lightning-textarea>
-                            </div>
-
-                            <!-- Document Upload Section -->
-                            <div class="form-section">
-                                <c-ri_document-uploader
-                                    record-id={taskId}
-                                    document-type=""
-                                    comments=""
-                                    custom-document-type-name="Quote Assist"
-                                    show-upload-button={showUploadButton}
-                                    show-document-type={showDocumentType}
-                                    is-multiple={isMultiple}
-                                    is-upload-required={isUploadRequired}
-                                    show-uploaded-documents={showUploadedDocuments}
-                                    ref="documentUploader"
-                                ></c-ri_document-uploader>
-                            </div>
-                        </div>
-
-                        <!-- Loading Overlay -->
-                        <template if:true={showOverlay}>
-                            <div class="overlay">
-                                <div class="overlay-content">
-                                    <lightning-spinner alternative-text="Creating Quote Assist Request..." size="medium"></lightning-spinner>
-                                    <p class="overlay-text">Creating Quote Assist Request...</p>
-                                </div>
-                            </div>
-                        </template>
-
-                        <!-- Form Actions -->
-                        <div class="form-actions">
-                            <lightning-button
-                                variant="neutral"
-                                label="Cancel"
-                                onclick={closeModal}
-                            ></lightning-button>
-                            <lightning-button
+                <!-- Submission Overlay with Blur (Form Only) -->
+                <template if:true={isSubmitting}>
+                    <div
+                        class="submission-overlay"
+                        role="status"
+                        aria-live="polite"
+                        aria-busy="true"
+                    >
+                        <div class="submission-spinner-container">
+                            <lightning-spinner
+                                alternative-text="Submitting quote assist request"
+                                size="medium"
                                 variant="brand"
-                                label="Send Request"
-                                onclick={handleSave}
-                                disabled={isSaving}
-                                class="submit-button"
-                            ></lightning-button>
+                                aria-hidden="true"
+                            ></lightning-spinner>
+                            <p class="submission-message">Submitting quote assist request...</p>
                         </div>
                     </div>
                 </template>
-            </lightning-card>
-        </template>
-    </template>
+            </template>
+        </main>
+    </div>
 </template>

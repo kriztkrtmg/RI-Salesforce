@@ -93,6 +93,30 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   @track isStatusChecked = false; // Flag to prevent modal rendering until status is checked
   @track shouldShowModal = false; // Start as false - only set to true after status check confirms it should show
   @track showWarningMessage = false; // Flag to show warning message in modal instead of closing immediately
+  @track priorAgencyCarrierId = null;
+  @track expiringPremium = '';
+  @track hasPriorExpiredPolicy = false;
+
+  carrierFilter = {
+    criteria: [
+      {
+        fieldPath: 'RecordType.DeveloperName',
+        operator: 'eq',
+        value: 'Carrier_Broker_Billing_Company'
+      },
+      {
+        fieldPath: 'VRNA__Issuing_Carrier__c',
+        operator: 'eq',
+        value: true
+      },
+      {
+        fieldPath: 'Is_test_Carrier__c',
+        operator: 'eq',
+        value: false
+      }
+    ],
+    filterLogic: '1 AND 2 AND 3'
+  };
 
   get computedRecordId() {
     // The Quick Action injection, or fallback to URL param
@@ -301,6 +325,21 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
         this.selectedNaicsDescription = data.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '';
         this.isNaicsValid = !!this.selectedNaicsCode;
         this.selectedNaicsIndustry = data.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '';
+        this.hasPriorExpiredPolicy = !!data.VRNA__Prior_Expired_Policy__c;
+
+        if (this.hasPriorExpiredPolicy) {
+          // Prefer values from prior expired policy when it exists
+          this.priorAgencyCarrierId =
+            data.VRNA__Prior_Expired_Policy__r?.VRNA__Issuing_Carrier__c || null;
+          this.expiringPremium =
+            data.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c ?? '';
+        } else {
+          // Fall back to fields on the current policy when no prior policy exists
+          this.priorAgencyCarrierId =
+            data.Prior_Issuing_Carrier__c || null;
+          this.expiringPremium =
+            data.Prior_Policy_Initial_Premium_Amount__c ?? '';
+        }
       })
       .catch(err => {
         this.error = err;
@@ -364,7 +403,14 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     } else if (name === 'dateBusinessStarted') {
       this.dateBusinessStarted = value;
       this.fieldErrors.dateBusinessStarted = '';
+    } else if (name === 'expiringPremium') {
+      this.expiringPremium = value;
     }
+  }
+
+  handlePriorAgencyCarrierChange(event) {
+    // lightning-record-picker returns recordId in event.detail.recordId
+    this.priorAgencyCarrierId = event.detail.recordId || null;
   }
 
   // Risk Location Management Methods
@@ -500,6 +546,8 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       dba              : this.dba,
       federalTaxID     : this.federalTaxID,
       dateBusinessStarted: this.dateBusinessStarted || null,
+      priorAgencyCarrierId : this.priorAgencyCarrierId,
+      expiringPremium    : this.expiringPremium ? parseFloat(this.expiringPremium) : null,
       riskLocations    : schedulesData?.premises || this.riskLocations,
       vehicles         : schedulesData?.vehicles || [],
       drivers          : schedulesData?.drivers || []
@@ -545,6 +593,19 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       this.showToast('Error saving', err.body?.message ?? err.message, 'error');
     } finally {
       this.isLoading = false;
+    }
+  }
+
+  scrollToField(fieldName) {
+    if (!fieldName) {
+      return;
+    }
+    const el = this.template.querySelector(`[data-id="${fieldName}"]`);
+    if (el && el.scrollIntoView) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (typeof el.focus === 'function') {
+        el.focus();
+      }
     }
   }
 
@@ -625,6 +686,24 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       hasErrors = true;
     }
     if (hasErrors) {
+      const errorOrder = [
+        'submissionReason',
+        'coverageLimits',
+        'targetPremium',
+        'numberOfEmployees',
+        'annualRevenue',
+        'estimatedPayroll',
+        'yearsOfExperience',
+        'numberOfLocations',
+        'dba',
+        'federalTaxID',
+        'dateBusinessStarted',
+        'naicsCode',
+        'naicsDescription',
+        'industry'
+      ];
+      const firstErrorField = errorOrder.find((field) => this.fieldErrors[field]);
+      this.scrollToField(firstErrorField);
       return false;
     }
     return true;
@@ -753,11 +832,8 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       ? `${this.policy?.Risk_Address__Street__s}, ${this.policy?.Risk_Address__City__s}, ${this.policy?.Risk_Address__StateCode__s}, ${this.policy?.Risk_Address__PostalCode__s}`
       : '';
   }
-  get priorAgencyCarrier() {
-    return this.policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Issuing_Carrier__r?.Name ?? '';
-  }
-  get expiringPremium() {
-    return this.policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c ?? '';
+  get expiringPremiumDisplay() {
+    return this.expiringPremium ?? '';
   }
 
   get accountId() {

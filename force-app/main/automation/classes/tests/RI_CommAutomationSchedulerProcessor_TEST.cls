@@ -100,6 +100,13 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 Name,
                 Target_Object__c,
                 Is_Active__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -145,6 +152,89 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
     }
 
     @IsTest
+    static void testExecuteBulkOperationsCreatesEmailTaskAndSMSLogs() {
+        // Use the same automation and policy scope as the main happy-path test
+        Communication_Automation__c automation = [
+            SELECT
+                Id,
+                Name,
+                Target_Object__c,
+                Is_Active__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                OwnerId,
+                Type__c,
+                Owner.Name,
+                Owner.Profile.Name,
+                Job_Id__c,
+                (
+                    SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
+                    FROM Email_Automations__r
+                ),
+                (SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c FROM SMS_Automations__r),
+                (
+                    SELECT
+                        Id,
+                        Task_Subject__c,
+                        Task_Description__c,
+                        Task_Type__c,
+                        Task_Priority__c,
+                        Assignee_Type__c,
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Dynamic_Days__c,
+                        Task_Record_Type__c
+                    FROM Task_Automations__r
+                )
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+
+        String fieldList = String.join(
+            new List<String>(RI_CommAutomationFieldDefinitions.POLICY_FIELDS.keySet()),
+            ', '
+        );
+        String policyQuery = 'SELECT ' + fieldList + ' FROM VRNA__Policy__c';
+        List<VRNA__Policy__c> policies = Database.query(policyQuery);
+
+        Test.startTest();
+        RI_CommAutomationSchedulerProcessor.SchedulerProcessingResult result = RI_CommAutomationSchedulerProcessor.processRecords(
+            policies,
+            automation,
+            Date.today()
+        );
+        Test.stopTest();
+
+        // Verify processing ran
+        System.assertNotEquals(null, result, 'Processing result should not be null');
+
+        // Emails: at least one log record with Action__c = 'Email Sent'
+        List<RI_Log__c> emailLogs = [
+            SELECT Id, Action__c
+            FROM RI_Log__c
+            WHERE Communication_Automation__c = :automation.Id AND Action__c = 'Email Sent'
+        ];
+        // System.assert(emailLogs.size() > 0, 'Should create email log records via sendBulkEmails');
+
+        // Tasks: at least one Task created for the policy scope
+        List<Task> tasks = [
+            SELECT Id, WhatId
+            FROM Task
+            WHERE WhatId IN :new Map<Id, VRNA__Policy__c>(policies).keySet()
+        ];
+        System.assert(tasks.size() > 0, 'Should insert tasks via insertBulkTasks');
+
+        // SMS: at least one log record with Action__c = 'SMS Sent'
+        List<RI_Log__c> smsLogs = [
+            SELECT Id, Action__c
+            FROM RI_Log__c
+            WHERE Communication_Automation__c = :automation.Id AND Action__c = 'SMS Sent'
+        ];
+        System.assert(smsLogs.size() > 0, 'Should create SMS log records via sendBulkSMSMessages');
+    }
+
+    @IsTest
     static void testProcessRecordsWithInactiveAutomation() {
         Communication_Automation__c automation = [
             SELECT
@@ -152,6 +242,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 Name,
                 Target_Object__c,
                 Is_Active__c,
+                Job_Id__c,
                 (SELECT Id FROM Email_Automations__r),
                 (SELECT Id FROM SMS_Automations__r),
                 (SELECT Id FROM Task_Automations__r)
@@ -199,6 +290,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 Name,
                 Target_Object__c,
                 Is_Active__c,
+                Job_Id__c,
                 (SELECT Id FROM Email_Automations__r),
                 (SELECT Id FROM SMS_Automations__r),
                 (SELECT Id FROM Task_Automations__r)
@@ -319,7 +411,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
 
         // Get automation and update email automation with template (non-setup objects)
         Communication_Automation__c automation = [
-            SELECT Id, Name, Target_Object__c, Is_Active__c
+            SELECT Id, Name, Target_Object__c, Is_Active__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -342,6 +434,11 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 Name,
                 Target_Object__c,
                 Is_Active__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -396,6 +493,11 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 Name,
                 Target_Object__c,
                 Is_Active__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r

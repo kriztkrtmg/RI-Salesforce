@@ -1,6 +1,7 @@
 /**
  * @description Helper class for policy risk flagging
  */
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_PolicyUpdateHelper {
     /**
      * @description Links child policies to their parent package policies based on relation ID.
@@ -115,12 +116,32 @@ public with sharing class RI_PolicyUpdateHelper {
         for (VRNA__Policy__c policy : policies) {
             Account account = accountMap.get(policy.VRNA__Account__c);
             if (account != null && policy.Risk_Address__c == null) {
-                policy.Risk_Address__Street__s = account.ShippingStreet;
-                policy.Risk_Address__City__s = account.ShippingCity;
-                policy.Risk_Address__StateCode__s = account.ShippingStateCode;
-                policy.Risk_Address__PostalCode__s = account.ShippingPostalCode;
-                policy.Risk_Address__CountryCode__s = account.ShippingCountryCode;
+                updateRiskAddress(policy, account);
             }
+        }
+    }
+
+    /**
+     * @description Updates the risk address based on the account address.
+     *
+     * @param policy Policy to update
+     * @param account Account to update
+     */
+    private static void updateRiskAddress(VRNA__Policy__c policy, Account account) {
+        if (String.isNotBlank(account.ShippingStreet) && policy.Risk_Address__Street__s == null) {
+            policy.Risk_Address__Street__s = account.ShippingStreet;
+        }
+        if (String.isNotBlank(account.ShippingCity) && policy.Risk_Address__City__s == null) {
+            policy.Risk_Address__City__s = account.ShippingCity;
+        }
+        if (String.isNotBlank(account.ShippingStateCode) && policy.Risk_Address__StateCode__s == null) {
+            policy.Risk_Address__StateCode__s = account.ShippingStateCode;
+        }
+        if (String.isNotBlank(account.ShippingPostalCode) && policy.Risk_Address__PostalCode__s == null) {
+            policy.Risk_Address__PostalCode__s = account.ShippingPostalCode;
+        }
+        if (String.isNotBlank(account.ShippingCountryCode) && policy.Risk_Address__CountryCode__s == null) {
+            policy.Risk_Address__CountryCode__s = account.ShippingCountryCode;
         }
     }
 }

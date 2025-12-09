@@ -16,7 +16,7 @@ private class RI_CommAutomationValidationHelper_TEST {
             'Test Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         insert testAutomation;
 
         // Create email automation using RI_TestUtility
@@ -27,7 +27,7 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateCondition() {
-        String validWhereClause = 'Status__c = \'Active\'';
+        String validWhereClause = 'VRNA__Status__c = \'New\'';
         String targetObject = 'VRNA__Policy__c';
 
         Test.startTest();
@@ -65,7 +65,7 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateConditionWithInvalidObject() {
-        String whereClause = 'Status__c = \'Active\'';
+        String whereClause = 'VRNA__Status__c = \'New\'';
         String invalidObject = 'InvalidObject__c';
 
         Test.startTest();
@@ -103,7 +103,7 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateConditionWithComplexWhereClause() {
-        String complexWhereClause = 'Status__c = \'Active\' AND CreatedDate = TODAY';
+        String complexWhereClause = 'VRNA__Status__c = \'New\' AND CreatedDate = TODAY';
         String targetObject = 'VRNA__Policy__c';
 
         Test.startTest();
@@ -195,7 +195,7 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateConditionWithMultipleConditions() {
-        String multipleWhereClause = 'Status__c = \'Active\' AND Name LIKE \'%Test%\'';
+        String multipleWhereClause = 'VRNA__Status__c = \'New\' AND Name LIKE \'%Test%\'';
         String targetObject = 'VRNA__Policy__c';
 
         Test.startTest();
@@ -233,7 +233,7 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateConditionWithInvalidSyntax() {
-        String invalidSyntax = 'Status__c = Active'; // Missing quotes
+        String invalidSyntax = 'VRNA__Status__c = Active'; // Missing quotes
         String targetObject = 'VRNA__Policy__c';
 
         Test.startTest();
@@ -271,7 +271,7 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateConditionWithEmptyObject() {
-        String whereClause = 'Status__c = \'Active\'';
+        String whereClause = 'VRNA__Status__c = \'New\'';
         String emptyObject = '';
 
         Test.startTest();
@@ -310,7 +310,7 @@ private class RI_CommAutomationValidationHelper_TEST {
     @IsTest
     static void testCheckDuplicateAutomation() {
         String targetObject = 'VRNA__Policy__c';
-        String whereClause = 'Status__c = \'Active\'';
+        String whereClause = 'VRNA__Status__c = \'New\'';
         String lifecycleStage = 'Onboarding';
         Boolean enableEmail = true;
         Boolean enableSMS = false;
