@@ -307,6 +307,16 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         this.showDropdown = !this.showDropdown;
     }
 
+    handleRootClick(event) {
+        if (!this.showDropdown) {
+            return;
+        }
+        const dropdown = this.template.querySelector('.custom-dropdown');
+        if (dropdown && !dropdown.contains(event.target)) {
+            this.showDropdown = false;
+        }
+    }
+
     handleMenuSelect(event) {
         const selectedValue = event.currentTarget.dataset.value;
         this.showDropdown = false;

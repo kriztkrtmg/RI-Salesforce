@@ -1,7 +1,7 @@
 <template>
     <lightning-card>
         <c-loading-status is-loading={isLoading} message="Loading activities..."></c-loading-status>
-        <div class="slds-p-around_medium">
+        <div class="slds-p-around_medium" onclick={handleRootClick}>
             <!-- Search Bar -->
             <div class="search-container slds-m-bottom_medium">
                 <lightning-input
@@ -19,11 +19,6 @@
                 <div class="add-new-button">
                     <div class="custom-dropdown">
                         <button class="custom-dropdown-button" onclick={toggleDropdown}>
-                            <lightning-icon
-                                icon-name="utility:add"
-                                size="x-small"
-                                class="button-icon"
-                            ></lightning-icon>
                             <span class="button-text">Add New</span>
                             <span class="button-divider"></span>
                             <lightning-icon
