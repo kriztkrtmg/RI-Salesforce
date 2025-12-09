@@ -86,6 +86,8 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     get actions() {
         const startQuoting = { label: 'Start Quoting', eventName: 'exploremarkets' };
         const addQuote = { label: 'Add a Quote / Proposal', eventName: 'addquote' };
+        const isRemarketRecord =
+            this.recordType && this.recordType.toLowerCase().includes('remarket');
 
         // Special behavior for Written record types:
         // Show ONLY Start Quoting and Add a Quote / Proposal when:
@@ -108,13 +110,18 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
         }
 
         // All possible actions for non-Written records
-        const allActions = [
+        let allActions = [
             { label: 'Review Renewal', eventName: 'renewalpreparation' },
             startQuoting,
             addQuote,
             { label: 'Submit Policy', eventName: 'submitpolicy' },
             { label: 'Mark as Renewed', eventName: 'renew' }
         ];
+
+        // For Remarket record types, do not show "Submit Policy"
+        if (isRemarketRecord) {
+            allActions = allActions.filter(action => action.eventName !== 'submitpolicy');
+        }
 
         // Map statuses to allowed actions
         const allowedActionsByStatus = {
