@@ -356,6 +356,11 @@ export default class EmailSender extends LightningElement {
             });
     }
 
+    get isSendDisabled() {
+        // Disable while the email is sending
+        return this.isLoading;
+    }
+
     _sendEmail() {
         console.log('emailBody', this.emailBody);
         if (!this.selectedTemplateId && (!this.subject || !this.emailBody)) {

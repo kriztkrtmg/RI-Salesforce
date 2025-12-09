@@ -428,7 +428,11 @@
                     </h1>
                 </div>
                 <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-4">
-                    <c-ri_-send-email record-id={recordId} embedded-mode></c-ri_-send-email>
+                    <c-ri_-send-email
+                        record-id={recordId}
+                        embedded-mode
+                        oncloseparentmodal={closeModal}>
+                    </c-ri_-send-email>
                 </div>
             </div>
         </section>

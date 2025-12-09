@@ -214,7 +214,13 @@
                         <lightning-button label="Cancel" onclick={closeModal} style="margin-right: 10px;"></lightning-button>
                     </template>
                     <lightning-button label="Clear" onclick={clearForm} style="margin-right: 10px;"></lightning-button>
-                    <lightning-button label="Send" icon-name="utility:send" variant="brand" onclick={_sendEmail}></lightning-button>
+                    <lightning-button
+                        label="Send"
+                        icon-name="utility:send"
+                        variant="brand"
+                        onclick={_sendEmail}
+                        disabled={isSendDisabled}>
+                    </lightning-button>
                 </footer>
 
                 </div>
