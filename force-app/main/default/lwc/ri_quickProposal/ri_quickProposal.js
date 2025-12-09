@@ -1551,6 +1551,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						this.showToast("Success", `Quote created for carrier: ${this.carrierName}`, "success");
 						this.resetQuoteDetailsForm(); // Resets the form after processing
 						this.refreshPolicyDetail(this.proposalStatus);
+						this.refreshPolicyStatusCounts();
 
 					})
 					.catch((error) => {
@@ -2247,6 +2248,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.proposals = this.proposals.filter((proposal) => proposal.Id !== row.Id);
 				// Show success toast
 				this.showToast("Success", "Proposal deleted successfully", "success");
+				this.refreshPolicyStatusCounts();
 			})
 			.catch((error) => {
 				console.error("Error during deleting proposal:", error);
@@ -2343,6 +2345,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.showToast("Success", "Proposal updated successfully", "success");
 				refreshApex(this.wiredProposal);
 				this.refreshPolicyDetail(this.proposalEditStatus);
+				this.refreshPolicyStatusCounts();
 				this.closeEditModal();
 				this.isLoading = false;
 			})
@@ -2455,6 +2458,24 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			) && !this.isNewBusinessFlow) {
 			window.location.reload();
 		}
+	}
+
+	refreshPolicyStatusCounts() {
+		// Broadcast a message so sibling components (like status pills)
+		// can refresh their Apex wires without a full page reload.
+		const policyId = this.recordId || this.selectedPolicyId;
+		if (!policyId) {
+			return;
+		}
+		window.postMessage(
+			{
+				source: "ri_quickProposal",
+				action: "refreshActivities",
+				recordId: policyId,
+				timestamp: Date.now()
+			},
+			"*"
+		);
 	}
 
 	dispatchStatusChangeEvent() {
