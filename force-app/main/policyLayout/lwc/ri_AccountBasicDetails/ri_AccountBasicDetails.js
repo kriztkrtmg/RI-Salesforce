@@ -14,7 +14,7 @@ import PHONE_FIELD from '@salesforce/schema/Account.Phone';
 import NAMED_INSURED_FIELD from '@salesforce/schema/Account.VRNA__First_Name__c';
 import SHIPPING_STREET_FIELD from '@salesforce/schema/Account.ShippingStreet';
 import SHIPPING_CITY_FIELD from '@salesforce/schema/Account.ShippingCity';
-import SHIPPING_STATE_FIELD from '@salesforce/schema/Account.ShippingState';
+import SHIPPING_STATE_CODE_FIELD from '@salesforce/schema/Account.ShippingStateCode';
 import SHIPPING_POSTAL_CODE_FIELD from '@salesforce/schema/Account.ShippingPostalCode';
 import SHIPPING_COUNTRY_FIELD from '@salesforce/schema/Account.ShippingCountry';
 import TYPE_FIELD from '@salesforce/schema/Account.Type';
@@ -41,7 +41,7 @@ export default class RiAccountBasicDetails extends LightningElement {
     namedInsured;
     shippingStreet;
     shippingCity;
-    shippingState;
+    shippingStateCode;
     shippingPostalCode;
     shippingCountry;
 
@@ -76,7 +76,7 @@ export default class RiAccountBasicDetails extends LightningElement {
         NAMED_INSURED_FIELD,
         SHIPPING_STREET_FIELD,
         SHIPPING_CITY_FIELD,
-        SHIPPING_STATE_FIELD,
+        SHIPPING_STATE_CODE_FIELD,
         SHIPPING_POSTAL_CODE_FIELD,
         SHIPPING_COUNTRY_FIELD,
         DBA_FIELD,
@@ -97,7 +97,7 @@ export default class RiAccountBasicDetails extends LightningElement {
             this.namedInsured = getFieldValue(data, NAMED_INSURED_FIELD);
             this.shippingStreet = getFieldValue(data, SHIPPING_STREET_FIELD);
             this.shippingCity = getFieldValue(data, SHIPPING_CITY_FIELD);
-            this.shippingState = getFieldValue(data, SHIPPING_STATE_FIELD);
+            this.shippingStateCode = getFieldValue(data, SHIPPING_STATE_CODE_FIELD);
             this.shippingPostalCode = getFieldValue(data, SHIPPING_POSTAL_CODE_FIELD);
             this.shippingCountry = getFieldValue(data, SHIPPING_COUNTRY_FIELD);
             this.dba = getFieldValue(data, DBA_FIELD);
@@ -116,7 +116,7 @@ export default class RiAccountBasicDetails extends LightningElement {
             this.namedInsured = '';
             this.shippingStreet = '';
             this.shippingCity = '';
-            this.shippingState = '';
+            this.shippingStateCode = '';
             this.shippingPostalCode = '';
             this.shippingCountry = '';
             this.dba = '';
@@ -160,7 +160,7 @@ export default class RiAccountBasicDetails extends LightningElement {
         const parts = [
             this.shippingStreet,
             this.shippingCity,
-            this.shippingState ? `${this.shippingState} ${this.shippingPostalCode || ''}`.trim() : this.shippingPostalCode,
+            this.shippingStateCode ? `${this.shippingStateCode} ${this.shippingPostalCode || ''}`.trim() : this.shippingPostalCode,
             this.shippingCountry
         ].filter(part => part && part.trim());
         return parts.length > 0 ? parts.join(', ') : '--';

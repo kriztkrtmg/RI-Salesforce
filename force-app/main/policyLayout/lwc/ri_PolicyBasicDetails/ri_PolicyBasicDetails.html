@@ -7,197 +7,214 @@
 -->
 <template>
     <div class="policy-container slds-p-around_medium">
-        <div class="slds-grid slds-wrap slds-gutters">
-                <div class="slds-col slds-size_1-of-2">
-                    <div class="section-header">Policy Information</div>
-                    <div class="field-group">
-                        <span class="field-label">Policy Number</span>
-                        <div class="policy-number-section">
-                            <div class="policy-number-value">{getDisplayPolicyNumber}</div>
-                            <template if:true={hasPolicyNumber}>
-                                <div class="copy-button-container">
-                                    <lightning-button-icon
-                                        icon-name="utility:copy"
-                                        variant="border-filled"
-                                        size="x-small"
-                                        alternative-text="Copy Policy Number"
-                                        title="Copy Policy Number"
-                                        onclick={copyPolicyNumber}>
-                                    </lightning-button-icon>
-                                </div>
-                            </template>
-                        </div>
+        <!-- Section 1: Policy Information + Producer Info -->
+        <div class="headers-row">
+            <div class="section-header">Agency & Team</div>
+            <div class="section-header">Policy Information</div>
+        </div>
+        <div class="fields-grid">
+            <!-- Row 1: Agency | Status -->
+            <div class="field-group">
+                <span class="field-label">Agency</span>
+                <div class="field-value-bold">{getDisplayAgency}</div>
+            </div>
+            <div class="field-group">
+                <span class="field-label">Status</span>
+                <div class="field-value-bold">{getDisplayStatus}</div>
+            </div>
+
+            <!-- Row 2: Branch | Current Premium -->
+            <div class="field-group">
+                <span class="field-label">Branch</span>
+                <div class="field-value-bold">{getDisplayBranch}</div>
+            </div>
+            <div class="field-group">
+                <span class="field-label">Current Premium</span>
+                <template if:true={hasCurrentAnnualPremium}>
+                    <div class="premium-highlight">
+                        <lightning-formatted-number
+                            value={currentAnnualPremium}
+                            format-style="currency"
+                            currency-code="USD"
+                            class="premium-value">
+                        </lightning-formatted-number>
                     </div>
-                    <div class="field-group">
-                        <span class="field-label">Current Premium</span>
-                        <template if:true={hasCurrentAnnualPremium}>
-                            <div class="premium-highlight">
-                                <lightning-formatted-number
-                                    value={currentAnnualPremium}
-                                    format-style="currency"
-                                    currency-code="USD"
-                                    class="premium-value">
-                                </lightning-formatted-number>
-                            </div>
-                        </template>
-                        <template if:false={hasCurrentAnnualPremium}>
-                            <div class="field-value">--</div>
-                        </template>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Effective Date</span>
-                        <div class="field-value-bold">{getDisplayEffectiveDate}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Expiration Date</span>
-                        <div class="field-value-bold">{getDisplayExpiry}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Status</span>
-                        <div class="field-value-bold">{getDisplayStatus}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Record Type</span>
-                        <div class="field-value-bold">{getDisplayRecordType}</div>
-                    </div>
-                </div>
-                <div class="slds-col slds-size_1-of-2">
-                    <div class="section-header"></div>
-                    <div class="field-group">
-                        <template if:true={isHousePolicy}>
-                            <span class="field-label">House Policy</span>
-                            <div class="field-value-bold">Yes</div>
-                        </template>
-                        <template if:false={isHousePolicy}>
-                            <span class="field-label">Primary Producer</span>
-                            <div class="field-value">
-                                <template if:true={primaryProducerUrl}>
-                                    <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
-                                    <a href={primaryProducerUrl} target="_blank">{getDisplayPrimaryProducer}</a>
-                                </template>
-                                <template if:false={primaryProducerUrl}>
-                                    {getDisplayPrimaryProducer}
-                                </template>
-                            </div>
-                        </template>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Account Manager</span>
-                        <div class="field-value">
-                            <template if:true={accountManagerUrl}>
-                                <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
-                                <a href={accountManagerUrl} target="_blank">{getDisplayAccountManager}</a>
-                            </template>
-                            <template if:false={accountManagerUrl}>
-                                {getDisplayAccountManager}
-                            </template>
-                        </div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">CSR</span>
-                        <div class="field-value">
-                            <template if:true={csrUrl}>
-                                <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
-                                <a href={csrUrl} target="_blank">{getDisplayCsr}</a>
-                            </template>
-                            <template if:false={csrUrl}>
-                                {getDisplayCsr}
-                            </template>
-                        </div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Department</span>
-                        <div class="field-value-bold">{getDisplayDepartment}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Agency</span>
-                        <div class="field-value-bold">{getDisplayAgency}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Branch</span>
-                        <div class="field-value-bold">{getDisplayBranch}</div>
-                    </div>
-                    <template if:true={showOldProducer}>
-                        <div class="field-group">
-                            <span class="field-label">Old Producer</span>
-                            <div class="field-value-bold">{getDisplayOldProducer}</div>
+                </template>
+                <template if:false={hasCurrentAnnualPremium}>
+                    <div class="field-value">--</div>
+                </template>
+            </div>
+
+            <!-- Row 3: Department | Policy Number -->
+            <div class="field-group">
+                <span class="field-label">Department</span>
+                <div class="field-value-bold">{getDisplayDepartment}</div>
+            </div>
+            <div class="field-group">
+                <span class="field-label">Policy Number</span>
+                <div class="policy-number-section">
+                    <div class="policy-number-value">{getDisplayPolicyNumber}</div>
+                    <template if:true={hasPolicyNumber}>
+                        <div class="copy-button-container">
+                            <lightning-button-icon
+                                icon-name="utility:copy"
+                                variant="border-filled"
+                                size="x-small"
+                                alternative-text="Copy Policy Number"
+                                title="Copy Policy Number"
+                                onclick={copyPolicyNumber}>
+                            </lightning-button-icon>
                         </div>
                     </template>
                 </div>
             </div>
-            <hr class="section-divider">
-            <div class="slds-grid slds-wrap slds-gutters">
-                <div class="slds-col slds-size_1-of-2">
-                    <div class="field-group">
-                        <span class="field-label">Prior Policy</span>
-                        <div class="field-value">
-                            <template if:true={priorPolicyUrl}>
-                                <lightning-icon icon-name="standard:file" size="xx-small" class="link-icon"></lightning-icon>
-                                <a href={priorPolicyUrl} target="_blank">{getDisplayPriorPolicyName}</a>
-                            </template>
-                            <template if:false={priorPolicyUrl}>
-                                &mdash;
-                            </template>
-                        </div>
+
+            <!-- Row 4: Primary Producer | House Policy | Effective Date -->
+            <div class="field-group">
+                <template if:true={isHousePolicy}>
+                    <span class="field-label">House Policy</span>
+                    <div class="field-value-bold">Yes</div>
+                </template>
+                <template if:false={isHousePolicy}>
+                    <span class="field-label">Primary Producer</span>
+                    <div class="field-value">
+                        <template if:true={primaryProducerUrl}>
+                            <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
+                            <a href={primaryProducerUrl} target="_blank">{getDisplayPrimaryProducer}</a>
+                        </template>
+                        <template if:false={primaryProducerUrl}>
+                            {getDisplayPrimaryProducer}
+                        </template>
                     </div>
-                </div>
-                <div class="slds-col slds-size_1-of-2">
-                    <div class="field-group">
-                        <span class="field-label">Superseded By</span>
-                        <div class="field-value">
-                            <template if:true={supersededPolicyUrl}>
-                                <lightning-icon icon-name="standard:file" size="xx-small" class="link-icon"></lightning-icon>
-                                <a href={supersededPolicyUrl} target="_blank">{getDisplaySupersededPolicyName}</a>
-                            </template>
-                            <template if:false={supersededPolicyUrl}>
-                                &mdash;
-                            </template>
-                        </div>
-                    </div>
+                </template>
+            </div>
+            <div class="field-group">
+                <span class="field-label">Effective Date</span>
+                <div class="field-value-bold">{getDisplayEffectiveDate}</div>
+            </div>
+            
+            <!-- Row 5: Account Manager | Expiration Date -->
+            <div class="field-group">
+                <span class="field-label">Account Manager</span>
+                <div class="field-value">
+                    <template if:true={accountManagerUrl}>
+                        <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={accountManagerUrl} target="_blank">{getDisplayAccountManager}</a>
+                    </template>
+                    <template if:false={accountManagerUrl}>
+                        {getDisplayAccountManager}
+                    </template>
                 </div>
             </div>
-            <hr class="section-divider">
-            <div class="slds-grid slds-wrap slds-gutters">
-                <div class="slds-col slds-size_1-of-2">
-                    <div class="section-header">Risk Information</div>
-                    <div class="field-group">
-                        <span class="field-label">Risk Address</span>
-                        <div class="field-value address-section">
-                            {getRiskStreetAndCity}<br>{getRiskStateAndZip}<br>{getRiskAddressCountry}
-                        </div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Risk State</span>
-                        <div class="field-value-bold">{getDisplayRiskState}</div>
-                    </div>
-                </div>
-                <div class="slds-col slds-size_1-of-2">
-                    <div class="section-header">Carrier & Billing</div>
-                    <div class="field-group">
-                        <span class="field-label">Issuing Carrier</span>
-                        <div class="field-value">
-                            <template if:true={issuingCarrierUrl}>
-                                <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
-                                <a href={issuingCarrierUrl} target="_blank">{getDisplayIssuingCarrier}</a>
-                            </template>
-                            <template if:false={issuingCarrierUrl}>
-                                {getDisplayIssuingCarrier}
-                            </template>
-                        </div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Billing Company</span>
-                        <div class="field-value">
-                            <template if:true={billingCompanyUrl}>
-                                <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
-                                <a href={billingCompanyUrl} target="_blank">{getDisplayBillingCompany}</a>
-                            </template>
-                            <template if:false={billingCompanyUrl}>
-                                {getDisplayBillingCompany}
-                            </template>
-                        </div>
-                    </div>
+            <div class="field-group">
+                <span class="field-label">Expiration Date</span>
+                <div class="field-value-bold">{getDisplayExpiry}</div>
+            </div>
+            
+            <!-- Row 3: CSR | Record Type -->
+            <div class="field-group">
+                <span class="field-label">CSR</span>
+                <div class="field-value">
+                    <template if:true={csrUrl}>
+                        <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={csrUrl} target="_blank">{getDisplayCsr}</a>
+                    </template>
+                    <template if:false={csrUrl}>
+                        {getDisplayCsr}
+                    </template>
                 </div>
             </div>
+            <div class="field-group">
+                <span class="field-label">Record Type</span>
+                <div class="field-value-bold">{getDisplayRecordType}</div>
+            </div>
+            
+            <!-- Row 7: Old Producer (conditional) | (empty)  -->
+            <template if:true={showOldProducer}>
+                <div class="field-group">
+                    <span class="field-label">Old Producer</span>
+                    <div class="field-value-bold">{getDisplayOldProducer}</div>
+                </div>
+                <div class="field-group"></div>
+            </template>
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- Section 2: Prior Policy | Superseded By -->
+        <div class="fields-grid">
+            <div class="field-group">
+                <span class="field-label">Prior Policy</span>
+                <div class="field-value">
+                    <template if:true={priorPolicyUrl}>
+                        <lightning-icon icon-name="standard:file" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={priorPolicyUrl} target="_blank">{getDisplayPriorPolicyName}</a>
+                    </template>
+                    <template if:false={priorPolicyUrl}>
+                        &mdash;
+                    </template>
+                </div>
+            </div>
+            <div class="field-group">
+                <span class="field-label">Superseded By</span>
+                <div class="field-value">
+                    <template if:true={supersededPolicyUrl}>
+                        <lightning-icon icon-name="standard:file" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={supersededPolicyUrl} target="_blank">{getDisplaySupersededPolicyName}</a>
+                    </template>
+                    <template if:false={supersededPolicyUrl}>
+                        &mdash;
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- Section 3: Risk Information | Carrier & Billing -->
+        <div class="headers-row">
+            <div class="section-header">Risk Information</div>
+            <div class="section-header">Carrier & Billing</div>
+        </div>
+        
+        <div class="fields-grid">
+            <!-- Row 1: Risk Address | Issuing Carrier -->
+            <div class="field-group">
+                <span class="field-label">Risk Address</span>
+                <div class="field-value-bold address-section">
+                    {getRiskStreetAndCity}, {getRiskStateAndZip}, {getRiskAddressCountry}
+                </div>
+            </div>
+            <div class="field-group">
+                <span class="field-label">Issuing Carrier</span>
+                <div class="field-value">
+                    <template if:true={issuingCarrierUrl}>
+                        <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={issuingCarrierUrl} target="_blank">{getDisplayIssuingCarrier}</a>
+                    </template>
+                    <template if:false={issuingCarrierUrl}>
+                        {getDisplayIssuingCarrier}
+                    </template>
+                </div>
+            </div>
+            
+            <!-- Row 2: Risk State | Billing Company -->
+            <div class="field-group">
+                <!-- <span class="field-label">Risk State</span>
+                <div class="field-value-bold">{getDisplayRiskState}</div> -->                
+            </div>
+            <div class="field-group">
+                <span class="field-label">Billing Company</span>
+                <div class="field-value">
+                    <template if:true={billingCompanyUrl}>
+                        <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={billingCompanyUrl} target="_blank">{getDisplayBillingCompany}</a>
+                    </template>
+                    <template if:false={billingCompanyUrl}>
+                        {getDisplayBillingCompany}
+                    </template>
+                </div>
+            </div>
+        </div>
     </div>
 </template>

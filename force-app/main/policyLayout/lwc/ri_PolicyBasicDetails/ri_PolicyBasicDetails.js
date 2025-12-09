@@ -277,12 +277,18 @@ export default class RiPolicyBasicDetails extends LightningElement {
     get getRiskStateAndZip() {
         const state = this.riskAddressState || '';
         const zip = this.riskAddressPostalCode || '';
-        const combined = [state, zip].filter(part => part).join(' - ');
-        return combined || '--';
+        if (zip) {
+            return `${state} ${zip}`;
+        }
+        return state;
     }
 
     get getRiskAddressCountry() {
-        return this.riskAddressCountry || '--';
+        const countryCode = this.riskAddressCountry || '';
+        if (countryCode && countryCode === 'US') {
+            return 'United States';
+        }
+        return countryCode;
     }
 
     get getDisplayRiskState() {
