@@ -151,7 +151,7 @@
                         <a href={priorPolicyUrl} target="_blank">{getDisplayPriorPolicyName}</a>
                     </template>
                     <template if:false={priorPolicyUrl}>
-                        &mdash;
+                        {emptyValue}
                     </template>
                 </div>
             </div>
@@ -163,7 +163,7 @@
                         <a href={supersededPolicyUrl} target="_blank">{getDisplaySupersededPolicyName}</a>
                     </template>
                     <template if:false={supersededPolicyUrl}>
-                        &mdash;
+                        {emptyValue}
                     </template>
                 </div>
             </div>
@@ -182,7 +182,7 @@
             <div class="field-group">
                 <span class="field-label">Risk Address</span>
                 <div class="field-value-bold address-section">
-                    {getRiskStreetAndCity}, {getRiskStateAndZip}, {getRiskAddressCountry}
+                    {getRiskAddress}
                 </div>
             </div>
             <div class="field-group">

@@ -29,6 +29,7 @@ import SIC_FIELD from '@salesforce/schema/Account.Business_NAICS_Code__r.NAICS_S
 
 export default class RiAccountBasicDetails extends LightningElement {
     @api recordId; // This is the Policy record ID
+    emptyValue = '—';
 
     accountId; // Account ID from Policy
     // Account Information
@@ -52,7 +53,7 @@ export default class RiAccountBasicDetails extends LightningElement {
     naicsDescription;
     naicsIndustry;
     sic;
-
+    
     // First wire: Get Account ID from Policy
     @wire(getRecord, { recordId: '$recordId', fields: [POLICY_ACCOUNT_FIELD, DESCRIPTION_FIELD] })
     wiredPolicy({ error, data }) {
@@ -133,27 +134,27 @@ export default class RiAccountBasicDetails extends LightningElement {
     }
 
     get getDisplayTier() {
-        return this.tier || '--';
+        return this.tier || this.emptyValue;
     }
 
     get getDisplayAccountName() {
-        return this.accountName || '--';
+        return this.accountName || this.emptyValue;
     }
 
     get getDisplayEmail() {
-        return this.email || '--';
+        return this.email || this.emptyValue;
     }
 
     get getDisplayType() {
-        return this.type || '--';
+        return this.type || this.emptyValue;
     }
 
     get getDisplayPhone() {
-        return this.phone || '--';
+        return this.phone || this.emptyValue;
     }
 
     get getDisplayNamedInsured() {
-        return this.namedInsured || '--';
+        return this.namedInsured || this.emptyValue;
     }
 
     get getShippingAddress() {
@@ -163,20 +164,20 @@ export default class RiAccountBasicDetails extends LightningElement {
             this.shippingStateCode ? `${this.shippingStateCode} ${this.shippingPostalCode || ''}`.trim() : this.shippingPostalCode,
             this.shippingCountry
         ].filter(part => part && part.trim());
-        return parts.length > 0 ? parts.join(', ') : '--';
+        return parts.length > 0 ? parts.join(', ') : this.emptyValue;
     }
 
     get getDisplayDBA() {
-        return this.dba || '--';
+        return this.dba || this.emptyValue;
     }
 
     get getDisplayDescription() {
-        return this.description || '--';
+        return this.description || this.emptyValue;
     }
 
     get getTruncatedDescription() {
-        if (!this.description || this.description === '--') {
-            return '--';
+        if (!this.description || this.description === this.emptyValue) {
+            return this.emptyValue;
         }
         const descStr = String(this.description);
         if (descStr.length > 30) {
@@ -186,19 +187,19 @@ export default class RiAccountBasicDetails extends LightningElement {
     }
 
     get getDisplayNaicsCode() {
-        return this.naicsCode || '--';
+        return this.naicsCode || this.emptyValue;
     }
 
     get getDisplayNaicsDescription() {
-        return this.naicsDescription || '--';
+        return this.naicsDescription || this.emptyValue;
     }
 
     get getDisplayNaicsIndustry() {
-        return this.naicsIndustry || '--';
+        return this.naicsIndustry || this.emptyValue;
     }
 
     get getDisplaySic() {
-        return this.sic || '--';
+        return this.sic || this.emptyValue;
     }
 
     get isBusinessAccount() {

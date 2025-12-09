@@ -33,6 +33,7 @@ import BILLING_COMPANY_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__B
 
 export default class RiPolicyBasicDetails extends LightningElement {
     @api recordId;
+    emptyValue = '—';
 
     name;
     recordType;
@@ -67,7 +68,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
     issuingCarrierId;
     billingCompany;
     billingCompanyId;
-
+    
     @wire(getRecord, { recordId: '$recordId', fields: [
         NAME_FIELD,
         RECORDTYPE_FIELD,
@@ -208,39 +209,39 @@ export default class RiPolicyBasicDetails extends LightningElement {
         }
 
     get getDisplayPrimaryProducer() {
-        return this.primaryProducer || '--';
+        return this.primaryProducer || this.emptyValue;
     }
 
     get getDisplayAccountManager() {
-        return this.accountManager || '--';
+        return this.accountManager || this.emptyValue;
     }
 
     get getDisplayCsr() {
-        return this.csr || '--';
+        return this.csr || this.emptyValue;
     }
 
     get getDisplayDepartment() {
-        return this.department || '--';
+        return this.department || this.emptyValue;
     }
 
     get getDisplayAgency() {
-        return this.agency || '--';
+        return this.agency || this.emptyValue;
     }
 
     get getDisplayBranch() {
-        return this.branch || '--';
+        return this.branch || this.emptyValue;
     }
 
     get getDisplayOldProducer() {
-        return this.oldProducer || '--';
+        return this.oldProducer || this.emptyValue;
     }
 
     get getDisplayPolicyNumber() {
-        return this.policyNumber || '--';
+        return this.policyNumber || this.emptyValue;
     }
 
     get getDisplayRecordType() {
-        return this.recordType || '--';
+        return this.recordType || this.emptyValue;
     }
 
     get hasCurrentAnnualPremium() {
@@ -248,59 +249,50 @@ export default class RiPolicyBasicDetails extends LightningElement {
     }
 
     get getDisplayEffectiveDate() {
-        return this.effectiveDate || '--';
+        return this.effectiveDate || this.emptyValue;
     }
 
     get getDisplayExpiry() {
-        return this.expiry || '--';
+        return this.expiry || this.emptyValue;
     }
 
     get getDisplayStatus() {
-        return this.status || '--';
+        return this.status || this.emptyValue;
     }
 
     get getDisplayPriorPolicyName() {
-        return this.priorPolicyName || '--';
+        return this.priorPolicyName || this.emptyValue;
     }
 
     get getDisplaySupersededPolicyName() {
-        return this.supersededPolicyName || '--';
-    }
-
-    get getRiskStreetAndCity(){
-        const street = this.riskAddressStreet || '';
-        const city = this.riskAddressCity || '';
-        const combined = [street, city].filter(part => part).join(', ');
-        return combined || '--';
-    }
-
-    get getRiskStateAndZip() {
-        const state = this.riskAddressState || '';
-        const zip = this.riskAddressPostalCode || '';
-        if (zip) {
-            return `${state} ${zip}`;
-        }
-        return state;
-    }
-
-    get getRiskAddressCountry() {
-        const countryCode = this.riskAddressCountry || '';
-        if (countryCode && countryCode === 'US') {
-            return 'United States';
-        }
-        return countryCode;
+        return this.supersededPolicyName || this.emptyValue;
     }
 
     get getDisplayRiskState() {
-        return this.riskState || '--';
+        return this.riskState || this.emptyValue;
     }
 
     get getDisplayIssuingCarrier() {
-        return this.issuingCarrier || '--';
+        return this.issuingCarrier || this.emptyValue;
     }
 
     get getDisplayBillingCompany() {
-        return this.billingCompany || '--';
+        return this.billingCompany || this.emptyValue;
+    }
+
+    get getRiskAddress() {
+        const street = this.riskAddressStreet || '';
+        const city = this.riskAddressCity || '';
+
+        const state = this.riskAddressState || '';
+        const zip = this.riskAddressPostalCode || '';
+        const stateZip = state && zip ? `${state} ${zip}` : state;
+
+        const countryCode = this.riskAddressCountry || '';
+        const countryName = countryCode && countryCode === 'US' ? 'United States' : countryCode;
+
+        const combined = [street, city, stateZip, countryName].filter(part => part).join(', ');
+        return combined || this.emptyValue;
     }
 
     get hasPolicyNumber() {
