@@ -28,9 +28,19 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD, ACCOUNT_TYPE_FIELD, ACCOUNT_RECORD_FIELD] })
     wiredPolicy({ error, data }) {
         if (data) {
-            this.accountId = data.fields.VRNA__Account__c.value;
-            this.accountType = data.fields.VRNA__Account__r.value.fields.RecordType.value.fields.Name.value;
-            this.accountRecord = data.fields.VRNA__Account__c.value;
+            // Safely get accountId
+            this.accountId = data.fields.VRNA__Account__c?.value;
+            this.accountRecord = this.accountId;
+            
+            // Safely get accountType with null checks
+            const accountRelationship = data.fields.VRNA__Account__r?.value;
+            if (accountRelationship?.fields?.RecordType?.value?.fields?.Name?.value) {
+                this.accountType = accountRelationship.fields.RecordType.value.fields.Name.value;
+            } else {
+                this.accountType = null;
+            }
+            
+            // Set flow API name based on account type, default to Personal if account type is not accessible
             if (this.accountType && this.accountType.toLowerCase().includes('business')) {
                 this.flowApiName = 'Veruna_Commercial_Track';
             } else {
@@ -38,6 +48,9 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
             }
         } else if (error) {
             this.error = error;
+            this.accountId = undefined;
+            this.accountType = null;
+            this.accountRecord = undefined;
         }
     }
 
@@ -288,6 +301,10 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     }
 
     handleAddPolicyClick() {
+        if (!this.accountId) {
+            this.showToast('Error', 'Unable to access Account information. Please ensure you have the necessary permissions.', 'error');
+            return;
+        }
         this.isAddPolicyModalOpen = true;
         this.flowInputVariables = [
             { name: 'varAccountID', type: 'String', value: this.accountId },

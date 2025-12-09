@@ -1,6 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import { refreshApex } from "@salesforce/apex";
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getContactsOnAccount from '@salesforce/apex/RI_LinkedContactsController.getContactsOnAccount';
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 
@@ -71,6 +72,34 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
         this.showEditModal = false;
         this.editContactId = undefined;
         refreshApex(this.wiredContactsResult);
+    }
+
+    handleEditError(event) {
+        const error = event.detail;
+        let errorMessage = 'An error occurred while saving the contact.';
+        
+        // Extract error message - check detail first (specific validation message)
+        if (error.detail && typeof error.detail === 'string') {
+            errorMessage = error.detail;
+        }
+        // Fallback to errors array
+        else if (error.output?.errors?.[0]?.message) {
+            errorMessage = error.output.errors[0].message;
+        }
+        // Fallback to general message
+        else if (error.message) {
+            errorMessage = error.message;
+        }
+
+        // Display error toast
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title: 'Error Saving Contact',
+                message: errorMessage,
+                variant: 'error',
+                mode: 'sticky'
+            })
+        );
     }
 
     handleNewContactClick() {
