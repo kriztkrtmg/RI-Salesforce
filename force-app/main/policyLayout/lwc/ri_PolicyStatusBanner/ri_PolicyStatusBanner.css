@@ -116,13 +116,12 @@
 }
 
 .note-item {
-    padding: 5px 0px 0px 0px;  /* Remove left padding, let list handle it */
+    padding: 5px 0px;
     border-bottom: 1px solid #e5e7eb;
     list-style-position: outside;  /* Numbers outside the content */
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.5;
     color: #706e6b;
-    font-weight: 500;
     white-space: pre-wrap;
     word-break: break-word;
 }
