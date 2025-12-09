@@ -159,18 +159,18 @@
 }
 
 .note-tag.selected {
-    background-color: #bbdefb;
-    color: #0d47a1;
+    background-color: #f0baba;
+    color: #571118;
 }
 
 .email-tag.selected {
-    background-color: #fff3c4;
-    color: #856404;
+    background-color: #f8bbd0;
+    color: #880e4f;
 }
 
 .call-tag.selected {
-    background-color: #f8bbd0;
-    color: #880e4f;
+    background-color: #c8e6c9;
+    color: #295c2d;
 }
 
 .sms-tag.selected {
