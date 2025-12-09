@@ -19,14 +19,24 @@
                 <div class="field-value-bold">{getDisplayAgency}</div>
             </div>
             <div class="field-group">
-                <span class="field-label">Status</span>
-                <div class="field-value-bold">{getDisplayStatus}</div>
+                <span class="field-label">Record Type</span>
+                <div class="field-value-bold">{getDisplayRecordType}</div>
             </div>
 
             <!-- Row 2: Branch | Current Premium -->
             <div class="field-group">
                 <span class="field-label">Branch</span>
                 <div class="field-value-bold">{getDisplayBranch}</div>
+            </div>
+            <div class="field-group">
+                <span class="field-label">Status</span>
+                <div class="field-value-bold">{getDisplayStatus}</div>
+            </div>
+
+            <!-- Row 3: Department | Policy Number -->
+            <div class="field-group">
+                <span class="field-label">Department</span>
+                <div class="field-value-bold">{getDisplayDepartment}</div>
             </div>
             <div class="field-group">
                 <span class="field-label">Current Premium</span>
@@ -43,30 +53,6 @@
                 <template if:false={hasCurrentAnnualPremium}>
                     <div class="field-value">--</div>
                 </template>
-            </div>
-
-            <!-- Row 3: Department | Policy Number -->
-            <div class="field-group">
-                <span class="field-label">Department</span>
-                <div class="field-value-bold">{getDisplayDepartment}</div>
-            </div>
-            <div class="field-group">
-                <span class="field-label">Policy Number</span>
-                <div class="policy-number-section">
-                    <div class="policy-number-value">{getDisplayPolicyNumber}</div>
-                    <template if:true={hasPolicyNumber}>
-                        <div class="copy-button-container">
-                            <lightning-button-icon
-                                icon-name="utility:copy"
-                                variant="border-filled"
-                                size="x-small"
-                                alternative-text="Copy Policy Number"
-                                title="Copy Policy Number"
-                                onclick={copyPolicyNumber}>
-                            </lightning-button-icon>
-                        </div>
-                    </template>
-                </div>
             </div>
 
             <!-- Row 4: Primary Producer | House Policy | Effective Date -->
@@ -89,8 +75,22 @@
                 </template>
             </div>
             <div class="field-group">
-                <span class="field-label">Effective Date</span>
-                <div class="field-value-bold">{getDisplayEffectiveDate}</div>
+                <span class="field-label">Policy Number</span>
+                <div class="policy-number-section">
+                    <div class="policy-number-value">{getDisplayPolicyNumber}</div>
+                    <template if:true={hasPolicyNumber}>
+                        <div class="copy-button-container">
+                            <lightning-button-icon
+                                icon-name="utility:copy"
+                                variant="border-filled"
+                                size="x-small"
+                                alternative-text="Copy Policy Number"
+                                title="Copy Policy Number"
+                                onclick={copyPolicyNumber}>
+                            </lightning-button-icon>
+                        </div>
+                    </template>
+                </div>
             </div>
             
             <!-- Row 5: Account Manager | Expiration Date -->
@@ -107,8 +107,8 @@
                 </div>
             </div>
             <div class="field-group">
-                <span class="field-label">Expiration Date</span>
-                <div class="field-value-bold">{getDisplayExpiry}</div>
+                <span class="field-label">Effective Date</span>
+                <div class="field-value-bold">{getDisplayEffectiveDate}</div>
             </div>
             
             <!-- Row 3: CSR | Record Type -->
@@ -125,8 +125,8 @@
                 </div>
             </div>
             <div class="field-group">
-                <span class="field-label">Record Type</span>
-                <div class="field-value-bold">{getDisplayRecordType}</div>
+                <span class="field-label">Expiration Date</span>
+                <div class="field-value-bold">{getDisplayExpiry}</div>
             </div>
             
             <!-- Row 7: Old Producer (conditional) | (empty)  -->
