@@ -109,6 +109,11 @@
                 <label>HIG Insurance</label>
             </value>
             <value>
+                <fullName>Insurance Eagle, LLC</fullName>
+                <default>false</default>
+                <label>Insurance Eagle, LLC</label>
+            </value>
+            <value>
                 <fullName>Insurance Holding Co.</fullName>
                 <default>false</default>
                 <label>Insurance Holding Co.</label>
@@ -338,6 +343,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>HIG Advisors LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Insurance Eagle, LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
