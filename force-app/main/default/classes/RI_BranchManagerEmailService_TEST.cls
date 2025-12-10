@@ -13,8 +13,7 @@
  */
 @isTest
 private class RI_BranchManagerEmailService_TEST {
-    // Create Profile
-    private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Power User'].Id;
+    private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer' LIMIT 1].Id;
 
     /**
      * @description Sets up test data including users, employee accounts, agencies, agency members, and policies
