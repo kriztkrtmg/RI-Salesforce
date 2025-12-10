@@ -77,8 +77,8 @@ export default class RiScreenCapture extends LightningElement {
             }
 
             // Optional compression: downscale + JPEG quality
-            const scaled = this.downscaleCanvas(canvas, 1024, 576);
-            const quality = 0.5; // 0–1, lower = smaller
+            const scaled = this.downscaleCanvas(canvas, 1024, 720);
+            const quality = 0.6; // 0–1, lower = smaller
             const dataUrl = scaled.toDataURL('image/jpeg', quality);
             const base64 = dataUrl.split(',')[1];
 

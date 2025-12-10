@@ -75,8 +75,8 @@
                     <type>decorator</type>
                     <value>450</value>
                 </componentInstanceProperties>
-                <componentName>helpmev1</componentName>
-                <identifier>helpmev1</identifier>
+                <componentName>ri_HelpmeEnhanced</componentName>
+                <identifier>ri_HelpmeEnhanced</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

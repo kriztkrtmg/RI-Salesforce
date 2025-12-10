@@ -6,7 +6,7 @@ import USER_ID from '@salesforce/user/Id';
 import FORM_FACTOR from '@salesforce/client/formFactor';
 import { parseBrowser, detectOSFromUA, getDeviceType } from './browserUtils';
 
-export default class Helpmev1 extends NavigationMixin(LightningElement) {
+export default class Ri_HelpmeEnhanced extends NavigationMixin(LightningElement) {
     @api recordId;
     objectApiName = 'HelpMe__c';
     isSubmitting = false;
