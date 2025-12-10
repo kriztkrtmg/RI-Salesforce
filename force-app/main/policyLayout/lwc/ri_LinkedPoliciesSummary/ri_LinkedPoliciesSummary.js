@@ -163,7 +163,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
             documentRequestRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/Document_Requests__r/view`,
             claimRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/VRNA__Claims6__r/view`,
             changeRequestRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/VRNA__Change_Requests_Endorsements__r/view`,
-            openTasksRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/Tasks/view`,
+            openTasksRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/OpenActivities/view`,
             statusPillClass: this.getStatusPillClass(policy.status),
             shortEffectiveDate: this.formatShortDate(policy.effectiveDate),
             isFuturePolicy: policy.effectiveDate > new Date(),
@@ -229,7 +229,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     }
 
     get policiesCount() {
-        return this.policies && this.policies.length > 0? `- (${this.policies.length})` : '';
+        return this.policies && this.policies.length > 0? `(${this.policies.length})` : '';
     }
 
     handleSectionToggle(event) {

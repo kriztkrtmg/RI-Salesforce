@@ -54,7 +54,7 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
     }
 
     get contactsCount() {
-        return this.contacts && this.contacts.length > 0? `- (${this.contacts.length})` : '';
+        return this.contacts && this.contacts.length > 0? `(${this.contacts.length})` : '';
     }
 
     handleEditContact(event) {
