@@ -4,6 +4,7 @@
     <deleteConstraint>SetNull</deleteConstraint>
     <deprecated>false</deprecated>
     <externalId>false</externalId>
+    <inlineHelpText>If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com.</inlineHelpText>
     <label>Billing Company</label>
     <lookupFilter>
         <active>true</active>

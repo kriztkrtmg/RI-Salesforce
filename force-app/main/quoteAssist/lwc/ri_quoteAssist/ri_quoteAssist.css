@@ -1,0 +1,322 @@
+/**
+ * Quote Assist Modal Component Styles
+ * Clean & Professional Design
+ */
+
+/* ============================================
+   CSS Variables & Theme Colors
+   ============================================ */
+:host {
+    --primary-color: #0176d3;
+    --success-color: #04844b;
+    --error-color: #c23934;
+    --text-primary: #181818;
+    --text-tertiary: #3e3e3c;
+    --bg-primary: #ffffff;
+    --bg-secondary: #f3f2f2;
+    --bg-secondary-gradient-start: #f3f2f2;
+    --bg-secondary-gradient-end: #e8e6e5;
+    --border-color: #dddbda;
+    --border-radius: 0.5rem;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.12);
+    
+    /* Header gradient colors */
+    --header-gradient-start: #a8c8e8;
+    --header-gradient-end: #7ba3d3;
+    --header-text-color: #ffffff;
+    
+    /* Message colors */
+    --error-bg-start: #fef7f7;
+    --error-bg-end: #fdeeee;
+    --success-bg-start: #f0f8f0;
+    --success-bg-end: #e6f5eb;
+    
+    /* Focus ring */
+    --focus-ring-color: rgba(1, 118, 211, 0.1);
+}
+
+/* ============================================
+   Main Container
+   ============================================ */
+.quote-assist-container {
+    background: var(--bg-primary);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    position: relative;
+}
+
+/* ============================================
+   Custom Header with Gradient
+   ============================================ */
+.custom-header {
+    background: linear-gradient(135deg, var(--header-gradient-start) 0%, var(--header-gradient-end) 100%);
+    padding: 1.5rem 1.25rem;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header-icon {
+    --slds-c-icon-color-foreground-default: var(--header-text-color);
+    flex-shrink: 0;
+}
+
+.header-text {
+    flex: 1;
+}
+
+.header-title {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--header-text-color);
+    line-height: 1.2;
+}
+
+.header-subtitle {
+    margin: 0.25rem 0 0 0;
+    font-size: 0.875rem;
+    color: var(--header-text-color);
+    opacity: 0.95;
+    line-height: 1.4;
+}
+
+/* ============================================
+   Content Wrapper
+   ============================================ */
+.content-wrapper {
+    padding: 1rem 1.25rem 1.25rem;
+    background: var(--bg-primary);
+    position: relative;
+}
+
+.form-content-wrapper {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 1.25rem;
+    position: relative;
+}
+
+.form-content-wrapper.submitting {
+    filter: blur(2px);
+    pointer-events: none;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+}
+
+.form-buttons button {
+    align-items: center;
+    justify-content: center;
+}
+
+/* ============================================
+   Loading State
+   ============================================ */
+.loading-container {
+    min-height: 4rem;
+    padding: 2rem 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ============================================
+   Form Fields
+   ============================================ */
+.form-field {
+    margin-bottom: 1.25rem;
+}
+
+.form-field:last-of-type {
+    margin-bottom: 0;
+}
+
+/* Input styling - Consolidated */
+lightning-input,
+lightning-textarea,
+lightning-combobox {
+    --slds-c-input-spacing-block-start: 0.625rem;
+    --slds-c-input-spacing-block-end: 0.625rem;
+    --slds-c-input-radius-border: var(--border-radius);
+    --slds-c-input-color-background: var(--bg-primary);
+}
+
+/* Combobox specific fixes */
+lightning-combobox {
+    display: block;
+}
+
+lightning-combobox .slds-combobox__input {
+    border-radius: var(--border-radius);
+    padding: 0.625rem 0.75rem;
+}
+
+lightning-combobox .slds-combobox__input-value {
+    padding: 0;
+}
+
+/* Ensure input fields have rounded corners */
+lightning-input .slds-input,
+lightning-textarea .slds-textarea {
+    border-radius: var(--border-radius);
+}
+
+/* ============================================
+   Queue Display
+   ============================================ */
+.queue-display {
+    padding: 0.875rem 1rem;
+    background: linear-gradient(135deg, var(--bg-secondary-gradient-start) 0%, var(--bg-secondary-gradient-end) 100%);
+    border-radius: var(--border-radius);
+    font-size: 0.8125rem;
+    color: var(--text-tertiary);
+    line-height: 1.5;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.queue-display strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* ============================================
+   Messages (Error/Success)
+   ============================================ */
+.message-container {
+    margin-bottom: 1rem;
+}
+
+.message-box {
+    padding: 0.875rem 1rem;
+    border-radius: var(--border-radius);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    box-shadow: var(--shadow-md);
+}
+
+.message-box .slds-media {
+    display: flex;
+    align-items: center;
+}
+
+.message-box .slds-media__figure {
+    margin-right: 0.75rem;
+    flex-shrink: 0;
+}
+
+.message-box .slds-media__body {
+    flex: 1;
+    color: inherit;
+    font-weight: 500;
+}
+
+.message-box .slds-text-body_small {
+    color: inherit;
+    margin: 0;
+    padding: 0;
+}
+
+.message-error {
+    background: linear-gradient(135deg, var(--error-bg-start) 0%, var(--error-bg-end) 100%);
+    border-left: 4px solid var(--error-color);
+    color: var(--error-color);
+}
+
+.message-success {
+    background: linear-gradient(135deg, var(--success-bg-start) 0%, var(--success-bg-end) 100%);
+    border-left: 4px solid var(--success-color);
+    color: var(--success-color);
+}
+
+/* ============================================
+   Submission Overlay
+   ============================================ */
+.submission-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    border-radius: var(--border-radius);
+}
+
+.submission-spinner-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.submission-message {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+/* ============================================
+   Focus States
+   ============================================ */
+lightning-input:focus-within,
+lightning-textarea:focus-within,
+lightning-combobox:focus-within {
+    border-radius: var(--border-radius);
+}
+
+lightning-input:focus-within .slds-input,
+lightning-textarea:focus-within .slds-textarea,
+lightning-combobox:focus-within .slds-combobox__input {
+    border-radius: var(--border-radius);
+    box-shadow: 0 0 0 3px var(--focus-ring-color);
+    outline: none;
+}
+
+/* ============================================
+   Responsive Enhancements
+   ============================================ */
+@media (max-width: 768px) {
+    .content-wrapper {
+        padding: 0.75rem 1rem;
+    }
+    
+    .custom-header {
+        padding: 1.25rem 1rem;
+    }
+    
+    .header-title {
+        font-size: 1.5rem;
+    }
+    
+    .header-subtitle {
+        font-size: 0.8125rem;
+    }
+    
+    .form-content-wrapper {
+        padding: 1rem;
+    }
+}

@@ -433,6 +433,9 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
             case 'updatefollowup':
                 this.handleOpenUpdateFollowUpModal();
                 break;
+            case 'quoteassist':
+                this.handleOpenQuoteAssistModal();
+                break;
         }
     }
 
@@ -536,6 +539,15 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
     handleCloseRemarketModal() {
         this.modals.remarket = false;
         this.refreshTable();
+    }
+
+    handleOpenQuoteAssistModal() {
+        this.modals.quoteAssist = true;
+        logInteraction({ actionName: 'Quote Assist Button', apiPath: 'Renewal_Pipeline', description: 'Quote Assist button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseQuoteAssistModal() {
+        this.modals.quoteAssist = false;
     }
 
     handleRenewalPrepCompleted(event) {

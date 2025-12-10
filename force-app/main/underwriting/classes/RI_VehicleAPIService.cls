@@ -62,7 +62,7 @@ public with sharing class RI_VehicleAPIService {
         }
 
         String endpoint =
-            '/precis/impl/api/v1/vehicles/body-types?year=' +
+            '/precis/impl/api/v1/vehicles/attributes?year=' +
             EncodingUtil.urlEncode(year, 'UTF-8') +
             '&make=' +
             EncodingUtil.urlEncode(make, 'UTF-8') +
@@ -77,6 +77,7 @@ public with sharing class RI_VehicleAPIService {
      * @param operationName The name of the operation for error messages
      * @return List<Map<String, String>> List of options with label and value
      */
+    @SuppressWarnings('PMD.ApexSuggestUsingNamedCred')
     private static List<Map<String, String>> fetchVehicleData(String endpoint, String operationName) {
         try {
             String baseUrl = getBaseUrl();
@@ -86,6 +87,9 @@ public with sharing class RI_VehicleAPIService {
             request.setEndpoint(fullEndpoint);
             request.setMethod('GET');
             request.setHeader('Content-Type', 'application/json');
+            // Using manual Authorization header as base URL comes from custom settings
+            // Named credentials would require refactoring to use a static endpoint
+            request.setHeader('Authorization', getToken());
             request.setTimeout(30000);
 
             Http http = new Http();
@@ -141,5 +145,13 @@ public with sharing class RI_VehicleAPIService {
             // Fallback to QA URL
             return 'https://qa.api.vrna.renegadeinsurance.com';
         }
+    }
+
+    /**
+     * @description Get the Bearer token for API authentication
+     * @return String The Bearer token
+     */
+    private static String getToken() {
+        return 'Bearer ' + RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
     }
 }

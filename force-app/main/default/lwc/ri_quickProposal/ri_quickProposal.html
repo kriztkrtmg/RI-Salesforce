@@ -192,6 +192,7 @@
 												value={proposalEditCarrier}
 												onchange={handleCarrierEditChange}
 												filter={carrierAccountFilterCriteria}
+												field-level-help="If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
 												required
 											></lightning-record-picker>
 											<lightning-record-picker
@@ -202,6 +203,7 @@
 												value={proposalEditBillingCompany}
 												onchange={handleBillingCompanyEditChange}
 												filter={billingCompanyAccountFilterCriteria}
+												field-level-help="If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
 											></lightning-record-picker>
 
 											<lightning-input
@@ -643,6 +645,7 @@
 						<lightning-record-picker
 							key={selectedCarrierAccountId}
 							label="Issuing Carrier:"
+							field-level-help="If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
 							placeholder="Search Carrier Account..."
 							object-api-name="Account"
 							value={selectedCarrierAccountId}
@@ -660,6 +663,7 @@
 							onchange={handleBillingCompanySelectChange}
 							filter={billingCompanyAccountFilterCriteria}
 							data-id="billingCompanyPicker"
+							field-level-help="If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
 						></lightning-record-picker>
 						<lightning-input
 							data-id="quotePremiumAmount"

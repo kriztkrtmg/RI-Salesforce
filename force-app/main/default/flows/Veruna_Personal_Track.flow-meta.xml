@@ -4,7 +4,7 @@
         <name>Redirect_user_to_newly_created_policy</name>
         <label>Redirect user to newly created policy</label>
         <locationX>50</locationX>
-        <locationY>2420</locationY>
+        <locationY>2528</locationY>
         <actionName>c:ri_RedirectToPolicyQuickCreate</actionName>
         <actionType>component</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -21,7 +21,7 @@
     <assignments>
         <name>Assign_Record_Type_To_Policy_Variable</name>
         <label>Assign Record Type To Policy Variable</label>
-        <locationX>3391</locationX>
+        <locationX>4001</locationX>
         <locationY>242</locationY>
         <assignmentItems>
             <assignToReference>varPolicyRecord.RecordTypeId</assignToReference>
@@ -38,7 +38,7 @@
         <name>Assign_Risk_State</name>
         <label>Assign Risk State</label>
         <locationX>2764</locationX>
-        <locationY>1322</locationY>
+        <locationY>1430</locationY>
         <assignmentItems>
             <assignToReference>RiskState</assignToReference>
             <operator>Assign</operator>
@@ -55,7 +55,7 @@
         <name>Assign_Selected_Account_Id</name>
         <label>Assign Selected Account Id</label>
         <locationX>2236</locationX>
-        <locationY>674</locationY>
+        <locationY>782</locationY>
         <assignmentItems>
             <assignToReference>varAccountID</assignToReference>
             <operator>Assign</operator>
@@ -78,7 +78,7 @@
         <name>Store_Updated_Policy_ID</name>
         <label>Store Updated Policy ID</label>
         <locationX>182</locationX>
-        <locationY>2204</locationY>
+        <locationY>2312</locationY>
         <assignmentItems>
             <assignToReference>varPolicyID</assignToReference>
             <operator>Assign</operator>
@@ -94,7 +94,7 @@
         <name>Update_Account_Manager_Variable</name>
         <label>Update Account Manager Variable</label>
         <locationX>842</locationX>
-        <locationY>2528</locationY>
+        <locationY>2636</locationY>
         <assignmentItems>
             <assignToReference>varAcctMgrID</assignToReference>
             <operator>Assign</operator>
@@ -117,7 +117,7 @@
         <name>Use_Existing_Account_Assignment</name>
         <label>Use Existing Account Assignment</label>
         <locationX>2500</locationX>
-        <locationY>998</locationY>
+        <locationY>1106</locationY>
         <assignmentItems>
             <assignToReference>varAccountID</assignToReference>
             <operator>Assign</operator>
@@ -302,7 +302,7 @@
         <name>Account_Exists_Decision</name>
         <label>Account Exists Decision</label>
         <locationX>2632</locationX>
-        <locationY>890</locationY>
+        <locationY>998</locationY>
         <defaultConnector>
             <targetReference>QF_Create_Account</targetReference>
         </defaultConnector>
@@ -328,7 +328,7 @@
         <name>Account_Manager_is_empty</name>
         <label>Account Manager is empty?</label>
         <locationX>1260</locationX>
-        <locationY>2204</locationY>
+        <locationY>2312</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create_Producer_with_AM</targetReference>
         </defaultConnector>
@@ -357,11 +357,66 @@
         </rules>
     </decisions>
     <decisions>
+        <description>Validates that all required address fields (Street, City, State, Zip) are populated before proceeding</description>
+        <name>All_Address_Fields_Available</name>
+        <label>All Address Fields Available?</label>
+        <locationX>4001</locationX>
+        <locationY>458</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>QF_Info_Screen</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Incomplete</defaultConnectorLabel>
+        <rules>
+            <name>Address_Complete</name>
+            <conditionLogic>(1 AND 2 AND 3 AND 4) OR 5</conditionLogic>
+            <conditions>
+                <leftValueReference>accountRecord.ShippingStreet</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>accountRecord.ShippingCity</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>accountRecord.ShippingStateCode</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>accountRecord.ShippingPostalCode</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varAccountRecord.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Is_Policy_Coverage_Type_Available</targetReference>
+            </connector>
+            <label>Address Complete</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Find the empoyee record for logged in user.</description>
         <name>Employee_record_found</name>
         <label>Employee record found?</label>
         <locationX>974</locationX>
-        <locationY>2420</locationY>
+        <locationY>2528</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create_Producer_with_AM</targetReference>
         </defaultConnector>
@@ -386,7 +441,7 @@
         <name>Is_Account_Selected</name>
         <label>Is Account Selected?</label>
         <locationX>2434</locationX>
-        <locationY>566</locationY>
+        <locationY>674</locationY>
         <defaultConnector>
             <targetReference>Look_Up_Account_Record_Type</targetReference>
         </defaultConnector>
@@ -411,7 +466,7 @@
         <name>Is_Policy_Coverage_Type_Available</name>
         <label>Is Policy/Coverage Type Available?</label>
         <locationX>3391</locationX>
-        <locationY>458</locationY>
+        <locationY>566</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <targetReference>QF_Info_Screen</targetReference>
@@ -437,7 +492,7 @@
         <name>Is_User_Account_Manager</name>
         <label>Is User Account Manager</label>
         <locationX>2514</locationX>
-        <locationY>2204</locationY>
+        <locationY>2312</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create</targetReference>
         </defaultConnector>
@@ -484,7 +539,7 @@
         <name>Policy_Exists_Decision</name>
         <label>Policy Exists Decision</label>
         <locationX>2434</locationX>
-        <locationY>1772</locationY>
+        <locationY>1880</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <targetReference>QF_Producer_Check</targetReference>
@@ -510,7 +565,7 @@
         <name>QF_AnotherLOB</name>
         <label>AnotherLOB</label>
         <locationX>1359</locationX>
-        <locationY>3824</locationY>
+        <locationY>3932</locationY>
         <defaultConnector>
             <targetReference>QF_Producer_Check_Account</targetReference>
         </defaultConnector>
@@ -536,7 +591,7 @@
         <name>QF_House_Account_Check_LOB</name>
         <label>House Account LOB</label>
         <locationX>1359</locationX>
-        <locationY>3476</locationY>
+        <locationY>3584</locationY>
         <defaultConnector>
             <targetReference>QF_CreateLOB_Producer</targetReference>
         </defaultConnector>
@@ -561,7 +616,7 @@
         <name>QF_Need_LOB</name>
         <label>Need LOB</label>
         <locationX>1887</locationX>
-        <locationY>3152</locationY>
+        <locationY>3260</locationY>
         <defaultConnector>
             <targetReference>QF_Update_Premium</targetReference>
         </defaultConnector>
@@ -586,7 +641,7 @@
         <name>QF_Producer_Check</name>
         <label>HasProducer</label>
         <locationX>1887</locationX>
-        <locationY>2096</locationY>
+        <locationY>2204</locationY>
         <defaultConnector>
             <targetReference>Is_User_Account_Manager</targetReference>
         </defaultConnector>
@@ -611,7 +666,7 @@
         <name>QF_Producer_Check_Account</name>
         <label>HasProducerForAccount</label>
         <locationX>1887</locationX>
-        <locationY>4166</locationY>
+        <locationY>4274</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <targetReference>Redirect_or_not</targetReference>
@@ -637,7 +692,7 @@
         <name>Redirect_or_not</name>
         <label>Redirect or not?</label>
         <locationX>182</locationX>
-        <locationY>2312</locationY>
+        <locationY>2420</locationY>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Redirect</name>
@@ -659,7 +714,7 @@
         <name>User_Decision_Path</name>
         <label>User Decision Path</label>
         <locationX>1034</locationX>
-        <locationY>1988</locationY>
+        <locationY>2096</locationY>
         <defaultConnector>
             <targetReference>QF_Producer_Check</targetReference>
         </defaultConnector>
@@ -843,7 +898,7 @@ IF(
         <name>QF_Create_Account</name>
         <label>Create Account</label>
         <locationX>2764</locationX>
-        <locationY>998</locationY>
+        <locationY>1106</locationY>
         <assignRecordIdToReference>varAccountID</assignRecordIdToReference>
         <connector>
             <targetReference>Look_Up_Contact_Record_Type</targetReference>
@@ -1002,7 +1057,7 @@ IF(
         <name>QF_Create_Contact</name>
         <label>Create Contact</label>
         <locationX>2764</locationX>
-        <locationY>1214</locationY>
+        <locationY>1322</locationY>
         <connector>
             <targetReference>Assign_Risk_State</targetReference>
         </connector>
@@ -1058,7 +1113,7 @@ IF(
         <name>QF_CreateLOB_House</name>
         <label>CreateLOB HOUSE</label>
         <locationX>1095</locationX>
-        <locationY>3584</locationY>
+        <locationY>3692</locationY>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
         </connector>
@@ -1138,7 +1193,7 @@ IF(
         <name>QF_CreateLOB_Producer</name>
         <label>CreateLOB PRODUCER</label>
         <locationX>1623</locationX>
-        <locationY>3584</locationY>
+        <locationY>3692</locationY>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
         </connector>
@@ -1218,7 +1273,7 @@ IF(
         <name>QF_Policy_Create</name>
         <label>Policy Create HOUSE</label>
         <locationX>3042</locationX>
-        <locationY>2312</locationY>
+        <locationY>2420</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -1299,7 +1354,7 @@ IF(
         <name>QF_Policy_Create_Producer_with_AM</name>
         <label>Policy Create PRODUCER with AM</label>
         <locationX>1260</locationX>
-        <locationY>2804</locationY>
+        <locationY>2912</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -1392,7 +1447,7 @@ IF(
         <name>QF_Policy_Create_with_AM</name>
         <label>Policy Create HOUSE with AM</label>
         <locationX>2514</locationX>
-        <locationY>2312</locationY>
+        <locationY>2420</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -1479,7 +1534,7 @@ IF(
         <name>QF_Policy_Create_with_input_AM</name>
         <label>Policy Create HOUSE with input AM</label>
         <locationX>1986</locationX>
-        <locationY>2312</locationY>
+        <locationY>2420</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -1566,7 +1621,7 @@ IF(
         <name>Check_Existing_Account</name>
         <label>Check Existing Account</label>
         <locationX>2632</locationX>
-        <locationY>782</locationY>
+        <locationY>890</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Account_Exists_Decision</targetReference>
@@ -1607,7 +1662,7 @@ IF(
         <name>Check_Existing_Policy</name>
         <label>Check Existing Policy</label>
         <locationX>2434</locationX>
-        <locationY>1664</locationY>
+        <locationY>1772</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Policy_Exists_Decision</targetReference>
@@ -1659,7 +1714,7 @@ IF(
         <name>Get_Employee_Record</name>
         <label>Get Employee Record</label>
         <locationX>974</locationX>
-        <locationY>2312</locationY>
+        <locationY>2420</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Employee_record_found</targetReference>
@@ -1693,7 +1748,7 @@ IF(
         <name>Look_Up_Account_Record_Type</name>
         <label>Look Up Account Record Type</label>
         <locationX>2632</locationX>
-        <locationY>674</locationY>
+        <locationY>782</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Check_Existing_Account</targetReference>
@@ -1737,7 +1792,7 @@ IF(
         <name>Look_Up_Contact_Record_Type</name>
         <label>Look Up Contact Record Type</label>
         <locationX>2764</locationX>
-        <locationY>1106</locationY>
+        <locationY>1214</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>QF_Create_Contact</targetReference>
@@ -1777,7 +1832,7 @@ IF(
     <recordLookups>
         <name>Look_Up_Prospective_PL_Record_Type</name>
         <label>Look Up Prospective PL Record Type</label>
-        <locationX>3391</locationX>
+        <locationX>4001</locationX>
         <locationY>134</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1817,7 +1872,7 @@ IF(
         <name>QF_Check_For_Package</name>
         <label>Check For Package</label>
         <locationX>1887</locationX>
-        <locationY>3044</locationY>
+        <locationY>3152</locationY>
         <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>QF_Need_LOB</targetReference>
@@ -1851,7 +1906,7 @@ IF(
         <name>QF_Look_Up_PL_LOB_Record_Type</name>
         <label>Look Up PL LOB Record Type</label>
         <locationX>1359</locationX>
-        <locationY>3260</locationY>
+        <locationY>3368</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Add_LOB</targetReference>
@@ -1892,7 +1947,7 @@ IF(
         <name>Add_Producer_to_Account</name>
         <label>Add Producer to Account</label>
         <locationX>1623</locationX>
-        <locationY>4274</locationY>
+        <locationY>4382</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Redirect_or_not</targetReference>
@@ -1921,7 +1976,7 @@ IF(
         <name>QF_Update_Premium</name>
         <label>Update Premium and Carrier</label>
         <locationX>2415</locationX>
-        <locationY>3260</locationY>
+        <locationY>3368</locationY>
         <connector>
             <targetReference>QF_Producer_Check_Account</targetReference>
         </connector>
@@ -1955,7 +2010,7 @@ IF(
         <name>Update_Existing_Policy</name>
         <label>Update Existing Policy</label>
         <locationX>182</locationX>
-        <locationY>2096</locationY>
+        <locationY>2204</locationY>
         <connector>
             <targetReference>Store_Updated_Policy_ID</targetReference>
         </connector>
@@ -1994,7 +2049,7 @@ IF(
         <name>Add_LOB</name>
         <label>Add LOB</label>
         <locationX>1359</locationX>
-        <locationY>3368</locationY>
+        <locationY>3476</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
@@ -2045,7 +2100,7 @@ IF(
             <choiceReferences>No</choiceReferences>
             <dataType>String</dataType>
             <defaultSelectedChoiceReference>No</defaultSelectedChoiceReference>
-            <fieldText>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Do you need to add another line of business?&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
+            <fieldText>&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Do you need to add another line of business?&lt;/B&gt;&lt;/FONT&gt;</fieldText>
             <fieldType>DropdownBox</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
@@ -2058,7 +2113,7 @@ IF(
         <name>Error_Screen</name>
         <label>Error Screen</label>
         <locationX>578</locationX>
-        <locationY>2204</locationY>
+        <locationY>2312</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
@@ -2073,13 +2128,13 @@ IF(
     <screens>
         <name>QF_Info_Screen</name>
         <label>Info Screen</label>
-        <locationX>3391</locationX>
+        <locationX>4001</locationX>
         <locationY>350</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
         <connector>
-            <targetReference>Is_Policy_Coverage_Type_Available</targetReference>
+            <targetReference>All_Address_Fields_Available</targetReference>
         </connector>
         <fields>
             <name>Branding</name>
@@ -2299,6 +2354,49 @@ IF(
             <objectFieldReference>accountRecord.ShippingAddress</objectFieldReference>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <name>Address_Required_Message</name>
+            <fieldText>&lt;p&gt;&lt;span style=&quot;color: rgb(221, 10, 10);&quot;&gt;All Physical Address Fields are Required.&lt;/span&gt;&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+            <visibilityRule>
+                <conditionLogic>(1 OR 2 OR 3 OR 4) AND 5</conditionLogic>
+                <conditions>
+                    <leftValueReference>accountRecord.ShippingStreet</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+                <conditions>
+                    <leftValueReference>accountRecord.ShippingCity</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+                <conditions>
+                    <leftValueReference>accountRecord.ShippingStateCode</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+                <conditions>
+                    <leftValueReference>accountRecord.ShippingPostalCode</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
                 <conditions>
                     <leftValueReference>varAccountRecord.Id</leftValueReference>
                     <operator>IsNull</operator>
@@ -2570,7 +2668,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <name>Show_Existing_Policies_Screen</name>
         <label>Review Existing Policies</label>
         <locationX>1034</locationX>
-        <locationY>1880</locationY>
+        <locationY>1988</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
@@ -2597,7 +2695,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <showHeader>false</showHeader>
     </screens>
     <start>
-        <locationX>3265</locationX>
+        <locationX>3875</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Look_Up_Prospective_PL_Record_Type</targetReference>
