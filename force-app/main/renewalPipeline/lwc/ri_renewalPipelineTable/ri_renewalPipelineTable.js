@@ -221,7 +221,8 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
         productOfferings: false,
         communication: false,
         remarket: false,
-        updateFollowUp: false
+        updateFollowUp: false,
+        quoteAssist: false
     };
     @track actionRow;
     @track selectedPolicies = [];
@@ -245,14 +246,16 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
         return {
             'Renewal Prep': [
                 { label: 'Review Renewal', eventName: 'renewalpreparation' },
-                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
                 { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
@@ -260,31 +263,37 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
             ],
             'Quoting': [
                 { label: 'Add a Proposal', eventName: 'addquote' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Submission to Carrier(s)': [
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Non-Renewed': [
-                { label: 'Remarket', eventName: 'remarket' }
+                { label: 'Remarket', eventName: 'remarket' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' }
             ]
         };
     }
