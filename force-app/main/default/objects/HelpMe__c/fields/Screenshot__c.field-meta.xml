@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Screenshot__c</fullName>
+    <description>Screenshot captured when the HelpMe ticket was created</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Screenshot captured when the HelpMe ticket was created</inlineHelpText>
+    <label>Screenshot</label>
+    <length>131072</length>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Html</type>
+    <visibleLines>10</visibleLines>
+</CustomField>
