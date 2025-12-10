@@ -1,17 +1,31 @@
-@SuppressWarnings('PMD.CognitiveComplexity')
+/**
+ * @description Schedulable class that sends weekly consolidated email reminders to users
+ * with incomplete compliance-related tasks. For tasks linked to Retail agencies,
+ * the branch manager (agency principal) is CC'd on the email notification.
+ * @author Dilip Ale
+ * @date 2025-12-09
+ */
 public without sharing class RI_OpenedTaskSummaryReport implements Schedulable {
-
-    // Core method to send the weekly reminders to the users
+    /**
+     * @description Core method to send weekly consolidated email reminders to task owners
+     * with their incomplete audit tasks. For Retail agency policies, branch managers are CC'd.
+     */
     public static void sendWeeklyReminder() {
+        // Validate CRUD permissions before querying
+        if (!Schema.sObjectType.Task.isAccessible()) {
+            Logger.error('Insufficient permissions to access Task records');
+            return;
+        }
+
         // Query for open tasks with specified subjects
         List<Task> openTasks = [
-            SELECT Id, Subject, Status, Priority, ActivityDate, CreatedDate, OwnerId, WhatId, 
-                   Owner.Name, Owner.Email 
+            SELECT Id, Subject, Status, Priority, ActivityDate, CreatedDate, OwnerId, WhatId, Owner.Name, Owner.Email
             FROM Task
-            WHERE Status != 'Completed'
-              AND (Subject IN ('Action Required: Failed Policy Audit', 'Audit Requirement Task', 'Audit Request Task'))
-              AND OwnerId != NULL
-              AND WhatId != NULL
+            WHERE
+                Status != 'Completed'
+                AND Subject IN ('Action Required: Failed Policy Audit', 'Audit Requirement Task', 'Audit Request Task')
+                AND OwnerId != NULL
+                AND WhatId != NULL
         ];
 
         // Group tasks by the task owner
@@ -29,12 +43,14 @@ public without sharing class RI_OpenedTaskSummaryReport implements Schedulable {
 
         // Query for Policy details using the collected Policy Ids
         Map<Id, VRNA__Policy__c> policyMap = new Map<Id, VRNA__Policy__c>();
-        if (!policyIds.isEmpty()) {
-            policyMap = new Map<Id, VRNA__Policy__c>([
-                SELECT Id, VRNA__Policy_Number__c, VRNA__Account__c 
-                FROM VRNA__Policy__c 
-                WHERE Id IN :policyIds
-            ]);
+        if (!policyIds.isEmpty() && Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            policyMap = new Map<Id, VRNA__Policy__c>(
+                [
+                    SELECT Id, VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Primary_Producer__c
+                    FROM VRNA__Policy__c
+                    WHERE Id IN :policyIds
+                ]
+            );
         }
 
         // Query for Account details using the AccountIds from Policies
@@ -42,119 +58,38 @@ public without sharing class RI_OpenedTaskSummaryReport implements Schedulable {
         for (VRNA__Policy__c policy : policyMap.values()) {
             accountIds.add(policy.VRNA__Account__c); // Collect AccountIds from Policy records
         }
-        
+
         Map<Id, Account> accountMap = new Map<Id, Account>();
-        if (!accountIds.isEmpty()) {
-            accountMap = new Map<Id, Account>([
-                SELECT Id, Name 
-                FROM Account 
-                WHERE Id IN :accountIds
-            ]);
+        if (!accountIds.isEmpty() && Schema.sObjectType.Account.isAccessible()) {
+            accountMap = new Map<Id, Account>(
+                [
+                    SELECT Id, Name
+                    FROM Account
+                    WHERE Id IN :accountIds
+                ]
+            );
         }
+
+        // Get branch manager emails for retail agencies using Producer's agency
+        Map<Id, String> policyBranchManagerEmailMap = RI_BranchManagerEmailService.getBranchManagerEmailsForRetailAgencies(
+            policyMap
+        );
 
         // Send the task notifications to users
-        sendTaskNotifications(userTaskMap, accountMap, policyMap);
+        RI_OpenedTaskSummaryReportDto dto = new RI_OpenedTaskSummaryReportDto();
+        dto.userTaskMap = userTaskMap;
+        dto.accountMap = accountMap;
+        dto.policyMap = policyMap;
+        dto.policyBranchManagerEmailMap = policyBranchManagerEmailMap;
+        RI_TaskNotificationService.sendTaskNotifications(dto);
     }
 
-    // Method to send email notifications to task owners
-    private static void sendTaskNotifications(Map<Id, List<Task>> userTaskMap, Map<Id, Account> accountMap, Map<Id, VRNA__Policy__c> policyMap) {
-        List<Messaging.SingleEmailMessage> emailList = new List<Messaging.SingleEmailMessage>();
-
-        // Get the base URL of the Salesforce organization
-        String baseUrl = System.URL.getOrgDomainUrl().toExternalForm();
-
-        // Retrieve the email template by its DeveloperName
-        EmailTemplate emailTemplate = [
-            SELECT Id, Subject, HtmlValue 
-            FROM EmailTemplate 
-            WHERE DeveloperName = 'Open_Audit_Task' 
-            LIMIT 1
-        ];
-
-        if (emailTemplate == null) {
-            System.debug('Error: Email Template not found.');
-            return;
-        }
-
-        // Retrieve the verified Org-Wide Email Address
-        OrgWideEmailAddress sender = [
-            SELECT Id, Address
-            FROM OrgWideEmailAddress
-            WHERE Address = 'audits@renegadeinsurance.com'
-            AND IsVerified = true
-            LIMIT 1
-        ];
-
-        // Iterate over the tasks grouped by user to prepare emails
-        for (Id userId : userTaskMap.keySet()) {
-            List<Task> userTasks = userTaskMap.get(userId);
-
-            // Initialize task details and count
-            String taskDetails = '';  
-            Integer taskCount = userTasks.size();
-
-            // Loop through the user's tasks to generate HTML for each task
-            for (Task task : userTasks) {
-                String taskLink = baseUrl + '/lightning/r/Task/' + task.Id + '/view';  // Generate Task Link
-                
-                String insuredName = ''; 
-                String policyNumber = ''; 
-
-                // Get the Policy record from the policyMap using the WhatId
-                VRNA__Policy__c policy = policyMap.get(task.WhatId);
-                if (policy != null) {
-                    policyNumber = policy.VRNA__Policy_Number__c;  // Extract Policy Number
-                    Account account = accountMap.get(policy.VRNA__Account__c);  // Get the related Account
-                    insuredName = account != null ? account.Name : 'Null';  // Extract Account Name (Insured Name)
-                }
-                
-                // Generate a row for the task with clickable links and relevant data
-                taskDetails += '<tr>'
-                    + '<td>' + insuredName + '</td>'  // Insured Name (from Account) or 'Null'
-                    + '<td>' + policyNumber + '</td>'  // Policy Number (from Policy) or 'Null'
-                    + '<td>' + task.Subject + '</td>' // Task Subject
-                    + '<td>' + (task.ActivityDate != null ? task.ActivityDate.format() : '') + '</td>'  // Activity Date or blank if null
-                    + '<td><a href="' + taskLink + '" target="_blank">View</a></td>'  // Task Link
-                    + '</tr>';
-            }
-
-            // Prepare the email for the user
-            Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-            email.setTargetObjectId(userId);  // Set the recipient user
-            email.setSubject(emailTemplate.Subject);
-
-            // Replace placeholders in the email template with task details
-            String emailBody = emailTemplate.HtmlValue;
-            emailBody = emailBody.replace('{!taskEmailContents}', taskDetails);  // Insert task details
-            emailBody = emailBody.replace('{!ownerName}', userTasks[0].Owner.Name);  // Insert Owner Name
-            emailBody = emailBody.replace('{!totalTasks}', '<strong>' + String.valueOf(taskCount) + '</strong>');  // Insert Total Task Count in bold
-
-            // Set up CC recipients
-            List<String> ccAddresses = new List<String>{'audits@renegadeinsurance.com'};  // Add CC addresses here
-            email.setCcAddresses(ccAddresses);
-
-            // Set the Org-Wide Email Address as the sender
-            email.setOrgWideEmailAddressId(sender.Id);
-
-            // Set the email body
-            email.setHtmlBody(emailBody);
-            email.setSaveAsActivity(false);  // Disable saving the email as activity
-            
-            emailList.add(email);
-        }
-
-        // Send the emails in a batch
-        if (!emailList.isEmpty()) {
-            try {
-                Messaging.sendEmail(emailList, false);
-            } catch (Exception e) {
-                System.debug('Error sending emails: ' + e.getMessage());
-            }
-        }
-    }
-
-    // Implement the execute method for schedulable classes
+    /**
+     * @description Implements the execute method for Schedulable interface
+     * Called by the Salesforce scheduler to send weekly audit task reminders
+     * @param context The SchedulableContext provided by the scheduler
+     */
     public void execute(SchedulableContext context) {
-        sendWeeklyReminder();  // Call the method to process and send emails
+        sendWeeklyReminder(); // Call the method to process and send emails
     }
 }
