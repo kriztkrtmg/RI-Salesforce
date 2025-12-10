@@ -380,6 +380,10 @@
     <picklistValues>
         <picklist>Creation_Source__c</picklist>
         <values>
+            <fullName>Customer Onboarding</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>ILF</fullName>
             <default>false</default>
         </values>

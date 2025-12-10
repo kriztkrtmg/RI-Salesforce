@@ -91,8 +91,8 @@
                     <type>decorator</type>
                     <value>340</value>
                 </componentInstanceProperties>
-                <componentName>ri_HelpMe</componentName>
-                <identifier>ri_HelpMe</identifier>
+                <componentName>ri_HelpmeEnhanced</componentName>
+                <identifier>ri_HelpmeEnhanced</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

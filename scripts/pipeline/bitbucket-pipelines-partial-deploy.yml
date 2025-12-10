@@ -241,4 +241,4 @@ pipelines:
                       - |
                         set -e
                         echo "⚙️ Deploying changes to Production org..."
-                        sf project deploy start --target-org PROD -d "force-app/main" -w 60 --concise
+                        sf project deploy start --target-org PROD -d "force-app/main" -w 120 --concise
