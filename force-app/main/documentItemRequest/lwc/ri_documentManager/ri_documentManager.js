@@ -51,6 +51,8 @@ export default class Ri_documentManager extends LightningElement {
     @track selectedDocumentNotes = '';
     @track isLoading = false;
     @track selectedDocumentIds = []; // For bulk request
+    @track openActionMenuId = null; // which row's action dropdown is open
+    @track openActionMenuStyle = ''; // inline style for fixed-position dropdown
 
     wiredDocumentItemsResult;
     wiredPolicyRecord;
@@ -259,7 +261,9 @@ export default class Ri_documentManager extends LightningElement {
                     statusText: this.getStatusText(isUploading ? 'Uploading' : status),
                     lastUpdated: lastUpdated,
                     formattedDate: this.formatDateForDisplay(lastUpdated),
+                    formattedDateShort: this.formatDateShortForDisplay(lastUpdated),
                     uploadedFileName: item?.Uploaded_File_Name__c,
+                    truncatedFileName: this.truncateFileName(item?.Uploaded_File_Name__c),
                     vdocsDocId: item?.VDocs_Document_ID__c,
                     isRequired: item?.Is_Required__c || false,
                     isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
@@ -286,7 +290,8 @@ export default class Ri_documentManager extends LightningElement {
                     hasESignSubmitters: hasESignSubmitters,
                     isExpanded: isExpanded,
                     submitters: submitters,
-                    expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright'
+                    expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+                    isMenuOpen: this.openActionMenuId === mapper._tempId
                 };
 
                 // Use itemId as key if exists, otherwise mapper tempId
@@ -334,7 +339,9 @@ export default class Ri_documentManager extends LightningElement {
                     statusText: this.getStatusText(status),
                     lastUpdated: lastUpdated,
                     formattedDate: this.formatDateForDisplay(lastUpdated),
+                    formattedDateShort: this.formatDateShortForDisplay(lastUpdated),
                     uploadedFileName: item.Uploaded_File_Name__c,
+                    truncatedFileName: this.truncateFileName(item.Uploaded_File_Name__c),
                     vdocsDocId: item.VDocs_Document_ID__c,
                     canPreview: this.canPreviewDocument(item.Uploaded_File_Name__c),
                     isInternal: item.Is_Internal__c,
@@ -359,7 +366,8 @@ export default class Ri_documentManager extends LightningElement {
                     hasESignSubmitters: hasESignSubmitters,
                     isExpanded: isExpanded,
                     submitters: submitters,
-                    expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright'
+                    expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+                    isMenuOpen: this.openActionMenuId === item.Id
                 };
 
                 documentsMap.set(item.Id, doc);
@@ -534,6 +542,27 @@ export default class Ri_documentManager extends LightningElement {
         const seconds = String(date.getSeconds()).padStart(2, '0');
 
         return `${month} ${day}, ${year} at ${hoursStr}:${minutes}:${seconds} ${ampm}`;
+    }
+
+    // Short date (no time) for table display; full datetime shown in tooltip
+    formatDateShortForDisplay(dateInput) {
+        if (!dateInput) return '';
+        const date = new Date(dateInput);
+        const day = date.getDate();
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const year = date.getFullYear();
+        return `${month} ${day}, ${year}`;
+    }
+
+    // Truncate file name for display with tooltip showing full name
+    truncateFileName(fileName, maxLength = 20) {
+        if (!fileName) {
+            return '';
+        }
+        if (fileName.length <= maxLength) {
+            return fileName;
+        }
+        return fileName.substring(0, maxLength) + '...';
     }
 
     // Helper: Create Document_Item__c if it doesn't exist for a document
@@ -781,6 +810,102 @@ export default class Ri_documentManager extends LightningElement {
             setTimeout(() => {
                 this.isLoading = false;
             }, 2000);
+        }
+    }
+
+    // Toggle custom action dropdown for a specific row
+    handleToggleRowActions(event) {
+        const tempId = event.currentTarget.dataset.id;
+        // If clicking the already-open menu, close it
+        if (this.openActionMenuId === tempId) {
+            this.handleCloseRowActions();
+            return;
+        }
+
+        // Open this row's menu and compute a fixed position so it renders outside the table overflow
+        this.openActionMenuId = tempId;
+
+        const rect = event.currentTarget.getBoundingClientRect();
+        const top = rect.bottom + window.scrollY;
+        const left = rect.left + window.scrollX;
+        this.openActionMenuStyle = `position:fixed; top:${top}px; left:${left}px;`;
+    }
+
+    handleCloseRowActions() {
+        this.openActionMenuId = null;
+        this.openActionMenuStyle = '';
+    }
+
+    // Handle click on a custom dropdown item
+    handleRowActionClick(event) {
+        const action = event.currentTarget.dataset.value;
+        const tempId = event.currentTarget.dataset.id;
+        this.runRowAction(action, tempId);
+        // Close menu after action
+        this.handleCloseRowActions();
+    }
+
+    // Centralized handler for row action dropdown (also used by legacy lightning-button-menu if needed)
+    handleActionMenuSelect(event) {
+        const action = event.detail.value;
+        const tempId = event.currentTarget.dataset.id;
+        this.runRowAction(action, tempId);
+    }
+
+    // Execute a named action for a given row (by tempId)
+    runRowAction(action, tempId) {
+        // Fake event object for existing handlers that expect currentTarget/target.dataset.id
+        const datasetWrapper = { dataset: { id: tempId } };
+        const proxyEvent = {
+            currentTarget: datasetWrapper,
+            target: datasetWrapper
+        };
+
+        switch (action) {
+            case 'preview':
+                this.handlePreviewDocument(proxyEvent);
+                break;
+            case 'download':
+                this.handleDownloadDocument(proxyEvent);
+                break;
+            case 'delete':
+                this.handleDeleteDocument(proxyEvent);
+                break;
+            case 'send_reminder':
+                this.handleSendReminder(proxyEvent);
+                break;
+            case 'cancel_request':
+            case 'cancel_esign':
+                // Both use the same cancel request path; downstream logic checks e-sign state
+                this.handleCancelRequest(proxyEvent);
+                break;
+            case 'request_upload':
+                this.handleRequestDocument(proxyEvent);
+                break;
+            case 'request_esign': {
+                // Trigger hidden e-sign button slot content, which wires into existing flow
+                const btn = this.template.querySelector(
+                    `span.esign-button-pill[data-id="${tempId}"]`
+                );
+                if (btn) {
+                    btn.click();
+                }
+                break;
+            }
+            case 'view_notes':
+                this.handleViewNotes(proxyEvent);
+                break;
+            case 'upload': {
+                // Trigger the hidden file input for this row
+                const input = this.template.querySelector(`input.hidden-upload-input[data-id="${tempId}"]`);
+                if (input) {
+                    input.click();
+                }
+                break;
+            }
+            default:
+                // No-op for unknown actions
+                break;
         }
     }
 

@@ -1,5 +1,9 @@
+:host {
+  font-size: 12px;
+}
+
 .section-title {
-  font-size: 1rem;
+  font-size: 12px;
   font-weight: 600;
   color: #2c3e50;
   margin: 0 0 0.5rem 0;
@@ -9,7 +13,7 @@
 }
 
 .document-count {
-  font-size: 0.875rem;
+  font-size: 12px;
   font-weight: 400;
   color: #6c757d;
 }
@@ -123,7 +127,7 @@
 
 .modal-content-compact p {
   margin-bottom: 0.375rem;
-  font-size: 0.875rem;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -149,18 +153,18 @@
 }
 
 .character-count {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: #6b6d70;
 }
 
 .validation-message {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: #c23934;
 }
 
 .modal-title-small {
   margin: 0 0 0.5rem 0;
-  font-size: 1rem;
+  font-size: 12px;
   font-weight: 600;
   color: #232A40;
 }
@@ -173,7 +177,7 @@
 }
 
 .modal-footer-compact .slds-button {
-  font-size: 0.875rem !important;
+  font-size: 12px !important;
   padding: 0.5rem 1rem !important;
 }
 
@@ -202,7 +206,7 @@
 /* Action pill buttons - smaller size */
 .action-pill {
   padding: 0.5rem 1.25rem !important;
-  font-size: 0.875rem !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
   border-radius: 20px !important;
@@ -223,15 +227,14 @@
 
 /* Upload pill - inverted (blue border/text, white fill) */
 .upload-pill {
-  background-color: white !important;
-  color: #0070d2 !important;
-  border: 2px solid #0070d2 !important;
+  background-color: #bee6f9;
+  border: 1px solid #bee6f9;
+  color: #4a5568;
 }
 
 .upload-pill:hover {
-  background-color: #f3f3f3 !important;
-  color: #005fb2 !important;
-  border-color: #005fb2 !important;
+  background-color: #bee6f9;
+  border-color: #bee6f9;
 }
 
 /* Sticky header for scrollable table */
@@ -253,6 +256,7 @@
 
 /* Header alignment to match column content */
 .document-table th.col-type { text-align: left; }
+.document-table th.col-name { text-align: left; }
 .document-table th.col-status { text-align: center; }
 .document-table th.col-last-action { text-align: center; }
 .document-table th.col-next-step { text-align: left; }
@@ -438,6 +442,42 @@
   color: #2c3e50;
 }
 
+.document-file {
+  font-size: 12px;
+  color: #2c3e50;
+}
+
+.document-file-empty {
+  color: #a8a8a8;
+  font-style: italic;
+}
+
+.document-name-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.document-name-main {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.document-type-label {
+  font-weight: 600;
+}
+
+.document-name-file {
+  font-size: 12px;
+  color: #444;
+}
+
+.document-name-description {
+  font-size: 12px;
+  color: #6c757d;
+}
+
 .required-indicator {
   color: #dc3545;
   font-weight: bold;
@@ -452,29 +492,94 @@
   padding: 0.1rem;
 }
 
+.doc-actions-menu {
+  margin-top: 0.1rem;
+}
+
+/* Custom dropdown (Add New style) for row actions */
+.custom-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.custom-dropdown-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1rem 0.3rem;
+  background-color: #bee6f9;
+  border: 1px solid #bee6f9;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.custom-dropdown-button:hover {
+  background-color: #d0e9ff;
+}
+
+.button-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #014486;
+}
+
+.button-divider {
+  width: 1px;
+  height: 16px;
+  background-color: #c9c7c5;
+  margin: 0 0.35rem;
+}
+
+.chevron-icon {
+  --sds-c-icon-color-foreground-default: #014486;
+}
+
+.custom-dropdown-menu {
+  position: fixed;
+  z-index: 9999;
+  background-color: #ffffff;
+  border-radius: 0.25rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  padding: 0.25rem 0;
+  min-width: 180px;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background-color: #f3f3f3;
+}
+
+.dropdown-item span {
+  font-size: 12px;
+}
+
 .document-status {
   text-align: center;
 }
 
 .document-date {
   color: #6c757d;
-  font-size: 0.9rem;
+  font-size: 12px;
   text-align: center;
 }
 
 .clickable-pill {
   cursor: pointer;
   transition: all 0.2s ease;
-  background-color: #0176d3 !important;
-  color: white !important;
-  border: 1px solid #0176d3;
+  color: #4a5568 !important;
 }
 
 .clickable-pill:hover {
   transform: scale(1.05);
-  box-shadow: 0 2px 8px rgba(1, 118, 211, 0.3);
-  background-color: #014486 !important;
-  border-color: #014486;
+  background-color: #bee6f9;
+  border-color: #bee6f9;
 }
 
 .clickable-upload-pill {
@@ -504,7 +609,7 @@
   color: #191919;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -514,7 +619,7 @@
   color: #914123;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -524,7 +629,7 @@
   color: #3E3E3C;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -534,7 +639,7 @@
   color: #856404;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   animation: pulse 1.5s infinite;
   text-align: center;
@@ -545,7 +650,7 @@
   color: #0A5E0E;
   padding: 0.25rem 0.5rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -555,7 +660,7 @@
   color: #014486;
   padding: 0.25rem 0.5rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -565,7 +670,7 @@
   color: #B54708;
   padding: 0.25rem 0.5rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -575,7 +680,7 @@
   color: #721C24;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -585,7 +690,7 @@
   color: #721C24;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -595,7 +700,7 @@
   color: white;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -616,7 +721,7 @@
 
 .modal-title {
   margin: 0 0 0.5rem 0;
-  font-size: 18px;
+  font-size: 12px;
   font-weight: 700;
   color: #232A40;
 }
@@ -660,7 +765,7 @@
 .submitter-title {
   font-weight: 600;
   color: #2c3e50;
-  font-size: 0.875rem;
+  font-size: 12px;
 }
 
 .submitter-card {
@@ -692,17 +797,17 @@
 .submitter-name {
   font-weight: 600;
   color: #2c3e50;
-  font-size: 0.875rem;
+  font-size: 12px;
 }
 
 .submitter-role {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: #6c757d;
   font-style: italic;
 }
 
 .submitter-email {
-  font-size: 0.8rem;
+  font-size: 12px;
   color: #6c757d;
 }
 
@@ -714,12 +819,12 @@
 }
 
 .submitter-date {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: #6c757d;
 }
 
 .decline-reason {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: #721C24;
   font-style: italic;
   max-width: 200px;
@@ -731,7 +836,7 @@
   color: white;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -740,7 +845,7 @@
   color: #721C24;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -749,7 +854,7 @@
   color: #B54708;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -758,7 +863,7 @@
   color: #014486;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -767,6 +872,6 @@
   color: #3E3E3C;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 500;
 }

@@ -63,6 +63,7 @@
                                         <span class="slds-assistive-text">Select</span>
                                     </th>
                                     <th class="col-type">Document Type</th>
+                                    <th class="col-name">Document Name</th>
                                     <th class="col-status">Status</th>
                                     <th class="col-last-action">Last Updated</th>
                                     <th class="col-days-pending">Days Since Request</th>
@@ -92,9 +93,19 @@
                                                     title="This document should be requested from the customer">
                                                 </lightning-icon>
                                             </template>
-                                            {doc.name}
+                                            <span class="document-type-label">{doc.name}</span>
                                             <template if:true={doc.isRequired}>
                                                 <span class="required-indicator">*</span>
+                                            </template>
+                                        </td>
+                                        <td class="document-file">
+                                            <template if:true={doc.uploadedFileName}>
+                                                <span title={doc.uploadedFileName}>
+                                                    {doc.truncatedFileName}
+                                                </span>
+                                            </template>
+                                            <template if:false={doc.uploadedFileName}>
+                                                <span class="document-file-empty">—</span>
                                             </template>
                                         </td>
                                         <td class="document-status">
@@ -116,7 +127,11 @@
                                                 </template>
                                             </div>
                                         </td>
-                                        <td class="document-date">{doc.formattedDate}</td>
+                                        <td class="document-date">
+                                            <span title={doc.formattedDate}>
+                                                {doc.formattedDateShort}
+                                            </span>
+                                        </td>
                                         <td class="days-pending-cell">
                                             <template if:true={doc.showDaysPending}>
                                                 <span class={doc.daysPendingClass}>{doc.daysPending}</span>
@@ -127,73 +142,187 @@
                                         </td>
                                         <td class="next-step-column">
                                             <div class="document-actions">
-                                                <template if:true={doc.isUploaded}>
-                                                    <div class="completed-actions">
-                                                        <template if:true={doc.canPreview}>
-                                                            <span
-                                                                role="button"
-                                                                class="slds-badge clickable-pill preview-pill"
-                                                                data-id={doc._tempId}
-                                                                aria-label="Preview {doc.name}"
-                                                                onclick={handlePreviewDocument}
-                                                                tabindex="0">
-                                                                Preview
-                                                            </span>
-                                                        </template>
-                                                        <template if:false={doc.canPreview}>
-                                                            <span
-                                                                role="button"
-                                                                class="slds-badge clickable-pill download-pill"
-                                                                data-id={doc._tempId}
-                                                                aria-label="Download {doc.name}"
-                                                                onclick={handleDownloadDocument}
-                                                                tabindex="0">
-                                                                Download
-                                                            </span>
-                                                        </template>
-                                                        <span
-                                                            role="button"
-                                                            class="slds-badge clickable-pill delete-pill"
-                                                            data-id={doc._tempId}
-                                                            aria-label="Delete {doc.name}"
-                                                            onclick={handleDeleteDocument}
-                                                            tabindex="0">
-                                                            Delete
-                                                        </span>
-                                                    </div>
+                                                <!-- Hidden upload input to be triggered from dropdown -->
+                                                <template if:true={doc.showActionButtons}>
+                                                    <input
+                                                        class="hidden-upload-input"
+                                                        type="file"
+                                                        hidden
+                                                        accept={fileAccept}
+                                                        onchange={handleFileChange}
+                                                        aria-label="Upload {doc.name}"
+                                                        data-id={doc._tempId}
+                                                    />
                                                 </template>
 
-                                                <template if:true={doc.isRequested}>
-                                                    <span
-                                                        role="button"
-                                                        class="slds-badge clickable-pill reminder-pill"
+                                                <div class="custom-dropdown">
+                                                    <button
+                                                        class="custom-dropdown-button"
                                                         data-id={doc._tempId}
-                                                        aria-label="Send Reminder for {doc.name}"
-                                                        onclick={handleSendReminder}
-                                                        tabindex="0">
-                                                        Send Reminder
-                                                    </span>
-                                                    <span
-                                                        role="button"
-                                                        class="slds-badge clickable-pill cancel-request-pill slds-m-left_none"
-                                                        data-id={doc._tempId}
-                                                        aria-label="Cancel Request for {doc.name}"
-                                                        onclick={handleCancelRequest}
-                                                        tabindex="0">
-                                                        Cancel Request
-                                                    </span>
-                                                </template>
-                                                <template if:true={doc.isESignRequested}>
-                                                    <span
-                                                        role="button"
-                                                        class="slds-badge clickable-pill cancel-request-pill slds-m-left_none"
-                                                        data-id={doc._tempId}
-                                                        aria-label="Cancel E-Sign for {doc.name}"
-                                                        onclick={handleCancelRequest}
-                                                        tabindex="0">
-                                                        Cancel E-Sign
-                                                    </span>
-                                                </template>
+                                                        onclick={handleToggleRowActions}
+                                                    >
+                                                        <span class="button-text">Actions</span>
+                                                        <span class="button-divider"></span>
+                                                        <lightning-icon
+                                                            icon-name="utility:chevrondown"
+                                                            size="x-small"
+                                                            class="chevron-icon"
+                                                        ></lightning-icon>
+                                                    </button>
+                                                    <template if:true={doc.isMenuOpen}>
+                                                        <div class="custom-dropdown-menu" style={openActionMenuStyle}>
+                                                            <!-- Uploaded document actions -->
+                                                            <template if:true={doc.isUploaded}>
+                                                                <template if:true={doc.canPreview}>
+                                                                    <div
+                                                                        class="dropdown-item"
+                                                                        data-value="preview"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        <lightning-icon
+                                                                            icon-name="utility:preview"
+                                                                            size="small"
+                                                                        ></lightning-icon>
+                                                                        <span>Preview</span>
+                                                                    </div>
+                                                                </template>
+                                                                <template if:false={doc.canPreview}>
+                                                                    <div
+                                                                        class="dropdown-item"
+                                                                        data-value="download"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        <lightning-icon
+                                                                            icon-name="utility:download"
+                                                                            size="small"
+                                                                        ></lightning-icon>
+                                                                        <span>Download</span>
+                                                                    </div>
+                                                                </template>
+                                                                <div
+                                                                    class="dropdown-item"
+                                                                    data-value="delete"
+                                                                    data-id={doc._tempId}
+                                                                    onclick={handleRowActionClick}
+                                                                >
+                                                                    <lightning-icon
+                                                                        icon-name="utility:delete"
+                                                                        size="small"
+                                                                    ></lightning-icon>
+                                                                    <span>Delete</span>
+                                                                </div>
+                                                            </template>
+
+                                                            <!-- Requested document actions -->
+                                                            <template if:true={doc.isRequested}>
+                                                                <div
+                                                                    class="dropdown-item"
+                                                                    data-value="send_reminder"
+                                                                    data-id={doc._tempId}
+                                                                    onclick={handleRowActionClick}
+                                                                >
+                                                                    <lightning-icon
+                                                                        icon-name="utility:notification"
+                                                                        size="small"
+                                                                    ></lightning-icon>
+                                                                    <span>Send Reminder</span>
+                                                                </div>
+                                                                <div
+                                                                    class="dropdown-item"
+                                                                    data-value="cancel_request"
+                                                                    data-id={doc._tempId}
+                                                                    onclick={handleRowActionClick}
+                                                                >
+                                                                    <lightning-icon
+                                                                        icon-name="utility:close"
+                                                                        size="small"
+                                                                    ></lightning-icon>
+                                                                    <span>Cancel Request</span>
+                                                                </div>
+                                                            </template>
+
+                                                            <!-- E-Sign requested actions -->
+                                                            <template if:true={doc.isESignRequested}>
+                                                                <div
+                                                                    class="dropdown-item"
+                                                                    data-value="cancel_esign"
+                                                                    data-id={doc._tempId}
+                                                                    onclick={handleRowActionClick}
+                                                                >
+                                                                    <lightning-icon
+                                                                        icon-name="utility:stop"
+                                                                        size="small"
+                                                                    ></lightning-icon>
+                                                                    <span>Cancel E-Sign</span>
+                                                                </div>
+                                                            </template>
+
+                                                            <!-- Base actions (request/upload) -->
+                                                            <template if:true={doc.showActionButtons}>
+                                                                <template if:true={doc.needsESign}>
+                                                                    <div
+                                                                        class="dropdown-item"
+                                                                        data-value="request_esign"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        <lightning-icon
+                                                                            icon-name="utility:signature"
+                                                                            size="small"
+                                                                        ></lightning-icon>
+                                                                        <span>Request for e-Sign</span>
+                                                                    </div>
+                                                                </template>
+                                                                <template if:true={doc.isCustomerFacing}>
+                                                                    <div
+                                                                        class="dropdown-item"
+                                                                        data-value="request_upload"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        <lightning-icon
+                                                                            icon-name="utility:share_post"
+                                                                            size="small"
+                                                                        ></lightning-icon>
+                                                                        <span>Request for Upload</span>
+                                                                    </div>
+                                                                </template>
+                                                                <div
+                                                                    class="dropdown-item"
+                                                                    data-value="upload"
+                                                                    data-id={doc._tempId}
+                                                                    onclick={handleRowActionClick}
+                                                                >
+                                                                    <lightning-icon
+                                                                        icon-name="utility:upload"
+                                                                        size="small"
+                                                                    ></lightning-icon>
+                                                                    <span>Upload</span>
+                                                                </div>
+                                                            </template>
+
+                                                            <!-- Notes -->
+                                                            <template if:true={doc.hasNotes}>
+                                                                <div
+                                                                    class="dropdown-item"
+                                                                    data-value="view_notes"
+                                                                    data-id={doc._tempId}
+                                                                    onclick={handleRowActionClick}
+                                                                >
+                                                                    <lightning-icon
+                                                                        icon-name="utility:note"
+                                                                        size="small"
+                                                                    ></lightning-icon>
+                                                                    <span>View Notes</span>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                </div>
+
+                                                <!-- Hidden E-Sign trigger (invoked from dropdown) -->
                                                 <template if:true={doc.showActionButtons}>
                                                     <template if:true={doc.needsESign}>
                                                         <c-ri-_-compliance-documents-e-sign
@@ -202,46 +331,14 @@
                                                             document-type={doc.name}
                                                             onesignrequested={handleESignRequested}>
                                                             <span
-                                                                class="slds-badge clickable-pill esign-button-pill"
+                                                                class="slds-badge clickable-pill esign-button-pill slds-hide"
                                                                 aria-label="Request for e-Sign for {doc.name}"
+                                                                data-id={doc._tempId}
                                                                 tabindex="0">
                                                                 Request for e-Sign
                                                             </span>
                                                         </c-ri-_-compliance-documents-e-sign>
                                                     </template>
-                                                    <template if:true={doc.isCustomerFacing}>
-                                                        <span
-                                                            role="button"
-                                                            class="slds-badge clickable-pill"
-                                                            aria-label="Request for Upload for {doc.name}"
-                                                            data-id={doc._tempId}
-                                                            onclick={handleRequestDocument}
-                                                            tabindex="0">
-                                                            Request for Upload
-                                                    </span>
-                                                    </template>
-                                                        <label class="slds-badge slds-badge_lightest clickable-upload-pill slds-m-left_none">
-                                                            <input
-                                                                type="file"
-                                                                hidden
-                                                                accept={fileAccept}
-                                                                onchange={handleFileChange}
-                                                                aria-label="Upload {doc.name}"
-                                                                data-id={doc._tempId}
-                                                            />
-                                                            Upload
-                                                        </label>
-                                                </template>
-                                                <template if:true={doc.hasNotes}>
-                                                    <span
-                                                        role="button"
-                                                        class="slds-badge clickable-pill notes-pill slds-m-left_none"
-                                                        data-id={doc._tempId}
-                                                        aria-label="View Notes for {doc.name}"
-                                                        onclick={handleViewNotes}
-                                                        tabindex="0">
-                                                        View Notes
-                                                    </span>
                                                 </template>
                                             </div>
                                         </td>
