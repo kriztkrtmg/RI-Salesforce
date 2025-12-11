@@ -84,7 +84,7 @@
                                             </template>
                                         </td>
                                         <td class="document-name">
-                                            <template if:true={doc.isCustomerFacing}>
+                                            <template if:true={doc.showCustomerIcon}>
                                                 <lightning-icon
                                                     icon-name="utility:info"
                                                     size="x-small"
@@ -93,7 +93,7 @@
                                                     title="This document should be requested from the customer">
                                                 </lightning-icon>
                                             </template>
-                                            <span class="document-type-label">{doc.name}</span>
+                                            <span class="document-type-label">{doc.displayNameForType}</span>
                                             <template if:true={doc.isRequired}>
                                                 <span class="required-indicator">*</span>
                                             </template>

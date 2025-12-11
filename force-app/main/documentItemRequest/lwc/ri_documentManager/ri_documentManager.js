@@ -382,7 +382,7 @@ export default class Ri_documentManager extends LightningElement {
         // Convert map to array and sort
         const documents = Array.from(documentsMap.values());
 
-        return documents.sort((a, b) => {
+        documents.sort((a, b) => {
             if (a.isCustomerFacing !== b.isCustomerFacing) {
                 return b.isCustomerFacing - a.isCustomerFacing;
             }
@@ -391,6 +391,23 @@ export default class Ri_documentManager extends LightningElement {
             }
             return a.name.localeCompare(b.name);
         });
+
+        const seenDocTypes = new Set();
+        documents.forEach(doc => {
+            const typeKey = (doc.name || '').trim();
+            if (typeKey && seenDocTypes.has(typeKey)) {
+                doc.displayNameForType = '';
+                doc.showCustomerIcon = false;
+            } else {
+                doc.displayNameForType = doc.name;
+                doc.showCustomerIcon = !!doc.isCustomerFacing && !!typeKey;
+                if (typeKey) {
+                    seenDocTypes.add(typeKey);
+                }
+            }
+        });
+
+        return documents;
     }
 
 
