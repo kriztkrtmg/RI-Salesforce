@@ -129,6 +129,9 @@ export default class Ri_documentManager extends LightningElement {
                 name: mapper.Document_Label__c,
                 genCode: mapper.VDocs_GenCode__c,
                 description: mapper.Description__c,
+                isApplicableForAllTypes: mapper.Is_Applicable_For_All_Types__c,
+                applicableDepartmentType: mapper.Applicable_Department_Type__c,
+                applicableSObjectType: mapper.Applicable_sObject_Type__c,
                 isCustomerFacing: mapper.Customer_Facing__c,
                 needsESign: mapper.Esign_Requested__c,
                 isRequired: mapper.Is_Required__c,
@@ -1086,23 +1089,95 @@ export default class Ri_documentManager extends LightningElement {
 
         try {
             // Create Document_Item__c for manual upload
-            // documentType from uploader is the selected type (e.g., OTH, QUOTE, etc.)
+            // documentType from uploader is the selected VDocs GenCode (e.g., OTH, QUOTE, etc.)
+            const genCode = String(documentType || 'OTH');
+
+            // Try to align this upload with an existing Document_Mapper__c by VDocs GenCode
+            // and applicability (Applicable_Department_Type__c, Applicable_sObject_Type__c).
+            const candidateMappers = (this.documentMappers || []).filter(
+                (mapper) => mapper.genCode === genCode
+            );
+
+            let matchingMapper = null;
+
+            if (candidateMappers.length === 1) {
+                matchingMapper = candidateMappers[0];
+            } else if (candidateMappers.length > 1) {
+                // Prefer mappers that explicitly match current object and department
+                const dept = this.departmentType;
+                const sobj = this.objectApiName;
+
+                matchingMapper =
+                    candidateMappers.find((mapper) => {
+                        const deptVal = mapper.applicableDepartmentType || '';
+                        const sobjVal = mapper.applicableSObjectType || '';
+
+                        const deptMatches =
+                            !dept ||
+                            !deptVal ||
+                            deptVal.split(';').map((v) => v.trim()).includes(dept);
+
+                        const sobjMatches =
+                            !sobj ||
+                            !sobjVal ||
+                            sobjVal.split(';').map((v) => v.trim()).includes(sobj);
+
+                        return deptMatches && sobjMatches;
+                    }) ||
+                    // Fallback: mapper marked as applicable for all types
+                    candidateMappers.find((mapper) => mapper.isApplicableForAllTypes) ||
+                    // Last resort: first candidate
+                    candidateMappers[0];
+            }
+
+            // Base request defaults for a manual/internal document
+            let request = {
+                mapperId: null,
+                documentType: genCode, // falls back to GenCode when no mapper found
+                vdocsGenCode: genCode,
+                description: 'Manually uploaded document',
+                isInternal: true,
+                needsESign: false,
+                parentFieldApiName: null,
+                isRequired: false,
+                agentLabel: String(fileName), // Filename as agent label
+                customerLabel: null,
+                notes: String(notes || '')
+            };
+
+            // If a mapper exists for this GenCode, use its labels/flags so the item
+            // lines up with the mapped document row (Document_Type__c, labels, etc.)
+            if (matchingMapper) {
+                request = {
+                    ...request,
+                    mapperId: matchingMapper.mapperId ? String(matchingMapper.mapperId) : null,
+                    documentType: matchingMapper.name ? String(matchingMapper.name) : genCode,
+                    vdocsGenCode: matchingMapper.genCode ? String(matchingMapper.genCode) : genCode,
+                    description:
+                        matchingMapper.description != null
+                            ? String(matchingMapper.description)
+                            : request.description,
+                    isInternal: Boolean(!matchingMapper.isCustomerFacing),
+                    needsESign: Boolean(matchingMapper.needsESign),
+                    parentFieldApiName: matchingMapper.parentFieldApiName
+                        ? String(matchingMapper.parentFieldApiName)
+                        : null,
+                    isRequired: Boolean(matchingMapper.isRequired),
+                    agentLabel:
+                        matchingMapper.agentLabel && matchingMapper.agentLabel.trim().length > 0
+                            ? String(matchingMapper.agentLabel)
+                            : String(fileName),
+                    customerLabel:
+                        matchingMapper.customerLabel && matchingMapper.customerLabel.trim().length > 0
+                            ? String(matchingMapper.customerLabel)
+                            : null
+                };
+            }
+
             const params = {
                 parentId: String(this.recordId),
                 parentType: String(this.parentType),
-                requests: [{
-                    mapperId: null,
-                    documentType: String(documentType || 'OTH'), // Use selected type
-                    vdocsGenCode: String(documentType || 'OTH'),
-                    description: 'Manually uploaded document',
-                    isInternal: true,
-                    needsESign: false,
-                    parentFieldApiName: null,
-                    isRequired: false,
-                    agentLabel: String(fileName), // Filename as agent label
-                    customerLabel: null,
-                    notes: String(notes || '')
-                }],
+                requests: [request],
                 source: 'Agent - Manual'
             };
 
