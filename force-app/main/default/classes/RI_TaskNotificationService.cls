@@ -61,6 +61,7 @@ public without sharing class RI_TaskNotificationService {
         // Validate CRUD permissions before querying EmailTemplate
         if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
             Logger.error('Insufficient permissions to access EmailTemplate records');
+            Logger.saveLog();
             return null;
         }
 
@@ -86,6 +87,7 @@ public without sharing class RI_TaskNotificationService {
         // Validate CRUD permissions before querying OrgWideEmailAddress
         if (!Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
             Logger.error('Insufficient permissions to access OrgWideEmailAddress records');
+            Logger.saveLog();
             return null;
         }
 
@@ -98,6 +100,7 @@ public without sharing class RI_TaskNotificationService {
 
         if (senders.isEmpty()) {
             Logger.error('Error: Org-Wide Email Address not found.');
+            Logger.saveLog();
             return null;
         }
 
@@ -314,6 +317,7 @@ public without sharing class RI_TaskNotificationService {
                 Messaging.sendEmail(emailList, false);
             } catch (Exception e) {
                 Logger.error('Error sending emails: ' + e.getMessage(), e);
+                Logger.saveLog();
             }
         }
     }

@@ -46,7 +46,7 @@ public without sharing class RI_OpenedTaskSummaryReport implements Schedulable {
         if (!policyIds.isEmpty() && Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
             policyMap = new Map<Id, VRNA__Policy__c>(
                 [
-                    SELECT Id, VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Primary_Producer__c
+                    SELECT Id, VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Primary_Producer__c, VRNA__Branch__c
                     FROM VRNA__Policy__c
                     WHERE Id IN :policyIds
                 ]

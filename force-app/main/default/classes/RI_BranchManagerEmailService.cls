@@ -99,6 +99,9 @@ public without sharing class RI_BranchManagerEmailService {
 
     /**
      * @description Maps policies to their branch manager emails
+     * Only CC agency manager if:
+     * 1. Producer belongs to a Retail agency
+     * 2. AND Agency Name matches Policy Branch (ensures correct branch alignment)
      * @param policyMap Map of Policy records
      * @param producerToAgencyMemberMap Map of Producer User ID to Agency Member
      * @return Map of Policy Id to Branch Manager Email
@@ -115,6 +118,13 @@ public without sharing class RI_BranchManagerEmailService {
             }
 
             Agency_Member__c member = producerToAgencyMemberMap.get(policy.VRNA__Primary_Producer__c);
+
+            // Only CC if Agency Name matches Policy Branch (ensures correct branch alignment)
+            // This prevents CC'ing for Platform or other non-matching branches
+            if (member.Agency__r.Name != policy.VRNA__Branch__c) {
+                continue;
+            }
+
             String managerEmail = getManagerEmail(member);
 
             if (String.isNotBlank(managerEmail)) {
@@ -141,7 +151,7 @@ public without sharing class RI_BranchManagerEmailService {
 
     /**
      * @description Extracts manager email from Agency_Member__c record
-     * Prefers User.Email over Account.VRNA__Email__c (more reliable)
+     * Uses User.Email from the agency manager's producer user record
      * @param member The Agency_Member__c record
      * @return Manager email address or null
      */
@@ -150,13 +160,7 @@ public without sharing class RI_BranchManagerEmailService {
             return null;
         }
 
-        // Prefer User.Email over Account.VRNA__Email__c (more reliable)
-        String userEmail = getUserEmail(member);
-        if (String.isNotBlank(userEmail)) {
-            return userEmail;
-        }
-
-        return getAccountEmail(member);
+        return getUserEmail(member);
     }
 
     /**
@@ -178,17 +182,5 @@ public without sharing class RI_BranchManagerEmailService {
             return null;
         }
         return member.Agency__r.Agency_Manager__r.VRNA__Producers_User_Record__r.Email;
-    }
-
-    /**
-     * @description Gets account email from agency manager
-     * @param member Agency_Member__c record
-     * @return Account email or null
-     */
-    private static String getAccountEmail(Agency_Member__c member) {
-        if (member.Agency__r.Agency_Manager__r == null) {
-            return null;
-        }
-        return member.Agency__r.Agency_Manager__r.VRNA__Email__c;
     }
 }

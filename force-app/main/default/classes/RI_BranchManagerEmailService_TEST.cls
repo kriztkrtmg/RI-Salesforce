@@ -155,6 +155,7 @@ private class RI_BranchManagerEmailService_TEST {
             // Create Policies
             VRNA__Policy__c policyWithProducer = RI_TestUtility.createPolicy(testAccount.Id, null, false);
             policyWithProducer.VRNA__Primary_Producer__c = producerUser.Id;
+            policyWithProducer.VRNA__Branch__c = 'Retail Agency Active';
             insert policyWithProducer;
 
             VRNA__Policy__c policyNoProducer = RI_TestUtility.createPolicy(testAccount.Id, null, false);
@@ -217,7 +218,7 @@ private class RI_BranchManagerEmailService_TEST {
     static void testPolicyWithProducerAndRetailAgencyWithUserEmail() {
         User producerUser = [SELECT Id FROM User WHERE Username = 'test.producer@yopmail.com' LIMIT 1];
         VRNA__Policy__c policy = [
-            SELECT Id, VRNA__Primary_Producer__c
+            SELECT Id, VRNA__Primary_Producer__c, VRNA__Branch__c
             FROM VRNA__Policy__c
             WHERE VRNA__Primary_Producer__c = :producerUser.Id
             LIMIT 1
@@ -305,8 +306,10 @@ private class RI_BranchManagerEmailService_TEST {
         // Create multiple policies with same producer
         VRNA__Policy__c policy1 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
         policy1.VRNA__Primary_Producer__c = producerUser.Id;
+        policy1.VRNA__Branch__c = 'Retail Agency Active';
         VRNA__Policy__c policy2 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
         policy2.VRNA__Primary_Producer__c = producerUser.Id;
+        policy2.VRNA__Branch__c = 'Retail Agency Active';
         insert new List<VRNA__Policy__c>{ policy1, policy2 };
 
         Map<Id, VRNA__Policy__c> policyMap = new Map<Id, VRNA__Policy__c>{
