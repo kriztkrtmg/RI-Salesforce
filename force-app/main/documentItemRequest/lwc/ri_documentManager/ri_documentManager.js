@@ -255,6 +255,9 @@ export default class Ri_documentManager extends LightningElement {
 
                 const doc = {
                     ...mapper,
+                    // Prefer the stored Document_Type__c label from the item when it exists,
+                    // otherwise fall back to the mapper label.
+                    name: item?.Document_Type__c || mapper.name,
                     itemId: item?.Id,
                     status: isUploading ? 'Uploading' : status,
                     statusClass: this.getStatusClass(isUploading ? 'Uploading' : status),
@@ -324,7 +327,9 @@ export default class Ri_documentManager extends LightningElement {
                 const doc = {
                     _tempId: item.Id, // Use item ID as temp ID
                     mapperId: null,
-                    name: item.Agent_Document_Label__c || item.Customer_Document_Label__c || item.Document_Type__c || 'Unknown Document',
+                    // For orphan items, always use the stored Document_Type__c as the primary name,
+                    // falling back to other labels only if it's missing.
+                    name: item.Document_Type__c || item.Agent_Document_Label__c || item.Customer_Document_Label__c || 'Unknown Document',
                     genCode: item.VDocs_GenCode__c,
                     description: item.Document_Description__c || '',
                     isCustomerFacing: !item.Is_Internal__c,
@@ -555,7 +560,8 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     // Truncate file name for display with tooltip showing full name
-    truncateFileName(fileName, maxLength = 20) {
+    // Default max length is 15 characters, then "..."
+    truncateFileName(fileName, maxLength = 15) {
         if (!fileName) {
             return '';
         }
@@ -1201,7 +1207,7 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     async handleUploadSuccess(event) {
-        const { documentId, documentType, fileName, notes } = event.detail;
+        const { documentId, documentType, documentName, fileName, notes } = event.detail;
 
         // Validate that we actually have a file uploaded
         if (!documentId || !fileName) {
@@ -1216,6 +1222,7 @@ export default class Ri_documentManager extends LightningElement {
             // Create Document_Item__c for manual upload
             // documentType from uploader is the selected VDocs GenCode (e.g., OTH, QUOTE, etc.)
             const genCode = String(documentType || 'OTH');
+            const labelFromUploader = (documentName || '').trim();
 
             // Try to align this upload with an existing Document_Mapper__c by VDocs GenCode
             // and applicability (Applicable_Department_Type__c, Applicable_sObject_Type__c).
@@ -1258,7 +1265,9 @@ export default class Ri_documentManager extends LightningElement {
             // Base request defaults for a manual/internal document
             let request = {
                 mapperId: null,
-                documentType: genCode, // falls back to GenCode when no mapper found
+                // Use the human-friendly label from the uploader when no mapper is found;
+                // fall back to the GenCode if the label is not available.
+                documentType: labelFromUploader !== '' ? labelFromUploader : genCode,
                 vdocsGenCode: genCode,
                 description: 'Manually uploaded document',
                 isInternal: true,

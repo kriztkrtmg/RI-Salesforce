@@ -404,13 +404,13 @@
   border-color: #c9000d !important;
 }
 
-/* Received status (from customer) - green */
+/* Received / Uploaded status - green (similar to activity filter pills) */
 .status-received {
-  background-color: #4bca81;
-  color: white;
+  background-color: #e3fcef;
+  color: #2e844a;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -520,7 +520,7 @@
 .button-text {
   font-size: 12px;
   font-weight: 600;
-  color: #014486;
+  color: #4a5568;
 }
 
 .button-divider {
@@ -605,8 +605,8 @@
 
 /* Status indicators */
 .status-uploaded {
-  background-color: #E6E9F0;
-  color: #191919;
+  background-color: #e3fcef;
+  color: #2e844a;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;
@@ -615,8 +615,8 @@
 }
 
 .status-requested {
-  background-color: #FCF2CF;
-  color: #914123;
+  background-color: #e3f3ff;
+  color: #014486;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;
@@ -625,8 +625,8 @@
 }
 
 .status-pending {
-  background-color: #E0E5EE;
-  color: #3E3E3C;
+  background-color: #f3f2f2;
+  color: #3e3e3c;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;
@@ -635,8 +635,8 @@
 }
 
 .status-uploading {
-  background-color: #fff3cd;
-  color: #856404;
+  background-color: #fff7e0;
+  color: #8c4b00;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;
@@ -646,8 +646,8 @@
 }
 
 .status-esign-requested {
-  background-color: #D4FAD4;
-  color: #0A5E0E;
+  background-color: #f4f2ff;
+  color: #3e1f79;
   padding: 0.25rem 0.5rem;
   border-radius: 20px;
   font-size: 12px;
@@ -656,7 +656,7 @@
 }
 
 .status-esign-sent {
-  background-color: #E0F3FF;
+  background-color: #e3f3ff;
   color: #014486;
   padding: 0.25rem 0.5rem;
   border-radius: 20px;
@@ -666,8 +666,8 @@
 }
 
 .status-esign-in-progress {
-  background-color: #FFF4E5;
-  color: #B54708;
+  background-color: #fff7e0;
+  color: #8c4b00;
   padding: 0.25rem 0.5rem;
   border-radius: 20px;
   font-size: 12px;
@@ -676,8 +676,8 @@
 }
 
 .status-declined {
-  background-color: #F8D7DA;
-  color: #721C24;
+  background-color: #fde7e9;
+  color: #ba0517;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;
@@ -686,8 +686,8 @@
 }
 
 .status-cancelled {
-  background-color: #F8D7DA;
-  color: #721C24;
+  background-color: #fde7e9;
+  color: #ba0517;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;
@@ -696,8 +696,8 @@
 }
 
 .status-deleted {
-  background-color: #c23934;
-  color: white;
+  background-color: #ba0517;
+  color: #ffffff;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;
