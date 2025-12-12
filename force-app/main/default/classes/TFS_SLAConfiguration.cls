@@ -2,8 +2,8 @@
  * @description       : Configuration class for Task SLA settings and mappings.
  * @author            : Prakash
  * @group             : SLA Configuration
- * @last modified on  : 13-08-2025
- * @last modified by  : Prakash
+ * @last modified on  : 12-11-2025
+ * @last modified by  : Ranjan Koirala
  **/
 
 public with sharing class TFS_SLAConfiguration {
@@ -11,7 +11,9 @@ public with sharing class TFS_SLAConfiguration {
     private static final Map<String, Integer> MANUAL_TASK_HOURS = new Map<String, Integer>{
         'Cross-sell' => 16,
         'Document Collection' => 16,
-        'Internal Audit' => 16,
+        'Compliance Audit' => 16,
+        'Failed Policy Audit' => 16,
+        'Audit Requirement' => 16,
         'Premium Audit' => 16,
         'Win Back' => 16,
         'Carrier Notifications' => 8,
@@ -93,6 +95,4 @@ public with sharing class TFS_SLAConfiguration {
     public static Boolean isService5PMTask(String srType) {
         return SERVICE_5PM_TASKS.contains(srType);
     }
-
-
-} 
+}
