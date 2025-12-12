@@ -3,34 +3,32 @@
  *              when transitioning to "Written (Sold)" status. This validation ensures that
  *              only legitimate carriers can be used for sold policies, preventing accidental
  *              use of test carriers in production scenarios.
- *
+ * 
  * @author Prakash Kafle
  * @group Policy Validation
  * @last modified on 09-23-2025
  */
 public with sharing class RI_PolicyTestCarrierValidation {
+    
     /** Error message displayed when attempting to write a policy under a test carrier */
     public static final String ERROR_MESSAGE = 'Policy cannot be written under a Test Carrier. Please update the Issuing/Billing Company.';
-
+    
     /** Status value that triggers the validation check */
     private static final String SOLD_STATUS = 'Written (Sold)';
-
+    
     /** Record type developer name for valid carrier accounts */
     private static final String VALID_CARRIER_RT = 'Carrier_Broker_Billing_Company';
-
-    /** Permission set name that allows bypassing validation */
-    private static final String BYPASS_PERMISSION_SET = 'RNG_Bypass_Validations';
-
+    
     /**
      * @description Entry point for validating policies that are transitioning to "Written (Sold)" status.
      *              This method prevents policies from being written under test carriers by checking
      *              both the billing company and issuing carrier fields.
-     *
+     * 
      * @param policies List of Policy__c records being processed (typically from Trigger.new)
      * @param oldPoliciesMap Map of old Policy__c records (typically from Trigger.oldMap)
      */
     public static void validateTestCarrierForSoldStatus(
-        List<VRNA__Policy__c> policies,
+        List<VRNA__Policy__c> policies, 
         Map<Id, VRNA__Policy__c> oldPoliciesMap
     ) {
         if (policies == null || policies.isEmpty() || canBypassValidation()) {
@@ -64,17 +62,15 @@ public with sharing class RI_PolicyTestCarrierValidation {
      * @return List of policies that transitioned to "Written (Sold)" status
      */
     private static List<VRNA__Policy__c> getSoldStatusPolicies(
-        List<VRNA__Policy__c> policies,
+        List<VRNA__Policy__c> policies, 
         Map<Id, VRNA__Policy__c> oldPoliciesMap
     ) {
         List<VRNA__Policy__c> results = new List<VRNA__Policy__c>();
         for (VRNA__Policy__c policy : policies) {
             VRNA__Policy__c oldPolicy = oldPoliciesMap.get(policy.Id);
-            if (
-                oldPolicy != null &&
-                oldPolicy.VRNA__Status__c != policy.VRNA__Status__c &&
-                policy.VRNA__Status__c == SOLD_STATUS
-            ) {
+            if (oldPolicy != null 
+                && oldPolicy.VRNA__Status__c != policy.VRNA__Status__c 
+                && policy.VRNA__Status__c == SOLD_STATUS) {
                 results.add(policy);
             }
         }
@@ -108,13 +104,14 @@ public with sharing class RI_PolicyTestCarrierValidation {
      * @param soldPolicies List of policies that transitioned to "Written (Sold)" status
      * @param testCarrierIds Set of carrier IDs that are flagged as test carriers
      */
-    private static void applyTestCarrierErrors(List<VRNA__Policy__c> soldPolicies, Set<Id> testCarrierIds) {
+    private static void applyTestCarrierErrors(
+        List<VRNA__Policy__c> soldPolicies, 
+        Set<Id> testCarrierIds
+    ) {
         for (VRNA__Policy__c policy : soldPolicies) {
             // Check if either billing company or issuing carrier is a test carrier
-            if (
-                testCarrierIds.contains(policy.VRNA__Billing_Company__c) ||
-                testCarrierIds.contains(policy.VRNA__Issuing_Carrier__c)
-            ) {
+            if (testCarrierIds.contains(policy.VRNA__Billing_Company__c) 
+            || testCarrierIds.contains(policy.VRNA__Issuing_Carrier__c)) {
                 policy.addError(ERROR_MESSAGE);
             }
         }
@@ -124,7 +121,6 @@ public with sharing class RI_PolicyTestCarrierValidation {
      * @description Checks if the current user has permission to bypass this validation rule.
      *              This allows administrators or users with specific permissions to override
      *              the test carrier validation when necessary.
-     *              Uses UTILS_PermissionSetCache for transaction-level caching.
      * @return Boolean indicating whether the validation can be bypassed
      */
     public static Boolean canBypassValidation() {
@@ -132,8 +128,25 @@ public with sharing class RI_PolicyTestCarrierValidation {
         if (Test.isRunningTest()) {
             return false;
         }
-
-        return UTILS_PermissionSetCache.currentUserHasPermissionSet(BYPASS_PERMISSION_SET);
+        
+        try {
+            // Check if user has the RNG_Bypass_Validations permission set
+            if (!Schema.sObjectType.PermissionSetAssignment.isAccessible()) {
+                return false;
+            }
+            
+            List<PermissionSetAssignment> permissionSets = [
+                SELECT Id 
+                FROM PermissionSetAssignment 
+                WHERE AssigneeId = :UserInfo.getUserId() 
+                AND PermissionSet.Name = 'RNG_Bypass_Validations'
+                LIMIT 1
+            ];
+            return !permissionSets.isEmpty();
+        } catch (Exception e) {
+            // Return false if permission check fails
+            return false;
+        }
     }
 
     /**
@@ -148,18 +161,14 @@ public with sharing class RI_PolicyTestCarrierValidation {
         if (!Schema.sObjectType.Account.isAccessible()) {
             return new Set<Id>();
         }
-
+        
         // Query for carriers that are flagged as test carriers with correct record type
-        return new Map<Id, Account>(
-                [
-                    SELECT Id
-                    FROM Account
-                    WHERE
-                        Id IN :carrierIds
-                        AND Is_test_Carrier__c = TRUE
-                        AND RecordType.DeveloperName = :VALID_CARRIER_RT
-                ]
-            )
-            .keySet();
+        return new Map<Id, Account>([
+            SELECT Id
+            FROM Account
+            WHERE Id IN :carrierIds
+            AND Is_test_Carrier__c = true
+            AND RecordType.DeveloperName = :VALID_CARRIER_RT
+        ]).keySet();
     }
 }
