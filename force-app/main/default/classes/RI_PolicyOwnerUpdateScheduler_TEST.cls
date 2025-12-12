@@ -27,7 +27,6 @@ private class RI_PolicyOwnerUpdateScheduler_TEST {
         userA.VRNA__Account_Manager__c = true;
         userA.IsActive = true;
         userA.Id = null;
-        insert userA;
 
         // Create second user using utility method (will remain active)
         User userB = RI_TestUtility.createUser('TestUserB', 'PolicyOwner', profileMap.get('RNG Producer'));
@@ -37,15 +36,19 @@ private class RI_PolicyOwnerUpdateScheduler_TEST {
         userB.VRNA__Account_Manager__c = true;
         userB.IsActive = true;
         userB.Id = null;
-        insert userB;
+        
+        List<User> usersToInsert = new List<User>{userA, userB};
+        insert usersToInsert;
+        
+
 
         // Assign permission set to UserA
         PermissionSet perm = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Minimal_Access_Permission_Set' LIMIT 1];
         PermissionSetAssignment psaA = RI_TestUtility.createPermissionSetAssignment(userA.Id, perm.Id);
-        insert psaA;
         PermissionSetAssignment psaB = RI_TestUtility.createPermissionSetAssignment(userB.Id, perm.Id);
-        insert psaB;
         
+        List<PermissionSetAssignment> psaToInsert = new List<PermissionSetAssignment>{psaA, psaB};
+        insert psaToInsert;
 
         // Create test data as UserA
         System.runAs(userA) {
@@ -134,58 +137,37 @@ private class RI_PolicyOwnerUpdateScheduler_TEST {
         Test.startTest();
         Database.executeBatch(new RI_PolicyOwnerUpdateScheduler(), 10);
         Test.stopTest();
+        
+        // Query all policies at once
+        Map<String, VRNA__Policy__c> policiesByNumber = new Map<String, VRNA__Policy__c>();
+        for (VRNA__Policy__c policy : [
+            SELECT Id, OwnerId, VRNA__Policy_Number__c
+            FROM VRNA__Policy__c
+            WHERE VRNA__Policy_Number__c IN ('NONHOUSE-FALLBACK-AM', 'NONHOUSE-ACTIVE-PP', 'HOUSE-ACTIVE-AM', 'ACTIVE-OWNER', 'INACTIVE-POLICY')
+        ]) {
+            policiesByNumber.put(policy.VRNA__Policy_Number__c, policy);
+        }
 
         // Scenario 1: Non-house policy fallback to AM when PP is inactive
-        VRNA__Policy__c nonHouse1 = [
-            SELECT OwnerId 
-            FROM VRNA__Policy__c 
-            WHERE VRNA__Policy_Number__c = 'NONHOUSE-FALLBACK-AM' 
-            LIMIT 1
-        ];
-        System.assertEquals(userB.Id, nonHouse1.OwnerId, 
+        System.assertEquals(userB.Id, policiesByNumber.get('NONHOUSE-FALLBACK-AM').OwnerId, 
             'Non-house policy should fallback to Account Manager when Primary Producer is inactive');
 
         // Scenario 2: Non-house policy moves to active PP
-        VRNA__Policy__c nonHouse2 = [
-            SELECT OwnerId 
-            FROM VRNA__Policy__c 
-            WHERE VRNA__Policy_Number__c = 'NONHOUSE-ACTIVE-PP' 
-            LIMIT 1
-        ];
-        System.assertEquals(userB.Id, nonHouse2.OwnerId, 
+        System.assertEquals(userB.Id, policiesByNumber.get('NONHOUSE-ACTIVE-PP').OwnerId, 
             'Non-house policy should move to active Primary Producer');
 
-        // Scenario 3: House policy moves to active AM
-        VRNA__Policy__c house1 = [
-            SELECT OwnerId 
-            FROM VRNA__Policy__c 
-            WHERE VRNA__Policy_Number__c = 'HOUSE-ACTIVE-AM' 
-            LIMIT 1
-        ];
-        System.assertEquals(userB.Id, house1.OwnerId, 
+        // Verify Scenario 3: House policy moves to active AM
+        System.assertEquals(userB.Id, policiesByNumber.get('HOUSE-ACTIVE-AM').OwnerId, 
             'House policy should move to active Account Manager');
 
-        // Scenario 4: Policy with active owner remains unchanged
-        VRNA__Policy__c activeOwnerPolicy = [
-            SELECT OwnerId 
-            FROM VRNA__Policy__c 
-            WHERE VRNA__Policy_Number__c = 'ACTIVE-OWNER' 
-            LIMIT 1
-        ];
-        System.assertEquals(userB.Id, activeOwnerPolicy.OwnerId, 
+        // Verify Scenario 4: Policy with active owner remains unchanged
+        System.assertEquals(userB.Id, policiesByNumber.get('ACTIVE-OWNER').OwnerId, 
             'Policy with active owner should remain unchanged');
 
-        // Scenario 5: Inactive policy remains unchanged
-        VRNA__Policy__c inactivePolicy = [
-            SELECT OwnerId 
-            FROM VRNA__Policy__c 
-            WHERE VRNA__Policy_Number__c = 'INACTIVE-POLICY' 
-            LIMIT 1
-        ];
-        System.assertEquals(userA.Id, inactivePolicy.OwnerId, 
+        // Verify Scenario 5: Inactive policy remains unchanged
+        System.assertEquals(userA.Id, policiesByNumber.get('INACTIVE-POLICY').OwnerId, 
             'Inactive policy should not be processed by batch');
     }
-
     /**
      * @description Test that schedulable execute method runs the batch successfully
      */
@@ -223,10 +205,6 @@ private class RI_PolicyOwnerUpdateScheduler_TEST {
         // Delete all policies
         delete [SELECT Id FROM VRNA__Policy__c];
         
-        // Deactivate UserA after policies are created
-        userA.IsActive = false;
-        update userA;
-        
         Test.startTest();
         RI_PolicyOwnerUpdateScheduler batchInstance = new RI_PolicyOwnerUpdateScheduler();
         Database.executeBatch(batchInstance, 10);
@@ -243,10 +221,7 @@ private class RI_PolicyOwnerUpdateScheduler_TEST {
      */
     @IsTest
     static void testBatchExecutionWithEmptyScope() {
-        // Deactivate UserA after policies are created
-        userA.IsActive = false;
-        update userA;
-        
+
         Test.startTest();
         RI_PolicyOwnerUpdateScheduler batchInstance = new RI_PolicyOwnerUpdateScheduler();
         batchInstance.execute(null, null);
@@ -261,9 +236,6 @@ private class RI_PolicyOwnerUpdateScheduler_TEST {
      */
     @IsTest
     static void testBatchFinishMethod() {
-        // Deactivate UserA after policies are created
-        userA.IsActive = false;
-        update userA;
         
         Test.startTest();
         RI_PolicyOwnerUpdateScheduler batchInstance = new RI_PolicyOwnerUpdateScheduler();
