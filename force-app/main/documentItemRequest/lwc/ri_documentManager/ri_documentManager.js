@@ -396,9 +396,11 @@ export default class Ri_documentManager extends LightningElement {
         documents.forEach(doc => {
             const typeKey = (doc.name || '').trim();
             if (typeKey && seenDocTypes.has(typeKey)) {
+                // Subsequent row for same document type – hide label and icon
                 doc.displayNameForType = '';
                 doc.showCustomerIcon = false;
             } else {
+                // First row for this document type
                 doc.displayNameForType = doc.name;
                 doc.showCustomerIcon = !!doc.isCustomerFacing && !!typeKey;
                 if (typeKey) {
@@ -1232,8 +1234,8 @@ export default class Ri_documentManager extends LightningElement {
             return;
         }
 
-        // Close modal immediately when file is actually uploaded
-        this.showUploadModal = false;
+        // Show loading while we create/track the Document_Item__c
+        this.isLoading = true;
 
         try {
             // Create Document_Item__c for manual upload
@@ -1346,9 +1348,14 @@ export default class Ri_documentManager extends LightningElement {
 
             await refreshApex(this.wiredDocumentItemsResult);
             this.showToast('Success', 'Document of ' + String(documentType || 'Other') + ' type uploaded successfully', 'success');
+
+            // Only close the modal once tracking + toast are complete
+            this.showUploadModal = false;
         } catch (error) {
             console.error('Error tracking uploaded document:', error);
             this.showToast('Error', 'Failed to track uploaded document', 'error');
+        } finally {
+            this.isLoading = false;
         }
     }
 

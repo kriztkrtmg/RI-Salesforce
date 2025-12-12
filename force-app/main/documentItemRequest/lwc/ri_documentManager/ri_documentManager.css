@@ -263,20 +263,10 @@
 
 .document-table td {
   padding: 0.375rem 0.5rem;
-  border-bottom: 1px solid #f1f3f4;
+  border-bottom: 2px solid #f1f3f4;
   vertical-align: middle;
   word-wrap: break-word;
   overflow-wrap: break-word;
-}
-
-/* Next Step column styling */
-.document-table .next-step-column {
-  display: flex;
-  flex-direction: column; /* Stack buttons vertically */
-  align-items: flex-start;
-  gap: 0.5rem;
-  text-align: left;
-  min-width: 150px;
 }
 
 .document-actions {
@@ -404,9 +394,8 @@
   border-color: #c9000d !important;
 }
 
-/* Received / Uploaded status - green (similar to activity filter pills) */
 .status-received {
-  background-color: #e3fcef;
+  background-color: #bfeed6;
   color: #2e844a;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
@@ -417,24 +406,6 @@
 
 .document-table tr:hover {
   background-color: #f8f9fa;
-}
-
-/* Customer-facing documents - light pale green */
-.document-table tr[data-customer-facing="true"] {
-  background-color: #f0f9f4;
-}
-
-.document-table tr[data-customer-facing="true"]:hover {
-  background-color: #e8f5e8;
-}
-
-/* Non-customer-facing documents - light pale blue */
-.document-table tr[data-customer-facing="false"] {
-  background-color: #f0f7ff;
-}
-
-.document-table tr[data-customer-facing="false"]:hover {
-  background-color: #e6f2ff;
 }
 
 .document-name {
@@ -625,8 +596,8 @@
 }
 
 .status-pending {
-  background-color: #f3f2f2;
-  color: #3e3e3c;
+  background-color: #edebb6;
+  color: #51514b;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;

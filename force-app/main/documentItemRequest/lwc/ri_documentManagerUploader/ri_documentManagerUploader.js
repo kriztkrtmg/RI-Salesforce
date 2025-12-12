@@ -132,6 +132,8 @@ export default class RiDocumentManagerUploader extends LightningElement {
         this.isUploading = true;
 
         try {
+            // Indicate in logs that a bulk upload is starting
+            // Note: uses Logger on the server side via the uploadSingleFile call chain.
             await this.uploadFilesSequentially(this.selectedFiles);
             this.selectedFiles = [];
             this.documentType = '';
