@@ -9,6 +9,24 @@
  */
 public with sharing class RI_PolicyOwnerUpdateScheduler implements Schedulable, Database.Batchable<SObject> {
     /**
+     * @description Builds the query for policies
+     * @return String Query for policies
+     */
+    private static final String POLICY_QUERY_FIELDS =
+        'Id, OwnerId, VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c,' +
+        'Owner.IsActive, VRNA__Account_Manager__r.IsActive, VRNA__Primary_Producer__r.IsActive, Active_Policy__c';
+
+    /**
+     * @description Object name for policies
+     */
+    private static final String POLICY_OBJECT = 'VRNA__Policy__c';
+
+    /**
+     * @description Where clause for policies
+     */
+    private static final String POLICY_QUERY_WHERE = 'Owner.IsActive = false AND Active_Policy__c = true AND CCV_Policy__c = false';
+
+    /**
      * @description Helper class to log scheduler results
      */
     private RI_SchedulerLogHelper schedulerLogHelper = new RI_SchedulerLogHelper();
@@ -116,24 +134,6 @@ public with sharing class RI_PolicyOwnerUpdateScheduler implements Schedulable, 
         Logger.info('PolicyOwnerUpdateScheduler Batch Completed');
         Logger.saveLog();
     }
-
-    /**
-     * @description Builds the query for policies
-     * @return String Query for policies
-     */
-    private static final String POLICY_QUERY_FIELDS =
-        'Id, OwnerId, VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c,' +
-        'Owner.IsActive, VRNA__Account_Manager__r.IsActive, VRNA__Primary_Producer__r.IsActive, Active_Policy__c';
-
-    /**
-     * @description Object name for policies
-     */
-    private static final String POLICY_OBJECT = 'VRNA__Policy__c';
-
-    /**
-     * @description Where clause for policies
-     */
-    private static final String POLICY_QUERY_WHERE = 'Owner.IsActive = false AND Active_Policy__c = true AND CCV_Policy__c = false';
 
     /**
      * @description Builds the query for policies
