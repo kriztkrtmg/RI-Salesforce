@@ -196,22 +196,24 @@
 /* Action Buttons Container */
 .action-buttons-container {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: center;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  width: 100%;
   padding: 0;
   background-color: transparent;
   border-radius: 0;
 }
 
-/* Action pill buttons - smaller size */
+/* Action pill buttons */
 .action-pill {
-  padding: 0.5rem 1.25rem !important;
+  padding: 0.4rem 1rem !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
-  border-radius: 20px !important;
+  border-radius: 18px !important;
   transition: all 0.2s ease !important;
+  white-space: nowrap;
 }
 
 /* Brand pill - solid blue */
@@ -226,16 +228,31 @@
   border-color: #005fb2 !important;
 }
 
-/* Upload pill - inverted (blue border/text, white fill) */
+/* Upload-style top buttons */
 .upload-pill {
-  background-color: #bee6f9;
-  border: 1px solid #bee6f9;
-  color: #4a5568;
+  background-color: #dff4ff;
+  border: none;
+  color: #181b3a;
 }
 
 .upload-pill:hover {
-  background-color: #bee6f9;
-  border-color: #bee6f9;
+  background-color: #edf0ff;
+  border: none;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+/* Responsive layout for top buttons */
+@media (max-width: 768px) {
+  .action-buttons-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .action-buttons-container .action-pill {
+    width: 100%;
+    text-align: center;
+  }
 }
 
 /* Sticky header for scrollable table */

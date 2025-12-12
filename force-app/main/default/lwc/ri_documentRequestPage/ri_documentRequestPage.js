@@ -7,7 +7,7 @@
 **/
 import { LightningElement, api, track, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import getDocumentTypesByDepartmentByPolicyType from "@salesforce/apex/RI_DocumentMapperController.getDocumentTypesByDepartmentByPolicyType";
+import getDocumentMapperForCustomer from "@salesforce/apex/RI_DocumentMapperController.getDocumentMapperForCustomer";
 import saveDocumentRequest from "@salesforce/apex/RI_DocumentRequestHandler.saveDocumentRequest";
 import getPolicyIdFromUnderwritingSubmission from "@salesforce/apex/RI_DocumentRequestHandler.getPolicyIdFromUnderwritingSubmission";
 import getPolicyDataForDocumentRequest from "@salesforce/apex/RI_DocumentRequestHandler.getPolicyDataForDocumentRequest";
@@ -16,6 +16,15 @@ import { getRecord } from "lightning/uiRecordApi";
 
 export default class DocumentRequestForm extends LightningElement {
 	@api recordId; // Record ID passed from the record page
+	@api
+	get preselectedGenCodes() {
+		return this._preselectedGenCodes || [];
+	}
+	set preselectedGenCodes(value) {
+		this._preselectedGenCodes = Array.isArray(value) ? value : [];
+		this.applyPreselection();
+	}
+
 	@track isModalOpen = false;
 	@track documentTypeOptions = [];
 	@track documentType = [];
@@ -24,6 +33,8 @@ export default class DocumentRequestForm extends LightningElement {
 	@track departmentType = "";
 	@track policyType = "";
 	@track isDcoumentSendDisabled = false;
+
+	_preselectedGenCodes = [];
 
 	@wire(getRecord, {
 		recordId: "$recordId",
@@ -73,7 +84,7 @@ export default class DocumentRequestForm extends LightningElement {
 		return this.policyType && this.departmentType;
 	}
 
-	@wire(getDocumentTypesByDepartmentByPolicyType, {
+	@wire(getDocumentMapperForCustomer, {
 		sObjectType: "VRNA__Policy__c",
 		departmentType: "$departmentType",
 		policyType: "$policyType"
@@ -82,11 +93,28 @@ export default class DocumentRequestForm extends LightningElement {
 		const { error, data } = result;
 		if (data) {
 			this.documentTypeOptions = data.map((item) => ({
-				label: item,
-				value: item
+				label: item.Document_Label__c,
+				value: item.VDocs_GenCode__c
 			}));
+			this.applyPreselection();
 		} else if (error) {
 			this.showToast('Error', error.body.message, 'error');
+		}
+	}
+
+	applyPreselection() {
+		if (!this._preselectedGenCodes || this._preselectedGenCodes.length === 0) {
+			return;
+		}
+		if (!this.documentTypeOptions || this.documentTypeOptions.length === 0) {
+			return;
+		}
+
+		const optionValues = new Set(this.documentTypeOptions.map(opt => opt.value));
+		const preselected = this._preselectedGenCodes.filter(code => optionValues.has(code));
+
+		if (preselected.length) {
+			this.documentType = Array.from(new Set(preselected));
 		}
 	}
 

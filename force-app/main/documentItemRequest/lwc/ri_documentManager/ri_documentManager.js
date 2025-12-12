@@ -47,10 +47,14 @@ export default class Ri_documentManager extends LightningElement {
     @track submittersByDocId = new Map(); // Cache submitters by document temp ID
 
     @track showUploadModal = false;
+    @track showRequestModal = false;
+    @track showWaiverModal = false;
+    @track showEsignModal = false;
     @track showNotesModal = false;
     @track selectedDocumentNotes = '';
     @track isLoading = false;
     @track selectedDocumentIds = []; // For bulk request
+    @track selectedRequestGenCodes = []; // For document request modal preselection
     @track openActionMenuId = null; // which row's action dropdown is open
     @track openActionMenuStyle = ''; // inline style for fixed-position dropdown
 
@@ -225,6 +229,10 @@ export default class Ri_documentManager extends LightningElement {
     // Combine mappers with document items to show current status
     get hasSelectedDocuments() {
         return this.selectedDocumentIds.length > 0;
+    }
+
+    get hasNoSelectedDocuments() {
+        return !this.hasSelectedDocuments;
     }
 
     get canRequestDocuments() {
@@ -1108,61 +1116,16 @@ export default class Ri_documentManager extends LightningElement {
             return;
         }
 
-        try {
-            const requests = [];
-            const itemIdsToRequest = [];
+        // Build list of VDocs GenCodes for selected documents to preselect in request modal
+        const selectedDocs = this.allDocumentTypes.filter(doc =>
+            this.selectedDocumentIds.includes(doc._tempId)
+        );
+        const genCodes = selectedDocs
+            .map(doc => doc.genCode)
+            .filter(code => !!code);
 
-            for (const tempId of this.selectedDocumentIds) {
-                const doc = this.allDocumentTypes.find(d => d._tempId === tempId);
-                if (!doc) continue;
-
-                // If document item doesn't exist, create it first
-                if (!doc.itemId) {
-                    const mapper = this.documentMappers.find(m => m._tempId === tempId);
-                    if (mapper) {
-                        requests.push({
-                            mapperId: mapper.mapperId,
-                            documentType: mapper.name,
-                            vdocsGenCode: mapper.genCode,
-                            description: mapper.description,
-                            isInternal: mapper.isCustomerFacing === true ? false : true,
-                            needsESign: mapper.needsESign === true ? true : false,
-                            parentFieldApiName: mapper.parentFieldApiName,
-                            agentLabel: mapper.agentLabel,
-                            customerLabel: mapper.customerLabel,
-                            isRequired: mapper.isRequired || false
-                        });
-                    }
-                } else {
-                    // Document item exists, just mark as requested
-                    itemIdsToRequest.push(doc.itemId);
-                }
-            }
-
-            // Create new document items if needed
-            if (requests.length > 0) {
-                const createdItems = await createDocumentItems({
-                    parentId: this.recordId,
-                    parentType: this.parentType,
-                    requests: requests,
-                    source: 'Customer Request'
-                });
-                itemIdsToRequest.push(...createdItems.map(item => item.Id));
-            }
-
-            // Mark all as requested
-            for (const itemId of itemIdsToRequest) {
-                await markAsRequested({ itemId: itemId });
-            }
-
-            await refreshApex(this.wiredDocumentItemsResult);
-            this.selectedDocumentIds = [];
-            this.showToast('Success', `Requested ${itemIdsToRequest.length} document(s) from customer`, 'success');
-
-        } catch (error) {
-            console.error('Error requesting documents:', error);
-            this.showToast('Error', `Failed to request documents: ${error.message}`, 'error');
-        }
+        this.selectedRequestGenCodes = Array.from(new Set(genCodes));
+        this.showRequestModal = true;
     }
 
     // Handle send reminder for requested documents
@@ -1251,6 +1214,31 @@ export default class Ri_documentManager extends LightningElement {
 
     handleCloseUploadModal() {
         this.showUploadModal = false;
+    }
+
+    handleCloseRequestModal() {
+        this.showRequestModal = false;
+    }
+
+    handleOpenRequestModal() {
+        this.selectedRequestGenCodes = [];
+        this.showRequestModal = true;
+    }
+
+    handleOpenWaiverModal() {
+        this.showWaiverModal = true;
+    }
+
+    handleCloseWaiverModal() {
+        this.showWaiverModal = false;
+    }
+
+    handleOpenEsignModal() {
+        this.showEsignModal = true;
+    }
+
+    handleCloseEsignModal() {
+        this.showEsignModal = false;
     }
 
     // Notes modal

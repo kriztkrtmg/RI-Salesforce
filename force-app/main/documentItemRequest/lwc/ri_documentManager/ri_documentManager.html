@@ -54,6 +54,20 @@
 
             <!-- Top action buttons -->
             <div class="action-buttons-container slds-m-bottom_small">
+                <span
+                    class="slds-badge clickable-pill action-pill upload-pill slds-m-right_small"
+                    aria-label="Request Waivers"
+                    tabindex="0"
+                    onclick={handleOpenWaiverModal}>
+                    Request Waivers
+                </span>
+                <span
+                    class="slds-badge clickable-pill action-pill upload-pill slds-m-right_small"
+                    aria-label="Create E-Sign Request"
+                    tabindex="0"
+                    onclick={handleOpenEsignModal}>
+                    Create E-Sign Request
+                </span>
                 <template if:true={hasSelectedDocuments}>
                     <span
                         class="slds-badge clickable-pill action-pill upload-pill slds-m-right_small"
@@ -61,6 +75,15 @@
                         tabindex="0"
                         onclick={handleRequestSelectedDocuments}>
                         Request Selected Documents
+                    </span>
+                </template>
+                <template if:true={hasNoSelectedDocuments}>
+                    <span
+                        class="slds-badge clickable-pill action-pill upload-pill slds-m-right_small"
+                        aria-label="Request Additional Documents"
+                        tabindex="0"
+                        onclick={handleOpenRequestModal}>
+                        Request Additional Documents
                     </span>
                 </template>
                 <span
@@ -87,7 +110,7 @@
                                     <th class="col-status">Status</th>
                                     <th class="col-last-action">Last Updated</th>
                                     <th class="col-days-pending">Days Since Request</th>
-                                    <th class="col-next-step">Action</th>
+                                    <th class="col-next-step">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -157,7 +180,7 @@
                                                 <span class={doc.daysPendingClass}>{doc.daysPending}</span>
                                             </template>
                                             <template if:false={doc.showDaysPending}>
-                                                <span class="days-pending-na">N/A</span>
+                                                <span class="days-pending-na">0</span>
                                             </template>
                                         </td>
                                         <td class="next-step-column">
@@ -184,7 +207,7 @@
                                                                         data-id={doc._tempId}
                                                                         onclick={handleRowActionClick}
                                                                     >
-                                                            Send E-Sign Request
+                                                            E-Sign Request
                                                         </button>
                                                                 </template>
 
@@ -252,13 +275,17 @@
                                                 <template if:true={doc.isUploaded}>
                                                     <div class="completed-actions">
                                                         <button
-                                                            class="row-action-button row-action-button_single row-action-button_secondary row-action-button_preview"
+                                                            class="icon-only-button"
                                                             title="Preview Document"
                                                             data-value="preview"
                                                             data-id={doc._tempId}
                                                             onclick={handleRowActionClick}
                                                         >
-                                                            Preview
+                                                            <lightning-icon
+                                                                icon-name="utility:document_preview"
+                                                                size="small"
+                                                                class="row-action-button-icon"
+                                                            ></lightning-icon>
                                                         </button>
                                                         <div class="row-icon-actions">
                                                             <button
@@ -375,9 +402,53 @@
         </div>
     </lightning-card>
 
+    <!-- Waiver Requests Modal -->
+    <template if:true={showWaiverModal}>
+        <c-popup-modal
+            size="auto"
+            is-open={showWaiverModal}
+            onclosemodal={handleCloseWaiverModal}>
+            <c-ri-_-docu-seal-submission-handler
+                record-id={recordId}
+                object-api-name={objectApiName}
+                folder-name="Waivers"
+                widget-title="Create an E-Sign Submission"
+                widget-icon="custom:custom55">
+            </c-ri-_-docu-seal-submission-handler>
+        </c-popup-modal>
+    </template>
+
+    <!-- E-Sign Requests Modal -->
+    <template if:true={showEsignModal}>
+        <c-popup-modal
+            size="auto"
+            is-open={showEsignModal}
+            onclosemodal={handleCloseEsignModal}>
+            <c-ri-_-docu-seal-template-builder
+                record-id={recordId}
+                object-api-name={objectApiName}
+                folder-name="OneTime">
+            </c-ri-_-docu-seal-template-builder>
+        </c-popup-modal>
+    </template>
+
+    <!-- Document Request Modal -->
+    <template if:true={showRequestModal}>
+        <c-popup-modal
+            size="auto"
+            is-open={showRequestModal}
+            onclosemodal={handleCloseRequestModal}>
+            <c-ri_document-request-page
+                record-id={recordId}
+                preselected-gen-codes={selectedRequestGenCodes}
+                onclose={handleCloseRequestModal}>
+            </c-ri_document-request-page>
+        </c-popup-modal>
+    </template>
+
     <template if:true={showUploadModal}>
         <c-popup-modal
-            size="medium"
+            size="auto"
             is-open={showUploadModal}
             onclosemodal={handleCloseUploadModal}>
             <div class="upload-modal">
