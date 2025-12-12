@@ -1512,85 +1512,91 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		}
 		return isValid;
 	}
-	handleAddMore() {
-			try {
-			if (this.validateQuote()) {
-				this.isLoading = true;
-				// Create the new quote detail object
-				// const displayQuoteDetail = {
-				// 	carrierName: this.carrierName,
-				// 	premiumAmount: "$" + this.quotePremiumAmount,
-				// 	policyTerm: this.policyTerm,
-				// 	recommendedQuote: this.recommendedQuote,
-				// 	fileName: this.fileName,
-				// 	proposalStatus: this.proposalStatus
-				// };
-				const createQuoteData = {
-					Carrier_Name__c: this.selectedCarrierAccountId,
-					Billing_Company__c: this.selectedBillingCompanyAccountId,
-					Premium__c: this.quotePremiumAmount,
-					Policy_Term__c: this.policyTerm,
-					Comments__c: this.comments,
-					Competitive_Quote_Flag__c: this.recommendedQuote,
-					Policy__c: this.selectedPolicyId,
-					Status__c: this.proposalStatus
-				};
-				createQuote({ quoteData: createQuoteData })
-					.then((result) => {
-						refreshApex(this.wiredProposal);
-						this.handleFileUpload(result);
-						if (this.coverageDetail) {
-								createOrUpdateCoverages({
-									coverages: this.coverageDetail,
-									quoteId: result,
-									action: "insert"
-							}).then((coverageResult) => {
-								console.debug("coverageResult:", coverageResult);
-							});
-						}
-						this.showToast("Success", `Quote created for carrier: ${this.carrierName}`, "success");
-						this.resetQuoteDetailsForm(); // Resets the form after processing
-						this.refreshPolicyDetail(this.proposalStatus);
+	async handleAddMore() {
+		try {
+			if (!this.validateQuote()) {
+				return;
+			}
 
-					})
-					.catch((error) => {
-						this.showToast("Error", error.body.message, "error");
-					})
-					.finally(() => {
-						this.isLoading = false;
-					});
-			}
-			} catch (error) {
-				console.error("Error in handleAddMore:", error);
-				this.showToast("Error", "An unexpected error occurred.", "error");
-			}
+			// Show a single continuous loader from quote creation
+			// through file upload and coverage creation
+			this.isLoading = true;
+
+			const createQuoteData = {
+				Carrier_Name__c: this.selectedCarrierAccountId,
+				Billing_Company__c: this.selectedBillingCompanyAccountId,
+				Premium__c: this.quotePremiumAmount,
+				Policy_Term__c: this.policyTerm,
+				Comments__c: this.comments,
+				Competitive_Quote_Flag__c: this.recommendedQuote,
+				Policy__c: this.selectedPolicyId,
+				Status__c: this.proposalStatus
+			};
+
+			// 1) Create the quote
+			const quoteId = await createQuote({ quoteData: createQuoteData });
+
+			console.log("@@quoteId", quoteId);
+			// 2) In parallel: upload document (if any) and create coverages (if any)
+			const uploadPromise = this.fileData ? this.handleFileUpload(quoteId) : Promise.resolve();
+			console.log("@@uploadPromise", uploadPromise);
+			const coveragePromise =
+				this.coverageDetail && this.coverageDetail.length
+					? createOrUpdateCoverages({
+							coverages: this.coverageDetail,
+							quoteId: quoteId,
+							action: "insert"
+					  })
+					: Promise.resolve();
+
+			console.log("@@coveragePromise", coveragePromise);
+			await Promise.all([uploadPromise, coveragePromise]);
+			console.log("@@Promise.all");
+			// 3) Final UI updates after everything completed
+			this.showToast("Success", `Quote created for carrier: ${this.carrierName}`, "success");
+			this.resetQuoteDetailsForm(); // Resets the form after processing
+			this.refreshPolicyDetail();
+			///await refreshApex(this.wiredProposal);
+		} catch (error) {
+			// Surface a useful error message but keep console detail
+			console.error("Error in handleAddMore:", error);
+			const message = error?.body?.message || error?.message || "An unexpected error occurred.";
+			this.showToast("Error", message, "error");
+		} finally {
+			this.isLoading = false;
+		}
 	}
 
 	handleFileUpload(id) {
-		if (this.fileData) {
-			const file = this.fileData;
-			// Start loading for the full upload flow (request + actual upload)
-			this.isLoading = true;
-			this.isSuccess = false;
-			this.isError = false;
-			const documentUploadRequest = {
-				fileName: this.fileName,
-				fileExtension: this.fileExtension,
-				recordId: id,
-				documentType: this.documentType,
-				comments: this.comments,
-				customDocumentTypeName: "Custom"
-			}
-			prepareUploadRequest({documentUploadRequest})
-				.then((uploadFileRequestMeta) => {
-					this.fileUpload(file, uploadFileRequestMeta);
-				})
-				.catch((error) => {
-					this.showToast("Error", error.body.message, "error");
-					this.isError = true;
-					this.isLoading = false;
-				});
+		// Return a Promise so callers (like handleAddMore / reupload flows)
+		// can await until the entire upload finishes.
+		if (!this.fileData) {
+			return Promise.resolve();
 		}
+
+		const file = this.fileData;
+		this.isSuccess = false;
+		this.isError = false;
+
+		const documentUploadRequest = {
+			fileName: this.fileName,
+			fileExtension: this.fileExtension,
+			recordId: id,
+			documentType: this.documentType,
+			comments: this.comments,
+			customDocumentTypeName: "Custom"
+		};
+
+		return prepareUploadRequest({ documentUploadRequest })
+			.then((uploadFileRequestMeta) => {
+				return this.fileUpload(file, uploadFileRequestMeta);
+			})
+			.catch((error) => {
+				this.isError = true;
+				const message = error?.body?.message || error?.message || "Failed to prepare file upload";
+				this.showToast("Error", message, "error");
+				throw error;
+			});
 	}
 
 	handleCoverageAddMore() {
@@ -1802,9 +1808,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.isCreatingNewAccount = false;
 			this.isAddQuote = false;
 			this.quoteDetails = [];
-			setTimeout(() => {
-				this.refreshPolicyDetail(status);
-			}, 5000);
+			this.refreshPolicyDetail(status);
 		}
 	}
 
@@ -1909,18 +1913,35 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 * - If a document already exists (`docId` is present), it deletes the existing document before uploading the new one.
 	 * - Calls the `handleFileUpload` method to initiate the upload of the new file using the current proposal ID.
 	 */
-	handleFileReupload(event) {
+	async handleFileReupload(event) {
 		const file = event.target.files[0];
-		if (file) {
-			this.fileName = file.name;
-			this.fileData = file;
-			this.fileExtension = file.name.split(".").pop();
-			if (this.fileData) {
-				if (this.docId) {
-					this.handleDeleteDocument();
-				}
-				this.handleFileUpload(this.proposalId);
+		if (!file) {
+			return;
+		}
+
+		this.fileName = file.name;
+		this.fileData = file;
+		this.fileExtension = file.name.split(".").pop();
+
+		if (!this.fileData) {
+			return;
+		}
+
+		try {
+			// Single continuous loading state for delete + upload in edit modal
+			this.isLoading = true;
+
+			if (this.docId) {
+				await this.handleDeleteDocument();
 			}
+
+			await this.handleFileUpload(this.proposalId);
+		} catch (error) {
+			console.error("Error in handleFileReupload:", error);
+			const message = error?.body?.message || error?.message || "Failed to re-upload document";
+			this.showToast("Error", message, "error");
+		} finally {
+			this.isLoading = false;
 		}
 	}
 
@@ -1931,13 +1952,15 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 * - On failure, captures the error and displays an error toast to the user.
 	 */
 	handleDeleteDocument() {
-		deleteDocument({ docId: this.docId })
+		// Return the promise so callers can await deletion if needed
+		return deleteDocument({ docId: this.docId })
 			.then(() => {
 				console.log("Document deleted");
 			})
 			.catch((error) => {
 				this.error = error;
 				this.showToast("Error", "Error deleting document", "error");
+				throw error;
 			});
 	}
 
@@ -1959,11 +1982,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			console.error("File or meta data is missing");
 			this.showToast("Error", "File or meta data is missing", "error");
 			this.isError = true;
-			return;
+			return Promise.reject(new Error("File or meta data is missing"));
 		}
 
-		// Start the file upload process
-		this.isLoading = true;
 		this.isSuccess = false;
 		this.isError = false;
 
@@ -1971,7 +1992,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		const urlPromise = getUploadUrl();
 
 		// Chain the promises using then, catch, and finally
-		Promise.all([tokenPromise, urlPromise])
+		return Promise.all([tokenPromise, urlPromise])
 			.then(([token, url]) => {
 				console.debug("Got Synergy Token: ", token != null);
 
@@ -2021,7 +2042,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			})
 			.finally(() => {
 				refreshApex(this.wiredDocumentsResult);
-				this.isLoading = false;
 			});
 	}
 
@@ -2342,7 +2362,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 
 				this.showToast("Success", "Proposal updated successfully", "success");
 				refreshApex(this.wiredProposal);
-				this.refreshPolicyDetail(this.proposalEditStatus);
+				this.refreshPolicyDetail();
 				this.closeEditModal();
 				this.isLoading = false;
 			})
@@ -2446,15 +2466,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 * - This effectively refreshes the record detail tab in Lightning Experience.
 	 * - Any error encountered during navigation is logged and displayed via a toast notification.
 	 */
-	refreshPolicyDetail(status) {
-		if (this.recordId && (status === "Won" 
-			|| status === "Received from Carrier" 
-			|| status === "Denied by Carrier" 
-			|| status === "Proposed to Insured" 
-			|| status === "Rejected by Insured" 
-			) && !this.isNewBusinessFlow) {
-			window.location.reload();
-		}
+	refreshPolicyDetail() {
+		return refreshApex(this.wiredProposal);
 	}
 
 	dispatchStatusChangeEvent() {
