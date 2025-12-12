@@ -1,0 +1,134 @@
+<template>
+    <div class={windowContainerClass}>
+        <!-- Header -->
+        <header class="chat-header slds-grid slds-grid_vertical-align-center">
+            <div class="slds-col slds-grow">
+                <div class="slds-grid slds-grid_vertical-align-center">
+                    <lightning-icon 
+                        icon-name="standard:bot" 
+                        size="small"
+                        class="slds-m-right_small">
+                    </lightning-icon>
+                    <div class="header-text">
+                        <h2 class="slds-text-heading_small">Salesforce Assistant</h2>
+                        <span class="header-status">{connectionStatus}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="slds-col slds-shrink-none header-actions">
+                <lightning-button-icon
+                    icon-name="utility:minimize_window"
+                    alternative-text="Minimize"
+                    variant="bare-inverse"
+                    size="medium"
+                    onclick={handleMinimize}>
+                </lightning-button-icon>
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    alternative-text="Close"
+                    variant="bare-inverse"
+                    size="medium"
+                    onclick={handleClose}
+                    class="slds-m-left_x-small">
+                </lightning-button-icon>
+            </div>
+        </header>
+
+        <!-- Quick Actions Bar -->
+        <template lwc:if={showQuickActions}>
+            <div class="quick-actions-bar">
+                <template for:each={quickActions} for:item="action">
+                    <button 
+                        key={action.action}
+                        class="quick-chip"
+                        data-action={action.action}
+                        onclick={handleQuickActionClick}>
+                        {action.label}
+                    </button>
+                </template>
+            </div>
+        </template>
+
+        <!-- Messages Area -->
+        <div class="chat-messages" onscroll={handleScroll}>
+            <!-- Welcome Message -->
+            <template lwc:if={showWelcome}>
+                <div class="welcome-container">
+                    <lightning-icon 
+                        icon-name="standard:bot" 
+                        size="large"
+                        class="welcome-icon">
+                    </lightning-icon>
+                    <h3 class="slds-text-heading_medium slds-m-top_medium">
+                        Hello{userFirstName}!
+                    </h3>
+                    <p class="slds-text-body_regular slds-m-top_small welcome-text">
+                        I'm your Salesforce Assistant. How can I help you today?
+                    </p>
+                    <div class="suggestion-chips slds-m-top_medium">
+                        <template for:each={suggestions} for:item="suggestion">
+                            <button 
+                                key={suggestion}
+                                class="suggestion-chip"
+                                data-message={suggestion}
+                                onclick={handleSuggestionClick}>
+                                {suggestion}
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Message List -->
+            <template lwc:if={hasMessages}>
+                <div class="messages-list">
+                    <template for:each={messages} for:item="msg">
+                        <c-chatbot-message
+                            key={msg.id}
+                            message={msg.content}
+                            is-bot={msg.isBot}
+                            timestamp={msg.timestamp}
+                            is-typing={msg.isTyping}
+                            quick-actions={msg.quickActions}
+                            user-photo-url={userPhotoUrl}
+                            onquickaction={handleMessageQuickAction}>
+                        </c-chatbot-message>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Scroll to bottom anchor -->
+            <div class="scroll-anchor"></div>
+        </div>
+
+        <!-- Input Area -->
+        <footer class="chat-input-area">
+            <div class="input-container slds-grid slds-grid_vertical-align-center">
+                <textarea
+                    class="chat-input slds-col slds-grow"
+                    placeholder="Type a message..."
+                    value={inputValue}
+                    onkeydown={handleKeyDown}
+                    oninput={handleInput}
+                    disabled={isProcessing}
+                    rows="1">
+                </textarea>
+                <lightning-button-icon
+                    icon-name="utility:send"
+                    alternative-text="Send"
+                    variant="brand"
+                    size="medium"
+                    class="send-button slds-m-left_small"
+                    onclick={handleSend}
+                    disabled={isSendDisabled}>
+                </lightning-button-icon>
+            </div>
+            <div class="input-footer slds-grid slds-grid_align-spread">
+                <span class="character-count">{characterCount}</span>
+                <button class="clear-history-btn" onclick={handleClearHistory}>
+                    Clear History
+                </button>
+            </div>
+        </footer>
+    </div>
+</template>

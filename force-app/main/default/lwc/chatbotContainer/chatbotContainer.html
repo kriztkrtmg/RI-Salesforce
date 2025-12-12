@@ -1,0 +1,58 @@
+<template>
+    <!-- Overlay backdrop when chat is open -->
+    <template lwc:if={showBackdrop}>
+        <div class="chat-backdrop" onclick={handleBackdropClick}></div>
+    </template>
+
+    <!-- Chat Window -->
+    <template lwc:if={isOpen}>
+        <div class="chat-window-container">
+            <c-chatbot-window
+                is-open={isOpen}
+                is-minimized={isMinimized}
+                record-id={recordId}
+                object-api-name={objectApiName}
+                onminimize={handleMinimize}
+                onclose={handleClose}
+                ontoggle={handleToggle}>
+            </c-chatbot-window>
+        </div>
+    </template>
+
+    <!-- Floating Action Button - Always Visible -->
+    <div class={fabContainerClass}>
+        <!-- Notification Badge -->
+        <template lwc:if={hasNotification}>
+            <span class="notification-badge">{notificationCount}</span>
+        </template>
+
+        <!-- FAB Button -->
+        <button 
+            class={fabButtonClass}
+            onclick={handleFabClick}
+            aria-label="Open Salesforce Assistant"
+            title={fabTooltip}>
+            <template lwc:if={isOpen}>
+                <lightning-icon 
+                    icon-name="utility:close" 
+                    size="medium"
+                    alternative-text="Close">
+                </lightning-icon>
+            </template>
+            <template lwc:else>
+                <lightning-icon 
+                    icon-name="standard:bot" 
+                    size="medium"
+                    alternative-text="Chat">
+                </lightning-icon>
+            </template>
+        </button>
+    </div>
+
+    <!-- Keyboard Shortcut Hint (shows once) -->
+    <template lwc:if={showShortcutHint}>
+        <div class="shortcut-hint">
+            Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> to toggle
+        </div>
+    </template>
+</template>

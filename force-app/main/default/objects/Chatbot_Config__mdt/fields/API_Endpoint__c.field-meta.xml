@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>API_Endpoint__c</fullName>
+    <description>The endpoint URL for the AI service API</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>The endpoint URL for the AI service API (e.g., https://api.openai.com/v1/chat/completions)</inlineHelpText>
+    <label>API Endpoint</label>
+    <required>false</required>
+    <type>Url</type>
+</CustomField>

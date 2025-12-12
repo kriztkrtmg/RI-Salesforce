@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Temperature__c</fullName>
+    <defaultValue>0.7</defaultValue>
+    <description>Controls randomness in AI responses (0-2, lower is more focused)</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Controls randomness in AI responses (0-2, lower is more focused)</inlineHelpText>
+    <label>Temperature</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

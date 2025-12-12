@@ -1,0 +1,224 @@
+/**
+ * Chatbot Message Component Styles
+ * Provides styling for message bubbles, avatars, and quick actions
+ */
+
+/* Container */
+.message-container {
+    padding: 0.5rem 1rem;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Bot messages - left aligned */
+.message-bot {
+    flex-direction: row;
+}
+
+/* User messages - right aligned */
+.message-user {
+    flex-direction: row-reverse;
+}
+
+/* Avatar */
+.message-avatar {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin-top: 0.25rem;
+}
+
+.message-bot .message-avatar {
+    margin-right: 0.75rem;
+}
+
+.message-user .message-avatar {
+    margin-left: 0.75rem;
+}
+
+.user-avatar-img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Message Content */
+.message-content {
+    max-width: 80%;
+    display: flex;
+    flex-direction: column;
+}
+
+.message-user .message-content {
+    align-items: flex-end;
+}
+
+.message-bot .message-content {
+    align-items: flex-start;
+}
+
+/* Message Bubble */
+.message-bubble {
+    padding: 0.75rem 1rem;
+    border-radius: 1rem;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.5;
+}
+
+.message-bot .message-bubble {
+    background-color: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    color: var(--slds-g-color-neutral-base-10, #181818);
+    border-bottom-left-radius: 0.25rem;
+}
+
+.message-user .message-bubble {
+    background-color: var(--slds-g-color-brand-base-50, #0176d3);
+    color: white;
+    border-bottom-right-radius: 0.25rem;
+}
+
+/* Message Text */
+.message-text {
+    font-size: 0.875rem;
+}
+
+.message-text strong {
+    font-weight: 700;
+}
+
+.message-text em {
+    font-style: italic;
+}
+
+.message-text .inline-code {
+    background-color: rgba(0, 0, 0, 0.1);
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+    font-size: 0.8125rem;
+}
+
+.message-user .message-text .inline-code {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.message-text .message-link {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.message-bot .message-text .message-link {
+    color: var(--slds-g-color-brand-base-50, #0176d3);
+}
+
+.message-text .message-list {
+    margin: 0.5rem 0;
+    padding-left: 1.25rem;
+}
+
+.message-text .message-list li {
+    margin-bottom: 0.25rem;
+}
+
+/* Timestamp */
+.message-timestamp {
+    font-size: 0.6875rem;
+    color: var(--slds-g-color-neutral-base-50, #747474);
+    margin-top: 0.25rem;
+    padding: 0 0.25rem;
+}
+
+/* Typing Indicator */
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0;
+}
+
+.typing-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--slds-g-color-neutral-base-50, #747474);
+    border-radius: 50%;
+    animation: typingBounce 1.4s infinite ease-in-out both;
+}
+
+.typing-dot:nth-child(1) {
+    animation-delay: -0.32s;
+}
+
+.typing-dot:nth-child(2) {
+    animation-delay: -0.16s;
+}
+
+.typing-dot:nth-child(3) {
+    animation-delay: 0s;
+}
+
+@keyframes typingBounce {
+    0%, 80%, 100% {
+        transform: scale(0.6);
+        opacity: 0.5;
+    }
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Quick Actions */
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.quick-action-btn {
+    --slds-c-button-neutral-color-border: var(--slds-g-color-brand-base-50, #0176d3);
+    --slds-c-button-neutral-color-background: transparent;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .message-content {
+        max-width: 85%;
+    }
+
+    .message-bubble {
+        padding: 0.625rem 0.875rem;
+    }
+
+    .message-text {
+        font-size: 0.8125rem;
+    }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    .message-bot .message-bubble {
+        background-color: var(--slds-g-color-neutral-base-20, #2e2e2e);
+        color: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    }
+
+    .message-bot .message-text .inline-code {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .message-timestamp {
+        color: var(--slds-g-color-neutral-base-60, #939393);
+    }
+}
