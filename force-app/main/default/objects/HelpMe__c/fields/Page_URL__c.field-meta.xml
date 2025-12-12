@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Page_URL__c</fullName>
+    <description>Full page URL where the HelpMe ticket was created</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The complete URL of the page where the user was when they created this HelpMe ticket</inlineHelpText>
+    <label>Page URL</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Url</type>
+</CustomField>
