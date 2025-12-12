@@ -11,6 +11,7 @@ public with sharing class TFS_SLAConfiguration {
     private static final Map<String, Integer> MANUAL_TASK_HOURS = new Map<String, Integer>{
         'Cross-sell' => 16,
         'Document Collection' => 16,
+        'Internal Audit' => 16,
         'Compliance Audit' => 16,
         'Failed Policy Audit' => 16,
         'Audit Requirement' => 16,
