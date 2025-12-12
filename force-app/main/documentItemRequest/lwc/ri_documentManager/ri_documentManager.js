@@ -60,6 +60,20 @@ export default class Ri_documentManager extends LightningElement {
     falseValue = false;
     fileAccept = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
 
+    // Bound handler reference for global click listener
+    _boundHandleGlobalClick;
+
+    connectedCallback() {
+        this._boundHandleGlobalClick = this.handleGlobalClick.bind(this);
+        window.addEventListener('click', this._boundHandleGlobalClick);
+    }
+
+    disconnectedCallback() {
+        if (this._boundHandleGlobalClick) {
+            window.removeEventListener('click', this._boundHandleGlobalClick);
+        }
+    }
+
     @wire(getRecord, { recordId: Id, fields: [userNameFIELD]})
     currentUserInfo({error, data}) {
         if (data) {
@@ -840,6 +854,9 @@ export default class Ri_documentManager extends LightningElement {
 
     // Toggle custom action dropdown for a specific row
     handleToggleRowActions(event) {
+        // Prevent global click handler from immediately closing the menu
+        event.stopPropagation();
+
         const tempId = event.currentTarget.dataset.id;
         // If clicking the already-open menu, close it
         if (this.openActionMenuId === tempId) {
@@ -854,6 +871,33 @@ export default class Ri_documentManager extends LightningElement {
         const top = rect.bottom + window.scrollY;
         const left = rect.left + window.scrollX;
         this.openActionMenuStyle = `position:fixed; top:${top}px; left:${left}px;`;
+    }
+
+    // Close the action dropdown when clicking anywhere outside the dropdown/button
+    handleGlobalClick(event) {
+        if (!this.openActionMenuId) {
+            return;
+        }
+
+        // If the click is inside the dropdown or its button, do nothing
+        const path = event.composedPath ? event.composedPath() : [];
+        const clickedInside = path.some((el) => {
+            try {
+                return (
+                    el &&
+                    el.classList &&
+                    (el.classList.contains('custom-dropdown') ||
+                        el.classList.contains('custom-dropdown-button') ||
+                        el.classList.contains('custom-dropdown-menu'))
+                );
+            } catch (e) {
+                return false;
+            }
+        });
+
+        if (!clickedInside) {
+            this.handleCloseRowActions();
+        }
     }
 
     handleCloseRowActions() {
