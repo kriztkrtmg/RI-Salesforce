@@ -196,11 +196,12 @@
 /* Action Buttons Container */
 .action-buttons-container {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
-  padding: 1rem;
-  background-color: #f3f3f3;
-  border-radius: 0.5rem;
+  gap: 0.75rem;
+  padding: 0;
+  background-color: transparent;
+  border-radius: 0;
 }
 
 /* Action pill buttons - smaller size */
@@ -276,6 +277,105 @@
   width: 100%;
 }
 
+/* Inline row action buttons (replace dropdown) */
+.row-action-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.row-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #dddbda;
+  background-color: #ffffff;
+  color: #51585e;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  width: auto;
+  padding: 6px;
+}
+
+.row-action-button:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background-color: #f3f3f3;
+}
+
+/* Single-button row – full-width neutral button, like in design */
+.row-action-button_single {
+  width: 100%;
+}
+
+.row-action-button_preview {
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.row-action-button-icon {
+  --sds-c-icon-color-foreground-default: #338cb6;
+}
+
+/* Primary action (e.g., Upload) */
+.row-action-button_primary {
+  background-color: #bee6f9;
+  border-color: #bee6f9;
+}
+
+.row-action-button_primary:hover {
+  background-color: #d0e9ff;
+  border-color: #d0e9ff;
+}
+
+/* Secondary / outline action (e.g., Request, Cancel E-Sign) */
+.row-action-button_secondary {
+  background-color: #ffffff;
+  border-color: #dddbda;
+}
+
+.row-action-button_secondary:hover {
+  background-color: #f3f3f3;
+  border-color: #c9c7c5;
+}
+
+/* Small rounded icon-only action buttons (upload, delete, etc.) */
+.row-icon-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.icon-only-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 6px;
+  border-radius: 20px;
+  background-color: #ffffff;
+  border: 1px solid #dddbda;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.icon-only-button:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background-color: #f3f3f3;
+}
+
+.icon-only-button lightning-icon {
+  --sds-c-icon-color-foreground-default: #338cb6;
+  --sds-c-icon-size-xx-small: 12px;
+}
+
+.icon-only-button_danger lightning-icon {
+  --sds-c-icon-color-foreground-default: #ff5a3b;
+}
+
 .slds-badge.notes-pill,
 .slds-badge.notes-pill:link,
 .slds-badge.notes-pill:visited {
@@ -306,12 +406,12 @@
   border-color: #0b6fb3 !important;
 }
 
-/* Completed actions on one line */
+/* Completed actions: text button full width, icons row beneath */
 .completed-actions {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
 }
 
 /* Delete pill - red */
