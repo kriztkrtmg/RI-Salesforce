@@ -440,6 +440,7 @@
             onclosemodal={handleCloseRequestModal}>
             <c-ri_document-request-page
                 record-id={recordId}
+                parent-type={parentType}
                 preselected-gen-codes={selectedRequestGenCodes}
                 onclose={handleCloseRequestModal}>
             </c-ri_document-request-page>
@@ -452,10 +453,11 @@
             is-open={showUploadModal}
             onclosemodal={handleCloseUploadModal}>
             <div class="upload-modal">
-                <h2 class="modal-title">Upload New Document</h2>
+                <h2 class="modal-title">{uploadModalTitle}</h2>
                 <c-ri_document-manager-uploader
                     record-id={recordId}
                     object-api-name={objectApiName}
+                    preselected-gen-code={preselectedUploadGenCode}
                     onuploadsuccess={handleUploadSuccess}>
                 </c-ri_document-manager-uploader>
             </div>

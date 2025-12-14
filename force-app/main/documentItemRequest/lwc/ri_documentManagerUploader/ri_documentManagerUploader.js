@@ -18,6 +18,17 @@ export default class RiDocumentManagerUploader extends LightningElement {
     @api recordId;
     @api objectApiName;
     @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg';
+    @api
+    get preselectedGenCode() {
+        return this._preselectedGenCode;
+    }
+    set preselectedGenCode(value) {
+        this._preselectedGenCode = value;
+        // Apply preselection after document types are loaded
+        if (value && this.documentTypeOptions.length > 0) {
+            this.applyPreselection();
+        }
+    }
 
     @track selectedFiles = [];
     @track isUploading = false;
@@ -25,6 +36,8 @@ export default class RiDocumentManagerUploader extends LightningElement {
     @track documentType = '';
     @track fileNotes = '';
     @track documentTypeOptions = [];
+
+    _preselectedGenCode = null;
 
     connectedCallback() {
         this.loadDocumentTypes();
@@ -39,6 +52,10 @@ export default class RiDocumentManagerUploader extends LightningElement {
                         label: codes[key],
                         value: key
                     })).sort((a, b) => a.label.localeCompare(b.label));
+                    // Apply preselection after options are loaded
+                    if (this._preselectedGenCode) {
+                        this.applyPreselection();
+                    }
                 }
             })
             .catch(error => {
@@ -47,15 +64,32 @@ export default class RiDocumentManagerUploader extends LightningElement {
             });
     }
 
+    applyPreselection() {
+        if (!this._preselectedGenCode || !this.documentTypeOptions || this.documentTypeOptions.length === 0) {
+            return;
+        }
+        // Check if the preselected GenCode exists in the options
+        const option = this.documentTypeOptions.find(opt => opt.value === this._preselectedGenCode);
+        if (option) {
+            this.documentType = this._preselectedGenCode;
+        }
+    }
+
     get uploadButtonLabel() {
-        return this.isUploading ? 'Uploading...' : 'Upload';
+        return this.isUploading ? 'Uploading...' : 'Save';
     }
 
     get documentName() {
         return this.documentTypeOptions.find(option => option.value === this.documentType)?.label;
     }
 
+    get hasPreselectedGenCode() {
+        return !!this._preselectedGenCode;
+    }
+
     get isFileInputDisabled() {
+        // If GenCode is preselected, file input should be enabled once documentType is set
+        // Otherwise, require document type to be selected manually
         return !this.documentType || this.documentType === '';
     }
 

@@ -55,6 +55,8 @@ export default class Ri_documentManager extends LightningElement {
     @track isLoading = false;
     @track selectedDocumentIds = []; // For bulk request
     @track selectedRequestGenCodes = []; // For document request modal preselection
+    @track preselectedUploadGenCode = null; // For upload modal document type preselection
+    @track preselectedUploadDocumentName = null; // For upload modal document name (when opened from row)
     @track openActionMenuId = null; // which row's action dropdown is open
     @track openActionMenuStyle = ''; // inline style for fixed-position dropdown
 
@@ -756,22 +758,13 @@ export default class Ri_documentManager extends LightningElement {
             return;
         }
 
-        try {
-            // Create Document_Item__c record if it doesn't exist
-            const itemId = await this.ensureDocumentItemExists(documentData, 'Agent Request');
-
-            // Mark as 'Requested' status
-            await markAsRequested({ itemId: itemId });
-
-            // Refresh to show updated status
-            await refreshApex(this.wiredDocumentItemsResult);
-
-            // TODO: Trigger email notification flow here
-            this.showToast('Success', `Requested ${documentData.name} from customer`, 'success');
-
-        } catch (error) {
-            this.showToast('Error', `Failed to request document: ${error.message}`, 'error');
+        // Open request modal with this document's GenCode preselected
+        if (documentData.genCode) {
+            this.selectedRequestGenCodes = [documentData.genCode];
+        } else {
+            this.selectedRequestGenCodes = [];
         }
+        this.showRequestModal = true;
     }
 
     // Handle document preview
@@ -973,11 +966,16 @@ export default class Ri_documentManager extends LightningElement {
                 this.handleViewNotes(proxyEvent);
                 break;
             case 'upload': {
-                // Trigger the hidden file input for this row
-                const input = this.template.querySelector(`input.hidden-upload-input[data-id="${tempId}"]`);
-                if (input) {
-                    input.click();
+                // Open upload modal with this document's GenCode and name preselected
+                const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+                if (documentData && documentData.genCode) {
+                    this.preselectedUploadGenCode = documentData.genCode;
+                    this.preselectedUploadDocumentName = documentData.name;
+                } else {
+                    this.preselectedUploadGenCode = null;
+                    this.preselectedUploadDocumentName = null;
                 }
+                this.showUploadModal = true;
                 break;
             }
             default:
@@ -1209,15 +1207,35 @@ export default class Ri_documentManager extends LightningElement {
 
     // Upload additional documents modal
     handleOpenUploadModal() {
+        this.preselectedUploadGenCode = null; // Clear preselection for "Upload Additional Documents"
+        this.preselectedUploadDocumentName = null;
         this.showUploadModal = true;
     }
 
     handleCloseUploadModal() {
         this.showUploadModal = false;
+        this.preselectedUploadGenCode = null;
+        this.preselectedUploadDocumentName = null;
+        // Refresh document items when modal closes (in case items were created/updated)
+        if (this.wiredDocumentItemsResult) {
+            refreshApex(this.wiredDocumentItemsResult);
+        }
+    }
+
+    get uploadModalTitle() {
+        if (this.preselectedUploadDocumentName) {
+            return `Upload - ${this.preselectedUploadDocumentName}`;
+        }
+        return 'Upload New Document';
     }
 
     handleCloseRequestModal() {
         this.showRequestModal = false;
+        this.selectedRequestGenCodes = [];
+        // Refresh document items when modal closes (in case items were created)
+        if (this.wiredDocumentItemsResult) {
+            refreshApex(this.wiredDocumentItemsResult);
+        }
     }
 
     handleOpenRequestModal() {
