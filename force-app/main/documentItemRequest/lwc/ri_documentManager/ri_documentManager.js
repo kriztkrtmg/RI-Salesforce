@@ -417,24 +417,59 @@ export default class Ri_documentManager extends LightningElement {
         });
 
         const seenDocTypes = new Set();
+        const docTypeCounts = new Map();
+        let previousTypeKey = null;
+        let previousDoc = null;
+        
+        // Count occurrences of each document type
         documents.forEach(doc => {
             const typeKey = (doc.name || '').trim();
+            if (typeKey) {
+                docTypeCounts.set(typeKey, (docTypeCounts.get(typeKey) || 0) + 1);
+            }
+        });
+        
+        documents.forEach((doc, index) => {
+            const typeKey = (doc.name || '').trim();
+            const typeCount = typeKey ? docTypeCounts.get(typeKey) : 0;
+            
+            // Check if this row has the same type as the previous row
+            const isSameTypeAsPrevious = typeKey && typeKey === previousTypeKey;
+            
+            // If current row has same type as previous, mark previous row to remove bottom border
+            if (isSameTypeAsPrevious && previousDoc) {
+                previousDoc.hideBorderBottom = true;
+                previousDoc.rowClass = previousDoc.rowClass ? previousDoc.rowClass + ' no-border-bottom' : 'document-row no-border-bottom';
+            }
+            
+            doc.hideBorderTop = isSameTypeAsPrevious;
+            // Set row class - add no-border-top if same type as previous
+            doc.rowClass = isSameTypeAsPrevious ? 'document-row no-border-top' : 'document-row';
+            
             if (typeKey && seenDocTypes.has(typeKey)) {
                 // Subsequent row for same document type – hide label and icon
                 doc.displayNameForType = '';
                 doc.showCustomerIcon = false;
+                // Always show document name (file name) - don't hide it
+                doc.hideDocumentName = false;
             } else {
                 // First row for this document type
                 doc.displayNameForType = doc.name;
                 doc.showCustomerIcon = !!doc.isCustomerFacing && !!typeKey;
+                // Always show document name (file name)
+                doc.hideDocumentName = false;
                 if (typeKey) {
                     seenDocTypes.add(typeKey);
                 }
             }
+            
+            previousTypeKey = typeKey;
+            previousDoc = doc;
         });
 
         return documents;
     }
+
 
 
     // Filtered documents based on search term

@@ -115,7 +115,7 @@
                             </thead>
                             <tbody>
                                 <template for:each={filteredDocumentTypes} for:item="doc">
-                                    <tr key={doc._tempId} class="document-row" data-customer-facing={doc.isCustomerFacing}>
+                                    <tr key={doc._tempId} class={doc.rowClass} data-customer-facing={doc.isCustomerFacing}>
                                         <td class="checkbox-cell">
                                             <template if:true={doc.isSelectable}>
                                                 <input
@@ -273,7 +273,7 @@
 
                                                 <!-- Uploaded / Received document actions -->
                                                 <template if:true={doc.isUploaded}>
-                                                    <div class="completed-actions">
+                                                    <div class="row-icon-actions">
                                                         <button
                                                             class="icon-only-button"
                                                             title="Preview Document"
@@ -287,34 +287,32 @@
                                                                 class="row-action-button-icon"
                                                             ></lightning-icon>
                                                         </button>
-                                                        <div class="row-icon-actions">
-                                                            <button
-                                                                class="icon-only-button"
-                                                                title="Download Document"
-                                                                data-value="download"
-                                                                        data-id={doc._tempId}
-                                                                        onclick={handleRowActionClick}
-                                                                    >
-                                                                        <lightning-icon
-                                                                    icon-name="utility:download"
-                                                                            size="x-small"
-                                                                        ></lightning-icon>
-                                                            </button>
-                                                            <button
-                                                                class="icon-only-button icon-only-button_danger"
-                                                                title="Delete Document"
-                                                                data-value="delete"
-                                                                    data-id={doc._tempId}
-                                                                    onclick={handleRowActionClick}
-                                                                >
-                                                                    <lightning-icon
-                                                                    icon-name="utility:delete"
-                                                                        size="x-small"
-                                                                    ></lightning-icon>
-                                                            </button>
-                                                        </div>
-                                                                </div>
-                                                            </template>
+                                                        <button
+                                                            class="icon-only-button"
+                                                            title="Download Document"
+                                                            data-value="download"
+                                                            data-id={doc._tempId}
+                                                            onclick={handleRowActionClick}
+                                                        >
+                                                            <lightning-icon
+                                                                icon-name="utility:download"
+                                                                size="x-small"
+                                                            ></lightning-icon>
+                                                        </button>
+                                                        <button
+                                                            class="icon-only-button icon-only-button_danger"
+                                                            title="Delete Document"
+                                                            data-value="delete"
+                                                            data-id={doc._tempId}
+                                                            onclick={handleRowActionClick}
+                                                        >
+                                                            <lightning-icon
+                                                                icon-name="utility:delete"
+                                                                size="x-small"
+                                                            ></lightning-icon>
+                                                        </button>
+                                                    </div>
+                                                </template>
 
                                                             <!-- Notes -->
                                                             <template if:true={doc.hasNotes}>

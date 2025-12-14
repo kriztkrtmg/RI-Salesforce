@@ -287,6 +287,17 @@
   overflow-wrap: break-word;
 }
 
+/* Remove border between rows of the same document type */
+/* Remove top border from cells when row has same type as previous row */
+.document-row.no-border-top td {
+  border-top: none;
+}
+
+/* Remove bottom border from previous row when next row has same type */
+.document-row.no-border-bottom td {
+  border-bottom: none;
+}
+
 .document-actions {
   display: flex;
   flex-direction: column;
