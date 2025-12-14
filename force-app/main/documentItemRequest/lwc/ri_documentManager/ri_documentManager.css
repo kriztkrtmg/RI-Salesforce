@@ -317,6 +317,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.25rem;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
@@ -327,6 +328,10 @@
   transition: all 0.15s ease;
   width: auto;
   padding: 6px;
+}
+
+.row-action-button lightning-icon {
+  --sds-c-icon-color-foreground-default: currentColor;
 }
 
 .row-action-button:hover {
