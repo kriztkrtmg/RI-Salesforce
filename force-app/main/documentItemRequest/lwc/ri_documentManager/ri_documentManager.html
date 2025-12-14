@@ -7,11 +7,6 @@
 -->
 <template>
     <lightning-card>
-        <div slot="title">
-            <lightning-icon icon-name="doctype:attachment" size="small" class="slds-m-right_x-small"></lightning-icon>
-            Related Documents ({totalDocumentsCount})
-        </div>
-
         <div slot="actions">
             <template if:true={showBackButton}>
                 <lightning-button
@@ -66,7 +61,7 @@
                     aria-label="Create E-Sign Request"
                     tabindex="0"
                     onclick={handleOpenEsignModal}>
-                    Create E-Sign Request
+                    Request e-Signs
                 </span>
                 <template if:true={hasSelectedDocuments}>
                     <span
@@ -91,7 +86,7 @@
                     aria-label="Upload Additional Documents"
                     tabindex="0"
                     onclick={handleOpenUploadModal}>
-                    Upload Additional Documents
+                    Upload Documents
                 </span>
             </div>
 
@@ -105,11 +100,12 @@
                                     <th class="col-select">
                                         <span class="slds-assistive-text">Select</span>
                                     </th>
-                                    <th class="col-type">Document Type</th>
-                                    <th class="col-name">Document Name</th>
+                                    <th class="col-type">Type ({totalDocumentsCount})
+                                    </th>
+                                    <th class="col-name">Name</th>
                                     <th class="col-status">Status</th>
                                     <th class="col-last-action">Last Updated</th>
-                                    <th class="col-days-pending">Days Since Request</th>
+                                    <th class="col-days-pending">Days Requested</th>
                                     <th class="col-next-step">Actions</th>
                                 </tr>
                             </thead>
@@ -207,7 +203,7 @@
                                                                         data-id={doc._tempId}
                                                                         onclick={handleRowActionClick}
                                                                     >
-                                                            E-Sign Request
+                                                            Request e-Sign
                                                         </button>
                                                                 </template>
 
@@ -253,7 +249,7 @@
                                                         data-id={doc._tempId}
                                                         onclick={handleRowActionClick}
                                                     >
-                                                        Send Reminder
+                                                        Reminder
                                                     </button>
                                                     <button
                                                         class="row-action-button row-action-button_single row-action-button_secondary"

@@ -203,6 +203,7 @@
   padding: 0;
   background-color: transparent;
   border-radius: 0;
+  gap: 5px;
 }
 
 /* Action pill buttons */
@@ -261,23 +262,26 @@
   top: 0;
   z-index: 10;
   background-color: #f8f9fa;
+  text-align: center;
+  height: 30px;
 }
 
 .document-table th {
   background-color: #f8f9fa;
   padding: 0.375rem 0.5rem;
-  text-align: left;
-  font-weight: 600;
+  text-align: center;
+  font-weight: 1000;
   color: #495057;
   border-bottom: 1px solid #dee2e6;
+  height: 45px;
 }
 
 /* Header alignment to match column content */
-.document-table th.col-type { text-align: left; }
-.document-table th.col-name { text-align: left; }
+.document-table th.col-type { text-align: center; }
+.document-table th.col-name { text-align: center; }
 .document-table th.col-status { text-align: center; }
 .document-table th.col-last-action { text-align: center; }
-.document-table th.col-next-step { text-align: left; }
+.document-table th.col-next-step { text-align: center; }
 
 .document-table td {
   padding: 0.375rem 0.5rem;
