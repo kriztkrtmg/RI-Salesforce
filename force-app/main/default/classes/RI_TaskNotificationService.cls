@@ -182,6 +182,7 @@ public without sharing class RI_TaskNotificationService {
         VRNA__Policy__c policy = emailContext.policyMap.get(task.WhatId);
         if (policy != null) {
             rowData.policyNumber = policy.VRNA__Policy_Number__c;
+            rowData.branch = String.isNotBlank(policy.VRNA__Branch__c) ? policy.VRNA__Branch__c : '';
             Account account = emailContext.accountMap.get(policy.VRNA__Account__c);
             rowData.insuredName = account != null ? account.Name : 'Null';
         }
@@ -207,6 +208,9 @@ public without sharing class RI_TaskNotificationService {
             rowData.policyNumber +
             '</td>' +
             '<td>' +
+            rowData.branch +
+            '</td>' +
+            '<td>' +
             rowData.subject +
             '</td>' +
             '<td>' +
@@ -225,6 +229,7 @@ public without sharing class RI_TaskNotificationService {
         public Id taskId;
         public String insuredName = '';
         public String policyNumber = '';
+        public String branch = '';
         public String subject = '';
         public Date activityDate;
     }
