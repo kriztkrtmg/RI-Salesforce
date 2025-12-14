@@ -5,8 +5,8 @@
  */
 public without sharing class RI_BranchManagerEmailService {
     /**
-     * @description Get branch manager emails for policies with retail agencies producers
-     * Users policy.VRNA__Primary_Producer__c -> Agency_Member__c -> Agency__c -> Agency_Manager__c
+     * @description Get branch manager emails for policies by matching policy branch to retail agency
+     * Matches policy.VRNA__Branch__c -> Agency__c (Name, Type=Retail, Status=Active) -> Agency_Manager__c
      * @param policyMap Map of Policy records by Id
      * @return Map of Policy Id to Branch Manager Email
      */
@@ -17,117 +17,102 @@ public without sharing class RI_BranchManagerEmailService {
             return policyBranchManagerEmailMap;
         }
 
-        // Collect unique Primary Producer IDs from policies
-        Set<Id> producerUsersIds = collectProducerUserIds(policyMap);
-        if (producerUsersIds.isEmpty()) {
+        // Collect unique branch names from policies
+        Set<String> branchNames = collectBranchNames(policyMap);
+        if (branchNames.isEmpty()) {
             return policyBranchManagerEmailMap;
         }
 
         // Validate CRUD permissions before querying
-        if (!Schema.sObjectType.Agency_Member__c.isAccessible()) {
-            Logger.error('Insufficient permissions to access Agency_Member__c records');
+        if (!Schema.sObjectType.Agency__c.isAccessible()) {
+            Logger.error('Insufficient permissions to access Agency__c records');
             return policyBranchManagerEmailMap;
         }
 
-        // Query Agency_Member__c to find agencies for these producers
-        List<Agency_Member__c> agencyMembers = queryAgencyMembers(producerUsersIds);
+        // Query Agency__c to find retail agencies matching the branch names
+        List<Agency__c> agencies = queryRetailAgencies(branchNames);
 
-        // Create map: Producer User ID → Agency Member (for retail agencies)
-        Map<Id, Agency_Member__c> producerToAgencyMemberMap = buildProducerToAgencyMemberMap(agencyMembers);
+        // Create map: Branch Name → Agency Manager Email
+        Map<String, String> branchToManagerEmailMap = buildBranchToManagerEmailMap(agencies);
 
-        // Map each policy to its producer's branch manager email
-        return mapPoliciesToManagerEmails(policyMap, producerToAgencyMemberMap);
+        // Map each policy to its branch manager email
+        return mapPoliciesToManagerEmails(policyMap, branchToManagerEmailMap);
     }
 
     /**
-     * @description Collects unique Primary Producer IDs from policies
+     * @description Collects unique branch names from policies
      * @param policyMap Map of Policy records
-     * @return Set of Producer User IDs
+     * @return Set of branch names
      */
-    private static Set<Id> collectProducerUserIds(Map<Id, VRNA__Policy__c> policyMap) {
-        Set<Id> producerUsersIds = new Set<Id>();
+    private static Set<String> collectBranchNames(Map<Id, VRNA__Policy__c> policyMap) {
+        Set<String> branchNames = new Set<String>();
         for (VRNA__Policy__c policy : policyMap.values()) {
-            if (policy.VRNA__Primary_Producer__c != null) {
-                producerUsersIds.add(policy.VRNA__Primary_Producer__c);
+            if (String.isNotBlank(policy.VRNA__Branch__c)) {
+                branchNames.add(policy.VRNA__Branch__c);
             }
         }
-        return producerUsersIds;
+        return branchNames;
     }
 
     /**
-     * @description Queries Agency_Member__c records for retail agencies
-     * @param producerUsersIds Set of Producer User IDs
-     * @return List of Agency_Member__c records
+     * @description Queries Agency__c records for retail agencies matching branch names
+     * @param branchNames Set of branch names from policies
+     * @return List of Agency__c records
      */
-    private static List<Agency_Member__c> queryAgencyMembers(Set<Id> producerUsersIds) {
+    private static List<Agency__c> queryRetailAgencies(Set<String> branchNames) {
         return [
             SELECT
                 Id,
-                User__c,
-                Agency__r.Id,
-                Agency__r.Name,
-                Agency__r.Agency_Type__c,
-                Agency__r.Agency_Status__c,
-                Agency__r.Agency_Manager__c,
-                Agency__r.Agency_Manager__r.VRNA__Producers_User_Record__r.Email,
-                Agency__r.Agency_Manager__r.VRNA__Email__c
-            FROM Agency_Member__c
+                Name,
+                Agency_Type__c,
+                Agency_Status__c,
+                Agency_Manager__c,
+                Agency_Manager__r.VRNA__Producers_User_Record__r.Email
+            FROM Agency__c
             WHERE
-                User__c IN :producerUsersIds
-                AND Active_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
-                AND Agency__r.Agency_Type__c = :RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
-                AND Agency__r.Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
-                AND Agency__r.Agency_Manager__c != NULL
+                Name IN :branchNames
+                AND Agency_Type__c = :RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
+                AND Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
+                AND Agency_Manager__c != NULL
         ];
     }
 
     /**
-     * @description Builds map of Producer User ID to Agency Member
-     * @param agencyMembers List of Agency_Member__c records
-     * @return Map of Producer User ID to Agency Member
+     * @description Builds map of Branch Name to Agency Manager Email
+     * @param agencies List of Agency__c records
+     * @return Map of Branch Name to Manager Email
      */
-    private static Map<Id, Agency_Member__c> buildProducerToAgencyMemberMap(List<Agency_Member__c> agencyMembers) {
-        Map<Id, Agency_Member__c> producerToAgencyMemberMap = new Map<Id, Agency_Member__c>();
-        for (Agency_Member__c member : agencyMembers) {
-            // If producer belongs to multiple retail agencies, use the first one found
-            if (!producerToAgencyMemberMap.containsKey(member.User__c)) {
-                producerToAgencyMemberMap.put(member.User__c, member);
+    private static Map<String, String> buildBranchToManagerEmailMap(List<Agency__c> agencies) {
+        Map<String, String> branchToManagerEmailMap = new Map<String, String>();
+        for (Agency__c agency : agencies) {
+            String managerEmail = getManagerEmail(agency);
+            if (String.isNotBlank(managerEmail)) {
+                // If multiple retail agencies have the same name, use the first one found
+                if (!branchToManagerEmailMap.containsKey(agency.Name)) {
+                    branchToManagerEmailMap.put(agency.Name, managerEmail);
+                }
             }
         }
-        return producerToAgencyMemberMap;
+        return branchToManagerEmailMap;
     }
 
     /**
      * @description Maps policies to their branch manager emails
-     * Only CC agency manager if:
-     * 1. Producer belongs to a Retail agency
-     * 2. AND Agency Name matches Policy Branch (ensures correct branch alignment)
      * @param policyMap Map of Policy records
-     * @param producerToAgencyMemberMap Map of Producer User ID to Agency Member
+     * @param branchToManagerEmailMap Map of Branch Name to Manager Email
      * @return Map of Policy Id to Branch Manager Email
      */
     private static Map<Id, String> mapPoliciesToManagerEmails(
         Map<Id, VRNA__Policy__c> policyMap,
-        Map<Id, Agency_Member__c> producerToAgencyMemberMap
+        Map<String, String> branchToManagerEmailMap
     ) {
         Map<Id, String> policyBranchManagerEmailMap = new Map<Id, String>();
 
         for (VRNA__Policy__c policy : policyMap.values()) {
-            if (!hasValidProducer(policy, producerToAgencyMemberMap)) {
-                continue;
-            }
-
-            Agency_Member__c member = producerToAgencyMemberMap.get(policy.VRNA__Primary_Producer__c);
-
-            // Only CC if Agency Name matches Policy Branch (ensures correct branch alignment)
-            // This prevents CC'ing for Platform or other non-matching branches
-            if (member.Agency__r.Name != policy.VRNA__Branch__c) {
-                continue;
-            }
-
-            String managerEmail = getManagerEmail(member);
-
-            if (String.isNotBlank(managerEmail)) {
+            if (
+                String.isNotBlank(policy.VRNA__Branch__c) && branchToManagerEmailMap.containsKey(policy.VRNA__Branch__c)
+            ) {
+                String managerEmail = branchToManagerEmailMap.get(policy.VRNA__Branch__c);
                 policyBranchManagerEmailMap.put(policy.Id, managerEmail);
             }
         }
@@ -136,51 +121,37 @@ public without sharing class RI_BranchManagerEmailService {
     }
 
     /**
-     * @description Checks if policy has a valid producer in the map
-     * @param policy Policy record
-     * @param producerToAgencyMemberMap Map of Producer User ID to Agency Member
-     * @return true if policy has valid producer
-     */
-    private static Boolean hasValidProducer(
-        VRNA__Policy__c policy,
-        Map<Id, Agency_Member__c> producerToAgencyMemberMap
-    ) {
-        return policy.VRNA__Primary_Producer__c != null &&
-            producerToAgencyMemberMap.containsKey(policy.VRNA__Primary_Producer__c);
-    }
-
-    /**
-     * @description Extracts manager email from Agency_Member__c record
+     * @description Extracts manager email from Agency__c record
      * Uses User.Email from the agency manager's producer user record
-     * @param member The Agency_Member__c record
+     * @param agency The Agency__c record
      * @return Manager email address or null
      */
-    private static String getManagerEmail(Agency_Member__c member) {
-        if (!hasAgencyManager(member)) {
+    private static String getManagerEmail(Agency__c agency) {
+        if (!hasAgencyManager(agency)) {
             return null;
         }
 
-        return getUserEmail(member);
+        return getUserEmail(agency);
     }
 
     /**
-     * @description Checks if member has agency manager
-     * @param member Agency_Member__c record
+     * @description Checks if agency has agency manager
+     * @param agency Agency__c record
      * @return true if has agency manager
      */
-    private static Boolean hasAgencyManager(Agency_Member__c member) {
-        return member.Agency__r != null && member.Agency__r.Agency_Manager__r != null;
+    private static Boolean hasAgencyManager(Agency__c agency) {
+        return agency.Agency_Manager__r != null;
     }
 
     /**
      * @description Gets user email from agency manager
-     * @param member Agency_Member__c record
+     * @param agency Agency__c record
      * @return User email or null
      */
-    private static String getUserEmail(Agency_Member__c member) {
-        if (member.Agency__r.Agency_Manager__r.VRNA__Producers_User_Record__r == null) {
+    private static String getUserEmail(Agency__c agency) {
+        if (agency.Agency_Manager__r.VRNA__Producers_User_Record__r == null) {
             return null;
         }
-        return member.Agency__r.Agency_Manager__r.VRNA__Producers_User_Record__r.Email;
+        return agency.Agency_Manager__r.VRNA__Producers_User_Record__r.Email;
     }
 }
