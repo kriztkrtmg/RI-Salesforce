@@ -106,37 +106,62 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <template for:each={filteredDocumentTypes} for:item="doc">
-                                        <tr
-                                            key={doc._tempId}
-                                            class={doc.rowClass}
-                                            data-customer-facing={doc.isCustomerFacing}
-                                        >
-                                            <td class="checkbox-cell">
-                                                <template if:true={doc.isSelectable}>
-                                                    <input
-                                                        type="checkbox"
-                                                        data-id={doc._tempId}
-                                                        checked={doc.isSelected}
-                                                        onchange={handleDocumentSelection}
-                                                    />
-                                                </template>
-                                            </td>
+                                    <template for:each={groupedDocumentsByGenCode} for:item="group">
+                                        <!-- Document Rows (show first row for collapsed groups, or all rows for expanded groups) -->
+                                        <template for:each={group.documents} for:item="doc">
+                                            <template if:true={doc.shouldShow}>
+                                                <tr
+                                                    key={doc._tempId}
+                                                    class={doc.rowClass}
+                                                    data-customer-facing={doc.isCustomerFacing}
+                                                >
+                                                    <td class="checkbox-cell">
+                                                        <div class="checkbox-cell-content">
+                                                            <!-- Collapse/Expand button for first document in group -->
+                                                            <template if:true={doc.isFirstInGroup}>
+                                                                <lightning-button-icon
+                                                                    icon-name={group.expandIcon}
+                                                                    variant="bare"
+                                                                    size="small"
+                                                                    alternative-text={group.expandText}
+                                                                    title={group.expandText}
+                                                                    data-gen-code={group.genCode}
+                                                                    onclick={handleToggleGenCodeGroup}
+                                                                    class="group-toggle-button"
+                                                                ></lightning-button-icon>
+                                                            </template>
+                                                            <!-- Checkbox (only show if not first in group, or if first but also selectable) -->
+                                                            <template if:true={doc.isSelectable}>
+                                                                <input
+                                                                    type="checkbox"
+                                                                    data-id={doc._tempId}
+                                                                    checked={doc.isSelected}
+                                                                    onchange={handleDocumentSelection}
+                                                                />
+                                                            </template>
+                                                        </div>
+                                                    </td>
                                             <td class="document-name">
-                                                <template if:true={doc.showCustomerIcon}>
-                                                    <lightning-icon
-                                                        icon-name="utility:info"
-                                                        size="x-small"
-                                                        variant="inverse"
-                                                        class="customer-facing-icon"
-                                                        title="This document should be requested from the customer"
-                                                    ></lightning-icon>
+                                                <!-- Show group name and count for first document in group -->
+                                                <template if:true={doc.isFirstInGroup}>
+                                                    <span class="group-header-label">{doc.groupDisplayName} ({doc.groupCount})</span>
                                                 </template>
-                                                <span class="document-type-label">
-                                                    {doc.displayNameForType}
-                                                </span>
-                                                <template if:true={doc.isRequired}>
-                                                    <span class="required-indicator">*</span>
+                                                <template if:false={doc.isFirstInGroup}>
+                                                    <template if:true={doc.showCustomerIcon}>
+                                                        <lightning-icon
+                                                            icon-name="utility:info"
+                                                            size="x-small"
+                                                            variant="inverse"
+                                                            class="customer-facing-icon"
+                                                            title="This document should be requested from the customer"
+                                                        ></lightning-icon>
+                                                    </template>
+                                                    <span class="document-type-label">
+                                                        {doc.displayNameForType}
+                                                    </span>
+                                                    <template if:true={doc.isRequired}>
+                                                        <span class="required-indicator">*</span>
+                                                    </template>
                                                 </template>
                                             </td>
                                             <td class="document-file">
@@ -363,7 +388,7 @@
                                         <!-- Submitter Details Row (Expanded) -->
                                         <template if:true={doc.isExpanded}>
                                             <tr key={doc._tempId} class="submitter-details-row">
-                                                <td colspan="6" class="submitter-details-cell">
+                                                <td colspan="7" class="submitter-details-cell">
                                                     <div class="submitter-details-container">
                                                         <div class="submitter-header">
                                                             <lightning-icon
@@ -464,7 +489,9 @@
                                                     </div>
                                                 </td>
                                             </tr>
+                                            </template>
                                         </template>
+                                    </template>
                                     </template>
                                 </tbody>
                             </table>

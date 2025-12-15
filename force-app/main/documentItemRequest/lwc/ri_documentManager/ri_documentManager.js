@@ -45,6 +45,7 @@ export default class Ri_documentManager extends LightningElement {
     @track uploadingDocuments = [];   // Array of document IDs currently uploading
     @track expandedDocuments = new Set(); // Track which documents have expanded submitter details
     @track submittersByDocId = new Map(); // Cache submitters by document temp ID
+    @track expandedGenCodeGroups = new Set(); // Track which gen code groups are expanded
 
     @track showUploadModal = false;
     @track showRequestModal = false;
@@ -507,6 +508,66 @@ export default class Ri_documentManager extends LightningElement {
 
     handleSearchChange(event) {
         this.searchTerm = event.target.value;
+    }
+
+    // Group documents by gen code
+    get groupedDocumentsByGenCode() {
+        const groups = new Map();
+        
+        this.filteredDocumentTypes.forEach(doc => {
+            const genCode = doc.genCode || 'OTH';
+            if (!groups.has(genCode)) {
+                groups.set(genCode, []);
+            }
+            groups.get(genCode).push(doc);
+        });
+
+        // Convert to array format with group info
+        return Array.from(groups.entries()).map(([genCode, docs]) => {
+            const isExpanded = this.expandedGenCodeGroups.has(genCode);
+            const isGroup = docs.length > 1;
+            // Mark first document in each group
+            const documentsWithGroupInfo = docs.map((doc, index) => {
+                const isFirst = isGroup && index === 0;
+                return {
+                    ...doc,
+                    isFirstInGroup: isFirst,
+                    groupGenCode: genCode,
+                    groupDisplayName: docs[0]?.displayNameForType || docs[0]?.name || genCode,
+                    groupCount: docs.length,
+                    // Show first document if it's a group (even when collapsed), or show all if expanded or single doc
+                    shouldShow: !isGroup || index === 0 || isExpanded
+                };
+            });
+            return {
+                genCode: genCode,
+                documents: documentsWithGroupInfo,
+                count: docs.length,
+                isGroup: isGroup,
+                isExpanded: isExpanded,
+                displayName: docs[0]?.displayNameForType || docs[0]?.name || genCode,
+                expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+                expandText: isExpanded ? 'Collapse group' : 'Expand group',
+                shouldShowDocuments: docs.length === 1 || isExpanded
+            };
+        });
+    }
+
+    // Handle gen code group toggle
+    handleToggleGenCodeGroup(event) {
+        const genCode = event.currentTarget.dataset.genCode;
+        
+        if (this.expandedGenCodeGroups.has(genCode)) {
+            // Collapse this group
+            this.expandedGenCodeGroups.delete(genCode);
+        } else {
+            // Expand this group - collapse all others first
+            this.expandedGenCodeGroups.clear();
+            this.expandedGenCodeGroups.add(genCode);
+        }
+        
+        // Force reactivity
+        this.expandedGenCodeGroups = new Set(this.expandedGenCodeGroups);
     }
 
     async handleRefreshClick() {

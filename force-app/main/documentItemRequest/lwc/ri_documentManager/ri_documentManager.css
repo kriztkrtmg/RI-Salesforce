@@ -63,6 +63,31 @@
   vertical-align: middle;
 }
 
+/* Gen Code Group Styles */
+.checkbox-cell-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 24px;
+}
+
+.group-toggle-button {
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.group-toggle-button ::deep button {
+  cursor: pointer;
+}
+
+.group-header-label {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 12px;
+}
+
 .col-days-pending {
   width: 120px;
   text-align: center;
