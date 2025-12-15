@@ -19,7 +19,7 @@
             </template>
             <span class={computedTextClasses}>{prefixText} {statusText}</span>
         </div>
-        <div class="banner-pills-cell">
+        <!-- <div class="banner-pills-cell">
             <template if:true={hasPills}>
                 <div>
                     <template if:true={hasRenewalStageTag}>
@@ -36,26 +36,29 @@
                     </template>
                 </div>
             </template>
-        </div>
+        </div> -->
         <c-ri-_-policy-layout-next-actions record-id={recordId}></c-ri-_-policy-layout-next-actions>
         <c-ri-_-policy-status-component record-id={recordId}></c-ri-_-policy-status-component>
     </div>
-    <template if:true={accountStickyNote}>
+    <template if:true={hasHighlightedNotes}>
+        <div class="slds-text-color_weak slds-box slds-p-top_xx-small slds-m-top_small slds-box_xx-small highlighted-notes-section">
+            <div class="highlighted-notes-header">Highlighted Notes</div>
+            <ol class="notes-list">
+                <template for:each={highlightedNotes} for:item="note">
+                    <li key={note.Id} class="note-item">
+                        <lightning-formatted-rich-text value={note.Content__c}></lightning-formatted-rich-text>
+                    </li>
+                </template>
+            </ol>
+        </div>
+    </template>
+    <!-- <template if:true={accountStickyNote}>
         <ul class="slds-p-left_medium slds-p-top_xx-small slds-list_dotted">
             <li>
                 <lightning-formatted-rich-text value={accountStickyNote}></lightning-formatted-rich-text>
             </li>
         </ul>
-    </template>
-    <template if:true={hasHighlightedNotes}>
-        <ul class="slds-p-left_medium slds-p-top_xx-small slds-list_dotted">
-            <template for:each={highlightedNotes} for:item="note">
-                <li key={note.Id}>
-                    <lightning-formatted-rich-text value={note.Content__c}></lightning-formatted-rich-text>
-                </li>
-            </template>
-        </ul>
-    </template>
+    </template> -->
     <template if:true={showNoNotesMessage}>
         <div class="slds-text-color_weak slds-box slds-p-top_xx-small slds-m-top_small slds-box_xx-small">
             <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>

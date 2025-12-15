@@ -119,6 +119,8 @@ export default class DocumentRequestForm extends LightningElement {
 		})
 			.then(() => {
 				this.showToast("Success", `Document Request created.`, "success");
+				// Notify sibling components (e.g., policy status pills) to refresh counts
+				this.refreshActivities();
 				this.closeModal();
 				this.clearForm();
 			})
@@ -126,6 +128,23 @@ export default class DocumentRequestForm extends LightningElement {
 				this.showToast("Error", error.body.message, "error");
 			});
 		this.isDcoumentSendDisabled = false;
+	}
+
+	refreshActivities() {
+		// Broadcast a message so listeners (like ri_PolicyStatusComponent)
+		// can refresh their Apex wires without a full page reload.
+		if (!this.recordId) {
+			return;
+		}
+		window.postMessage(
+			{
+				source: "ri_documentRequestPage",
+				action: "refreshActivities",
+				recordId: this.recordId,
+				timestamp: Date.now()
+			},
+			"*"
+		);
 	}
 
 	clearForm() {

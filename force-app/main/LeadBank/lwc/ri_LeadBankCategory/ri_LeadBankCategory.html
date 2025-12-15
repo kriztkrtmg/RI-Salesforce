@@ -1,0 +1,106 @@
+<template>
+    <div class="category-container">
+        <template if:true={isLeadAdmin}>
+            <div class="admin-container-header">
+                <div class="category-tabs">
+                    <button
+                        class="filter-button"
+                        data-category="partial"
+                        data-selected={openPartialTab}
+                        onclick={handleToggle}>
+                        Unassigned ({unassignedCount})
+                    </button>
+                    <button
+                        class="filter-button"
+                        data-category="full"
+                        data-selected={openFullTab}
+                        onclick={handleToggle}>
+                        Assigned ({assignedCount})
+                    </button>
+                </div>
+                <div class="add-new-button">
+                    <lightning-button
+                        label="Add New"
+                        icon-name="utility:add"
+                        onclick={handleAddNew}
+                        variant="brand">
+                    </lightning-button>
+                </div>
+            </div>
+            <template if:true={openPartialTab}>
+                <c-ri-_-lead-pipeline-table
+                    is-lead-admin={isLeadAdmin}
+                    show-category="partial"
+                    policies={unassignedLeads}
+                    loading={isLoading}
+                    page-size={pageSize}
+                    page-number={unassignedPageNumber}
+                    total-count={unassignedCount}
+                    sorted-by={sortBy}
+                    sorted-direction={sortDirection}
+                    onitempagenavigate={handleItemPageNavigate}>
+                </c-ri-_-lead-pipeline-table>
+            </template>
+            <template if:true={openFullTab}>
+                <c-ri-_-lead-pipeline-table
+                    is-lead-admin={isLeadAdmin}
+                    show-category="full"
+                    policies={assignedLeads}
+                    loading={isLoading}
+                    page-size={pageSize}
+                    page-number={assignedPageNumber}
+                    total-count={assignedCount}
+                    sorted-by={sortBy}
+                    sorted-direction={sortDirection}
+                    onitempagenavigate={handleItemPageNavigate}>
+                </c-ri-_-lead-pipeline-table>
+            </template>
+        </template>
+        <template if:false={isLeadAdmin}>
+            <div class="category-tabs">
+                <button
+                    class="filter-button"
+                    data-category="partial"
+                    data-selected={openPartialTab}
+                    onclick={handleToggle}>
+                    Assigned ({assignedCount})
+                </button>
+                <button
+                    class="filter-button"
+                    data-category="full"
+                    data-selected={openFullTab}
+                    onclick={handleToggle}>
+                    Claimed ({claimedCount})
+                </button>
+            </div>
+            <template if:true={openPartialTab}>
+                <c-ri-_-lead-pipeline-table
+                    is-lead-admin={isLeadAdmin}
+                    show-category="partial"
+                    policies={assignedLeads}
+                    loading={isLoading}
+                    page-size={pageSize}
+                    page-number={assignedPageNumber}
+                    total-count={assignedCount}
+                    sorted-by={sortBy}
+                    sorted-direction={sortDirection}
+                    onitempagenavigate={handleItemPageNavigate}>
+                </c-ri-_-lead-pipeline-table>
+            </template>
+            <template if:true={openFullTab}>
+                <c-ri-_-lead-pipeline-table
+                    is-lead-admin={isLeadAdmin}
+                    show-category="full"
+                    policies={claimedLeads}
+                    loading={isLoading}
+                    page-size={pageSize}
+                    page-number={claimedPageNumber}
+                    total-count={claimedCount}
+                    sorted-by={sortBy}
+                    sorted-direction={sortDirection}
+                    onitempagenavigate={handleItemPageNavigate}>
+                </c-ri-_-lead-pipeline-table>
+            </template>
+        </template>
+    </div>
+</template>

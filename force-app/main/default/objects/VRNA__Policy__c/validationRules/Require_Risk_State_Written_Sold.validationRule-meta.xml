@@ -1,16 +1,14 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Risk_State_Written_Sold</fullName>
     <active>true</active>
-    <description>
-        Ensures data integrity by requiring the Risk Address field (Risk_Address__c) to be populated before a
-        Prospective Policy record can be moved to the "Written (Sold)" or "New" status.
-    </description>
-    <errorConditionFormula>
-        AND(
+    <description>Ensures data integrity by requiring the Risk Address field (Risk_Address__c) to be populated before a
+        Prospective Policy record can be moved to the &quot;Written (Sold)&quot; or &quot;New&quot; status.</description>
+    <errorConditionFormula>AND(
             OR(
-                ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
-                ISPICKVAL(VRNA__Status__c, &quot;New&quot;)
+                ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
+                ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
+                ISPICKVAL(VRNA__Status__c, &quot;Rewritten&quot;)
             ),
             OR(
                 ISNEW(),
@@ -33,8 +31,7 @@
             NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
             NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
             NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
-        )
-    </errorConditionFormula>
+        )</errorConditionFormula>
     <errorDisplayField>Risk_Address__c</errorDisplayField>
     <errorMessage>These required fields must be completed: Risk Address Street, Risk Address City, Risk Address Postal Code, Risk Address State</errorMessage>
 </ValidationRule>

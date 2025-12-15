@@ -72,3 +72,71 @@
     align-items: flex-start;
     justify-content: center;
 }
+
+.note-item {
+    padding: 5px 0px 0px 10px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.note-item:last-child {
+    border-bottom: none;
+}
+
+.note-item ::deep p {
+    margin: 0;
+    color: #1f2937;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.notes-empty-state {
+    padding: 0.75rem 0;
+    color: #6b7280;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+}
+
+.highlighted-notes-header {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #232A40;
+    padding-left: 10px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 5px;
+    display: inline-block;
+    width: auto;
+    max-width: fit-content;
+}
+
+.notes-list {
+    margin: 0;
+    padding-left: 1.5rem;  /* Space for numbers */
+    list-style-type: decimal;  /* This shows 1, 2, 3, 4... */
+}
+
+.note-item {
+    padding: 5px 0px;
+    border-bottom: 1px solid #e5e7eb;
+    list-style-position: outside;  /* Numbers outside the content */
+    font-size: 12px;
+    line-height: 1.5;
+    color: #706e6b;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.note-item:last-child {
+    border-bottom: none;
+}
+
+.note-item ::deep p {
+    margin: 0;
+    color: #1f2937;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.highlighted-notes-section {
+    background-color: #fff;
+}
