@@ -29,6 +29,7 @@ const DEFAULT_FILTERS = {
     riskStateFilter: [],
     tagFilter: [],
     statusFilter: [],
+    departmentFilter: [],
     ownership: null // Will be set based on user permissions
 };
 
@@ -141,6 +142,15 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 // label: `Status: ${this.filters.statusFilter.join(', ')}`,
                 label: 'Status',
                 key: 'status',
+                type: 'multiSelect'
+            });
+        }
+
+        // Department
+        if (this.filters.departmentFilter && this.filters.departmentFilter.length > 0) {
+            chips.push({
+                label: 'Department',
+                key: 'department',
                 type: 'multiSelect'
             });
         }

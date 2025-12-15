@@ -18,9 +18,13 @@ private class RI_LeadBankAssignmentService_TEST {
         Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
         assignedUser = RI_TestUtility.createUser('Assigned', 'User', standardProfile.Id);
         assignedUser.Id = null;
-        assignedUser.Username = 'assigneduser' + DateTime.now().getTime() + '@test.com';
+        assignedUser.Username = 'assigneduser12345@test.com';
         assignedUser.Email = 'assigneduser@test.com';
         insert assignedUser;
+
+        // Assign Lead Admin permission set to admin user for FLS access
+        PermissionSet leadAdminPS = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Lead_Admin_Access' LIMIT 1];
+        insert new PermissionSetAssignment(PermissionSetId = leadAdminPS.Id, AssigneeId = adminUser.Id);
 
         System.runAs(adminUser) {
             testAccount = RI_TestUtility.createAccount('Test Account');
@@ -93,14 +97,17 @@ private class RI_LeadBankAssignmentService_TEST {
         }
     }
 
-
     @IsTest
     static void testProcessAssignmentAssign() {
         User testUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         System.runAs(testUser) {
             VRNA__Policy__c policy = [
-                SELECT Id, VRNA__Policy_Type__c, VRNA__Policy_Issuing_State_picklist__c,
-                       VRNA__Target_Premium__c, VRNA__Department__c
+                SELECT
+                    Id,
+                    VRNA__Policy_Type__c,
+                    VRNA__Policy_Issuing_State_picklist__c,
+                    VRNA__Target_Premium__c,
+                    VRNA__Department__c
                 FROM VRNA__Policy__c
                 WHERE Creation_Source__c = 'Lead Bank'
                 LIMIT 1
@@ -124,7 +131,11 @@ private class RI_LeadBankAssignmentService_TEST {
                 WHERE Policy__c = :policy.Id
             ];
             System.assertEquals(1, leadBanks.size(), 'Lead Bank record should be created');
-            System.assertEquals(assignToUser.Id, leadBanks[0].Lead_Assigned_To__c, 'Should be assigned to correct user');
+            System.assertEquals(
+                assignToUser.Id,
+                leadBanks[0].Lead_Assigned_To__c,
+                'Should be assigned to correct user'
+            );
         }
     }
 
@@ -148,9 +159,13 @@ private class RI_LeadBankAssignmentService_TEST {
             leadBank.Assign_Window__c = Date.today();
             insert leadBank;
 
-            User newAssignedUser = RI_TestUtility.createUser('New', 'User', [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id);
+            User newAssignedUser = RI_TestUtility.createUser(
+                'New',
+                'User',
+                [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id
+            );
             newAssignedUser.Id = null;
-            newAssignedUser.Username = 'newuser' + DateTime.now().getTime() + '@test.com';
+            newAssignedUser.Username = 'newuser34567@test.com';
             insert newAssignedUser;
 
             RI_LeadBankAssignmentService.AssignmentParams params = new RI_LeadBankAssignmentService.AssignmentParams();
@@ -169,7 +184,11 @@ private class RI_LeadBankAssignmentService_TEST {
                 FROM Lead_Bank__c
                 WHERE Id = :leadBank.Id
             ];
-            System.assertEquals(newAssignedUser.Id, updatedLeadBank.Lead_Assigned_To__c, 'Should be reassigned to new user');
+            System.assertEquals(
+                newAssignedUser.Id,
+                updatedLeadBank.Lead_Assigned_To__c,
+                'Should be reassigned to new user'
+            );
         }
     }
 
@@ -178,8 +197,12 @@ private class RI_LeadBankAssignmentService_TEST {
         User testUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         System.runAs(testUser) {
             VRNA__Policy__c policy = [
-                SELECT Id, VRNA__Policy_Type__c, VRNA__Policy_Issuing_State_picklist__c,
-                       VRNA__Target_Premium__c, VRNA__Department__c
+                SELECT
+                    Id,
+                    VRNA__Policy_Type__c,
+                    VRNA__Policy_Issuing_State_picklist__c,
+                    VRNA__Target_Premium__c,
+                    VRNA__Department__c
                 FROM VRNA__Policy__c
                 WHERE Creation_Source__c = 'Lead Bank'
                 LIMIT 1
@@ -221,7 +244,11 @@ private class RI_LeadBankAssignmentService_TEST {
             leadBank.Lead_Status__c = 'Unclaimed';
             insert leadBank;
 
-            User newAssignedUser = RI_TestUtility.createUser('New', 'User', [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id);
+            User newAssignedUser = RI_TestUtility.createUser(
+                'New',
+                'User',
+                [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id
+            );
             newAssignedUser.Id = null;
             newAssignedUser.Username = 'newuser' + DateTime.now().getTime() + '@test.com';
             insert newAssignedUser;
@@ -237,7 +264,11 @@ private class RI_LeadBankAssignmentService_TEST {
                 FROM Lead_Bank__c
                 WHERE Id = :leadBank.Id
             ];
-            System.assertEquals(newAssignedUser.Id, updatedLeadBank.Lead_Assigned_To__c, 'Should be reassigned to new user');
+            System.assertEquals(
+                newAssignedUser.Id,
+                updatedLeadBank.Lead_Assigned_To__c,
+                'Should be reassigned to new user'
+            );
             System.assertEquals(newWindowDate, updatedLeadBank.Assign_Window__c, 'Assign window should be updated');
         }
     }

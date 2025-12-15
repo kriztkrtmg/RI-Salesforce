@@ -17,7 +17,7 @@ private class RI_LeadBankPipelineQueryService_TEST {
         Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
         regularUser = RI_TestUtility.createUser('Regular', 'User', standardProfile.Id);
         regularUser.Id = null;
-        regularUser.Username = 'regularuser' + DateTime.now().getTime() + '@test.com';
+        regularUser.Username = 'regularuser33333@test.com';
         regularUser.Email = 'regularuser@test.com';
         insert regularUser;
 
@@ -51,7 +51,7 @@ private class RI_LeadBankPipelineQueryService_TEST {
                 policies.add(policy);
             }
             insert policies;
-            
+
             // Create Lead_Bank__c records for policies
             List<Lead_Bank__c> leadBanks = new List<Lead_Bank__c>();
             for (VRNA__Policy__c policy : policies) {
@@ -62,7 +62,7 @@ private class RI_LeadBankPipelineQueryService_TEST {
                 leadBanks.add(leadBank);
             }
             insert leadBanks;
-            
+
             // Update policies to link to Lead_Bank__c records
             for (Integer i = 0; i < policies.size(); i++) {
                 policies[i].Lead_Bank__c = leadBanks[i].Id;
@@ -216,11 +216,7 @@ private class RI_LeadBankPipelineQueryService_TEST {
             RI_LeadBankPipelineExtractorDto params = new RI_LeadBankPipelineExtractorDto();
 
             Test.startTest();
-            Integer count = RI_LeadBankPipelineQueryService.executePipelineCountQuery(
-                params,
-                'unassigned',
-                true
-            );
+            Integer count = RI_LeadBankPipelineQueryService.executePipelineCountQuery(params, 'unassigned', true);
             Test.stopTest();
 
             System.assertNotEquals(null, count, 'Count should not be null');
@@ -237,11 +233,7 @@ private class RI_LeadBankPipelineQueryService_TEST {
             params.lobFilter = new List<String>{ 'Homeowners' };
 
             Test.startTest();
-            Integer count = RI_LeadBankPipelineQueryService.executePipelineCountQuery(
-                params,
-                'unassigned',
-                true
-            );
+            Integer count = RI_LeadBankPipelineQueryService.executePipelineCountQuery(params, 'unassigned', true);
             Test.stopTest();
 
             System.assertNotEquals(null, count, 'Count should not be null');

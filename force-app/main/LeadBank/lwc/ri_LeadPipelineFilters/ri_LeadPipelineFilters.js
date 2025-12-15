@@ -9,18 +9,22 @@ import { LightningElement, api, track, wire } from 'lwc';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
+import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 
 export default class Ri_LeadPipelineFilters extends LightningElement {
     @api filters;
     @api activeFilterSections = [];
     @track localFilters = {};
+    @track errorMessage = null;
     @track lobOptions = [];
     @track riskStateOptions = [];
     @track tagOptions = [];
     @track statusOptions = [];
+    @track departmentOptions = [];
 
     allLobOptions = [];
     allRiskStateOptions = [];
+    allDepartmentOptions = [];
 
     recordTypeId;
     
@@ -82,6 +86,18 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
         }
     }
 
+    // Fetch Department picklist values - using MASTER_RECORD_TYPE_ID to get all values across all record types
+    @wire(getPicklistValues, { recordTypeId: Ri_LeadPipelineFilters.MASTER_RECORD_TYPE_ID, fieldApiName: DEPARTMENT_FIELD })
+    wiredDepartmentPicklistValues({ error, data }) {
+        if (data) {
+            this.allDepartmentOptions = this.departmentOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Department__c:', error);
+        }
+    }
+
     connectedCallback() {
         // Initialize options (Risk State and LOB are fetched via wire service)
         this.tagOptions = [...this.defaultTagOptions];
@@ -106,7 +122,8 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
                 lobFilter: Array.isArray(this.filters.lobFilter) ? [...this.filters.lobFilter] : [],
                 riskStateFilter: Array.isArray(this.filters.riskStateFilter) ? [...this.filters.riskStateFilter] : [],
                 tagFilter: Array.isArray(this.filters.tagFilter) ? [...this.filters.tagFilter] : [],
-                statusFilter: Array.isArray(this.filters.statusFilter) ? [...this.filters.statusFilter] : []
+                statusFilter: Array.isArray(this.filters.statusFilter) ? [...this.filters.statusFilter] : [],
+                departmentFilter: Array.isArray(this.filters.departmentFilter) ? [...this.filters.departmentFilter] : []
             };
         } else {
             this.localFilters = {
@@ -117,7 +134,8 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
                 lobFilter: [],
                 riskStateFilter: [],
                 tagFilter: [],
-                statusFilter: []
+                statusFilter: [],
+                departmentFilter: []
             };
         }
     }
@@ -126,8 +144,13 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
         const fieldName = event.target.name;
         let fieldValue = event.detail?.value || event.target.value;
 
+        // Clear error message when user changes date fields
+        if (['effectiveDateFromFilter', 'effectiveDateToFilter', 'addedDateFromFilter', 'addedDateToFilter'].includes(fieldName)) {
+        this.errorMessage = null;
+        }
+
         // Handle dual listboxes and multi-select
-        if (['lobFilter', 'riskStateFilter', 'tagFilter', 'statusFilter'].includes(fieldName)) {
+        if (['lobFilter', 'riskStateFilter', 'tagFilter', 'statusFilter', 'departmentFilter'].includes(fieldName)) {
             fieldValue = Array.isArray(fieldValue) ? [...fieldValue] : (fieldValue ? [fieldValue] : []);
         }
 
@@ -139,9 +162,22 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
     handleLobSearch(event) {
         const searchTerm = event.target.value.toLowerCase();
         if (searchTerm) {
-            this.lobOptions = this.allLobOptions.filter(option =>
+            // Filter options based on search term
+            const filteredOptions = this.allLobOptions.filter(option =>
                 option.label.toLowerCase().includes(searchTerm)
             );
+            
+            // Get currently selected values
+            const selectedValues = this.localFilters.lobFilter || [];
+            
+            // Find selected options that aren't in the filtered results
+            const selectedOptionsNotInFilter = this.allLobOptions.filter(option =>
+                selectedValues.includes(option.value) && 
+                !filteredOptions.some(filtered => filtered.value === option.value)
+            );
+            
+            // Combine filtered options with selected options to preserve selections
+            this.lobOptions = [...filteredOptions, ...selectedOptionsNotInFilter];
         } else {
             this.lobOptions = [...this.allLobOptions];
         }
@@ -150,9 +186,22 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
     handleRiskStateSearch(event) {
         const searchTerm = event.target.value.toLowerCase();
         if (searchTerm) {
-            this.riskStateOptions = this.allRiskStateOptions.filter(option =>
+            // Filter options based on search term
+            const filteredOptions = this.allRiskStateOptions.filter(option =>
                 option.label.toLowerCase().includes(searchTerm)
             );
+            
+            // Get currently selected values
+            const selectedValues = this.localFilters.riskStateFilter || [];
+            
+            // Find selected options that aren't in the filtered results
+            const selectedOptionsNotInFilter = this.allRiskStateOptions.filter(option =>
+                selectedValues.includes(option.value) && 
+                !filteredOptions.some(filtered => filtered.value === option.value)
+            );
+            
+            // Combine filtered options with selected options to preserve selections
+            this.riskStateOptions = [...filteredOptions, ...selectedOptionsNotInFilter];
         } else {
             this.riskStateOptions = [...this.allRiskStateOptions];
         }
@@ -173,11 +222,7 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
             const fromDate = new Date(this.localFilters.effectiveDateFromFilter);
             const toDate = new Date(this.localFilters.effectiveDateToFilter);
             if (fromDate > toDate) {
-                this.dispatchEvent(new CustomEvent('error', {
-                    detail: {
-                        message: 'Effective Date: From date cannot be greater than To date'
-                    }
-                }));
+                this.errorMessage = 'Effective Date: From date cannot be greater than To date';
                 return;
             }
         }
@@ -186,11 +231,7 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
             const fromDate = new Date(this.localFilters.addedDateFromFilter);
             const toDate = new Date(this.localFilters.addedDateToFilter);
             if (fromDate > toDate) {
-                this.dispatchEvent(new CustomEvent('error', {
-                    detail: {
-                        message: 'Added Date: From date cannot be greater than To date'
-                    }
-                }));
+                this.errorMessage = 'Added Date: From date cannot be greater than To date';
                 return;
             }
         }
@@ -216,12 +257,14 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
             lobFilter: [],
             riskStateFilter: [],
             tagFilter: [],
-            statusFilter: []
+            statusFilter: [],
+            departmentFilter: []
         };
 
         // Reset search options
         this.lobOptions = [...this.allLobOptions];
         this.riskStateOptions = [...this.allRiskStateOptions];
+        this.departmentOptions = [...this.allDepartmentOptions];
         this.tagOptions = [...this.defaultTagOptions];
         this.statusOptions = [...this.defaultStatusOptions];
 
@@ -295,6 +338,15 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
             chips.push({
                 label: `Status: ${this.localFilters.statusFilter.join(', ')}`,
                 key: 'status',
+                type: 'multiSelect'
+            });
+        }
+
+        // Department
+        if (this.localFilters.departmentFilter && this.localFilters.departmentFilter.length > 0) {
+            chips.push({
+                label: `Department: ${this.localFilters.departmentFilter.join(', ')}`,
+                key: 'department',
                 type: 'multiSelect'
             });
         }

@@ -18,7 +18,7 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
         Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
         producerUser = RI_TestUtility.createUser('Producer', 'User', standardProfile.Id);
         producerUser.Id = null;
-        producerUser.Username = 'produceruser' + DateTime.now().getTime() + '@test.com';
+        producerUser.Username = 'produceruser23125@test.com';
         producerUser.Email = 'produceruser@test.com';
         insert producerUser;
 
@@ -39,14 +39,14 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
             employeeAccount.VRNA__Account_Manager__c = producerUser.Id;
             employeeAccount.CL_Account_Manager__c = producerUser.Id;
             insert employeeAccount;
-            
+
             // Create Employee Account for adminUser (for tests that use adminUser)
             Account adminEmpAccount = RI_TestUtility.createEmployeeAccount('Admin Employee', adminUser.Id);
             adminEmpAccount.Agency__c = 'Renegade Insurance LLC';
             adminEmpAccount.VRNA__Account_Manager__c = adminUser.Id;
             adminEmpAccount.CL_Account_Manager__c = adminUser.Id;
             insert adminEmpAccount;
-            
+
             // Set Account Manager checkbox on admin user
             adminUser.VRNA__Account_Manager__c = true;
             update adminUser;
@@ -66,27 +66,33 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
                 LIMIT 1
             ];
         }
-        
+
         // Run as admin who has permissions
         System.runAs(adminUser) {
             Test.startTest();
-            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(
-                testPolicy.Id,
-                adminUser.Id
-            );
+            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(testPolicy.Id, adminUser.Id);
             Test.stopTest();
         }
-        
+
         // Query updated policy as admin
         System.runAs(adminUser) {
             VRNA__Policy__c updatedPolicy = [
-                SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Branch__c,
-                VRNA__Agency__c, VRNA__Account_Manager__c
+                SELECT
+                    Id,
+                    OwnerId,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Branch__c,
+                    VRNA__Agency__c,
+                    VRNA__Account_Manager__c
                 FROM VRNA__Policy__c
                 WHERE Id = :testPolicy.Id
             ];
             System.assertEquals(adminUser.Id, updatedPolicy.OwnerId, 'Owner should be updated');
-            System.assertEquals(adminUser.Id, updatedPolicy.VRNA__Primary_Producer__c, 'Primary Producer should be updated');
+            System.assertEquals(
+                adminUser.Id,
+                updatedPolicy.VRNA__Primary_Producer__c,
+                'Primary Producer should be updated'
+            );
         }
     }
 
@@ -107,13 +113,10 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
         // Run as admin who has permissions
         System.runAs(adminUser) {
             Test.startTest();
-            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(
-                testPolicy,
-                adminUser.Id
-            );
+            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(testPolicy, adminUser.Id);
             Test.stopTest();
         }
-        
+
         // Query updated policy as admin
         System.runAs(adminUser) {
             VRNA__Policy__c updatedPolicy = [
@@ -122,7 +125,11 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
                 WHERE Id = :testPolicy.Id
             ];
             System.assertEquals(adminUser.Id, updatedPolicy.OwnerId, 'Owner should be updated');
-            System.assertEquals(adminUser.Id, updatedPolicy.VRNA__Primary_Producer__c, 'Primary Producer should be updated');
+            System.assertEquals(
+                adminUser.Id,
+                updatedPolicy.VRNA__Primary_Producer__c,
+                'Primary Producer should be updated'
+            );
         }
     }
 
@@ -140,17 +147,14 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
             testPolicy.VRNA__Department__c = 'Personal';
             update testPolicy;
         }
-        
+
         // Run as admin who has permissions
         System.runAs(adminUser) {
             Test.startTest();
-            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(
-                testPolicy.Id,
-                adminUser.Id
-            );
+            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(testPolicy.Id, adminUser.Id);
             Test.stopTest();
         }
-        
+
         // Query updated policy as admin
         System.runAs(adminUser) {
             VRNA__Policy__c updatedPolicy = [
@@ -158,7 +162,11 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
                 FROM VRNA__Policy__c
                 WHERE Id = :testPolicy.Id
             ];
-            System.assertEquals(adminUser.Id, updatedPolicy.VRNA__Account_Manager__c, 'PL Account Manager should be set');
+            System.assertEquals(
+                adminUser.Id,
+                updatedPolicy.VRNA__Account_Manager__c,
+                'PL Account Manager should be set'
+            );
         }
     }
 
@@ -176,17 +184,14 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
             testPolicy.VRNA__Department__c = 'Commercial';
             update testPolicy;
         }
-        
+
         // Run as admin who has permissions
         System.runAs(adminUser) {
             Test.startTest();
-            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(
-                testPolicy.Id,
-                adminUser.Id
-            );
+            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(testPolicy.Id, adminUser.Id);
             Test.stopTest();
         }
-        
+
         // Query updated policy as admin
         System.runAs(adminUser) {
             VRNA__Policy__c updatedPolicy = [
@@ -194,7 +199,11 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
                 FROM VRNA__Policy__c
                 WHERE Id = :testPolicy.Id
             ];
-            System.assertEquals(adminUser.Id, updatedPolicy.VRNA__Account_Manager__c, 'CL Account Manager should be set');
+            System.assertEquals(
+                adminUser.Id,
+                updatedPolicy.VRNA__Account_Manager__c,
+                'CL Account Manager should be set'
+            );
         }
     }
 
@@ -202,11 +211,15 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
     static void testUpdatePolicyOwnershipFromEmployeeAccountNoEmployeeAccount() {
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         // Create a user without Employee Account
-        User userWithoutEmpAccount = RI_TestUtility.createUser('NoEmp', 'User', [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id);
+        User userWithoutEmpAccount = RI_TestUtility.createUser(
+            'NoEmp',
+            'User',
+            [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id
+        );
         userWithoutEmpAccount.Id = null;
-        userWithoutEmpAccount.Username = 'noempuser' + DateTime.now().getTime() + '@test.com';
+        userWithoutEmpAccount.Username = 'noempuser56512@test.com';
         insert userWithoutEmpAccount;
-        
+
         VRNA__Policy__c testPolicy;
         System.runAs(adminUser) {
             testPolicy = [
@@ -246,28 +259,24 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
                 WHERE Creation_Source__c = 'Lead Bank'
                 LIMIT 1
             ];
-            
+
             // Set Branch on admin's Employee Account to test branch update (line 82)
             Account adminEmpAccount = [
                 SELECT Id, Branch__c
                 FROM Account
-                WHERE VRNA__Producers_User_Record__c = :adminUser.Id
-                AND RecordType.DeveloperName = 'Employee'
+                WHERE VRNA__Producers_User_Record__c = :adminUser.Id AND RecordType.DeveloperName = 'Employee'
                 LIMIT 1
             ];
             // Note: Branch__c is a restricted picklist, so we'll leave it as is or set a valid value if needed
         }
-        
+
         // Run as admin who has permissions
         System.runAs(adminUser) {
             Test.startTest();
-            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(
-                testPolicy.Id,
-                adminUser.Id
-            );
+            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(testPolicy.Id, adminUser.Id);
             Test.stopTest();
         }
-        
+
         // Query updated policy as admin
         System.runAs(adminUser) {
             VRNA__Policy__c updatedPolicy = [
@@ -287,8 +296,7 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
             Account empAccount = [
                 SELECT Id, Branch__c
                 FROM Account
-                WHERE VRNA__Producers_User_Record__c = :adminUser.Id
-                AND RecordType.DeveloperName = 'Employee'
+                WHERE VRNA__Producers_User_Record__c = :adminUser.Id AND RecordType.DeveloperName = 'Employee'
                 LIMIT 1
             ];
             empAccount.Branch__c = null;
@@ -301,19 +309,16 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
                 LIMIT 1
             ];
         }
-        
+
         String originalBranch = testPolicy.VRNA__Branch__c;
-        
+
         // Run as admin who has permissions
         System.runAs(adminUser) {
             Test.startTest();
-            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(
-                testPolicy.Id,
-                adminUser.Id
-            );
+            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(testPolicy.Id, adminUser.Id);
             Test.stopTest();
         }
-        
+
         // Query updated policy as admin
         System.runAs(adminUser) {
             VRNA__Policy__c updatedPolicy = [
@@ -332,11 +337,15 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
     @IsTest
     static void testUpdatePolicyOwnershipFromEmployeeAccountNoEmployeeAccountWithPolicyObject() {
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
-        User userWithoutEmpAccount = RI_TestUtility.createUser('NoEmp', 'User', [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id);
+        User userWithoutEmpAccount = RI_TestUtility.createUser(
+            'NoEmp',
+            'User',
+            [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id
+        );
         userWithoutEmpAccount.Id = null;
         userWithoutEmpAccount.Username = 'noempuser' + DateTime.now().getTime() + '@test.com';
         insert userWithoutEmpAccount;
-        
+
         VRNA__Policy__c testPolicy;
         System.runAs(adminUser) {
             testPolicy = [
@@ -370,14 +379,18 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
     //----------------------------------
     @IsTest
     static void testUpdatePolicyOwnershipNoAccessToPolicy() {
-        User restrictedUser = RI_TestUtility.createUser('Restricted', 'User', [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id);
+        User restrictedUser = RI_TestUtility.createUser(
+            'Restricted',
+            'User',
+            [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id
+        );
         restrictedUser.Id = null;
-        restrictedUser.Username = 'restricteduser' + DateTime.now().getTime() + '@test.com';
+        restrictedUser.Username = 'restricteduser90012@test.com';
         insert restrictedUser;
-        
+
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         Id policyId;
-        
+
         System.runAs(adminUser) {
             VRNA__Policy__c testPolicy = [
                 SELECT Id
@@ -393,10 +406,7 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
         System.runAs(restrictedUser) {
             Test.startTest();
             try {
-                RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(
-                    policyId,
-                    restrictedUser.Id
-                );
+                RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(policyId, restrictedUser.Id);
                 // If no exception, that's okay - test context may grant access
                 System.assert(true, 'Method executed');
             } catch (AuraHandledException e) {
@@ -418,7 +428,7 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         VRNA__Policy__c testPolicy;
         String originalBranch;
-        
+
         System.runAs(adminUser) {
             testPolicy = [
                 SELECT Id, VRNA__Branch__c
@@ -427,27 +437,22 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
                 LIMIT 1
             ];
             originalBranch = testPolicy.VRNA__Branch__c;
-            
+
             // Get admin's Employee Account and ensure it has a Branch value
             Account adminEmpAccount = [
                 SELECT Id, Branch__c
                 FROM Account
-                WHERE VRNA__Producers_User_Record__c = :adminUser.Id
-                AND RecordType.DeveloperName = 'Employee'
+                WHERE VRNA__Producers_User_Record__c = :adminUser.Id AND RecordType.DeveloperName = 'Employee'
                 LIMIT 1
             ];
-        
         }
-        
+
         System.runAs(adminUser) {
             Test.startTest();
-            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(
-                testPolicy.Id,
-                adminUser.Id
-            );
+            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(testPolicy.Id, adminUser.Id);
             Test.stopTest();
         }
-        
+
         // Verify the update happened
         System.runAs(adminUser) {
             VRNA__Policy__c updatedPolicy = [

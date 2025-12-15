@@ -4,7 +4,6 @@
  */
 @IsTest
 private class RI_LeadClaimController_TEST {
-
     private static User adminUser;
     private static User assignedUser;
     private static Account testAccount;
@@ -15,19 +14,20 @@ private class RI_LeadClaimController_TEST {
 
     @TestSetup
     static void setup() {
-
         // Create Admin User
         adminUser = RI_TestUtility.createAdminUser();
 
         // Create Standard User
-        Profile stdProfile = [SELECT Id FROM Profile WHERE Name='Standard User' LIMIT 1];
-        assignedUser = RI_TestUtility.createUser(
-            'Assigned', 'User', stdProfile.Id
-        );
+        Profile stdProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        assignedUser = RI_TestUtility.createUser('Assigned', 'User', stdProfile.Id);
         assignedUser.Id = null;
-        assignedUser.Username = 'assigned' + DateTime.now().getTime() + '@test.com';
+        assignedUser.Username = 'assigneduser11111@test.com';
         assignedUser.Email = 'assigned@test.com';
         insert assignedUser;
+
+        // Assign Lead Admin permission set for FLS access
+        PermissionSet leadAdminPS = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Lead_Admin_Access' LIMIT 1];
+        insert new PermissionSetAssignment(PermissionSetId = leadAdminPS.Id, AssigneeId = adminUser.Id);
 
         System.runAs(adminUser) {
             // Create employee account for assigned user
@@ -77,7 +77,7 @@ private class RI_LeadClaimController_TEST {
     static void testClaimLeadSuccess() {
         User admin = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         Lead_Bank__c testLead;
-        
+
         // Query Lead_Bank__c as admin to ensure visibility
         System.runAs(admin) {
             testLead = [SELECT Id FROM Lead_Bank__c LIMIT 1];
@@ -101,7 +101,8 @@ private class RI_LeadClaimController_TEST {
 
             Lead_Bank__c updated = [
                 SELECT Lead_Assigned_To__c, OwnerId, Lead_Status__c
-                FROM Lead_Bank__c WHERE Id = :testLead.Id
+                FROM Lead_Bank__c
+                WHERE Id = :testLead.Id
             ];
 
             System.assertEquals(admin.Id, updated.OwnerId, 'Owner should be updated');
@@ -139,7 +140,7 @@ private class RI_LeadClaimController_TEST {
         User assigned = [SELECT Id FROM User WHERE Username LIKE 'assigned%' LIMIT 1];
         User admin = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         Lead_Bank__c testLead;
-        
+
         // Query Lead_Bank__c as admin to ensure visibility
         System.runAs(admin) {
             testLead = [SELECT Id FROM Lead_Bank__c LIMIT 1];
@@ -201,7 +202,7 @@ private class RI_LeadClaimController_TEST {
         User admin = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         Lead_Bank__c testLead;
         Id policyId;
-        
+
         // Query Lead_Bank__c as admin to ensure visibility
         System.runAs(admin) {
             testLead = [SELECT Id, Policy__c FROM Lead_Bank__c LIMIT 1];
@@ -222,7 +223,8 @@ private class RI_LeadClaimController_TEST {
 
             VRNA__Policy__c updated = [
                 SELECT OwnerId, VRNA__Primary_Producer__c
-                FROM VRNA__Policy__c WHERE Id = :policyId
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
             ];
 
             System.assertEquals(admin.Id, updated.OwnerId, 'Policy Owner should be updated');
@@ -239,10 +241,7 @@ private class RI_LeadClaimController_TEST {
 
         Lead_Bank__c tempLead;
         System.runAs(admin) {
-            tempLead = new Lead_Bank__c(
-                Lead_Assigned_To__c = admin.Id,
-                Lead_Status__c = 'Unclaimed'
-            );
+            tempLead = new Lead_Bank__c(Lead_Assigned_To__c = admin.Id, Lead_Status__c = 'Unclaimed');
             insert tempLead;
         }
 

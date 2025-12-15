@@ -17,7 +17,7 @@ private class RI_LeadBankClaimService_TEST {
         Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
         assignedUser = RI_TestUtility.createUser('Assigned', 'User', standardProfile.Id);
         assignedUser.Id = null;
-        assignedUser.Username = 'assigneduser' + DateTime.now().getTime() + '@test.com';
+        assignedUser.Username = 'assigneduser09876@test.com';
         assignedUser.Email = 'assigneduser@test.com';
         insert assignedUser;
 
@@ -83,7 +83,7 @@ private class RI_LeadBankClaimService_TEST {
         User testUser = [SELECT Id FROM User WHERE Username LIKE 'assigneduser%' LIMIT 1];
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         VRNA__Policy__c policy;
-        
+
         // Query and update policy as admin
         System.runAs(adminUser) {
             policy = [
@@ -114,7 +114,7 @@ private class RI_LeadBankClaimService_TEST {
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         VRNA__Policy__c policy;
         User otherUser;
-        
+
         // Query policy and create other user as admin
         System.runAs(adminUser) {
             policy = [
@@ -123,11 +123,15 @@ private class RI_LeadBankClaimService_TEST {
                 WHERE Creation_Source__c = 'Lead Bank'
                 LIMIT 1
             ];
-            
+
             // Create other user
-            otherUser = RI_TestUtility.createUser('Other', 'User', [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id);
+            otherUser = RI_TestUtility.createUser(
+                'Other',
+                'User',
+                [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id
+            );
             otherUser.Id = null;
-            otherUser.Username = 'otheruser' + DateTime.now().getTime() + '@test.com';
+            otherUser.Username = 'otheruser88671@test.com';
             insert otherUser;
         }
 
@@ -151,7 +155,7 @@ private class RI_LeadBankClaimService_TEST {
         User testUser = [SELECT Id FROM User WHERE Username LIKE 'assigneduser%' LIMIT 1];
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         VRNA__Policy__c policy;
-        
+
         // Query and update policy as admin, and ensure Employee Account exists
         System.runAs(adminUser) {
             policy = [
@@ -162,13 +166,12 @@ private class RI_LeadBankClaimService_TEST {
             ];
             policy.Lead_Assigned_To__c = adminUser.Id; // Use admin who has permissions
             update policy;
-            
+
             // Ensure Employee Account exists for admin
             List<Account> existingEmpAccounts = [
                 SELECT Id
                 FROM Account
-                WHERE VRNA__Producers_User_Record__c = :adminUser.Id
-                AND RecordType.DeveloperName = 'Employee'
+                WHERE VRNA__Producers_User_Record__c = :adminUser.Id AND RecordType.DeveloperName = 'Employee'
                 LIMIT 1
             ];
             if (existingEmpAccounts.isEmpty()) {
@@ -178,7 +181,7 @@ private class RI_LeadBankClaimService_TEST {
                 empAccount.CL_Account_Manager__c = adminUser.Id;
                 insert empAccount;
             }
-            
+
             // Set Account Manager checkbox on admin user
             adminUser.VRNA__Account_Manager__c = true;
             update adminUser;
@@ -190,7 +193,7 @@ private class RI_LeadBankClaimService_TEST {
             RI_LeadBankClaimService.updatePolicyOwnership(policy, adminUser.Id);
             Test.stopTest();
         }
-        
+
         // Verify updates as admin
         System.runAs(adminUser) {
             VRNA__Policy__c updatedPolicy = [
@@ -200,7 +203,11 @@ private class RI_LeadBankClaimService_TEST {
             ];
             System.assertEquals(adminUser.Id, updatedPolicy.Lead_Assigned_To__c, 'Lead Assigned To should be updated');
             System.assertEquals(adminUser.Id, updatedPolicy.OwnerId, 'Owner should be updated');
-            System.assertEquals(adminUser.Id, updatedPolicy.VRNA__Primary_Producer__c, 'Primary Producer should be updated');
+            System.assertEquals(
+                adminUser.Id,
+                updatedPolicy.VRNA__Primary_Producer__c,
+                'Primary Producer should be updated'
+            );
         }
     }
 
@@ -208,13 +215,13 @@ private class RI_LeadBankClaimService_TEST {
     static void testUpdatePolicyOwnershipCommercialDepartment() {
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         VRNA__Policy__c policy;
-        
+
         // Query and update policy and Employee Account as admin
         System.runAs(adminUser) {
             // Set Account Manager checkbox on admin user
             adminUser.VRNA__Account_Manager__c = true;
             update adminUser;
-            
+
             policy = [
                 SELECT Id, Lead_Assigned_To__c, OwnerId, VRNA__Department__c
                 FROM VRNA__Policy__c
@@ -229,8 +236,7 @@ private class RI_LeadBankClaimService_TEST {
             List<Account> existingEmpAccounts = [
                 SELECT Id
                 FROM Account
-                WHERE VRNA__Producers_User_Record__c = :adminUser.Id
-                AND RecordType.DeveloperName = 'Employee'
+                WHERE VRNA__Producers_User_Record__c = :adminUser.Id AND RecordType.DeveloperName = 'Employee'
                 LIMIT 1
             ];
             Account empAccount;
@@ -253,7 +259,7 @@ private class RI_LeadBankClaimService_TEST {
             RI_LeadBankClaimService.updatePolicyOwnership(policy, adminUser.Id);
             Test.stopTest();
         }
-        
+
         // Verify updates as admin
         System.runAs(adminUser) {
             VRNA__Policy__c updatedPolicy = [
@@ -261,7 +267,11 @@ private class RI_LeadBankClaimService_TEST {
                 FROM VRNA__Policy__c
                 WHERE Id = :policy.Id
             ];
-            System.assertEquals(adminUser.Id, updatedPolicy.VRNA__Account_Manager__c, 'Account Manager should be set for Commercial');
+            System.assertEquals(
+                adminUser.Id,
+                updatedPolicy.VRNA__Account_Manager__c,
+                'Account Manager should be set for Commercial'
+            );
         }
     }
 }

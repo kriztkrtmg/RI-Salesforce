@@ -23,30 +23,6 @@ public without sharing class RI_LeadBankPipelineQueryService {
     }
 
     /**
-     * @description Validates and sanitizes pagination limit value
-     * @param limitVal Original limit value
-     * @return Integer Validated limit value
-     */
-    // private static Integer validateLimit(Integer limitVal) {
-    //     if (limitVal == null || limitVal <= 0 || limitVal > 10000) {
-    //         return 25;
-    //     }
-    //     return limitVal;
-    // }
-
-    // /**
-    //  * @description Validates and sanitizes pagination offset value
-    //  * @param offsetVal Original offset value
-    //  * @return Integer Validated offset value
-    //  */
-    // private static Integer validateOffset(Integer offsetVal) {
-    //     if (offsetVal == null || offsetVal < 0 || offsetVal > 100000) {
-    //         return 0;
-    //     }
-    //     return offsetVal;
-    // }
-
-    /**
      * @description Validates and sanitizes pagination values
      * @param limitVal Original limit value
      * @param offsetVal Original offset value
@@ -171,54 +147,4 @@ public without sharing class RI_LeadBankPipelineQueryService {
 
         return Database.query(query);
     }
-
-    /*
-    // @description Builds and executes count query for admin users
-    // @param baseWhere Base WHERE clause (static, safe string - already validated)
-    // @param additionalCondition Additional condition to append (static, safe string - already validated)
-    // @return Integer Count of records
-    public static Integer executeAdminCountQuery(String baseWhere, String additionalCondition) {
-        validatePolicyAccess();
-        List<String> conditions = new List<String>{ baseWhere };
-        if (String.isNotBlank(additionalCondition)) {
-            conditions.add(additionalCondition);
-        }
-        String whereClause = String.join(conditions, ' AND ');
-        String query = buildSafeCountQuery(whereClause);
-        try {
-            return Database.countQuery(query);
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-    */
-
-    /*
-    // @description Builds and executes count query for regular users
-    // @param baseWhere Base WHERE clause (static, safe string - already validated)
-    // @param userId User ID (safe - comes from UserInfo.getUserId())
-    // @param additionalConditions Additional conditions with :userId placeholder (static strings - already validated)
-    // @return Integer Count of records
-    public static Integer executeUserCountQuery(String baseWhere, Id userId, List<String> additionalConditions) {
-        validatePolicyAccess();
-        List<String> conditions = new List<String>{ baseWhere };
-        if (additionalConditions != null && !additionalConditions.isEmpty()) {
-            // Replace :userId bind variable with actual userId value
-            // Database.query() with dynamic SOQL doesn't support bind variables
-            String userIdStr = '\'' + String.escapeSingleQuotes(String.valueOf(userId)) + '\'';
-            for (String condition : additionalConditions) {
-                // Replace all occurrences of :userId in the condition
-                String replacedCondition = condition.replace(':userId', userIdStr);
-                conditions.add(replacedCondition);
-            }
-        }
-        String whereClause = String.join(conditions, ' AND ');
-        String query = buildSafeCountQuery(whereClause);
-        try {
-            return Database.countQuery(query);
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-    */
 }

@@ -38,6 +38,9 @@ public class RI_LeadBankPipelineExtractorDto {
     /** @description List of status filter values */
     @AuraEnabled
     public List<String> statusFilter { get; set; }
+    /** @description List of department filter values */
+    @AuraEnabled
+    public List<String> departmentFilter { get; set; }
     /** @description Field name to sort by */
     @AuraEnabled
     public String sortBy { get; set; }
@@ -61,6 +64,7 @@ public class RI_LeadBankPipelineExtractorDto {
         this.lobFilter = new List<String>();
         this.riskStateFilter = new List<String>();
         this.statusFilter = new List<String>();
+        this.departmentFilter = new List<String>();
         this.sortBy = 'CreatedDate';
         this.sortDirection = 'DESC';
     }

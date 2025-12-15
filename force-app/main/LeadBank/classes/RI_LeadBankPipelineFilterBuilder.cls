@@ -30,7 +30,8 @@ public class RI_LeadBankPipelineFilterBuilder {
             'AND Is_Lead_Bank__c = true) ' +
             'OR  ( Creation_Source__c = \'Customer Onboarding\' AND VRNA__Account__r.Creation_Source__c = \'Customer Onboarding\' ) ' +
             'OR Creation_Source__c = \'Lead Bank\') ' +
-            'AND CCV_Policy__c = false)';
+            'AND CCV_Policy__c = false ' +
+            'AND (NOT RecordType.DeveloperName LIKE \'%LOB%\'))';
     }
 
     /**
@@ -39,23 +40,28 @@ public class RI_LeadBankPipelineFilterBuilder {
      * Scenarios:
      * - Admin Unassigned: Only Prospective record types (no Written)
      * - Admin Assigned: Prospective + Written (exclude Written from Remarket/renewals)
-     * - User Assigned: Prospective + Written (exclude Written from Remarket/renewals)
+     * - User Assigned: Only Prospective record types with Pre-Qualification status
      * - User Claimed: Prospective + Written (exclude Written from Remarket/renewals)
      *
      * To exclude Written from Remarket: Written policies must have VRNA__Prior_Expired_Policy__c = null
      * (If Prior_Expired_Policy is not null, it means the policy is a renewal/remarket, not a new lead)
      *
      * @param category Category filter value ('assigned', 'claimed', 'unassigned')
+     * @param hasLeadAdminAccess Whether user has admin access
      * @param whereClauses List to add conditions to
      */
-    public static void buildRecordTypeCondition(String category, List<String> whereClauses) {
-        // For "unassigned" category: only Prospective record types
-        if (category == 'unassigned') {
+    public static void buildRecordTypeCondition(
+        String category,
+        Boolean hasLeadAdminAccess,
+        List<String> whereClauses
+    ) {
+        // For "unassigned" category or "User Assigned" category: only Prospective record types with Pre-Qualification status
+        if (category == 'unassigned' || (category == 'assigned' && !hasLeadAdminAccess)) {
             whereClauses.add(
-                'RecordType.DeveloperName LIKE \'Prospective%\' AND VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\')'
+                'RecordType.DeveloperName LIKE \'Prospective%\' AND VRNA__Status__c IN (\'Pre-Qualification\')'
             );
         } else {
-            // For "assigned" and "claimed" categories: Prospective + Written record types
+            // For "assigned" (admin) and "claimed" categories: Prospective + Written record types
             // BUT: Exclude Written policies that are renewals/remarkets (have Prior_Expired_Policy)
             // This ensures we only show "new" Written policies from Lead Bank/Renegade Website,
             // not second-term policies that originated from Remarket
@@ -271,7 +277,7 @@ public class RI_LeadBankPipelineFilterBuilder {
         whereClauses.add(buildBaseWhereClause());
 
         // Record type condition (conditional based on category)
-        buildRecordTypeCondition(category, whereClauses);
+        buildRecordTypeCondition(category, hasLeadAdminAccess, whereClauses);
 
         // Ownership conditions
         OwnershipFilterParams ownershipParams = new OwnershipFilterParams();
@@ -295,6 +301,7 @@ public class RI_LeadBankPipelineFilterBuilder {
         buildListFilterConditions(params.lobFilter, 'VRNA__Policy_Type__c', whereClauses);
         buildRiskStateConditions(params.riskStateFilter, whereClauses);
         buildListFilterConditions(params.tagFilter, 'Lead_Bank_Tag__c', whereClauses);
+        buildListFilterConditions(params.departmentFilter, 'VRNA__Department__c', whereClauses);
 
         // Search term
         buildSearchConditions(params.searchTerm, whereClauses);

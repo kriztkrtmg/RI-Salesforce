@@ -20,7 +20,7 @@ public without sharing class RI_LeadClaimController {
             Lead_Bank__c leadBankRecord = retrieveLeadBankRecord(leadId);
             validateLeadAssignment(leadBankRecord, currentUserId);
             validateLeadBankPermissions();
-            
+
             updateLeadBankRecord(leadBankRecord, currentUserId);
 
             return new Map<String, Object>{
@@ -66,12 +66,12 @@ public without sharing class RI_LeadClaimController {
         }
 
         List<Lead_Bank__c> leadBankRecords = [
-            SELECT Id, Lead_Assigned_To__c, Policy__c FROM Lead_Bank__c
+            SELECT Id, Lead_Assigned_To__c, Policy__c
+            FROM Lead_Bank__c
             WHERE Id = :leadId
-            LIMIT 1
         ];
 
-        if (leadBankRecords.isEmpty()) {
+        if (leadBankRecords == null || leadBankRecords.isEmpty()) {
             throwError('Lead Bank record not found with ID: ' + leadId);
         }
 
@@ -99,7 +99,11 @@ public without sharing class RI_LeadClaimController {
         }
 
         // Check FLS for all required fields
-        if (!Schema.sObjectType.Lead_Bank__c.fields.Lead_Assigned_To__c.isUpdateable() || !Schema.sObjectType.Lead_Bank__c.fields.OwnerId.isUpdateable() || !Schema.sObjectType.Lead_Bank__c.fields.Lead_Status__c.isUpdateable()) {
+        if (
+            !Schema.sObjectType.Lead_Bank__c.fields.Lead_Assigned_To__c.isUpdateable() ||
+            !Schema.sObjectType.Lead_Bank__c.fields.OwnerId.isUpdateable() ||
+            !Schema.sObjectType.Lead_Bank__c.fields.Lead_Status__c.isUpdateable()
+        ) {
             throwError('You do not have field-level permissions to update this record.');
         }
     }

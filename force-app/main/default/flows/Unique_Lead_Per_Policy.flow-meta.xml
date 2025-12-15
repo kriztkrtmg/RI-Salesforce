@@ -172,12 +172,12 @@
     <description>Assures freshly created lead is unique per policy to achieve feature for Lead Bank  From custom Lead Bank Object.</description>
     <environments>Default</environments>
     <formulas>
-        <name>Effective_Date_Display</name>
+        <name>Effective_Date_Line</name>
         <dataType>String</dataType>
         <expression>IF(
     ISBLANK($Record.Policy__r.VRNA__Effective_Date__c),
-    &quot;N/A&quot;,
-    TEXT($Record.Policy__r.VRNA__Effective_Date__c)
+    &quot;&quot;,
+    &quot;&lt;strong&gt;Effective Date:&lt;/strong&gt; &quot; + TEXT($Record.Policy__r.VRNA__Effective_Date__c) + &quot;&lt;br /&gt;&quot;
 )</expression>
     </formulas>
     <formulas>
@@ -603,11 +603,11 @@
                                                     style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
                                                     &lt;strong&gt;Risk State:&lt;/strong&gt; {!Risk_State_Display}
                                                     &lt;br /&gt;
-                                                    &lt;strong&gt;Product:&lt;/strong&gt; {!Policy_Type_Display}
+                                                    &lt;strong&gt;Policy/Coverage Type:&lt;/strong&gt; {!Policy_Type_Display}
                                                     &lt;br /&gt;
-                                                    &lt;strong&gt;Source:&lt;/strong&gt; {!Source_Display}
-                                                 &lt;br /&gt;
-                                               &lt;strong&gt;Effective Date:&lt;/strong&gt; {!Effective_Date_Display}
+                                                    &lt;strong&gt;Source:&lt;/strong&gt; Renegade
+                                                    &lt;br /&gt;
+                                                  {!Effective_Date_Line}
                                                 &lt;/div&gt;
                                             &lt;/td&gt;
                                         &lt;/tr&gt;

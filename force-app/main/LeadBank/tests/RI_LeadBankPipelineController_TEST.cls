@@ -22,14 +22,14 @@ private class RI_LeadBankPipelineController_TEST {
         Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
         regularUser = RI_TestUtility.createUser('Regular', 'User', standardProfile.Id);
         regularUser.Id = null;
-        regularUser.Username = 'regularuser' + DateTime.now().getTime() + '@test.com';
+        regularUser.Username = 'regularuser22222@test.com';
         regularUser.Email = 'regularuser@test.com';
         insert regularUser;
 
         // Create assigned user
         assignedUser = RI_TestUtility.createUser('Assigned', 'User', standardProfile.Id);
         assignedUser.Id = null;
-        assignedUser.Username = 'assigneduser' + DateTime.now().getTime() + '@test.com';
+        assignedUser.Username = 'assigneduser090909@test.com';
         assignedUser.Email = 'assigneduser@test.com';
         insert assignedUser;
 
@@ -42,10 +42,7 @@ private class RI_LeadBankPipelineController_TEST {
                 LIMIT 1
             ];
             if (existingPS.isEmpty()) {
-                leadAdminPermissionSet = new PermissionSet(
-                    Name = 'RNG_Lead_Admin_Access',
-                    Label = 'Lead Admin Access'
-                );
+                leadAdminPermissionSet = new PermissionSet(Name = 'RNG_Lead_Admin_Access', Label = 'Lead Admin Access');
                 insert leadAdminPermissionSet;
             } else {
                 leadAdminPermissionSet = existingPS[0];
@@ -156,11 +153,7 @@ private class RI_LeadBankPipelineController_TEST {
             params.offsetSize = 0;
 
             Test.startTest();
-            Integer count = RI_LeadBankPipelineController.getLeadBankPipelineCounts(
-                params,
-                'unassigned',
-                true
-            );
+            Integer count = RI_LeadBankPipelineController.getLeadBankPipelineCounts(params, 'unassigned', true);
             Test.stopTest();
 
             System.assertNotEquals(null, count, 'Count should not be null');
@@ -245,13 +238,12 @@ private class RI_LeadBankPipelineController_TEST {
         }
     }
 
-
     @IsTest
     static void testClaimLeadNotAssignedToUser() {
         User testUser = [SELECT Id FROM User WHERE Username LIKE 'regularuser%' LIMIT 1];
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         Id policyId;
-        
+
         // Query policy as admin
         System.runAs(adminUser) {
             VRNA__Policy__c policy = [
@@ -283,7 +275,7 @@ private class RI_LeadBankPipelineController_TEST {
         User testUser = [SELECT Id FROM User WHERE Username LIKE 'assigneduser%' LIMIT 1];
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         Id policyId;
-        
+
         // Query policy as admin
         System.runAs(adminUser) {
             VRNA__Policy__c policy = [
@@ -315,7 +307,7 @@ private class RI_LeadBankPipelineController_TEST {
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         User assignedUser = [SELECT Id FROM User WHERE Username LIKE 'assigneduser%' LIMIT 1];
         Id policyId;
-        
+
         System.runAs(adminUser) {
             // Get Lead Bank policy
             VRNA__Policy__c policy = [
@@ -325,15 +317,15 @@ private class RI_LeadBankPipelineController_TEST {
                 LIMIT 1
             ];
             policyId = policy.Id;
-            
+
             // Ensure policy is assigned to admin user
             policy.Lead_Assigned_To__c = adminUser.Id;
             update policy;
-            
+
             // Set Account Manager checkbox on admin user
             adminUser.VRNA__Account_Manager__c = true;
             update adminUser;
-            
+
             // Create Employee Account for admin user
             Account adminEmpAccount = RI_TestUtility.createEmployeeAccount('Admin Emp', adminUser.Id);
             adminEmpAccount.Agency__c = 'Renegade Insurance LLC';
@@ -348,7 +340,7 @@ private class RI_LeadBankPipelineController_TEST {
             Test.stopTest();
 
             System.assertEquals(true, result, 'Claim should succeed');
-            
+
             // Verify policy ownership was updated
             VRNA__Policy__c updatedPolicy = [
                 SELECT OwnerId, Lead_Assigned_To__c
@@ -363,7 +355,7 @@ private class RI_LeadBankPipelineController_TEST {
     static void testAssignLeadExceptionHandling() {
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         User assignedUser = [SELECT Id FROM User WHERE Username LIKE 'assigneduser%' LIMIT 1];
-        
+
         System.runAs(adminUser) {
             VRNA__Policy__c policy = [
                 SELECT Id
@@ -399,7 +391,7 @@ private class RI_LeadBankPipelineController_TEST {
     static void testClaimLeadExceptionHandling() {
         User adminUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
         Id policyId;
-        
+
         System.runAs(adminUser) {
             VRNA__Policy__c policy = [
                 SELECT Id
@@ -408,7 +400,7 @@ private class RI_LeadBankPipelineController_TEST {
                 LIMIT 1
             ];
             policyId = policy.Id;
-            
+
             // Delete the policy to cause an exception
             delete policy;
         }

@@ -24,7 +24,6 @@ public without sharing class RI_LeadBankPipelineController {
         public String assignType { get; set; }
     }
 
-
     /**
      * @description
      *   Checks if the current user has Lead Admin Access permission.
@@ -40,9 +39,8 @@ public without sharing class RI_LeadBankPipelineController {
                 AssigneeId = :UserInfo.getUserId()
                 AND PermissionSet.Name = 'RNG_Lead_Admin_Access'
                 AND IsActive = TRUE
-            LIMIT 1
         ];
-        return !assignments.isEmpty();
+        return assignments != null && !assignments.isEmpty();
     }
 
     /**
@@ -120,12 +118,15 @@ public without sharing class RI_LeadBankPipelineController {
      * @return Boolean indicating success.
      */
     private static Boolean assignLeadInternal(AssignLeadParams params) {
+        if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            throw new AuraHandledException('You do not have permission to update Policy records.');
+        }
+
         RI_LeadBankAssignmentService.validatePolicyUpdateAccess();
         RI_LeadBankAssignmentService.validateLeadAssignedToFieldAccess();
 
         try {
             VRNA__Policy__c policy = RI_LeadBankAssignmentService.getPolicyForAssignment(params.policyId);
-            
 
             RI_LeadBankAssignmentService.AssignmentParams assignmentParams = new RI_LeadBankAssignmentService.AssignmentParams();
             assignmentParams.policyId = params.policyId;
@@ -135,9 +136,6 @@ public without sharing class RI_LeadBankPipelineController {
             RI_LeadBankAssignmentService.processAssignment(policy, assignmentParams);
 
             // Update policy assignment
-            if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-                throw new AuraHandledException('You do not have permission to update Policy records.');
-            }
             policy.Lead_Assigned_To__c = params.assignedToUserId;
             update policy;
 
