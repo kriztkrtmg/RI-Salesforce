@@ -44,9 +44,9 @@ public without sharing class RI_DocumentItemService {
         /** @description Notes - Optional - additional notes about the document */
         @AuraEnabled
         public String notes { get; set; }
-
+        /** @description Status - Optional - allows setting status during creation (e.g., 'Requested', 'Pending') */
         @AuraEnabled
-        public String status { get; set; } // Optional: allows setting status during creation
+        public String status { get; set; }
     }
 
     /**
