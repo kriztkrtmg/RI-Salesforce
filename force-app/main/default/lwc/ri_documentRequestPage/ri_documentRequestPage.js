@@ -7,86 +7,63 @@
 **/
 import { LightningElement, api, track, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import getDocumentTypesByDepartmentByPolicyType from "@salesforce/apex/RI_DocumentMapperController.getDocumentTypesByDepartmentByPolicyType";
-import saveDocumentRequest from "@salesforce/apex/RI_DocumentRequestHandler.saveDocumentRequest";
-import getPolicyIdFromUnderwritingSubmission from "@salesforce/apex/RI_DocumentRequestHandler.getPolicyIdFromUnderwritingSubmission";
-import getPolicyDataForDocumentRequest from "@salesforce/apex/RI_DocumentRequestHandler.getPolicyDataForDocumentRequest";
+import getGenCode from "@salesforce/apex/RI_VDocAPIService.getGenCode";
+import createDocumentItemsFromGenCodes from "@salesforce/apex/RI_DocumentItemController.createDocumentItemsFromGenCodes";
 import { CloseActionScreenEvent } from "lightning/actions";
-import { getRecord } from "lightning/uiRecordApi";
 
 export default class DocumentRequestForm extends LightningElement {
 	@api recordId; // Record ID passed from the record page
+	@api parentType; // Parent type: 'Policy', 'Account', or 'Submission'
+	@api
+	get preselectedGenCodes() {
+		return this._preselectedGenCodes || [];
+	}
+	set preselectedGenCodes(value) {
+		this._preselectedGenCodes = Array.isArray(value) ? value : [];
+		this.applyPreselection();
+	}
+
 	@track isModalOpen = false;
 	@track documentTypeOptions = [];
 	@track documentType = [];
 	@track otherDocuments = "";
 	@track errorMessage = "";
-	@track departmentType = "";
-	@track policyType = "";
 	@track isDcoumentSendDisabled = false;
 
-	@wire(getRecord, {
-		recordId: "$recordId",
-		fields: ["VRNA__Policy__c.VRNA__Policy_Type__c", "VRNA__Policy__c.VRNA__Department__c"]
-	})
-	wiredPolicy({ error, data }) {
-		if (data) {
-			// This is a policy record
-			this.departmentType = data.fields.VRNA__Department__c.value;
-			this.policyType = data.fields.VRNA__Policy_Type__c.value;
+	_preselectedGenCodes = [];
+
+	get isVisible() {
+		return true; // Always visible since we're using GenCode API
+	}
+
+	@wire(getGenCode)
+	wiredDocumentTypeOptions(result) {
+		const { error, data } = result;
+		if (data && data.codes) {
+			const codes = data.codes;
+			this.documentTypeOptions = Object.keys(codes).map((key) => ({
+				label: codes[key],
+				value: key
+			})).sort((a, b) => a.label.localeCompare(b.label));
+			this.applyPreselection();
 		} else if (error) {
-			// If we can't access policy fields, this might be an underwriting submission
-			if (error.body && error.body.message &&
-				error.body.message.includes('VRNA__Policy__c')) {
-				// Try to get policy data from underwriting submission
-				this.getPolicyDataForUnderwritingSubmission();
-			} else {
-				this.showToast("Error", error.body.message, "error");
-			}
+			this.showToast('Error', error.body?.message || 'Failed to load document types', 'error');
 		}
 	}
 
-	getPolicyDataForUnderwritingSubmission() {
-		getPolicyIdFromUnderwritingSubmission({ recordId: this.recordId })
-			.then(result => {
-					if (result) {
-						this.getPolicyData(result);
-					}
-				})
-				.catch(error => {
-					this.showToast("Error", error.body.message, "error");
-				});
-	}
+	applyPreselection() {
+		if (!this._preselectedGenCodes || this._preselectedGenCodes.length === 0) {
+			return;
+		}
+		if (!this.documentTypeOptions || this.documentTypeOptions.length === 0) {
+			return;
+		}
 
-	getPolicyData(policyId) {
-		getPolicyDataForDocumentRequest({ policyId: policyId })
-			.then(result => {
-				this.departmentType = result.departmentType;
-				this.policyType = result.policyType;
-			})
-			.catch(error => {
-				this.showToast("Error", error.body.message, "error");
-			});
-	}
+		const optionValues = new Set(this.documentTypeOptions.map(opt => opt.value));
+		const preselected = this._preselectedGenCodes.filter(code => optionValues.has(code));
 
-	get isVisible() {
-		return this.policyType && this.departmentType;
-	}
-
-	@wire(getDocumentTypesByDepartmentByPolicyType, {
-		sObjectType: "VRNA__Policy__c",
-		departmentType: "$departmentType",
-		policyType: "$policyType"
-	})
-	wiredDocumentTypeOptions(result) {
-		const { error, data } = result;
-		if (data) {
-			this.documentTypeOptions = data.map((item) => ({
-				label: item,
-				value: item
-			}));
-		} else if (error) {
-			this.showToast('Error', error.body.message, 'error');
+		if (preselected.length) {
+			this.documentType = Array.from(new Set(preselected));
 		}
 	}
 
@@ -110,41 +87,43 @@ export default class DocumentRequestForm extends LightningElement {
 			this.errorMessage = "Document Type is required.";
 			return;
 		}
-		this.isDcoumentSendDisabled = true;
 
-		saveDocumentRequest({
-			documentTypes: this.documentType.join(";"),
-			otherDocuments: this.otherDocuments,
-			recordId: this.recordId
+		if (!this.parentType) {
+			this.showToast("Error", "Parent type is required", "error");
+			return;
+		}
+
+		this.isDcoumentSendDisabled = true;
+		this.errorMessage = "";
+
+		// Build map of GenCode to label from selected document types
+		const documentTypeMap = {};
+		for (const genCode of this.documentType) {
+			const option = this.documentTypeOptions.find(opt => opt.value === genCode);
+			if (option) {
+				documentTypeMap[genCode] = option.label;
+			}
+		}
+
+		createDocumentItemsFromGenCodes({
+			parentId: this.recordId,
+			parentType: this.parentType,
+			documentTypeMap: documentTypeMap,
+			otherDocuments: this.otherDocuments || null
 		})
 			.then(() => {
-				this.showToast("Success", `Document Request created.`, "success");
-				// Notify sibling components (e.g., policy status pills) to refresh counts
-				this.refreshActivities();
+				this.showToast("Success", "Document request created successfully.", "success");
+				// Dispatch event to refresh parent component
+				this.dispatchEvent(new CustomEvent('requestcreated', { bubbles: true, composed: true }));
 				this.closeModal();
 				this.clearForm();
 			})
 			.catch((error) => {
-				this.showToast("Error", error.body.message, "error");
+				this.showToast("Error", error.body?.message || "Failed to create document request", "error");
+			})
+			.finally(() => {
+				this.isDcoumentSendDisabled = false;
 			});
-		this.isDcoumentSendDisabled = false;
-	}
-
-	refreshActivities() {
-		// Broadcast a message so listeners (like ri_PolicyStatusComponent)
-		// can refresh their Apex wires without a full page reload.
-		if (!this.recordId) {
-			return;
-		}
-		window.postMessage(
-			{
-				source: "ri_documentRequestPage",
-				action: "refreshActivities",
-				recordId: this.recordId,
-				timestamp: Date.now()
-			},
-			"*"
-		);
 	}
 
 	clearForm() {

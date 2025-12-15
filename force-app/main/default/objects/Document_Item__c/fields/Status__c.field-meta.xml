@@ -36,6 +36,11 @@
                 <label>E-Sign Requested</label>
             </value>
             <value>
+                <fullName>E-Sign In Progress</fullName>
+                <default>false</default>
+                <label>E-Sign In Progress</label>
+            </value>
+            <value>
                 <fullName>E-Sign Completed</fullName>
                 <default>false</default>
                 <label>E-Sign Completed</label>

@@ -8,11 +8,9 @@
 <template>
 	<lightning-modal-header label="Send Document Request"> </lightning-modal-header>
 	<lightning-modal-body>
-		<template if:true={isVisible}>
-			<p>
-				For the selected "{departmentType}" department "{policyType}" policy, please select the documents to be requested from the list below.
-			</p>
-		</template>
+		<p>
+			Please select the documents to be requested from the list below.
+		</p>
 		<lightning-dual-listbox
 			name="documentType"
 			label="Document Type"

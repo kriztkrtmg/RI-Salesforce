@@ -39,7 +39,8 @@
 .modal-content {
     background: white;
     border-radius: 8px;
-    overflow-y: auto;
+    /* Allow dropdown popovers from inner LWC (e.g. combobox) to render outside */
+    overflow: visible;
     position: relative;
     padding: 1.5rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -89,6 +90,18 @@
     height: calc(100vh - 2rem);
     max-width: 1600px;
     max-height: 1200px;
+}
+
+.modal-container.auto {
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+}
+
+.modal-container.auto .modal-content {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
 }
 
 
