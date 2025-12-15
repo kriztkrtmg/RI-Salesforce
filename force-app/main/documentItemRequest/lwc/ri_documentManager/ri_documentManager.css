@@ -242,6 +242,15 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
+/* Selected count text */
+.selected-count-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #181b3a;
+  margin-right: 0.75rem;
+  align-self: center;
+}
+
 /* Responsive layout for top buttons */
 @media (max-width: 768px) {
   .action-buttons-container {
@@ -804,8 +813,8 @@
 }
 
 .status-deleted {
-  background-color: #ba0517;
-  color: #ffffff;
+  background-color: #f8bbd0;
+  color: #880e4f;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;

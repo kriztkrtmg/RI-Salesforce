@@ -49,23 +49,12 @@
 
             <!-- Top action buttons -->
             <div class="action-buttons-container slds-m-bottom_small">
-                <span
-                    class="slds-badge clickable-pill action-pill upload-pill slds-m-right_small"
-                    aria-label="Request Waivers"
-                    tabindex="0"
-                    onclick={handleOpenWaiverModal}>
-                    Request Waivers
-                </span>
-                <span
-                    class="slds-badge clickable-pill action-pill upload-pill slds-m-right_small"
-                    aria-label="Create E-Sign Request"
-                    tabindex="0"
-                    onclick={handleOpenEsignModal}>
-                    Request e-Signs
-                </span>
                 <template if:true={hasSelectedDocuments}>
+                    <span class="selected-count-text">
+                        {selectedDocumentsCountText}
+                    </span>
                     <span
-                        class="slds-badge clickable-pill action-pill upload-pill slds-m-right_small"
+                        class="slds-badge clickable-pill action-pill upload-pill"
                         aria-label="Request Selected Documents"
                         tabindex="0"
                         onclick={handleRequestSelectedDocuments}>
@@ -75,19 +64,33 @@
                 <template if:true={hasNoSelectedDocuments}>
                     <span
                         class="slds-badge clickable-pill action-pill upload-pill slds-m-right_small"
+                        aria-label="Request Waivers"
+                        tabindex="0"
+                        onclick={handleOpenWaiverModal}>
+                        Request Waivers
+                    </span>
+                    <span
+                        class="slds-badge clickable-pill action-pill upload-pill slds-m-right_small"
+                        aria-label="Create E-Sign Request"
+                        tabindex="0"
+                        onclick={handleOpenEsignModal}>
+                        Request e-Signs
+                    </span>
+                    <span
+                        class="slds-badge clickable-pill action-pill upload-pill slds-m-right_small"
                         aria-label="Request Additional Documents"
                         tabindex="0"
                         onclick={handleOpenRequestModal}>
                         Request Additional Documents
                     </span>
+                    <span
+                        class="slds-badge clickable-pill action-pill upload-pill"
+                        aria-label="Upload Additional Documents"
+                        tabindex="0"
+                        onclick={handleOpenUploadModal}>
+                        Upload Documents
+                    </span>
                 </template>
-                <span
-                    class="slds-badge clickable-pill action-pill upload-pill"
-                    aria-label="Upload Additional Documents"
-                    tabindex="0"
-                    onclick={handleOpenUploadModal}>
-                    Upload Documents
-                </span>
             </div>
 
             <!-- All Documents in Single Table -->

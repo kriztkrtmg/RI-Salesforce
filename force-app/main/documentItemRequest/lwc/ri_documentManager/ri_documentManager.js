@@ -237,6 +237,18 @@ export default class Ri_documentManager extends LightningElement {
         return !this.hasSelectedDocuments;
     }
 
+    get selectedDocumentsCount() {
+        return this.selectedDocumentIds.length;
+    }
+
+    get selectedDocumentsCountText() {
+        const count = this.selectedDocumentIds.length;
+        if (count === 1) {
+            return '1 item selected';
+        }
+        return `${count} items selected`;
+    }
+
     get canRequestDocuments() {
         // Show request button if there are any pending customer-facing documents
         return this.allDocumentTypes.some(doc =>
