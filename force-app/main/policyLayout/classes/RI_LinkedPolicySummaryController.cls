@@ -40,6 +40,8 @@ public with sharing class RI_LinkedPolicySummaryController {
                     VRNA__Current_Annual_Premium__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :accountId
+                AND CCV_Policy__c = FALSE
+                AND VRNA__Package_Type__c != 'Package LOB'
                 ORDER BY VRNA__Policy_Type__c, VRNA__Expiration_Date__c DESC
             ];
             Set<Id> policyIds = new Set<Id>();
