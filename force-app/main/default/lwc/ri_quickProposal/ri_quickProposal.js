@@ -1,11 +1,14 @@
 import { LightningElement, track, wire, api } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { NavigationMixin } from "lightning/navigation";
-import { getRecord } from "lightning/uiRecordApi";
+import { getRecord, getRecordNotifyChange } from "lightning/uiRecordApi";
 import { getObjectInfo, getPicklistValues } from "lightning/uiObjectInfoApi";
 import { refreshApex } from "@salesforce/apex";
 import LightningConfirm from "lightning/confirm";
 import USER_ID from '@salesforce/user/Id';  // Get current user's ID
+
+// Delay in milliseconds to wait for backend triggers to complete
+const TRIGGER_PROCESSING_DELAY = 2000;
 
 // Apex Controllers
 import createTemplate from "@salesforce/apex/RI_DocuSealTemplateController.createTemplate";
@@ -168,6 +171,11 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@api isNewBusinessFlow = false;
 	@track successMessage;
 	@track errorMessage;
+	@track editModalErrorMessage;
+	messageTimeoutId = null;
+	editModalMessageTimeoutId = null;
+	hasPendingPolicyChanges = false;
+	policyRefreshTimeoutId = null;
 
 	/*get hasPermission() {
 		return true;
@@ -740,12 +748,56 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.proposalEditStatus = this.currentProposal.Status__c;
 		this.proposalEditCarrier = this.currentProposal.Carrier_Name__c;
 		this.proposalEditBillingCompany = this.currentProposal.Billing_Company__c;
+		// Clear any previous edit modal errors
+		this.clearEditModalError();
 	}
 	// Close edit modal
 	closeEditModal() {
+		// Wait for any pending policy changes before closing
+		this.waitForPendingChanges(() => {
+			// Notify that policy data may have changed
+			const policyId = this.recordId || this.selectedPolicyId;
+			if (policyId) {
+				this.notifyPolicyRecordChange(policyId);
+			}
+		});
+		
 		this.isEditModalOpen = false;
 		this.currentProposal = {};
 		this.proposalId = null;
+		this.clearEditModalError();
+	}
+
+	/**
+	 * Shows an error message within the edit modal.
+	 * The message will auto-clear after 5 seconds.
+	 * @param {string} message - The error message to display
+	 */
+	showEditModalError(message) {
+		// Clear any existing timeout
+		if (this.editModalMessageTimeoutId) {
+			clearTimeout(this.editModalMessageTimeoutId);
+			this.editModalMessageTimeoutId = null;
+		}
+		
+		this.editModalErrorMessage = message;
+		
+		// Clear error message after 5 seconds
+		this.editModalMessageTimeoutId = setTimeout(() => {
+			this.editModalErrorMessage = null;
+			this.editModalMessageTimeoutId = null;
+		}, 5000);
+	}
+
+	/**
+	 * Clears the edit modal error message and any pending timeout.
+	 */
+	clearEditModalError() {
+		if (this.editModalMessageTimeoutId) {
+			clearTimeout(this.editModalMessageTimeoutId);
+			this.editModalMessageTimeoutId = null;
+		}
+		this.editModalErrorMessage = null;
 	}
 
 	@wire(getPicklistValues, {
@@ -1141,6 +1193,15 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		}
 	}
 	handleCloseModal() {
+		// Wait for any pending policy changes before closing
+		this.waitForPendingChanges(() => {
+			// Notify that policy data may have changed
+			const policyId = this.recordId || this.selectedPolicyId;
+			if (policyId) {
+				this.notifyPolicyRecordChange(policyId);
+			}
+		});
+		
 		// Close the modal and reset its state
 		this.isPreviewModalOpen = false;
 		this.previewProposalPages = false;
@@ -1441,44 +1502,39 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		let invalidFields = [];
 
 		// Check required and NaN for Premium
-		if (!this.quotePremiumAmount && !this.proposalEditPremium) {
+		if (!this.quotePremiumAmount) {
 			isValid = false;
 			requiredFields.push("Premium");
 			this.showErrorMessage("quotePremiumAmount", "Premium Amount is required");
-			this.showErrorMessage("proposalEditPremium", "Premium Amount is required");
-		} else if (isNaN(this.quotePremiumAmount) && isNaN(this.proposalEditPremium)) {
+		} else if (isNaN(this.quotePremiumAmount)) {
 			isValid = false;
 			invalidFields.push("Premium must be a valid number.");
 			this.showErrorMessage("quotePremiumAmount", "Premium must be a valid number.");
-			this.showErrorMessage("proposalEditPremium", "Premium must be a valid number.");
 		}
 
 		// Check required for Issuing Carrier
-		if (!this.selectedCarrierAccountId && !this.proposalEditCarrier) {
+		if (!this.selectedCarrierAccountId) {
 			isValid = false;
 			requiredFields.push("Issuing Carrier");
 			this.showErrorMessage("carrierPicker", "Carrier is required");
 		}
 
 		// Check required and NaN for Term
-		if (!this.policyTerm && !this.proposalEditPolicyTerm) {
+		if (!this.policyTerm) {
 			isValid = false;
 			requiredFields.push("Term");
 			this.showErrorMessage("policyTerm", "Policy Term is required");
-			this.showErrorMessage("proposalEditPolicyTerm", "Policy Term is required");
-		} else if (isNaN(this.policyTerm) && isNaN(this.proposalEditPolicyTerm)) {
+		} else if (isNaN(this.policyTerm)) {
 			isValid = false;
 			invalidFields.push("Term must be a valid number.");
 			this.showErrorMessage("policyTerm", "Term must be a valid number.");
-			this.showErrorMessage("proposalEditPolicyTerm", "Term must be a valid number.");
 		}
 
 		// Check required for Proposal Status
-		if (!this.proposalStatus && !this.proposalEditStatus) {
+		if (!this.proposalStatus) {
 			isValid = false;
 			requiredFields.push("Proposal Status");
 			this.showErrorMessage("proposalStatus", "Status is required");
-			this.showErrorMessage("proposalEditStatus", "Status is required");
 		}
 
 		// Build and show toast message
@@ -1688,6 +1744,15 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		}
 	}
 	cancelQuote() {
+		// Wait for any pending policy changes before closing
+		this.waitForPendingChanges(() => {
+			// Notify that policy data may have changed
+			const policyId = this.recordId || this.selectedPolicyId;
+			if (policyId) {
+				this.notifyPolicyRecordChange(policyId);
+			}
+		});
+		
 		this.proposalId = "";
 		this.isAddQuote = false;
 		this.isCreatingNewAccount = false;
@@ -1743,6 +1808,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.comments = "";
 		this.recommendedQuote = false;
 		this.selectedCarrierAccountId = "";
+		this.selectedBillingCompanyAccountId = "";
 		this.selectedAccountId = "";
 		this.isRecommended = false;
 		this.emailBodyHtml = "";
@@ -2214,12 +2280,28 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	showToast(title, message, variant) {
 		// If in new business flow, set internal messages instead of toast
 		if (this.isNewBusinessFlow) {
+			// Clear any existing timeout
+			if (this.messageTimeoutId) {
+				clearTimeout(this.messageTimeoutId);
+				this.messageTimeoutId = null;
+			}
+			
 			if (variant === 'success') {
 				this.successMessage = message;
 				this.errorMessage = null;
+				// Clear success message after 3 seconds
+				this.messageTimeoutId = setTimeout(() => {
+					this.successMessage = null;
+					this.messageTimeoutId = null;
+				}, 3000);
 			} else if (variant === 'error') {
 				this.errorMessage = message;
 				this.successMessage = null;
+				// Clear error message after 5 seconds
+				this.messageTimeoutId = setTimeout(() => {
+					this.errorMessage = null;
+					this.messageTimeoutId = null;
+				}, 5000);
 			}
 		} else {
 			// Use toast for other contexts
@@ -2267,6 +2349,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.proposals = this.proposals.filter((proposal) => proposal.Id !== row.Id);
 				// Show success toast
 				this.showToast("Success", "Proposal deleted successfully", "success");
+				// Schedule policy refresh to allow backend triggers to complete
+				this.schedulePolicyRefresh(row.Status__c);
 			})
 			.catch((error) => {
 				console.error("Error during deleting proposal:", error);
@@ -2326,8 +2410,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 *   - Resets the loading state.
 	 */
 	handleEditProposal() {
-		// Clear any previous field-level errors
+		// Clear any previous field-level errors and edit modal errors
 		this.resetFieldErrors();
+		this.clearEditModalError();
 
 		// Validate edit fields individually similar to new proposal flow
 		if (!this.validateEditProposal()) {
@@ -2370,11 +2455,11 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.isLoading = false;
 				console.error("Error during updating proposal:", error);
 
-				// Show a more detailed error message to the user
+				// Show error message within the edit modal
 				if (error.body && error.body.message) {
-					this.showToast("Error", `Error updating proposal: ${error.body.message}`, "error");
+					this.showEditModalError(`Error updating proposal: ${error.body.message}`);
 				} else {
-					this.showToast("Error", "An unknown error occurred while updating the proposal.", "error");
+					this.showEditModalError("An unknown error occurred while updating the proposal.");
 				}
 			});
 	}
@@ -2434,16 +2519,16 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.showErrorMessage("proposalEditStatus", "Status is required");
 		}
 
-		// Build and show toast message
+		// Build and show error message in the edit modal
 		if (!isValid) {
 			let messages = [];
 			if (requiredFields.length) {
-				messages.push(`Please fill in the following required fields: ${requiredFields.join(", ")}.\n`);
+				messages.push(`Please fill in the following required fields: ${requiredFields.join(", ")}.`);
 			}
 			if (invalidFields.length) {
 				messages.push(...invalidFields);
 			}
-			this.showToast("Error", messages.join(" "), "error");
+			this.showEditModalError(messages.join(" "));
 		}
 
 		return isValid;
@@ -2482,7 +2567,99 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	}
 
 	clearMessages() {
+		// Clear any existing timeout
+		if (this.messageTimeoutId) {
+			clearTimeout(this.messageTimeoutId);
+			this.messageTimeoutId = null;
+		}
 		this.successMessage = null;
 		this.errorMessage = null;
+	}
+
+	/**
+	 * Notifies LDS that the policy record has changed after backend triggers complete.
+	 * This ensures that all components displaying policy data are refreshed.
+	 * @param {string} policyId - The ID of the policy record to refresh
+	 */
+	notifyPolicyRecordChange(policyId) {
+		if (policyId) {
+			getRecordNotifyChange([{ recordId: policyId }]);
+		}
+	}
+
+	/**
+	 * Schedules a delayed refresh of policy data to allow backend triggers to complete.
+	 * This method sets a flag indicating pending changes and schedules the refresh.
+	 * @param {string} status - The proposal status that triggered the change
+	 */
+	schedulePolicyRefresh(status) {
+		this.hasPendingPolicyChanges = true;
+		
+		// Clear any existing timeout to avoid multiple refreshes
+		if (this.policyRefreshTimeoutId) {
+			clearTimeout(this.policyRefreshTimeoutId);
+		}
+		
+		const policyId = this.recordId || this.selectedPolicyId;
+		
+		this.policyRefreshTimeoutId = setTimeout(() => {
+			// Notify LDS cache that the policy record has changed
+			this.notifyPolicyRecordChange(policyId);
+			
+			// Refresh the proposals wire
+			refreshApex(this.wiredProposal);
+			
+			// Broadcast to sibling components
+			this.refreshPolicyStatusCounts();
+			
+			// Dispatch event to parent components
+			this.dispatchPolicyRefreshEvent(status);
+			
+			this.hasPendingPolicyChanges = false;
+			this.policyRefreshTimeoutId = null;
+		}, TRIGGER_PROCESSING_DELAY);
+	}
+
+	/**
+	 * Dispatches a custom event to notify parent components that policy data has changed.
+	 * This allows parent components to refresh their views accordingly.
+	 * @param {string} status - The proposal status that triggered the change
+	 */
+	dispatchPolicyRefreshEvent(status) {
+		const policyId = this.recordId || this.selectedPolicyId;
+		this.dispatchEvent(new CustomEvent('policyrefresh', {
+			detail: {
+				policyId: policyId,
+				status: status,
+				timestamp: Date.now()
+			},
+			bubbles: true,
+			composed: true
+		}));
+	}
+
+	/**
+	 * Waits for any pending policy changes to be processed before executing a callback.
+	 * If there are no pending changes, the callback is executed immediately.
+	 * @param {Function} callback - The function to execute after changes are processed
+	 */
+	waitForPendingChanges(callback) {
+		if (this.hasPendingPolicyChanges) {
+			// Wait for the scheduled refresh to complete, then execute callback
+			const checkInterval = setInterval(() => {
+				if (!this.hasPendingPolicyChanges) {
+					clearInterval(checkInterval);
+					if (callback) callback();
+				}
+			}, 100);
+			
+			// Safety timeout to prevent infinite waiting
+			setTimeout(() => {
+				clearInterval(checkInterval);
+				if (callback) callback();
+			}, TRIGGER_PROCESSING_DELAY + 1000);
+		} else {
+			if (callback) callback();
+		}
 	}
 }

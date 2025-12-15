@@ -1,10 +1,18 @@
+.next-actions-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative; 
+    padding-right: 2rem;
+    gap: 1rem;
+}
+
 .button-group-spread {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 0.5rem; /* Optional: consistent spacing between buttons */
-    margin-top: 1rem; /* Optional: space from pills/banner */
+    gap: 0.5rem;
 }
 .rounded-button > button {
     border-radius: 999px !important;
@@ -12,18 +20,11 @@
     padding-right: 1rem;
 }
 
-.button-group-header {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    width: 100%;
-    margin-bottom: 0;      /* Remove extra space below */
-    padding: 0;            /* Remove any padding */
-    min-height: 0;         /* Prevent extra height */
-    line-height: 1;        /* Tighten vertical alignment */
-}
-
 .next-actions-tooltip {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
     font-size: 0.875rem;
     line-height: 1;
 }
