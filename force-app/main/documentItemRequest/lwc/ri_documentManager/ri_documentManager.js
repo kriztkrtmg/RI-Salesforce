@@ -58,6 +58,8 @@ export default class Ri_documentManager extends LightningElement {
     @track selectedRequestGenCodes = []; // For document request modal preselection
     @track preselectedUploadGenCode = null; // For upload modal document type preselection
     @track preselectedUploadDocumentName = null; // For upload modal document name (when opened from row)
+    @track preselectedEsignDocumentType = null; // For e-sign modal document type preselection
+    @track disableEsignDocumentTypeSelection = false; // Whether to disable document type selection in e-sign modal
     @track openActionMenuId = null; // which row's action dropdown is open
     @track openActionMenuStyle = ''; // inline style for fixed-position dropdown
 
@@ -1098,13 +1100,16 @@ export default class Ri_documentManager extends LightningElement {
                 this.handleRequestDocument(proxyEvent);
                 break;
             case 'request_esign': {
-                // Trigger hidden e-sign button slot content, which wires into existing flow
-                const btn = this.template.querySelector(
-                    `span.esign-button-pill[data-id="${tempId}"]`
-                );
-                if (btn) {
-                    btn.click();
+                // Open e-sign modal with document type preselected
+                const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+                if (documentData && documentData.name) {
+                    this.preselectedEsignDocumentType = documentData.name;
+                    this.disableEsignDocumentTypeSelection = true;
+                } else {
+                    this.preselectedEsignDocumentType = null;
+                    this.disableEsignDocumentTypeSelection = false;
                 }
+                this.showEsignModal = true;
                 break;
             }
             case 'view_notes':
@@ -1402,6 +1407,9 @@ export default class Ri_documentManager extends LightningElement {
 
     handleCloseEsignModal() {
         this.showEsignModal = false;
+        // Reset preselected values when modal closes
+        this.preselectedEsignDocumentType = null;
+        this.disableEsignDocumentTypeSelection = false;
     }
 
     // Notes modal

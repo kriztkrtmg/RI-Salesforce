@@ -4,8 +4,12 @@
   @last modified on  : 06-13-2025
 -->
 <template>
-    <lightning-card title="Create eSign request" icon-name="standard:record_signature_task">
-        <div class="slds-p-around_medium slds-box">
+	<div class="component-header">
+		<lightning-icon icon-name="standard:record_signature_task" size="large" class="header-icon"></lightning-icon>
+		<h2 class="header-title">Create eSign request</h2>
+	</div>
+    <lightning-card>
+        <div class="slds-card__body slds-card__body_inner card-content">
             <lightning-layout-item size="12" class="slds-p-small">
                 <lightning-layout vertical-align="center">
                     <lightning-layout-item size="3" padding="horizontal-small">
@@ -54,6 +58,7 @@
                                     class="slds-p-none"
                                     value={selectedDocumentType}
                                     onchange={handleDocumentTypeChange}
+                                    disabled={disableDocumentTypeSelection}
                                     required>
                                 </lightning-input-field>
                         </lightning-record-edit-form>

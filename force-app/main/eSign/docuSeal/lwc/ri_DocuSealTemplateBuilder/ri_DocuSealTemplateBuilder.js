@@ -23,6 +23,8 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @api folderName;
     @api recordId;
     @api objectApiName;
+    @api preselectedDocumentType; // Document type to pre-select and disable dropdown
+    @api disableDocumentTypeSelection = false; // Whether to disable the document type dropdown
 
     currentUserEmail = '';
     currentUserName = '';
@@ -112,6 +114,22 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         }
     }
 
+    // Handle preselected document type
+    connectedCallback() {
+        if (this.preselectedDocumentType) {
+            this.selectedDocumentType = this.preselectedDocumentType;
+            this.documentType = this.preselectedDocumentType;
+        }
+    }
+
+    // Watch for changes to preselectedDocumentType
+    renderedCallback() {
+        if (this.preselectedDocumentType && this.selectedDocumentType !== this.preselectedDocumentType) {
+            this.selectedDocumentType = this.preselectedDocumentType;
+            this.documentType = this.preselectedDocumentType;
+        }
+    }
+
     handleFileChange(event) {
         const file = event.target.files[0];
         const maxSize = 50 * 1024 * 1024; //50 MB Limit
@@ -140,7 +158,12 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     }
 
     handleDocumentTypeChange(event) {
+        // Don't allow changes if document type selection is disabled
+        if (this.disableDocumentTypeSelection) {
+            return;
+        }
         this.documentType = event.target.value;
+        this.selectedDocumentType = event.target.value;
     }
 
     handleSignerEmailChange(event){

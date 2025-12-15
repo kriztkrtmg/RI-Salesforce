@@ -248,7 +248,7 @@
                                                                     data-id={doc._tempId}
                                                                     onclick={handleRowActionClick}
                                                                 >
-                                                                    Request
+                                                                    Send Request
                                                                     <lightning-icon
                                                                         icon-name="utility:send"
                                                                         size="x-small"
@@ -280,7 +280,7 @@
                                                             data-id={doc._tempId}
                                                             onclick={handleRowActionClick}
                                                         >
-                                                            Reminder
+                                                            Send Reminder
                                                         </button>
                                                         <button
                                                             class="row-action-button row-action-button_single row-action-button_secondary"
@@ -289,7 +289,7 @@
                                                             data-id={doc._tempId}
                                                             onclick={handleRowActionClick}
                                                         >
-                                                            Cancel
+                                                            Cancel Request
                                                         </button>
                                                     </template>
 
@@ -504,7 +504,7 @@
         <!-- Waiver Requests Modal -->
         <template if:true={showWaiverModal}>
             <c-popup-modal
-                size="auto"
+                size="medium"
                 is-open={showWaiverModal}
                 onclosemodal={handleCloseWaiverModal}
             >
@@ -521,7 +521,7 @@
         <!-- E-Sign Requests Modal -->
         <template if:true={showEsignModal}>
             <c-popup-modal
-                size="auto"
+                size="medium"
                 is-open={showEsignModal}
                 onclosemodal={handleCloseEsignModal}
             >
@@ -529,6 +529,8 @@
                     record-id={recordId}
                     object-api-name={objectApiName}
                     folder-name="OneTime"
+                    preselected-document-type={preselectedEsignDocumentType}
+                    disable-document-type-selection={disableEsignDocumentTypeSelection}
                 ></c-ri-_-docu-seal-template-builder>
             </c-popup-modal>
         </template>
@@ -536,7 +538,7 @@
         <!-- Document Request Modal -->
         <template if:true={showRequestModal}>
             <c-popup-modal
-                size="auto"
+                size="medium"
                 is-open={showRequestModal}
                 onclosemodal={handleCloseRequestModal}
             >
@@ -551,19 +553,17 @@
 
         <template if:true={showUploadModal}>
             <c-popup-modal
-                size="auto"
+                size="medium"
                 is-open={showUploadModal}
                 onclosemodal={handleCloseUploadModal}
             >
-                <div class="upload-modal">
-                    <h2 class="modal-title">{uploadModalTitle}</h2>
-                    <c-ri_document-manager-uploader
-                        record-id={recordId}
-                        object-api-name={objectApiName}
-                        preselected-gen-code={preselectedUploadGenCode}
-                        onuploadsuccess={handleUploadSuccess}
-                    ></c-ri_document-manager-uploader>
-                </div>
+                <c-ri_document-manager-uploader
+                    record-id={recordId}
+                    object-api-name={objectApiName}
+                    preselected-gen-code={preselectedUploadGenCode}
+                    title={uploadModalTitle}
+                    onuploadsuccess={handleUploadSuccess}
+                ></c-ri_document-manager-uploader>
             </c-popup-modal>
         </template>
 
@@ -650,9 +650,12 @@
                 is-open={showCancelConfirmModal}
                 onclosemodal={handleCancelCancelRequest}
             >
-                <div class="delete-confirm-modal">
-                    <h2 class="modal-title-small">Cancel Request</h2>
-                    <div class="modal-content-compact">
+                <div class="component-header">
+                    <lightning-icon icon-name="standard:record_delete" size="large" class="header-icon"></lightning-icon>
+                    <h2 class="header-title">Cancel Request</h2>
+                </div>
+                <lightning-card>
+                    <div class="slds-card__body slds-card__body_inner card-content">
                         <p>
                             Are you sure you want to cancel the request for
                             <strong>{documentToCancel.name}</strong>
@@ -679,21 +682,21 @@
                                 </template>
                             </div>
                         </div>
+                        <div class="button-container">
+                            <lightning-button
+                                label="No, Keep the Request"
+                                variant="neutral"
+                                onclick={handleCancelCancelRequest}
+                            ></lightning-button>
+                            <lightning-button
+                                label="Yes, Cancel"
+                                variant="destructive"
+                                onclick={handleConfirmCancelRequest}
+                                disabled={isCancelButtonDisabled}
+                            ></lightning-button>
+                        </div>
                     </div>
-                    <div class="modal-footer-compact">
-                        <lightning-button
-                            label="No, Keep the Request"
-                            variant="neutral"
-                            onclick={handleCancelCancelRequest}
-                        ></lightning-button>
-                        <lightning-button
-                            label="Yes, Cancel"
-                            variant="destructive"
-                            onclick={handleConfirmCancelRequest}
-                            disabled={isCancelButtonDisabled}
-                        ></lightning-button>
-                    </div>
-                </div>
+                </lightning-card>
             </c-popup-modal>
         </template>
     </div>

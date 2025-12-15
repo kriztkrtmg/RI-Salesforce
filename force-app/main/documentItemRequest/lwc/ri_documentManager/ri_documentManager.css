@@ -89,8 +89,13 @@
 }
 
 .col-days-pending {
-  width: 120px;
+  width: 100px;
   text-align: center;
+}
+
+.col-next-step {
+  width: 150px;
+  min-width: 150px;
 }
 
 .days-pending-cell {
@@ -1016,4 +1021,43 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
+}
+
+/* Modal header and card styles */
+.component-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.header-icon {
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #181818;
+  margin: 0;
+}
+
+.card-content {
+  padding: 1rem !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+/* Override SLDS default padding */
+.slds-card__body_inner.card-content {
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+
+.button-container {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
 }
