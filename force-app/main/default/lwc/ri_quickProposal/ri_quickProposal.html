@@ -180,11 +180,19 @@
 										is-error={isError}
 									></c-loading-status>
 									<div class="slds-modal__container">
-										<header class="slds-modal__header">
-											<h2 class="slds-modal__title slds-hyphenate">Edit Proposal</h2>
-										</header>
-										<div class="slds-modal__content slds-p-around_medium">
-											<lightning-record-picker
+							<header class="slds-modal__header">
+								<h2 class="slds-modal__title slds-hyphenate">Edit Proposal</h2>
+							</header>
+							<div class="slds-modal__content slds-p-around_medium">
+								<!-- Error Message Display for Edit Modal -->
+								<template if:true={editModalErrorMessage}>
+									<div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+										<span class="slds-assistive-text">error</span>
+										<lightning-icon icon-name="utility:error" alternative-text="Error" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+										<h2>{editModalErrorMessage}</h2>
+									</div>
+								</template>
+								<lightning-record-picker
 												data-id="proposalEditCarrier"
 												label="Issuing Carrier"
 												placeholder="Search Carrier Account..."

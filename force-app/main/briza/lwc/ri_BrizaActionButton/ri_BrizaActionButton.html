@@ -8,12 +8,38 @@
 <template>
     <div class={containerClass}>
         <template if:false={isPipeline}>
-            <h1>Get quotes for your commercial policy!</h1>
+            <p>Get quotes for your commercial policy!</p>
+            <div class={buttonContainerClass}>
+                <lightning-button
+                    class={getQuoteButtonClass}
+                    variant="brand"
+                    label={getQuoteButtonLabel}
+                    onclick={handleGetQuoteButtonClick}>
+                </lightning-button>
+                <lightning-button
+                    class={manageCredentialsButtonClass}
+                    variant="neutral"
+                    label="Manage Credentials"
+                    onclick={handleManageCredentialsButtonClick}>
+                </lightning-button>
+            </div>
         </template>
-        <div class={buttonContainerClass}>
-            <button class={getQuoteButtonClass} onclick={handleGetQuoteButtonClick}>{getQuoteButtonLabel}</button>
-            <button class={manageCredentialsButtonClass} onclick={handleManageCredentialsButtonClick}>Manage Credentials</button>
-        </div>
+        <template if:true={isPipeline}>
+            <div class={buttonContainerClass}>
+                <lightning-button
+                    class={getQuoteButtonClass}
+                    variant="brand"
+                    label={getQuoteButtonLabel}
+                    onclick={handleGetQuoteButtonClick}>
+                </lightning-button>
+                <lightning-button
+                    class={manageCredentialsButtonClass}
+                    variant="neutral"
+                    label="Manage Credentials"
+                    onclick={handleManageCredentialsButtonClick}>
+                </lightning-button>
+            </div>
+        </template>
     </div>
 
     <!-- Briza Questionnaire Modal -->
