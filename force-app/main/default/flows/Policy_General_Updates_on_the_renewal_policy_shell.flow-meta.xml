@@ -4,7 +4,7 @@
         <description>Whenever renewal shell is created, invokes the lookup service to get the assets like property(s), vehicle(s), drivers(s).</description>
         <name>Asset_Lookup_Service</name>
         <label>Asset Lookup Service</label>
-        <locationX>666</locationX>
+        <locationX>688</locationX>
         <locationY>384</locationY>
         <actionName>RI_Lookup_Service</actionName>
         <actionType>apex</actionType>
@@ -22,7 +22,7 @@
         <name>Assign_ABT_and_CBT_fields</name>
         <label>Assign ABT and CBT fields</label>
         <locationX>50</locationX>
-        <locationY>708</locationY>
+        <locationY>1008</locationY>
         <assignmentItems>
             <assignToReference>$Record.VRNA__Agency_Business_Type__c</assignToReference>
             <operator>Assign</operator>
@@ -155,22 +155,15 @@
                 <stringValue>Account Review Follow-Up</stringValue>
             </value>
         </assignmentItems>
-        <assignmentItems>
-            <assignToReference>$Record.VRNA__Target_Premium__c</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c</elementReference>
-            </value>
-        </assignmentItems>
         <connector>
-            <targetReference>Is_prior_policy_canceled</targetReference>
+            <targetReference>Is_Package_Parent_Policy</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>More_Field_Updates_on_Renewal_Shell</name>
         <label>More Field Updates on Renewal Shell</label>
         <locationX>182</locationX>
-        <locationY>492</locationY>
+        <locationY>792</locationY>
         <assignmentItems>
             <assignToReference>$Record.Approval_Status__c</assignToReference>
             <operator>Assign</operator>
@@ -226,11 +219,27 @@
             <targetReference>Is_the_policy_commercial</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Update_Target_Premium_to_Prior_Policy_s_Initial_Premium</name>
+        <label>Update Target Premium to Prior Policy&apos;s Initial Premium</label>
+        <locationX>424</locationX>
+        <locationY>492</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Target_Premium__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Is_prior_policy_canceled</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <description>Asset lookup is eligible for Homeowners, Flood and Personal Auto policies.</description>
         <name>Eligible_for_Asset_lookup</name>
         <label>Eligible for Asset lookup?</label>
-        <locationX>798</locationX>
+        <locationX>820</locationX>
         <locationY>276</locationY>
         <defaultConnectorLabel>Not Eligible</defaultConnectorLabel>
         <rules>
@@ -264,10 +273,35 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Is_Package_Parent_Policy</name>
+        <label>Is Package Parent Policy?</label>
+        <locationX>336</locationX>
+        <locationY>384</locationY>
+        <defaultConnector>
+            <targetReference>Update_Target_Premium_to_Prior_Policy_s_Initial_Premium</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Package Parent</defaultConnectorLabel>
+        <rules>
+            <name>Package_Parent</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Package_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Package Parent</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Is_prior_policy_canceled</targetReference>
+            </connector>
+            <label>Package Parent</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Is_prior_policy_canceled</name>
         <label>Is prior policy canceled?</label>
         <locationX>336</locationX>
-        <locationY>384</locationY>
+        <locationY>684</locationY>
         <defaultConnector>
             <targetReference>Update_the_renewal_policy</targetReference>
         </defaultConnector>
@@ -320,7 +354,7 @@
         <name>Is_the_policy_commercial</name>
         <label>Is the policy commercial?</label>
         <locationX>182</locationX>
-        <locationY>600</locationY>
+        <locationY>900</locationY>
         <defaultConnector>
             <targetReference>Update_the_renewal_policy</targetReference>
         </defaultConnector>
@@ -388,7 +422,7 @@
         <name>Update_prior_policy_s_superseded_by_field</name>
         <label>Update prior policy&apos;s superseded by field</label>
         <locationX>336</locationX>
-        <locationY>1092</locationY>
+        <locationY>1392</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -416,14 +450,14 @@
         <name>Update_the_renewal_policy</name>
         <label>Update the renewal policy</label>
         <locationX>336</locationX>
-        <locationY>984</locationY>
+        <locationY>1284</locationY>
         <connector>
             <targetReference>Update_prior_policy_s_superseded_by_field</targetReference>
         </connector>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>441</locationX>
+        <locationX>452</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Field_Updates_on_Renewal_Policy_Shell</targetReference>

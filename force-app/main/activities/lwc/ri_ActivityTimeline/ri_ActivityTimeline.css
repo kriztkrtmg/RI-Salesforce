@@ -1,10 +1,11 @@
 .timeline-group {
-    margin-bottom: 2rem;
+    margin: 1rem 0rem;
 }
 .timeline-group-header {
     font-weight: bold;
     font-size: 14px;
     margin-bottom: 5px;
+    margin-left: -8px;
 }
 
 .timeline-outer {
@@ -19,7 +20,8 @@
     content: '';
     position: absolute;
     top: 0;
-    left: -2px;
+    /* left: -2px; */
+    left: 6px;
     height: 100%;
     width: 2px;
     background: var(--timeline-line-color, #d8dde6);
@@ -34,7 +36,8 @@
 }
 .timeline-dot {
     position: relative;
-    left: -8px;
+    /* left: -8px; */
+    left: 0px;
     z-index: 1;
     width: 16px;
     height: 16px;
@@ -126,10 +129,10 @@
 }
 .filter-tag {
     display: inline-block;
-    padding: 0.4rem 0.9rem;
-    border-radius: 1rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 500;
     margin-right: 0.5rem;
     cursor: pointer;
     text-transform: uppercase;
@@ -156,21 +159,190 @@
 }
 
 .note-tag.selected {
-    background-color: #bbdefb;
-    color: #0d47a1;
+    background-color: #f0baba;
+    color: #571118;
 }
 
 .email-tag.selected {
-    background-color: #fff3c4;
-    color: #856404;
+    background-color: #f8bbd0;
+    color: #880e4f;
 }
 
 .call-tag.selected {
-    background-color: #f8bbd0;
-    color: #880e4f;
+    background-color: #c8e6c9;
+    color: #295c2d;
 }
 
 .sms-tag.selected {
     background-color: #f0baba;
     color: #571118;
+}
+
+/* Search container styles */
+.search-container {
+    width: 100%;
+}
+
+.search-input {
+    width: 100%;
+}
+
+/* Filter icon */
+.filter-icon {
+    margin-right: 0.5rem;
+    color: #555;
+}
+
+/* Filter label */
+.filter-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #333;
+    margin-right: 0.75rem;
+    vertical-align: middle;
+}
+
+/* Filter tags container */
+.filter-tags-container {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    /* justify-content: flex-end; */
+}
+
+.add-new-and-filter-tags {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.add-new-button {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-width: 130px;
+}
+
+.filter-label-and-icon {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-shrink: 0; 
+}
+
+.filter-tags-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+}
+
+/* Custom Dropdown */
+.custom-dropdown {
+    position: relative;
+}
+
+.custom-dropdown-button {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    background-color: #bee6f9;
+    border: 1px solid #bee6f9;
+    border-radius: 5px;
+    padding: 0.3rem 0.5rem;
+    cursor: pointer;
+    color: #4a5568;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.custom-dropdown-button:hover {
+    background-color: #bee6f9;
+    border-color: #bee6f9;
+}
+
+.custom-dropdown-button .button-icon {
+    color: #4a5568;
+}
+
+.custom-dropdown-button .button-text {
+    color: #4a5568;
+}
+
+.custom-dropdown-button .button-divider {
+    width: 1px;
+    height: 1.25rem;
+    background-color: #4a5568;
+    opacity: 0.3;
+}
+
+.custom-dropdown-button .chevron-icon {
+    color: #4a5568;
+}
+
+.custom-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0.25rem;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.25rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    min-width: 12rem;
+    z-index: 1000;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    font-size: 0.875rem;
+    color: #374151;
+}
+
+.dropdown-item:hover {
+    background-color: #f3f4f6;
+}
+
+.dropdown-item:first-child {
+    border-top-left-radius: 0.25rem;
+    border-top-right-radius: 0.25rem;
+}
+
+.dropdown-item:last-child {
+    border-bottom-left-radius: 0.25rem;
+    border-bottom-right-radius: 0.25rem;
+}
+
+.dropdown-item span {
+    color: #374151;
+}
+
+/* Modal styles */
+.slds-modal__container {
+    max-width: 50rem;
+}
+
+.slds-modal_large .slds-modal__container {
+    max-width: 70rem;
+}
+
+.slds-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-top: 1px solid #e5e7eb;
+    background-color: #fafafa;
+}
+
+.timeline-scroll {
+    max-height: 400px;
+    overflow-y: auto;
 }
