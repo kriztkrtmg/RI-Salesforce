@@ -1025,7 +1025,12 @@ private class RI_DocumentItemController_TEST {
         System.runAs(testUser) {
             // Get test data
             Account testAccount = [SELECT Id FROM Account WHERE Name = :TEST_ACCOUNT_NAME LIMIT 1];
-            VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :testAccount.Id LIMIT 1];
+            VRNA__Policy__c testPolicy = [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE VRNA__Account__c = :testAccount.Id
+                LIMIT 1
+            ];
 
             // Create a Document_Item__c with e-sign submission ID
             Document_Item__c docItem = new Document_Item__c(
@@ -1040,27 +1045,31 @@ private class RI_DocumentItemController_TEST {
 
             // Create test ESign_Submission__c records
             List<ESign_Submission__c> submissions = new List<ESign_Submission__c>();
-            submissions.add(new ESign_Submission__c(
-                Submission_ID__c = '12345',
-                Recipient_Name__c = 'John Doe',
-                Recipient_Email__c = 'john@example.com',
-                Role__c = 'Recipient',
-                Status__c = 'sent',
-                Sent_At__c = DateTime.now(),
-                Template_Name__c = 'Test Template',
-                Document_Type__c = 'Test E-Sign Document'
-            ));
-            submissions.add(new ESign_Submission__c(
-                Submission_ID__c = '12345',
-                Recipient_Name__c = 'Jane Smith',
-                Recipient_Email__c = 'jane@example.com',
-                Role__c = 'Second Party',
-                Status__c = 'completed',
-                Sent_At__c = DateTime.now(),
-                Completed_At__c = DateTime.now(),
-                Template_Name__c = 'Test Template',
-                Document_Type__c = 'Test E-Sign Document'
-            ));
+            submissions.add(
+                new ESign_Submission__c(
+                    Submission_ID__c = '12345',
+                    Recipient_Name__c = 'John Doe',
+                    Recipient_Email__c = 'john@example.com',
+                    Role__c = 'Recipient',
+                    Status__c = 'sent',
+                    Sent_At__c = DateTime.now(),
+                    Template_Name__c = 'Test Template',
+                    Document_Type__c = 'Test E-Sign Document'
+                )
+            );
+            submissions.add(
+                new ESign_Submission__c(
+                    Submission_ID__c = '12345',
+                    Recipient_Name__c = 'Jane Smith',
+                    Recipient_Email__c = 'jane@example.com',
+                    Role__c = 'Second Party',
+                    Status__c = 'completed',
+                    Sent_At__c = DateTime.now(),
+                    Completed_At__c = DateTime.now(),
+                    Template_Name__c = 'Test Template',
+                    Document_Type__c = 'Test E-Sign Document'
+                )
+            );
             insert submissions;
 
             Test.startTest();
@@ -1085,6 +1094,83 @@ private class RI_DocumentItemController_TEST {
             Test.stopTest();
 
             System.assertEquals(0, result.size(), 'Should return empty list for blank submission ID');
+        }
+    }
+
+    /**
+     * @description Test creating document items from GenCodes - success case
+     */
+    @isTest
+    static void testCreateDocumentItemsFromGenCodesSuccess() {
+        User testUser = getTestUser();
+        VRNA__Policy__c testPolicy = getTestPolicy();
+
+        System.runAs(testUser) {
+            Test.startTest();
+            Map<String, String> documentTypeMap = new Map<String, String>{
+                'ACORD125' => 'ACORD 125',
+                'SIGAPP' => 'Signed Application'
+            };
+            String otherDocuments = 'Custom Doc 1, Custom Doc 2';
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItemsFromGenCodes(
+                testPolicy.Id,
+                'Policy',
+                documentTypeMap,
+                otherDocuments
+            );
+            Test.stopTest();
+
+            System.assertEquals(4, items.size(), 'Should create 4 document items (2 from map + 2 from other docs)');
+            System.assertEquals('Requested', items[0].Status__c, 'Status should be Requested');
+            System.assertEquals('Customer Request', items[0].Source__c, 'Source should be Customer Request');
+            System.assertEquals(String.valueOf(testPolicy.Id), items[0].Parent_Record_Id__c, 'Parent should be policy');
+            System.assertEquals('Policy', items[0].Parent_Object_Type__c, 'Parent type should be Policy');
+
+            // Verify GenCode items
+            Set<String> genCodes = new Set<String>();
+            Integer otherDocCount = 0;
+            for (Document_Item__c item : items) {
+                genCodes.add(item.VDocs_GenCode__c);
+                if (item.VDocs_GenCode__c == 'OTH') {
+                    otherDocCount++;
+                    System.assertEquals('Requested', item.Status__c, 'Other doc status should be Requested');
+                }
+            }
+            System.assert(genCodes.contains('ACORD125'), 'Should contain ACORD125');
+            System.assert(genCodes.contains('SIGAPP'), 'Should contain SIGAPP');
+            System.assertEquals(2, otherDocCount, 'Should have 2 other document items');
+        }
+    }
+
+    /**
+     * @description Test creating document items from GenCodes - failure case with empty/null map
+     */
+    @isTest
+    static void testCreateDocumentItemsFromGenCodesFailure() {
+        User testUser = getTestUser();
+        VRNA__Policy__c testPolicy = getTestPolicy();
+
+        System.runAs(testUser) {
+            Test.startTest();
+            // Test with null map
+            List<Document_Item__c> itemsNull = RI_DocumentItemController.createDocumentItemsFromGenCodes(
+                testPolicy.Id,
+                'Policy',
+                null,
+                null
+            );
+            System.assertEquals(0, itemsNull.size(), 'Should return empty list for null map');
+
+            // Test with empty map
+            Map<String, String> emptyMap = new Map<String, String>();
+            List<Document_Item__c> itemsEmpty = RI_DocumentItemController.createDocumentItemsFromGenCodes(
+                testPolicy.Id,
+                'Policy',
+                emptyMap,
+                null
+            );
+            System.assertEquals(0, itemsEmpty.size(), 'Should return empty list for empty map');
+            Test.stopTest();
         }
     }
 }
