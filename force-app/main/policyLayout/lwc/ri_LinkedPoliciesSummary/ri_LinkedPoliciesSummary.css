@@ -123,3 +123,25 @@
     padding: 0.75rem;
     background-color: #ffffff;
 }
+
+/* Icon and count container - responsive layout */
+.icon-count-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Icon and count link - keeps icon and count together */
+.icon-count-link {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    gap: 0.25rem;
+    margin-left: 0.5rem;
+}
+
+.icon-count-text {
+    white-space: nowrap;
+}
