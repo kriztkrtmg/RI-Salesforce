@@ -1,0 +1,9 @@
+<template>
+    <div class="tag-container">
+        <template for:each={tagArray} for:item="tag">
+            <span key={tag.label} class="tag-badge" style={tag.style}>
+                {tag.label}
+            </span>
+        </template>
+    </div>
+</template>

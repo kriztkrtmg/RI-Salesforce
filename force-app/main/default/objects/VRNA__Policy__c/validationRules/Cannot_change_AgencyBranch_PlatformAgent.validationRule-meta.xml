@@ -8,7 +8,12 @@
         ISCHANGED(VRNA__Agency__c),
         ISCHANGED(VRNA__Branch__c)
     ),
-    $UserRole.Name = &quot;Platform Agent&quot;
-)</errorConditionFormula>
+    $UserRole.Name = &quot;Platform Agent&quot;,
+    NOT(AND(
+        ISCHANGED(OwnerId),
+        OwnerId = $User.Id
+        )
+    ))
+</errorConditionFormula>
     <errorMessage>You do not have the required permissions to update Agency/Branch field.</errorMessage>
 </ValidationRule>
