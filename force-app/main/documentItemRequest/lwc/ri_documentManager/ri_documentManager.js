@@ -280,8 +280,9 @@ export default class Ri_documentManager extends LightningElement {
                 const isUploading = this.uploadingDocuments.includes(mapper._tempId);
                 const lastUpdated = item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate;
                 const daysPending = this.calculateDaysPending(item?.Request_Date__c, status);
+                const daysPendingText = this.getDaysPendingText(item?.Request_Date__c, status);
                 const showDaysPending = status === 'Requested' && item?.Request_Date__c;
-                const daysPendingClass = daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+                const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
                 // Check if this document has e-sign submitters
                 const hasESignSubmitters = item?.ESign_Submission_ID__c &&
@@ -351,8 +352,9 @@ export default class Ri_documentManager extends LightningElement {
                 const status = item.Status__c;
                 const lastUpdated = item.Upload_Date__c || item.Request_Date__c || item.CreatedDate;
                 const daysPending = this.calculateDaysPending(item.Request_Date__c, status);
+                const daysPendingText = this.getDaysPendingText(item.Request_Date__c, status);
                 const showDaysPending = status === 'Requested' && item.Request_Date__c;
-                const daysPendingClass = daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+                const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
                 // Check if this document has e-sign submitters
                 const hasESignSubmitters = item.ESign_Submission_ID__c &&
@@ -402,6 +404,7 @@ export default class Ri_documentManager extends LightningElement {
                     isSelectable: false, // Don't allow selection of items without mappers
                     isSelected: false,
                     daysPending: daysPending,
+                    daysPendingText: daysPendingText,
                     showDaysPending: showDaysPending,
                     daysPendingClass: daysPendingClass,
                     hasESignSubmitters: hasESignSubmitters,
@@ -613,10 +616,44 @@ export default class Ri_documentManager extends LightningElement {
 
         const today = new Date();
         const requested = new Date(requestDate);
-        const diffTime = Math.abs(today - requested);
+        
+        // Reset time to midnight for both dates to calculate calendar days difference
+        today.setHours(0, 0, 0, 0);
+        requested.setHours(0, 0, 0, 0);
+        
+        const diffTime = today - requested;
         const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
-        return diffDays;
+        // Return 0 if negative (shouldn't happen, but safety check)
+        return diffDays >= 0 ? diffDays : 0;
+    }
+
+    getDaysPendingText(requestDate, status) {
+        if (!requestDate || status !== 'Requested') {
+            return null;
+        }
+
+        const today = new Date();
+        const requested = new Date(requestDate);
+        
+        // Reset time to midnight for both dates to calculate calendar days difference
+        today.setHours(0, 0, 0, 0);
+        requested.setHours(0, 0, 0, 0);
+        
+        const diffTime = today - requested;
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays < 0) {
+            return null;
+        }
+
+        if (diffDays === 0) {
+            return 'Today';
+        } else if (diffDays === 1) {
+            return 'Yesterday';
+        } else {
+            return `${diffDays} days ago`;
+        }
     }
 
     formatDateForDisplay(dateInput) {

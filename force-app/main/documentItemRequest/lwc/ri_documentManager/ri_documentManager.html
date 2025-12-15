@@ -108,7 +108,7 @@
                                     <th class="col-name">Name</th>
                                     <th class="col-status">Status</th>
                                     <th class="col-last-action">Last Updated</th>
-                                    <th class="col-days-pending">Days Requested</th>
+                                    <th class="col-days-pending">Requested</th>
                                     <th class="col-next-step">Actions</th>
                                 </tr>
                             </thead>
@@ -176,10 +176,10 @@
                                         </td>
                                         <td class="days-pending-cell">
                                             <template if:true={doc.showDaysPending}>
-                                                <span class={doc.daysPendingClass}>{doc.daysPending}</span>
+                                                <span class={doc.daysPendingClass}>{doc.daysPendingText}</span>
                                             </template>
                                             <template if:false={doc.showDaysPending}>
-                                                <span class="days-pending-na">0</span>
+                                                <span class="days-pending-na">—</span>
                                             </template>
                                         </td>
                                         <td class="next-step-column">
