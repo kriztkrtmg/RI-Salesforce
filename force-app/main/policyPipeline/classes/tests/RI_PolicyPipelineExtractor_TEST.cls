@@ -671,4 +671,44 @@ public class RI_PolicyPipelineExtractor_TEST {
         // Assert - should return policies with Main branch (if any exist)
         System.assert(policies.size() >= 0, 'Should return policies with Main branch');
     }
+
+    /**
+     * @description Test method for updating a follow-up for a single policy
+     */
+    @isTest
+    static void testUpdateFollowUp() {
+        // Setup - Get single policy
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        // Create update follow-up data
+        List<Map<String, Object>> updateFollowUpData = new List<Map<String, Object>>();
+        Map<String, Object> data = new Map<String, Object>();
+        data.put('policyId', testPolicy.Id);
+        data.put('newFollowUpDate', String.valueOf(Date.today().addDays(7)));
+        data.put('newFollowUpReason', 'Quote Follow-Up');
+        updateFollowUpData.add(data);
+
+        // Act
+        Test.startTest();
+        RI_PolicyPipelineExtractor.updateFollowUp(updateFollowUpData);
+        Test.stopTest();
+
+        // Assert
+        VRNA__Policy__c updatedPolicy = [
+            SELECT Id, Policy_Follow_Up_Date__c, Policy_Follow_Up_Reason__c
+            FROM VRNA__Policy__c
+            WHERE Id = :testPolicy.Id
+        ];
+
+        System.assertEquals(
+            Date.today().addDays(7),
+            updatedPolicy.Policy_Follow_Up_Date__c,
+            'Follow-up date should be set to 7 days from today'
+        );
+        System.assertEquals(
+            'Quote Follow-Up',
+            updatedPolicy.Policy_Follow_Up_Reason__c,
+            'Follow-up reason should be Quote Follow-Up'
+        );
+    }
 }

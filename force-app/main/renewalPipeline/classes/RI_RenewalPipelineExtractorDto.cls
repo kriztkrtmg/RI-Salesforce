@@ -68,6 +68,18 @@ public class RI_RenewalPipelineExtractorDto {
     public String expirationDateToFilter { get; set; }
 
     /**
+     * @description Start date for follow up date range filter (in YYYY-MM-DD format)
+     */
+    @AuraEnabled
+    public String followUpDateFromFilter { get; set; }
+
+    /**
+     * @description End date for follow up date range filter (in YYYY-MM-DD format)
+     */
+    @AuraEnabled
+    public String followUpDateToFilter { get; set; }
+
+    /**
      * @description List of selected lines of business for filtering
      */
     @AuraEnabled

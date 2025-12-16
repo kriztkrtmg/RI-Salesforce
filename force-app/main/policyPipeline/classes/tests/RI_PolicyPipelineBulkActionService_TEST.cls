@@ -197,4 +197,53 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         System.assertEquals(2, updatedAccounts.size(), 'Should update 2 accounts');
         System.assertEquals(true, updatedAccounts[0].Is_Insured_App_Link_Sent__c, 'App link sent flag should be true');
     }
+
+    @isTest
+    private static void testUpdateFollowUp() {
+        // Get test data
+        List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c LIMIT 2];
+
+        // Create test data in the format expected by updateFollowUp method
+        List<Map<String, Object>> updateFollowUpData = new List<Map<String, Object>>();
+        for (VRNA__Policy__c policy : policies) {
+            Map<String, Object> data = new Map<String, Object>();
+            data.put('policyId', policy.Id);
+            data.put('newFollowUpDate', String.valueOf(Date.today().addDays(1)));
+            data.put('newFollowUpReason', 'Quote Follow-Up');
+            updateFollowUpData.add(data);
+        }
+
+        Test.startTest();
+        RI_PolicyPipelineBulkActionService.updateFollowUp(updateFollowUpData);
+        Test.stopTest();
+
+        // Verify policies were updated
+        List<VRNA__Policy__c> updatedPolicies = [
+            SELECT Id, Policy_Follow_Up_Date__c, Policy_Follow_Up_Reason__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policies
+        ];
+
+        System.assertEquals(2, updatedPolicies.size(), 'Should update 2 policies');
+        System.assertEquals(
+            Date.today().addDays(1),
+            updatedPolicies[0].Policy_Follow_Up_Date__c,
+            'Follow-up date should match'
+        );
+        System.assertEquals(
+            'Quote Follow-Up',
+            updatedPolicies[0].Policy_Follow_Up_Reason__c,
+            'Follow-up reason should match'
+        );
+        System.assertEquals(
+            Date.today().addDays(1),
+            updatedPolicies[1].Policy_Follow_Up_Date__c,
+            'Follow-up date should match for second policy'
+        );
+        System.assertEquals(
+            'Quote Follow-Up',
+            updatedPolicies[1].Policy_Follow_Up_Reason__c,
+            'Follow-up reason should match for second policy'
+        );
+    }
 }

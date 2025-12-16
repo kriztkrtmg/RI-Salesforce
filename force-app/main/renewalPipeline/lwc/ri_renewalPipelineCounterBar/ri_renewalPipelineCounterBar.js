@@ -14,14 +14,14 @@ export default class Ri_RenewalPipelineCounterBar extends LightningElement {
                 value: this.counterData.expiringLobs || 0,
                 value2: this.currencyFormat(Number(this.counterData.expiringPremium))
             },
-            { 
-                label: 'Needs Attention', 
-                value: this.counterData.needsAttention || 0 
-            },
-            { 
-                label: 'Late', 
-                value: this.counterData.late || 0 
-            },
+            // { 
+            //     label: 'Needs Attention', 
+            //     value: this.counterData.needsAttention || 0 
+            // },
+            // { 
+            //     label: 'Late', 
+            //     value: this.counterData.late || 0 
+            // },
             { 
                 label: 'Renewed', 
                 value: this.counterData.renewed || 0 

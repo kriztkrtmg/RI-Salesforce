@@ -67,20 +67,21 @@ public class RI_RenewalPipelineConstants {
     public static final String POLICY_QUERY_FIELDS =
         'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Policy_Type__c, ' +
         'VRNA__Initial_Premium_Amount__c, VRNA__Superseded_By__c, VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, VRNA__Policy_Number__c, ' +
-        'VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, ' +
-        'VRNA__Prior_Expired_Policy__r.Risk_Category__c, VRNA__Department__c, VRNA__Billing_Company__c, ' +
+        'VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, VRNA__Prior_Expired_Policy__c, ' +
+        'VRNA__Prior_Expired_Policy__r.Risk_Category__c, VRNA__Department__c, VRNA__Billing_Company__c, VRNA__Prior_Expired_Policy__r.VRNA__Status__c, ' +
         'VRNA__Prior_Expired_Policy__r.Coverage_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Risk_Profile_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c, ' +
         'VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Documents_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Engagement_Related_Risk__c, ' +
         'VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c, VRNA__Prior_Expired_Policy__r.People_Related_Risk__c, ' +
         'Carrier_Related_Risk__c, Claims_Related_Risk__c, Coverage_Related_Risk__c, Documents_Related_Risk__c, ' +
-        'Engagement_Related_Risk__c, Payment_Related_Risk__c, People_Related_Risk__c, Risk_Profile_Related_Risk__c, ' +
+        'Engagement_Related_Risk__c, Payment_Related_Risk__c, People_Related_Risk__c, Risk_Profile_Related_Risk__c, VRNA__Account_Manager__c, VRNA__Account_Manager__r.Name, ' +
         'VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, VRNA__Account__r.Customer_Tier__c, ' +
         'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c, VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c, Renewal_Stage__c, ' +
         'VRNA__House__c, VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__r.Name, ' +
         'VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Name, ' +
-        'VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__c, VRNA__Prior_Expired_Policy__r.VRNA__Current_Annual_Premium__c, ' +
+        'VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__c, VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__r.Name, VRNA__Prior_Expired_Policy__r.VRNA__Current_Annual_Premium__c, ' +
         'VRNA__Prior_Expired_Policy__r.Policy_Summary__c, Comparison_Summary__c, Renewal_Summary_Received__c, ' +
-        'VRNA__Billing_Company__r.Name, VRNA__Billing_Company__r.Carrier_Portal_URL__c, Pay_Mode__c';
+        'VRNA__Billing_Company__r.Name, VRNA__Billing_Company__r.Carrier_Portal_URL__c, Pay_Mode__c, ' +
+        'Policy_Follow_Up_Date__c, VRNA__Superseded_By__r.Policy_Follow_Up_Date__c, Policy_Follow_Up_Reason__c, VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c, Policy_Follow_Up_Notes__c';
 
     /**
      * @description Mapping from UI Stage to actual Status value(s) for SOQL

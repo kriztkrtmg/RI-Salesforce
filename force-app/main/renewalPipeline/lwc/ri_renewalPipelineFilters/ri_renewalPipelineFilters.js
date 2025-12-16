@@ -248,6 +248,8 @@ export default class RiRenewalPipelineFilters extends LightningElement {
                 houseFilter: this.filters.houseFilter || false,
                 expirationDateFromFilter: this.filters.expirationDateFromFilter || '',
                 expirationDateToFilter: this.filters.expirationDateToFilter || '',
+                followUpDateFromFilter: this.filters.followUpDateFromFilter || '',
+                followUpDateToFilter: this.filters.followUpDateToFilter || '',
                 lobFilter: [...(this.filters.lobFilter || [])],
                 primaryProducerFilter: this.filters.primaryProducerFilter || [],
                 accountManagerFilter: this.filters.accountManagerFilter || [],
@@ -380,6 +382,21 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             }
         }
 
+        // Validate follow up date ranges
+        if (this.localFilters.followUpDateFromFilter && this.localFilters.followUpDateToFilter) {
+            const fromDate = new Date(this.localFilters.followUpDateFromFilter);
+            const toDate = new Date(this.localFilters.followUpDateToFilter);
+            if (fromDate > toDate) {
+                this.dispatchEvent(new CustomEvent('error', {
+                    detail: {
+                        message: 'From date cannot be greater than To date'
+                    }
+                }));
+                return;
+            }
+        }
+
+
         // Ensure correct structure for primaryProducerFilter and accountManagerFilter
         this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
             id: producer.name,
@@ -432,6 +449,8 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             houseFilter: false,
             expirationDateFromFilter: '',
             expirationDateToFilter: '',
+            followUpDateFromFilter: '',
+            followUpDateToFilter: '',
             lobFilter: [],
             primaryProducerFilter: [],
             accountManagerFilter: [],

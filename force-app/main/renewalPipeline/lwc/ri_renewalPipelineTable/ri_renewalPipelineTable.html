@@ -16,7 +16,8 @@
             </div>
         </template>
 
-        <div style={tableHeightStyle} class="datatable-wrapper">
+        <!-- <div style={tableHeightStyle} class="datatable-wrapper"> -->
+        <div class="datatable-wrapper">
             <c-ri-_renewal-pipeline-datatable
                 key-field="Id"
                 data={processedPolicies}
@@ -29,7 +30,7 @@
                 sorted-by={sortBy}
                 sorted-direction={sortDirection}
                 onsort={handleSort}
-                class="slds-p-around_medium"
+                class="slds-p-around_xx-small fixed-height-table"
             ></c-ri-_renewal-pipeline-datatable>
 
             <!-- Renew Modal -->
@@ -100,6 +101,7 @@
                     <c-ri-_-policy-pipeline-mark-as-lost
                         selected-policies={selectedPolicies}
                         is-loading={loading}
+                        pipeline-type="renewal_pipeline"
                         onmarkaslost={handleMarkAsLost}
                     ></c-ri-_-policy-pipeline-mark-as-lost>
                 </div>
@@ -214,6 +216,21 @@
                             onrefreshview={handleCloseRemarketModal}
                         ></c-ri-_-remarket-action>
                     </div>
+                </div>
+            </c-sliding-modal>
+
+            <!-- Update Follow Up Modal -->
+            <c-sliding-modal
+                is-open={modals.updateFollowUp}
+                onclosemodal={handleCloseUpdateFollowUpModal}
+                size="xlarge"
+            >
+                <div class="slds-p-around_medium">
+                    <c-ri-_-policy-update-follow-up
+                        selected-policies={selectedPolicies}
+                        is-loading={loading}
+                        onupdatefollowup={handleUpdateFollowUp}
+                    ></c-ri-_-policy-update-follow-up>
                 </div>
             </c-sliding-modal>
         </div>

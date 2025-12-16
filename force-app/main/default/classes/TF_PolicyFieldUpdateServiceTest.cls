@@ -377,4 +377,41 @@ private class TF_PolicyFieldUpdateServiceTest {
         System.assertEquals(null, policy.VRNA__Agency__c, 'Agency should remain null when no account relation');
         System.assertEquals(null, policy.VRNA__Branch__c, 'Branch should remain null when no account relation');
     }
+
+    @IsTest
+    static void testUpdateFollowUpCountWhenDateChanges() {
+        User testUser = [
+            SELECT Id, VRNA__Agency__c, VRNA__Branch__c
+            FROM User
+            WHERE VRNA__Agency__c = 'Renegade Insurance LLC'
+            LIMIT 1
+        ];
+
+        System.runAs(testUser) {
+            Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+            VRNA__Policy__c policy1 = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            policy1.Policy_Follow_Up_Date__c = Date.today();
+            policy1.Policy_Follow_Up_Count__c = 0;
+            insert policy1;
+
+            Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+            VRNA__Policy__c oldPolicy1 = policy1.clone(true);
+            oldPolicy1.Policy_Follow_Up_Date__c = Date.today();
+            oldPolicyMap.put(policy1.Id, oldPolicy1);
+
+            policy1.Policy_Follow_Up_Date__c = Date.today().addDays(3);
+            List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy1 };
+
+            Test.startTest();
+            TF_PolicyFieldUpdateServiceSecond.updateFollowUpCount(policies, oldPolicyMap);
+            Test.stopTest();
+
+            System.assertEquals(
+                1,
+                policy1.Policy_Follow_Up_Count__c,
+                'Follow-up count should increment from 0 to 1 when date changes'
+            );
+        }
+    }
 }
