@@ -88,6 +88,7 @@
                   <tr>
                     <th style="text-align:left; word-break:keep-all;white-space:nowrap;" >Insured Name</th>
                     <th style="text-align:left; word-break:keep-all;white-space:nowrap;">Policy Number</th>
+                    <th style="text-align:left;word-break:keep-all;white-space: nowrap;">Branch</th>
                     <th style="text-align:left;word-break:keep-all;white-space: nowrap;">Task Subject</th>
                     <th style="text-align:left;word-break:keep-all;white-space: nowrap;">Due Date</th>
                     <th style="text-align:left;word-break:keep-all;white-space:nowrap;">Action</th>

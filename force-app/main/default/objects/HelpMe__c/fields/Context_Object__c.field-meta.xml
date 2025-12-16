@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Context_Object__c</fullName>
+    <description>Salesforce object type where the HelpMe ticket was created, automatically captured from the page URL.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Object type where the ticket was created, extracted from the page URL when it ends with /view</inlineHelpText>
+    <label>Context Object</label>
+    <length>50</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,119 @@
+.filters-wrapper {
+    padding: 14px 16px;
+    border-radius: 20px;
+    margin-bottom: 0.5rem;
+    border: 1px solid #b8b9ba;
+    margin-left: 10px;
+    height: 100%;
+}
+
+.filter-label {
+    font-weight: bold;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.filters-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filter-category {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.category-label {
+    font-weight: 600;
+    color: #444;
+    font-size: 12px;
+    min-width: 80px;
+}
+
+.category-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1;
+}
+
+.filter-button {
+    padding: 8px 8px;
+    border: 1px solid #d8d8d8;
+    border-radius: 24px;
+    background-color: white;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    min-width: 80px;
+}
+
+.filter-button:hover {
+    background-color: #f8f8f8;
+}
+
+.filter-button-container {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.filter-chips-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 0;
+}
+
+.selected-filter-chip {
+    display: inline-block;
+    padding: 8px 8px;
+    border-radius: 24px;
+    border: 1px solid #d8d8d8;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    min-width: 80px;
+    text-align: center;
+}
+
+/* Accordion section styling */
+.slds-accordion__section {
+    margin-bottom: 0.5rem;
+}
+
+/* Form element spacing */
+.slds-form-element {
+    margin-bottom: 1rem;
+}
+
+/* Dual listbox styling */
+lightning-dual-listbox {
+    margin-top: 0.5rem;
+}
+
+/* Error container for validation errors */
+.error-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background-color: #fef7f7;
+    border-left: 4px solid #c23934;
+    border-radius: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.error-icon {
+    flex-shrink: 0;
+}
+
+.error-message {
+    font-size: 0.875rem;
+    color: #c23934;
+    font-weight: 500;
+}

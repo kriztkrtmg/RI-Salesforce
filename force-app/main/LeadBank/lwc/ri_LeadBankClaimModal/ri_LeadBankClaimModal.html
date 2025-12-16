@@ -1,0 +1,87 @@
+<!--
+  @description       : Modal component for claiming leads
+  @author            : Sumee
+  @group             : Lead Bank
+-->
+<template>
+    <div class="modal-content">
+        <!-- Header Section -->
+        <div class="modal-header">
+            <h2 class="modal-title">Claim Lead</h2>
+            <p class="modal-description">
+                Are you sure you want to claim this lead? Once claimed, it will be assigned to you.
+            </p>
+        </div>
+
+        <!-- Error Message -->
+        <template if:true={error}>
+            <div class="error-container">
+                <lightning-icon icon-name="utility:error" size="small" variant="error" class="error-icon"></lightning-icon>
+                <span class="error-message">{error}</span>
+            </div>
+        </template>
+
+        <!-- Lead Details Section -->
+        <div class="details-section">
+            <h3 class="details-title">Lead Details</h3>
+            <div class="details-grid">
+                <template if:true={leadDetails.department}>
+                    <div class="detail-item">
+                        <div class="detail-label">Department:</div>
+                        <div class="detail-value">{leadDetails.department}</div>
+                    </div>
+                </template>
+                <template if:true={leadDetails.policyType}>
+                    <div class="detail-item">
+                        <div class="detail-label">Policy / Coverage Type:</div>
+                        <div class="detail-value">{leadDetails.policyType}</div>
+                    </div>
+                </template>
+                <template if:true={leadDetails.riskState}>
+                    <div class="detail-item">
+                        <div class="detail-label">Risk State:</div>
+                        <div class="detail-value">{leadDetails.riskState}</div>
+                    </div>
+                </template>
+                <template if:true={leadDetails.effectiveDate}>
+                    <div class="detail-item">
+                        <div class="detail-label">Effective Date:</div>
+                        <div class="detail-value">{formattedEffectiveDate}</div>
+                    </div>
+                </template>
+                <template if:true={leadDetails.assignedWindow}>
+                    <div class="detail-item">
+                        <div class="detail-label">Assigned Window:</div>
+                        <div class="detail-value">{formattedAssignWindow}</div>
+                    </div>
+                </template>
+                <template if:true={leadDetails.targetPremium}>
+                    <div class="detail-item">
+                        <div class="detail-label">Target Premium:</div>
+                        <div class="detail-value">{formattedTargetPremium}</div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="modal-footer">
+            <lightning-button
+                label="Cancel"
+                onclick={handleCancel}
+                variant="neutral">
+            </lightning-button>
+            <lightning-button
+                label="Claim Lead"
+                onclick={handleClaim}
+                variant="brand"
+                disabled={isLoading}
+                class="slds-m-left_x-small">
+            </lightning-button>
+        </div>
+
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Claiming lead..." size="small"></lightning-spinner>
+        </template>
+    </div>
+</template>

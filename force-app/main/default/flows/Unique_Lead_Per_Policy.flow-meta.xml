@@ -1,0 +1,788 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_Lead_Email</name>
+        <label>Send Lead Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Send_Lead_Notification</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>Get_Assigned_User.Email</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>You&apos;ve Got a New Lead!</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>Lead_Assignment_Email_Body</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>CurrentUser</stringValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+    </actionCalls>
+    <actionCalls>
+        <name>Send_Lead_Notification</name>
+        <label>Send Lead Notification</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value>
+                <elementReference>Get_Custom_Notification.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value>
+                <elementReference>RecipientIds</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value>
+                <stringValue>New Lead Assigned</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <stringValue>Please claim this lead to view contact details and start working it.</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>customNotificationAction</nameSegment>
+    </actionCalls>
+    <apiVersion>65.0</apiVersion>
+    <assignments>
+        <name>Assign_Recipients</name>
+        <label>Assign Recipients</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>RecipientIds</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.Lead_Assigned_To__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Custom_Notification</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Existing_Record_Available</name>
+        <label>Existing Record Available?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Assign_Recipients</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Old_Leads</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Delete_Old_Records</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Type_of_Operation</name>
+        <label>Type of Operation</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Create</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>IsNewRecord</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Old_Leads</targetReference>
+            </connector>
+            <label>Create</label>
+        </rules>
+        <rules>
+            <name>Update</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>IsNewRecord</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Lead_Assigned_To__c</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Recipients</targetReference>
+            </connector>
+            <label>Update</label>
+        </rules>
+    </decisions>
+    <description>Assures freshly created lead is unique per policy to achieve feature for Lead Bank  From custom Lead Bank Object.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>Effective_Date_Line</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    ISBLANK($Record.Policy__r.VRNA__Effective_Date__c),
+    &quot;&quot;,
+    &quot;&lt;strong&gt;Effective Date:&lt;/strong&gt; &quot; + TEXT($Record.Policy__r.VRNA__Effective_Date__c) + &quot;&lt;br /&gt;&quot;
+)</expression>
+    </formulas>
+    <formulas>
+        <name>IsNewRecord</name>
+        <dataType>Boolean</dataType>
+        <expression>ISNEW()</expression>
+    </formulas>
+    <formulas>
+        <name>LeadDetailLink</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Api.Partner_Server_URL_140}, FIND(&apos;.com&apos;, {!$Api.Partner_Server_URL_140}) + 4) + &apos;lightning/r/Lead_Bank__c/&apos; + {!$Record.Id} + &apos;/view&apos;</expression>
+    </formulas>
+    <formulas>
+        <name>Policy_Type_Display</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    {!PolicyTypeText} = &quot;&quot;,
+    &quot;N/A&quot;,
+    {!PolicyTypeText}
+)</expression>
+    </formulas>
+    <formulas>
+        <name>Risk_State_Display</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    {!RiskStateText} = &quot;&quot;,
+    &quot;N/A&quot;,
+    {!RiskStateText}
+)</expression>
+    </formulas>
+    <formulas>
+        <name>Source_Display</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    {!ReferralSourceText} = &quot;&quot;,
+    &quot;N/A&quot;,
+    {!ReferralSourceText}
+)</expression>
+    </formulas>
+    <interviewLabel>Lead Maintain Unique Lead Per Policy {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Unique Lead Per Policy</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordDeletes>
+        <name>Delete_Old_Records</name>
+        <label>Delete Old Records</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Assign_Recipients</targetReference>
+        </connector>
+        <inputReference>Get_Old_Leads</inputReference>
+    </recordDeletes>
+    <recordLookups>
+        <name>Get_Assigned_User</name>
+        <label>Get Assigned User</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Send_Lead_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Lead_Assigned_To__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>FirstName</queriedFields>
+        <queriedFields>LastName</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>Email</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Custom_Notification</name>
+        <label>Get Custom Notification</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Assigned_User</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>CustomNotifTypeName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>LeadAssignment</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Old_Leads</name>
+        <label>Get Old Leads</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existing_Record_Available</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Policy__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Policy__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Id</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Lead_Bank__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Type_of_Operation</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Policy__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Policy_Type__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Risk_State__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Lead_Assigned_To__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Lead_Bank__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <name>Lead_Assignment_Email_Body</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot;
+    xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
+
+&lt;head&gt;
+    &lt;title&gt;You&apos;ve Got a New Lead!&lt;/title&gt;
+    &lt;!--[if !mso]&gt;&lt;!--&gt;
+    &lt;meta http-equiv=&quot;X-UA-Compatible&quot; content=&quot;IE=edge&quot;&gt;
+    &lt;/meta&gt;
+    &lt;!--&lt;![endif]--&gt;
+    &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;
+    &lt;/meta&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+    &lt;/meta&gt;
+    &lt;style type=&quot;text/css&quot;&gt;
+        #outlook a {
+            padding: 0;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        table,
+        td {
+            border-collapse: collapse;
+            mso-table-lspace: 0pt;
+            mso-table-rspace: 0pt;
+        }
+
+        img {
+            border: 0;
+            height: auto;
+            line-height: 100%;
+            outline: none;
+            text-decoration: none;
+            -ms-interpolation-mode: bicubic;
+        }
+
+        p {
+            display: block;
+            margin: 13px 0;
+        }
+    &lt;/style&gt;
+    &lt;link href=&quot;https://customer.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt;
+    &lt;/link&gt;
+    &lt;style type=&quot;text/css&quot;&gt;
+        @import url(https://customer.renegadeinsurance.com/fonts/index.css);
+    &lt;/style&gt;
+    &lt;!--&lt;![endif]--&gt;
+    &lt;style type=&quot;text/css&quot;&gt;
+        @media only screen and (min-width:480px) {
+            .mj-column-per-35 {
+                width: 35% !important;
+                max-width: 35%;
+            }
+
+            .mj-column-per-100 {
+                width: 100% !important;
+                max-width: 100%;
+            }
+
+            .mj-column-per-20 {
+                width: 20% !important;
+                max-width: 20%;
+            }
+
+            .mj-column-per-80 {
+                width: 80% !important;
+                max-width: 80%;
+            }
+        }
+    &lt;/style&gt;
+    &lt;style media=&quot;screen and (min-width:480px)&quot;&gt;
+        .moz-text-html .mj-column-per-35 {
+            width: 35% !important;
+            max-width: 35%;
+        }
+
+        .moz-text-html .mj-column-per-100 {
+            width: 100% !important;
+            max-width: 100%;
+        }
+
+        .moz-text-html .mj-column-per-20 {
+            width: 20% !important;
+            max-width: 20%;
+        }
+
+        .moz-text-html .mj-column-per-80 {
+            width: 80% !important;
+            max-width: 80%;
+        }
+    &lt;/style&gt;
+    &lt;style type=&quot;text/css&quot;&gt;
+        @media only screen and (max-width:480px) {
+            table.mj-full-width-mobile {
+                width: 100% !important;
+            }
+
+            td.mj-full-width-mobile {
+                width: auto !important;
+            }
+        }
+    &lt;/style&gt;
+    &lt;style type=&quot;text/css&quot;&gt;
+        @font-face {
+            font-family: &quot;NoirNo1&quot;;
+            src: url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.woff2&quot;) format(&quot;woff2&quot;),
+                url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.woff&quot;) format(&quot;woff&quot;),
+                url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.ttf&quot;) format(&quot;ttf&quot;);
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        .content {
+            padding: 0 0 10px 0;
+        }
+
+        .header {
+            margin-bottom: -15px;
+        }
+
+        @media only screen and (max-width:480px) {
+            .content {
+                padding: 0 0 10px 0;
+            }
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body style=&quot;word-spacing:normal;background-color:#d7dde5;&quot;&gt;
+    &lt;div style=&quot;background-color:#d7dde5;&quot;&gt;
+        &lt;!--[if mso | IE]&gt;
+         &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; class=&quot;&quot; style=&quot;width:600px;&quot; width=&quot;600&quot; bgcolor=&quot;#ffffff&quot; &gt;
+            &lt;tr&gt;
+               &lt;td style=&quot;line-height:0px;font-size:0px;mso-line-height-rule:exactly;&quot;&gt;
+                  &lt;![endif]--&gt;
+        &lt;div style=&quot;background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;&quot;&gt;
+            &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
+                style=&quot;background:#ffffff;background-color:#ffffff;width:100%;&quot;&gt;
+                &lt;tbody&gt;
+                    &lt;tr&gt;
+                        &lt;td style=&quot;direction:ltr;font-size:0px;padding:20px 0;text-align:left;&quot;&gt;
+                            &lt;!--[if mso | IE]&gt;
+                                 &lt;table role=&quot;presentation&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot;&gt;
+                                    &lt;tr&gt;
+                                       &lt;td class=&quot;header-outlook&quot; style=&quot;vertical-align:top;width:210px;&quot; &gt;
+                                          &lt;![endif]--&gt;
+                            &lt;div class=&quot;mj-column-per-35 mj-outlook-group-fix header&quot;
+                                style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
+                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
+                                    style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
+                                    &lt;tbody&gt;
+                                        &lt;tr&gt;
+                                            &lt;td align=&quot;left&quot;
+                                                style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
+                                                    style=&quot;border-collapse:collapse;border-spacing:0px;&quot;&gt;
+                                                    &lt;tbody&gt;
+                                                        &lt;tr&gt;
+                                                            &lt;td style=&quot;width:160px;&quot;&gt;
+                                                                &lt;img alt=&quot;Renegade&quot; height=&quot;auto&quot;
+                                                                    src=&quot;https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png&quot;
+                                                                    style=&quot;border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;&quot;
+                                                                    width=&quot;160&quot; /&gt;
+                                                            &lt;/td&gt;
+                                                        &lt;/tr&gt;
+                                                    &lt;/tbody&gt;
+                                                &lt;/table&gt;
+                                            &lt;/td&gt;
+                                        &lt;/tr&gt;
+                                    &lt;/tbody&gt;
+                                &lt;/table&gt;
+                            &lt;/div&gt;
+                            &lt;!--[if mso | IE]&gt;
+                                       &lt;/td&gt;
+                                    &lt;/tr&gt;
+                                 &lt;/table&gt;
+                                 &lt;![endif]--&gt;
+                        &lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;/tbody&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+        &lt;!--[if mso | IE]&gt;
+               &lt;/td&gt;
+            &lt;/tr&gt;
+         &lt;/table&gt;
+         &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; class=&quot;&quot; style=&quot;width:600px;&quot; width=&quot;600&quot; bgcolor=&quot;#ffffff&quot; &gt;
+            &lt;tr&gt;
+               &lt;td style=&quot;line-height:0px;font-size:0px;mso-line-height-rule:exactly;&quot;&gt;
+                  &lt;![endif]--&gt;
+        &lt;div style=&quot;background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;&quot;&gt;
+            &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
+                style=&quot;background:#ffffff;background-color:#ffffff;width:100%;&quot;&gt;
+                &lt;tbody&gt;
+                    &lt;tr&gt;
+                        &lt;td style=&quot;direction:ltr;font-size:0px;padding:20px 0;text-align:center;&quot;&gt;
+                            &lt;!--[if mso | IE]&gt;
+                                 &lt;table role=&quot;presentation&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot;&gt;
+                                    &lt;tr&gt;
+                                       &lt;td class=&quot;content-outlook&quot; style=&quot;vertical-align:top;width:600px;&quot; &gt;
+                                          &lt;![endif]--&gt;
+                            &lt;div class=&quot;mj-column-per-100 mj-outlook-group-fix content&quot;
+                                style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
+                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
+                                    style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
+                                    &lt;tbody&gt;
+                                        &lt;tr&gt;
+                                            &lt;td align=&quot;left&quot;
+                                                style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                                &lt;div
+                                                    style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
+                                                    Hello {!Get_Assigned_User.FirstName},&lt;/div&gt;
+                                            &lt;/td&gt;
+                                        &lt;/tr&gt;
+                                        &lt;tr&gt;
+                                            &lt;td align=&quot;left&quot;
+                                                style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                                &lt;div
+                                                    style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
+                                                    A new lead has been assigned to you—here&apos;s everything you need to get started:
+                                                    &lt;br /&gt;
+                                                &lt;/div&gt;
+                                            &lt;/td&gt;
+                                        &lt;/tr&gt;
+                                        &lt;tr&gt;
+                                            &lt;td align=&quot;left&quot;
+                                                style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                                &lt;div
+                                                    style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
+                                                    &lt;strong&gt;Risk State:&lt;/strong&gt; {!Risk_State_Display}
+                                                    &lt;br /&gt;
+                                                    &lt;strong&gt;Policy/Coverage Type:&lt;/strong&gt; {!Policy_Type_Display}
+                                                    &lt;br /&gt;
+                                                    &lt;strong&gt;Source:&lt;/strong&gt; Renegade
+                                                    &lt;br /&gt;
+                                                  {!Effective_Date_Line}
+                                                &lt;/div&gt;
+                                            &lt;/td&gt;
+                                        &lt;/tr&gt;
+                                        &lt;tr&gt;
+                                            &lt;td align=&quot;left&quot;
+                                                style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                                &lt;div
+                                                    style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
+                                                    Claim the lead to unlock the full details and begin your outreach. This is a great opportunity to connect with a new prospect — write the business, deliver a strong experience, and continue growing your book!
+                                                    &lt;br /&gt;
+                                                &lt;/div&gt;
+                                            &lt;/td&gt;
+                                        &lt;/tr&gt;
+                                        &lt;tr&gt;
+                                            &lt;td align=&quot;left&quot;
+                                                style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                                &lt;div
+                                                    style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
+                                                    &lt;a href=&quot;{!LeadDetailLink}&quot;&gt;Click here&lt;/a&gt; to see more details about this lead.
+                                                &lt;/div&gt;
+                                            &lt;/td&gt;
+                                        &lt;/tr&gt;
+                                        &lt;tr&gt;
+                                            &lt;td align=&quot;left&quot;
+                                                style=&quot;font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;&quot;&gt;
+                                                &lt;div
+                                                    style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
+                                                    Thanks!&lt;/div&gt;
+                                                &lt;div class=&quot;disclaimer&quot;
+                                                    style=&quot;font-size: 10px; color: #999; text-align: left; margin-top: 10px;&quot;&gt;
+                                                    Important Notice: This e-mail and files transmitted with it are
+                                                    intended solely for the use of the individual or entity to which
+                                                    they are addressed. This message may contain confidential and/or
+                                                    privileged material. If you are not the named addressee you
+                                                    should not disseminate, distribute, or copy this email. If you
+                                                    received this email by mistake, please delete it from your
+                                                    system and advise the sender immediately. Please be advised that
+                                                    we are unable to bind, endorse, or amend coverage until the
+                                                    change or request is confirmed in writing by an authorized
+                                                    representative of Renegade Insurance.&lt;/div&gt;
+                                            &lt;/td&gt;
+                                        &lt;/tr&gt;
+                                    &lt;/tbody&gt;
+                                &lt;/table&gt;
+                            &lt;/div&gt;
+                            &lt;!--[if mso | IE]&gt;
+                                       &lt;/td&gt;
+                                    &lt;/tr&gt;
+                                 &lt;/table&gt;
+                                 &lt;![endif]--&gt;
+                        &lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;/tbody&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+        &lt;!--[if mso | IE]&gt;
+               &lt;/td&gt;
+            &lt;/tr&gt;
+         &lt;/table&gt;
+         &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; class=&quot;&quot; style=&quot;width:600px;&quot; width=&quot;600&quot; bgcolor=&quot;#CBEBFB&quot; &gt;
+            &lt;tr&gt;
+               &lt;td style=&quot;line-height:0px;font-size:0px;mso-line-height-rule:exactly;&quot;&gt;
+                  &lt;![endif]--&gt;
+        &lt;div style=&quot;background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;&quot;&gt;
+            &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
+                style=&quot;background:#CBEBFB;background-color:#CBEBFB;width:100%;&quot;&gt;
+                &lt;tbody&gt;
+                    &lt;tr&gt;
+                        &lt;td style=&quot;direction:ltr;font-size:0px;padding:20px 0;text-align:center;&quot;&gt;
+                            &lt;!--[if mso | IE]&gt;
+                                 &lt;table role=&quot;presentation&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot;&gt;
+                                    &lt;tr&gt;
+                                       &lt;td class=&quot;&quot; style=&quot;vertical-align:top;width:120px;&quot; &gt;
+                                          &lt;![endif]--&gt;
+                            &lt;div class=&quot;mj-column-per-20 mj-outlook-group-fix&quot;
+                                style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
+                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
+                                    style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
+                                    &lt;tbody&gt;
+                                        &lt;tr&gt;
+                                            &lt;td align=&quot;left&quot;
+                                                style=&quot;font-size:0px;padding:8px 25px 0 30px;word-break:break-word;&quot;&gt;
+                                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
+                                                    style=&quot;border-collapse:collapse;border-spacing:0px;&quot;&gt;
+                                                    &lt;tbody&gt;
+                                                        &lt;tr&gt;
+                                                            &lt;td style=&quot;width:65px;&quot;&gt;
+                                                                &lt;img alt=&quot;Renegade&quot; height=&quot;auto&quot;
+                                                                    src=&quot;https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png&quot;
+                                                                    style=&quot;border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;&quot;
+                                                                    width=&quot;65&quot; /&gt;
+                                                            &lt;/td&gt;
+                                                        &lt;/tr&gt;
+                                                    &lt;/tbody&gt;
+                                                &lt;/table&gt;
+                                            &lt;/td&gt;
+                                        &lt;/tr&gt;
+                                    &lt;/tbody&gt;
+                                &lt;/table&gt;
+                            &lt;/div&gt;
+                            &lt;!--[if mso | IE]&gt;
+                                       &lt;/td&gt;
+                                       &lt;td class=&quot;&quot; style=&quot;vertical-align:top;width:480px;&quot; &gt;
+                                          &lt;![endif]--&gt;
+                            &lt;div class=&quot;mj-column-per-80 mj-outlook-group-fix&quot;
+                                style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
+                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
+                                    style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
+                                    &lt;tbody&gt;
+                                        &lt;tr&gt;
+                                            &lt;td align=&quot;left&quot;
+                                                style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                                &lt;div
+                                                    style=&quot;font-family:NoirNo1, sans-serif;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:#646977;&quot;&gt;
+                                                    9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 &lt;br /&gt; Renegade
+                                                    Insurance LLC&lt;/div&gt;
+                                            &lt;/td&gt;
+                                        &lt;/tr&gt;
+                                    &lt;/tbody&gt;
+                                &lt;/table&gt;
+                            &lt;/div&gt;
+                            &lt;!--[if mso | IE]&gt;
+                                       &lt;/td&gt;
+                                    &lt;/tr&gt;
+                                 &lt;/table&gt;
+                                 &lt;![endif]--&gt;
+                        &lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;/tbody&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+        &lt;!--[if mso | IE]&gt;
+               &lt;/td&gt;
+            &lt;/tr&gt;
+         &lt;/table&gt;
+         &lt;![endif]--&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</text>
+    </textTemplates>
+    <variables>
+        <name>PolicyTypeText</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <elementReference>$Record.Policy_Type__c</elementReference>
+        </value>
+    </variables>
+    <variables>
+        <name>RecipientIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>ReferralSourceText</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <elementReference>$Record.Policy__r.VRNA__Account__r.VRNA__Referral_Source__c</elementReference>
+        </value>
+    </variables>
+    <variables>
+        <name>RiskStateText</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <elementReference>$Record.Risk_State__c</elementReference>
+        </value>
+    </variables>
+</Flow>

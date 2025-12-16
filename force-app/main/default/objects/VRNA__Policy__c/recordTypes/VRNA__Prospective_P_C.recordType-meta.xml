@@ -54,6 +54,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Lead Bank</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Manual</fullName>
             <default>false</default>
         </values>
@@ -1523,6 +1527,10 @@
         </values>
         <values>
             <fullName>Hello Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insurance Eagle, LLC</fullName>
             <default>false</default>
         </values>
         <values>
