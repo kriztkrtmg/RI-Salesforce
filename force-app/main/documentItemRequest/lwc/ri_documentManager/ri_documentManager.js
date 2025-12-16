@@ -21,6 +21,7 @@ import markAsRequested from '@salesforce/apex/RI_DocumentItemController.markAsRe
 import markAsCancelledWithReason from '@salesforce/apex/RI_DocumentItemController.markAsCancelledWithReason';
 import updateDocumentStatusWithReason from '@salesforce/apex/RI_DocumentItemController.updateDocumentStatusWithReason';
 import markAsESignRequested from '@salesforce/apex/RI_DocumentItemController.markAsESignRequested';
+import fetchAndCreateDocumentItemsFromVdocs from '@salesforce/apex/RI_DocumentItemController.fetchAndCreateDocumentItemsFromVdocs';
 
 // VDocs Upload
 import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
@@ -63,6 +64,7 @@ export default class Ri_documentManager extends LightningElement {
     @track disableEsignDocumentTypeSelection = false; // Whether to disable document type selection in e-sign modal
     @track openActionMenuId = null; // which row's action dropdown is open
     @track openActionMenuStyle = ''; // inline style for fixed-position dropdown
+    @track hasCheckedVdocs = false; // Flag to prevent multiple vdocs checks
 
     wiredDocumentItemsResult;
     wiredPolicyRecord;
@@ -194,6 +196,29 @@ export default class Ri_documentManager extends LightningElement {
         } else if (error) {
             console.error('Error loading document items:', error);
             this.documentItems = [];
+        }
+    }
+
+    // Fetch documents from vdocs and create document items
+    async fetchAndCreateFromVdocs() {
+        try {
+            this.isLoading = true;
+            const createdItems = await fetchAndCreateDocumentItemsFromVdocs({
+                parentId: this.recordId,
+                parentType: this.parentType
+            });
+            
+            if (createdItems && createdItems.length > 0) {
+                // Refresh the document items after creation
+                await refreshApex(this.wiredDocumentItemsResult);
+                this.showToast('Success', `Found and imported ${createdItems.length} document(s) from vdocs`, 'success');
+            }
+        } catch (error) {
+            console.error('Error fetching documents from vdocs:', error);
+            // Don't show error toast as this is a background operation
+            // Only log for debugging
+        } finally {
+            this.isLoading = false;
         }
     }
 
