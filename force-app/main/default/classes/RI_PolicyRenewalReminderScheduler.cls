@@ -4,7 +4,6 @@
  * for policies that are approaching their renewal date. Different notification periods
  * are used for Personal (60 days) and Commercial (90 days) policies.
  */
-@SuppressWarnings('PMD.VariableNamingConventions, PMD.ExcessiveParameterList')
 public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SObject>, Schedulable {
     // Store account manager IDs for notification tracking
     Set<Id> notificationToAccountManagerIds = new Set<Id>();
@@ -18,35 +17,101 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
      * @return Database.QueryLocator for the policies to process
      */
     public Database.QueryLocator start(Database.BatchableContext context) {
-        return Database.getQueryLocator(
-            [
-                SELECT
-                    Id,
-                    Name,
-                    VRNA__Expiration_Date__c,
-                    VRNA__Status__c,
-                    VRNA__Account__c,
-                    VRNA__Account_Manager__c,
-                    VRNA__Account_Manager__r.Email,
-                    VRNA__House__c,
-                    VRNA__Primary_Producer__c,
-                    VRNA__Primary_Producer__r.Email,
-                    VRNA__Department__c
-                FROM VRNA__Policy__c
-                WHERE
-                    ((VRNA__Expiration_Date__c = :Date.today().addDays(60)
-                    AND (VRNA__Department__c = 'Personal'
-                    OR VRNA__Department__c = 'Trucking'))
-                    OR (VRNA__Expiration_Date__c = :Date.today().addDays(90)
-                    AND VRNA__Department__c = 'Commercial'))
-                    AND VRNA__Status__c NOT IN ('Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled', 'Non-Renewed')
-                    AND RecordType.DeveloperName IN ('Written_P_and_C', 'Written_PL')
-                    AND VRNA__Account_Manager__c != NULL
-                    AND CCV_Policy__c = FALSE
-                    AND VRNA__Account__r.Automated_Insured_Communication__c = TRUE
-                    AND Related_Branch__r.Insured_Communication__c = TRUE
-            ]
+        PolicyQueryCriteria criteria = new PolicyQueryCriteria();
+        return Database.getQueryLocator(buildPolicyQuery(criteria));
+    }
+
+    /**
+     * @description Builds the SOQL query string for policies
+     * @param criteria The query criteria object
+     * @return SOQL query string
+     */
+    private String buildPolicyQuery(PolicyQueryCriteria criteria) {
+        return String.format(
+            'SELECT Id, Name, VRNA__Expiration_Date__c, VRNA__Status__c, VRNA__Account__c, ' +
+                'VRNA__Account_Manager__c, VRNA__Account_Manager__r.Email, VRNA__House__c, ' +
+                'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Email, VRNA__Department__c ' +
+                'FROM VRNA__Policy__c ' +
+                'WHERE {0} AND {1} AND {2} AND {3} AND {4} AND {5} AND {6}',
+            new List<String>{
+                buildExpirationDateCondition(criteria),
+                buildStatusCondition(criteria),
+                buildRecordTypeCondition(criteria),
+                'VRNA__Account_Manager__c != NULL',
+                'CCV_Policy__c = FALSE',
+                'VRNA__Account__r.Automated_Insured_Communication__c = TRUE',
+                'Related_Branch__r.Insured_Communication__c = TRUE'
+            }
         );
+    }
+
+    /**
+     * @description Builds the expiration date condition for the query
+     * @param criteria The query criteria object
+     * @return SOQL condition string
+     */
+    private String buildExpirationDateCondition(PolicyQueryCriteria criteria) {
+        String personalCondition = String.format(
+            '(VRNA__Expiration_Date__c = {0} AND (VRNA__Department__c = \'Personal\' OR VRNA__Department__c = \'Trucking\'))',
+            new List<String>{ String.valueOf(criteria.personalExpirationDate) }
+        );
+        String commercialCondition = String.format(
+            '(VRNA__Expiration_Date__c = {0} AND VRNA__Department__c = \'Commercial\')',
+            new List<String>{ String.valueOf(criteria.commercialExpirationDate) }
+        );
+        return '(' + personalCondition + ' OR ' + commercialCondition + ')';
+    }
+
+    /**
+     * @description Builds the status condition for the query
+     * @param criteria The query criteria object
+     * @return SOQL condition string
+     */
+    private String buildStatusCondition(PolicyQueryCriteria criteria) {
+        return 'VRNA__Status__c NOT IN (\'' + String.join(new List<String>(criteria.excludedStatuses), '\',\'') + '\')';
+    }
+
+    /**
+     * @description Builds the record type condition for the query
+     * @param criteria The query criteria object
+     * @return SOQL condition string
+     */
+    private String buildRecordTypeCondition(PolicyQueryCriteria criteria) {
+        return 'RecordType.DeveloperName IN (\'' +
+            String.join(new List<String>(criteria.validRecordTypes), '\',\'') +
+            '\')';
+    }
+
+    /**
+     * @description Gets the expiration date for personal policies (60 days from today)
+     * @return Date 60 days from today
+     */
+    private Date getPersonalExpirationDate() {
+        return Date.today().addDays(60);
+    }
+
+    /**
+     * @description Gets the expiration date for commercial policies (90 days from today)
+     * @return Date 90 days from today
+     */
+    private Date getCommercialExpirationDate() {
+        return Date.today().addDays(90);
+    }
+
+    /**
+     * @description Gets the set of excluded policy statuses
+     * @return Set of excluded status values
+     */
+    private Set<String> getExcludedStatuses() {
+        return new Set<String>{ 'Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled', 'Non-Renewed' };
+    }
+
+    /**
+     * @description Gets the set of valid record types
+     * @return Set of valid record type developer names
+     */
+    private Set<String> getValidRecordTypes() {
+        return new Set<String>{ 'Written_P_and_C', 'Written_PL' };
     }
 
     /**
@@ -61,10 +126,7 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
             return;
         }
 
-        // Collect required data for email processing
         EmailProcessingData processingData = collectProcessingData(policyList);
-
-        // Create and send emails
         List<Messaging.SingleEmailMessage> emails = createEmailMessages(policyList, processingData);
 
         if (!emails.isEmpty()) {
@@ -79,28 +141,19 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
      */
     private EmailProcessingData collectProcessingData(List<VRNA__Policy__c> policyList) {
         EmailProcessingData data = new EmailProcessingData();
-
-        // Collect account and producer IDs
         Set<Id> accountIds = new Set<Id>();
         Set<Id> producerIds = new Set<Id>();
 
         for (VRNA__Policy__c policy : policyList) {
             accountIds.add(policy.VRNA__Account__c);
-            if (policy.VRNA__House__c == false) {
+            if (!policy.VRNA__House__c) {
                 producerIds.add(policy.VRNA__Primary_Producer__c);
             }
         }
 
-        // Get email templates
         data.templatesMap = getEmailTemplates();
-
-        // Get contacts for accounts
         data.accountVsContactMap = getAccountContactMap(accountIds);
-
-        // Get employee accounts
         data.employeeAccountMap = getEmployeeAccountMap(producerIds);
-
-        // Get organization-wide email address
         data.orgWideEmailAddress = getOrgWideEmailAddress();
 
         return data;
@@ -112,7 +165,6 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
      */
     private Map<String, Id> getEmailTemplates() {
         Map<String, Id> templatesMap = new Map<String, Id>();
-
         List<EmailTemplate> templates = [
             SELECT Id, DeveloperName
             FROM EmailTemplate
@@ -133,8 +185,8 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
      */
     private Map<Id, Id> getAccountContactMap(Set<Id> accountIds) {
         Map<Id, Id> accountVsContactMap = new Map<Id, Id>();
-
         List<Contact> contacts = RI_ContactSelector.getContactsByAccountIds(new List<Id>(accountIds));
+
         for (Contact contact : contacts) {
             accountVsContactMap.put(contact.AccountId, contact.Id);
         }
@@ -186,6 +238,32 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
     }
 
     /**
+     * @description Retrieves blacklisted email addresses from Custom Metadata Type filtered by blacklist type
+     * @param blacklistType The type of blacklist context (e.g., 'CC')
+     * @return List of blacklisted email addresses for the specified type
+     */
+    private List<String> blacklistedEmailAddresses(String blacklistType) {
+        if (String.isBlank(blacklistType)) {
+            return new List<String>();
+        }
+
+        List<String> blacklistedEmails = new List<String>();
+        List<Blacklisted_Email__mdt> blacklistedEmailRecords = [
+            SELECT Email_Address__c
+            FROM Blacklisted_Email__mdt
+            WHERE Email_Address__c != NULL AND Blacklist_Type__c = :blacklistType
+        ];
+
+        for (Blacklisted_Email__mdt record : blacklistedEmailRecords) {
+            if (String.isNotBlank(record.Email_Address__c)) {
+                blacklistedEmails.add(record.Email_Address__c.toLowerCase().trim());
+            }
+        }
+
+        return blacklistedEmails;
+    }
+
+    /**
      * @description Creates email messages for the policies
      * @param policyList List of policies to process
      * @param processingData Data required for email processing
@@ -196,9 +274,10 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
         EmailProcessingData processingData
     ) {
         List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
+        List<String> blacklistedEmails = blacklistedEmailAddresses('CC');
 
         for (VRNA__Policy__c policy : policyList) {
-            Messaging.SingleEmailMessage email = createEmailForPolicy(policy, processingData);
+            Messaging.SingleEmailMessage email = createEmailForPolicy(policy, processingData, blacklistedEmails);
             if (email != null) {
                 emails.add(email);
             }
@@ -211,104 +290,21 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
      * @description Creates an email message for a single policy
      * @param policy The policy to create email for
      * @param processingData Data required for email processing
+     * @param blacklistedEmails List of blacklisted email addresses to exclude
      * @return Email message or null if email should not be sent
      */
     private Messaging.SingleEmailMessage createEmailForPolicy(
         VRNA__Policy__c policy,
-        EmailProcessingData processingData
+        EmailProcessingData processingData,
+        List<String> blacklistedEmails
     ) {
-        // Determine template based on department
-        String templateDeveloperName = getTemplateForDepartment(policy.VRNA__Department__c);
+        EmailValidator validator = new EmailValidator(policy, processingData);
 
-        // Check if email should be sent
-        if (!shouldSendEmailForPolicy(policy, processingData, templateDeveloperName)) {
+        if (!validator.isValid()) {
             return null;
         }
 
-        // Create email message
-        Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-
-        String senderEmail = getSenderEmail(policy);
-
-        email.setTemplateId(processingData.templatesMap.get(templateDeveloperName));
-        email.setTargetObjectId(processingData.accountVsContactMap.get(policy.VRNA__Account__c));
-        email.setWhatId(policy.Id);
-        email.setOrgWideEmailAddressId(processingData.orgWideEmailAddress.Id);
-        email.setReplyTo(senderEmail);
-        email.setCcAddresses(new List<String>{ senderEmail });
-
-        return email;
-    }
-
-    /**
-     * @description Determines the appropriate template based on department
-     * @param department The policy department
-     * @return Template developer name
-     */
-    private String getTemplateForDepartment(String department) {
-        return (department == 'Commercial' ||
-            department == 'Trucking')
-            ? 'Upcoming_CL_Renewal_Reminder_Template'
-            : 'Upcoming_PL_Renewal_Reminder_Template';
-    }
-
-    /**
-     * @description Determines if an email should be sent for the policy
-     * @param policy The policy to check
-     * @param processingData Data required for email processing
-     * @param templateDeveloperName The template developer name
-     * @return True if email should be sent, false otherwise
-     */
-    private Boolean shouldSendEmailForPolicy(
-        VRNA__Policy__c policy,
-        EmailProcessingData processingData,
-        String templateDeveloperName
-    ) {
-        // Check if all required data is available
-        if (
-            !processingData.accountVsContactMap.containsKey(policy.VRNA__Account__c) ||
-            !processingData.templatesMap.containsKey(templateDeveloperName) ||
-            processingData.orgWideEmailAddress == null
-        ) {
-            return false;
-        }
-
-        // Check if producer is eligible for automated communication
-        return isProducerEligibleForCommunication(policy, processingData.employeeAccountMap);
-    }
-
-    /**
-     * @description Checks if the producer is eligible for automated communication
-     * @param policy The policy to check
-     * @param employeeAccountMap Map of producer IDs to employee accounts
-     * @return True if producer is eligible, false otherwise
-     */
-    private Boolean isProducerEligibleForCommunication(
-        VRNA__Policy__c policy,
-        Map<String, Account> employeeAccountMap
-    ) {
-        if (policy.VRNA__House__c == true) {
-            return true; // House policies are always eligible
-        }
-
-        if (!employeeAccountMap.containsKey(policy.VRNA__Primary_Producer__c)) {
-            return false;
-        }
-
-        Account employeeAccount = employeeAccountMap.get(policy.VRNA__Primary_Producer__c);
-        return !employeeAccount.Is_Self_Service_Producer__c &&
-            employeeAccount.Automated_Insured_Communication__c == true;
-    }
-
-    /**
-     * @description Gets the sender email for the policy
-     * @param policy The policy
-     * @return Sender email address
-     */
-    private String getSenderEmail(VRNA__Policy__c policy) {
-        return policy.VRNA__House__c == true
-            ? policy.VRNA__Account_Manager__r.Email
-            : policy.VRNA__Primary_Producer__r.Email;
+        return new EmailBuilder(policy, processingData, blacklistedEmails).build();
     }
 
     /**
@@ -317,12 +313,13 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
      */
     private void sendAndLogEmails(List<Messaging.SingleEmailMessage> emails) {
         List<Messaging.SendEmailResult> results = Messaging.sendEmail(emails, false);
+
         for (Messaging.SendEmailResult result : results) {
-            if (result.isSuccess()) {
-                continue;
+            if (!result.isSuccess()) {
+                Logger.error('Failed to send email notification: ' + result.getErrors()[0].getMessage());
             }
-            Logger.error('Failed to send email notification: ' + result.getErrors()[0].getMessage());
         }
+
         Logger.saveLog();
     }
 
@@ -356,6 +353,127 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
             templatesMap = new Map<String, Id>();
             accountVsContactMap = new Map<Id, Id>();
             employeeAccountMap = new Map<String, Account>();
+        }
+    }
+
+    /**
+     * @description Inner class to hold policy query criteria
+     */
+    private class PolicyQueryCriteria {
+        Date personalExpirationDate;
+        Date commercialExpirationDate;
+        Set<String> excludedStatuses;
+        Set<String> validRecordTypes;
+
+        PolicyQueryCriteria() {
+            this.personalExpirationDate = Date.today().addDays(60);
+            this.commercialExpirationDate = Date.today().addDays(90);
+            this.excludedStatuses = new Set<String>{
+                'Cancelled',
+                'Not Written (Not Sold)',
+                'Flat Cancelled',
+                'Non-Renewed'
+            };
+            this.validRecordTypes = new Set<String>{ 'Written_P_and_C', 'Written_PL' };
+        }
+    }
+
+    /**
+     * @description Inner class to validate email sending conditions
+     */
+    private class EmailValidator {
+        private VRNA__Policy__c policy;
+        private EmailProcessingData processingData;
+        private String templateDeveloperName;
+
+        EmailValidator(VRNA__Policy__c policy, EmailProcessingData processingData) {
+            this.policy = policy;
+            this.processingData = processingData;
+            this.templateDeveloperName = determineTemplateName();
+        }
+
+        Boolean isValid() {
+            return hasRequiredData() && isProducerEligible();
+        }
+
+        private String determineTemplateName() {
+            Set<String> commercialDepartments = new Set<String>{ 'Commercial', 'Trucking' };
+            return commercialDepartments.contains(policy.VRNA__Department__c)
+                ? 'Upcoming_CL_Renewal_Reminder_Template'
+                : 'Upcoming_PL_Renewal_Reminder_Template';
+        }
+
+        private Boolean hasRequiredData() {
+            return processingData.accountVsContactMap.containsKey(policy.VRNA__Account__c) &&
+                processingData.templatesMap.containsKey(templateDeveloperName) &&
+                processingData.orgWideEmailAddress != null;
+        }
+
+        private Boolean isProducerEligible() {
+            if (policy.VRNA__House__c) {
+                return true;
+            }
+
+            Account employeeAccount = processingData.employeeAccountMap.get(policy.VRNA__Primary_Producer__c);
+
+            if (employeeAccount == null) {
+                return false;
+            }
+
+            return !employeeAccount.Is_Self_Service_Producer__c && employeeAccount.Automated_Insured_Communication__c;
+        }
+
+        String getTemplateName() {
+            return templateDeveloperName;
+        }
+    }
+
+    /**
+     * @description Inner class to build email messages
+     */
+    private class EmailBuilder {
+        private VRNA__Policy__c policy;
+        private EmailProcessingData processingData;
+        private List<String> blacklistedEmails;
+
+        EmailBuilder(VRNA__Policy__c policy, EmailProcessingData processingData, List<String> blacklistedEmails) {
+            this.policy = policy;
+            this.processingData = processingData;
+            this.blacklistedEmails = blacklistedEmails;
+        }
+
+        Messaging.SingleEmailMessage build() {
+            Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
+            EmailValidator validator = new EmailValidator(policy, processingData);
+            String senderEmail = getSenderEmail();
+
+            email.setTemplateId(processingData.templatesMap.get(validator.getTemplateName()));
+            email.setTargetObjectId(processingData.accountVsContactMap.get(policy.VRNA__Account__c));
+            email.setWhatId(policy.Id);
+            email.setOrgWideEmailAddressId(processingData.orgWideEmailAddress.Id);
+            email.setReplyTo(senderEmail);
+
+            addCcIfNotBlacklisted(email, senderEmail);
+
+            return email;
+        }
+
+        private String getSenderEmail() {
+            return policy.VRNA__House__c
+                ? policy.VRNA__Account_Manager__r.Email
+                : policy.VRNA__Primary_Producer__r.Email;
+        }
+
+        private void addCcIfNotBlacklisted(Messaging.SingleEmailMessage email, String senderEmail) {
+            if (String.isBlank(senderEmail)) {
+                return;
+            }
+
+            String normalizedEmail = senderEmail.toLowerCase().trim();
+
+            if (!blacklistedEmails.contains(normalizedEmail)) {
+                email.setCcAddresses(new List<String>{ senderEmail });
+            }
         }
     }
 }
