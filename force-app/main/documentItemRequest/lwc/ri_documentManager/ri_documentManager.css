@@ -923,7 +923,7 @@
   margin-bottom: 0.5rem;
   background-color: #f8f9fa;
   border-radius: 4px;
-  border-left: 3px solid #0176d3;
+  border-left: 3px solid #bee6f9;
 }
 
 .submitter-card:last-child {
@@ -979,8 +979,8 @@
 }
 
 .submitter-status-completed {
-  background-color: #4bca81;
-  color: white;
+  background-color: #e3fcef;
+  color: #2e844a;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;
@@ -1006,7 +1006,7 @@
 }
 
 .submitter-status-sent {
-  background-color: #E0F3FF;
+  background-color: #e3f3ff;
   color: #014486;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;

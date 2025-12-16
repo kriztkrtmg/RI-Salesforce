@@ -888,6 +888,7 @@ export default class Ri_documentManager extends LightningElement {
 
                 await refreshApex(this.wiredDocumentItemsResult);
                 this.showToast('Success', 'E-Sign request sent successfully', 'success');
+                this.handleCloseEsignModal();
             } catch (err) {
                 this.showToast('Error', `Failed to update document for e-sign request: ${err.message}`, 'error');
             }
@@ -1411,6 +1412,10 @@ export default class Ri_documentManager extends LightningElement {
         // Reset preselected values when modal closes
         this.preselectedEsignDocumentType = null;
         this.disableEsignDocumentTypeSelection = false;
+        // Refresh document items when modal closes (in case items were created/updated)
+        if (this.wiredDocumentItemsResult) {
+            refreshApex(this.wiredDocumentItemsResult);
+        }
     }
 
     // Notes modal
