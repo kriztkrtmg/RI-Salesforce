@@ -45,6 +45,7 @@ export default class Ri_documentManager extends LightningElement {
     @track uploadingDocuments = [];   // Array of document IDs currently uploading
     @track expandedDocuments = new Set(); // Track which documents have expanded submitter details
     @track submittersByDocId = new Map(); // Cache submitters by document temp ID
+    @track expandedGenCodeGroups = new Set(); // Track which gen code groups are expanded
 
     @track showUploadModal = false;
     @track showRequestModal = false;
@@ -57,6 +58,8 @@ export default class Ri_documentManager extends LightningElement {
     @track selectedRequestGenCodes = []; // For document request modal preselection
     @track preselectedUploadGenCode = null; // For upload modal document type preselection
     @track preselectedUploadDocumentName = null; // For upload modal document name (when opened from row)
+    @track preselectedEsignDocumentType = null; // For e-sign modal document type preselection
+    @track disableEsignDocumentTypeSelection = false; // Whether to disable document type selection in e-sign modal
     @track openActionMenuId = null; // which row's action dropdown is open
     @track openActionMenuStyle = ''; // inline style for fixed-position dropdown
 
@@ -507,6 +510,66 @@ export default class Ri_documentManager extends LightningElement {
 
     handleSearchChange(event) {
         this.searchTerm = event.target.value;
+    }
+
+    // Group documents by gen code
+    get groupedDocumentsByGenCode() {
+        const groups = new Map();
+        
+        this.filteredDocumentTypes.forEach(doc => {
+            const genCode = doc.genCode || 'OTH';
+            if (!groups.has(genCode)) {
+                groups.set(genCode, []);
+            }
+            groups.get(genCode).push(doc);
+        });
+
+        // Convert to array format with group info
+        return Array.from(groups.entries()).map(([genCode, docs]) => {
+            const isExpanded = this.expandedGenCodeGroups.has(genCode);
+            const isGroup = docs.length > 1;
+            // Mark first document in each group
+            const documentsWithGroupInfo = docs.map((doc, index) => {
+                const isFirst = isGroup && index === 0;
+                return {
+                    ...doc,
+                    isFirstInGroup: isFirst,
+                    groupGenCode: genCode,
+                    groupDisplayName: docs[0]?.displayNameForType || docs[0]?.name || genCode,
+                    groupCount: docs.length,
+                    // Show first document if it's a group (even when collapsed), or show all if expanded or single doc
+                    shouldShow: !isGroup || index === 0 || isExpanded
+                };
+            });
+            return {
+                genCode: genCode,
+                documents: documentsWithGroupInfo,
+                count: docs.length,
+                isGroup: isGroup,
+                isExpanded: isExpanded,
+                displayName: docs[0]?.displayNameForType || docs[0]?.name || genCode,
+                expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+                expandText: isExpanded ? 'Collapse group' : 'Expand group',
+                shouldShowDocuments: docs.length === 1 || isExpanded
+            };
+        });
+    }
+
+    // Handle gen code group toggle
+    handleToggleGenCodeGroup(event) {
+        const genCode = event.currentTarget.dataset.genCode;
+        
+        if (this.expandedGenCodeGroups.has(genCode)) {
+            // Collapse this group
+            this.expandedGenCodeGroups.delete(genCode);
+        } else {
+            // Expand this group - collapse all others first
+            this.expandedGenCodeGroups.clear();
+            this.expandedGenCodeGroups.add(genCode);
+        }
+        
+        // Force reactivity
+        this.expandedGenCodeGroups = new Set(this.expandedGenCodeGroups);
     }
 
     async handleRefreshClick() {
@@ -1037,13 +1100,16 @@ export default class Ri_documentManager extends LightningElement {
                 this.handleRequestDocument(proxyEvent);
                 break;
             case 'request_esign': {
-                // Trigger hidden e-sign button slot content, which wires into existing flow
-                const btn = this.template.querySelector(
-                    `span.esign-button-pill[data-id="${tempId}"]`
-                );
-                if (btn) {
-                    btn.click();
+                // Open e-sign modal with document type preselected
+                const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+                if (documentData && documentData.name) {
+                    this.preselectedEsignDocumentType = documentData.name;
+                    this.disableEsignDocumentTypeSelection = true;
+                } else {
+                    this.preselectedEsignDocumentType = null;
+                    this.disableEsignDocumentTypeSelection = false;
                 }
+                this.showEsignModal = true;
                 break;
             }
             case 'view_notes':
@@ -1341,6 +1407,9 @@ export default class Ri_documentManager extends LightningElement {
 
     handleCloseEsignModal() {
         this.showEsignModal = false;
+        // Reset preselected values when modal closes
+        this.preselectedEsignDocumentType = null;
+        this.disableEsignDocumentTypeSelection = false;
     }
 
     // Notes modal
