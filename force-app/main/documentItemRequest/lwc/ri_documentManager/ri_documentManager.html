@@ -571,20 +571,13 @@
         <!-- Notes Modal -->
         <template if:true={showNotesModal}>
             <c-popup-modal
-                size="large"
+                size="small"
                 is-open={showNotesModal}
                 onclosemodal={handleCloseNotesModal}
             >
                 <div class="notes-modal">
                     <h2 class="modal-title">Document Notes</h2>
                     <div class="notes-content">{selectedDocumentNotes}</div>
-                    <div class="notes-footer">
-                        <lightning-button
-                            label="Close"
-                            variant="neutral"
-                            onclick={handleCloseNotesModal}
-                        ></lightning-button>
-                    </div>
                 </div>
             </c-popup-modal>
         </template>
