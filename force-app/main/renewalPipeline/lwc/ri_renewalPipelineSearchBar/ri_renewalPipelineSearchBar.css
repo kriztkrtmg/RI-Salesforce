@@ -1,6 +1,6 @@
 /* Search container styles */
 .search-container {
-    width: 400px;
+    width: 350px;
     margin: 0;
 }
 /* Input wrapper styles */
@@ -9,10 +9,10 @@
     display: flex;
     align-items: center;
     border: 1px solid #616060;
-    border-radius: 4px;
+    border-radius: 20px;
     background-color: white;
     padding: 0 8px;
-    height: 32px;
+    height: 30px;
 }
 .search-input-wrapper:focus-within {
     border-color: #1589ee;
@@ -21,7 +21,7 @@
 /* Search icon styles */
 .search-icon {
     position: absolute;
-    left: 8px;
+    right: 8px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 1;
@@ -31,12 +31,19 @@
     flex: 1;
     border: none;
     outline: none;
-    padding: 0 8px 0 30px;
+    padding: 0 10px 0 5px;
     height: 100%;
-    font-size: 14px;
+    font-size: 12px;
     background: transparent;
     width: 100%;
     color: #16325c;
+}
+
+.search-input::placeholder {
+    color: #706e6b;
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 1;
 }
 /* Clear button styles */
 .clear-button-wrapper {

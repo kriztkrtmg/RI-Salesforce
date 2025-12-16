@@ -1,0 +1,26 @@
+<template>
+    <lightning-card title="Follow Up" icon-name="standard:record_update">
+        <div class="slds-m-around_medium follow-up-container">
+            <div class="follow-up-description">This section lets you schedule when to follow up on the policy, select a reason for the follow-up, and add notes.</div>
+            <div class="button-container">
+                <lightning-button
+                    label="Update Follow Up"
+                    variant="brand"
+                    onclick={handleOpen}
+                ></lightning-button>
+            </div>
+        </div>
+        <c-sliding-modal
+        is-open={openFollowUpModal}
+        onclosemodal={handleCloseFollowUpModal}
+        size="xlarge">
+        <div class="slds-p-around_medium">
+            <c-ri-_-policy-update-follow-up
+                selected-policies={policyData}
+                is-loading={loading}
+                onupdatefollowup={handleUpdateFollowUp}
+            ></c-ri-_-policy-update-follow-up>
+        </div>
+    </c-sliding-modal>
+    </lightning-card>
+</template>

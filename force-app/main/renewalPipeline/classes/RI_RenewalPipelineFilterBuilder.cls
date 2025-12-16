@@ -29,6 +29,9 @@ public class RI_RenewalPipelineFilterBuilder {
         // Add expiration date filters
         addExpirationDateConditions(params.expirationDateFromFilter, params.expirationDateToFilter, conditions);
 
+        // Add follow up date filters
+        addFollowUpDateConditions(params.followUpDateFromFilter, params.followUpDateToFilter, conditions);
+
         // Add LOB filter
         addLobCondition(params.lobFilter, conditions);
 
@@ -125,6 +128,21 @@ public class RI_RenewalPipelineFilterBuilder {
         }
         if (String.isNotBlank(toDate)) {
             conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= ' + toDate);
+        }
+    }
+
+    /**
+     * @description Adds follow up date filter conditions
+     * @param fromDate Start date in YYYY-MM-DD format
+     * @param toDate End date in YYYY-MM-DD format
+     * @param conditions List to add the condition to
+     */
+    private static void addFollowUpDateConditions(String fromDate, String toDate, List<String> conditions) {
+        if (String.isNotBlank(fromDate)) {
+            conditions.add('Policy_Follow_Up_Date__c >= ' + fromDate);
+        }
+        if (String.isNotBlank(toDate)) {
+            conditions.add('Policy_Follow_Up_Date__c <= ' + toDate);
         }
     }
 

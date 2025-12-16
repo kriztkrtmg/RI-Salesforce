@@ -42,6 +42,9 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
 
         // Update Commission Status for late submissions
         TF_PolicyFieldUpdateService.updateCommissionStatus(newPolicies, oldPoliciesMap);
+
+        // Update Follow Up Count when Follow Up Date is updated
+        TF_PolicyFieldUpdateServiceSecond.updateFollowUpCount(newPolicies, oldPoliciesMap);
     }
 
     /**

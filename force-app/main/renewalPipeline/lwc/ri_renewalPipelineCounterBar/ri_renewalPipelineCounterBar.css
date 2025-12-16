@@ -1,21 +1,22 @@
 .counter-bar-container {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(2, 1fr);
+    display: flex;
     gap: 16px;
     padding:0 12px;
+    width: 100%;
+    flex-wrap: wrap;
 }
 
 .counter-bar-item {
     background: transparent;
     border: 1px solid #b8b9ba;
-    border-radius: 20px;
-    padding: 8px 12px 12px 18px;
+    border-radius: 6px;
+    padding: 10px 12px 12px 12px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-width: 250px;
-    min-height: 100px;
+    min-width: 150px;
+    min-height: 70px;
+    flex: 1 1 0;
 }
 
 .counter-bar-item-label {
