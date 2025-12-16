@@ -13,7 +13,7 @@ public with sharing class RI_PremiumCategoryCalculator {
     // New policy types automatically get correct thresholds without code changes.
     private static final Map<String, PremiumThresholds> POLICY_TYPE_EXCEPTIONS = new Map<String, PremiumThresholds>{
         // Personal exceptions (only policy types with custom thresholds)
-        'Personal Auto|Personal' => new PremiumThresholds(3200, 1600),
+        'Personal Auto|Personal' => new PremiumThresholds(3200, 1601),
         'Homeowners|Personal' => new PremiumThresholds(5000, 2000),
         'Dwelling Fire|Personal' => new PremiumThresholds(4000, 1900),
         'Flood|Personal' => new PremiumThresholds(2000, 900),
@@ -23,7 +23,7 @@ public with sharing class RI_PremiumCategoryCalculator {
     };
 
     // Department-based default thresholds
-    private static final PremiumThresholds PERSONAL_DEFAULT = new PremiumThresholds(2000, 800);
+    private static final PremiumThresholds PERSONAL_DEFAULT = new PremiumThresholds(2000, 801);
     private static final PremiumThresholds COMMERCIAL_DEFAULT = new PremiumThresholds(8000, 2000);
 
     /**
@@ -54,7 +54,7 @@ public with sharing class RI_PremiumCategoryCalculator {
 
     /**
      * @description Determines the category for a single policy based on its type, department, and premium amount.
-     * checks for custom thresholds first, then uses department-based defaults.
+     * Checks for custom thresholds first, then uses department-based defaults.
      *
      * @param policy The policy record to categorize
      * @return Category string (High, Medium, or Low) based on policy type, department, and premium amount
