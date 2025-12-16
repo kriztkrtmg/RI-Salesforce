@@ -67,3 +67,20 @@ lightning-card {
 	background: #a8a8a8;
 }
 
+/* File Group Styling */
+.file-group {
+	margin-bottom: 1rem;
+}
+
+.group-header {
+	font-weight: 600;
+	color: #2c3e50;
+	padding-bottom: 0.5rem;
+	border-bottom: 2px solid #d4d4d4;
+}
+
+/* Decrease font size for document/file names */
+.file-group .slds-text-body_small.slds-text-title_bold {
+	font-size: 0.75rem;
+}
+

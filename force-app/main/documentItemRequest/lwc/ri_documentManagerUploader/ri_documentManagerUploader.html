@@ -17,7 +17,7 @@
 				<lightning-combobox
 					name="documentType"
 					label="Document Type"
-					value={documentType}
+					value={currentDocumentType}
 					placeholder="Select Document Type"
 					options={documentTypeOptions}
 					onchange={handleDocumentTypeChange}
@@ -30,7 +30,7 @@
 			<lightning-textarea
 				name="fileNotes"
 				label="File Notes (Optional)"
-				value={fileNotes}
+				value={currentFileNotes}
 				placeholder="Enter notes for the files"
 				onchange={handleFileNotesChange}
 				class="slds-m-bottom_small"
@@ -52,43 +52,48 @@
 				{fileError}
 			</div>
 
-			<!-- Selected Files List -->
-			<template if:true={selectedFiles.length}>
-				<div class="slds-text-heading_small slds-m-bottom_x-small">Selected Files</div>
+			<!-- Selected Files List - Grouped by Type -->
+			<template if:true={groupedFilesByType.length}>
+				<div class="slds-text-heading_small slds-m-bottom_x-small">Selected Files ({totalFileCount})</div>
 				<div class="selected-files-container">
-					<ul class="slds-has-dividers_bottom-space">
-						<template for:each={selectedFiles} for:item="file">
-							<li key={file.name} class="slds-item slds-p-around_xx-small">
-								<div class="slds-grid slds-grid_align-spread">
-									<div class="slds-col slds-size_5-of-6">
-										<p class="slds-text-body_small slds-text-title_bold">{file.name}</p>
-										<div class="slds-m-top_xx-small">
-											<span class="slds-text-body_small slds-text-color_weak">
-												Type: {file.documentTypeLabel}
-											</span>
-										</div>
-										<template if:true={file.notes}>
-											<div class="slds-m-top_xx-small">
-												<span class="slds-text-body_small slds-text-color_weak">
-													Notes: {file.notes}
-												</span>
+					<template for:each={groupedFilesByType} for:item="group">
+						<div key={group.documentType} class="file-group slds-m-bottom_medium">
+							<!-- Group Header: Document Type Name and Count -->
+							<div class="group-header slds-text-heading_small slds-m-bottom_x-small slds-p-bottom_x-small slds-border_bottom">
+								{group.documentTypeLabel} ({group.files.length})
+							</div>
+							<!-- Files in this group -->
+							<ul class="slds-has-dividers_bottom-space">
+								<template for:each={group.files} for:item="file">
+									<li key={file.id} class="slds-item slds-p-around_xx-small">
+										<div class="slds-grid slds-grid_align-spread">
+											<div class="slds-col slds-size_5-of-6">
+												<p class="slds-text-body_small slds-text-title_bold">{file.name}</p>
+												<template if:true={file.notes}>
+													<div class="slds-m-top_xx-small">
+														<span class="slds-text-body_small slds-text-color_weak">
+															Notes: {file.notes}
+														</span>
+													</div>
+												</template>
 											</div>
-										</template>
-									</div>
-									<div class="slds-col slds-col_bump-left">
-										<lightning-button-icon
-											icon-name="utility:delete"
-											alternative-text="Remove"
-											title="Remove"
-											onclick={handleRemoveFile}
-											data-name={file.name}
-											disabled={isUploading}
-										></lightning-button-icon>
-									</div>
-								</div>
-							</li>
-						</template>
-					</ul>
+											<div class="slds-col slds-col_bump-left">
+												<lightning-button-icon
+													icon-name="utility:delete"
+													alternative-text="Remove"
+													title="Remove"
+													onclick={handleRemoveFile}
+													data-id={file.id}
+													data-type={group.documentType}
+													disabled={isUploading}
+												></lightning-button-icon>
+											</div>
+										</div>
+									</li>
+								</template>
+							</ul>
+						</div>
+					</template>
 				</div>
 
 				<!-- Upload Button -->
