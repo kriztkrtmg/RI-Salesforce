@@ -38,3 +38,32 @@ lightning-card {
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
+/* Selected Files Container with scrolling */
+.selected-files-container {
+	max-height: 300px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	border: 1px solid #e5e5e5;
+	border-radius: 4px;
+	padding: 0.5rem;
+}
+
+/* Custom scrollbar styling for selected files */
+.selected-files-container::-webkit-scrollbar {
+	width: 8px;
+}
+
+.selected-files-container::-webkit-scrollbar-track {
+	background: #f1f1f1;
+	border-radius: 4px;
+}
+
+.selected-files-container::-webkit-scrollbar-thumb {
+	background: #c1c1c1;
+	border-radius: 4px;
+}
+
+.selected-files-container::-webkit-scrollbar-thumb:hover {
+	background: #a8a8a8;
+}
+

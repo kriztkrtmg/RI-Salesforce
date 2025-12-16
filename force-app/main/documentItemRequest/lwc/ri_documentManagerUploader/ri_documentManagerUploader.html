@@ -55,39 +55,41 @@
 			<!-- Selected Files List -->
 			<template if:true={selectedFiles.length}>
 				<div class="slds-text-heading_small slds-m-bottom_x-small">Selected Files</div>
-				<ul class="slds-has-dividers_bottom-space">
-					<template for:each={selectedFiles} for:item="file">
-						<li key={file.name} class="slds-item slds-p-around_xx-small">
-							<div class="slds-grid slds-grid_align-spread">
-								<div class="slds-col slds-size_5-of-6">
-									<p class="slds-text-body_small slds-text-title_bold">{file.name}</p>
-									<div class="slds-m-top_xx-small">
-										<span class="slds-text-body_small slds-text-color_weak">
-											Type: {file.documentTypeLabel}
-										</span>
-									</div>
-									<template if:true={file.notes}>
+				<div class="selected-files-container">
+					<ul class="slds-has-dividers_bottom-space">
+						<template for:each={selectedFiles} for:item="file">
+							<li key={file.name} class="slds-item slds-p-around_xx-small">
+								<div class="slds-grid slds-grid_align-spread">
+									<div class="slds-col slds-size_5-of-6">
+										<p class="slds-text-body_small slds-text-title_bold">{file.name}</p>
 										<div class="slds-m-top_xx-small">
 											<span class="slds-text-body_small slds-text-color_weak">
-												Notes: {file.notes}
+												Type: {file.documentTypeLabel}
 											</span>
 										</div>
-									</template>
+										<template if:true={file.notes}>
+											<div class="slds-m-top_xx-small">
+												<span class="slds-text-body_small slds-text-color_weak">
+													Notes: {file.notes}
+												</span>
+											</div>
+										</template>
+									</div>
+									<div class="slds-col slds-col_bump-left">
+										<lightning-button-icon
+											icon-name="utility:delete"
+											alternative-text="Remove"
+											title="Remove"
+											onclick={handleRemoveFile}
+											data-name={file.name}
+											disabled={isUploading}
+										></lightning-button-icon>
+									</div>
 								</div>
-								<div class="slds-col slds-col_bump-left">
-									<lightning-button-icon
-										icon-name="utility:delete"
-										alternative-text="Remove"
-										title="Remove"
-										onclick={handleRemoveFile}
-										data-name={file.name}
-										disabled={isUploading}
-									></lightning-button-icon>
-								</div>
-							</div>
-						</li>
-					</template>
-				</ul>
+							</li>
+						</template>
+					</ul>
+				</div>
 
 				<!-- Upload Button -->
 				<div class="slds-grid slds-grid_align-end slds-m-top_medium">
