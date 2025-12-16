@@ -189,7 +189,7 @@ private class RI_PipelineSortingUtils_TEST {
             RI_PipelineSortingUtils.PipelineType.RENEWAL
         );
         System.assertEquals(
-            'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c DESC',
+            'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c DESC, Policy_Follow_Up_Date__c ASC',
             orderBy2,
             'Valid renewal field and direction should build correct ORDER BY clause'
         );

@@ -9,13 +9,209 @@ import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { NavigationMixin } from 'lightning/navigation';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import updateFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.updateFollowUp';
 import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
+
+const COLUMNS = [
+    {
+        label: 'Status',
+        fieldName: 'VRNA__Status__c',
+        type: 'customStage',
+        sortable: true,
+        initialWidth: 150,
+        typeAttributes: {
+            stageValue: { fieldName: 'VRNA__Status__c' }
+        },
+        hideDefaultActions: true
+    },
+    {
+        label: 'Policy',
+        fieldName: 'policyLink',
+        type: 'url',
+        wrapText: true,
+        sortable: true,
+        typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
+    },
+    {
+        label: 'Producer / AM',
+        fieldName: 'producerAM',
+        type: 'producerAndAccountManager',
+        wrapText: true,
+        typeAttributes: {
+            producer: { fieldName: 'primaryProducer' },
+            accountManager: { fieldName: 'accountManager' }
+        }
+    },
+    { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
+    {
+        label: 'Follow Up Date',
+        fieldName: 'followUpDate',
+        type: 'text',
+        sortable: true
+    },
+    {
+        label: 'Follow Up Reason',
+        fieldName: 'followUpReason',
+        type: 'text',
+        sortable: true
+    },
+    {
+        label: 'Renewal Premium',
+        fieldName: 'premiumAmount',
+        type: 'premiumCell',
+        wrapText: true,
+        cellAttributes: { alignment: 'right' },
+        typeAttributes: {
+            premiumAmount: { fieldName: 'premiumAmount' },
+            premiumChange: { fieldName: 'premiumChange' },
+            changeClass: { fieldName: 'changeClass' },
+            premiumAmountClass: { fieldName: 'premiumAmountClass' }
+        }
+    },
+    {
+        label: 'Carrier',
+        fieldName: 'carrierDisplay',
+        type: 'carrierLink', // custom type for hyperlink logic
+        sortable: true,
+        typeAttributes: {
+            carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
+            carrierDisplay: { fieldName: 'carrierDisplay' },
+            policyNumber: { fieldName: 'policyNumber' } // Pass policy number
+        },
+        wrapText: true
+    },
+    {
+        label: 'Summary',
+        fieldName: 'policySummary',
+        type: 'policySummaryCell',
+        hideDefaultActions: true,
+        wrapText: true,
+        typeAttributes: {
+            policySummary: { fieldName: 'policySummary' },
+            renewalSummary: { fieldName: 'comparisonSummary' },
+            renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
+        }
+    },
+    {
+        label: 'Activities',
+        fieldName: 'communication',
+        type: 'communicationButton',
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' }
+        }
+    },
+    {
+        label: "Next Actions",
+        fieldName: "nextBestActions",
+        type: "nextActionCell",
+        wrapText: true,
+        initialWidth: 210,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' },
+            actionButtons: { fieldName: 'nextBestActions' }
+        }
+    }
+];
+
+const RENEWED_COLUMNS = [
+    {
+        label: 'Status',
+        fieldName: 'VRNA__Status__c',
+        type: 'customStage',
+        sortable: true,
+        initialWidth: 150,
+        typeAttributes: {
+            stageValue: { fieldName: 'VRNA__Status__c' }
+        },
+        hideDefaultActions: true
+    },
+    {
+        label: 'Policy',
+        fieldName: 'policyLink',
+        type: 'url',
+        wrapText: true,
+        sortable: true,
+        typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
+    },
+    {
+        label: 'Producer / AM',
+        fieldName: 'producerAM',
+        type: 'producerAndAccountManager',
+        wrapText: true,
+        typeAttributes: {
+            producer: { fieldName: 'primaryProducer' },
+            accountManager: { fieldName: 'accountManager' }
+        }
+    },
+    { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
+    {
+        label: 'Renewal Premium',
+        fieldName: 'premiumAmount',
+        type: 'premiumCell',
+        wrapText: true,
+        cellAttributes: { alignment: 'right' },
+        typeAttributes: {
+            premiumAmount: { fieldName: 'premiumAmount' },
+            premiumChange: { fieldName: 'premiumChange' },
+            changeClass: { fieldName: 'changeClass' },
+            premiumAmountClass: { fieldName: 'premiumAmountClass' }
+        }
+    },
+    {
+        label: 'Carrier',
+        fieldName: 'carrierDisplay',
+        type: 'carrierLink', // custom type for hyperlink logic
+        sortable: true,
+        typeAttributes: {
+            carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
+            carrierDisplay: { fieldName: 'carrierDisplay' },
+            policyNumber: { fieldName: 'policyNumber' } // Pass policy number
+        },
+        wrapText: true
+    },
+    {
+        label: 'Summary',
+        fieldName: 'policySummary',
+        type: 'policySummaryCell',
+        hideDefaultActions: true,
+        wrapText: true,
+        typeAttributes: {
+            policySummary: { fieldName: 'policySummary' },
+            renewalSummary: { fieldName: 'comparisonSummary' },
+            renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
+        }
+    },
+    {
+        label: 'Activities',
+        fieldName: 'communication',
+        type: 'communicationButton',
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' }
+        }
+    },
+    {
+        label: "Next Actions",
+        fieldName: "nextBestActions",
+        type: "nextActionCell",
+        wrapText: true,
+        initialWidth: 210,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' },
+            actionButtons: { fieldName: 'nextBestActions' }
+        }
+    }
+];
 
 export default class RenewalPipelineTable extends NavigationMixin(LightningElement) {
     @api policies
     @api loading
-    @api isQuickFiltersCollapsed
+    // @api isQuickFiltersCollapsed
+    @api tableSelector;
 
     @track modals = {
         addQuote: false,
@@ -25,6 +221,7 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
         productOfferings: false,
         communication: false,
         remarket: false,
+        updateFollowUp: false,
         quoteAssist: false
     };
     @track actionRow;
@@ -40,9 +237,10 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
         this.sortDirection = 'asc';
     }
 
-    get tableHeightStyle() {
-        return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 550px)'}; position: relative;`;
-    }
+    // get tableHeightStyle() {
+    //     // return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 100px)' : 'calc(100vh - 200px)'}; position: relative;`;
+    //     return 'position: relative;';
+    // }
 
     get actionMap() {
         return {
@@ -50,6 +248,7 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
                 { label: 'Review Renewal', eventName: 'renewalpreparation' },
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
@@ -57,6 +256,7 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
             'Policy Review': [
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
@@ -64,6 +264,7 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
             'Quoting': [
                 { label: 'Add a Proposal', eventName: 'addquote' },
                 { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
@@ -71,18 +272,21 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
             'Proposal': [
                 { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
                 { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Submission to Carrier(s)': [
                 { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
@@ -95,108 +299,17 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
     }
 
     get defaultActions() {
-        return [{ label: 'Send Portal Link', eventName: 'sendportallink' }];
+        return [
+            { label: 'Send Portal Link', eventName: 'sendportallink' }
+        ];
     }
 
     get columns() {
-        return [
-            {
-                label: 'Tag',
-                fieldName: 'tagValue',
-                type: 'customTag',
-                sortable: true,
-                initialWidth: 130,
-                typeAttributes: {
-                    tagValue: { fieldName: 'tagValue' }
-                },
-                hideDefaultActions: true
-            },
-            {
-                label: 'Status',
-                fieldName: 'VRNA__Status__c',
-                type: 'customStage',
-                sortable: true,
-                initialWidth: 150,
-                typeAttributes: {
-                    stageValue: { fieldName: 'VRNA__Status__c' }
-                },
-                hideDefaultActions: true
-            },
-            {
-                label: 'Policy',
-                fieldName: 'policyLink',
-                type: 'url',
-                wrapText: true,
-                sortable: true,
-                typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
-            },
-            { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
-            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
-            {
-                label: 'Renewal Premium',
-                fieldName: 'premiumAmount',
-                type: 'premiumCell',
-                wrapText: true,
-                cellAttributes: { alignment: 'right' },
-                typeAttributes: {
-                    premiumAmount: { fieldName: 'premiumAmount' },
-                    premiumChange: { fieldName: 'premiumChange' },
-                    changeClass: { fieldName: 'changeClass' },
-                    premiumAmountClass: { fieldName: 'premiumAmountClass' }
-                }
-            },
-            {
-                label: 'Risk Flags',
-                fieldName: 'priorRiskFlags',
-                type: 'text',
-                wrapText: true
-            },
-            {
-                label: 'Carrier',
-                fieldName: 'carrierDisplay',
-                type: 'carrierLink', // custom type for hyperlink logic
-                sortable: true,
-                typeAttributes: {
-                    carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
-                    carrierDisplay: { fieldName: 'carrierDisplay' },
-                    policyNumber: { fieldName: 'policyNumber' } // Pass policy number
-                },
-                wrapText: true
-            },
-            {
-                label: 'Summary',
-                fieldName: 'policySummary',
-                type: 'policySummaryCell',
-                hideDefaultActions: true,
-                wrapText: true,
-                typeAttributes: {
-                    policySummary: { fieldName: 'policySummary' },
-                    renewalSummary: { fieldName: 'comparisonSummary' },
-                    renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
-                }
-            },
-            {
-                label: 'Activities',
-                fieldName: 'communication',
-                type: 'communicationButton',
-                hideDefaultActions: true,
-                typeAttributes: {
-                    rowId: { fieldName: 'Id' }
-                }
-            },
-            {
-                label: "Next Actions",
-                fieldName: "nextBestActions",
-                type: "nextActionCell",
-                wrapText: true,
-                initialWidth: 210,
-                hideDefaultActions: true,
-                typeAttributes: {
-                    rowId: { fieldName: 'Id' },
-                    actionButtons: { fieldName: 'nextBestActions' }
-                }
-            }
-        ];
+        // If we need to config columns per accordion, we can leverage tableSelector
+        if (this.tableSelector === 'renewed') {
+            return RENEWED_COLUMNS;
+        }
+        return COLUMNS;
     }
 
     get processedPolicies() {
@@ -326,6 +439,9 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
                     this.handleViewSupersededPolicy(policy.VRNA__Superseded_By__c, event.detail.rowId);
                 }
                 break;
+            case 'updatefollowup':
+                this.handleOpenUpdateFollowUpModal();
+                break;
             case 'quoteassist':
                 this.handleOpenQuoteAssistModal();
                 break;
@@ -369,6 +485,16 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
 
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
+        this.refreshTable();
+    }
+
+    handleOpenUpdateFollowUpModal() {
+        this.modals.updateFollowUp = true;
+        logInteraction({ actionName: 'Update Follow Up Button', apiPath: 'Renewal_Pipeline', description: 'Update Follow Up button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseUpdateFollowUpModal() {
+        this.modals.updateFollowUp = false;
         this.refreshTable();
     }
 
@@ -478,6 +604,30 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
         }
     }
 
+    async handleUpdateFollowUp(event) {
+        this.loading = true;
+        const updateFollowUpData = event.detail.updateFollowUpData;
+        try {
+            await updateFollowUp({
+                requestDto: updateFollowUpData,
+            });
+            this.showToast(
+                'Success',
+                'Follow up updated successfully',
+                'success'
+            );
+            this.handleCloseUpdateFollowUpModal();
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error updating follow up: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                'error'
+            );
+        } finally {
+            this.loading = false;
+        }
+    }
+
     async handleSendPortalLink() {
         this.loading = true;
         try {
@@ -566,6 +716,8 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
             'priorExpiredPolicyExpirationDate': 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
             'priorExpiredPolicyPremium': 'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c',
             'carrierDisplay': 'VRNA__Billing_Company__r.Name',
+            'followUpDate': 'Policy_Follow_Up_Date__c',
+            'followUpReason': 'Policy_Follow_Up_Reason__c',
         };
 
         const mappedField = fieldMapping[fieldName] || fieldName;
@@ -574,6 +726,8 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
         this.sortDirection = sortDirection;
         // Dispatch sort event to parent component
         const sortEvent = new CustomEvent('sortchange', {
+            bubbles: true,
+            composed: true,
             detail: {
                 sortBy: mappedField,
                 sortDirection: sortDirection

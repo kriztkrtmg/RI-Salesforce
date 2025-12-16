@@ -1,9 +1,9 @@
 /**
- * @description       :
+ * @description       : Handles the proposed carriers and proposal policies.
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 11-11-2025
- * @last modified by  : Prakash Kafle
+ * @last modified on  : 12-15-2025
+ * @last modified by  : Ranjan Koirala
  **/
 public with sharing class RI_ProposedCarrier {
     public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status.';
@@ -265,6 +265,7 @@ public with sharing class RI_ProposedCarrier {
         /**
          * @description Builds the record type map.
          * It builds the record type map for the policy record types "Prospective_PL" and "Prospective_P_C".
+         * Uses UTILS_RecordTypeCache to avoid repeated queries.
          */
         private void buildRecordTypeMap() {
             Set<String> policyRecordTypes = new Set<String>{
@@ -274,15 +275,16 @@ public with sharing class RI_ProposedCarrier {
                 'Remarket_PL'
             };
             recordTypeIdMap = new Map<Id, String>();
-            if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.RecordType.isAccessible()) {
+            if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
                 return;
             }
-            for (RecordType rt : [
-                SELECT Id, DeveloperName
-                FROM RecordType
-                WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName IN :policyRecordTypes
-            ]) {
-                recordTypeIdMap.put(rt.Id, rt.DeveloperName);
+            // Use cached record types instead of querying
+            Map<Id, RecordType> allPolicyRecordTypes = UTILS_RecordTypeCache.getRecordTypesById('VRNA__Policy__c');
+            for (Id rtId : allPolicyRecordTypes.keySet()) {
+                RecordType rt = allPolicyRecordTypes.get(rtId);
+                if (policyRecordTypes.contains(rt.DeveloperName)) {
+                    recordTypeIdMap.put(rt.Id, rt.DeveloperName);
+                }
             }
         }
 

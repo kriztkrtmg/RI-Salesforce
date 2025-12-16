@@ -13,6 +13,7 @@ import customStage from './ri_customStage.html';
 import carrierLink from './ri_carrierLink.html';
 import communicationCell from './ri_communicationCell.html';
 import premiumCell from './ri_premiumCell.html';
+import producerAccountManagerCell from './ri_producerAccountManagerCell.html';
 
 export default class RI_RenewalPipelineDatatable extends LightningDatatable {
     static get customTypes() {
@@ -70,6 +71,14 @@ export default class RI_RenewalPipelineDatatable extends LightningDatatable {
                     'premiumChange',
                     'changeClass',
                     'premiumAmountClass'
+                ]
+            },
+            producerAndAccountManager: {
+                template: producerAccountManagerCell,
+                standardCellLayout: true,
+                typeAttributes: [
+                    'producer',
+                    'accountManager'
                 ]
             }
         };

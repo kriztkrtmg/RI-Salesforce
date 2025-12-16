@@ -9,8 +9,12 @@
   @last modified on  : 04-16-2025
 -->
 <template>
-    <lightning-card title={widgetTitle} icon-name={widgetIcon}>
-        <div class="slds-p-around_medium slds-box">
+	<div class="component-header">
+		<lightning-icon icon-name={widgetIcon} size="large" class="header-icon"></lightning-icon>
+		<h2 class="header-title">{widgetTitle}</h2>
+	</div>
+    <lightning-card>
+        <div class="slds-card__body slds-card__body_inner card-content">
             <lightning-combobox
                 name="templateSelect"
                 label="Select Template"
@@ -85,13 +89,15 @@
                         </template>
                         <br/>
 
-                        <lightning-button 
-                            variant="brand" 
-                            label="Create Submission" 
-                            onclick={createSubmission}
-                            disabled={disallowSubmission}
-                            class="slds-m-top_medium">
-                        </lightning-button>
+                        <div class="button-container">
+                            <lightning-button 
+                                variant="brand" 
+                                label="Create Submission" 
+                                onclick={createSubmission}
+                                disabled={disallowSubmission}
+                                class="slds-m-top_medium">
+                            </lightning-button>
+                        </div>
                     </template>
                 </div>
                 <!--As this component is removed from the utility, removing preview-->

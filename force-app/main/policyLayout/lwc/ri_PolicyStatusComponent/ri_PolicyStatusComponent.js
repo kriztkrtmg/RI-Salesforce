@@ -19,14 +19,11 @@ export default class Ri_PolicyStatusComponent extends LightningElement {
         if (data) {
             this.receivedQuoteCount = data.receivedQuoteCounts;
             this.proposalsCount = data.proposalCount;
-            // Total Document Requested = count of all records in the Document_Request__c for that particular PolicyId
-            this.documentsSentCount =
-                data.documentRequestSentCount +
-                data.documentRequestNewCount +
-                data.documentRequestErrorCount +
-                data.documentRequestCompletedCount;
-            // Record count for Document_Request__c.Status__c = Completed
-            this.documentsCompletedCount = data.documentRequestCompletedCount;
+            // Total Document Requested = count of all Document_Item__c records (excluding Cancelled/Deleted)
+            // documentRequestNewCount now contains the total requested count
+            this.documentsSentCount = data.documentRequestNewCount || 0;
+            // Documents Received = count of Document_Item__c with status 'Uploaded' or 'E-Sign Completed'
+            this.documentsCompletedCount = data.documentRequestCompletedCount || 0;
             this.openTasksCount = data.openTasksCount;
         } else if (error) {
             console.error('Error retrieving policy status counts:', error);
