@@ -6,127 +6,25 @@
  * @created 2025
  */
 public with sharing class RI_PremiumCategoryCalculator {
-    // Policy type to premium threshold mappings
-    private static final Map<String, PremiumThresholds> POLICY_TYPE_THRESHOLDS = new Map<String, PremiumThresholds>{
-        // Personal Auto
-        'Personal Auto' => new PremiumThresholds(3200, 1600),
-        // Homeowners
-        'Homeowners' => new PremiumThresholds(5000, 2000),
-        // Dwelling Fire
-        'Dwelling Fire' => new PremiumThresholds(4000, 1900),
-        // Flood
-        'Flood' => new PremiumThresholds(2000, 900),
-        // All other personal department policies
-        'Accident' => new PremiumThresholds(2000, 800),
-        'Animal Liability' => new PremiumThresholds(2000, 800),
-        'Condominium' => new PremiumThresholds(2000, 800),
-        'Earthquake' => new PremiumThresholds(2000, 800),
-        'Excess Flood' => new PremiumThresholds(2000, 800),
-        'Excess Liability' => new PremiumThresholds(2000, 800),
-        'Fine Arts' => new PremiumThresholds(2000, 800),
-        'Glass' => new PremiumThresholds(2000, 800),
-        'Golf Cart' => new PremiumThresholds(2000, 800),
-        'Identity Theft' => new PremiumThresholds(2000, 800),
-        'Installation / Builders Risk' => new PremiumThresholds(2000, 800),
-        'Life' => new PremiumThresholds(2000, 800),
-        'Mobile Homeowners' => new PremiumThresholds(2000, 800),
-        'Motorcycle' => new PremiumThresholds(2000, 800),
-        'Personal & Premises Liability' => new PremiumThresholds(2000, 800),
-        'Personal Inland Marine' => new PremiumThresholds(2000, 800),
-        'Personal Liability' => new PremiumThresholds(2000, 800),
-        'Personal Package' => new PremiumThresholds(2000, 800),
-        'Personal Umbrella' => new PremiumThresholds(2000, 800),
-        'Pet Insurance' => new PremiumThresholds(2000, 800),
-        'Recreational Vehicles' => new PremiumThresholds(2000, 800),
-        'Renters' => new PremiumThresholds(2000, 800),
-        'Scheduled Property' => new PremiumThresholds(2000, 800),
-        'Small Farm/Ranch' => new PremiumThresholds(2000, 800),
-        'Travel' => new PremiumThresholds(2000, 800),
-        'Valuable Papers' => new PremiumThresholds(2000, 800),
-        'Watercraft' => new PremiumThresholds(2000, 800),
-        'Wind Policies' => new PremiumThresholds(2000, 800),
-        'Yacht' => new PremiumThresholds(2000, 800),
-        // General Liability (Commercial Policies)
-        'General Liability' => new PremiumThresholds(4000, 1000),
-        // Worker's Compensation (Commercial Policies)
-        'Worker\'s Compensation' => new PremiumThresholds(5000, 2200),
-        // All others (Commercial & Trucking)
-        'Accountants Professional' => new PremiumThresholds(8000, 2000),
-        'Agricultural Output Program' => new PremiumThresholds(8000, 2000),
-        'Agriculture Liability' => new PremiumThresholds(8000, 2000),
-        'Agriculture Property' => new PremiumThresholds(8000, 2000),
-        'Agriculture Package' => new PremiumThresholds(8000, 2000),
-        'Accident' => new PremiumThresholds(8000, 2000),
-        'Agriculture Scheduled & Unscheduled Personal Property' => new PremiumThresholds(8000, 2000),
-        'Architects Professional' => new PremiumThresholds(8000, 2000),
-        'Artisans' => new PremiumThresholds(8000, 2000),
-        'Aviation' => new PremiumThresholds(8000, 2000),
-        'Boiler And Machinery' => new PremiumThresholds(8000, 2000),
-        'BOP Liability' => new PremiumThresholds(8000, 2000),
-        'BOP Property' => new PremiumThresholds(8000, 2000),
-        'Business Automobile' => new PremiumThresholds(8000, 2000),
-        'Business Owners' => new PremiumThresholds(8000, 2000),
-        'Commercial Articles' => new PremiumThresholds(8000, 2000),
-        'Commercial Cyber And Privacy Liability' => new PremiumThresholds(8000, 2000),
-        'Commercial Fire' => new PremiumThresholds(8000, 2000),
-        'Commercial Inland Marine' => new PremiumThresholds(8000, 2000),
-        'Commercial Output Program' => new PremiumThresholds(8000, 2000),
-        'Commercial Package' => new PremiumThresholds(8000, 2000),
-        'Commercial Property' => new PremiumThresholds(8000, 2000),
-        'Commercial Umbrella' => new PremiumThresholds(8000, 2000),
-        'Computers' => new PremiumThresholds(8000, 2000),
-        'Consulting Agreement' => new PremiumThresholds(8000, 2000),
-        'Contractor\'s Equipment Floater' => new PremiumThresholds(8000, 2000),
-        'Contractors Special Liability' => new PremiumThresholds(8000, 2000),
-        'Crime' => new PremiumThresholds(8000, 2000),
-        'Directors And Officers' => new PremiumThresholds(8000, 2000),
-        'Electronic Data Processing' => new PremiumThresholds(8000, 2000),
-        'Employers Liability' => new PremiumThresholds(8000, 2000),
-        'Employment Practices Liability' => new PremiumThresholds(8000, 2000),
-        'Equine Liability' => new PremiumThresholds(8000, 2000),
-        'Errors And Omissions' => new PremiumThresholds(8000, 2000),
-        'Fiduciary' => new PremiumThresholds(8000, 2000),
-        'Garage And Dealers' => new PremiumThresholds(8000, 2000),
-        'Garage Keepers Legal Liability' => new PremiumThresholds(8000, 2000),
-        'Inland Marine' => new PremiumThresholds(8000, 2000),
-        'Insurance Agents' => new PremiumThresholds(8000, 2000),
-        'Internet Liability' => new PremiumThresholds(8000, 2000),
-        'Joint Apprentice Training Committee' => new PremiumThresholds(8000, 2000),
-        'Kidnap and Ransom' => new PremiumThresholds(8000, 2000),
-        'Lawyers Professional' => new PremiumThresholds(8000, 2000),
-        'Liquor Liability' => new PremiumThresholds(8000, 2000),
-        'Livestock Mortality' => new PremiumThresholds(8000, 2000),
-        'Media Professional' => new PremiumThresholds(8000, 2000),
-        'Medical Professional Liability' => new PremiumThresholds(8000, 2000),
-        'Miscellaneous Professional Liability' => new PremiumThresholds(8000, 2000),
-        'Motor Carrier' => new PremiumThresholds(8000, 2000),
-        'Motor Truck Cargo' => new PremiumThresholds(8000, 2000),
-        'Municipal Fiduciary Liability' => new PremiumThresholds(8000, 2000),
-        'Non Profit Directors & Officers' => new PremiumThresholds(8000, 2000),
-        'Non-Trucking Liability' => new PremiumThresholds(8000, 2000),
-        'Occupational Accident' => new PremiumThresholds(8000, 2000),
-        'Ocean Marine' => new PremiumThresholds(8000, 2000),
-        'Open Cargo' => new PremiumThresholds(8000, 2000),
-        'Owners & Contractors' => new PremiumThresholds(8000, 2000),
-        'Physical Damage' => new PremiumThresholds(8000, 2000),
-        'Physicians And Surgeons' => new PremiumThresholds(8000, 2000),
-        'Pollution Liability' => new PremiumThresholds(8000, 2000),
-        'Railroad Protective Liability' => new PremiumThresholds(8000, 2000),
-        'Retirement Plan' => new PremiumThresholds(8000, 2000),
-        'Self-Funded RX' => new PremiumThresholds(8000, 2000),
-        'Signs' => new PremiumThresholds(8000, 2000),
-        'Social Media' => new PremiumThresholds(8000, 2000),
-        'Special Event' => new PremiumThresholds(8000, 2000),
-        'Special Multi-Peril' => new PremiumThresholds(8000, 2000),
-        'Stop-Loss' => new PremiumThresholds(8000, 2000),
-        'Surety' => new PremiumThresholds(8000, 2000),
-        'Tail Coverage' => new PremiumThresholds(8000, 2000),
-        'Transportation' => new PremiumThresholds(8000, 2000),
-        'Truckers' => new PremiumThresholds(8000, 2000),
-        'Trustee Fiduciary Liability' => new PremiumThresholds(8000, 2000),
-        'Union Liability' => new PremiumThresholds(8000, 2000),
-        'Workplace Violence' => new PremiumThresholds(8000, 2000)
+    // Only policy types with custom thresholds are defined here.
+    // All other policy types will automatically use department-based defaults:
+    // - Department based Personal: High >= 2000, Medium > 800, Low <= 800
+    // - Department based Commercial/Trucking: High >= 8000, Medium >= 2000, Low < 2000
+    // New policy types automatically get correct thresholds without code changes.
+    private static final Map<String, PremiumThresholds> POLICY_TYPE_EXCEPTIONS = new Map<String, PremiumThresholds>{
+        // Personal exceptions (only policy types with custom thresholds)
+        'Personal Auto|Personal' => new PremiumThresholds(3200, 1600),
+        'Homeowners|Personal' => new PremiumThresholds(5000, 2000),
+        'Dwelling Fire|Personal' => new PremiumThresholds(4000, 1900),
+        'Flood|Personal' => new PremiumThresholds(2000, 900),
+        // Commercial exceptions (only policy types with custom thresholds)
+        'General Liability|Commercial' => new PremiumThresholds(4000, 1000),
+        'Worker\'s Compensation|Commercial' => new PremiumThresholds(5000, 2200)
     };
+
+    // Department-based default thresholds
+    private static final PremiumThresholds PERSONAL_DEFAULT = new PremiumThresholds(2000, 800);
+    private static final PremiumThresholds COMMERCIAL_DEFAULT = new PremiumThresholds(8000, 2000);
 
     /**
      * @description Calculates the premium category for each account based on their policies.
@@ -155,34 +53,54 @@ public with sharing class RI_PremiumCategoryCalculator {
     }
 
     /**
-     * @description Determines the category for a single policy based on its type and premium amount.
-     * Uses the predefined thresholds for different policy types to categorize the policy
-     * as High, Medium, or Low based on the premium amount.
+     * @description Determines the category for a single policy based on its type, department, and premium amount.
+     * checks for custom thresholds first, then uses department-based defaults.
      *
      * @param policy The policy record to categorize
-     * @return Category string (High, Medium, or Low) based on policy type and premium amount
+     * @return Category string (High, Medium, or Low) based on policy type, department, and premium amount
      */
     public static String getPolicyCategory(VRNA__Policy__c policy) {
         if (policy.VRNA__Policy_Type__c == null || policy.VRNA__Initial_Premium_Amount__c == null) {
             return 'Low';
         }
 
-        PremiumThresholds thresholds = getThresholdsForPolicyType(policy.VRNA__Policy_Type__c);
+        PremiumThresholds thresholds = getThresholdsForPolicyType(
+            policy.VRNA__Policy_Type__c,
+            policy.VRNA__Department__c
+        );
         return categorizeByPremium(policy.VRNA__Initial_Premium_Amount__c, thresholds);
     }
 
     /**
-     * @description Gets premium thresholds for a specific policy type.
+     * @description Gets premium thresholds for a specific policy type and department.
+     * Checks for custom thresholds first, then uses department-based defaults.
+     *
+     * This design ensures:
+     * - New Personal policy types automatically get Personal defaults (2000, 800)
+     * - New Commercial/Trucking policy types automatically get Commercial defaults (8000, 2000)
+     * - Only policy types with custom thresholds need to be added to the custom thresholds map
      *
      * @param policyType The policy type to get thresholds for
-     * @return PremiumThresholds object for the policy type
+     * @param department The department (Personal, Commercial, Trucking, etc.) to get thresholds for
+     * @return PremiumThresholds object for the policy type and department
      */
-    private static PremiumThresholds getThresholdsForPolicyType(String policyType) {
-        PremiumThresholds thresholds = POLICY_TYPE_THRESHOLDS.get(policyType);
+    private static PremiumThresholds getThresholdsForPolicyType(String policyType, String department) {
+        PremiumThresholds thresholds = null;
 
-        // If no specific thresholds found, use default commercial thresholds
+        // Step 1: Check for custom thresholds (exceptions) if department is provided
+        if (String.isNotBlank(department) && String.isNotBlank(policyType)) {
+            String compositeKey = policyType + '|' + department;
+            thresholds = POLICY_TYPE_EXCEPTIONS.get(compositeKey);
+        }
+
+        // Step 2: If no custom thresholds found, use department-based defaults
         if (thresholds == null) {
-            thresholds = new PremiumThresholds(8000, 2000);
+            if (String.isNotBlank(department) && department == 'Personal') {
+                thresholds = PERSONAL_DEFAULT;
+            } else {
+                // Default for Commercial, Trucking, and any other departments
+                thresholds = COMMERCIAL_DEFAULT;
+            }
         }
 
         return thresholds;
