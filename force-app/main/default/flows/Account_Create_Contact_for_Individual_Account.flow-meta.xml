@@ -172,7 +172,7 @@
         <inputAssignments>
             <field>MobilePhone</field>
             <value>
-                <elementReference>$Record.Phone</elementReference>
+                <elementReference>$Record.VRNA__Cell_Phone__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>

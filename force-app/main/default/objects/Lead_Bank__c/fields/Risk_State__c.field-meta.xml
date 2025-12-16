@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Risk_State__c</fullName>
+    <externalId>false</externalId>
+    <description>The state where the risk is located for this lead bank record.</description>
+    <label>Risk State</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetName>State_ISO_Code</valueSetName>
+    </valueSet>
+</CustomField>

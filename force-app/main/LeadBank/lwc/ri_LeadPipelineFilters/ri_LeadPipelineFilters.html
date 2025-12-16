@@ -1,0 +1,175 @@
+<!--
+  @description       : Filter component for Lead Pipeline
+  @author            :  Prakash Kafle
+  @group             : LeadBank
+  @last modified on  : 12-15-2025
+  @last modified by  : Sumee
+-->
+<template>
+  <h2 class="slds-text-heading_medium slds-m-bottom_medium"><strong>Apply Filters:</strong></h2>
+
+    <!-- Error Message Display -->
+  <template if:true={errorMessage}>
+    <div class="error-container">
+      <lightning-icon icon-name="utility:error" size="small" variant="error" class="error-icon"></lightning-icon>
+      <span class="error-message">{errorMessage}</span>
+    </div>
+  </template>
+
+  <lightning-accordion allow-multiple-sections-open
+                       onsectiontoggle={handleSectionToggle}
+                       active-section-name={activeFilterSections}>
+
+    <!-- Effective Date Filter -->
+    <lightning-accordion-section name="effectiveDate" label="Effective Date">
+      <div class="slds-grid slds-gutters">
+        <div class="slds-col">
+          <lightning-input 
+            type="date" 
+            name="effectiveDateFromFilter" 
+            label="From" 
+            value={localFilters.effectiveDateFromFilter}
+            onchange={handleFilterChange}>
+          </lightning-input>
+        </div>
+        <div class="slds-col">
+          <lightning-input 
+            type="date" 
+            name="effectiveDateToFilter" 
+            label="To" 
+            value={localFilters.effectiveDateToFilter}
+            onchange={handleFilterChange}>
+          </lightning-input>
+        </div>
+      </div>
+    </lightning-accordion-section>
+
+    <!-- Added Date Filter -->
+    <lightning-accordion-section name="addedDate" label="Added Date">
+      <div class="slds-grid slds-gutters">
+        <div class="slds-col">
+          <lightning-input 
+            type="date" 
+            name="addedDateFromFilter"
+            label="From" 
+            value={localFilters.addedDateFromFilter}
+            onchange={handleFilterChange}>
+          </lightning-input>
+        </div>
+        <div class="slds-col">
+          <lightning-input 
+            type="date" 
+            name="addedDateToFilter" 
+            label="To" 
+            value={localFilters.addedDateToFilter}
+            onchange={handleFilterChange}>
+          </lightning-input>
+        </div>
+      </div>
+    </lightning-accordion-section>
+
+    <!-- Department Filter -->
+    <lightning-accordion-section name="department" label="Department">
+      <div class="slds-form-element">
+        <lightning-dual-listbox
+          name="departmentFilter"
+          label="Select Department"
+          source-label="Available"
+          selected-label="Selected"
+          options={departmentOptions}
+          value={localFilters.departmentFilter}
+          onchange={handleFilterChange}>
+        </lightning-dual-listbox>
+      </div>
+    </lightning-accordion-section>
+
+    <!-- Line of Business Filter -->
+    <lightning-accordion-section name="lob" label="Line of Business">
+      <div class="slds-form-element">
+        <lightning-input 
+          type="search" 
+          label="Search LOB" 
+          placeholder="Search LOB..."
+          onchange={handleLobSearch}>
+        </lightning-input>
+        <lightning-dual-listbox
+          name="lobFilter"
+          label="Select Lines of Business"
+          source-label="Available"
+          selected-label="Selected"
+          options={lobOptions}
+          value={localFilters.lobFilter}
+          onchange={handleFilterChange}>
+        </lightning-dual-listbox>
+      </div>
+    </lightning-accordion-section>
+
+    <!-- Risk State Filter -->
+    <lightning-accordion-section name="riskState" label="Risk State">
+      <div class="slds-form-element">
+        <lightning-input 
+          type="search" 
+          label="Search Risk State" 
+          placeholder="Search Risk State..."
+          onchange={handleRiskStateSearch}>
+        </lightning-input>
+        <lightning-dual-listbox
+          name="riskStateFilter"
+          label="Select Risk States"
+          source-label="Available"
+          selected-label="Selected"
+          options={riskStateOptions}
+          value={localFilters.riskStateFilter}
+          onchange={handleFilterChange}>
+        </lightning-dual-listbox>
+      </div>
+    </lightning-accordion-section>
+
+    <!-- Tag Filter -->
+    <lightning-accordion-section name="tag" label="Tag">
+      <div class="slds-form-element">
+        <lightning-dual-listbox
+          name="tagFilter"
+          label="Select Tags"
+          source-label="Available"
+          selected-label="Selected"
+          options={tagOptions}
+          value={localFilters.tagFilter}
+          onchange={handleFilterChange}>
+        </lightning-dual-listbox>
+      </div>
+    </lightning-accordion-section>
+
+    <!-- Status Filter -->
+    <lightning-accordion-section name="status" label="Status">
+      <div class="slds-form-element">
+        <lightning-dual-listbox
+          name="statusFilter"
+          label="Select Status"
+          source-label="Available"
+          selected-label="Selected"
+          options={statusOptions}
+          value={localFilters.statusFilter}
+          onchange={handleFilterChange}>
+        </lightning-dual-listbox>
+      </div>
+    </lightning-accordion-section>
+
+  </lightning-accordion>
+
+  <!-- Filter Action Buttons -->
+  <div class="filter-button-container slds-m-top_medium">
+    <lightning-button 
+      variant="neutral" 
+      label="Reset Filters" 
+      title="Reset Filters" 
+      onclick={handleResetFilters}>
+    </lightning-button>
+    <lightning-button 
+      variant="success" 
+      label="Apply Filters" 
+      title="Apply Filters" 
+      onclick={handleApplyFilters}>
+    </lightning-button>
+  </div>
+</template>

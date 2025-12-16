@@ -18,11 +18,12 @@ import { refreshApex } from '@salesforce/apex';
 export default class RI_Notes extends LightningElement {
     @api recordId;
     @api objectApiName;
+    @api modalMode = false; // When true, show only the form without the list
     @track notes = [];
     @track showAddForm = false;
     newNoteTitle = '';
     newNoteContent = '';
-    newNotePriority = '';
+    newNotePriority = 'Medium';
     recentNotes = [];
     allNotes = [];
     showModal = false;
@@ -97,6 +98,19 @@ export default class RI_Notes extends LightningElement {
     formats = ["font", "size", "bold", "italic", "underline", "list", "indent", "align", "link", "table", "color"];
 
     wiredRecentNotesResult;
+
+    get formWrapperClass() {
+        return this.modalMode 
+            ? 'slds-p-around_medium' 
+            : 'slds-box slds-theme_default slds-m-top_medium';
+    }
+
+    connectedCallback() {
+        // In modal mode, automatically show the form
+        if (this.modalMode) {
+            this.showAddForm = true;
+        }
+    }
 
     @wire(getRecentNotes, { recordId: '$recordId' })
     wiredRecentNotes(result) {
@@ -291,7 +305,11 @@ export default class RI_Notes extends LightningElement {
         }
         
         if (!this.newNotePriority) {
-            this.priorityError = 'Please select a priority';
+            const priorityCombo = this.template.querySelector('lightning-combobox[data-id="priority"]');
+            if (priorityCombo) {
+                // Trigger the base component's required validation message
+                priorityCombo.reportValidity();
+            }
             isValid = false;
         }
         
@@ -299,12 +317,15 @@ export default class RI_Notes extends LightningElement {
     }
 
     async saveNote() {
+        // Validate required fields before entering try/finally,
+        // so we don't close the modal when validation fails.
+        if (!this.validateFields()) {
+            return;
+        }
+
+        let saveSucceeded = false;
+
         try {
-            // Validate required fields
-            if (!this.validateFields()) {
-                return;
-            }
-    
             this.loading = true;
             this.loadingMessage = 'Saving note...';
     
@@ -317,33 +338,29 @@ export default class RI_Notes extends LightningElement {
                 isHighlight: this.isHighlightChecked,
                 shareWithAgent: this.shareWithAgent
             };
+
             // Save the note record
             const result = await saveNoteRecord({ params: noteData });
             if (result) {
+                saveSucceeded = true;
                 this.noteId = result.Id;
+
                 // Upload documents using the child component with unified sharing control
                 const documentUploader = this.template.querySelector('c-ri_document-uploader');
                 if (documentUploader) {
                     try {
-                        // Check if there are files to upload
                         const hasFiles = await documentUploader.checkIfHasFiles();
                         if (hasFiles) {
-                            // Pass the sharing preference to the document uploader
-                            // This will be used by the document uploader to set sharing metadata
                             documentUploader.shareDocumentWithAgent = this.shareWithAgent;
                             console.log('Notes component - Setting shareWithAgent on document uploader:', this.shareWithAgent);
                             
-                            // For UW submissions
                             if (this.isUnderwritingSubmission) {
-                                // Pass the note ID as additional metadata for document linking
                                 documentUploader.noteId = this.noteId;
                                 documentUploader.recordId = this.recordId;
                                 documentUploader.objectApiName = this.objectApiName;
                                 documentUploader.isErrorAndOmissionChecked = true;
                                 await documentUploader.uploadAllFiles();
-            
                             } else {
-                                // For Policy pages, upload to the note record (Notes tab)
                                 documentUploader.recordId = this.noteId;
                                 documentUploader.objectApiName = this.objectApiName;
                                 documentUploader.isErrorAndOmissionChecked = true;
@@ -358,10 +375,8 @@ export default class RI_Notes extends LightningElement {
     
                 // Refresh the notes list
                 if (this.isPolicyPage) {
-                    // For policy pages, manually refresh with sharing
                     await this.loadNotesWithSharing();
                 } else {
-                    // For non-policy pages, use wire refresh
                     await refreshApex(this.wiredRecentNotesResult);
                 }
                 
@@ -377,8 +392,10 @@ export default class RI_Notes extends LightningElement {
         } finally {
             this.loading = false;
             this.loadingMessage = '';
-            // Fire event to close parent modal always
-            this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
+            // Only close parent modal if save actually succeeded
+            if (saveSucceeded) {
+                this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
+            }
         }
     }
 

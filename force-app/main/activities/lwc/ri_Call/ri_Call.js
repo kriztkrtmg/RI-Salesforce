@@ -245,6 +245,13 @@ export default class RiCall extends LightningElement {
 		}
 
 		const status = this.policyStatus.toLowerCase();
+		
+		// Special case: Policy Review status should map to Policy Review (Risk Review Call)
+		if (status === "policy review") {
+			this.callPurpose = "Risk Review Call";
+			return;
+		}
+
 		for (const { keyword, purpose } of STATUS_CALL_PURPOSE_MAP) {
 			if (status.includes(keyword)) {
 				this.callPurpose = purpose;
