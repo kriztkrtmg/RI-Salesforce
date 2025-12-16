@@ -5,7 +5,6 @@
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Email Address</label>
-    <length>255</length>
     <required>true</required>
     <type>Email</type>
     <unique>true</unique>
