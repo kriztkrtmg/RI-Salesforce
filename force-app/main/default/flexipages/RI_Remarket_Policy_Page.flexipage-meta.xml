@@ -222,25 +222,6 @@
                 </componentInstanceProperties>
                 <componentName>ri_documentManager</componentName>
                 <identifier>c_ri_documentManager3</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.RNG_Beta_User_Visibility}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_DocumentUploadPage</componentName>
-                <identifier>c_ri_DocumentUploadPage</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_DocumentsDetailPage</componentName>
-                <identifier>c_ri_DocumentsDetailPage3</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-f2180bbf-b813-46da-a3cb-7ca7e39787c8</name>
