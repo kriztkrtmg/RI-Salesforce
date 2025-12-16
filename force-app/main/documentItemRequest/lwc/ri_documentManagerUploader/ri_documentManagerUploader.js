@@ -38,6 +38,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
     @track currentFileNotes = '';
     @track documentTypeOptions = [];
     @track groupedFilesByType = []; // Grouped files by document type
+    @track isDragOver = false;
 
     _preselectedGenCode = null;
 
@@ -112,7 +113,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
     }
 
     handleFileNotesChange(event) {
-        this.fileNotes = event.detail.value;
+        this.currentFileNotes = event.detail.value;
     }
 
     getDocumentTypeLabel(value) {
@@ -123,51 +124,87 @@ export default class RiDocumentManagerUploader extends LightningElement {
         return option ? option.label : value;
     }
 
+
+    handleDragOver(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.isDragOver = true;
+    }
+
+    handleDragLeave(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.isDragOver = false;
+    }
+
+    handleDrop(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.isDragOver = false;
+
+        if (!this.currentDocumentType || this.currentDocumentType === '') {
+            this.fileError = 'Please select a document type before adding files';
+            return;
+        }
+
+        const files = event.dataTransfer.files;
+        if (files && files.length > 0) {
+            this.processFiles(files);
+        }
+    }
+
     handleFileChange(event) {
         const files = event.target.files;
         if (files && files.length > 0) {
-            if (!this.currentDocumentType || this.currentDocumentType === '') {
-                this.fileError = 'Please select a document type before adding files';
-                event.target.value = '';
-                return;
+            this.processFiles(files);
+            // Clear the file input
+            const fileInput = event.target;
+            if (fileInput) {
+                fileInput.value = '';
             }
+        }
+    }
 
-            const noteText = (this.currentFileNotes || '').trim();
-            const documentTypeLabel = this.getDocumentTypeLabel(this.currentDocumentType);
+    processFiles(files) {
+        if (!this.currentDocumentType || this.currentDocumentType === '') {
+            this.fileError = 'Please select a document type before adding files';
+            return;
+        }
 
-            // Convert FileList to Array
-            const newFiles = Array.from(files).map(file => ({
-                name: file.name,
-                file: file,
-                extension: file.name.includes('.') ? file.name.split('.').pop() : '',
+        const noteText = (this.currentFileNotes || '').trim();
+        const documentTypeLabel = this.getDocumentTypeLabel(this.currentDocumentType);
+
+        // Convert FileList to Array
+        const newFiles = Array.from(files).map(file => ({
+            name: file.name,
+            file: file,
+            extension: file.name.includes('.') ? file.name.split('.').pop() : '',
+            documentType: this.currentDocumentType,
+            documentTypeLabel: documentTypeLabel,
+            notes: noteText,
+            id: `${this.currentDocumentType}_${file.name}_${Date.now()}_${Math.random()}`
+        }));
+
+        // Find or create group for this document type
+        let group = this.groupedFilesByType.find(g => g.documentType === this.currentDocumentType);
+        if (!group) {
+            group = {
                 documentType: this.currentDocumentType,
                 documentTypeLabel: documentTypeLabel,
-                notes: noteText,
-                id: `${this.currentDocumentType}_${file.name}_${Date.now()}_${Math.random()}`
-            }));
-
-            // Find or create group for this document type
-            let group = this.groupedFilesByType.find(g => g.documentType === this.currentDocumentType);
-            if (!group) {
-                group = {
-                    documentType: this.currentDocumentType,
-                    documentTypeLabel: documentTypeLabel,
-                    files: []
-                };
-                this.groupedFilesByType = [...this.groupedFilesByType, group];
-            }
-
-            // Add files to the group
-            group.files = [...group.files, ...newFiles];
-            this.groupedFilesByType = [...this.groupedFilesByType];
-
-            // Clear the file input and notes
-            event.target.value = '';
-            this.currentFileNotes = '';
-
-            // Clear any previous errors
-            this.fileError = '';
+                files: []
+            };
+            this.groupedFilesByType = [...this.groupedFilesByType, group];
         }
+
+        // Add files to the group
+        group.files = [...group.files, ...newFiles];
+        this.groupedFilesByType = [...this.groupedFilesByType];
+
+        // Clear notes after adding files
+        this.currentFileNotes = '';
+
+        // Clear any previous errors
+        this.fileError = '';
     }
 
     handleRemoveFile(event) {
@@ -210,9 +247,23 @@ export default class RiDocumentManagerUploader extends LightningElement {
             // Indicate in logs that a bulk upload is starting
             // Note: uses Logger on the server side via the uploadSingleFile call chain.
             await this.uploadFilesSequentially(allFiles);
+            
+            // Clear state after successful upload
             this.groupedFilesByType = [];
             this.currentDocumentType = '';
             this.currentFileNotes = '';
+            
+            // Clear file input safely
+            try {
+                const fileInput = this.template.querySelector('.upload-file-input');
+                if (fileInput) {
+                    // Clear the lightning-input value
+                    fileInput.value = '';
+                }
+            } catch (error) {
+                console.error('Error clearing file input:', error);
+            }
+            
             // Success - parent will handle closing modal via uploadsuccess event
         } catch (error) {
             this.showToast('Error', error.message, 'error');
