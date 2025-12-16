@@ -36,9 +36,59 @@
 
 /* Ensure lightning-card has visible border */
 lightning-card {
-	display: block;
+	display: flex;
+	flex-direction: column;
 	border: 1px solid #e5e5e5;
 	border-radius: 4px;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+	max-height: calc(100vh - 200px);
+	overflow: hidden;
+}
+
+/* Make card body scrollable */
+lightning-card .slds-card__body {
+	flex: 1;
+	overflow-y: auto;
+	overflow-x: hidden;
+	min-height: 0;
+}
+
+/* Ensure component host doesn't overflow */
+:host {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	overflow: hidden;
+}
+
+/* Two-column layout for large screens */
+.submission-layout {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.submission-column {
+	width: 100%;
+	margin-top: 15px;
+}
+
+/* On large screens, show two columns side by side */
+@media (min-width: 1024px) {
+	.submission-layout {
+		flex-direction: row;
+		align-items: flex-start;
+		gap: 1.5rem;
+	}
+	
+	.submission-details-column {
+		flex: 0 0 48%;
+		max-width: 48%;
+	}
+	
+	.agent-details-column {
+		flex: 0 0 48%;
+		max-width: 48%;
+	}
 }
 
