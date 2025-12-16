@@ -69,6 +69,17 @@ public without sharing class RI_DocumentItemService {
         }
 
         try {
+            // Collect gen codes to query mappers in bulk
+            Set<String> genCodes = new Set<String>();
+            for (DocumentItemRequest req : requests) {
+                if (String.isNotBlank(req.vdocsGenCode)) {
+                    genCodes.add(req.vdocsGenCode);
+                }
+            }
+
+            // Query Document_Mapper__c records by gen code
+            Map<String, Document_Mapper__c> mapperByGenCode = RI_DocumentMapperService.getMappersByGenCode(genCodes);
+
             List<Document_Item__c> itemsToInsert = new List<Document_Item__c>();
 
             for (DocumentItemRequest req : requests) {
@@ -103,6 +114,41 @@ public without sharing class RI_DocumentItemService {
                 item.Source__c = source;
                 item.Request_Date__c = DateTime.now();
                 item.Requested_By__c = UserInfo.getUserId();
+
+                // If mapper not already set in request, find it by gen code and apply mapper properties
+                if (req.mapperId == null && String.isNotBlank(req.vdocsGenCode)) {
+                    Document_Mapper__c mapper = mapperByGenCode.get(req.vdocsGenCode);
+                    if (mapper != null) {
+                        // Apply mapper properties, but preserve request values if they were explicitly set
+                        String fallbackDocType = String.isNotBlank(req.documentType)
+                            ? req.documentType
+                            : mapper.Document_Label__c;
+                        RI_DocumentMapperService.applyMapperToDocumentItem(item, mapper, fallbackDocType);
+
+                        // Override with request values if they were explicitly provided (non-null)
+                        if (req.description != null) {
+                            item.Document_Description__c = req.description;
+                        }
+                        if (req.isInternal != null) {
+                            item.Is_Internal__c = req.isInternal;
+                        }
+                        if (req.needsESign != null) {
+                            item.Needs_ESign__c = req.needsESign;
+                        }
+                        if (req.isRequired != null) {
+                            item.Is_Required__c = req.isRequired;
+                        }
+                        if (req.agentLabel != null) {
+                            item.Agent_Document_Label__c = req.agentLabel;
+                        }
+                        if (req.customerLabel != null) {
+                            item.Customer_Document_Label__c = req.customerLabel;
+                        }
+                    }
+                } else if (req.mapperId != null) {
+                    // Mapper ID was provided in request, just set it on the item
+                    RI_DocumentMapperService.setMapperIdOnItem(item, req.mapperId);
+                }
 
                 itemsToInsert.add(item);
             }

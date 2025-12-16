@@ -163,6 +163,7 @@ public without sharing class RI_VDocsDocumentItemService {
      * @param existingDocIds Set of existing vdocs doc IDs to skip
      * @return List of Document_Item__c records to insert
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static List<Document_Item__c> createDocumentItemsFromVdocs(
         List<RI_SynergyDocumentSearchResponseDto> vdocsDocuments,
         Id parentId,
@@ -171,13 +172,35 @@ public without sharing class RI_VDocsDocumentItemService {
     ) {
         List<Document_Item__c> itemsToInsert = new List<Document_Item__c>();
 
+        // Collect all gen codes to query mappers in bulk
+        Set<String> genCodes = new Set<String>();
+        for (RI_SynergyDocumentSearchResponseDto vdoc : vdocsDocuments) {
+            if (!existingDocIds.contains(vdoc.docId)) {
+                String genCode = String.isNotBlank(vdoc.docType) ? vdoc.docType : 'OTH';
+                genCodes.add(genCode);
+            }
+        }
+
+        // Query Document_Mapper__c records by gen code
+        Map<String, Document_Mapper__c> mapperByGenCode = RI_DocumentMapperService.getMappersByGenCode(genCodes);
+
         for (RI_SynergyDocumentSearchResponseDto vdoc : vdocsDocuments) {
             // Skip if document item already exists for this vdocs doc ID
             if (existingDocIds.contains(vdoc.docId)) {
                 continue;
             }
 
+            String genCode = String.isNotBlank(vdoc.docType) ? vdoc.docType : 'OTH';
+            Document_Mapper__c mapper = mapperByGenCode.get(genCode);
+
+            // Get fallback document type
+            String fallbackDocType = getDocumentTypeFromVdoc(vdoc);
+
             Document_Item__c item = createDocumentItemFromVdoc(vdoc, parentId, parentType);
+
+            // Apply mapper properties to document item
+            RI_DocumentMapperService.applyMapperToDocumentItem(item, mapper, fallbackDocType);
+
             itemsToInsert.add(item);
         }
 
@@ -189,7 +212,7 @@ public without sharing class RI_VDocsDocumentItemService {
      * @param vdoc VDocs document response
      * @param parentId ID of the parent record
      * @param parentType Type of parent
-     * @return Document_Item__c record
+     * @return Document_Item__c record (mapper properties should be applied separately)
      */
     private static Document_Item__c createDocumentItemFromVdoc(
         RI_SynergyDocumentSearchResponseDto vdoc,
@@ -214,20 +237,9 @@ public without sharing class RI_VDocsDocumentItemService {
         // Set gen code
         item.VDocs_GenCode__c = String.isNotBlank(vdoc.docType) ? vdoc.docType : 'OTH';
 
-        // Set document type and labels
-        String docType = getDocumentTypeFromVdoc(vdoc);
-        item.Document_Type__c = docType;
-        item.Agent_Document_Label__c = docType;
-        item.Customer_Document_Label__c = docType;
-
-        // Set description and notes
+        // Set description and notes (will be overridden by mapper if found)
         item.Document_Description__c = vdoc.description;
         item.Notes__c = vdoc.notes;
-
-        // Set default values
-        item.Is_Internal__c = false;
-        item.Needs_ESign__c = false;
-        item.Is_Required__c = false;
 
         return item;
     }

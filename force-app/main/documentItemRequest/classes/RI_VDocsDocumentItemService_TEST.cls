@@ -31,6 +31,47 @@ private class RI_VDocsDocumentItemService_TEST {
         testPolicy.VRNA__Department__c = 'Personal';
         testPolicy.VRNA__Policy_Type__c = 'Homeowners';
         insert testPolicy;
+
+        // Create Document_Mapper__c records for test gen codes
+        List<Document_Mapper__c> mappers = new List<Document_Mapper__c>{
+            new Document_Mapper__c(
+                Document_Label__c = 'Signed Application',
+                VDocs_GenCode__c = 'SIGNAPP',
+                Description__c = 'Signed Application Document',
+                Agent_Document_Label__c = 'Signed App (Agent)',
+                Customer_Document_Label__c = 'Signed App (Customer)',
+                Is_Required__c = true,
+                Customer_Facing__c = true,
+                Esign_Requested__c = true
+            ),
+            new Document_Mapper__c(
+                Document_Label__c = 'Proof of Prior',
+                VDocs_GenCode__c = 'AUTOPOP',
+                Description__c = 'Proof of Prior Document',
+                Agent_Document_Label__c = 'Proof of Prior',
+                Customer_Document_Label__c = 'Proof of Prior',
+                Is_Required__c = false,
+                Customer_Facing__c = true,
+                Esign_Requested__c = false
+            ),
+            new Document_Mapper__c(
+                Document_Label__c = 'Carrier Requested Photos',
+                VDocs_GenCode__c = 'PHOTO',
+                Description__c = 'Carrier Requested Photos',
+                Is_Required__c = false,
+                Customer_Facing__c = true,
+                Esign_Requested__c = false
+            ),
+            new Document_Mapper__c(
+                Document_Label__c = 'Other Document',
+                VDocs_GenCode__c = 'OTH',
+                Description__c = 'Other Document',
+                Is_Required__c = false,
+                Customer_Facing__c = false,
+                Esign_Requested__c = false
+            )
+        };
+        insert mappers;
     }
 
     /**
@@ -158,21 +199,66 @@ private class RI_VDocsDocumentItemService_TEST {
         // Then
         System.assertEquals(2, result.size(), 'Should create 2 document items');
 
+        // Query created items with mapper ID field (if it exists)
+        List<Document_Item__c> createdItems = [
+            SELECT
+                Id,
+                Parent_Object_Type__c,
+                VDocs_Document_ID__c,
+                Uploaded_File_Name__c,
+                VDocs_GenCode__c,
+                Document_Type__c,
+                Status__c,
+                Source__c,
+                Agent_Document_Label__c,
+                Customer_Document_Label__c,
+                Is_Required__c,
+                Is_Internal__c,
+                Needs_ESign__c
+            FROM Document_Item__c
+            WHERE Id IN :result
+            ORDER BY VDocs_Document_ID__c
+        ];
+
+        // Get mapper IDs for verification
+        Document_Mapper__c signappMapper = [
+            SELECT Id
+            FROM Document_Mapper__c
+            WHERE VDocs_GenCode__c = 'SIGNAPP'
+            LIMIT 1
+        ];
+        Document_Mapper__c autopopMapper = [
+            SELECT Id
+            FROM Document_Mapper__c
+            WHERE VDocs_GenCode__c = 'AUTOPOP'
+            LIMIT 1
+        ];
+
         // Verify first document item
-        Document_Item__c item1 = result[0];
+        Document_Item__c item1 = createdItems[0];
         System.assertEquals('Policy', item1.Parent_Object_Type__c, 'Parent type should be Policy');
         System.assertEquals('VDOCS001', item1.VDocs_Document_ID__c, 'VDocs doc ID should match');
         System.assertEquals('test1.pdf', item1.Uploaded_File_Name__c, 'File name should match');
         System.assertEquals('SIGNAPP', item1.VDocs_GenCode__c, 'Gen code should match');
-        System.assertEquals('Signed Application', item1.Document_Type__c, 'Document type should be from gen code map');
+        System.assertEquals('Signed Application', item1.Document_Type__c, 'Document type should be from mapper');
         System.assertEquals('Uploaded', item1.Status__c, 'Status should be Uploaded');
         System.assertEquals('VDocs Import', item1.Source__c, 'Source should be VDocs Import');
+        // Verify mapper properties were applied
+        System.assertEquals('Signed App (Agent)', item1.Agent_Document_Label__c, 'Agent label should be from mapper');
+        System.assertEquals(
+            'Signed App (Customer)',
+            item1.Customer_Document_Label__c,
+            'Customer label should be from mapper'
+        );
+        System.assertEquals(true, item1.Is_Required__c, 'Is_Required should be from mapper');
+        System.assertEquals(true, item1.Needs_ESign__c, 'Needs_ESign should be from mapper');
 
         // Verify second document item
-        Document_Item__c item2 = result[1];
+        Document_Item__c item2 = createdItems[1];
         System.assertEquals('VDOCS002', item2.VDocs_Document_ID__c, 'VDocs doc ID should match');
         System.assertEquals('AUTOPOP', item2.VDocs_GenCode__c, 'Gen code should match');
-        System.assertEquals('Proof of Prior', item2.Document_Type__c, 'Document type should be from gen code map');
+        System.assertEquals('Proof of Prior', item2.Document_Type__c, 'Document type should be from mapper');
+        System.assertEquals('Proof of Prior', item2.Agent_Document_Label__c, 'Agent label should be from mapper');
     }
 
     /**
@@ -216,8 +302,28 @@ private class RI_VDocsDocumentItemService_TEST {
 
         // Then
         System.assertEquals(1, result.size(), 'Should create 1 document item');
-        System.assertEquals('Account', result[0].Parent_Object_Type__c, 'Parent type should be Account');
-        System.assertEquals('VDOCS003', result[0].VDocs_Document_ID__c, 'VDocs doc ID should match');
+
+        // Query created item to verify mapper properties
+        Document_Item__c createdItem = [
+            SELECT
+                Id,
+                Parent_Object_Type__c,
+                VDocs_Document_ID__c,
+                VDocs_GenCode__c,
+                Document_Type__c,
+                Agent_Document_Label__c
+            FROM Document_Item__c
+            WHERE Id = :result[0].Id
+        ];
+
+        System.assertEquals('Account', createdItem.Parent_Object_Type__c, 'Parent type should be Account');
+        System.assertEquals('VDOCS003', createdItem.VDocs_Document_ID__c, 'VDocs doc ID should match');
+        System.assertEquals('PHOTO', createdItem.VDocs_GenCode__c, 'Gen code should match');
+        System.assertEquals(
+            'Carrier Requested Photos',
+            createdItem.Document_Type__c,
+            'Document type should be from mapper'
+        );
     }
 
     /**
@@ -357,8 +463,17 @@ private class RI_VDocsDocumentItemService_TEST {
 
         // Then
         System.assertEquals(1, result.size(), 'Should create 1 document item');
-        System.assertEquals('OTH', result[0].VDocs_GenCode__c, 'Gen code should default to OTH');
-        System.assertEquals('Other Document', result[0].Document_Type__c, 'Document type should be from OTH gen code');
+
+        // Query created item to verify mapper properties
+        Document_Item__c createdItem = [
+            SELECT Id, VDocs_GenCode__c, Document_Type__c, Agent_Document_Label__c, Customer_Document_Label__c
+            FROM Document_Item__c
+            WHERE Id = :result[0].Id
+        ];
+
+        System.assertEquals('OTH', createdItem.VDocs_GenCode__c, 'Gen code should default to OTH');
+        System.assertEquals('Other Document', createdItem.Document_Type__c, 'Document type should be from OTH mapper');
+        System.assertEquals('Other Document', createdItem.Agent_Document_Label__c, 'Agent label should be from mapper');
     }
 
     /**
