@@ -1,12 +1,18 @@
 <template>
     <div class="documents-container">
-        <c-ri-_-compliance-documents 
-            account={account} 
-            policy={policy}
+        <c-ri_document-manager 
+            record-id={policy.Id}
+            object-api-name="VRNA__Policy__c"
             is-submitting={isSubmitting}
-            show-back-button
-            oncompleted={handleDocumentsComplete}
             onbackclick={handleBackClick}>
-        </c-ri-_-compliance-documents>
+        </c-ri_document-manager>
+        <div class="slds-m-top_medium slds-text-align_right">
+            <lightning-button
+                label="Complete Submission"
+                variant="brand"
+                onclick={handleCompleteSubmission}
+                disabled={isSubmitting}>
+            </lightning-button>
+        </div>
     </div>
 </template>

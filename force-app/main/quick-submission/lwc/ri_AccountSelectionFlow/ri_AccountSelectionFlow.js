@@ -5,6 +5,7 @@ import { NavigationMixin } from 'lightning/navigation';
 import submitPolicyDetails from '@salesforce/apex/RI_QuickSubmissionService.submitPolicyDetails';
 import getPoliciesByAccountId from '@salesforce/apex/RI_PolicySelector.getPoliciesByAccountId';
 import updateAccountNaics from '@salesforce/apex/RI_NaicsLookupController.updateAccountNaics';
+import getAccountAndPolicyForSubmission from '@salesforce/apex/RI_QuickSubmissionService.getAccountAndPolicyForSubmission';
 
 // Account field references
 import ACCOUNT_NAME from '@salesforce/schema/Account.Name';
@@ -69,6 +70,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     // Preselected policy support
     @api preselectedPolicyId;
     @api preservedPolicyFormData;
+    @api isReadOnlyMode = false;
     @track selectedPolicy = null;
     
     // Selected policy message tracking
@@ -203,6 +205,55 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         // If a preselected account is provided, automatically select it
         if (this.preselectedAccountId && this.preselectedAccountId !== null && this.preselectedAccountId !== undefined) {
             this.selectedAccountId = this.preselectedAccountId;
+        }
+        
+        // If in read-only mode with preselected policy, fetch and select that policy
+        if (this.isReadOnlyMode && this.preselectedPolicyId) {
+            this.initializeReadOnlyPolicy();
+        }
+    }
+    
+    async initializeReadOnlyPolicy() {
+        try {
+            // If preserved policy form data is available, use it
+            if (this.preservedPolicyFormData && this.preservedPolicyFormData.Id === this.preselectedPolicyId) {
+                this.selectedPolicyId = this.preservedPolicyFormData.Id;
+                this.selectedPolicy = this.preservedPolicyFormData;
+                this.showPolicyForm = true;
+                this.showSelectedPolicyMessage = true;
+                
+                // Set department from policy
+                if (this.preservedPolicyFormData.VRNA__Department__c) {
+                    this.department = this.preservedPolicyFormData.VRNA__Department__c;
+                }
+                
+                // Force re-render of policy form
+                this.policyFormKey++;
+                return;
+            }
+            
+            // Otherwise, fetch policy using Apex method
+            const result = await getAccountAndPolicyForSubmission({ 
+                accountId: this.preselectedAccountId, 
+                policyId: this.preselectedPolicyId 
+            });
+            
+            if (result && result.policy) {
+                this.selectedPolicyId = result.policy.Id;
+                this.selectedPolicy = result.policy;
+                this.showPolicyForm = true;
+                this.showSelectedPolicyMessage = true;
+                
+                // Set department from policy
+                if (result.policy.VRNA__Department__c) {
+                    this.department = result.policy.VRNA__Department__c;
+                }
+                
+                // Force re-render of policy form
+                this.policyFormKey++;
+            }
+        } catch (error) {
+            console.error('Error initializing read-only policy:', error);
         }
     }
 
