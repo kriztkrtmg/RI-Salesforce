@@ -6,17 +6,19 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <!-- Document Type Combobox -->
-    <lightning-combobox
-        name="documentType"
-        label="Document Type"
-        value={documentType}
-        placeholder="Select Document Type"
-        options={documentTypeOptions}
-        onchange={handleDocumentTypeChange}
-        class="slds-m-bottom_small"
-        required
-    ></lightning-combobox>
+    <!-- Document Type Combobox - Hide when preselectedGenCode is provided -->
+    <template if:false={hasPreselectedGenCode}>
+        <lightning-combobox
+            name="documentType"
+            label="Document Type"
+            value={documentType}
+            placeholder="Select Document Type"
+            options={documentTypeOptions}
+            onchange={handleDocumentTypeChange}
+            class="slds-m-bottom_small"
+            required
+        ></lightning-combobox>
+    </template>
 
     <!-- File Notes Input -->
     <lightning-textarea

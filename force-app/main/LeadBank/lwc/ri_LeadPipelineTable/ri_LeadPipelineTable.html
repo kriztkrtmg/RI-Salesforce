@@ -1,0 +1,30 @@
+<template>
+    <div class="datatable-wrapper">
+        <c-ri-_-lead-bank-datatable
+            key-field="Id"
+            class="slds-p-around_xx-small fixed-height-table"
+            data={processedPolicies}
+            columns={columns}
+            sorted-by={sortedBy}
+            sorted-direction={sortedDirection}
+            onsort={handleSort}
+            hide-checkbox-column>
+        </c-ri-_-lead-bank-datatable>
+    </div>
+
+    <div class="slds-p-around_xx-small slds-align_absolute-center">
+        <lightning-button
+            label="Previous"
+            class="slds-m-right_small"
+            onclick={handlePreviousPage}
+            disabled={isPreviousPageDisabled}>
+        </lightning-button>
+        <span>Page {pageNumber} of {totalPages}</span>
+        <lightning-button
+            label="Next"
+            onclick={handleNextPage}
+            disabled={isNextPageDisabled}
+            class="slds-m-left_small">
+        </lightning-button>
+    </div>
+</template>

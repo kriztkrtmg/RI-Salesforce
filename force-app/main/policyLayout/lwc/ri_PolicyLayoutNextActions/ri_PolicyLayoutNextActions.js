@@ -8,11 +8,22 @@ import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Is
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 import NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.Name';
 import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
+import CANCELLATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Cancellation_Date__c';
+import DAYS_PAST_CANCELLATION_FIELD from '@salesforce/schema/VRNA__Policy__c.Days_Past_Cancellation__c';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
-const FIELDS = [STATUS_FIELD, RISK_STATE_FIELD, DEPARTMENT_FIELD, RECORD_TYPE_FIELD, NAME_FIELD, EXPIRATION_DATE_FIELD];
+const FIELDS = [
+    STATUS_FIELD,
+    RISK_STATE_FIELD,
+    DEPARTMENT_FIELD,
+    RECORD_TYPE_FIELD,
+    NAME_FIELD,
+    EXPIRATION_DATE_FIELD,
+    CANCELLATION_DATE_FIELD,
+    DAYS_PAST_CANCELLATION_FIELD
+];
 const RENEWAL_STATUSES = ['Remarket CL', 'Remarket PL','Remarket Benefits','Remarket PL LOB','Remarket CL LOB'];
 export default class RiPolicyLayoutNextActions extends LightningElement {
     @api recordId;
@@ -23,6 +34,8 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     _yesCount = 0;
     name;
     expirationDate;
+    cancellationDate;
+    daysPastCancellation;
     @track isLoading = false;
 
     @track modals = {
@@ -43,11 +56,15 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
             this.recordType = getFieldValue(data, RECORD_TYPE_FIELD);
             this.name = getFieldValue(data, NAME_FIELD);
             this.expirationDate = getFieldValue(data, EXPIRATION_DATE_FIELD);
+            this.cancellationDate = getFieldValue(data, CANCELLATION_DATE_FIELD);
+            this.daysPastCancellation = getFieldValue(data, DAYS_PAST_CANCELLATION_FIELD);
         } else if (error) {
             this.status = undefined;
             this.riskState = undefined;
             this.department = undefined;
             this.recordType = undefined;
+            this.cancellationDate = undefined;
+            this.daysPastCancellation = undefined;
         }
     }
 
@@ -55,15 +72,56 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
         return RENEWAL_STATUSES.includes(this.recordType);
     }
 
+    get isWrittenRecord() {
+        return this.recordType && this.recordType.includes('Written');
+    }
+
+    get isWithinCancellationWindow() {
+        if (this.daysPastCancellation === null || this.daysPastCancellation === undefined) {
+            return false;
+        }
+        return Number(this.daysPastCancellation) <= 15;
+    }
+
     get actions() {
-        // All possible actions
-        const allActions = [
+        const startQuoting = { label: 'Start Quoting', eventName: 'exploremarkets' };
+        const addQuote = { label: 'Add a Quote / Proposal', eventName: 'addquote' };
+        const isRemarketRecord =
+            this.recordType && this.recordType.toLowerCase().includes('remarket');
+
+        // Special behavior for Written record types:
+        // Show ONLY Start Quoting and Add a Quote / Proposal when:
+        // - Status = Pending Cancellation, OR
+        // - Status = Cancelled AND within 15 days of cancellation date.
+        if (this.isWrittenRecord) {
+            const isPendingCancellation = this.status === 'Pending Cancellation';
+            const isCancelledInWindow =
+                this.status === 'Cancelled' && this.isWithinCancellationWindow;
+
+            if (isPendingCancellation || isCancelledInWindow) {
+                return [startQuoting, addQuote].map(action => ({
+                    ...action,
+                    variant: 'brand'
+                }));
+            }
+
+            // Written policies outside these conditions: no next-action buttons
+            return [];
+        }
+
+        // All possible actions for non-Written records
+        let allActions = [
             { label: 'Review Renewal', eventName: 'renewalpreparation' },
-            { label: 'Start Quoting', eventName: 'exploremarkets' },
-            { label: 'Add a Quote / Proposal', eventName: 'addquote' },
+            startQuoting,
+            addQuote,
             { label: 'Submit Policy', eventName: 'submitpolicy' },
             { label: 'Mark as Renewed', eventName: 'renew' }
         ];
+
+        // For Remarket record types, do not show "Submit Policy"
+        if (isRemarketRecord) {
+            allActions = allActions.filter(action => action.eventName !== 'submitpolicy');
+        }
 
         // Map statuses to allowed actions
         const allowedActionsByStatus = {
@@ -79,9 +137,12 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
 
         // Filter out renew/renewalpreparation if not a renewal record
         let filteredActions = allActions;
-        // Add "Mark as Lost" button if record type contains "Written"
+        // Add "Mark as Lost" button only for non-Written records
         if (this.recordType && !this.recordType.includes('Written')) {
-            filteredActions.push({ label: 'Mark as Lost', eventName: 'markaslost' });
+            filteredActions = [
+                ...filteredActions,
+                { label: 'Mark as Lost', eventName: 'markaslost' }
+            ];
         }
         if (!this.isRenewalRecord) {
             filteredActions = allActions.filter(
@@ -191,10 +252,12 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
             this.handleCloseMarkAsLostModal();
             this.showToast(
                 'Success',
-                'Policies marked as lost successfully',
+                'Policies marked as lost successfully. Reloading page...',
                 'success'
             );
-            window.location.reload();
+            setTimeout(() => {
+                window.location.reload();
+            }, 3000);
         }).catch((error) => {
             this.showToast(
                 'Error',

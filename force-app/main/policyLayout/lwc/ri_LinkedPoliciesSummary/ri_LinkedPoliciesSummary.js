@@ -28,9 +28,19 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD, ACCOUNT_TYPE_FIELD, ACCOUNT_RECORD_FIELD] })
     wiredPolicy({ error, data }) {
         if (data) {
-            this.accountId = data.fields.VRNA__Account__c.value;
-            this.accountType = data.fields.VRNA__Account__r.value.fields.RecordType.value.fields.Name.value;
-            this.accountRecord = data.fields.VRNA__Account__c.value;
+            // Safely get accountId
+            this.accountId = data.fields.VRNA__Account__c?.value;
+            this.accountRecord = this.accountId;
+            
+            // Safely get accountType with null checks
+            const accountRelationship = data.fields.VRNA__Account__r?.value;
+            if (accountRelationship?.fields?.RecordType?.value?.fields?.Name?.value) {
+                this.accountType = accountRelationship.fields.RecordType.value.fields.Name.value;
+            } else {
+                this.accountType = null;
+            }
+            
+            // Set flow API name based on account type, default to Personal if account type is not accessible
             if (this.accountType && this.accountType.toLowerCase().includes('business')) {
                 this.flowApiName = 'Veruna_Commercial_Track';
             } else {
@@ -38,6 +48,9 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
             }
         } else if (error) {
             this.error = error;
+            this.accountId = undefined;
+            this.accountType = null;
+            this.accountRecord = undefined;
         }
     }
 
@@ -150,7 +163,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
             documentRequestRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/Document_Requests__r/view`,
             claimRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/VRNA__Claims6__r/view`,
             changeRequestRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/VRNA__Change_Requests_Endorsements__r/view`,
-            openTasksRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/Tasks/view`,
+            openTasksRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/OpenActivities/view`,
             statusPillClass: this.getStatusPillClass(policy.status),
             shortEffectiveDate: this.formatShortDate(policy.effectiveDate),
             isFuturePolicy: policy.effectiveDate > new Date(),
@@ -216,7 +229,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     }
 
     get policiesCount() {
-        return this.policies && this.policies.length > 0? `- (${this.policies.length})` : '';
+        return this.policies && this.policies.length > 0? `(${this.policies.length})` : '';
     }
 
     handleSectionToggle(event) {
@@ -288,6 +301,10 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     }
 
     handleAddPolicyClick() {
+        if (!this.accountId) {
+            this.showToast('Error', 'Unable to access Account information. Please ensure you have the necessary permissions.', 'error');
+            return;
+        }
         this.isAddPolicyModalOpen = true;
         this.flowInputVariables = [
             { name: 'varAccountID', type: 'String', value: this.accountId },

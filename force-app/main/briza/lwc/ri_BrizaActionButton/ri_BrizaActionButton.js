@@ -20,7 +20,7 @@ export default class Ri_BrizaActionButton extends LightningElement {
     }
 
     get getQuoteButtonClass() {
-        return this.isPipeline ? 'button quote-button pipeline-button' : 'button quote-button';
+        return this.isPipeline ? 'pipeline-button' : '';
     }
 
     get getQuoteButtonLabel() {
@@ -28,7 +28,7 @@ export default class Ri_BrizaActionButton extends LightningElement {
     }
 
     get manageCredentialsButtonClass() {
-        return this.isPipeline ? 'button manage-credentials-button pipeline-button' : 'button manage-credentials-button';
+        return this.isPipeline ? 'pipeline-button' : '';
     }
 
     handleGetQuoteButtonClick() {

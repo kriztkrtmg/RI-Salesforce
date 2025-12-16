@@ -1,10 +1,11 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 11-04-2025
+ * @last modified on  : 11-27-2025
  **/
-@SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+
 @RestResource(urlMapping='/api/webhooks/docuseal')
+@SuppressWarnings('PMD.CognitiveComplexity,PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 global without sharing class RI_DocusealWebhookHandler {
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String AUTH_KEY = 'Auth-Key';
@@ -82,6 +83,8 @@ global without sharing class RI_DocusealWebhookHandler {
         global String decline_reason;
         global Submission submission;
         global String external_id;
+        global String combined_document_url;
+        global String audit_log_url;
     }
 
     /**
@@ -152,6 +155,7 @@ global without sharing class RI_DocusealWebhookHandler {
     /**
      * @description Processor to handle the webhook events
      */
+    @SuppressWarnings('PMD.CyclomaticComplexity')
     private class WebhookProcessor {
         private RestRequest req;
         private RestResponse res;
@@ -234,6 +238,9 @@ global without sharing class RI_DocusealWebhookHandler {
                 when 'submission.created' {
                     handleSubmissionCreated();
                 }
+                when 'submission.completed' {
+                    handleSubmissionCompleted();
+                }
                 when 'submission.archived' {
                     handleSubmissionArchived();
                 }
@@ -252,26 +259,64 @@ global without sharing class RI_DocusealWebhookHandler {
             }
         }
 
+        @SuppressWarnings('PMD.CognitiveComplexity')
         private void handleSubmissionCreated() {
             try {
-                if (!isApiSubmission()) {
+                // Check if we have required data
+                if (payload.data.submitters == null || payload.data.submitters.isEmpty()) {
+                    Logger.debug('@@No submitters found in submission.created');
+                    Logger.saveLog();
                     return;
                 }
+
+                // Extract external_id and document_type based on source
+                String externalId = null;
+                String documentType = null;
+
+                if (isApiSubmission()) {
+                    // API submission: use submitter's external_id and template name directly
+                    externalId = payload.data.submitters[0].external_id;
+                    documentType = payload.data.template.name;
+                } else {
+                    // Embed submission: parse template external_id (format: recordId~signerName~documentType)
+                    if (payload.data.template != null && String.isNotBlank(payload.data.template.external_id)) {
+                        List<String> parts = payload.data.template.external_id.split('~');
+                        if (parts.size() >= 3) {
+                            externalId = parts[0]; // recordId
+                            documentType = parts[2]; // documentType (e.g., "AOR", "Signed Application")
+                        } else {
+                            Logger.error('@@Invalid template external_id format: ' + payload.data.template.external_id);
+                        }
+                    }
+                }
+
+                if (String.isBlank(externalId) || String.isBlank(documentType)) {
+                    Logger.debug('@@Missing external_id or document_type in submission.created');
+                    Logger.saveLog();
+                    return;
+                }
+
                 //Webhook event setup for submission.created
                 webhookEntry.Event_Type__c = payload.event_type;
                 webhookEntry.Status__c = payload.data.status;
                 webhookEntry.Payload__c = req.requestBody.toString();
                 webhookEntry.Submission_ID__c = payload.data.id;
-                webhookEntry.External_ID__c = payload.data.submitters[0].external_id;
+                webhookEntry.External_ID__c = externalId;
+                webhookEntry.Document_Type__c = documentType;
+                webhookEntry.Event_At__c = DateTime.now();
 
+                // Insert webhook entry for trigger to create Document_Item__c
+                insertWebhookEntry(webhookEntry);
+
+                // Create ESign_Submission__c records for each submitter
                 for (SubmissionDetails recipient : payload.data.submitters) {
-                    //Overriding the value as this is the crrect value to be used later
+                    //Overriding the value as this is the correct value to be used later
                     recipient.id = webhookEntry.Submission_ID__c;
-                    recipient.external_id = webhookEntry.External_ID__c;
+                    recipient.external_id = externalId;
                     processRecipient(recipient);
                 }
             } catch (Exception e) {
-                Logger.error('Error processing submission.created event: ' + e.getMessage());
+                Logger.error('@@Error processing submission.created: ' + e.getMessage());
                 Logger.saveLog();
             }
         }
@@ -306,6 +351,40 @@ global without sharing class RI_DocusealWebhookHandler {
                 processCompletedDocument(document);
             }
             checkSignatureField();
+        }
+
+        private void handleSubmissionCompleted() {
+            webhookEntry.Event_Type__c = payload.event_type;
+            webhookEntry.Status__c = payload.data.status;
+            webhookEntry.Payload__c = req.requestBody.toString();
+            webhookEntry.Submission_ID__c = payload.data.id;
+            webhookEntry.Event_At__c = payload.data.completed_at;
+            webhookEntry.Combined_Document_URL__c = payload.data.combined_document_url;
+            webhookEntry.Completed_Form_URL__c = payload.data.combined_document_url;
+
+
+
+            // Extract external_id from first submitter (API) or template (embed)
+            if (payload.data.submitters != null && !payload.data.submitters.isEmpty() &&
+                String.isNotBlank(payload.data.submitters[0].external_id)) {
+                webhookEntry.External_ID__c = payload.data.submitters[0].external_id;
+            } else if (payload.data.template != null && String.isNotBlank(payload.data.template.external_id)) {
+                // For embed submissions, parse external_id from template
+                webhookEntry.External_ID__c = payload.data.template.external_id.split('~')[0];
+            }
+
+            // Extract document details
+            if (payload.data.documents != null && !payload.data.documents.isEmpty()) {
+                DocumentDetails document = payload.data.documents[0];
+                webhookEntry.Document_URL__c = document.url;
+            }
+
+            insertWebhookEntry(webhookEntry);
+
+            // Send notification
+            if (String.isNotBlank(webhookEntry.External_ID__c) && String.isNotBlank(webhookEntry.Document_Type__c)) {
+                sendCompletedFormNotification(webhookEntry.External_ID__c, webhookEntry.Document_Type__c);
+            }
         }
 
         private void handleSubmissionArchived() {
@@ -348,7 +427,8 @@ global without sharing class RI_DocusealWebhookHandler {
             Logger.debug('handleCompletedSubmission document: ' + JSON.serialize(document));
             Logger.saveLog();
             webhookEntry.Completed_Form_URL__c = payload.data.submission.url;
-            insertFilestoVDoc(document.name, document.url, webhookEntry.External_ID__c);
+            webhookEntry.Document_URL__c = document.url;
+            // Note: VDoc upload will be handled by trigger handler in system context
             sendCompletedFormNotification(webhookEntry.External_ID__c, document.name);
         }
 
@@ -413,34 +493,6 @@ global without sharing class RI_DocusealWebhookHandler {
         return null;
     }
 
-    /**
-     * @description Helper method to insert files to VDoc
-     * @param fileName File name
-     * @param fileUrl File URL
-     * @param externalId External ID
-     */
-    @future(callout=true)
-    private static void insertFilestoVDoc(String fileName, String fileUrl, String externalId) {
-        try {
-            HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
-                fileName +
-                PDF_EXT, // Adding the file extension by default
-                PDF_EXT,
-                getGenCode(fileName),
-                fileUrl,
-                externalId
-            );
-            if (uploadResponse != null && uploadResponse.getStatusCode() == 200) {
-                Logger.debug('File uploaded successfully: ' + fileName);
-            } else {
-                Logger.error('File upload failed with status: ' + uploadResponse.getStatusCode());
-            }
-        } catch (Exception e) {
-            Logger.error('Error uploading file: ' + e.getMessage());
-        } finally {
-            Logger.saveLog();
-        }
-    }
 
     /**
      * @description Helper method to get the gen code
@@ -517,7 +569,24 @@ global without sharing class RI_DocusealWebhookHandler {
      * @param templateName Template name
      * @param isAccount Whether the submission is for an account
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void insertESignSubmissions(SubmissionDetails submitter, String templateName, Boolean isAccount) {
+        // Check for existing ESign_Submission__c to prevent duplicates
+        // One record per submitter (Submission_ID__c + Recipient_Email__c combination)
+        List<ESign_Submission__c> existingSubmissions = [
+            SELECT Id
+            FROM ESign_Submission__c
+            WHERE Submission_ID__c = :submitter.id
+            AND Recipient_Email__c = :submitter.email
+            LIMIT 1
+        ];
+
+        if (!existingSubmissions.isEmpty()) {
+            Logger.debug('@@Skipping ESign_Submission__c creation - record already exists for Submission_ID__c: ' + submitter.id + ' and Recipient_Email__c: ' + submitter.email);
+            Logger.saveLog();
+            return;
+        }
+
         ESign_Submission__c newSubmission = new ESign_Submission__c();
         try {
             if (isAccount) {

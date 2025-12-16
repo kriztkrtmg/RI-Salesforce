@@ -549,7 +549,8 @@ export default class RiEmail extends LightningElement {
     }
 
     get isSendDisabled() {
-        return this.contacts.length === 0 || this.contactValidationError !== '';
+        // Disable when there are no valid contacts OR while the email is sending
+        return this.isLoading || this.contacts.length === 0 || this.contactValidationError !== '';
     }
 
     getContactValidationErrorMessage() {
