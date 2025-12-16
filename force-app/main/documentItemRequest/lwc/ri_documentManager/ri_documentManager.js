@@ -543,9 +543,18 @@ export default class Ri_documentManager extends LightningElement {
         });
 
         // Convert to array format with group info
-        return Array.from(groups.entries()).map(([genCode, docs]) => {
+        const groupedArray = Array.from(groups.entries()).map(([genCode, docs]) => {
             const isExpanded = this.expandedGenCodeGroups.has(genCode);
             const isGroup = docs.length > 1;
+            
+            // Get display name - use "Other Document" for OTH genCode
+            const getDisplayName = (genCode, doc) => {
+                if (genCode === 'OTH' || genCode === 'oth') {
+                    return 'Other Document';
+                }
+                return doc?.displayNameForType || doc?.name || genCode;
+            };
+            
             // Mark first document in each group
             const documentsWithGroupInfo = docs.map((doc, index) => {
                 const isFirst = isGroup && index === 0;
@@ -553,7 +562,7 @@ export default class Ri_documentManager extends LightningElement {
                     ...doc,
                     isFirstInGroup: isFirst,
                     groupGenCode: genCode,
-                    groupDisplayName: docs[0]?.displayNameForType || docs[0]?.name || genCode,
+                    groupDisplayName: getDisplayName(genCode, docs[0]),
                     groupCount: docs.length,
                     // Show first document if it's a group (even when collapsed), or show all if expanded or single doc
                     shouldShow: !isGroup || index === 0 || isExpanded
@@ -565,11 +574,24 @@ export default class Ri_documentManager extends LightningElement {
                 count: docs.length,
                 isGroup: isGroup,
                 isExpanded: isExpanded,
-                displayName: docs[0]?.displayNameForType || docs[0]?.name || genCode,
+                displayName: getDisplayName(genCode, docs[0]),
                 expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
                 expandText: isExpanded ? 'Collapse group' : 'Expand group',
                 shouldShowDocuments: docs.length === 1 || isExpanded
             };
+        });
+        
+        // Sort groups: OTH (Other Document) should be last
+        return groupedArray.sort((a, b) => {
+            const aIsOTH = a.genCode === 'OTH' || a.genCode === 'oth';
+            const bIsOTH = b.genCode === 'OTH' || b.genCode === 'oth';
+            
+            // If one is OTH and the other isn't, OTH goes last
+            if (aIsOTH && !bIsOTH) return 1;
+            if (!aIsOTH && bIsOTH) return -1;
+            
+            // Otherwise, sort alphabetically by display name
+            return a.displayName.localeCompare(b.displayName);
         });
     }
 
