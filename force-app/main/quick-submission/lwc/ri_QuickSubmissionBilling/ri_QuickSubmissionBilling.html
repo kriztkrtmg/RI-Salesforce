@@ -92,16 +92,29 @@
                                 message-when-value-missing="Billing Company is required"
                             ></lightning-record-picker>
 
-                            <lightning-input
-                                label="Agency Code"
-                                name="agencyCode"
-                                value={localFormData.agencyCode}
-                                onchange={handleFieldChange}
-                                required
-                                data-id="agencyCode"
-                                placeholder="Enter Agency Code"
-                                message-when-value-missing="Agency Code is required"
-                            ></lightning-input>
+                            <div class="agency-code-section">
+                                <!-- Read-only field to display entered agency code -->
+                                <lightning-input
+                                    label="Agency Code"
+                                    name="agencyCode"
+                                    value={localFormData.agencyCode}
+                                    readonly
+                                    data-id="agencyCode"
+                                    required
+                                    class="readonly-agency-code-display"
+                                    placeholder="Agency code will appear here after you save it using the input above"
+                                    message-when-value-missing="Agency Code is required. Please use the Agency Code input above to set the value."
+                                ></lightning-input>
+                                <!-- <label class="slds-form-element__label">
+                                    <abbr class="slds-required" title="required">*</abbr>
+                                    Agency Code
+                                </label> -->
+                                <div class="agency-code-input-wrapper">
+                                    <c-ri_-agency-code-input 
+                                        record-id={policy.Id}>
+                                    </c-ri_-agency-code-input>
+                                </div>
+                            </div>
 
                             <lightning-combobox
                                 label="Payment Method"

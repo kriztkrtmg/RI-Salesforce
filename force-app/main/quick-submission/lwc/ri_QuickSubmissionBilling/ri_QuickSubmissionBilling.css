@@ -199,3 +199,35 @@ lightning-helptext {
 .note {
     font-size: 14px;
 }
+
+/* Agency Code Section */
+.agency-code-section {
+    margin-bottom: 1rem;
+}
+
+.agency-code-section .slds-form-element__label {
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.agency-code-input-wrapper {
+    margin-top: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.readonly-agency-code-display {
+    margin-top: 0.5rem;
+}
+
+.readonly-agency-code-display lightning-input {
+    --slds-c-input-color-background: #f3f3f3;
+    --slds-c-input-color-border: #c9c7c5;
+    --slds-c-input-color-border-focus: #c9c7c5;
+    --slds-c-input-text-color: #3e3e3c;
+}
+
+.readonly-agency-code-display .slds-form-element__label {
+    font-size: 0.875rem;
+    color: #706e6b;
+    font-weight: 400;
+}

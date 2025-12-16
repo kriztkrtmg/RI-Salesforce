@@ -100,7 +100,12 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
         }));
     }
 
-    async handleCompleteSubmission() {
+    handleCompleteSubmission() {
+        // This is called from ri_DocumentManager's Complete Submission button
+        this.handleSaveAndContinue();
+    }
+
+    async handleSaveAndContinue() {
         try {
             // Validate documents first
             const documentManager = this.template.querySelector('c-ri_document-manager');

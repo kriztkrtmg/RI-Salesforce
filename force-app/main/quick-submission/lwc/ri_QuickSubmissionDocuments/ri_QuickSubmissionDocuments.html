@@ -4,15 +4,10 @@
             record-id={policy.Id}
             object-api-name="VRNA__Policy__c"
             is-submitting={isSubmitting}
-            onbackclick={handleBackClick}>
+            show-back-button
+            show-navigation-footer
+            onbackclick={handleBackClick}
+            oncompletesubmission={handleCompleteSubmission}>
         </c-ri_document-manager>
-        <div class="slds-m-top_medium slds-text-align_right">
-            <lightning-button
-                label="Complete Submission"
-                variant="brand"
-                onclick={handleCompleteSubmission}
-                disabled={isSubmitting}>
-            </lightning-button>
-        </div>
     </div>
 </template>

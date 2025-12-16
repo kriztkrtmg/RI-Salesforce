@@ -1,5 +1,6 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
+import { getRecord } from 'lightning/uiRecordApi';
 import { updateRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
@@ -24,6 +25,27 @@ import PLEASE_PROVIDE_MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c
 export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
     @api policy;
+
+    get policyRecordId() {
+        return this.policy?.Id;
+    }
+
+    // Wire to get policy record updates (for agency code changes from ri_AgencyCodeInput)
+    @wire(getRecord, { 
+        recordId: '$policyRecordId', 
+        fields: [VRNA__AGENCY_CODE_FIELD] 
+    })
+    wiredPolicy({ error, data }) {
+        if (data) {
+            // Update localFormData when agency code changes from ri_AgencyCodeInput
+            const agencyCode = data.fields.VRNA__Agency_Code__c?.value || '';
+            if (this.localFormData && this.localFormData.agencyCode !== agencyCode) {
+                this.localFormData.agencyCode = agencyCode;
+            }
+        } else if (error) {
+            console.error('Error loading policy:', error);
+        }
+    }
 
     connectedCallback() {
         if (this.policy) {

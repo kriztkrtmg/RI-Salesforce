@@ -700,4 +700,24 @@
             </c-popup-modal>
         </template>
     </div>
+
+    <!-- Navigation Footer - Only show when showNavigationFooter is true -->
+    <template if:true={showNavigationFooter}>
+        <div class="bottom-navigation">
+            <div class="navigation-buttons">
+                <template if:true={showBackButton}>
+                    <button onclick={handleBackClick} class="back-button">
+                        <span class="back-icon">◄</span>
+                        Back
+                    </button>
+                </template>
+                <template if:false={isSubmitting}>
+                    <button onclick={handleCompleteSubmission} class="next-button">Complete Submission</button>
+                </template>
+                <template if:true={isSubmitting}>
+                    <button class="next-button" disabled>Processing...</button>
+                </template>
+            </div>
+        </div>
+    </template>
 </template>

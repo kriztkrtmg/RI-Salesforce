@@ -39,6 +39,7 @@ export default class Ri_documentManager extends LightningElement {
     @api objectApiName;      // Parent object type
     @api showBackButton = false;
     @api isSubmitting = false;
+    @api showNavigationFooter = false;  // Control visibility of Complete Submission and Back buttons
 
     @track documentMappers = [];      // From Document_Mapper__c
     @track documentItems = [];        // From Document_Item__c (single source of truth)
@@ -1694,6 +1695,11 @@ export default class Ri_documentManager extends LightningElement {
             default:
                 return 'Pending';
         }
+    }
+
+    handleCompleteSubmission() {
+        // Dispatch event to parent to handle completion
+        this.dispatchEvent(new CustomEvent('completesubmission'));
     }
 
     showToast(title, message, variant) {
