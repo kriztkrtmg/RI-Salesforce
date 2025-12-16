@@ -39,9 +39,7 @@ public with sharing class RI_LinkedPolicySummaryController {
                     VRNA__Initial_Premium_Amount__c,
                     VRNA__Current_Annual_Premium__c
                 FROM VRNA__Policy__c
-                WHERE VRNA__Account__c = :accountId
-                AND CCV_Policy__c = FALSE
-                AND VRNA__Package_Type__c != 'Package LOB'
+                WHERE VRNA__Account__c = :accountId AND CCV_Policy__c = FALSE AND VRNA__Package_Type__c != 'Package LOB'
                 ORDER BY VRNA__Policy_Type__c, VRNA__Expiration_Date__c DESC
             ];
             Set<Id> policyIds = new Set<Id>();
@@ -307,14 +305,32 @@ public with sharing class RI_LinkedPolicySummaryController {
 
         Map<String, Integer> documentRequestStatusCounts = documentRequestCountsByStatus.get(policyId);
 
+        // Calculate total documents requested (all non-cancelled, non-deleted items)
+        Integer totalRequested = 0;
+        if (documentRequestStatusCounts != null) {
+            for (Integer count : documentRequestStatusCounts.values()) {
+                totalRequested += count;
+            }
+        }
+
+        // Calculate documents received (Uploaded + E-Sign Completed)
+        Integer documentsReceived = 0;
+        if (documentRequestStatusCounts != null) {
+            documentsReceived =
+                getStatusCount(documentRequestStatusCounts, 'Uploaded') +
+                getStatusCount(documentRequestStatusCounts, 'E-Sign Completed');
+        }
+
+        // Map to old status names for backward compatibility with the wrapper class
+        // 'New' maps to total requested, 'Completed' maps to received
         return new PolicyStatusCount(
             policyId,
             receivedQuoteCounts.get(policyId),
             proposalCounts.get(policyId),
-            getStatusCount(documentRequestStatusCounts, 'New'),
-            getStatusCount(documentRequestStatusCounts, 'Sent'),
-            getStatusCount(documentRequestStatusCounts, 'Error'),
-            getStatusCount(documentRequestStatusCounts, 'Completed'),
+            totalRequested, // documentRequestNewCount - total requested
+            0, // documentRequestSentCount - not used for Document_Item__c
+            0, // documentRequestErrorCount - not used for Document_Item__c
+            documentsReceived, // documentRequestCompletedCount - received count
             openTasksCounts.get(policyId)
         );
     }

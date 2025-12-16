@@ -111,7 +111,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	}
 
 	policyDepartment;
-	riskState;
+	@track riskState;
 	policyType;
 	openSetRequest = false;
 	isLoading = false;

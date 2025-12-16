@@ -18,6 +18,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
     @api recordId;
     @api objectApiName;
     @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg';
+    @api title;
     @api
     get preselectedGenCode() {
         return this._preselectedGenCode;
