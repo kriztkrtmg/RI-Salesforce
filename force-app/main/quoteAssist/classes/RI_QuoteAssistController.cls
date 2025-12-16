@@ -261,7 +261,8 @@ public with sharing class RI_QuoteAssistController {
      * @return Quote_Assist__c The existing quote assist or null
      */
     private static Quote_Assist__c queryIncompleteQuoteAssist(String policyId) {
-        return QuoteAssistQueryHelper.queryIncompleteQuoteAssist(policyId);
+        QuoteAssistQueryHelper helper = new QuoteAssistQueryHelper();
+        return helper.queryIncompleteQuoteAssist(policyId);
     }
 
     /**
@@ -275,7 +276,7 @@ public with sharing class RI_QuoteAssistController {
          * @return Quote_Assist__c The existing quote assist or null
          */
         @SuppressWarnings('PMD.ApexCRUDViolation')
-        private static Quote_Assist__c queryIncompleteQuoteAssist(String policyId) {
+        private Quote_Assist__c queryIncompleteQuoteAssist(String policyId) {
             List<Quote_Assist__c> existingQuoteAssists = [
                 SELECT Id, Name, Status__c, Quote_Assist_Type__c
                 FROM Quote_Assist__c
