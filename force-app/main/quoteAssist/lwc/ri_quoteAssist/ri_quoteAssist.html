@@ -37,13 +37,55 @@
 
             <!-- Form Content -->
             <template if:false={isLoading}>
-                <form
-                    onsubmit={handleFormSubmit}
-                    class={formContentClass}
-                    aria-label="Quote Assist Request Form"
-                    novalidate
-                >
-                    <!-- Error Message -->
+                <!-- Banner: Policy is on Quote Assist -->
+                <template if:true={isOnQuoteAssist}>
+                    <div
+                        class="banner-container"
+                        role="alert"
+                        aria-live="assertive"
+                        id="quote-assist-banner"
+                    >
+                        <div class="banner-box banner-warning">
+                            <div class="slds-media">
+                                <div class="slds-media__figure">
+                                    <lightning-icon
+                                        icon-name="utility:warning"
+                                        size="small"
+                                        variant="warning"
+                                        aria-hidden="true"
+                                    ></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <div class="banner-title">Policy Currently on Quote Assist</div>
+                                    <div class="banner-message">
+                                        {bannerMessage}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Cancel Button for Banner -->
+                    <div class="banner-buttons">
+                        <button
+                            type="button"
+                            class="slds-button slds-button_neutral"
+                            onclick={handleCancel}
+                            aria-label="Close quote assist modal"
+                        >
+                            Close
+                        </button>
+                    </div>
+                </template>
+
+                <!-- Form (only shown when policy is not on Quote Assist) -->
+                <template if:true={showForm}>
+                    <form
+                        onsubmit={handleFormSubmit}
+                        class={formContentClass}
+                        aria-label="Quote Assist Request Form"
+                        novalidate
+                    >
+                        <!-- Error Message -->
                     <template if:true={errorMessage}>
                         <div
                             class="message-container"
@@ -196,6 +238,7 @@
                             <p class="submission-message">Submitting quote assist request...</p>
                         </div>
                     </div>
+                </template>
                 </template>
             </template>
         </main>

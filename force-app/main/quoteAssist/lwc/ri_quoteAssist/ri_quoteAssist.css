@@ -32,6 +32,9 @@
     --error-bg-end: #fdeeee;
     --success-bg-start: #f0f8f0;
     --success-bg-end: #e6f5eb;
+    --warning-color: #ff9a3c;
+    --warning-bg-start: #fff8f0;
+    --warning-bg-end: #fff0e0;
     
     /* Focus ring */
     --focus-ring-color: rgba(1, 118, 211, 0.1);
@@ -242,6 +245,70 @@ lightning-textarea .slds-textarea {
     background: linear-gradient(135deg, var(--success-bg-start) 0%, var(--success-bg-end) 100%);
     border-left: 4px solid var(--success-color);
     color: var(--success-color);
+}
+
+/* ============================================
+   Banner (Quote Assist Status)
+   ============================================ */
+.banner-container {
+    margin-bottom: 1.5rem;
+}
+
+.banner-box {
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--border-radius);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-md);
+}
+
+.banner-box .slds-media {
+    display: flex;
+    align-items: flex-start;
+}
+
+.banner-box .slds-media__figure {
+    margin-right: 1rem;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+.banner-box .slds-media__body {
+    flex: 1;
+    color: inherit;
+}
+
+.banner-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: inherit;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.banner-message {
+    font-size: 0.875rem;
+    color: inherit;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.banner-warning {
+    background: linear-gradient(135deg, var(--warning-bg-start) 0%, var(--warning-bg-end) 100%);
+    border-left: 4px solid var(--warning-color);
+    color: #8b4513;
+}
+
+.banner-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.banner-buttons button {
+    align-items: center;
+    justify-content: center;
 }
 
 /* ============================================

@@ -70,6 +70,8 @@ export default class Ri_QuoteAssist extends LightningElement {
     policyInfo = null;
     currentUserId = USER_ID;
     closeTimeoutId = null;
+    isOnQuoteAssist = false;
+    existingQuoteAssistType = '';
 
     // ============================================
     // Constants & Options
@@ -133,6 +135,10 @@ export default class Ri_QuoteAssist extends LightningElement {
             if (this.policyInfo?.accountManagerId) {
                 this.accountManagerId = this.policyInfo.accountManagerId;
             }
+
+            // Track if policy is currently on Quote Assist
+            this.isOnQuoteAssist = this.policyInfo?.isOnQuoteAssist === true;
+            this.existingQuoteAssistType = this.policyInfo?.existingQuoteAssistType || '';
         } catch (error) {
             this.showError(this.getErrorMessage(error));
         } finally {
@@ -223,6 +229,24 @@ export default class Ri_QuoteAssist extends LightningElement {
         return this.isSubmitting
             ? 'form-content-wrapper submitting'
             : 'form-content-wrapper';
+    }
+
+    get showForm() {
+        return !this.isOnQuoteAssist;
+    }
+
+    get bannerMessage() {
+        if (!this.isOnQuoteAssist) {
+            return '';
+        }
+
+        const isQuoteHandoff = this.existingQuoteAssistType === QUOTE_HANDOFF_TYPE;
+        
+        if (isQuoteHandoff) {
+            return 'This policy already has an active Quote Assist request. Please reach out to the account manager to update the status of the existing request before creating a new one.';
+        } else {
+            return 'This policy already has an active Quote Assist request. Please reach out to the quote assist team to update the status of the existing request before creating a new one.';
+        }
     }
 
     // ============================================
