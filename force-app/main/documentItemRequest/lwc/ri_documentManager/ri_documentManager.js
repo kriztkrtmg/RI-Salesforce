@@ -185,6 +185,12 @@ export default class Ri_documentManager extends LightningElement {
         if (data) {
             this.documentItems = data;
             this.error = undefined;
+            
+            // If no document items found and we haven't checked vdocs yet, fetch from vdocs
+            if (data.length === 0 && !this.hasCheckedVdocs && this.recordId && this.parentType) {
+                this.hasCheckedVdocs = true;
+                this.fetchAndCreateFromVdocs();
+            }
         } else if (error) {
             console.error('Error loading document items:', error);
             this.documentItems = [];
@@ -283,9 +289,14 @@ export default class Ri_documentManager extends LightningElement {
                 const status = item ? item.Status__c : 'Pending';
                 const isUploading = this.uploadingDocuments.includes(mapper._tempId);
                 const lastUpdated = item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate;
-                const daysPending = this.calculateDaysPending(item?.Request_Date__c, status);
-                const daysPendingText = this.getDaysPendingText(item?.Request_Date__c, status);
-                const showDaysPending = status === 'Requested' && item?.Request_Date__c;
+                // For E-Sign Requested, use Request_Date__c if available, otherwise fallback to CreatedDate
+                const requestDateForEsign = status === 'E-Sign Requested' 
+                    ? (item?.Request_Date__c || item?.CreatedDate)
+                    : item?.Request_Date__c;
+                
+                const daysPending = this.calculateDaysPending(requestDateForEsign, status);
+                const daysPendingText = this.getDaysPendingText(requestDateForEsign, status);
+                const showDaysPending = (status === 'Requested' || status === 'E-Sign Requested') && requestDateForEsign;
                 const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
                 // Check if this document has e-sign submitters
@@ -329,6 +340,7 @@ export default class Ri_documentManager extends LightningElement {
                     isSelectable: mapper.isCustomerFacing && status !== 'Requested' && status !== 'E-Sign Requested',
                     isSelected: this.selectedDocumentIds.includes(mapper._tempId),
                     daysPending: daysPending,
+                    daysPendingText: daysPendingText,
                     showDaysPending: showDaysPending,
                     daysPendingClass: daysPendingClass,
                     hasESignSubmitters: hasESignSubmitters,
@@ -355,9 +367,14 @@ export default class Ri_documentManager extends LightningElement {
                 // This is a document without a mapper (e.g., manually uploaded)
                 const status = item.Status__c;
                 const lastUpdated = item.Upload_Date__c || item.Request_Date__c || item.CreatedDate;
-                const daysPending = this.calculateDaysPending(item.Request_Date__c, status);
-                const daysPendingText = this.getDaysPendingText(item.Request_Date__c, status);
-                const showDaysPending = status === 'Requested' && item.Request_Date__c;
+                // For E-Sign Requested, use Request_Date__c if available, otherwise fallback to CreatedDate
+                const requestDateForEsign = status === 'E-Sign Requested' 
+                    ? (item.Request_Date__c || item.CreatedDate)
+                    : item.Request_Date__c;
+                
+                const daysPending = this.calculateDaysPending(requestDateForEsign, status);
+                const daysPendingText = this.getDaysPendingText(requestDateForEsign, status);
+                const showDaysPending = (status === 'Requested' || status === 'E-Sign Requested') && requestDateForEsign;
                 const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
                 // Check if this document has e-sign submitters
@@ -674,7 +691,7 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     calculateDaysPending(requestDate, status) {
-        if (!requestDate || status !== 'Requested') {
+        if (!requestDate || (status !== 'Requested' && status !== 'E-Sign Requested')) {
             return null;
         }
 
@@ -693,7 +710,7 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     getDaysPendingText(requestDate, status) {
-        if (!requestDate || status !== 'Requested') {
+        if (!requestDate || (status !== 'Requested' && status !== 'E-Sign Requested')) {
             return null;
         }
 
@@ -711,13 +728,7 @@ export default class Ri_documentManager extends LightningElement {
             return null;
         }
 
-        if (diffDays === 0) {
-            return 'Today';
-        } else if (diffDays === 1) {
-            return 'Yesterday';
-        } else {
-            return `${diffDays} days ago`;
-        }
+        return diffDays === 0 ? 'Today' : (diffDays === 1 ? 'Yesterday' : `${diffDays} days ago`);
     }
 
     formatDateForDisplay(dateInput) {
