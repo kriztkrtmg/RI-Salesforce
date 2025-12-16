@@ -3,13 +3,13 @@ import { LightningElement, api, track } from 'lwc';
 export default class PopupModal extends LightningElement {
     @api isOpen = false;
     
-    // Size variants: 'extra-small', 'small', 'medium', 'large', 'xlarge'
+    // Size variants: 'extra-small', 'small', 'medium', 'large', 'xlarge', 'auto'
     @api 
     get size() {
         return this._size;
     }
     set size(value) {
-        const validSizes = ['extra-small', 'small', 'medium', 'large', 'xlarge'];
+        const validSizes = ['extra-small', 'small', 'medium', 'large', 'xlarge', 'auto'];
         this._size = validSizes.includes(value) ? value : 'small';
     }
     _size = 'small';

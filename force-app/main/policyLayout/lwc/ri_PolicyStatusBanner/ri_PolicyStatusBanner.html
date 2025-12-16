@@ -6,60 +6,49 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <div class="slds-box slds-theme_default policy-banner-vertical">
-        <div class="banner-center-cell">
-            <template if:true={iconName}>
+    <!-- Alerts Section -->
+    <template if:true={hasAlert}>
+        <div class="alert-banner">
+            <div class="alert-content">
                 <lightning-icon
-                    icon-name={iconName}
-                    variant={iconVariant}
-                    alternative-text={iconAssistiveText}
+                    icon-name="utility:notification"
+                    variant="warning"
+                    alternative-text="Alert"
                     size="small"
-                    class="slds-m-right_small">
+                    class="alert-icon">
                 </lightning-icon>
-            </template>
-            <span class={computedTextClasses}>{prefixText} {statusText}</span>
+                <span class="alert-text">{prefixText} <strong>{statusText}</strong></span>
+            </div>
         </div>
-        <div class="banner-pills-cell">
-            <template if:true={hasPills}>
-                <div>
-                    <template if:true={hasRenewalStageTag}>
-                        <span class={renewalStageTagClass}>
-                            <span class="slds-pill__label">{renewalStageTag}</span>
-                        </span>
-                    </template>
-                    <template if:true={riskFlagPillsWithClass}>
-                        <template for:each={riskFlagPillsWithClass} for:item="flagObj">
-                            <span key={flagObj.label} class={flagObj.cssClass}>
-                                <span class="slds-pill__label">{flagObj.label}</span>
-                            </span>
-                        </template>
-                    </template>
-                </div>
-            </template>
-        </div>
+    </template>
+    
+    <!-- CTA Buttons Section -->
+    <div class="cta-buttons-section">
         <c-ri-_-policy-layout-next-actions record-id={recordId}></c-ri-_-policy-layout-next-actions>
+    </div>
+    
+    <!-- Status Metrics Section -->
+    <div class="status-metrics-section">
         <c-ri-_-policy-status-component record-id={recordId}></c-ri-_-policy-status-component>
     </div>
-    <template if:true={accountStickyNote}>
+    <template if:true={hasHighlightedNotes}>
+        <div class="highlighted-notes-section">
+            <lightning-icon icon-name="utility:pinned" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+            <div class="highlighted-notes-header">Pinned Notes</div>
+            <ol class="notes-list">
+                <template for:each={highlightedNotes} for:item="note">
+                    <li key={note.Id} class="note-item">
+                        <lightning-formatted-rich-text value={note.Content__c}></lightning-formatted-rich-text>
+                    </li>
+                </template>
+            </ol>
+        </div>
+    </template>
+    <!-- <template if:true={accountStickyNote}>
         <ul class="slds-p-left_medium slds-p-top_xx-small slds-list_dotted">
             <li>
                 <lightning-formatted-rich-text value={accountStickyNote}></lightning-formatted-rich-text>
             </li>
         </ul>
-    </template>
-    <template if:true={hasHighlightedNotes}>
-        <ul class="slds-p-left_medium slds-p-top_xx-small slds-list_dotted">
-            <template for:each={highlightedNotes} for:item="note">
-                <li key={note.Id}>
-                    <lightning-formatted-rich-text value={note.Content__c}></lightning-formatted-rich-text>
-                </li>
-            </template>
-        </ul>
-    </template>
-    <template if:true={showNoNotesMessage}>
-        <div class="slds-text-color_weak slds-box slds-p-top_xx-small slds-m-top_small slds-box_xx-small">
-            <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-            <span>Add highlighted notes to show here.</span>
-        </div>
-    </template>
+    </template> -->
 </template>

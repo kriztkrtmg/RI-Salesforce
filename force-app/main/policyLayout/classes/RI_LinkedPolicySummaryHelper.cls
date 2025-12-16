@@ -3,22 +3,35 @@
  */
 public with sharing class RI_LinkedPolicySummaryHelper {
     /**
-     * @description : Get the document request counts by status for the given policy ids
+     * @description : Get the document item counts by status for the given policy ids
      * @param policyIds The set of policy ids
      * @return Map<Id, Map<String, Integer>> The map of policy id to the map of status to the count
      */
     public static Map<Id, Map<String, Integer>> getDocumentRequestCountsByStatus(Set<Id> policyIds) {
         Map<Id, Map<String, Integer>> result = new Map<Id, Map<String, Integer>>();
-        if (policyIds.isEmpty() || !Schema.sObjectType.Document_Request__c.isAccessible()) {
+        if (policyIds.isEmpty() || !Schema.sObjectType.Document_Item__c.isAccessible()) {
             return result;
         }
+
+        // Convert policy IDs to strings for querying Parent_Record_Id__c (text field)
+        Set<String> policyIdStrings = new Set<String>();
+        for (Id policyId : policyIds) {
+            policyIdStrings.add(String.valueOf(policyId));
+        }
+
+        // Query Document_Item__c records for policies
         for (AggregateResult ar : [
-            SELECT Policy__c, Status__c, COUNT(Id) cnt
-            FROM Document_Request__c
-            WHERE Policy__c IN :policyIds
-            GROUP BY Policy__c, Status__c
+            SELECT Parent_Record_Id__c, Status__c, COUNT(Id) cnt
+            FROM Document_Item__c
+            WHERE
+                Parent_Record_Id__c IN :policyIdStrings
+                AND Parent_Object_Type__c = 'Policy'
+                AND Status__c != 'Cancelled'
+                AND Status__c != 'Deleted'
+            GROUP BY Parent_Record_Id__c, Status__c
         ]) {
-            Id policyId = (Id) ar.get('Policy__c');
+            String parentRecordId = (String) ar.get('Parent_Record_Id__c');
+            Id policyId = Id.valueOf(parentRecordId);
             String status = (String) ar.get('Status__c');
             Integer count = (Integer) ar.get('cnt');
             if (!result.containsKey(policyId)) {

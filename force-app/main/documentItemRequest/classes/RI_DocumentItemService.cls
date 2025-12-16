@@ -44,6 +44,9 @@ public without sharing class RI_DocumentItemService {
         /** @description Notes - Optional - additional notes about the document */
         @AuraEnabled
         public String notes { get; set; }
+        /** @description Status - Optional - allows setting status during creation (e.g., 'Requested', 'Pending') */
+        @AuraEnabled
+        public String status { get; set; }
     }
 
     /**
@@ -87,9 +90,15 @@ public without sharing class RI_DocumentItemService {
                 item.Customer_Document_Label__c = req.customerLabel;
                 item.Notes__c = req.notes;
 
-                // Always set initial status to Pending to avoid validation rule issues
-                // Status will be updated to 'E-Sign Requested' or 'Requested' when actually processed
-                item.Status__c = 'Pending';
+                // Set status from request if provided, otherwise default to Pending
+                // This allows callers to set status directly during creation (e.g., "Requested")
+                if (String.isNotBlank(req.status)) {
+                    item.Status__c = req.status;
+                } else {
+                    // Always set initial status to Pending to avoid validation rule issues
+                    // Status will be updated to 'E-Sign Requested' or 'Requested' when actually processed
+                    item.Status__c = 'Pending';
+                }
 
                 item.Source__c = source;
                 item.Request_Date__c = DateTime.now();
@@ -286,12 +295,15 @@ public without sharing class RI_DocumentItemService {
                         item.Completed_Date__c = DateTime.now();
                         updateParentRecordField(item);
                     }
+                    when 'In Progress' {
+                        item.Status__c = 'E-Sign In Progress';
+                    }
                     when 'Declined', 'Cancelled', 'Opened', 'Started' {
                         item.Status__c = status;
                     }
                 }
             }
-
+            Logger.debug('@@Items to update: ' + JSON.serialize(items));
             update items;
             Logger.debug('@@Updated ' + items.size() + ' document items');
         } catch (Exception e) {

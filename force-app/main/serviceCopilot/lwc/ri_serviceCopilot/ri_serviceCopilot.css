@@ -26,7 +26,7 @@
     position: absolute;
     inset: 0;
     border-radius: 2rem;
-    padding: 6px;
+    padding: 2px;
     background: linear-gradient(75deg, #4ff792, #9b17e3, #4ff7e9, #c40dce);
     background-size: 300% 300%;
     animation: gradientMove 8s linear infinite;

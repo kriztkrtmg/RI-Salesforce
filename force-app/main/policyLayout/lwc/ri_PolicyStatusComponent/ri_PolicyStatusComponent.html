@@ -1,11 +1,28 @@
 <template>
-    <div class="status-container">
-            <div class="status-wrapper">
-                <span class="pill-base status-tag">QUOTES RECEIVED: {receivedQuoteCount}</span>
-                <span class="pill-base status-tag">PROPOSALS SENT: {proposalsCount}</span>
-                <span class="pill-base status-tag">DOCUMENTS REQUESTED: {documentsSentCount}</span>
-                <span class="pill-base status-tag">DOCUMENTS RECEIVED: {documentsCompletedCount}</span>
-                <span class="pill-base status-tag">OPEN TASKS: {openTasksCount}</span>
-            </div>
+    <div class="status-banner">
+        <div class="status-section">
+            <div class="status-label">Quotes Received</div>
+            <div class="status-value">{receivedQuoteCount}</div>
+        </div>
+        <div class="status-divider"></div>
+        <div class="status-section">
+            <div class="status-label">Proposals Sent</div>
+            <div class="status-value">{proposalsCount}</div>
+        </div>
+        <div class="status-divider"></div>
+        <div class="status-section">
+            <div class="status-label">Documents Requested</div>
+            <div class="status-value">{documentsSentCount}</div>
+        </div>
+        <div class="status-divider"></div>
+        <div class="status-section">
+            <div class="status-label">Documents Received</div>
+            <div class="status-value">{documentsCompletedCount}</div>
+        </div>
+        <div class="status-divider"></div>
+        <div class="status-section">
+            <div class="status-label">Open Tasks</div>
+            <div class="status-value">{openTasksCount}</div>
+        </div>
     </div>
 </template>

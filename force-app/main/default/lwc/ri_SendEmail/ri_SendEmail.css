@@ -30,3 +30,18 @@
 .ai-icon {
     fill: white;
 }
+
+/* Embedded Mode Styles */
+.embedded-mode {
+    position: static;
+    display: block;
+}
+
+.embedded-container {
+    max-width: none;
+    width: 100%;
+}
+
+.hidden {
+    display: none !important;
+}
