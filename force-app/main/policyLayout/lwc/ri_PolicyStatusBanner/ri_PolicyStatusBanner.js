@@ -211,6 +211,10 @@ export default class RiPolicyStatusBanner extends LightningElement {
         return `slds-text-heading_small slds-truncate ${this.textColorClass || ''}`;
     }
 
+    get hasAlert() {
+        return this.statusText && this.statusText.length > 0;
+    }
+
     get hasHighlightedNotes() {
         return this.highlightedNotes && this.highlightedNotes.length > 0;
     }

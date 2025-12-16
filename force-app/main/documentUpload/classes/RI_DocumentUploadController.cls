@@ -23,6 +23,7 @@ public without sharing class RI_DocumentUploadController {
             docResponse.addDate = response.addDate;
             docResponse.notes = response.notes;
             docResponse.docId = response.docId;
+            docResponse.genCode = response.docType;
             responses.add(docResponse);
         }
         return responses;

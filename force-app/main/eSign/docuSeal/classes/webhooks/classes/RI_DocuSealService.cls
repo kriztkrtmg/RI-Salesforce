@@ -2,9 +2,10 @@
  * @description       : Service to create ESign Submissions
  * @author            : Arijeet
  * @group             : eSign
- * @last modified on  : 09-21-2025
+ * @last modified on  : 12-01-2025
  * @last modified by  : Arijeet
  **/
+@SuppressWarnings('PMD.CyclomaticComplexity')
 public without sharing class RI_DocuSealService {
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String DEFAULT_ROLE = 'Recipient';
@@ -174,22 +175,37 @@ public without sharing class RI_DocuSealService {
     }
 
     /**
-     * @description Gets field mappings for the given parent object type
+     * @description Gets field mappings for the given parent object type from Document_Mapper__c
      * @param parentObjectType The parent object type
-     * @return Map<String, String> Document type to field name mappings
+     * @return Map<String, String> Document type (Document_Label__c) to field name (Parent_Field_API_Name__c) mappings
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static Map<String, String> getFieldMappings(String parentObjectType) {
-        if (parentObjectType == 'VRNA__Policy__c') {
-            return new Map<String, String>{
-                'Signed Application' => 'Signed_Application_provided__c',
-                'Driver Exclusion Documentation' => 'Any_excluded_drivers__c',
-                'UM/UIM Form' => 'UM_UIM_is_rejected__c',
-                'Signed Terrorism Form' => 'Terrorism_Form_signed_if_rejected__c'
-            };
-        } else {
-            Logger.debug('@@Unsupported parent object type: ' + parentObjectType + '. Document completion update skipped.');
-            return new Map<String, String>();
+        Map<String, String> fieldMappings = new Map<String, String>();
+
+        try {
+            // Query Document_Mapper__c records for the given object type
+            List<Document_Mapper__c> mappers = RI_DocumentMapperSelector.getBySObjectType(parentObjectType);
+
+            // Build map of Document_Label__c -> Parent_Field_API_Name__c
+            // Only include records that have both Document_Label__c and Parent_Field_API_Name__c populated
+            for (Document_Mapper__c mapper : mappers) {
+                if (String.isNotBlank(mapper.Document_Label__c) &&
+                    String.isNotBlank(mapper.Parent_Field_API_Name__c)) {
+                    fieldMappings.put(mapper.Document_Label__c, mapper.Parent_Field_API_Name__c);
+                }
+            }
+
+            if (fieldMappings.isEmpty()) {
+                Logger.debug('@@No field mappings found for parent object type: ' + parentObjectType);
+            } else {
+                Logger.debug('@@Found ' + fieldMappings.size() + ' field mappings for ' + parentObjectType);
+            }
+        } catch (Exception e) {
+            Logger.error('@@Error querying Document_Mapper__c for field mappings: ' + e.getMessage());
         }
+
+        return fieldMappings;
     }
 
     /**

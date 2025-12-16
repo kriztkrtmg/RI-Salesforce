@@ -2,7 +2,7 @@
  * @description       : Test for RI_DocusealWebhookHandler
  * @author            : Arijeet
  * @group             : eSign
- * @last modified on  : 08-06-2025
+ * @last modified on  : 12-01-2025
  * @last modified by  : Arijeet
  **/
 @isTest
@@ -166,11 +166,13 @@ private class RI_DocusealWebhookHandler_TEST {
             System.assertEquals('FDD', submissions[0].Document_Type__c, 'Document type should match template name');
             System.assertEquals('Sent', submissions[0].Status__c, 'Status should match');
 
-            // Verify no webhook entries are created for submission.created
+            // Verify webhook entries are created for submission.created (processed by trigger)
             List<Docuseal_Webhook_Entry__c> webhookEntries = [
-                SELECT Id FROM Docuseal_Webhook_Entry__c
+                SELECT Id, Event_Type__c
+                FROM Docuseal_Webhook_Entry__c
             ];
-            System.assertEquals(0, webhookEntries.size(), 'No webhook entries should be created for submission.created event');
+            System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created for submission.created event');
+            System.assertEquals('submission.created', webhookEntries[0].Event_Type__c, 'Webhook entry should reflect submission.created');
         }
     }
 

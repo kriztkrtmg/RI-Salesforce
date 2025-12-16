@@ -15,6 +15,7 @@ import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_T
 // Document Item Controller
 import createDocumentItems from '@salesforce/apex/RI_DocumentItemController.createDocumentItems';
 import getDocumentItems from '@salesforce/apex/RI_DocumentItemController.getDocumentItems';
+import getESignSubmitters from '@salesforce/apex/RI_DocumentItemController.getESignSubmitters';
 import markAsUploadedWithNote from '@salesforce/apex/RI_DocumentItemController.markAsUploadedWithNote';
 import markAsRequested from '@salesforce/apex/RI_DocumentItemController.markAsRequested';
 import markAsCancelledWithReason from '@salesforce/apex/RI_DocumentItemController.markAsCancelledWithReason';
@@ -42,18 +43,45 @@ export default class Ri_documentManager extends LightningElement {
     @track documentMappers = [];      // From Document_Mapper__c
     @track documentItems = [];        // From Document_Item__c (single source of truth)
     @track uploadingDocuments = [];   // Array of document IDs currently uploading
+    @track expandedDocuments = new Set(); // Track which documents have expanded submitter details
+    @track submittersByDocId = new Map(); // Cache submitters by document temp ID
+    @track expandedGenCodeGroups = new Set(); // Track which gen code groups are expanded
 
     @track showUploadModal = false;
+    @track showRequestModal = false;
+    @track showWaiverModal = false;
+    @track showEsignModal = false;
     @track showNotesModal = false;
     @track selectedDocumentNotes = '';
     @track isLoading = false;
     @track selectedDocumentIds = []; // For bulk request
+    @track selectedRequestGenCodes = []; // For document request modal preselection
+    @track preselectedUploadGenCode = null; // For upload modal document type preselection
+    @track preselectedUploadDocumentName = null; // For upload modal document name (when opened from row)
+    @track preselectedEsignDocumentType = null; // For e-sign modal document type preselection
+    @track disableEsignDocumentTypeSelection = false; // Whether to disable document type selection in e-sign modal
+    @track openActionMenuId = null; // which row's action dropdown is open
+    @track openActionMenuStyle = ''; // inline style for fixed-position dropdown
 
     wiredDocumentItemsResult;
     wiredPolicyRecord;
 
     falseValue = false;
     fileAccept = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
+
+    // Bound handler reference for global click listener
+    _boundHandleGlobalClick;
+
+    connectedCallback() {
+        this._boundHandleGlobalClick = this.handleGlobalClick.bind(this);
+        window.addEventListener('click', this._boundHandleGlobalClick);
+    }
+
+    disconnectedCallback() {
+        if (this._boundHandleGlobalClick) {
+            window.removeEventListener('click', this._boundHandleGlobalClick);
+        }
+    }
 
     @wire(getRecord, { recordId: Id, fields: [userNameFIELD]})
     currentUserInfo({error, data}) {
@@ -126,6 +154,9 @@ export default class Ri_documentManager extends LightningElement {
                 name: mapper.Document_Label__c,
                 genCode: mapper.VDocs_GenCode__c,
                 description: mapper.Description__c,
+                isApplicableForAllTypes: mapper.Is_Applicable_For_All_Types__c,
+                applicableDepartmentType: mapper.Applicable_Department_Type__c,
+                applicableSObjectType: mapper.Applicable_sObject_Type__c,
                 isCustomerFacing: mapper.Customer_Facing__c,
                 needsESign: mapper.Esign_Requested__c,
                 isRequired: mapper.Is_Required__c,
@@ -205,6 +236,22 @@ export default class Ri_documentManager extends LightningElement {
         return this.selectedDocumentIds.length > 0;
     }
 
+    get hasNoSelectedDocuments() {
+        return !this.hasSelectedDocuments;
+    }
+
+    get selectedDocumentsCount() {
+        return this.selectedDocumentIds.length;
+    }
+
+    get selectedDocumentsCountText() {
+        const count = this.selectedDocumentIds.length;
+        if (count === 1) {
+            return '1 item selected';
+        }
+        return `${count} items selected`;
+    }
+
     get canRequestDocuments() {
         // Show request button if there are any pending customer-facing documents
         return this.allDocumentTypes.some(doc =>
@@ -219,27 +266,47 @@ export default class Ri_documentManager extends LightningElement {
         if (this.documentMappers && this.documentMappers.length > 0) {
             this.documentMappers.forEach(mapper => {
                 // Find matching Document_Item__c record
-                const item = this.documentItems.find(di =>
-                    di.Document_Type__c === mapper.name &&
-                    di.VDocs_GenCode__c === mapper.genCode
-                );
+                // For e-sign documents, also check by genCode alone since Document_Type__c might differ
+                const item = this.documentItems.find(di => {
+                    // Exact match on both fields
+                    if (di.Document_Type__c === mapper.name && di.VDocs_GenCode__c === mapper.genCode) {
+                        return true;
+                    }
+                    // For e-sign documents, match by genCode alone if it has an e-sign submission ID
+                    if (di.VDocs_GenCode__c === mapper.genCode && di.ESign_Submission_ID__c) {
+                        return true;
+                    }
+                    return false;
+                });
 
                 const status = item ? item.Status__c : 'Pending';
                 const isUploading = this.uploadingDocuments.includes(mapper._tempId);
                 const lastUpdated = item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate;
                 const daysPending = this.calculateDaysPending(item?.Request_Date__c, status);
+                const daysPendingText = this.getDaysPendingText(item?.Request_Date__c, status);
                 const showDaysPending = status === 'Requested' && item?.Request_Date__c;
-                const daysPendingClass = daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+                const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+
+                // Check if this document has e-sign submitters
+                const hasESignSubmitters = item?.ESign_Submission_ID__c &&
+                    (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined');
+                const isExpanded = this.expandedDocuments.has(mapper._tempId);
+                const submitters = this.submittersByDocId.get(mapper._tempId) || [];
 
                 const doc = {
                     ...mapper,
+                    // Prefer the stored Document_Type__c label from the item when it exists,
+                    // otherwise fall back to the mapper label.
+                    name: item?.Document_Type__c || mapper.name,
                     itemId: item?.Id,
                     status: isUploading ? 'Uploading' : status,
                     statusClass: this.getStatusClass(isUploading ? 'Uploading' : status),
                     statusText: this.getStatusText(isUploading ? 'Uploading' : status),
                     lastUpdated: lastUpdated,
                     formattedDate: this.formatDateForDisplay(lastUpdated),
+                    formattedDateShort: this.formatDateShortForDisplay(lastUpdated),
                     uploadedFileName: item?.Uploaded_File_Name__c,
+                    truncatedFileName: this.truncateFileName(item?.Uploaded_File_Name__c),
                     vdocsDocId: item?.VDocs_Document_ID__c,
                     isRequired: item?.Is_Required__c || false,
                     isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
@@ -252,6 +319,7 @@ export default class Ri_documentManager extends LightningElement {
                     isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
                     isRequested: status === 'Requested',
                     isESignRequested: status === 'E-Sign Requested',
+                    isESignInProgress: status === 'E-Sign In Progress',
                     isDeclined: status === 'Declined',
                     isCancelled: status === 'Cancelled',
                     isDeleted: status === 'Deleted',
@@ -261,7 +329,12 @@ export default class Ri_documentManager extends LightningElement {
                     isSelected: this.selectedDocumentIds.includes(mapper._tempId),
                     daysPending: daysPending,
                     showDaysPending: showDaysPending,
-                    daysPendingClass: daysPendingClass
+                    daysPendingClass: daysPendingClass,
+                    hasESignSubmitters: hasESignSubmitters,
+                    isExpanded: isExpanded,
+                    submitters: submitters,
+                    expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+                    isMenuOpen: this.openActionMenuId === mapper._tempId
                 };
 
                 // Use itemId as key if exists, otherwise mapper tempId
@@ -282,13 +355,22 @@ export default class Ri_documentManager extends LightningElement {
                 const status = item.Status__c;
                 const lastUpdated = item.Upload_Date__c || item.Request_Date__c || item.CreatedDate;
                 const daysPending = this.calculateDaysPending(item.Request_Date__c, status);
+                const daysPendingText = this.getDaysPendingText(item.Request_Date__c, status);
                 const showDaysPending = status === 'Requested' && item.Request_Date__c;
-                const daysPendingClass = daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+                const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+
+                // Check if this document has e-sign submitters
+                const hasESignSubmitters = item.ESign_Submission_ID__c &&
+                    (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined');
+                const isExpanded = this.expandedDocuments.has(item.Id);
+                const submitters = this.submittersByDocId.get(item.Id) || [];
 
                 const doc = {
                     _tempId: item.Id, // Use item ID as temp ID
                     mapperId: null,
-                    name: item.Agent_Document_Label__c || item.Customer_Document_Label__c || item.Document_Type__c || 'Unknown Document',
+                    // For orphan items, always use the stored Document_Type__c as the primary name,
+                    // falling back to other labels only if it's missing.
+                    name: item.Document_Type__c || item.Agent_Document_Label__c || item.Customer_Document_Label__c || 'Unknown Document',
                     genCode: item.VDocs_GenCode__c,
                     description: item.Document_Description__c || '',
                     isCustomerFacing: !item.Is_Internal__c,
@@ -303,7 +385,9 @@ export default class Ri_documentManager extends LightningElement {
                     statusText: this.getStatusText(status),
                     lastUpdated: lastUpdated,
                     formattedDate: this.formatDateForDisplay(lastUpdated),
+                    formattedDateShort: this.formatDateShortForDisplay(lastUpdated),
                     uploadedFileName: item.Uploaded_File_Name__c,
+                    truncatedFileName: this.truncateFileName(item.Uploaded_File_Name__c),
                     vdocsDocId: item.VDocs_Document_ID__c,
                     canPreview: this.canPreviewDocument(item.Uploaded_File_Name__c),
                     isInternal: item.Is_Internal__c,
@@ -323,8 +407,14 @@ export default class Ri_documentManager extends LightningElement {
                     isSelectable: false, // Don't allow selection of items without mappers
                     isSelected: false,
                     daysPending: daysPending,
+                    daysPendingText: daysPendingText,
                     showDaysPending: showDaysPending,
-                    daysPendingClass: daysPendingClass
+                    daysPendingClass: daysPendingClass,
+                    hasESignSubmitters: hasESignSubmitters,
+                    isExpanded: isExpanded,
+                    submitters: submitters,
+                    expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+                    isMenuOpen: this.openActionMenuId === item.Id
                 };
 
                 documentsMap.set(item.Id, doc);
@@ -334,7 +424,7 @@ export default class Ri_documentManager extends LightningElement {
         // Convert map to array and sort
         const documents = Array.from(documentsMap.values());
 
-        return documents.sort((a, b) => {
+        documents.sort((a, b) => {
             if (a.isCustomerFacing !== b.isCustomerFacing) {
                 return b.isCustomerFacing - a.isCustomerFacing;
             }
@@ -343,7 +433,61 @@ export default class Ri_documentManager extends LightningElement {
             }
             return a.name.localeCompare(b.name);
         });
+
+        const seenDocTypes = new Set();
+        const docTypeCounts = new Map();
+        let previousTypeKey = null;
+        let previousDoc = null;
+        
+        // Count occurrences of each document type
+        documents.forEach(doc => {
+            const typeKey = (doc.name || '').trim();
+            if (typeKey) {
+                docTypeCounts.set(typeKey, (docTypeCounts.get(typeKey) || 0) + 1);
+            }
+        });
+        
+        documents.forEach((doc, index) => {
+            const typeKey = (doc.name || '').trim();
+            const typeCount = typeKey ? docTypeCounts.get(typeKey) : 0;
+            
+            // Check if this row has the same type as the previous row
+            const isSameTypeAsPrevious = typeKey && typeKey === previousTypeKey;
+            
+            // If current row has same type as previous, mark previous row to remove bottom border
+            if (isSameTypeAsPrevious && previousDoc) {
+                previousDoc.hideBorderBottom = true;
+                previousDoc.rowClass = previousDoc.rowClass ? previousDoc.rowClass + ' no-border-bottom' : 'document-row no-border-bottom';
+            }
+            
+            doc.hideBorderTop = isSameTypeAsPrevious;
+            // Set row class - add no-border-top if same type as previous
+            doc.rowClass = isSameTypeAsPrevious ? 'document-row no-border-top' : 'document-row';
+            
+            if (typeKey && seenDocTypes.has(typeKey)) {
+                // Subsequent row for same document type – hide label and icon
+                doc.displayNameForType = '';
+                doc.showCustomerIcon = false;
+                // Always show document name (file name) - don't hide it
+                doc.hideDocumentName = false;
+            } else {
+                // First row for this document type
+                doc.displayNameForType = doc.name;
+                doc.showCustomerIcon = !!doc.isCustomerFacing && !!typeKey;
+                // Always show document name (file name)
+                doc.hideDocumentName = false;
+                if (typeKey) {
+                    seenDocTypes.add(typeKey);
+                }
+            }
+            
+            previousTypeKey = typeKey;
+            previousDoc = doc;
+        });
+
+        return documents;
     }
+
 
 
     // Filtered documents based on search term
@@ -366,6 +510,66 @@ export default class Ri_documentManager extends LightningElement {
 
     handleSearchChange(event) {
         this.searchTerm = event.target.value;
+    }
+
+    // Group documents by gen code
+    get groupedDocumentsByGenCode() {
+        const groups = new Map();
+        
+        this.filteredDocumentTypes.forEach(doc => {
+            const genCode = doc.genCode || 'OTH';
+            if (!groups.has(genCode)) {
+                groups.set(genCode, []);
+            }
+            groups.get(genCode).push(doc);
+        });
+
+        // Convert to array format with group info
+        return Array.from(groups.entries()).map(([genCode, docs]) => {
+            const isExpanded = this.expandedGenCodeGroups.has(genCode);
+            const isGroup = docs.length > 1;
+            // Mark first document in each group
+            const documentsWithGroupInfo = docs.map((doc, index) => {
+                const isFirst = isGroup && index === 0;
+                return {
+                    ...doc,
+                    isFirstInGroup: isFirst,
+                    groupGenCode: genCode,
+                    groupDisplayName: docs[0]?.displayNameForType || docs[0]?.name || genCode,
+                    groupCount: docs.length,
+                    // Show first document if it's a group (even when collapsed), or show all if expanded or single doc
+                    shouldShow: !isGroup || index === 0 || isExpanded
+                };
+            });
+            return {
+                genCode: genCode,
+                documents: documentsWithGroupInfo,
+                count: docs.length,
+                isGroup: isGroup,
+                isExpanded: isExpanded,
+                displayName: docs[0]?.displayNameForType || docs[0]?.name || genCode,
+                expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+                expandText: isExpanded ? 'Collapse group' : 'Expand group',
+                shouldShowDocuments: docs.length === 1 || isExpanded
+            };
+        });
+    }
+
+    // Handle gen code group toggle
+    handleToggleGenCodeGroup(event) {
+        const genCode = event.currentTarget.dataset.genCode;
+        
+        if (this.expandedGenCodeGroups.has(genCode)) {
+            // Collapse this group
+            this.expandedGenCodeGroups.delete(genCode);
+        } else {
+            // Expand this group - collapse all others first
+            this.expandedGenCodeGroups.clear();
+            this.expandedGenCodeGroups.add(genCode);
+        }
+        
+        // Force reactivity
+        this.expandedGenCodeGroups = new Set(this.expandedGenCodeGroups);
     }
 
     async handleRefreshClick() {
@@ -425,6 +629,8 @@ export default class Ri_documentManager extends LightningElement {
                 return 'status-requested';
             case 'E-Sign Requested':
                 return 'status-esign-requested';
+            case 'E-Sign In Progress':
+                return 'status-esign-in-progress';
             case 'Uploading':
                 return 'status-uploading';
             case 'Declined':
@@ -449,6 +655,8 @@ export default class Ri_documentManager extends LightningElement {
                 return 'Requested';
             case 'E-Sign Requested':
                 return 'E-Sign Requested';
+            case 'E-Sign In Progress':
+                return 'E-Sign In Progress';
             case 'Uploading':
                 return 'Uploading...';
             case 'Declined':
@@ -471,10 +679,44 @@ export default class Ri_documentManager extends LightningElement {
 
         const today = new Date();
         const requested = new Date(requestDate);
-        const diffTime = Math.abs(today - requested);
+        
+        // Reset time to midnight for both dates to calculate calendar days difference
+        today.setHours(0, 0, 0, 0);
+        requested.setHours(0, 0, 0, 0);
+        
+        const diffTime = today - requested;
         const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
-        return diffDays;
+        // Return 0 if negative (shouldn't happen, but safety check)
+        return diffDays >= 0 ? diffDays : 0;
+    }
+
+    getDaysPendingText(requestDate, status) {
+        if (!requestDate || status !== 'Requested') {
+            return null;
+        }
+
+        const today = new Date();
+        const requested = new Date(requestDate);
+        
+        // Reset time to midnight for both dates to calculate calendar days difference
+        today.setHours(0, 0, 0, 0);
+        requested.setHours(0, 0, 0, 0);
+        
+        const diffTime = today - requested;
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays < 0) {
+            return null;
+        }
+
+        if (diffDays === 0) {
+            return 'Today';
+        } else if (diffDays === 1) {
+            return 'Yesterday';
+        } else {
+            return `${diffDays} days ago`;
+        }
     }
 
     formatDateForDisplay(dateInput) {
@@ -495,6 +737,28 @@ export default class Ri_documentManager extends LightningElement {
         const seconds = String(date.getSeconds()).padStart(2, '0');
 
         return `${month} ${day}, ${year} at ${hoursStr}:${minutes}:${seconds} ${ampm}`;
+    }
+
+    // Short date (no time) for table display; full datetime shown in tooltip
+    formatDateShortForDisplay(dateInput) {
+        if (!dateInput) return '';
+        const date = new Date(dateInput);
+        const day = date.getDate();
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const year = date.getFullYear();
+        return `${month} ${day}, ${year}`;
+    }
+
+    // Truncate file name for display with tooltip showing full name
+    // Default max length is 15 characters, then "..."
+    truncateFileName(fileName, maxLength = 15) {
+        if (!fileName) {
+            return '';
+        }
+        if (fileName.length <= maxLength) {
+            return fileName;
+        }
+        return fileName.substring(0, maxLength) + '...';
     }
 
     // Helper: Create Document_Item__c if it doesn't exist for a document
@@ -641,22 +905,13 @@ export default class Ri_documentManager extends LightningElement {
             return;
         }
 
-        try {
-            // Create Document_Item__c record if it doesn't exist
-            const itemId = await this.ensureDocumentItemExists(documentData, 'Agent Request');
-
-            // Mark as 'Requested' status
-            await markAsRequested({ itemId: itemId });
-
-            // Refresh to show updated status
-            await refreshApex(this.wiredDocumentItemsResult);
-
-            // TODO: Trigger email notification flow here
-            this.showToast('Success', `Requested ${documentData.name} from customer`, 'success');
-
-        } catch (error) {
-            this.showToast('Error', `Failed to request document: ${error.message}`, 'error');
+        // Open request modal with this document's GenCode preselected
+        if (documentData.genCode) {
+            this.selectedRequestGenCodes = [documentData.genCode];
+        } else {
+            this.selectedRequestGenCodes = [];
         }
+        this.showRequestModal = true;
     }
 
     // Handle document preview
@@ -742,6 +997,140 @@ export default class Ri_documentManager extends LightningElement {
             setTimeout(() => {
                 this.isLoading = false;
             }, 2000);
+        }
+    }
+
+    // Toggle custom action dropdown for a specific row
+    handleToggleRowActions(event) {
+        // Prevent global click handler from immediately closing the menu
+        event.stopPropagation();
+
+        const tempId = event.currentTarget.dataset.id;
+        // If clicking the already-open menu, close it
+        if (this.openActionMenuId === tempId) {
+            this.handleCloseRowActions();
+            return;
+        }
+
+        // Open this row's menu and compute a fixed position so it renders outside the table overflow
+        this.openActionMenuId = tempId;
+
+        const rect = event.currentTarget.getBoundingClientRect();
+        const top = rect.bottom + window.scrollY;
+        const left = rect.left + window.scrollX;
+        this.openActionMenuStyle = `position:fixed; top:${top}px; left:${left}px;`;
+    }
+
+    // Close the action dropdown when clicking anywhere outside the dropdown/button
+    handleGlobalClick(event) {
+        if (!this.openActionMenuId) {
+            return;
+        }
+
+        // If the click is inside the dropdown or its button, do nothing
+        const path = event.composedPath ? event.composedPath() : [];
+        const clickedInside = path.some((el) => {
+            try {
+                return (
+                    el &&
+                    el.classList &&
+                    (el.classList.contains('custom-dropdown') ||
+                        el.classList.contains('custom-dropdown-button') ||
+                        el.classList.contains('custom-dropdown-menu'))
+                );
+            } catch (e) {
+                return false;
+            }
+        });
+
+        if (!clickedInside) {
+            this.handleCloseRowActions();
+        }
+    }
+
+    handleCloseRowActions() {
+        this.openActionMenuId = null;
+        this.openActionMenuStyle = '';
+    }
+
+    // Handle click on a custom dropdown item
+    handleRowActionClick(event) {
+        const action = event.currentTarget.dataset.value;
+        const tempId = event.currentTarget.dataset.id;
+        this.runRowAction(action, tempId);
+        // Close menu after action
+        this.handleCloseRowActions();
+    }
+
+    // Centralized handler for row action dropdown (also used by legacy lightning-button-menu if needed)
+    handleActionMenuSelect(event) {
+        const action = event.detail.value;
+        const tempId = event.currentTarget.dataset.id;
+        this.runRowAction(action, tempId);
+    }
+
+    // Execute a named action for a given row (by tempId)
+    runRowAction(action, tempId) {
+        // Fake event object for existing handlers that expect currentTarget/target.dataset.id
+        const datasetWrapper = { dataset: { id: tempId } };
+        const proxyEvent = {
+            currentTarget: datasetWrapper,
+            target: datasetWrapper
+        };
+
+        switch (action) {
+            case 'preview':
+                this.handlePreviewDocument(proxyEvent);
+                break;
+            case 'download':
+                this.handleDownloadDocument(proxyEvent);
+                break;
+            case 'delete':
+                this.handleDeleteDocument(proxyEvent);
+                break;
+            case 'send_reminder':
+                this.handleSendReminder(proxyEvent);
+                break;
+            case 'cancel_request':
+            case 'cancel_esign':
+                // Both use the same cancel request path; downstream logic checks e-sign state
+                this.handleCancelRequest(proxyEvent);
+                break;
+            case 'request_upload':
+                this.handleRequestDocument(proxyEvent);
+                break;
+            case 'request_esign': {
+                // Open e-sign modal with document type preselected
+                const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+                if (documentData && documentData.name) {
+                    this.preselectedEsignDocumentType = documentData.name;
+                    this.disableEsignDocumentTypeSelection = true;
+                } else {
+                    this.preselectedEsignDocumentType = null;
+                    this.disableEsignDocumentTypeSelection = false;
+                }
+                this.showEsignModal = true;
+                break;
+            }
+            case 'view_notes':
+                this.handleViewNotes(proxyEvent);
+                break;
+            case 'upload': {
+                // Open upload modal with this document's GenCode and name preselected
+                const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+                if (documentData && documentData.genCode) {
+                    this.preselectedUploadGenCode = documentData.genCode;
+                    this.preselectedUploadDocumentName = documentData.name;
+                } else {
+                    this.preselectedUploadGenCode = null;
+                    this.preselectedUploadDocumentName = null;
+                }
+                this.showUploadModal = true;
+                break;
+            }
+            default:
+                // No-op for unknown actions
+                break;
         }
     }
 
@@ -875,61 +1264,16 @@ export default class Ri_documentManager extends LightningElement {
             return;
         }
 
-        try {
-            const requests = [];
-            const itemIdsToRequest = [];
+        // Build list of VDocs GenCodes for selected documents to preselect in request modal
+        const selectedDocs = this.allDocumentTypes.filter(doc =>
+            this.selectedDocumentIds.includes(doc._tempId)
+        );
+        const genCodes = selectedDocs
+            .map(doc => doc.genCode)
+            .filter(code => !!code);
 
-            for (const tempId of this.selectedDocumentIds) {
-                const doc = this.allDocumentTypes.find(d => d._tempId === tempId);
-                if (!doc) continue;
-
-                // If document item doesn't exist, create it first
-                if (!doc.itemId) {
-                    const mapper = this.documentMappers.find(m => m._tempId === tempId);
-                    if (mapper) {
-                        requests.push({
-                            mapperId: mapper.mapperId,
-                            documentType: mapper.name,
-                            vdocsGenCode: mapper.genCode,
-                            description: mapper.description,
-                            isInternal: mapper.isCustomerFacing === true ? false : true,
-                            needsESign: mapper.needsESign === true ? true : false,
-                            parentFieldApiName: mapper.parentFieldApiName,
-                            agentLabel: mapper.agentLabel,
-                            customerLabel: mapper.customerLabel,
-                            isRequired: mapper.isRequired || false
-                        });
-                    }
-                } else {
-                    // Document item exists, just mark as requested
-                    itemIdsToRequest.push(doc.itemId);
-                }
-            }
-
-            // Create new document items if needed
-            if (requests.length > 0) {
-                const createdItems = await createDocumentItems({
-                    parentId: this.recordId,
-                    parentType: this.parentType,
-                    requests: requests,
-                    source: 'Customer Request'
-                });
-                itemIdsToRequest.push(...createdItems.map(item => item.Id));
-            }
-
-            // Mark all as requested
-            for (const itemId of itemIdsToRequest) {
-                await markAsRequested({ itemId: itemId });
-            }
-
-            await refreshApex(this.wiredDocumentItemsResult);
-            this.selectedDocumentIds = [];
-            this.showToast('Success', `Requested ${itemIdsToRequest.length} document(s) from customer`, 'success');
-
-        } catch (error) {
-            console.error('Error requesting documents:', error);
-            this.showToast('Error', `Failed to request documents: ${error.message}`, 'error');
-        }
+        this.selectedRequestGenCodes = Array.from(new Set(genCodes));
+        this.showRequestModal = true;
     }
 
     // Handle send reminder for requested documents
@@ -1013,11 +1357,59 @@ export default class Ri_documentManager extends LightningElement {
 
     // Upload additional documents modal
     handleOpenUploadModal() {
+        this.preselectedUploadGenCode = null; // Clear preselection for "Upload Additional Documents"
+        this.preselectedUploadDocumentName = null;
         this.showUploadModal = true;
     }
 
     handleCloseUploadModal() {
         this.showUploadModal = false;
+        this.preselectedUploadGenCode = null;
+        this.preselectedUploadDocumentName = null;
+        // Refresh document items when modal closes (in case items were created/updated)
+        if (this.wiredDocumentItemsResult) {
+            refreshApex(this.wiredDocumentItemsResult);
+        }
+    }
+
+    get uploadModalTitle() {
+        if (this.preselectedUploadDocumentName) {
+            return `Upload - ${this.preselectedUploadDocumentName}`;
+        }
+        return 'Upload New Document';
+    }
+
+    handleCloseRequestModal() {
+        this.showRequestModal = false;
+        this.selectedRequestGenCodes = [];
+        // Refresh document items when modal closes (in case items were created)
+        if (this.wiredDocumentItemsResult) {
+            refreshApex(this.wiredDocumentItemsResult);
+        }
+    }
+
+    handleOpenRequestModal() {
+        this.selectedRequestGenCodes = [];
+        this.showRequestModal = true;
+    }
+
+    handleOpenWaiverModal() {
+        this.showWaiverModal = true;
+    }
+
+    handleCloseWaiverModal() {
+        this.showWaiverModal = false;
+    }
+
+    handleOpenEsignModal() {
+        this.showEsignModal = true;
+    }
+
+    handleCloseEsignModal() {
+        this.showEsignModal = false;
+        // Reset preselected values when modal closes
+        this.preselectedEsignDocumentType = null;
+        this.disableEsignDocumentTypeSelection = false;
     }
 
     // Notes modal
@@ -1037,7 +1429,7 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     async handleUploadSuccess(event) {
-        const { documentId, documentType, fileName, notes } = event.detail;
+        const { documentId, documentType, documentName, fileName, notes } = event.detail;
 
         // Validate that we actually have a file uploaded
         if (!documentId || !fileName) {
@@ -1045,28 +1437,103 @@ export default class Ri_documentManager extends LightningElement {
             return;
         }
 
-        // Close modal immediately when file is actually uploaded
-        this.showUploadModal = false;
+        // Show loading while we create/track the Document_Item__c
+        this.isLoading = true;
 
         try {
             // Create Document_Item__c for manual upload
-            // documentType from uploader is the selected type (e.g., OTH, QUOTE, etc.)
+            // documentType from uploader is the selected VDocs GenCode (e.g., OTH, QUOTE, etc.)
+            const genCode = String(documentType || 'OTH');
+            const labelFromUploader = (documentName || '').trim();
+
+            // Try to align this upload with an existing Document_Mapper__c by VDocs GenCode
+            // and applicability (Applicable_Department_Type__c, Applicable_sObject_Type__c).
+            const candidateMappers = (this.documentMappers || []).filter(
+                (mapper) => mapper.genCode === genCode
+            );
+
+            let matchingMapper = null;
+
+            if (candidateMappers.length === 1) {
+                matchingMapper = candidateMappers[0];
+            } else if (candidateMappers.length > 1) {
+                // Prefer mappers that explicitly match current object and department
+                const dept = this.departmentType;
+                const sobj = this.objectApiName;
+
+                matchingMapper =
+                    candidateMappers.find((mapper) => {
+                        const deptVal = mapper.applicableDepartmentType || '';
+                        const sobjVal = mapper.applicableSObjectType || '';
+
+                        const deptMatches =
+                            !dept ||
+                            !deptVal ||
+                            deptVal.split(';').map((v) => v.trim()).includes(dept);
+
+                        const sobjMatches =
+                            !sobj ||
+                            !sobjVal ||
+                            sobjVal.split(';').map((v) => v.trim()).includes(sobj);
+
+                        return deptMatches && sobjMatches;
+                    }) ||
+                    // Fallback: mapper marked as applicable for all types
+                    candidateMappers.find((mapper) => mapper.isApplicableForAllTypes) ||
+                    // Last resort: first candidate
+                    candidateMappers[0];
+            }
+
+            // Base request defaults for a manual/internal document
+            let request = {
+                mapperId: null,
+                // Use the human-friendly label from the uploader when no mapper is found;
+                // fall back to the GenCode if the label is not available.
+                documentType: labelFromUploader !== '' ? labelFromUploader : genCode,
+                vdocsGenCode: genCode,
+                description: 'Manually uploaded document',
+                isInternal: true,
+                needsESign: false,
+                parentFieldApiName: null,
+                isRequired: false,
+                agentLabel: String(fileName), // Filename as agent label
+                customerLabel: null,
+                notes: String(notes || '')
+            };
+
+            // If a mapper exists for this GenCode, use its labels/flags so the item
+            // lines up with the mapped document row (Document_Type__c, labels, etc.)
+            if (matchingMapper) {
+                request = {
+                    ...request,
+                    mapperId: matchingMapper.mapperId ? String(matchingMapper.mapperId) : null,
+                    documentType: matchingMapper.name ? String(matchingMapper.name) : genCode,
+                    vdocsGenCode: matchingMapper.genCode ? String(matchingMapper.genCode) : genCode,
+                    description:
+                        matchingMapper.description != null
+                            ? String(matchingMapper.description)
+                            : request.description,
+                    isInternal: Boolean(!matchingMapper.isCustomerFacing),
+                    needsESign: Boolean(matchingMapper.needsESign),
+                    parentFieldApiName: matchingMapper.parentFieldApiName
+                        ? String(matchingMapper.parentFieldApiName)
+                        : null,
+                    isRequired: Boolean(matchingMapper.isRequired),
+                    agentLabel:
+                        matchingMapper.agentLabel && matchingMapper.agentLabel.trim().length > 0
+                            ? String(matchingMapper.agentLabel)
+                            : String(fileName),
+                    customerLabel:
+                        matchingMapper.customerLabel && matchingMapper.customerLabel.trim().length > 0
+                            ? String(matchingMapper.customerLabel)
+                            : null
+                };
+            }
+
             const params = {
                 parentId: String(this.recordId),
                 parentType: String(this.parentType),
-                requests: [{
-                    mapperId: null,
-                    documentType: String(documentType || 'OTH'), // Use selected type
-                    vdocsGenCode: String(documentType || 'OTH'),
-                    description: 'Manually uploaded document',
-                    isInternal: true,
-                    needsESign: false,
-                    parentFieldApiName: null,
-                    isRequired: false,
-                    agentLabel: String(fileName), // Filename as agent label
-                    customerLabel: null,
-                    notes: String(notes || '')
-                }],
+                requests: [request],
                 source: 'Agent - Manual'
             };
 
@@ -1084,9 +1551,14 @@ export default class Ri_documentManager extends LightningElement {
 
             await refreshApex(this.wiredDocumentItemsResult);
             this.showToast('Success', 'Document of ' + String(documentType || 'Other') + ' type uploaded successfully', 'success');
+
+            // Only close the modal once tracking + toast are complete
+            this.showUploadModal = false;
         } catch (error) {
             console.error('Error tracking uploaded document:', error);
             this.showToast('Error', 'Failed to track uploaded document', 'error');
+        } finally {
+            this.isLoading = false;
         }
     }
 
@@ -1137,6 +1609,91 @@ export default class Ri_documentManager extends LightningElement {
 
     handleBackClick() {
         this.dispatchEvent(new CustomEvent('backclick'));
+    }
+
+    // Handle toggle submitter details
+    async handleToggleSubmitters(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData || !documentData.eSignSubmissionId) {
+            return;
+        }
+
+        // Toggle expansion
+        if (this.expandedDocuments.has(tempId)) {
+            this.expandedDocuments.delete(tempId);
+        } else {
+            this.expandedDocuments.add(tempId);
+
+            // Fetch submitters if not already cached
+            if (!this.submittersByDocId.has(tempId)) {
+                try {
+                    const submitters = await getESignSubmitters({ submissionId: documentData.eSignSubmissionId });
+                    if (!submitters || !Array.isArray(submitters)) {
+                        this.submittersByDocId.set(tempId, []);
+                        return;
+                    }
+                    // Process submitters to add display properties
+                    const processedSubmitters = submitters.map(sub => {
+                        return {
+                            ...sub,
+                            statusClass: this.getSubmitterStatusClass(sub.Status__c),
+                            statusText: this.getSubmitterStatusText(sub.Status__c),
+                            formattedSentDate: this.formatDateForDisplay(sub.Sent_At__c),
+                        formattedOpenedDate: this.formatDateForDisplay(sub.Opened_At__c),
+                        formattedCompletedDate: this.formatDateForDisplay(sub.Completed_At__c),
+                        formattedDeclinedDate: this.formatDateForDisplay(sub.Declined_At__c),
+                        isCompleted: sub.Status__c === 'Completed',
+                        isDeclined: sub.Status__c === 'Declined',
+                        isPending: sub.Status__c === 'Sent' || sub.Status__c === 'Opened' || sub.Status__c === 'Viewed'
+                        };
+                    });
+
+                    this.submittersByDocId.set(tempId, processedSubmitters);
+                } catch (error) {
+                    console.error('Error fetching submitters:', error);
+                    this.showToast('Error', 'Failed to load submitter details', 'error');
+                    this.expandedDocuments.delete(tempId);
+                }
+            }
+        }
+
+        // Force re-render
+        this.expandedDocuments = new Set(this.expandedDocuments);
+        this.submittersByDocId = new Map(this.submittersByDocId);
+    }
+
+    getSubmitterStatusClass(status) {
+        switch (status) {
+            case 'Completed':
+                return 'submitter-status-completed';
+            case 'Declined':
+                return 'submitter-status-declined';
+            case 'Opened':
+            case 'Viewed':
+                return 'submitter-status-opened';
+            case 'Sent':
+                return 'submitter-status-sent';
+            default:
+                return 'submitter-status-pending';
+        }
+    }
+
+    getSubmitterStatusText(status) {
+        switch (status) {
+            case 'Completed':
+                return 'Completed';
+            case 'Declined':
+                return 'Declined';
+            case 'Opened':
+            case 'Viewed':
+                return 'Viewed';
+            case 'Sent':
+                return 'Sent';
+            default:
+                return 'Pending';
+        }
     }
 
     showToast(title, message, variant) {
