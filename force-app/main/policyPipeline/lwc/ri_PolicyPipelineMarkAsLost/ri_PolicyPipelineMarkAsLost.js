@@ -7,6 +7,7 @@ export default class Ri_PolicyPipelineMarkAsLost extends LightningElement {
     followUpIcon = followUpIconResource;
     @api selectedPolicies = [];
     @api isLoading = false;
+    @api pipelineType;
     @track policiesData = [];
     lostReasonOptions = [];
 
@@ -89,6 +90,7 @@ export default class Ri_PolicyPipelineMarkAsLost extends LightningElement {
                 detailedLostReason: policy.detailedLostReason,
                 howCouldThisPolicyHaveBeenSaved:
                     policy.howCouldThisPolicyHaveBeenSaved,
+                pipelineType: this.pipelineType,
             }));
             this.dispatchEvent(
                 new CustomEvent('markaslost', {

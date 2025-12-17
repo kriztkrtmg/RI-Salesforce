@@ -1627,6 +1627,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Surety</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Tail Coverage</fullName>
             <default>false</default>
         </values>

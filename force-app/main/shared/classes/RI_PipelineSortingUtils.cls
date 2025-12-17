@@ -76,7 +76,9 @@ public class RI_PipelineSortingUtils {
                         'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
                         'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c',
                         'Renewal_Stage__c',
-                        'Renewal_Tag_Priority__c'
+                        'Renewal_Tag_Priority__c',
+                        'Policy_Follow_Up_Date__c',
+                        'Policy_Follow_Up_Reason__c'
                     }
                 );
             }
@@ -140,11 +142,18 @@ public class RI_PipelineSortingUtils {
 
         // Add secondary sort if it's different from the primary sort field
         if (String.isNotBlank(secondarySortField)) {
-            // Extract field name from secondary sort field (remove direction)
-            String secondaryFieldName = secondarySortField.split(' ')[0];
-            // Only add secondary sort if the field is different from primary sort
-            if (!secondaryFieldName.equals(validatedField)) {
-                orderByClause += ', ' + secondarySortField;
+            // Parse secondary sort string into individual field+direction pairs
+            List<String> secondarySorts = secondarySortField.split(',');
+
+            for (String secondarySort : secondarySorts) {
+                String trimmedSort = secondarySort.trim();
+                // Extract field name from "FieldName DIRECTION" format
+                String secondaryFieldName = trimmedSort.split(' ')[0].trim();
+
+                // Only add this secondary sort if it's different from primary sort field
+                if (!secondaryFieldName.equals(validatedField)) {
+                    orderByClause += ', ' + trimmedSort;
+                }
             }
         }
 
@@ -162,7 +171,7 @@ public class RI_PipelineSortingUtils {
                 return 'VRNA__Cancellation_Date__c ASC';
             }
             when RENEWAL {
-                return 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c ASC';
+                return 'Policy_Follow_Up_Date__c ASC, VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c ASC';
             }
             when else {
                 return '';

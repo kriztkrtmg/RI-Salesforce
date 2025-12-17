@@ -34,4 +34,11 @@ public class RI_MarkAsLostDto {
      */
     @AuraEnabled
     public String detailedLostReason { get; set; }
+
+    /**
+     * @description The type of pipeline (policy or renewal)
+     * @type String
+     */
+    @AuraEnabled
+    public String pipelineType { get; set; }
 }

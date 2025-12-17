@@ -36,6 +36,30 @@
             </div>
         </lightning-accordion-section>
 
+        <!-- Follow Up Date Filter -->
+        <lightning-accordion-section name="followUpDate" label="Follow Up Date">
+            <div class="slds-grid slds-gutters">
+                <div class="slds-col">
+                    <lightning-input 
+                        type="date" 
+                        name="followUpDateFromFilter" 
+                        label="From" 
+                        value={localFilters.followUpDateFromFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col">
+                    <lightning-input 
+                        type="date" 
+                        name="followUpDateToFilter" 
+                        label="To" 
+                        value={localFilters.followUpDateToFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+            </div>
+        </lightning-accordion-section>
+
         <!-- Billing Company Filter -->
         <lightning-accordion-section name="billingCompany" label="Billing Company">
             <div class="slds-form-element">
