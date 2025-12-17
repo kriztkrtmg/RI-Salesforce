@@ -90,6 +90,9 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <connector>
+                <targetReference>Update_Policy_s_On_Quote_Assist_Field</targetReference>
+            </connector>
             <label>Commented</label>
         </rules>
     </decisions>
@@ -261,6 +264,9 @@
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
+            <connector>
+                <targetReference>Update_Policy_s_On_Quote_Assist_Field</targetReference>
+            </connector>
             <label>Yes</label>
         </rules>
     </decisions>
@@ -325,6 +331,9 @@
                     <stringValue>Written</stringValue>
                 </rightValue>
             </conditions>
+            <connector>
+                <targetReference>Update_Policy_s_On_Quote_Assist_Field</targetReference>
+            </connector>
             <label>Yes</label>
         </rules>
     </decisions>
@@ -406,6 +415,27 @@
         <object>Proposed_Carrier__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordUpdates>
+        <name>Update_Policy_s_On_Quote_Assist_Field</name>
+        <label>Update Policy&apos;s On Quote Assist Field</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Policy_Details.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>On_Quote_Assist__c</field>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>VRNA__Policy__c</object>
+    </recordUpdates>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>

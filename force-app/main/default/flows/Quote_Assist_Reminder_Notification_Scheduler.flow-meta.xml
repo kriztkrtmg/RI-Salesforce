@@ -477,8 +477,7 @@
     &lt;li&gt;&lt;strong&gt;Priority: &lt;/strong&gt;{!$Record.Priority__c}&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;If a quote cannot be secured, please provide the reason (e.g., no market appetite, missing documents, underwriting restriction) so we can communicate appropriately with the agent. You can view the request &lt;a href=&quot;{!quoteAssistLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;&lt;strong&gt;here&lt;/strong&gt;&lt;/a&gt;.&lt;/p&gt;
-&lt;p&gt;Thank you for your attention and timely support.&lt;/p&gt;
-        </text>
+&lt;p&gt;Thank you for your attention and timely support.&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>reminderEmailSubject</name>

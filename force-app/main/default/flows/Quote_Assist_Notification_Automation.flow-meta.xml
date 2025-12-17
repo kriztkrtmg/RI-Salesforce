@@ -191,7 +191,7 @@
         <inputParameters>
             <name>targetId</name>
             <value>
-                <elementReference>$Record.Id</elementReference>
+                <elementReference>$Record.Policy__c</elementReference>
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
