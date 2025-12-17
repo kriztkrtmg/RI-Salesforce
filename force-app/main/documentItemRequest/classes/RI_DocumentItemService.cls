@@ -310,7 +310,8 @@ public without sharing class RI_DocumentItemService {
                         Parent_Record_Id__c,
                         Parent_Object_Type__c,
                         Parent_Field_API_Name__c,
-                        ESign_Submission_ID__c
+                        ESign_Submission_ID__c,
+                        ESign_Document_URL__c
                     FROM Document_Item__c
                     WHERE Id = :itemId
                     LIMIT 1
@@ -318,7 +319,13 @@ public without sharing class RI_DocumentItemService {
             } else {
                 Logger.debug('@@Querying document item by submission ID: ' + eSignSubmissionId);
                 items = [
-                    SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c, Parent_Field_API_Name__c
+                    SELECT
+                        Id,
+                        Status__c,
+                        Parent_Record_Id__c,
+                        Parent_Object_Type__c,
+                        Parent_Field_API_Name__c,
+                        ESign_Document_URL__c
                     FROM Document_Item__c
                     WHERE ESign_Submission_ID__c = :eSignSubmissionId
                 ];
@@ -329,7 +336,50 @@ public without sharing class RI_DocumentItemService {
                 return;
             }
 
+            // Query ESign_Submission__c to get URLs (only if at least one URL field is populated)
+            Map<String, ESign_Submission__c> submissionMap = new Map<String, ESign_Submission__c>();
+            if (String.isNotBlank(eSignSubmissionId)) {
+                List<ESign_Submission__c> submissions = [
+                    SELECT Id, Submission_ID__c, Completed_Form_URL__c, Submission_URL__c
+                    FROM ESign_Submission__c
+                    WHERE
+                        Submission_ID__c = :eSignSubmissionId
+                        AND (Completed_Form_URL__c != NULL
+                        OR Submission_URL__c != NULL)
+                    LIMIT 1
+                ];
+                if (!submissions.isEmpty()) {
+                    submissionMap.put(eSignSubmissionId, submissions[0]);
+                    Logger.debug(
+                        '@@Found ESign_Submission__c record: ' +
+                            submissions[0].Id +
+                            ' for Submission_ID: ' +
+                            eSignSubmissionId
+                    );
+                } else {
+                    Logger.debug(
+                        '@@No ESign_Submission__c record found with URLs for Submission_ID: ' + eSignSubmissionId
+                    );
+                }
+            }
+
             for (Document_Item__c item : items) {
+                // Set ESign_Document_URL__c with Completed_Form_URL__c if available, otherwise Submission_URL__c
+                if (submissionMap.containsKey(eSignSubmissionId)) {
+                    ESign_Submission__c submission = submissionMap.get(eSignSubmissionId);
+                    if (String.isNotBlank(submission.Completed_Form_URL__c)) {
+                        item.ESign_Document_URL__c = submission.Completed_Form_URL__c;
+                        Logger.debug(
+                            '@@Set ESign_Document_URL__c to Completed_Form_URL__c: ' + submission.Completed_Form_URL__c
+                        );
+                    } else if (String.isNotBlank(submission.Submission_URL__c)) {
+                        item.ESign_Document_URL__c = submission.Submission_URL__c;
+                        Logger.debug(
+                            '@@Set ESign_Document_URL__c to Submission_URL__c: ' + submission.Submission_URL__c
+                        );
+                    }
+                }
+
                 switch on status {
                     when 'Sent' {
                         item.Status__c = 'E-Sign Requested';
@@ -525,7 +575,8 @@ public without sharing class RI_DocumentItemService {
                 'Is_Required__c, Is_Internal__c, Needs_ESign__c, VDocs_GenCode__c, ' +
                 'VDocs_Document_ID__c, Uploaded_File_Name__c, Upload_Date__c, ' +
                 'Request_Date__c, Completed_Date__c, Source__c, Notes__c, ' +
-                'ESign_Submission_ID__c, Cancelled_Date__c, Cancelled_By__c, ' +
+                'ESign_Submission_ID__c, ESign_Document_URL__c, ' +
+                'Cancelled_Date__c, Cancelled_By__c, ' +
                 'Parent_Record_Id__c, Parent_Object_Type__c, Parent_Field_API_Name__c ' +
                 'FROM Document_Item__c WHERE ';
 
