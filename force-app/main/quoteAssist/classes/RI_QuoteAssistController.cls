@@ -67,7 +67,14 @@ public with sharing class RI_QuoteAssistController {
             // Now query with all required fields using WITH SECURITY_ENFORCED
             // This will throw QueryException if user doesn't have access to any queried field
             List<VRNA__Policy__c> policies = [
-                SELECT Id, VRNA__Status__c, RecordType.DeveloperName, VRNA__Account_Manager__c, On_Quote_Assist__c
+                SELECT
+                    Id,
+                    VRNA__Status__c,
+                    RecordType.DeveloperName,
+                    VRNA__Account_Manager__c,
+                    On_Quote_Assist__c,
+                    VRNA__Superseded_By__c,
+                    VRNA__Superseded_By__r.RecordType.DeveloperName
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
                 WITH SECURITY_ENFORCED
@@ -86,6 +93,12 @@ public with sharing class RI_QuoteAssistController {
             wrapper.accountManagerId = policy.VRNA__Account_Manager__c;
             wrapper.isCancellationPolicy = RI_QuoteAssistHelper.isCancellationPolicy(policy);
             wrapper.isOnQuoteAssist = policy.On_Quote_Assist__c == true;
+
+            // Check for existing remarket shell
+            Id existingRemarketShellId = RI_QuoteAssistHelper.getExistingRemarketShell(policy);
+            if (existingRemarketShellId != null) {
+                wrapper.existingRemarketShellId = existingRemarketShellId;
+            }
 
             // If policy is on Quote Assist, get the existing Quote Assist type
             if (wrapper.isOnQuoteAssist) {
@@ -361,5 +374,7 @@ public with sharing class RI_QuoteAssistController {
         public Boolean isOnQuoteAssist;
         @AuraEnabled
         public String existingQuoteAssistType;
+        @AuraEnabled
+        public String existingRemarketShellId;
     }
 }

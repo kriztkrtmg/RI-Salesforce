@@ -293,6 +293,24 @@ lightning-textarea .slds-textarea {
     margin: 0;
 }
 
+.banner-link {
+    color: var(--primary-color);
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.banner-link:hover {
+    color: #005fb2;
+    text-decoration: underline;
+}
+
+.banner-link:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
 .banner-warning {
     background: linear-gradient(135deg, var(--warning-bg-start) 0%, var(--warning-bg-end) 100%);
     border-left: 4px solid var(--warning-color);

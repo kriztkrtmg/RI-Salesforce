@@ -6,7 +6,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { CloseActionScreenEvent } from 'lightning/actions';
 import { getRecord } from 'lightning/uiRecordApi';
-import { CurrentPageReference } from 'lightning/navigation';
+import { CurrentPageReference, NavigationMixin } from 'lightning/navigation';
 import USER_NAME_FIELD from '@salesforce/schema/User.Name';
 import USER_ID from '@salesforce/user/Id';
 import getPolicyInfo from '@salesforce/apex/RI_QuoteAssistController.getPolicyInfo';
@@ -18,13 +18,14 @@ import createQuoteAssist from '@salesforce/apex/RI_QuoteAssistController.createQ
 const QUOTE_ASSIST_TYPE = 'Quote Assist';
 const QUOTE_HANDOFF_TYPE = 'Quote Hand-off';
 const MODAL_CLOSE_DELAY = 2000;
+const REMARKET_SHELL_REDIRECT_DELAY = 20000; // 20 seconds to read the message
 const MIN_DAYS = 1;
 const UNKNOWN_USER = 'Unknown User';
 const LOADING_TEXT = 'Loading...';
 const SUCCESS_MESSAGE = 'Quote Assist request created successfully';
 const DEFAULT_ERROR_MESSAGE = 'An unexpected error occurred';
 
-export default class Ri_QuoteAssist extends LightningElement {
+export default class Ri_QuoteAssist extends NavigationMixin(LightningElement) {
     @api recordId;
 
     // ============================================
@@ -70,8 +71,11 @@ export default class Ri_QuoteAssist extends LightningElement {
     policyInfo = null;
     currentUserId = USER_ID;
     closeTimeoutId = null;
+    redirectTimeoutId = null;
     isOnQuoteAssist = false;
     existingQuoteAssistType = '';
+    existingRemarketShellId = '';
+    redirectCountdown = 0;
 
     // ============================================
     // Constants & Options
@@ -111,6 +115,7 @@ export default class Ri_QuoteAssist extends LightningElement {
 
     disconnectedCallback() {
         this.clearTimeout();
+        this.clearRedirectTimeout();
     }
 
     // ============================================
@@ -139,6 +144,14 @@ export default class Ri_QuoteAssist extends LightningElement {
             // Track if policy is currently on Quote Assist
             this.isOnQuoteAssist = this.policyInfo?.isOnQuoteAssist === true;
             this.existingQuoteAssistType = this.policyInfo?.existingQuoteAssistType || '';
+            
+            // Track existing remarket shell if present
+            this.existingRemarketShellId = this.policyInfo?.existingRemarketShellId || '';
+            
+            // If remarket shell exists, start redirect countdown
+            if (this.existingRemarketShellId) {
+                this.startRedirectCountdown();
+            }
         } catch (error) {
             this.showError(this.getErrorMessage(error));
         } finally {
@@ -232,7 +245,15 @@ export default class Ri_QuoteAssist extends LightningElement {
     }
 
     get showForm() {
-        return !this.isOnQuoteAssist;
+        return !this.isOnQuoteAssist && !this.hasExistingRemarketShell;
+    }
+
+    get hasExistingRemarketShell() {
+        return !!this.existingRemarketShellId;
+    }
+
+    get redirectCountdownIsOne() {
+        return this.redirectCountdown === 1;
     }
 
     get bannerMessage() {
@@ -411,10 +432,19 @@ export default class Ri_QuoteAssist extends LightningElement {
         }
     }
 
+    clearRedirectTimeout() {
+        if (this.redirectTimeoutId) {
+            clearInterval(this.redirectTimeoutId);
+            this.redirectTimeoutId = null;
+        }
+        this.redirectCountdown = 0;
+    }
+
     resetForm() {
         this.resetFormFields();
         this.clearMessages();
         this.clearTimeout();
+        this.clearRedirectTimeout();
     }
 
     closeModal() {
@@ -473,5 +503,43 @@ export default class Ri_QuoteAssist extends LightningElement {
         }
 
         return DEFAULT_ERROR_MESSAGE;
+    }
+
+    // ============================================
+    // Navigation
+    // ============================================
+    startRedirectCountdown() {
+        this.redirectCountdown = REMARKET_SHELL_REDIRECT_DELAY / 1000; // Convert to seconds
+        
+        // Update countdown every second
+        this.redirectTimeoutId = setInterval(() => {
+            this.redirectCountdown -= 1;
+            
+            if (this.redirectCountdown <= 0) {
+                this.clearRedirectTimeout();
+                this.navigateToRemarketShell();
+            }
+        }, 1000);
+    }
+
+    handleNavigateToRemarketShell() {
+        // Clear the countdown if user clicks manually
+        this.clearRedirectTimeout();
+        this.navigateToRemarketShell();
+    }
+
+    navigateToRemarketShell() {
+        if (!this.existingRemarketShellId) {
+            return;
+        }
+
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: this.existingRemarketShellId,
+                objectApiName: 'VRNA__Policy__c',
+                actionName: 'view'
+            }
+        });
     }
 }
