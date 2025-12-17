@@ -2,8 +2,8 @@
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
  * @group             : Renewal Pipeline
- * @last modified on  : 09-30-2025
- * @last modified by  : Arijeet
+ * @last modified on  : 12-17-2025
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
@@ -246,24 +246,24 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
         return {
             'Renewal Prep': [
                 { label: 'Review Renewal', eventName: 'renewalpreparation' },
-                { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
-                { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
-                { label: 'Add a Proposal', eventName: 'addquote' },
                 { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Add a Proposal', eventName: 'addquote' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
@@ -277,14 +277,12 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
-                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Submission to Carrier(s)': [
-                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },

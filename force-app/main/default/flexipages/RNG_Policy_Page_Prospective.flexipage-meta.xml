@@ -220,10 +220,31 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Quote_Assist</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND 2 AND (NOT(3 OR 4 OR 5))</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.VRNA__Package_Type__c}</leftValue>
                                     <operator>NE</operator>
                                     <rightValue>Package LOB</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.On_Quote_Assist__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>false</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Pending</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Not Written (Not Sold)</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Flat Cancelled</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
