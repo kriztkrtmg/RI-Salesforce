@@ -322,7 +322,7 @@ export default class Ri_QuoteAssist extends LightningElement {
         try {
             this.isSubmitting = true;
 
-            const targetPolicyId = await this.getTargetPolicyId();
+            const { targetPolicyId, remarketShellCreated } = await this.getTargetPolicyId();
             const assigneeId = this.getAssigneeId();
 
             const quoteAssistData = {
@@ -337,7 +337,13 @@ export default class Ri_QuoteAssist extends LightningElement {
 
             await createQuoteAssist({ quoteAssistData });
 
-            this.showSuccess(SUCCESS_MESSAGE);
+            // Build success message with remarket shell information if applicable
+            let successMsg = SUCCESS_MESSAGE;
+            if (remarketShellCreated) {
+                successMsg += ' A remarket shell policy has been created for this policy.';
+            }
+
+            this.showSuccess(successMsg);
 
             // Reset form fields but keep success message visible
             this.resetFormFields();
@@ -357,9 +363,16 @@ export default class Ri_QuoteAssist extends LightningElement {
     async getTargetPolicyId() {
         const policyId = this.computedRecordId;
         if (this.policyInfo?.isCancellationPolicy) {
-            return await getOrCreateRemarketShell({ policyId: policyId });
+            const remarketShellId = await getOrCreateRemarketShell({ policyId: policyId });
+            return {
+                targetPolicyId: remarketShellId,
+                remarketShellCreated: true
+            };
         }
-        return policyId;
+        return {
+            targetPolicyId: policyId,
+            remarketShellCreated: false
+        };
     }
 
     getAssigneeId() {
