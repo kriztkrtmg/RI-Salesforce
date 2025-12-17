@@ -179,7 +179,7 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Quote_Assist</value>
                             <visibilityRule>
-                                <booleanFilter>(1 OR 2 OR 3 OR 4) AND 5 AND (6 OR 7)</booleanFilter>
+                                <booleanFilter>(1 OR 2 OR 3 OR 4) AND 5</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.VRNA__Status__c}</leftValue>
                                     <operator>EQUAL</operator>
@@ -204,15 +204,6 @@
                                     <leftValue>{!Record.VRNA__Package_Type__c}</leftValue>
                                     <operator>NE</operator>
                                     <rightValue>Package LOB</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Superseded_By__r.On_Quote_Assist__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>false</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Superseded_By_SF_ID__c}</leftValue>
-                                    <operator>EQUAL</operator>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
