@@ -237,7 +237,7 @@
                                                             <template
                                                                 if:true={doc.showActionButtons}
                                                             >
-                                                                <!-- Single e-Sign button row -->
+                                                                <!-- E-Sign documents: Request e-Sign and Upload buttons -->
                                                                 <template if:true={doc.needsESign}>
                                                                     <button
                                                                         class="row-action-button row-action-button_single row-action-button_secondary"
@@ -247,9 +247,22 @@
                                                                     >
                                                                         Request e-Sign
                                                                     </button>
+                                                                    <button
+                                                                        class="row-action-button row-action-button_single row-action-button_primary"
+                                                                        title="Upload Document"
+                                                                        data-value="upload"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        Upload
+                                                                        <lightning-icon
+                                                                            icon-name="utility:upload"
+                                                                            size="x-small"
+                                                                        ></lightning-icon>
+                                                                    </button>
                                                                 </template>
 
-                                                                <!-- Request / Upload buttons -->
+                                                                <!-- Request / Upload buttons for non e-Sign documents -->
                                                                 <template if:false={doc.needsESign}>
                                                                     <template
                                                                         if:true={doc.isCustomerFacing}

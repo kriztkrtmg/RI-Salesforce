@@ -345,7 +345,8 @@ export default class Ri_documentManager extends LightningElement {
                     uploadedFileName: item?.Uploaded_File_Name__c,
                     truncatedFileName: this.truncateFileName(item?.Uploaded_File_Name__c),
                     vdocsDocId: item?.VDocs_Document_ID__c,
-                    isRequired: item?.Is_Required__c || false,
+                    // Prefer item's Is_Required__c, fall back to mapper's isRequired
+                    isRequired: item?.Is_Required__c ?? mapper.isRequired ?? false,
                     isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
                     canPreview: this.canPreviewDocument(item?.Uploaded_File_Name__c),
                     eSignSubmissionId: item?.ESign_Submission_ID__c,
@@ -419,6 +420,7 @@ export default class Ri_documentManager extends LightningElement {
                     isCustomerFacing: !item.Is_Internal__c,
                     needsESign: item.Needs_ESign__c || false,
                     isRequired: item.Is_Required__c || false,
+                    isApplicableForAllTypes: null, // Items without mappers don't have this field
                     parentFieldApiName: item.Parent_Field_API_Name__c,
                     agentLabel: item.Agent_Document_Label__c,
                     customerLabel: item.Customer_Document_Label__c,
@@ -467,13 +469,41 @@ export default class Ri_documentManager extends LightningElement {
         // Convert map to array and sort
         const documents = Array.from(documentsMap.values());
 
+        // Helper function to get document priority for sorting
+        const getDocumentPriority = (doc) => {
+            // 0. SIGNAPP gen code (highest priority)
+            const genCode = (doc.genCode || '').toUpperCase();
+            if (genCode === 'SIGNAPP') return 0;
+            
+            // 1. Mandatory Document Type (Is_Required__c = true)
+            if (doc.isRequired) return 1;
+            
+            // 2. Document type configured for E-Sign (Esign_Requested__c = true)
+            if (doc.needsESign) return 2;
+            
+            // 3. Customer Facing Document Type (Customer_Facing__c = true)
+            if (doc.isCustomerFacing) return 3;
+            
+            // 4. Document Type Configured for that LOB (Is_Applicable_For_All_Types__c = false)
+            if (doc.isApplicableForAllTypes === false) return 4;
+            
+            // 5. Other Document Type (gen code OTH)
+            if (genCode === 'OTH') return 5;
+            
+            // Default: documents that don't match any category
+            return 6;
+        };
+
         documents.sort((a, b) => {
-            if (a.isCustomerFacing !== b.isCustomerFacing) {
-                return b.isCustomerFacing - a.isCustomerFacing;
+            const priorityA = getDocumentPriority(a);
+            const priorityB = getDocumentPriority(b);
+            
+            // First, sort by priority
+            if (priorityA !== priorityB) {
+                return priorityA - priorityB;
             }
-            if (a.isRequired !== b.isRequired) {
-                return b.isRequired - a.isRequired;
-            }
+            
+            // Within same priority, sort alphabetically by name
             return a.name.localeCompare(b.name);
         });
 
@@ -606,16 +636,45 @@ export default class Ri_documentManager extends LightningElement {
             };
         });
         
-        // Sort groups: OTH (Other Document) should be last
+        // Helper function to get group priority for sorting
+        const getGroupPriority = (group) => {
+            // Get the first document in the group to determine priority
+            const firstDoc = group.documents[0];
+            
+            // 0. SIGNAPP gen code (highest priority)
+            const genCode = (group.genCode || '').toUpperCase();
+            if (genCode === 'SIGNAPP') return 0;
+            
+            // 1. Mandatory Document Type (Is_Required__c = true)
+            if (firstDoc.isRequired) return 1;
+            
+            // 2. Document type configured for E-Sign (Esign_Requested__c = true)
+            if (firstDoc.needsESign) return 2;
+            
+            // 3. Customer Facing Document Type (Customer_Facing__c = true)
+            if (firstDoc.isCustomerFacing) return 3;
+            
+            // 4. Document Type Configured for that LOB (Is_Applicable_For_All_Types__c = false)
+            if (firstDoc.isApplicableForAllTypes === false) return 4;
+            
+            // 5. Other Document Type (gen code OTH)
+            if (genCode === 'OTH') return 5;
+            
+            // Default: groups that don't match any category
+            return 6;
+        };
+
+        // Sort groups by priority, then alphabetically
         return groupedArray.sort((a, b) => {
-            const aIsOTH = a.genCode === 'OTH' || a.genCode === 'oth';
-            const bIsOTH = b.genCode === 'OTH' || b.genCode === 'oth';
+            const priorityA = getGroupPriority(a);
+            const priorityB = getGroupPriority(b);
             
-            // If one is OTH and the other isn't, OTH goes last
-            if (aIsOTH && !bIsOTH) return 1;
-            if (!aIsOTH && bIsOTH) return -1;
+            // First, sort by priority
+            if (priorityA !== priorityB) {
+                return priorityA - priorityB;
+            }
             
-            // Otherwise, sort alphabetically by display name
+            // Within same priority, sort alphabetically by display name
             return a.displayName.localeCompare(b.displayName);
         });
     }
