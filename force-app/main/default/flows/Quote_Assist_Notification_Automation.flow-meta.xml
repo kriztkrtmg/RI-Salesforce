@@ -640,8 +640,7 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
 &lt;/ul&gt;
 &lt;p&gt;Related documents, if present, are available on the policy page.&lt;/p&gt;
 &lt;p&gt;Please review the request by clicking &lt;a href=&quot;{!quoteAssistLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;strong&gt;here&lt;/strong&gt;&lt;/a&gt; and proceed with quoting/binding as per the need. If you need additional information, please reach out directly to the submitting agent.&lt;/p&gt;
-&lt;p&gt;Thank you for your prompt attention.&lt;/p&gt;
-        </text>
+&lt;p&gt;Thank you for your prompt attention.&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>assignmentEmailSubject</name>
@@ -667,8 +666,7 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
 &lt;p&gt;If you&apos;d like additional carrier options or revisions, just submit another {!$Record.Quote_Assist_Type__c} request — we&apos;re here to help you close more business.&lt;/p&gt;
 &lt;p&gt;Congratulations on getting your quote ready to go!&lt;/p&gt;
 &lt;p&gt;Thank you for partnering with the Quote Assist team.&lt;/p&gt;
-&lt;p&gt;Best Regards,&lt;br /&gt;&lt;strong&gt;Quote Assist Team&lt;/strong&gt;&lt;/p&gt;
-        </text>
+&lt;p&gt;Best Regards,&lt;br /&gt;&lt;strong&gt;Quote Assist Team&lt;/strong&gt;&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>completionBackToAgentEmailSubject</name>
@@ -683,8 +681,7 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
 &lt;p&gt;Please review the underlying reason: &lt;br /&gt;{!$Record.Comments__c}&lt;/p&gt;
 &lt;p&gt;If you have any questions or need help, we&apos;re here to support you.&lt;/p&gt;
 &lt;p&gt;Thank you for your patience and for partnering with us.&lt;/p&gt;
-&lt;p&gt;Best Regards,&lt;br /&gt;{!assignedTo}&lt;/p&gt;
-        </text>
+&lt;p&gt;Best Regards,&lt;br /&gt;{!assignedTo}&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>completionLostEmailSubject</name>
@@ -728,8 +725,7 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
 &lt;/ul&gt;
 &lt;p&gt;If you need anything else — endorsements, document uploads, or additional quotes — we&apos;re here to support you.&lt;/p&gt;
 &lt;p&gt;Congratulations on getting this policy across the finish line. For policy details, click &lt;a href=&quot;{!policyLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;strong&gt;here&lt;/strong&gt;&lt;/a&gt;!&lt;/p&gt;
-&lt;p&gt;Best Regards,&lt;br /&gt;{!$Record.Owner:User.FirstName} {!$Record.Owner:User.LastName}&lt;/p&gt;
-        </text>
+&lt;p&gt;Best Regards,&lt;br /&gt;{!$Record.Owner:User.FirstName} {!$Record.Owner:User.LastName}&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>completionWonEmailSubject</name>
