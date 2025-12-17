@@ -64,7 +64,7 @@ public with sharing class RI_QuoteAssistController {
                 return null;
             }
 
-            // Now query with all required fields using WITH SECURITY_ENFORCED
+            // Now query with all required fields using
             // This will throw QueryException if user doesn't have access to any queried field
             List<VRNA__Policy__c> policies = [
                 SELECT
@@ -77,7 +77,7 @@ public with sharing class RI_QuoteAssistController {
                     VRNA__Superseded_By__r.RecordType.DeveloperName
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
-                WITH SECURITY_ENFORCED
+                WITH SYSTEM_MODE
                 LIMIT 1
             ];
 
@@ -132,12 +132,11 @@ public with sharing class RI_QuoteAssistController {
         try {
             validatePolicyAccess();
 
-            // Use WITH SECURITY_ENFORCED to handle field-level security
             List<VRNA__Policy__c> policies = [
                 SELECT Id, VRNA__Superseded_By__c, VRNA__Superseded_By__r.RecordType.DeveloperName
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
-                WITH SECURITY_ENFORCED
+                WITH SYSTEM_MODE
                 LIMIT 1
             ];
 

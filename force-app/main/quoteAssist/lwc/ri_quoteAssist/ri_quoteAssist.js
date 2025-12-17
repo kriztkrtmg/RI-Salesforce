@@ -20,6 +20,7 @@ const QUOTE_HANDOFF_TYPE = 'Quote Hand-off';
 const MODAL_CLOSE_DELAY = 2000;
 const REMARKET_SHELL_REDIRECT_DELAY = 20000; // 20 seconds to read the message
 const MIN_DAYS = 1;
+const MAX_DAYS = 100;
 const UNKNOWN_USER = 'Unknown User';
 const LOADING_TEXT = 'Loading...';
 const SUCCESS_MESSAGE = 'Quote Assist request created successfully';
@@ -256,6 +257,24 @@ export default class Ri_QuoteAssist extends NavigationMixin(LightningElement) {
         return this.redirectCountdown === 1;
     }
 
+    get neededInDaysError() {
+        if (!this.neededInDays) {
+            return '';
+        }
+        
+        const days = Number.parseInt(this.neededInDays, 10);
+        if (!Number.isInteger(days)) {
+            return `Needed In (Days) must be a valid number.`;
+        }
+        if (days < MIN_DAYS) {
+            return `Needed In (Days) must be at least ${MIN_DAYS}.`;
+        }
+        if (days > MAX_DAYS) {
+            return `Needed In (Days) must be at most ${MAX_DAYS}.`;
+        }
+        return '';
+    }
+
     get bannerMessage() {
         if (!this.isOnQuoteAssist) {
             return '';
@@ -290,9 +309,9 @@ export default class Ri_QuoteAssist extends NavigationMixin(LightningElement) {
             return false;
         }
 
-        // Validate days is a positive number
+        // Validate days is a positive number within range
         const days = Number.parseInt(this.neededInDays, 10);
-        return Number.isInteger(days) && days >= MIN_DAYS;
+        return Number.isInteger(days) && days >= MIN_DAYS && days <= MAX_DAYS;
     }
 
     getValidationErrors() {
@@ -316,6 +335,8 @@ export default class Ri_QuoteAssist extends NavigationMixin(LightningElement) {
             const days = Number.parseInt(this.neededInDays, 10);
             if (!Number.isInteger(days) || days < MIN_DAYS) {
                 errors.push(`Needed In (Days) must be at least ${MIN_DAYS}.`);
+            } else if (days > MAX_DAYS) {
+                errors.push(`Needed In (Days) must be at most ${MAX_DAYS}.`);
             }
         }
 

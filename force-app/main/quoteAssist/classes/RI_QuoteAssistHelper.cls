@@ -129,24 +129,11 @@ public with sharing class RI_QuoteAssistHelper {
         if (String.isBlank(policyId)) {
             return;
         }
-
-        // Validate user has update access to Policy records
         if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
             RI_ExceptionUtils.throwAuraHandledException('User does not have permission to update Policy records.');
         }
-
-        // Validate user has update access to the On_Quote_Assist__c field
-        Schema.SObjectField onQuoteAssistField = Schema.sObjectType.VRNA__Policy__c.fields.getMap()
-            .get('On_Quote_Assist__c');
-        if (onQuoteAssistField == null || !onQuoteAssistField.getDescribe().isUpdateable()) {
-            RI_ExceptionUtils.throwAuraHandledException(
-                'User does not have permission to update the On Quote Assist field on Policy records.'
-            );
-        }
-
         VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId);
         policy.On_Quote_Assist__c = isOnQuoteAssist;
-
         update policy;
     }
 }

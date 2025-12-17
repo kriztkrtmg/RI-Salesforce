@@ -392,6 +392,7 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
         if (stage === 'Non-Renewed' && policy?.VRNA__Superseded_By__c) {
             return [
                 { label: 'View Superseded Policy', eventName: 'viewsuperseded', supersededPolicyId: policy.VRNA__Superseded_By__c },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' }
             ];
         }

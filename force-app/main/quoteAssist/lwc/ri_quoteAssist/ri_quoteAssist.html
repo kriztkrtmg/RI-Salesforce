@@ -230,7 +230,13 @@
                                 onchange={handleNeededInDaysChange}
                                 required
                                 aria-required="true"
+                                message-when-value-missing="Needed In (Days) is required."
                             ></lightning-input>
+                            <template if:true={neededInDaysError}>
+                                <div class="slds-form-element__help slds-text-color_error" role="alert">
+                                    {neededInDaysError}
+                                </div>
+                            </template>
                         </div>
 
                         <!-- Carriers Requested -->
