@@ -238,11 +238,11 @@
 
 /* Action pill buttons */
 .action-pill {
-  padding: 0.4rem 1rem !important;
+  padding: 0.8rem 1rem !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
-  border-radius: 18px !important;
+  border-radius: 5px !important;
   transition: all 0.2s ease !important;
   white-space: nowrap;
 }
@@ -261,15 +261,15 @@
 
 /* Upload-style top buttons */
 .upload-pill {
-  background-color: #bee6f9;
+  background-color: #f5f7fd;
   border: none;
   color: #181b3a;
 }
 
 .upload-pill:hover {
-  background-color: #edf0ff;
+  background-color: #e8ebf5;
   border: none;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 /* Selected count text */
@@ -364,8 +364,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
-  border: 1px solid #dddbda;
-  background-color: #ffffff;
+  border: none;
+  background-color: #f5f7fd;
   color: #51585e;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -379,7 +379,7 @@
 
 .row-action-button:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  background-color: #f3f3f3;
+  background-color: #e8ebf5;
 }
 
 /* Single-button row – full-width neutral button, like in design */
@@ -398,24 +398,26 @@
 
 /* Primary action (e.g., Upload) */
 .row-action-button_primary {
-  background-color: #bee6f9;
-  border-color: #bee6f9;
+  background-color: hsl(225, 67%, 98%);
+  border-radius: 5px;
 }
 
 .row-action-button_primary:hover {
-  background-color: #d0e9ff;
-  border-color: #d0e9ff;
+  background-color: #bee6fb;
+  border: none;
 }
 
 /* Secondary / outline action (e.g., Request, Cancel E-Sign) */
 .row-action-button_secondary {
   background-color: #ffffff;
-  border-color: #dddbda;
+  border: 1px solid #000000;
+  border-radius: 5px;
 }
 
 .row-action-button_secondary:hover {
-  background-color: #f3f3f3;
-  border-color: #c9c7c5;
+  background-color: #bee6fb;
+  border: 1px solid #000000;
+  border: none;
 }
 
 /* Small rounded icon-only action buttons (upload, delete, etc.) */
@@ -431,16 +433,16 @@
   justify-content: center;
   width: 100%;
   padding: 6px;
-  border-radius: 20px;
-  background-color: #ffffff;
-  border: 1px solid #dddbda;
+  border-radius: 5px;
+  background-color: #f5f7fd;
+  border: none;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .icon-only-button:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  background-color: #f3f3f3;
+  background-color: #bee6fb;
 }
 
 .icon-only-button lightning-icon {
@@ -923,7 +925,7 @@
   margin-bottom: 0.5rem;
   background-color: #f8f9fa;
   border-radius: 4px;
-  border-left: 3px solid #0176d3;
+  border-left: 3px solid #bee6f9;
 }
 
 .submitter-card:last-child {
@@ -979,8 +981,8 @@
 }
 
 .submitter-status-completed {
-  background-color: #4bca81;
-  color: white;
+  background-color: #e3fcef;
+  color: #2e844a;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 12px;
@@ -1006,7 +1008,7 @@
 }
 
 .submitter-status-sent {
-  background-color: #E0F3FF;
+  background-color: #e3f3ff;
   color: #014486;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
@@ -1060,4 +1062,80 @@
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 1.5rem;
+}
+
+/* Navigation Footer */
+.bottom-navigation {
+  position: fixed;
+  width: -webkit-fill-available;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 40px;
+  align-items: center;
+  background-color: white;
+  bottom: 2.4rem;
+  right: 0;
+  left: 0;
+  height: 4rem;
+  z-index: 1000;
+  border-top: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.navigation-buttons {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  padding-right: 40px;
+}
+
+.back-button {
+  background-color: #f8f9fa;
+  color: #222;
+  border: 1px solid #d8dde6;
+  padding: 12px 24px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  height: auto;
+}
+
+.back-button:hover {
+  background-color: #e9ecef;
+}
+
+.back-icon {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.next-button {
+  background-color: #232A40;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 4px;
+  border: 1px solid #232A40;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.next-button:hover {
+  background-color: #1a1f2e;
+}
+
+.next-button:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
 }

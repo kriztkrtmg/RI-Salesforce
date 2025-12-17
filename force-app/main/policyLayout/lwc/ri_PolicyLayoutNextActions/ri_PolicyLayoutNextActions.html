@@ -83,16 +83,19 @@
     <!-- Submit Policy Modal -->
     <c-popup-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
         <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
-            style="overflow-y: auto">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Policy Submission</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Submit the policy for approval
-                </p>
-            </div>
-            <div class="slds-card slds-p-around_large slds-m-top_medium">
-                <c-ri-_-submission-handler record-id={recordId}
-                    onclose={handleCloseSubmitPolicyModal}></c-ri-_-submission-handler>
-            </div>
+            style="overflow-y: auto; max-height: calc(100vh - 4rem); height: 100%;">
+            <template if:true={accountId}>
+                <c-ri-_-quick-_-submission 
+                    account-id={accountId}
+                    policy-id={recordId}
+                    onsubmissioncomplete={handleSubmitPolicy}>
+                </c-ri-_-quick-_-submission>
+            </template>
+            <template if:false={accountId}>
+                <div class="slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+                </div>
+            </template>
         </div>
     </c-popup-modal>
 
