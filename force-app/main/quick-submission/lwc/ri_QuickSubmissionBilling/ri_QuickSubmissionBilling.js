@@ -1,5 +1,6 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
+import { getRecord } from 'lightning/uiRecordApi';
 import { updateRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
@@ -15,6 +16,7 @@ import VRNA__INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy_
 import VRNA__BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__c';
 import VRNA__ISSUING_CARRIER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Issuing_Carrier__c';
 import VRNA__AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
+import UW_CONTACT_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__c';
 import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Initial_Amount_Collected__c';
 import VRNA__CUSTOM_FEE_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Custom_Fee_2__c';
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
@@ -24,6 +26,49 @@ import PLEASE_PROVIDE_MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c
 export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
     @api policy;
+
+    get policyRecordId() {
+        return this.policy?.Id;
+    }
+
+    // Wire to get policy record updates (for agency code and UW contact changes from ri_AgencyCodeInput)
+    @wire(getRecord, { 
+        recordId: '$policyRecordId', 
+        fields: [VRNA__AGENCY_CODE_FIELD, UW_CONTACT_FIELD] 
+    })
+    wiredPolicy({ error, data }) {
+        if (data) {
+            // Update localFormData when agency code changes from ri_AgencyCodeInput
+            const agencyCode = data.fields.VRNA__Agency_Code__c?.value || '';
+            if (this.localFormData && this.localFormData.agencyCode !== agencyCode) {
+                this.localFormData.agencyCode = agencyCode;
+            }
+            
+            // Update UW Contact info - use displayValue if available, otherwise use the ID
+            const uwContactField = data.fields.UW_Contact__c;
+            const uwContactId = uwContactField?.value || null;
+            const uwContactName = uwContactField?.displayValue || '';
+            if (this.localFormData) {
+                this.localFormData.uwContactId = uwContactId;
+                this.localFormData.uwContactName = uwContactName;
+            }
+        } else if (error) {
+            console.error('Error loading policy:', error);
+        }
+    }
+    
+    // Getter for UW Contact display value
+    get uwContactDisplayValue() {
+        // First try from localFormData (updated via wire)
+        if (this.localFormData?.uwContactName) {
+            return this.localFormData.uwContactName;
+        }
+        // Fallback to policy object if available
+        if (this.policy?.UW_Contact__r?.Name) {
+            return this.policy.UW_Contact__r.Name;
+        }
+        return '';
+    }
 
     connectedCallback() {
         if (this.policy) {
@@ -44,6 +89,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 billingCompanyId: this.policy.VRNA__Billing_Company__c || '',
                 agentFee: this.policy.VRNA__Custom_Fee_2__c || '',
                 agencyCode: this.policy.VRNA__Agency_Code__c || '',
+                uwContactId: this.policy.UW_Contact__c || null,
+                uwContactName: this.policy.UW_Contact__r?.Name || '',
                 postBindInspectionRequired: this.policy.Post_Bind_Inspection_Required__c || '',
                 paymentMethod: this.policy.Payment_Type__c || '',
                 payMode: this.policy.Pay_Mode__c || '',

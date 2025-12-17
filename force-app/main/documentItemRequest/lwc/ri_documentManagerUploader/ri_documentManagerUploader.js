@@ -31,12 +31,14 @@ export default class RiDocumentManagerUploader extends LightningElement {
         }
     }
 
-    @track selectedFiles = [];
+    @track selectedFiles = []; // Array of {type, files: []}
     @track isUploading = false;
     @track fileError = '';
-    @track documentType = '';
-    @track fileNotes = '';
+    @track currentDocumentType = '';
+    @track currentFileNotes = '';
     @track documentTypeOptions = [];
+    @track groupedFilesByType = []; // Grouped files by document type
+    @track isDragOver = false;
 
     _preselectedGenCode = null;
 
@@ -72,7 +74,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
         // Check if the preselected GenCode exists in the options
         const option = this.documentTypeOptions.find(opt => opt.value === this._preselectedGenCode);
         if (option) {
-            this.documentType = this._preselectedGenCode;
+            this.currentDocumentType = this._preselectedGenCode;
         }
     }
 
@@ -81,7 +83,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
     }
 
     get documentName() {
-        return this.documentTypeOptions.find(option => option.value === this.documentType)?.label;
+        return this.documentTypeOptions.find(option => option.value === this.currentDocumentType)?.label;
     }
 
     get hasPreselectedGenCode() {
@@ -89,24 +91,29 @@ export default class RiDocumentManagerUploader extends LightningElement {
     }
 
     get isFileInputDisabled() {
-        // If GenCode is preselected, file input should be enabled once documentType is set
+        // If GenCode is preselected, file input should be enabled once currentDocumentType is set
         // Otherwise, require document type to be selected manually
-        return !this.documentType || this.documentType === '';
+        return !this.currentDocumentType || this.currentDocumentType === '';
     }
 
     get canUpload() {
-        return this.selectedFiles.length > 0 && !this.isUploading;
+        return this.groupedFilesByType.length > 0 && !this.isUploading;
+    }
+
+    // Get total file count across all groups
+    get totalFileCount() {
+        return this.groupedFilesByType.reduce((total, group) => total + group.files.length, 0);
     }
 
     handleDocumentTypeChange(event) {
-        this.documentType = event.detail.value;
-        if (this.documentType && this.documentType !== '') {
+        this.currentDocumentType = event.detail.value;
+        if (this.currentDocumentType && this.currentDocumentType !== '') {
             this.fileError = '';
         }
     }
 
     handleFileNotesChange(event) {
-        this.fileNotes = event.detail.value;
+        this.currentFileNotes = event.detail.value;
     }
 
     getDocumentTypeLabel(value) {
@@ -117,39 +124,106 @@ export default class RiDocumentManagerUploader extends LightningElement {
         return option ? option.label : value;
     }
 
-    handleFileChange(event) {
-        const files = event.target.files;
+
+    handleDragOver(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.isDragOver = true;
+    }
+
+    handleDragLeave(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.isDragOver = false;
+    }
+
+    handleDrop(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.isDragOver = false;
+
+        if (!this.currentDocumentType || this.currentDocumentType === '') {
+            this.fileError = 'Please select a document type before adding files';
+            return;
+        }
+
+        const files = event.dataTransfer.files;
         if (files && files.length > 0) {
-            if (!this.documentType || this.documentType === '') {
-                this.fileError = 'Please select a document type before adding files';
-                event.target.value = '';
-                return;
-            }
-
-            const noteText = (this.fileNotes || '').trim();
-
-            // Convert FileList to Array and add to selectedFiles
-            const newFiles = Array.from(files).map(file => ({
-                name: file.name,
-                file: file,
-                extension: file.name.includes('.') ? file.name.split('.').pop() : '',
-                documentType: this.documentType,
-                documentTypeLabel: this.getDocumentTypeLabel(this.documentType),
-                notes: noteText
-            }));
-            this.selectedFiles = [...this.selectedFiles, ...newFiles];
-
-            // Clear the file input
-            event.target.value = '';
-
-            // Clear any previous errors
-            this.fileError = '';
+            this.processFiles(files);
         }
     }
 
+    handleFileChange(event) {
+        const files = event.target.files;
+        if (files && files.length > 0) {
+            this.processFiles(files);
+            // Clear the file input
+            const fileInput = event.target;
+            if (fileInput) {
+                fileInput.value = '';
+            }
+        }
+    }
+
+    processFiles(files) {
+        if (!this.currentDocumentType || this.currentDocumentType === '') {
+            this.fileError = 'Please select a document type before adding files';
+            return;
+        }
+
+        const noteText = (this.currentFileNotes || '').trim();
+        const documentTypeLabel = this.getDocumentTypeLabel(this.currentDocumentType);
+
+        // Convert FileList to Array
+        const newFiles = Array.from(files).map(file => ({
+            name: file.name,
+            file: file,
+            extension: file.name.includes('.') ? file.name.split('.').pop() : '',
+            documentType: this.currentDocumentType,
+            documentTypeLabel: documentTypeLabel,
+            notes: noteText,
+            id: `${this.currentDocumentType}_${file.name}_${Date.now()}_${Math.random()}`
+        }));
+
+        // Find or create group for this document type
+        let group = this.groupedFilesByType.find(g => g.documentType === this.currentDocumentType);
+        if (!group) {
+            group = {
+                documentType: this.currentDocumentType,
+                documentTypeLabel: documentTypeLabel,
+                files: []
+            };
+            this.groupedFilesByType = [...this.groupedFilesByType, group];
+        }
+
+        // Add files to the group
+        group.files = [...group.files, ...newFiles];
+        this.groupedFilesByType = [...this.groupedFilesByType];
+
+        // Clear notes after adding files
+        this.currentFileNotes = '';
+
+        // Clear any previous errors
+        this.fileError = '';
+    }
+
     handleRemoveFile(event) {
-        const fileName = event.currentTarget.dataset.name;
-        this.selectedFiles = this.selectedFiles.filter(file => file.name !== fileName);
+        const fileId = event.currentTarget.dataset.id;
+        const documentType = event.currentTarget.dataset.type;
+        
+        // Find the group
+        const group = this.groupedFilesByType.find(g => g.documentType === documentType);
+        if (group) {
+            // Remove the file
+            group.files = group.files.filter(f => f.id !== fileId);
+            
+            // If group is empty, remove it
+            if (group.files.length === 0) {
+                this.groupedFilesByType = this.groupedFilesByType.filter(g => g.documentType !== documentType);
+            } else {
+                this.groupedFilesByType = [...this.groupedFilesByType];
+            }
+        }
     }
 
     async handleUploadAll() {
@@ -158,7 +232,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
             return;
         }
 
-        if (this.selectedFiles.length === 0) {
+        if (this.groupedFilesByType.length === 0) {
             this.fileError = 'Please add at least one file to upload';
             return;
         }
@@ -167,12 +241,29 @@ export default class RiDocumentManagerUploader extends LightningElement {
         this.isUploading = true;
 
         try {
+            // Flatten all files from all groups
+            const allFiles = this.groupedFilesByType.flatMap(group => group.files);
+            
             // Indicate in logs that a bulk upload is starting
             // Note: uses Logger on the server side via the uploadSingleFile call chain.
-            await this.uploadFilesSequentially(this.selectedFiles);
-            this.selectedFiles = [];
-            this.documentType = '';
-            this.fileNotes = '';
+            await this.uploadFilesSequentially(allFiles);
+            
+            // Clear state after successful upload
+            this.groupedFilesByType = [];
+            this.currentDocumentType = '';
+            this.currentFileNotes = '';
+            
+            // Clear file input safely
+            try {
+                const fileInput = this.template.querySelector('.upload-file-input');
+                if (fileInput) {
+                    // Clear the lightning-input value
+                    fileInput.value = '';
+                }
+            } catch (error) {
+                console.error('Error clearing file input:', error);
+            }
+            
             // Success - parent will handle closing modal via uploadsuccess event
         } catch (error) {
             this.showToast('Error', error.message, 'error');

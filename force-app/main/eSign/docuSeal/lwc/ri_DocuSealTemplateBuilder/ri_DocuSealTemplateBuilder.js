@@ -368,11 +368,31 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             this.showToast('Success',
                 `eSign request for ${details.template.name.split('-')[1]} ${details.submitters[0].status} successfully to ${details.submitters[0].email} .`, 'success');
             // this.logSubmission(details);
+            
+            // Dispatch event to parent to notify e-sign was created
+            this.dispatchEvent(new CustomEvent('esignrequested', {
+                detail: {
+                    success: true,
+                    documentType: this.documentType,
+                    submissionId: details.id,
+                    recipientEmail: details.submitters[0].email
+                }
+            }));
+            
             this.closeModal();
         }
         else{
             this.showToast('Error','eSign request failed',
                 'error.message', error? error.message : 'Error occurred while sending the request. Please try again.');
+            
+            // Dispatch event to parent to notify e-sign failed
+            this.dispatchEvent(new CustomEvent('esignrequested', {
+                detail: {
+                    success: false,
+                    error: error || 'E-sign request failed'
+                }
+            }));
+            
             this.closeModal();
         }
     }

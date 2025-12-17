@@ -222,4 +222,33 @@ public without sharing class RI_QuickSubmissionService {
             this.duplicatePolicy = duplicatePolicy;
         }
     }
+
+    /**
+     * @description Fetches account and policy records for quick submission when both IDs are provided
+     * @param accountId - The account ID
+     * @param policyId - The policy ID
+     * @return CAOSubmissionResult containing account and policy records
+     */
+    @AuraEnabled
+    public static CAOSubmissionResult getAccountAndPolicyForSubmission(String accountId, String policyId) {
+        try {
+            if (String.isBlank(accountId) || String.isBlank(policyId)) {
+                throw new AuraHandledException('Account ID and Policy ID are required');
+            }
+
+            Account account = RI_AccountSelector.getAccountsByAccountIds(new List<Id>{ accountId }).get(0);
+            List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(policyId);
+            
+            if (policies.isEmpty()) {
+                throw new AuraHandledException('Policy not found');
+            }
+
+            VRNA__Policy__c policy = policies[0];
+            CAOSubmissionResult result = new CAOSubmissionResult(account, policy);
+            return result;
+        } catch (Exception e) {
+            Logger.debug('Error in getAccountAndPolicyForSubmission: ' + e.getMessage());
+            throw new AuraHandledException('Error fetching account and policy: ' + e.getMessage());
+        }
+    }
 }

@@ -65,6 +65,7 @@
                                 preselected-policy-id={preselectedPolicyId}
                                 preserved-policy-form-data={preservedPolicyFormData}
                                 has-used-existing-account={hasUsedExistingAccount}
+                                is-read-only-mode={isReadOnlyMode}
                                 onbackclick={handleBackClick}
                             ></c-ri-_-quick-submission-cao-controller>
                         </template>
@@ -114,6 +115,7 @@
                         <c-ri-_-quick-submission-summary
                             account-id={account.Id}
                             policy-id={policy.Id}
+                            is-read-only-mode={isReadOnlyMode}
                         ></c-ri-_-quick-submission-summary>
                     </template>
                 </div>

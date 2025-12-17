@@ -1173,4 +1173,120 @@ private class RI_DocumentItemController_TEST {
             Test.stopTest();
         }
     }
+
+    /**
+     * @description Test that mapper is found by gen code when mapperId is not provided
+     */
+    @isTest
+    static void testCreateDocumentItemsWithMapperLookupByGenCode() {
+        User testUser = getTestUser();
+        VRNA__Policy__c testPolicy = getTestPolicy();
+        Document_Mapper__c mapper = getTestMapper();
+
+        System.runAs(testUser) {
+            Test.startTest();
+            // Create request without mapperId but with vdocsGenCode
+            RI_DocumentItemService.DocumentItemRequest request = new RI_DocumentItemService.DocumentItemRequest();
+            request.mapperId = null; // Not provided
+            request.documentType = 'Test Document Type'; // Will be overridden by mapper
+            request.vdocsGenCode = TEST_VDOCS_GENCODE; // This should trigger mapper lookup
+            request.description = null; // Will be set from mapper
+            request.isInternal = null; // Will be set from mapper
+            request.needsESign = null; // Will be set from mapper
+            request.isRequired = null; // Will be set from mapper
+            request.agentLabel = null; // Will be set from mapper
+            request.customerLabel = null; // Will be set from mapper
+
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
+                testPolicy.Id,
+                'Policy',
+                new List<RI_DocumentItemService.DocumentItemRequest>{ request },
+                'Agent - Manual'
+            );
+            Test.stopTest();
+
+            // Verify mapper properties were applied
+            System.assertEquals(1, items.size(), 'Should create 1 document item');
+
+            // Query the created item to verify mapper properties
+            Document_Item__c createdItem = [
+                SELECT
+                    Id,
+                    Document_Type__c,
+                    VDocs_GenCode__c,
+                    Agent_Document_Label__c,
+                    Customer_Document_Label__c,
+                    Is_Required__c,
+                    Needs_ESign__c,
+                    Document_Description__c
+                FROM Document_Item__c
+                WHERE Id = :items[0].Id
+            ];
+
+            System.assertEquals(TEST_DOC_TYPE, createdItem.Document_Type__c, 'Document type should be from mapper');
+            System.assertEquals(TEST_VDOCS_GENCODE, createdItem.VDocs_GenCode__c, 'Gen code should match');
+            System.assertEquals(
+                'Signed App (Agent)',
+                createdItem.Agent_Document_Label__c,
+                'Agent label should be from mapper'
+            );
+            System.assertEquals(
+                'Signed App (Customer)',
+                createdItem.Customer_Document_Label__c,
+                'Customer label should be from mapper'
+            );
+            System.assertEquals(true, createdItem.Needs_ESign__c, 'Needs_ESign should be from mapper');
+        }
+    }
+
+    /**
+     * @description Test that mapper ID is set when mapperId is provided in request
+     */
+    @isTest
+    static void testCreateDocumentItemsWithMapperIdProvided() {
+        User testUser = getTestUser();
+        VRNA__Policy__c testPolicy = getTestPolicy();
+        Document_Mapper__c mapper = getTestMapper();
+
+        System.runAs(testUser) {
+            Test.startTest();
+            // Create request with mapperId provided
+            RI_DocumentItemService.DocumentItemRequest request = new RI_DocumentItemService.DocumentItemRequest();
+            request.mapperId = mapper.Id; // Provided
+            request.documentType = 'Custom Document Type';
+            request.vdocsGenCode = TEST_VDOCS_GENCODE;
+            request.description = 'Custom Description';
+            request.isInternal = false;
+            request.needsESign = false;
+            request.isRequired = false;
+            request.agentLabel = 'Custom Agent Label';
+            request.customerLabel = 'Custom Customer Label';
+
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
+                testPolicy.Id,
+                'Policy',
+                new List<RI_DocumentItemService.DocumentItemRequest>{ request },
+                'Agent - Manual'
+            );
+            Test.stopTest();
+
+            System.assertEquals(1, items.size(), 'Should create 1 document item');
+            // When mapperId is provided, request values should be preserved
+            System.assertEquals(
+                'Custom Document Type',
+                items[0].Document_Type__c,
+                'Document type should be from request'
+            );
+            System.assertEquals(
+                'Custom Description',
+                items[0].Document_Description__c,
+                'Description should be from request'
+            );
+            System.assertEquals(
+                'Custom Agent Label',
+                items[0].Agent_Document_Label__c,
+                'Agent label should be from request'
+            );
+        }
+    }
 }
