@@ -91,7 +91,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Policy_s_On_Quote_Assist_Field</targetReference>
+                <targetReference>Update_Completed_Date</targetReference>
             </connector>
             <label>Commented</label>
         </rules>
@@ -265,7 +265,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Policy_s_On_Quote_Assist_Field</targetReference>
+                <targetReference>Update_Completed_Date</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -332,12 +332,17 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Policy_s_On_Quote_Assist_Field</targetReference>
+                <targetReference>Update_Completed_Date</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
     </decisions>
     <environments>Default</environments>
+    <formulas>
+        <name>Today</name>
+        <dataType>Date</dataType>
+        <expression>TODAY()</expression>
+    </formulas>
     <interviewLabel>Quote Assist Completion Validation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Quote Assist Completion Validation</label>
     <loops>
@@ -415,6 +420,22 @@
         <object>Proposed_Carrier__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordUpdates>
+        <name>Update_Completed_Date</name>
+        <label>Update Completed Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_Policy_s_On_Quote_Assist_Field</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Completed_Date__c</field>
+            <value>
+                <elementReference>Today</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
     <recordUpdates>
         <name>Update_Policy_s_On_Quote_Assist_Field</name>
         <label>Update Policy&apos;s On Quote Assist Field</label>
