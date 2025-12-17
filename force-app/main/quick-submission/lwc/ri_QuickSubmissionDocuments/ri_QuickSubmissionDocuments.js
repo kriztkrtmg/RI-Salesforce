@@ -79,6 +79,7 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             // Return only the status change, parent will update its policy object
             return { status: 'Written (Sold)' };
         } catch (error) {
+            console.error('Failed to update policy status:', error);
             // Fallback to "Pending" status
             const fallbackFields = {
                 Id: this.policy.Id,

@@ -682,6 +682,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         return this.department === 'Commercial';
     }
 
+    get selectedPolicyMessage() {
+        return this.isReadOnlyMode
+            ? 'Policy details have been prefilled. You can update them in the policy section if needed.'
+            : 'Policy details have been prefilled from the selected policy. You can update them in the policy section if needed.';
+    }
+
     get shouldShowPolicyForm() {
         return (this.selectedPolicy && this.selectedPolicyId) || this.showPolicyForm || this.policies.length === 0;
     }

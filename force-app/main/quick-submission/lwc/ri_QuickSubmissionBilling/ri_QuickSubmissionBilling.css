@@ -200,33 +200,31 @@ lightning-helptext {
     font-size: 14px;
 }
 
-/* Agency Code Section */
-.agency-code-section {
+/* Agency Code Section - Right Column */
+.agency-code-section-right {
+    margin-bottom: 1.6rem;
+}
+
+/* Read-only Fields Section - Left Column */
+.readonly-fields-section {
     margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
 }
 
-.agency-code-section .slds-form-element__label {
-    margin-bottom: 0.5rem;
-    display: block;
+.readonly-field-item {
+    width: 100%;
 }
 
-.agency-code-input-wrapper {
-    margin-top: 0.25rem;
-    margin-bottom: 1rem;
-}
-
-.readonly-agency-code-display {
-    margin-top: 0.5rem;
-}
-
-.readonly-agency-code-display lightning-input {
+.readonly-field-display lightning-input {
     --slds-c-input-color-background: #f3f3f3;
     --slds-c-input-color-border: #c9c7c5;
     --slds-c-input-color-border-focus: #c9c7c5;
     --slds-c-input-text-color: #3e3e3c;
 }
 
-.readonly-agency-code-display .slds-form-element__label {
+.readonly-field-display .slds-form-element__label {
     font-size: 0.875rem;
     color: #706e6b;
     font-weight: 400;

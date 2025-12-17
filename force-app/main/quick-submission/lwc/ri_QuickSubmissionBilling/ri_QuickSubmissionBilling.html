@@ -92,30 +92,6 @@
                                 message-when-value-missing="Billing Company is required"
                             ></lightning-record-picker>
 
-                            <div class="agency-code-section">
-                                <!-- Read-only field to display entered agency code -->
-                                <lightning-input
-                                    label="Agency Code"
-                                    name="agencyCode"
-                                    value={localFormData.agencyCode}
-                                    readonly
-                                    data-id="agencyCode"
-                                    required
-                                    class="readonly-agency-code-display"
-                                    placeholder="Agency code will appear here after you save it using the input above"
-                                    message-when-value-missing="Agency Code is required. Please use the Agency Code input above to set the value."
-                                ></lightning-input>
-                                <!-- <label class="slds-form-element__label">
-                                    <abbr class="slds-required" title="required">*</abbr>
-                                    Agency Code
-                                </label> -->
-                                <div class="agency-code-input-wrapper">
-                                    <c-ri_-agency-code-input 
-                                        record-id={policy.Id}>
-                                    </c-ri_-agency-code-input>
-                                </div>
-                            </div>
-
                             <lightning-combobox
                                 label="Payment Method"
                                 name="paymentMethod"
@@ -281,10 +257,41 @@
                                     </div>
                                 </div>
                             </template>
+
+                            <!-- Read-only Agency Code and UW Contact Display -->
+                            <div class="readonly-fields-section">
+                                <div class="readonly-field-item">
+                                    <lightning-input
+                                        label="Agency Code"
+                                        name="agencyCode"
+                                        value={localFormData.agencyCode}
+                                        readonly
+                                        data-id="agencyCode"
+                                        required
+                                        class="readonly-field-display"
+                                        message-when-value-missing="Agency Code is required. Please use the Agency Code input in the right panel to set the value."
+                                    ></lightning-input>
+                                </div>
+                                <div class="readonly-field-item">
+                                    <lightning-input
+                                        label="Underwriting Contact"
+                                        value={uwContactDisplayValue}
+                                        readonly
+                                        class="readonly-field-display"
+                                    ></lightning-input>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="right-content">
+                    <!-- Agency Code Input Component -->
+                    <div class="agency-code-section-right">
+                        <c-ri_-agency-code-input 
+                            record-id={policy.Id}>
+                        </c-ri_-agency-code-input>
+                    </div>
+                    
                     <c-ri-_-quick-submission-summary-card
                         account={account}
                         policy={policy}
