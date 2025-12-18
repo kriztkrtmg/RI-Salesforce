@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 12-17-2025
+ * @last modified on  : 12-18-2025
  * @last modified by  : Sankalpa KC
  **/
 @RestResource(urlMapping='/api/v1/wholesale/*')
@@ -35,15 +35,30 @@ global with sharing class RI_WholesaleController {
     private static void createCommercialSubmission() {
         try {
             Logger.info('Received commercial submission');
-            RI_WholesaleDTO.CommercialDTO commercialDTO = (RI_WholesaleDTO.CommercialDTO) JSON.deserialize(
-                request.requestBody.toString(),
-                RI_WholesaleDTO.CommercialDTO.class
-            );
+            RI_WholesaleDTO.CommercialDTO commercialDTO;
+            try {
+                commercialDTO = (RI_WholesaleDTO.CommercialDTO) JSON.deserialize(
+                    request.requestBody.toString(),
+                    RI_WholesaleDTO.CommercialDTO.class
+                );
+                if (commercialDTO == null) {
+                    sendError(
+                        RI_ResponseCode.BAD_REQUEST,
+                        'Invalid request payload: ' + request.requestBody.toString()
+                    );
+                    return;
+                }
+            } catch (Exception e) {
+                Logger.error('JSON deserialization error: ' + e.getMessage());
+                sendError(RI_ResponseCode.BAD_REQUEST, 'Invalid JSON format: ' + e.getMessage());
+                return;
+            }
+
             Map<String, Object> data = RI_WholesaleService.createCommercialSubmission(commercialDTO);
-            sendSuccess(RI_ResponseCode.OK, 'Commercial submission created', data);
+            sendSuccess(RI_ResponseCode.CREATED, 'Commercial submission created successfully', data);
         } catch (Exception e) {
             Logger.error('Error creating commercial submission: ' + e.getMessage());
-            sendError(RI_ResponseCode.SERVER_ERROR, e.getMessage());
+            sendError(e);
         } finally {
             Logger.saveLog();
         }
@@ -63,7 +78,16 @@ global with sharing class RI_WholesaleController {
     }
 
     /**
-     * @description Sends an error response with the given status code, message and array of error objects.
+     * @description Sends an error response using the exception (preserves exception type and auto-maps response code).
+     * @param e The exception to send
+     */
+    private static void sendError(Exception e) {
+        RI_ErrorResponse errorResponse = new RI_ErrorResponse(e);
+        RI_ApiResponseHelper.setResponse(errorResponse);
+    }
+
+    /**
+     * @description Sends an error response with the given status code and message (for cases without an exception).
      * @param code The response code.
      * @param message The error message.
      */

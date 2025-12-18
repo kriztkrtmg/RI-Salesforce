@@ -113,7 +113,7 @@ public class RI_WholesaleDTO {
         public String branchName;
         public String agentName;
         public String agentPhone;
-        public String agenctEmail;
+        public String agentEmail;
         public String agencyCode;
     }
 }

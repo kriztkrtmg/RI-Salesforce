@@ -27,6 +27,7 @@ public with sharing class RI_WholesaleService {
      * @description Creates a commercial submission
      * @param commercialDTO The commercial submission DTO
      * @return The result map containing account ID and policy IDs
+     * @throws RI_MissingParamException if required fields are missing
      * @throws CalloutException if an error occurs
      */
     public static Map<String, Object> createCommercialSubmission(RI_WholesaleDTO.CommercialDTO commercialDTO) {
@@ -57,6 +58,13 @@ public with sharing class RI_WholesaleService {
             result.put('accountId', account.Id);
             result.put('policyIds', policyIds);
             return result;
+        } catch (RI_MissingParamException e) {
+            if (sp != null) {
+                Database.rollback(sp);
+                Logger.warn('Rolled back commercial submission transaction due to error');
+            }
+            Logger.error('Error creating commercial submission: ' + e.getMessage());
+            throw e; // Re-throw to preserve exception type for proper response code mapping
         } catch (Exception e) {
             if (sp != null) {
                 Database.rollback(sp);

@@ -8,15 +8,17 @@ public class RI_WholesaleMapper {
      * Consolidates scattered insured/operations/address fields into one Account.
      * @param dto The CommercialDTO to map
      * @return The mapped Account record
-     * @throws IllegalArgumentException if the dto is null or the insured is null
+     * @throws RI_MissingParamException if the dto is null or the insured is null
      */
     public static Account mapAccountFromCommercial(RI_WholesaleDTO.CommercialDTO dto) {
         Logger.info('RI_WholesaleMapper.mapAccountFromCommercial: start');
         if (dto == null || dto.insured == null) {
-            throw new IllegalArgumentException('Insured is null');
+            throw new RI_MissingParamException('Insured is null');
         }
 
         RI_WholesaleDTO.CommercialInsured insured = dto.insured;
+        RI_WholesaleMapperUtil.validateRequiredCommercialInsuredFields(insured);
+
         Account acc = new Account();
 
         mapCoreCommercialAccountFields(acc, insured);
@@ -45,15 +47,17 @@ public class RI_WholesaleMapper {
                 continue;
             }
 
+            RI_WholesaleMapperUtil.validateRequiredPolicyFields(pDto);
+
             VRNA__Policy__c p = new VRNA__Policy__c();
 
-            p.Legacy_PolicyId__c = pDto.policyId;
+            p.Legacy_PolicyId__c = pDto.policyId; //required
             p.VRNA__Policy_Number__c = pDto.policyNumber;
-            p.VRNA__Policy_Type__c = pDto.policyType;
-            p.VRNA__First_Named_Insured__c = pDto.firstNamedInsured;
-            p.VRNA__Department__c = pDto.policyDepartment;
+            p.VRNA__Policy_Type__c = pDto.policyType; //required
+            p.VRNA__First_Named_Insured__c = pDto.firstNamedInsured; //required
+            p.VRNA__Department__c = pDto.policyDepartment; //required
 
-            p.VRNA__Effective_Date__c = RI_WholesaleMapperUtil.safeToDate(pDto.effectiveDate);
+            p.VRNA__Effective_Date__c = RI_WholesaleMapperUtil.safeToDate(pDto.effectiveDate); //required
             p.VRNA__Expiration_Date__c = RI_WholesaleMapperUtil.safeToDate(pDto.expirationDate);
 
             p.VRNA__Target_Premium__c = RI_WholesaleMapperUtil.safeToDecimal(pDto.targetPremium);
@@ -81,8 +85,8 @@ public class RI_WholesaleMapper {
             // Agency-related fields (if there are matching fields on policy)
             if (pDto.agency != null) {
                 RI_WholesaleDTO.Agency a = pDto.agency;
-                p.VRNA__Agency__c = a.agencyName;
-                p.VRNA__Branch__c = a.branchName;
+                p.VRNA__Agency__c = a.agencyName; //required
+                p.VRNA__Branch__c = a.branchName; //required
                 // p.VRNA__Sub_Producer__c = a.agentName;
             }
 
@@ -147,7 +151,7 @@ public class RI_WholesaleMapper {
         acc.VRNA__Referral_Source__c = insured.referralSource;
         acc.Website = insured.website;
         acc.VRNA__Date_Business_Started__c = RI_WholesaleMapperUtil.safeToDate(insured.businessStartDate);
-        acc.VRNA__Years_in_Industry__c = RI_WholesaleMapperUtil.safeToInteger(insured.yearsInIndustry);
+        acc.Years_In_Industry__c = RI_WholesaleMapperUtil.safeToInteger(insured.yearsInIndustry);
 
         if (String.isNotBlank(insured.naicsCode)) {
             Business_NAICS_Code__c naicsCode = RI_WholesaleSelector.getBusinessNAICSCodeByCode(insured.naicsCode);
