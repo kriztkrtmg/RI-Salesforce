@@ -117,18 +117,20 @@
                                                 >
                                                     <td class="checkbox-cell">
                                                         <div class="checkbox-cell-content">
-                                                            <!-- Collapse/Expand button for first document in group -->
+                                                            <!-- Collapse/Expand button for first document in group (only show for actual groups) -->
                                                             <template if:true={doc.isFirstInGroup}>
-                                                                <lightning-button-icon
-                                                                    icon-name={group.expandIcon}
-                                                                    variant="bare"
-                                                                    size="small"
-                                                                    alternative-text={group.expandText}
-                                                                    title={group.expandText}
-                                                                    data-gen-code={group.genCode}
-                                                                    onclick={handleToggleGenCodeGroup}
-                                                                    class="group-toggle-button"
-                                                                ></lightning-button-icon>
+                                                                <template if:true={doc.isGroup}>
+                                                                    <lightning-button-icon
+                                                                        icon-name={group.expandIcon}
+                                                                        variant="bare"
+                                                                        size="small"
+                                                                        alternative-text={group.expandText}
+                                                                        title={group.expandText}
+                                                                        data-gen-code={group.genCode}
+                                                                        onclick={handleToggleGenCodeGroup}
+                                                                        class="group-toggle-button"
+                                                                    ></lightning-button-icon>
+                                                                </template>
                                                             </template>
                                                             <!-- Checkbox (only show if not first in group, or if first but also selectable) -->
                                                             <template if:true={doc.isSelectable}>
@@ -146,7 +148,9 @@
                                                         <template if:true={doc.isFirstInGroup}>
                                                             <span class="group-header-label">
                                                                 {doc.groupDisplayName}
-                                                                ({doc.groupCount})
+                                                                <template if:true={doc.isGroup}>
+                                                                    ({doc.groupCount})
+                                                                </template>
                                                             </span>
                                                             <template if:true={doc.isRequired}>
                                                                 <span class="required-indicator">

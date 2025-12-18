@@ -402,8 +402,7 @@ export default class Ri_documentManager extends LightningElement {
                     uploadedFileName: item?.Uploaded_File_Name__c,
                     truncatedFileName: this.truncateFileName(item?.Uploaded_File_Name__c),
                     vdocsDocId: item?.VDocs_Document_ID__c,
-                    // Prefer item's Is_Required__c, fall back to mapper's isRequired
-                    isRequired: item?.Is_Required__c ?? mapper.isRequired ?? false,
+                    isRequired: mapper.isRequired ?? item?.Is_Required__c ?? false,
                     isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
                     canPreview: this.canPreviewDocument(item?.Uploaded_File_Name__c),
                     eSignSubmissionId: item?.ESign_Submission_ID__c,
@@ -730,15 +729,24 @@ export default class Ri_documentManager extends LightningElement {
                 return doc?.displayNameForType || doc?.name || genCode;
             };
             
+            const mapperForGenCode = this.documentMappers.find(m => m.genCode === genCode);
+            const mapperIsRequired = mapperForGenCode?.isRequired || false;
+            
             // Mark first document in each group
             const documentsWithGroupInfo = docs.map((doc, index) => {
-                const isFirst = isGroup && index === 0;
+                const isFirst = !isGroup || (isGroup && index === 0);
+                // For single documents (not a group) or group header (first document), use mapper's isRequired
+                const shouldUseMapperIsRequired = !isGroup || (isGroup && index === 0);
+                const finalIsRequired = shouldUseMapperIsRequired ? mapperIsRequired : doc.isRequired;
+               
                 return {
                     ...doc,
-                    isFirstInGroup: isFirst,
+                    isFirstInGroup: isFirst, // true for single documents OR first document in a group
+                    isGroup: isGroup, // Track if this is actually a group (more than 1 document)
                     groupGenCode: genCode,
                     groupDisplayName: getDisplayName(genCode, docs[0]),
                     groupCount: docs.length,
+                    isRequired: finalIsRequired,
                     // Show first document if it's a group (even when collapsed), or show all if expanded or single doc
                     shouldShow: !isGroup || index === 0 || isExpanded
                 };

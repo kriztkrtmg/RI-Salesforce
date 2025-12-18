@@ -109,7 +109,7 @@ public with sharing class RI_DocumentItemController {
                 req.parentFieldApiName = null;
                 req.agentLabel = docName;
                 req.customerLabel = docName;
-                req.notes = docName;
+                req.notes = null;
                 req.status = 'Requested'; // Set status directly during creation
 
                 requests.add(req);
