@@ -370,6 +370,10 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             // Set loading state to show spinner
             this.isLoading = true;
             
+            // Extract submission ID - check multiple possible locations
+            const submissionId = details.id || details.submission_id || details.submissionId;
+            console.log('@@Extracted submission ID:', submissionId, 'from details:', JSON.stringify(details));
+            
             // Don't show toast here - parent will show a single message after all processes complete
             // this.logSubmission(details);
             
@@ -381,8 +385,8 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 detail: {
                     success: true,
                     documentType: this.documentType,
-                    submissionId: details.id,
-                    recipientEmail: details.submitters[0].email
+                    submissionId: submissionId,
+                    recipientEmail: details.submitters && details.submitters[0] ? details.submitters[0].email : null
                 }
             });
             

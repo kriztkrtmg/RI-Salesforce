@@ -80,11 +80,19 @@ export default class Ri_documentManager extends LightningElement {
     connectedCallback() {
         this._boundHandleGlobalClick = this.handleGlobalClick.bind(this);
         window.addEventListener('click', this._boundHandleGlobalClick);
+        
+        // Add explicit event listener for onesignrequested event as backup
+        // The HTML attribute binding should work, but this ensures we catch the event
+        this._boundHandleESignRequested = this.handleESignRequested.bind(this);
+        this.addEventListener('onesignrequested', this._boundHandleESignRequested);
     }
 
     disconnectedCallback() {
         if (this._boundHandleGlobalClick) {
             window.removeEventListener('click', this._boundHandleGlobalClick);
+        }
+        if (this._boundHandleESignRequested) {
+            this.removeEventListener('onesignrequested', this._boundHandleESignRequested);
         }
     }
 
@@ -1102,11 +1110,14 @@ export default class Ri_documentManager extends LightningElement {
         console.log('@@handleESignRequested called', event.detail);
         const { success, documentType, submissionId, error } = event.detail || {};
 
-        // Always close modals and stop loading, even if there's an error
+        // Get reference to inner eSign component
+        const eSignComponent = this.template.querySelector('c-ri-_-docu-seal-template-builder');
+
+        // Helper to close both modals
         const closeModals = () => {
-            // Stop inner modal loading first, then close outer modal
-            const eSignComponent = this.template.querySelector('c-ri-_-docu-seal-template-builder');
-            if (eSignComponent && eSignComponent.closeModal) {
+            // Close inner modal first
+            if (eSignComponent && typeof eSignComponent.closeModal === 'function') {
+                console.log('@@Closing inner eSign modal');
                 eSignComponent.closeModal();
             }
             
