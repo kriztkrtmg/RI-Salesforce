@@ -11,7 +11,8 @@ public with sharing class RI_QuoteAssistHelper {
     private static final Set<String> CANCELLATION_STATUSES = new Set<String>{
         'Cancelled',
         'Pending Cancellation',
-        'Flat Cancelled'
+        'Flat Cancelled',
+        'Non-Renewed'
     };
 
     /**
@@ -101,6 +102,10 @@ public with sharing class RI_QuoteAssistHelper {
         quoteAssist.Status__c = DEFAULT_STATUS;
 
         insert quoteAssist;
+
+        // Update Policy to indicate it's on Quote Assist
+        updatePolicyOnQuoteAssistFlag(policyId, true);
+
         return quoteAssist.Id;
     }
 
@@ -113,5 +118,22 @@ public with sharing class RI_QuoteAssistHelper {
                 'User does not have permission to create Quote Assist records.'
             );
         }
+    }
+
+    /**
+     * @description Updates the On_Quote_Assist__c field on the Policy record
+     * @param policyId The policy ID
+     * @param isOnQuoteAssist Boolean value to set the field to
+     */
+    private static void updatePolicyOnQuoteAssistFlag(String policyId, Boolean isOnQuoteAssist) {
+        if (String.isBlank(policyId)) {
+            return;
+        }
+        if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            RI_ExceptionUtils.throwAuraHandledException('User does not have permission to update Policy records.');
+        }
+        VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId);
+        policy.On_Quote_Assist__c = isOnQuoteAssist;
+        update policy;
     }
 }

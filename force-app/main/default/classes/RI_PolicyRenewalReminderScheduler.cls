@@ -247,6 +247,12 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
             return new List<String>();
         }
 
+        // TODO: Agency Level Blacklist Email Addresses
+        // 1. Get the agency name from the policy
+        // 2. Get the agency level blacklist email addresses from the custom metadata type
+        // 3. Add the agency level blacklist email addresses to the list of blacklisted email addresses
+        // 4. Return the list of blacklisted email addresses
+
         List<String> blacklistedEmails = new List<String>();
         List<Blacklisted_Email__mdt> blacklistedEmailRecords = [
             SELECT Email_Address__c
