@@ -209,8 +209,9 @@ export default class Ri_documentManager extends LightningElement {
                 this.submittersByDocId = new Map(this.submittersByDocId);
             });
             
-            // If no document items found and we haven't checked vdocs yet, fetch from vdocs
-            if (data.length === 0 && !this.hasCheckedVdocs && this.recordId && this.parentType) {
+            // Always check VDocs on first load to sync any new documents
+            // This will create items for VDocs documents that don't have a matching VDocs_Document_ID__c
+            if (!this.hasCheckedVdocs && this.recordId && this.parentType) {
                 this.hasCheckedVdocs = true;
                 this.fetchAndCreateFromVdocs();
             }
