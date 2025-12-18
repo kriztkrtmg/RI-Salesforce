@@ -147,7 +147,7 @@ public class RI_WholesaleMapper {
         acc.VRNA__Referral_Source__c = insured.referralSource;
         acc.Website = insured.website;
         acc.VRNA__Date_Business_Started__c = RI_WholesaleMapperUtil.safeToDate(insured.businessStartDate);
-        // acc.VRNA__Years_in_Industry__c = RI_WholesaleMapperUtil.safeToInteger(insured.yearsInIndustry);
+        acc.VRNA__Years_in_Industry__c = RI_WholesaleMapperUtil.safeToInteger(insured.yearsInIndustry);
 
         if (String.isNotBlank(insured.naicsCode)) {
             Business_NAICS_Code__c naicsCode = RI_WholesaleSelector.getBusinessNAICSCodeByCode(insured.naicsCode);
