@@ -157,8 +157,13 @@ public class RI_WholesaleMapper {
             Business_NAICS_Code__c naicsCode = RI_WholesaleSelector.getBusinessNAICSCodeByCode(insured.naicsCode);
             if (naicsCode != null) {
                 acc.Business_NAICS_Code__c = naicsCode.Id;
+                Logger.info('RI_WholesaleMapper.mapCoreCommercialAccountFields: mapped naics code=' + naicsCode.Id);
+            } else {
+                Logger.info(
+                    'RI_WholesaleMapper.mapCoreCommercialAccountFields: naics code not found for code=' +
+                    insured.naicsCode
+                );
             }
-            Logger.info('RI_WholesaleMapper.mapCoreCommercialAccountFields: mapped naics code=' + naicsCode.Id);
         }
         Logger.info('RI_WholesaleMapper.mapCoreCommercialAccountFields: end');
     }

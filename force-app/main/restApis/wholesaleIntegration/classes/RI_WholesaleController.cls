@@ -34,7 +34,7 @@ global with sharing class RI_WholesaleController {
 
     private static void createCommercialSubmission() {
         try {
-            Logger.info('Received commercial submission');
+            Logger.info('Received commercial submission with payload: ' + request.requestBody.toString());
             RI_WholesaleDTO.CommercialDTO commercialDTO;
             try {
                 commercialDTO = (RI_WholesaleDTO.CommercialDTO) JSON.deserialize(
