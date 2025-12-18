@@ -2,7 +2,7 @@
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
  * @group             : Renewal Pipeline
- * @last modified on  : 12-17-2025
+ * @last modified on  : 12-18-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -284,6 +284,7 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
             ],
             'Submission to Carrier(s)': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
@@ -298,7 +299,7 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
 
     get defaultActions() {
         return [
-            { label: 'Send Portal Link', eventName: 'sendportallink' }
+            { label: 'Send Portal Link', eventName: 'sendportallink' },
         ];
     }
 
