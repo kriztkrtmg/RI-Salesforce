@@ -34,6 +34,8 @@ import isEAndOEvent from '@salesforce/apex/RI_DocumentUploadController.isEAndOEv
 
 // E-Sign
 import recallSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.recallSubmission';
+import getReminderInfo from '@salesforce/apex/RI_DocumentReminderService.getReminderInfo';
+import sendReminder from '@salesforce/apex/RI_DocumentReminderService.sendReminder';
 
 const ENABLE_PREVIEW_LIST = ['jpeg', 'jpg', 'pdf', 'png'];
 
@@ -58,6 +60,9 @@ export default class Ri_documentManager extends LightningElement {
     @track showNotesModal = false;
     @track selectedDocumentNotes = '';
     @track isLoading = false;
+    @track showReminderModal = false;
+    @track reminderDocumentItem = null;
+    @track reminderInfo = null;
     @track selectedDocumentIds = []; // For bulk request
     @track selectedRequestGenCodes = []; // For document request modal preselection
     @track preselectedUploadGenCode = null; // For upload modal document type preselection
@@ -1696,18 +1701,74 @@ export default class Ri_documentManager extends LightningElement {
         }
 
         try {
-            // TODO: Trigger email reminder flow/automation
-            // For now, just show a success message
-            // Future: Call Platform Event or Flow to send email
-
-            this.showToast('Success', `Reminder email sent for ${documentData.name}`, 'success');
-
-            // Optional: Update a "Last Reminder Sent" field if needed
-            // await updateLastReminderDate({ itemId: documentData.itemId });
-
+            // Get reminder information
+            this.reminderDocumentItem = documentData;
+            this.reminderInfo = await getReminderInfo({ itemId: documentData.itemId });
+            this.showReminderModal = true;
         } catch (error) {
-            this.showToast('Error', `Failed to send reminder: ${error.message}`, 'error');
+            this.showToast('Error', `Failed to load reminder info: ${error.body?.message || error.message}`, 'error');
         }
+    }
+
+    // Handle reminder modal cancel
+    handleCancelReminder() {
+        this.showReminderModal = false;
+        this.reminderDocumentItem = null;
+        this.reminderInfo = null;
+    }
+
+    // Handle reminder confirmation and send email
+    async handleConfirmReminder() {
+        if (!this.reminderDocumentItem || !this.reminderDocumentItem.itemId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        try {
+            this.isLoading = true;
+            const success = await sendReminder({ itemId: this.reminderDocumentItem.itemId });
+            
+            if (success) {
+                this.showReminderModal = false;
+                await refreshApex(this.wiredDocumentItemsResult);
+                this.showToast('Success', `Reminder email sent for ${this.reminderDocumentItem.name}`, 'success');
+            }
+        } catch (error) {
+            this.showToast('Error', `Failed to send reminder: ${error.body?.message || error.message}`, 'error');
+        } finally {
+            this.isLoading = false;
+            this.reminderDocumentItem = null;
+            this.reminderInfo = null;
+        }
+    }
+
+    // Get reminder message text
+    get reminderMessage() {
+        if (!this.reminderInfo) return '';
+        
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (this.reminderInfo.reminderDate) {
+            const reminderDate = new Date(this.reminderInfo.reminderDate);
+            reminderDate.setHours(0, 0, 0, 0);
+            
+            if (reminderDate.getTime() === today.getTime()) {
+                return `The last reminder made for this document request was today. Do you still want to send?`;
+            }
+        }
+        
+        if (this.reminderInfo.requestDate) {
+            const requestDate = new Date(this.reminderInfo.requestDate);
+            const formattedDate = requestDate.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            return `The request was made on ${formattedDate}. Do you want to send the reminder?`;
+        }
+        
+        return 'Do you want to send the reminder?';
     }
 
     handleCancelRequest(event) {

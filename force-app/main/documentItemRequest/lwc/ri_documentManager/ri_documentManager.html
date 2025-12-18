@@ -745,6 +745,43 @@
             </c-popup-modal>
         </template>
 
+        <!-- Send Reminder Confirmation Modal -->
+        <template if:true={showReminderModal}>
+            <c-popup-modal
+                size="auto"
+                is-open={showReminderModal}
+                onclosemodal={handleCancelReminder}
+            >
+                <div class="reminder-confirm-modal">
+                    <h2 class="modal-title-small">Send Reminder</h2>
+                    <div class="modal-content-compact">
+                        <template if:true={reminderDocumentItem}>
+                            <p>
+                                <strong>{reminderDocumentItem.name}</strong>
+                            </p>
+                        </template>
+                        <p class="slds-m-top_small">
+                            {reminderMessage}
+                        </p>
+                    </div>
+                    <div class="modal-footer-compact reminder-modal-footer">
+                        <lightning-button
+                            label="Cancel"
+                            variant="neutral"
+                            onclick={handleCancelReminder}
+                            disabled={isLoading}
+                        ></lightning-button>
+                        <lightning-button
+                            label="Yes, Send Reminder"
+                            variant="brand"
+                            onclick={handleConfirmReminder}
+                            disabled={isLoading}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </c-popup-modal>
+        </template>
+
         <!-- Cancel Request Confirmation Modal -->
         <template if:true={showCancelConfirmModal}>
             <c-popup-modal
