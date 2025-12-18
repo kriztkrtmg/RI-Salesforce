@@ -1300,9 +1300,48 @@ export default class Ri_documentManager extends LightningElement {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
 
-        // For eSign and waiver documents, use ESign_Document_URL__c
-        if ((documentData?.isESignDocument || documentData?.isWaiverDocument) && documentData?.eSignDocumentUrl) {
-            window.open(documentData.eSignDocumentUrl, '_blank');
+        // For eSign and waiver documents, prefer VDocs URL if available (after upload to VDocs)
+        // Otherwise fall back to eSign completed URL
+        if (documentData?.isESignDocument || documentData?.isWaiverDocument) {
+            // If VDocs ID exists, use VDocs preview (document was uploaded to VDocs after completion)
+            if (documentData?.vdocsDocId) {
+                const fileName = documentData.uploadedFileName || documentData.name;
+                const extension = fileName.split('.').pop().toLowerCase();
+                
+                if (!ENABLE_PREVIEW_LIST.includes(extension)) {
+                    this.showToast('Warning', `${fileName} cannot be previewed. Please download the file.`, 'warning');
+                    return;
+                }
+                
+                this.isLoading = true;
+                try {
+                    const blob = await this.downloadVdocs(documentData.vdocsDocId);
+                    // Determine MIME type from file extension
+                    const mimeTypeMap = {
+                        'pdf': 'application/pdf',
+                        'jpg': 'image/jpeg',
+                        'jpeg': 'image/jpeg',
+                        'png': 'image/png'
+                    };
+                    const fileType = mimeTypeMap[extension] || 'application/pdf';
+                    const previewBlobUrl = URL.createObjectURL(new Blob([blob], { type: fileType }));
+                    window.open(`${previewBlobUrl}#filename=${fileName}`, '_blank');
+                } catch (error) {
+                    console.error('Preview error:', error);
+                    this.showToast('Error', `Document preview failed: ${error.message}`, 'error');
+                } finally {
+                    setTimeout(() => {
+                        this.isLoading = false;
+                    }, 2000);
+                }
+                return;
+            }
+            // Fallback to eSign URL if VDocs not available yet
+            if (documentData?.eSignDocumentUrl) {
+                window.open(documentData.eSignDocumentUrl, '_blank');
+                return;
+            }
+            this.showToast('Error', 'Document not available for preview', 'error');
             return;
         }
 
@@ -1338,9 +1377,20 @@ export default class Ri_documentManager extends LightningElement {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
 
-        // For eSign and waiver documents, use ESign_Document_URL__c from document item
-        if ((documentData?.isESignDocument || documentData?.isWaiverDocument) && documentData?.eSignDocumentUrl) {
-            window.open(documentData.eSignDocumentUrl, '_blank');
+        // For eSign and waiver documents, prefer VDocs URL if available (after upload to VDocs)
+        // Otherwise fall back to eSign completed URL
+        if (documentData?.isESignDocument || documentData?.isWaiverDocument) {
+            // If VDocs ID exists, use VDocs download (document was uploaded to VDocs after completion)
+            if (documentData?.vdocsDocId) {
+                this.downloadDocument(documentData);
+                return;
+            }
+            // Fallback to eSign URL if VDocs not available yet
+            if (documentData?.eSignDocumentUrl) {
+                window.open(documentData.eSignDocumentUrl, '_blank');
+                return;
+            }
+            this.showToast('Error', 'Document not available for download', 'error');
             return;
         }
 

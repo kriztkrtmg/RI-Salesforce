@@ -265,17 +265,37 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
             String fileExtension = resolveFileExtension(fileUrl);
             String fullFileName = fileName + fileExtension;
 
+            // Query Document_Item__c to get genCode and update with VDoc ID
+            List<Document_Item__c> items = [
+                SELECT Id, VDocs_GenCode__c
+                FROM Document_Item__c
+                WHERE ESign_Submission_ID__c = :submissionId AND VDocs_Document_ID__c = NULL
+                ORDER BY LastModifiedDate DESC
+                LIMIT 1
+            ];
+
+            if (items.isEmpty()) {
+                Logger.error('@@No Document_Item found for submission: ' + submissionId);
+                return;
+            }
+
+            // Get genCode from Document_Item__c record
+            String genCode = items[0].VDocs_GenCode__c;
+
             // Upload file to VDocs
             HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
                 fullFileName,
                 fileExtension,
-                getGenCode(fileName),
+                genCode,
                 fileUrl,
                 externalId
             );
 
             if (uploadResponse == null || uploadResponse.getStatusCode() != 200) {
-                Logger.error('@@File upload failed with status: ' + uploadResponse.getStatusCode());
+                Logger.error(
+                    '@@File upload failed with status: ' +
+                    (uploadResponse != null ? String.valueOf(uploadResponse.getStatusCode()) : 'null')
+                );
                 return;
             }
 
@@ -296,20 +316,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 return;
             }
 
-            // Update Document_Item with VDoc ID (happens asynchronously after status update)
-            // Query for items that were just completed and don't have a VDoc ID yet
-            List<Document_Item__c> items = [
-                SELECT Id
-                FROM Document_Item__c
-                WHERE ESign_Submission_ID__c = :submissionId AND VDocs_Document_ID__c = NULL
-                ORDER BY LastModifiedDate DESC
-                LIMIT 1
-            ];
-
-            if (items.isEmpty()) {
-                Logger.error('@@No Document_Item found for submission: ' + submissionId);
-                return;
-            }
+            // Update Document_Item with VDoc ID
             items[0].VDocs_Document_ID__c = vDocId;
             items[0].Uploaded_File_Name__c = fullFileName;
             items[0].Status__c = 'E-Sign Completed';
