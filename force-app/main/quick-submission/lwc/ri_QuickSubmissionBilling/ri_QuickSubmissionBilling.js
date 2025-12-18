@@ -527,6 +527,15 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             variant: variant
         });
         this.dispatchEvent(evt);
+        
+        // Dispatch error event to parent to show inline error banner
+        if (variant === 'error') {
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title, message }
+            }));
+        }
     }
 
     handleBackClick() {

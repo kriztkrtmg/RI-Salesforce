@@ -133,5 +133,14 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             variant
         });
         this.dispatchEvent(event);
+        
+        // Dispatch error event to parent to show inline error banner
+        if (variant === 'error') {
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title, message }
+            }));
+        }
     }
 }

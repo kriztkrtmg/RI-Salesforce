@@ -241,3 +241,28 @@
     grid-template-columns: 1.5fr 1fr;
     gap: 2rem;
 }
+
+/* Error Banner Styles */
+.error-banner {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    margin-bottom: 1rem;
+    animation: slideDown 0.3s ease-out;
+}
+
+.error-banner .slds-notify {
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

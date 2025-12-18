@@ -8,6 +8,38 @@
 <template>
     <template if:true={hasBetaPermission}>
         <div class="quick-submission-container">
+            <!-- Error Banner -->
+            <template if:true={errorMessage}>
+                <div class="error-banner" role="alert">
+                    <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error">
+                        <span class="slds-assistive-text">error</span>
+                        <div class="slds-media">
+                            <div class="slds-media__figure">
+                                <lightning-icon 
+                                    icon-name="utility:error" 
+                                    alternative-text="Error" 
+                                    size="small" 
+                                    variant="error">
+                                </lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <h2 class="slds-text-heading_small">{errorTitle}</h2>
+                                <div class="slds-text-body_small">{errorMessage}</div>
+                            </div>
+                            <div class="slds-media__figure slds-media__figure_reverse">
+                                <lightning-button-icon
+                                    icon-name="utility:close"
+                                    variant="bare-inverse"
+                                    alternative-text="Close"
+                                    onclick={handleCloseError}
+                                    class="slds-m-left_x-small">
+                                </lightning-button-icon>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+            
             <!-- Step Indicator Header -->
             <div class="slds-card slds-m-bottom_medium">
                 <div class="slds-card__body slds-card__body_inner">
@@ -97,6 +129,7 @@
                             policy={policy}
                             onbillingcomplete={handleBillingComplete}
                             onbackclick={handleBillingBackClick}
+                            onshowerror={handleShowError}
                         ></c-ri-_-quick-submission-billing>
                     </template>
 
@@ -107,6 +140,7 @@
                             policy={policy}
                             ondocumentscomplete={handleDocumentsComplete}
                             onbackclick={handleDocumentsBackClick}
+                            onshowerror={handleShowError}
                         ></c-ri-_-quick-submission-documents>
                     </template>
 

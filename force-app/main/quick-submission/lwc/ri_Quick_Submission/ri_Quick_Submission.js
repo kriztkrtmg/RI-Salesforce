@@ -22,6 +22,10 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     @track policy = null;
     @track documents = null;
     @track selectedLOB = '';
+    
+    // Error message tracking for inline display
+    @track errorMessage = null;
+    @track errorTitle = null;
 
     // Step configuration
     get stepNames() {
@@ -292,11 +296,42 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             variant: variant
         });
         this.dispatchEvent(event);
+        
+        // If error, show inline error banner at top of modal
+        if (variant === 'error') {
+            this.errorTitle = title;
+            this.errorMessage = message;
+            // Auto-hide error after 10 seconds
+            setTimeout(() => {
+                this.errorMessage = null;
+                this.errorTitle = null;
+            }, 10000);
+        } else {
+            // Clear error on success
+            this.errorMessage = null;
+            this.errorTitle = null;
+        }
+    }
+    
+    handleCloseError() {
+        this.errorMessage = null;
+        this.errorTitle = null;
     }
 
     handleShowToast(event) {
         const { title, message, variant } = event.detail;
         this.showToast(title, message, variant);
+    }
+    
+    handleShowError(event) {
+        const { title, message } = event.detail;
+        this.errorTitle = title;
+        this.errorMessage = message;
+        // Auto-hide error after 10 seconds
+        setTimeout(() => {
+            this.errorMessage = null;
+            this.errorTitle = null;
+        }, 10000);
     }
 
     handleDuplicateData(event) {
