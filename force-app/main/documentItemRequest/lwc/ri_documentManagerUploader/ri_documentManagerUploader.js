@@ -13,6 +13,7 @@ import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSyn
 import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
+import createEvent from '@salesforce/apex/RI_DocumentUploadController.createEvent';
 
 export default class RiDocumentManagerUploader extends LightningElement {
     @api recordId;
@@ -39,6 +40,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
     @track documentTypeOptions = [];
     @track groupedFilesByType = []; // Grouped files by document type
     @track isDragOver = false;
+    @track eAndO = true; // E&O Note checkbox - checked by default
 
     _preselectedGenCode = null;
 
@@ -114,6 +116,10 @@ export default class RiDocumentManagerUploader extends LightningElement {
 
     handleFileNotesChange(event) {
         this.currentFileNotes = event.detail.value;
+    }
+
+    handleEAndOChange(event) {
+        this.eAndO = event.target.checked;
     }
 
     getDocumentTypeLabel(value) {
@@ -342,6 +348,12 @@ export default class RiDocumentManagerUploader extends LightningElement {
             if (!Object.values(result).includes('Successfully linked file')) {
                 throw new Error('Upload failed: Invalid response');
             }
+
+            // Create E&O Note event if checkbox is checked
+            if (result.docId && this.eAndO) {
+                this.handleCreateEvent(result.docId, fileData.name, trimmedNotes);
+            }
+
             // Dispatch event for successful upload with file-specific notes
             this.dispatchEvent(new CustomEvent('uploadsuccess', {
                 detail: {
@@ -362,6 +374,24 @@ export default class RiDocumentManagerUploader extends LightningElement {
             console.error('@@Error uploading file:', JSON.stringify(error));
             throw new Error(`Failed to upload ${fileData.name}: ${error.message}`);
         }
+    }
+
+    handleCreateEvent(documentId, fileName, notes) {
+        const eventData = {
+            whatId: this.recordId,
+            subject: 'Document Uploaded - ' + fileName,
+            description: notes ? notes : 'Document Name: ' + fileName,
+            documentId: documentId
+        };
+
+        createEvent({ eventData })
+            .then(event => {
+                console.log('E&O Event Created, Event Subject: ' + event.Subject);
+            })
+            .catch((error) => {
+                console.error('Error creating E&O event:', error);
+                // Don't show error toast as upload was successful, just log it
+            });
     }
 
     showToast(title, message, variant) {

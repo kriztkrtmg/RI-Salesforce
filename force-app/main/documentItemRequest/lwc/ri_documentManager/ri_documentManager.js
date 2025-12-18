@@ -29,6 +29,7 @@ import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUpload
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
 import getSynergyVDocsBaseUrl from '@salesforce/apex/RI_DocumentUploadController.getSynergyVDocsBaseUrl';
+import isEAndOEvent from '@salesforce/apex/RI_DocumentUploadController.isEAndOEvent';
 
 // E-Sign
 import recallSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.recallSubmission';
@@ -1373,13 +1374,34 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     // Handle delete/cancel document
-    handleDeleteDocument(event) {
+    async handleDeleteDocument(event) {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
 
         if (!documentData || !documentData.itemId) {
             this.showToast('Error', 'Document not found', 'error');
             return;
+        }
+
+        // Check if this is an uploaded file that might have an E&O event
+        const isUploadedFile = documentData.vdocsDocId && (documentData.status === 'Uploaded' || documentData.status === 'E-Sign Completed');
+        
+        if (isUploadedFile && documentData.vdocsDocId) {
+            // Check for E&O event before allowing deletion
+            try {
+                const hasEAndOEvent = await isEAndOEvent({ 
+                    whatId: this.recordId, 
+                    documentId: documentData.vdocsDocId 
+                });
+                
+                if (hasEAndOEvent) {
+                    this.showToast('Error', 'Error and Omission related documents cannot be deleted.', 'error');
+                    return;
+                }
+            } catch (error) {
+                console.error('Error checking E&O event:', error);
+                // Continue with deletion if check fails (don't block user)
+            }
         }
 
         // Show confirmation modal
