@@ -83,7 +83,7 @@ export default class Ri_QuoteAssist extends NavigationMixin(LightningElement) {
     // ============================================
     quoteAssistTypeOptions = [
         { label: QUOTE_ASSIST_TYPE, value: QUOTE_ASSIST_TYPE },
-        { label: QUOTE_HANDOFF_TYPE, value: QUOTE_HANDOFF_TYPE }
+        // { label: QUOTE_HANDOFF_TYPE, value: QUOTE_HANDOFF_TYPE } // TODO: This should be removed once we release quote hand-off feature to the users
     ];
 
     // ============================================
