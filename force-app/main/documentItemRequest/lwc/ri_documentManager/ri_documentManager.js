@@ -880,16 +880,6 @@ export default class Ri_documentManager extends LightningElement {
             return null;
         }
 
-        // For eSign statuses, just show the formatted date
-        if (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'In Progress') {
-            return this.formatDateShortForDisplay(requestDate);
-        }
-
-        // For regular Requested status, show days pending
-        if (status !== 'Requested') {
-            return null;
-        }
-
         const today = new Date();
         const requested = new Date(requestDate);
         
