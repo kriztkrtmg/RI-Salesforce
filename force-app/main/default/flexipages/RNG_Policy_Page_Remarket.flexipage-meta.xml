@@ -313,10 +313,26 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Quote_Assist</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND (NOT(2 OR 3 OR 4))</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.VRNA__Package_Type__c}</leftValue>
                                     <operator>NE</operator>
                                     <rightValue>Package LOB</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Pending</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Not Written (Not Sold)</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Flat Cancelled</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -1991,6 +2007,26 @@
                         <rightValue>Divorced</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy_Follow_Up_Date__c</fieldItem>
+                <identifier>RecordPolicy_Follow_Up_Date_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy_Follow_Up_Reason__c</fieldItem>
+                <identifier>RecordPolicy_Follow_Up_Reason_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -5015,6 +5051,26 @@
                         <rightValue>Divorced</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy_Follow_Up_Date__c</fieldItem>
+                <identifier>RecordPolicy_Follow_Up_Date_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy_Follow_Up_Reason__c</fieldItem>
+                <identifier>RecordPolicy_Follow_Up_Reason_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
