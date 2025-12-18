@@ -13,7 +13,7 @@ public with sharing class RI_WholesaleSelector {
      */
     public static Account getAccountByInsuredId(String insuredId) {
         List<Account> accounts = [
-            SELECT Id, Legacy_AccountId__c
+            SELECT Id, Legacy_AccountId__c, VRNA__Email__c, Phone
             FROM Account
             WHERE Legacy_AccountId__c = :insuredId
             WITH USER_MODE
@@ -36,5 +36,20 @@ public with sharing class RI_WholesaleSelector {
             LIMIT 1
         ];
         return naicsCodes.isEmpty() ? null : naicsCodes[0];
+    }
+
+    /**
+     * @description Gets the underwriters queue ID
+     * @return The underwriters queue ID, or null if not found
+     */
+    public static Id getUnderwritersQueueId() {
+        List<Group> queues = [
+            SELECT Id
+            FROM Group
+            WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
+            WITH USER_MODE
+            LIMIT 1
+        ];
+        return queues.isEmpty() ? null : queues[0].Id;
     }
 }

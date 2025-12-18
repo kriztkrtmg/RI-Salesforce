@@ -48,15 +48,23 @@ public with sharing class RI_WholesaleService {
 
             Logger.info('Mapping and creating policies from commercial DTO');
             List<VRNA__Policy__c> policies = RI_WholesaleMapper.mapPolicies(commercialDTO.policies);
-            List<Id> policyIds = insertPoliciesForAccount(account.Id, policies);
+            List<VRNA__Policy__c> insertedPolicies = insertPoliciesForAccount(account.Id, policies);
+            Logger.info('Policies inserted: ' + insertedPolicies.size());
 
             Logger.info(
                 'Commercial submission created successfully for legacy account: ' + commercialDTO.insured.insuredId
             );
 
+            Logger.info('Submitting policies to underwriters');
+            List<Map<String, String>> submissionList = RI_WholesaleSubmission.createSubmissionRecordsForPolicies(
+                insertedPolicies,
+                account
+            );
+            Logger.info('Submitted to underwriters: ' + submissionList);
+
             Map<String, Object> result = new Map<String, Object>();
             result.put('accountId', account.Id);
-            result.put('policyIds', policyIds);
+            result.put('submissions', submissionList);
             return result;
         } catch (RI_MissingParamException e) {
             if (sp != null) {
@@ -124,7 +132,7 @@ public with sharing class RI_WholesaleService {
             c.AccountId = accountId;
         }
         List<Database.SaveResult> contactResults = Database.insert(contacts, false, AccessLevel.USER_MODE);
-        logSaveResultsOrThrow('Contact', contactResults);
+        RI_WholesaleSubmission.logSaveResultsOrThrow('Contact', contactResults);
     }
 
     /**
@@ -133,10 +141,10 @@ public with sharing class RI_WholesaleService {
      * @param policies The policies to insert
      * @return The list of policy IDs
      */
-    private static List<Id> insertPoliciesForAccount(Id accountId, List<VRNA__Policy__c> policies) {
+    private static List<VRNA__Policy__c> insertPoliciesForAccount(Id accountId, List<VRNA__Policy__c> policies) {
         Logger.info('Inserting policies');
         if (policies == null || policies.isEmpty()) {
-            return new List<Id>();
+            return new List<VRNA__Policy__c>();
         }
 
         for (VRNA__Policy__c p : policies) {
@@ -145,50 +153,7 @@ public with sharing class RI_WholesaleService {
             p.VRNA__Primary_Producer__c = UserInfo.getUserId();
         }
         List<Database.SaveResult> policyResults = Database.insert(policies, false, AccessLevel.USER_MODE);
-        logSaveResultsOrThrow('Policy', policyResults);
-        return collectIds(policyResults);
-    }
-
-    /**
-     * @description Collects the IDs from the save results
-     * @param results The save results
-     * @return The list of IDs
-     */
-    private static List<Id> collectIds(List<Database.SaveResult> results) {
-        List<Id> ids = new List<Id>();
-        if (results == null) {
-            return ids;
-        }
-        for (Database.SaveResult sr : results) {
-            if (sr != null && sr.isSuccess()) {
-                ids.add(sr.getId());
-            }
-        }
-        return ids;
-    }
-
-    /**
-     * @description Logs the save results or throws an exception
-     * @param recordLabel The label of the record
-     * @param results The save results
-     */
-    private static void logSaveResultsOrThrow(String recordLabel, List<Database.SaveResult> results) {
-        if (results == null) {
-            return;
-        }
-
-        for (Integer i = 0; i < results.size(); i++) {
-            Database.SaveResult sr = results[i];
-            if (sr.isSuccess()) {
-                Logger.info(recordLabel + ' inserted idx=' + i + ' id=' + sr.getId());
-                continue;
-            }
-
-            String msg = (sr.getErrors() != null && !sr.getErrors().isEmpty())
-                ? sr.getErrors()[0].getMessage()
-                : 'Unknown error';
-            Logger.error(recordLabel + ' insert failed idx=' + i + ' msg=' + msg);
-            throw new CalloutException(recordLabel + ' insert failed: ' + msg);
-        }
+        RI_WholesaleSubmission.logSaveResultsOrThrow('Policy', policyResults);
+        return policies;
     }
 }
