@@ -63,6 +63,9 @@
                     <template if:true={isFileInputDisabled}>
                         <p class="upload-subtitle">Select a document type before adding files</p>
                     </template>
+                    <template if:false={isFileInputDisabled}>
+                        <p class="upload-subtitle slds-text-color_weak">Maximum file size: 50 MB</p>
+                    </template>
                     <lightning-input
                         type="file"
                         accept={fileAccept}

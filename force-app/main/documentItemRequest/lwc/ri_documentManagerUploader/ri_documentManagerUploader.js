@@ -15,6 +15,8 @@ import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.p
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
 import createEvent from '@salesforce/apex/RI_DocumentUploadController.createEvent';
 
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB in bytes
+
 export default class RiDocumentManagerUploader extends LightningElement {
     @api recordId;
     @api objectApiName;
@@ -155,6 +157,23 @@ export default class RiDocumentManagerUploader extends LightningElement {
 
         const files = event.dataTransfer.files;
         if (files && files.length > 0) {
+            // Validate file sizes before processing
+            const oversizedFiles = [];
+            for (let i = 0; i < files.length; i++) {
+                if (files[i].size > MAX_FILE_SIZE) {
+                    oversizedFiles.push(files[i].name);
+                }
+            }
+            
+            if (oversizedFiles.length > 0) {
+                const fileList = oversizedFiles.join(', ');
+                this.fileError = `The following file(s) exceed the 50 MB limit: ${fileList}. Please select smaller files.`;
+                this.showToast('Error', `File size limit exceeded. Maximum file size is 50 MB.`, 'error');
+                return;
+            }
+            
+            // Clear any previous errors
+            this.fileError = '';
             this.processFiles(files);
         }
     }
@@ -162,6 +181,28 @@ export default class RiDocumentManagerUploader extends LightningElement {
     handleFileChange(event) {
         const files = event.target.files;
         if (files && files.length > 0) {
+            // Validate file sizes before processing
+            const oversizedFiles = [];
+            for (let i = 0; i < files.length; i++) {
+                if (files[i].size > MAX_FILE_SIZE) {
+                    oversizedFiles.push(files[i].name);
+                }
+            }
+            
+            if (oversizedFiles.length > 0) {
+                const fileList = oversizedFiles.join(', ');
+                this.fileError = `The following file(s) exceed the 50 MB limit: ${fileList}. Please select smaller files.`;
+                this.showToast('Error', `File size limit exceeded. Maximum file size is 50 MB.`, 'error');
+                // Clear the file input
+                const fileInput = event.target;
+                if (fileInput) {
+                    fileInput.value = '';
+                }
+                return;
+            }
+            
+            // Clear any previous errors
+            this.fileError = '';
             this.processFiles(files);
             // Clear the file input
             const fileInput = event.target;
