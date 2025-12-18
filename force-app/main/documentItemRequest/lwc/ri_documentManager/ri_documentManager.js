@@ -188,6 +188,12 @@ export default class Ri_documentManager extends LightningElement {
             this.documentItems = data;
             this.error = undefined;
             
+            // Load submitters for eSign items to compute display status
+            this.loadESignSubmittersForStatusCheck(data).then(() => {
+                // Force re-render after submitters are loaded by updating the Map reference
+                this.submittersByDocId = new Map(this.submittersByDocId);
+            });
+            
             // If no document items found and we haven't checked vdocs yet, fetch from vdocs
             if (data.length === 0 && !this.hasCheckedVdocs && this.recordId && this.parentType) {
                 this.hasCheckedVdocs = true;
@@ -311,17 +317,36 @@ export default class Ri_documentManager extends LightningElement {
                     return false;
                 });
 
-                const status = item ? item.Status__c : 'Pending';
+                let status = item ? item.Status__c : 'Pending';
                 const isUploading = this.uploadingDocuments.includes(mapper._tempId);
-                const lastUpdated = item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate;
-                // For E-Sign Requested, use Request_Date__c if available, otherwise fallback to CreatedDate
-                const requestDateForEsign = status === 'E-Sign Requested' 
-                    ? (item?.Request_Date__c || item?.CreatedDate)
-                    : item?.Request_Date__c;
+                
+                // For eSign items, compute display status based on submission statuses
+                if (item?.ESign_Submission_ID__c && (status === 'In Progress' || status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed')) {
+                    const submitters = this.submittersByDocId.get(mapper._tempId) || [];
+                    if (submitters.length > 0) {
+                        const allCompleted = submitters.every(sub => 
+                            sub.Status__c === 'Completed' || sub.Status__c === 'completed'
+                        );
+                        if (allCompleted) {
+                            status = 'E-Sign Completed';
+                        } else {
+                            status = 'E-Sign In Progress';
+                        }
+                    }
+                }
+                
+                // Always use Request_Date__c for display if available for eSign and Requested statuses
+                const displayDate = (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Requested') && item?.Request_Date__c
+                    ? item.Request_Date__c
+                    : (item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate);
+                
+                const lastUpdated = displayDate;
+                const requestDateForEsign = item?.Request_Date__c;
                 
                 const daysPending = this.calculateDaysPending(requestDateForEsign, status);
                 const daysPendingText = this.getDaysPendingText(requestDateForEsign, status);
-                const showDaysPending = (status === 'Requested' || status === 'E-Sign Requested') && requestDateForEsign;
+                // Show requested date if Request_Date__c has a value, regardless of status
+                const showDaysPending = !!requestDateForEsign;
                 const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
                 // Check if this document has e-sign submitters
@@ -329,6 +354,11 @@ export default class Ri_documentManager extends LightningElement {
                     (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined');
                 const isExpanded = this.expandedDocuments.has(mapper._tempId);
                 const submitters = this.submittersByDocId.get(mapper._tempId) || [];
+                
+                // Check if any submission is completed (to disable cancel button)
+                const hasCompletedSubmission = submitters.some(sub => 
+                    sub.Status__c === 'Completed' || sub.Status__c === 'completed'
+                );
 
                 const doc = {
                     ...mapper,
@@ -350,6 +380,8 @@ export default class Ri_documentManager extends LightningElement {
                     isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
                     canPreview: this.canPreviewDocument(item?.Uploaded_File_Name__c),
                     eSignSubmissionId: item?.ESign_Submission_ID__c,
+                    eSignDocumentUrl: null, // Will be populated from submissions when loaded
+                    isESignDocument: !!(item?.ESign_Submission_ID__c),
                     notes: item?.Notes__c,
                     hasNotes: item?.Notes__c && item.Notes__c.trim().length > 0,
                     isPending: status === 'Pending',
@@ -373,7 +405,8 @@ export default class Ri_documentManager extends LightningElement {
                     isExpanded: isExpanded,
                     submitters: submitters,
                     expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
-                    isMenuOpen: this.openActionMenuId === mapper._tempId
+                    isMenuOpen: this.openActionMenuId === mapper._tempId,
+                    canCancelESign: !hasCompletedSubmission // Disable cancel if any submission is completed
                 };
 
                 // Use itemId as key if exists, otherwise mapper tempId
@@ -391,16 +424,35 @@ export default class Ri_documentManager extends LightningElement {
                 }
 
                 // This is a document without a mapper (e.g., manually uploaded)
-                const status = item.Status__c;
-                const lastUpdated = item.Upload_Date__c || item.Request_Date__c || item.CreatedDate;
-                // For E-Sign Requested, use Request_Date__c if available, otherwise fallback to CreatedDate
-                const requestDateForEsign = status === 'E-Sign Requested' 
-                    ? (item.Request_Date__c || item.CreatedDate)
-                    : item.Request_Date__c;
+                let status = item.Status__c;
+                
+                // For eSign items, compute display status based on submission statuses
+                if (item.ESign_Submission_ID__c && (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed')) {
+                    const submitters = this.submittersByDocId.get(item.Id) || [];
+                    if (submitters.length > 0) {
+                        const allCompleted = submitters.every(sub => 
+                            sub.Status__c === 'Completed' || sub.Status__c === 'completed'
+                        );
+                        if (allCompleted) {
+                            status = 'E-Sign Completed';
+                        } else {
+                            status = 'E-Sign In Progress';
+                        }
+                    }
+                }
+                
+                // Always use Request_Date__c for display if available for eSign and Requested statuses
+                const displayDate = (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Requested') && item.Request_Date__c
+                    ? item.Request_Date__c
+                    : (item.Upload_Date__c || item.Request_Date__c || item.CreatedDate);
+                
+                const lastUpdated = displayDate;
+                const requestDateForEsign = item.Request_Date__c;
                 
                 const daysPending = this.calculateDaysPending(requestDateForEsign, status);
                 const daysPendingText = this.getDaysPendingText(requestDateForEsign, status);
-                const showDaysPending = (status === 'Requested' || status === 'E-Sign Requested') && requestDateForEsign;
+                // Show requested date if Request_Date__c has a value, regardless of status
+                const showDaysPending = !!requestDateForEsign;
                 const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
                 // Check if this document has e-sign submitters
@@ -408,6 +460,11 @@ export default class Ri_documentManager extends LightningElement {
                     (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined');
                 const isExpanded = this.expandedDocuments.has(item.Id);
                 const submitters = this.submittersByDocId.get(item.Id) || [];
+                
+                // Check if any submission is completed (to disable cancel button)
+                const hasCompletedSubmission = submitters.some(sub => 
+                    sub.Status__c === 'Completed' || sub.Status__c === 'completed'
+                );
 
                 const doc = {
                     _tempId: item.Id, // Use item ID as temp ID
@@ -437,6 +494,8 @@ export default class Ri_documentManager extends LightningElement {
                     canPreview: this.canPreviewDocument(item.Uploaded_File_Name__c),
                     isInternal: item.Is_Internal__c,
                     eSignSubmissionId: item.ESign_Submission_ID__c,
+                    eSignDocumentUrl: null, // Will be populated from submissions when loaded
+                    isESignDocument: !!(item.ESign_Submission_ID__c),
                     notes: item.Notes__c,
                     hasNotes: item.Notes__c && item.Notes__c.trim().length > 0,
                     isPending: status === 'Pending',
@@ -459,7 +518,8 @@ export default class Ri_documentManager extends LightningElement {
                     isExpanded: isExpanded,
                     submitters: submitters,
                     expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
-                    isMenuOpen: this.openActionMenuId === item.Id
+                    isMenuOpen: this.openActionMenuId === item.Id,
+                    canCancelESign: !hasCompletedSubmission // Disable cancel if any submission is completed
                 };
 
                 documentsMap.set(item.Id, doc);
@@ -778,9 +838,9 @@ export default class Ri_documentManager extends LightningElement {
             case 'Requested':
                 return 'Requested';
             case 'E-Sign Requested':
-                return 'E-Sign Requested';
+                return 'Requested';
             case 'E-Sign In Progress':
-                return 'E-Sign In Progress';
+                return 'In Progress';
             case 'Uploading':
                 return 'Uploading...';
             case 'Declined':
@@ -816,7 +876,17 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     getDaysPendingText(requestDate, status) {
-        if (!requestDate || (status !== 'Requested' && status !== 'E-Sign Requested')) {
+        if (!requestDate) {
+            return null;
+        }
+
+        // For eSign statuses, just show the formatted date
+        if (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'In Progress') {
+            return this.formatDateShortForDisplay(requestDate);
+        }
+
+        // For regular Requested status, show days pending
+        if (status !== 'Requested') {
             return null;
         }
 
@@ -1038,6 +1108,12 @@ export default class Ri_documentManager extends LightningElement {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
 
+        // For eSign documents, use ESign_Document_URL__c
+        if (documentData?.isESignDocument && documentData?.eSignDocumentUrl) {
+            window.open(documentData.eSignDocumentUrl, '_blank');
+            return;
+        }
+
         if (!documentData || !documentData.vdocsDocId) {
             this.showToast('Error', 'Document not available for preview', 'error');
             return;
@@ -1066,9 +1142,18 @@ export default class Ri_documentManager extends LightningElement {
         }
     }
 
-    handleDownloadDocument(event) {
+    async handleDownloadDocument(event) {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        // For eSign documents, get URL from submission
+        if (documentData?.isESignDocument && documentData?.eSignSubmissionId) {
+            const url = await this.getESignDocumentUrlFromSubmission(documentData.eSignSubmissionId);
+            if (url) {
+                window.open(url, '_blank');
+                return;
+            }
+        }
 
         if (!documentData || !documentData.vdocsDocId) {
             this.showToast('Error', 'Document not found', 'error');
@@ -1826,6 +1911,111 @@ export default class Ri_documentManager extends LightningElement {
 
     showToast(title, message, variant) {
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+
+    // Load eSign submitters for status computation (doesn't update records)
+    async loadESignSubmittersForStatusCheck(documentItems) {
+        if (!documentItems || documentItems.length === 0) {
+            return;
+        }
+
+        // Process items that have eSign submission IDs
+        const itemsToCheck = documentItems.filter(item => 
+            item.ESign_Submission_ID__c && 
+            (item.Status__c === 'In Progress' || item.Status__c === 'E-Sign In Progress' || item.Status__c === 'E-Sign Requested' || item.Status__c === 'E-Sign Completed')
+        );
+
+        if (itemsToCheck.length === 0) {
+            return;
+        }
+
+        // Load submitters for each item (for display status computation)
+        for (const item of itemsToCheck) {
+            try {
+                // Find the mapper temp ID for this item
+                const mapper = this.documentMappers.find(m => 
+                    (m.name === item.Document_Type__c && m.genCode === item.VDocs_GenCode__c) ||
+                    (m.genCode === item.VDocs_GenCode__c && item.ESign_Submission_ID__c)
+                );
+                
+                const tempId = mapper?._tempId || item.Id;
+                
+                // Only fetch if not already cached
+                if (!this.submittersByDocId.has(tempId)) {
+                    const submitters = await getESignSubmitters({ submissionId: item.ESign_Submission_ID__c });
+                    if (submitters && submitters.length > 0) {
+                        // Process submitters to add display properties
+                        const processedSubmitters = submitters.map(sub => {
+                            return {
+                                ...sub,
+                                statusClass: this.getSubmitterStatusClass(sub.Status__c),
+                                statusText: this.getSubmitterStatusText(sub.Status__c),
+                                formattedSentDate: this.formatDateForDisplay(sub.Sent_At__c),
+                                formattedOpenedDate: this.formatDateForDisplay(sub.Opened_At__c),
+                                formattedCompletedDate: this.formatDateForDisplay(sub.Completed_At__c),
+                                formattedDeclinedDate: this.formatDateForDisplay(sub.Declined_At__c),
+                                isCompleted: sub.Status__c === 'Completed',
+                                isDeclined: sub.Status__c === 'Declined',
+                                isPending: sub.Status__c === 'Sent' || sub.Status__c === 'Opened' || sub.Status__c === 'Viewed'
+                            };
+                        });
+                        this.submittersByDocId.set(tempId, processedSubmitters);
+                    }
+                }
+            } catch (error) {
+                console.error(`Error loading submitters for document item ${item.Id}:`, error);
+            }
+        }
+    }
+
+    // Get eSign document URL from cached submitters
+    getESignDocumentUrlFromSubmitters(tempId) {
+        const submitters = this.submittersByDocId.get(tempId) || [];
+        // Find first completed submission with a completed document URL
+        for (const submitter of submitters) {
+            if ((submitter.Status__c === 'Completed' || submitter.Status__c === 'completed') && 
+                submitter.Completed_Document_URL__c) {
+                return submitter.Completed_Document_URL__c;
+            }
+        }
+        return null;
+    }
+
+    // Get eSign document URL from submission (fetches if not cached)
+    async getESignDocumentUrlFromSubmission(submissionId) {
+        if (!submissionId) {
+            return null;
+        }
+
+        // First check if we have cached submitters
+        for (const [tempId, submitters] of this.submittersByDocId.entries()) {
+            if (submitters.length > 0 && submitters[0].Submission_ID__c === submissionId) {
+                for (const submitter of submitters) {
+                    if ((submitter.Status__c === 'Completed' || submitter.Status__c === 'completed') && 
+                        submitter.Completed_Document_URL__c) {
+                        return submitter.Completed_Document_URL__c;
+                    }
+                }
+            }
+        }
+
+        // If not cached, fetch submitters
+        try {
+            const submitters = await getESignSubmitters({ submissionId: submissionId });
+            if (submitters && submitters.length > 0) {
+                // Find first completed submission with a completed document URL
+                for (const submitter of submitters) {
+                    if ((submitter.Status__c === 'Completed' || submitter.Status__c === 'completed') && 
+                        submitter.Completed_Document_URL__c) {
+                        return submitter.Completed_Document_URL__c;
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching submission URL:', error);
+        }
+
+        return null;
     }
 }
 

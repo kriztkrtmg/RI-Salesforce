@@ -323,33 +323,47 @@
                                                             <template
                                                                 if:true={doc.isESignRequested}
                                                             >
-                                                                <button
-                                                                    class="row-action-button row-action-button_single row-action-button_secondary"
-                                                                    title="Cancel E-Sign Request"
-                                                                    data-value="cancel_esign"
-                                                                    data-id={doc._tempId}
-                                                                    onclick={handleRowActionClick}
-                                                                >
-                                                                    Cancel E-Sign
-                                                                </button>
+                                                                <template if:true={doc.canCancelESign}>
+                                                                    <button
+                                                                        class="row-action-button row-action-button_single row-action-button_secondary"
+                                                                        title="Cancel E-Sign Request"
+                                                                        data-value="cancel_esign"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        Cancel E-Sign
+                                                                    </button>
+                                                                </template>
+                                                                <template if:false={doc.canCancelESign}>
+                                                                    <button
+                                                                        class="row-action-button row-action-button_single row-action-button_secondary"
+                                                                        title="Cancel E-Sign Request (Disabled - Submission in progress)"
+                                                                        disabled
+                                                                    >
+                                                                        Cancel E-Sign
+                                                                    </button>
+                                                                </template>
                                                             </template>
 
                                                             <!-- Uploaded / Received document actions -->
                                                             <template if:true={doc.isUploaded}>
                                                                 <div class="row-icon-actions">
-                                                                    <button
-                                                                        class="icon-only-button"
-                                                                        title="Preview Document"
-                                                                        data-value="preview"
-                                                                        data-id={doc._tempId}
-                                                                        onclick={handleRowActionClick}
-                                                                    >
-                                                                        <lightning-icon
-                                                                            icon-name="utility:document_preview"
-                                                                            size="x-small"
-                                                                            class="row-action-button-icon"
-                                                                        ></lightning-icon>
-                                                                    </button>
+                                                                    <!-- Hide preview button for eSign documents -->
+                                                                    <template if:false={doc.isESignDocument}>
+                                                                        <button
+                                                                            class="icon-only-button"
+                                                                            title="Preview Document"
+                                                                            data-value="preview"
+                                                                            data-id={doc._tempId}
+                                                                            onclick={handleRowActionClick}
+                                                                        >
+                                                                            <lightning-icon
+                                                                                icon-name="utility:document_preview"
+                                                                                size="x-small"
+                                                                                class="row-action-button-icon"
+                                                                            ></lightning-icon>
+                                                                        </button>
+                                                                    </template>
                                                                     <button
                                                                         class="icon-only-button"
                                                                         title="Download Document"
@@ -362,18 +376,21 @@
                                                                             size="x-small"
                                                                         ></lightning-icon>
                                                                     </button>
-                                                                    <button
-                                                                        class="icon-only-button icon-only-button_danger"
-                                                                        title="Delete Document"
-                                                                        data-value="delete"
-                                                                        data-id={doc._tempId}
-                                                                        onclick={handleRowActionClick}
-                                                                    >
-                                                                        <lightning-icon
-                                                                            icon-name="utility:delete"
-                                                                            size="x-small"
-                                                                        ></lightning-icon>
-                                                                    </button>
+                                                                    <!-- Hide delete button for eSign documents -->
+                                                                    <template if:false={doc.isESignDocument}>
+                                                                        <button
+                                                                            class="icon-only-button icon-only-button_danger"
+                                                                            title="Delete Document"
+                                                                            data-value="delete"
+                                                                            data-id={doc._tempId}
+                                                                            onclick={handleRowActionClick}
+                                                                        >
+                                                                            <lightning-icon
+                                                                                icon-name="utility:delete"
+                                                                                size="x-small"
+                                                                            ></lightning-icon>
+                                                                        </button>
+                                                                    </template>
                                                                 </div>
                                                             </template>
 
@@ -434,7 +451,7 @@
                                                                         size="x-small"
                                                                     ></lightning-icon>
                                                                     <span class="submitter-title">
-                                                                        Submitter Details
+                                                                        Signer Details
                                                                         ({doc.submitters.length})
                                                                     </span>
                                                                 </div>
