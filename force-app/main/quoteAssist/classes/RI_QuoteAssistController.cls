@@ -64,13 +64,20 @@ public with sharing class RI_QuoteAssistController {
                 return null;
             }
 
-            // Now query with all required fields using WITH SECURITY_ENFORCED
+            // Now query with all required fields using
             // This will throw QueryException if user doesn't have access to any queried field
             List<VRNA__Policy__c> policies = [
-                SELECT Id, VRNA__Status__c, RecordType.DeveloperName, VRNA__Account_Manager__c
+                SELECT
+                    Id,
+                    VRNA__Status__c,
+                    RecordType.DeveloperName,
+                    VRNA__Account_Manager__c,
+                    On_Quote_Assist__c,
+                    VRNA__Superseded_By__c,
+                    VRNA__Superseded_By__r.RecordType.DeveloperName
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
-                WITH SECURITY_ENFORCED
+                WITH SYSTEM_MODE
                 LIMIT 1
             ];
 
@@ -85,6 +92,23 @@ public with sharing class RI_QuoteAssistController {
             PolicyWrapper wrapper = new PolicyWrapper();
             wrapper.accountManagerId = policy.VRNA__Account_Manager__c;
             wrapper.isCancellationPolicy = RI_QuoteAssistHelper.isCancellationPolicy(policy);
+            wrapper.isOnQuoteAssist = policy.On_Quote_Assist__c == true;
+
+            // Check for existing remarket shell
+            Id existingRemarketShellId = RI_QuoteAssistHelper.getExistingRemarketShell(policy);
+            if (existingRemarketShellId != null) {
+                wrapper.existingRemarketShellId = existingRemarketShellId;
+            }
+
+            // If policy is on Quote Assist, get the existing Quote Assist type
+            if (wrapper.isOnQuoteAssist) {
+                validateQuoteAssistAccess();
+                Quote_Assist__c existingQuoteAssist = queryIncompleteQuoteAssist(policyId);
+                if (existingQuoteAssist != null) {
+                    wrapper.existingQuoteAssistType = existingQuoteAssist.Quote_Assist_Type__c;
+                }
+            }
+
             return wrapper;
         } catch (System.QueryException qe) {
             // Handle field-level security violations
@@ -108,12 +132,11 @@ public with sharing class RI_QuoteAssistController {
         try {
             validatePolicyAccess();
 
-            // Use WITH SECURITY_ENFORCED to handle field-level security
             List<VRNA__Policy__c> policies = [
                 SELECT Id, VRNA__Superseded_By__c, VRNA__Superseded_By__r.RecordType.DeveloperName
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
-                WITH SECURITY_ENFORCED
+                WITH SYSTEM_MODE
                 LIMIT 1
             ];
 
@@ -217,19 +240,19 @@ public with sharing class RI_QuoteAssistController {
     }
 
     /**
-     * @description Validates that no incomplete Quote Assist of the same type exists for the policy
+     * @description Validates that no incomplete Quote Assist exists for the policy (irrespective of type)
      * @param policyId The policy ID
-     * @param quoteAssistType The quote assist type to check
-     * @throws AuraHandledException if an incomplete quote assist of the same type exists
+     * @param quoteAssistType The quote assist type (used for error messaging only)
+     * @throws AuraHandledException if an incomplete quote assist exists
      */
     private static void validateNoDuplicateIncompleteQuoteAssist(String policyId, String quoteAssistType) {
-        if (String.isBlank(policyId) || String.isBlank(quoteAssistType)) {
+        if (String.isBlank(policyId)) {
             return; // Skip validation if required data is missing
         }
 
         validateQuoteAssistAccess();
 
-        Quote_Assist__c existingQuoteAssist = queryIncompleteQuoteAssist(policyId, quoteAssistType);
+        Quote_Assist__c existingQuoteAssist = queryIncompleteQuoteAssist(policyId);
         if (existingQuoteAssist != null) {
             throwDuplicateQuoteAssistException(existingQuoteAssist, quoteAssistType);
         }
@@ -245,28 +268,41 @@ public with sharing class RI_QuoteAssistController {
     }
 
     /**
-     * @description Queries for incomplete quote assist of the same type
+     * @description Queries for incomplete quote assist (irrespective of type)
      * @param policyId The policy ID
-     * @param quoteAssistType The quote assist type
      * @return Quote_Assist__c The existing quote assist or null
      */
-    private static Quote_Assist__c queryIncompleteQuoteAssist(String policyId, String quoteAssistType) {
-        List<Quote_Assist__c> existingQuoteAssists = [
-            SELECT Id, Name, Status__c, Quote_Assist_Type__c
-            FROM Quote_Assist__c
-            WHERE
-                Policy__c = :policyId
-                AND Quote_Assist_Type__c = :quoteAssistType
-                AND Status__c NOT IN :COMPLETED_STATUSES
-            LIMIT 1
-        ];
-        return existingQuoteAssists.isEmpty() ? null : existingQuoteAssists[0];
+    private static Quote_Assist__c queryIncompleteQuoteAssist(String policyId) {
+        QuoteAssistQueryHelper helper = new QuoteAssistQueryHelper();
+        return helper.queryIncompleteQuoteAssist(policyId);
+    }
+
+    /**
+     * @description Inner class for Quote Assist queries without sharing
+     * This is needed because Quote Assist object is now private
+     */
+    private without sharing class QuoteAssistQueryHelper {
+        /**
+         * @description Queries for incomplete quote assist (irrespective of type)
+         * @param policyId The policy ID
+         * @return Quote_Assist__c The existing quote assist or null
+         */
+        @SuppressWarnings('PMD.ApexCRUDViolation')
+        private Quote_Assist__c queryIncompleteQuoteAssist(String policyId) {
+            List<Quote_Assist__c> existingQuoteAssists = [
+                SELECT Id, Name, Status__c, Quote_Assist_Type__c
+                FROM Quote_Assist__c
+                WHERE Policy__c = :policyId AND Status__c NOT IN :RI_QuoteAssistController.COMPLETED_STATUSES
+                LIMIT 1
+            ];
+            return existingQuoteAssists.isEmpty() ? null : existingQuoteAssists[0];
+        }
     }
 
     /**
      * @description Throws exception for duplicate quote assist
      * @param existingQuoteAssist The existing quote assist record
-     * @param quoteAssistType The quote assist type
+     * @param quoteAssistType The quote assist type (used for fallback if existing record type is blank)
      */
     private static void throwDuplicateQuoteAssistException(
         Quote_Assist__c existingQuoteAssist,
@@ -276,13 +312,17 @@ public with sharing class RI_QuoteAssistController {
             ? existingQuoteAssist.Status__c
             : DEFAULT_STATUS;
 
-        String contactMessage = (quoteAssistType == QUOTE_HANDOFF_TYPE)
+        String existingType = String.isNotBlank(existingQuoteAssist.Quote_Assist_Type__c)
+            ? existingQuoteAssist.Quote_Assist_Type__c
+            : (String.isNotBlank(quoteAssistType) ? quoteAssistType : 'Unknown');
+
+        String contactMessage = (existingType == QUOTE_HANDOFF_TYPE)
             ? MSG_CONTACT_ACCOUNT_MANAGER
             : MSG_CONTACT_QUOTE_ASSIST_TEAM;
 
         String errorMessage = String.format(
             'A Quote Assist request of type "{0}" already exists for this policy with status "{1}". {2}',
-            new List<String>{ quoteAssistType, existingStatus, contactMessage }
+            new List<String>{ existingType, existingStatus, contactMessage }
         );
 
         RI_ExceptionUtils.throwAuraHandledException(errorMessage);
@@ -329,5 +369,11 @@ public with sharing class RI_QuoteAssistController {
         public String accountManagerId;
         @AuraEnabled
         public Boolean isCancellationPolicy;
+        @AuraEnabled
+        public Boolean isOnQuoteAssist;
+        @AuraEnabled
+        public String existingQuoteAssistType;
+        @AuraEnabled
+        public String existingRemarketShellId;
     }
 }

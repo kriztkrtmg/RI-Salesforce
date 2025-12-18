@@ -162,10 +162,13 @@ public with sharing class RI_RenewalPipelineQueryService {
         Boolean hasCustomExpirationDateFilter
     ) {
         QueryBuilder renewedQueryBuilder = new QueryBuilder();
+        Map<String, List<String>> renewedStageQuickFilters = new Map<String, List<String>>{
+            'Stage' => new List<String>{ 'Renewed' }
+        };
         renewedQueryBuilder.selectCount()
             .fromObject('VRNA__Policy__c')
             .addBaseConditions()
-            .addQuickFilters(null, 'all')
+            .addQuickFilters(renewedStageQuickFilters, 'all')
             .addCategoryFilter('all'); // Ensure superseded condition is added
 
         if (params != null) {
@@ -286,13 +289,19 @@ public with sharing class RI_RenewalPipelineQueryService {
         Boolean hasCustomExpirationDateFilter
     ) {
         Map<String, Integer> staticCounts = new Map<String, Integer>();
+        Map<String, List<String>> renewedStageQuickFilters = new Map<String, List<String>>{
+            'Stage' => new List<String>{ 'Renewed' }
+        };
+        Map<String, List<String>> lostStageQuickFilters = new Map<String, List<String>>{
+            'Stage' => new List<String>{ 'Lost' }
+        };
 
         // Get static Renewed count
         QueryBuilder staticRenewedQueryBuilder = new QueryBuilder();
         staticRenewedQueryBuilder.selectCount()
             .fromObject('VRNA__Policy__c')
             .addBaseConditions()
-            .addQuickFilters(null, 'all')
+            .addQuickFilters(renewedStageQuickFilters, 'all')
             .addCategoryFilter('all'); // Ensure superseded condition is added
 
         if (params != null) {
@@ -308,7 +317,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         staticLostQueryBuilder.selectCount()
             .fromObject('VRNA__Policy__c')
             .addBaseConditions()
-            .addQuickFilters(null, 'all'); // Ensure superseded condition is added
+            .addQuickFilters(lostStageQuickFilters, 'all'); // Ensure superseded condition is added
 
         if (params != null) {
             staticLostQueryBuilder.addAllFilters(params);

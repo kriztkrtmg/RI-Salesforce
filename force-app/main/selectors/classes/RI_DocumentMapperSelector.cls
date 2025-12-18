@@ -61,6 +61,10 @@ public with sharing class RI_DocumentMapperSelector {
 
     /**
      * @description Retrieves `Document_Mapper__c` records based on department type, policy type, and sObject type.
+     *              Filtering logic:
+     *              1. Get all docs that match sObject type AND department
+     *              2. Check if Is_Applicable_For_All_Types__c = true - if yes, return as is
+     *              3. If Is_Applicable_For_All_Types__c = false, filter by policy type
      *
      * @param sObjectType The sObject type to filter records.
      * @param departmentType The department type to filter records.
@@ -72,29 +76,46 @@ public with sharing class RI_DocumentMapperSelector {
         String departmentType,
         String policyType
     ) {
-        if (sObjectType != null && departmentType != null && policyType != null) {
-            // Base query with dynamic conditions
-            String baseQuery = 'SELECT ' + String.join(fieldList, ',') + ' FROM Document_Mapper__c WHERE ';
-            String initialCondition = 'Applicable_sObject_Type__c INCLUDES (\'' + sObjectType + '\')';
-
-            // Sub-conditions for department and policy types
-            List<String> subConditions = new List<String>();
-            subConditions.add('Applicable_Department_Type__c INCLUDES (\'' + departmentType + '\')');
-            subConditions.add('Applicable_Policy_Type__c INCLUDES (\'' + policyType + '\')');
-
-            // Combine conditions with "Is_Applicable_For_All_Types__c"
-            String finalCondition =
-                '((' +
-                String.join(subConditions, ' AND ') +
-                ') OR Is_Applicable_For_All_Types__c = true)';
-
-            // Complete query
-            baseQuery += initialCondition + ' AND ' + finalCondition + ' ORDER BY Document_Label__c ASC';
-            return queryData(baseQuery);
-        } else {
-            // Return empty list if any criteria is null
+        if (sObjectType == null || departmentType == null) {
             return new List<Document_Mapper__c>();
         }
+
+        // Step 1: Filter by sObject type AND department
+        String baseQuery = 'SELECT ' + String.join(fieldList, ',') + ' FROM Document_Mapper__c WHERE ';
+        String sObjectCondition =
+            'Applicable_sObject_Type__c INCLUDES (\'' +
+            String.escapeSingleQuotes(sObjectType) +
+            '\')';
+        String departmentCondition =
+            ' AND Applicable_Department_Type__c INCLUDES (\'' +
+            String.escapeSingleQuotes(departmentType) +
+            '\')';
+
+        // Step 2 & 3: From sObject + department filtered results:
+        // - If "Is_Applicable_For_All_Types__c = true", return as is (no policy type filtering)
+        // - If "Is_Applicable_For_All_Types__c = false", filter by policy type
+        String policyTypeCondition = '';
+        if (policyType != null && String.isNotBlank(policyType)) {
+            // Mappers with "Is_Applicable_For_All_Types__c = true" (skip policy type check) OR
+            // Mappers with "Is_Applicable_For_All_Types__c = false" AND policy type matches
+            // Note: INCLUDES operator works with multi-select picklists - it checks if the value is in the list
+            policyTypeCondition =
+                ' AND (Is_Applicable_For_All_Types__c = true OR ' +
+                '(Is_Applicable_For_All_Types__c = false AND Applicable_Policy_Type__c INCLUDES (\'' +
+                String.escapeSingleQuotes(policyType.trim()) +
+                '\')))';
+        } else {
+            // If policyType is null or blank, only return mappers with "Is_Applicable_For_All_Types__c = true"
+            policyTypeCondition = ' AND Is_Applicable_For_All_Types__c = true';
+        }
+
+        // Complete query
+        baseQuery += sObjectCondition + departmentCondition + policyTypeCondition + ' ORDER BY Document_Label__c ASC';
+        System.debug('baseQuery: ' + baseQuery);
+        System.debug('sObjectCondition: ' + sObjectCondition);
+        System.debug('departmentCondition: ' + departmentCondition);
+        System.debug('policyTypeCondition: ' + policyTypeCondition);
+        return queryData(baseQuery);
     }
 
     /**

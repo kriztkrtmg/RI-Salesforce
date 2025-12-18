@@ -44,22 +44,22 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         return {
             'Pre-Qualification': [
                 { label: 'Explore Markets', eventName: 'exploremarkets' },
-                { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
-                { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Submission to Carrier(s)': [
-                { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
@@ -71,7 +71,6 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
-                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }

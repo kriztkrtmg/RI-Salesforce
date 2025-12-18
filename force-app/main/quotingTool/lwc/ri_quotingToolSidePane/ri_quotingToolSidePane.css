@@ -1,11 +1,10 @@
 .carrier-available-info{
-    background-color: #ecf0fe;
-    font-size: 1.2rem;
+    background-color: #ffffff;
     padding: 0.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border: 2px solid darkblue;
+    border: 2px solid rgb(206, 206, 206);
   }
 
 .quote-history-header {

@@ -504,7 +504,7 @@
         <!-- Waiver Requests Modal -->
         <template if:true={showWaiverModal}>
             <c-popup-modal
-                size="medium"
+                size="large"
                 is-open={showWaiverModal}
                 onclosemodal={handleCloseWaiverModal}
             >
@@ -521,7 +521,7 @@
         <!-- E-Sign Requests Modal -->
         <template if:true={showEsignModal}>
             <c-popup-modal
-                size="medium"
+                size="large"
                 is-open={showEsignModal}
                 onclosemodal={handleCloseEsignModal}
             >
@@ -531,6 +531,7 @@
                     folder-name="OneTime"
                     preselected-document-type={preselectedEsignDocumentType}
                     disable-document-type-selection={disableEsignDocumentTypeSelection}
+                    onesignrequested={handleESignRequested}
                 ></c-ri-_-docu-seal-template-builder>
             </c-popup-modal>
         </template>
@@ -538,7 +539,7 @@
         <!-- Document Request Modal -->
         <template if:true={showRequestModal}>
             <c-popup-modal
-                size="medium"
+                size="large"
                 is-open={showRequestModal}
                 onclosemodal={handleCloseRequestModal}
             >
@@ -553,7 +554,7 @@
 
         <template if:true={showUploadModal}>
             <c-popup-modal
-                size="medium"
+                size="large"
                 is-open={showUploadModal}
                 onclosemodal={handleCloseUploadModal}
             >
@@ -577,13 +578,6 @@
                 <div class="notes-modal">
                     <h2 class="modal-title">Document Notes</h2>
                     <div class="notes-content">{selectedDocumentNotes}</div>
-                    <div class="notes-footer">
-                        <lightning-button
-                            label="Close"
-                            variant="neutral"
-                            onclick={handleCloseNotesModal}
-                        ></lightning-button>
-                    </div>
                 </div>
             </c-popup-modal>
         </template>
@@ -700,4 +694,24 @@
             </c-popup-modal>
         </template>
     </div>
+
+    <!-- Navigation Footer - Only show when showNavigationFooter is true -->
+    <template if:true={showNavigationFooter}>
+        <div class="bottom-navigation">
+            <div class="navigation-buttons">
+                <template if:true={showBackButton}>
+                    <button onclick={handleBackClick} class="back-button">
+                        <span class="back-icon">◄</span>
+                        Back
+                    </button>
+                </template>
+                <template if:false={isSubmitting}>
+                    <button onclick={handleCompleteSubmission} class="next-button">Complete Submission</button>
+                </template>
+                <template if:true={isSubmitting}>
+                    <button class="next-button" disabled>Processing...</button>
+                </template>
+            </div>
+        </div>
+    </template>
 </template>

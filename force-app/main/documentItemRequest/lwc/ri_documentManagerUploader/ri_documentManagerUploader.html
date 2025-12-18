@@ -6,108 +6,147 @@
   @last modified by  : Arijeet
 -->
 <template>
-	<div class="component-header">
-		<lightning-icon icon-name="action:upload" size="large" class="header-icon"></lightning-icon>
-		<h2 class="header-title">{title}</h2>
-	</div>
-	<lightning-card>
-		<div class="slds-card__body slds-card__body_inner card-content">
-			<!-- Document Type Combobox - Hide when preselectedGenCode is provided -->
-			<template if:false={hasPreselectedGenCode}>
-				<lightning-combobox
-					name="documentType"
-					label="Document Type"
-					value={documentType}
-					placeholder="Select Document Type"
-					options={documentTypeOptions}
-					onchange={handleDocumentTypeChange}
-					class="slds-m-bottom_small"
-					required
-				></lightning-combobox>
-			</template>
+    <div class="component-header">
+        <lightning-icon icon-name="action:upload" size="large" class="header-icon"></lightning-icon>
+        <h2 class="header-title">{title}</h2>
+    </div>
+    <lightning-card>
+        <div class="slds-card__body slds-card__body_inner card-content">
+            <!-- Document Type Combobox - Hide when preselectedGenCode is provided -->
+            <template if:false={hasPreselectedGenCode}>
+                <lightning-combobox
+                    name="documentType"
+                    label="Document Type"
+                    value={currentDocumentType}
+                    placeholder="Select Document Type"
+                    options={documentTypeOptions}
+                    onchange={handleDocumentTypeChange}
+                    class="slds-m-bottom_small"
+                    required
+                ></lightning-combobox>
+            </template>
 
-			<!-- File Notes Input -->
-			<lightning-textarea
-				name="fileNotes"
-				label="File Notes (Optional)"
-				value={fileNotes}
-				placeholder="Enter notes for the files"
-				onchange={handleFileNotesChange}
-				class="slds-m-bottom_small"
-			></lightning-textarea>
+            <!-- File Notes Input -->
+            <lightning-textarea
+                name="fileNotes"
+                label="File Notes (Optional)"
+                value={currentFileNotes}
+                placeholder="Enter notes for the files"
+                onchange={handleFileNotesChange}
+                class="slds-m-bottom_small"
+            ></lightning-textarea>
 
-			<!-- File Input -->
-			<lightning-input
-				type="file"
-				accept={fileAccept}
-				onchange={handleFileChange}
-				label="Select Files"
-				multiple
-				class="slds-m-bottom_small"
-				disabled={isFileInputDisabled}
-			></lightning-input>
+            <!-- Large File Upload Area -->
+            <div
+                class="upload-area"
+                ondrop={handleDrop}
+                ondragover={handleDragOver}
+                ondragleave={handleDragLeave}
+                data-drag-over={isDragOver}
+            >
+                <div class="upload-content">
+                    <lightning-icon
+                        icon-name="utility:upload"
+                        size="large"
+                        class="upload-icon"
+                    ></lightning-icon>
+                    <h3 class="upload-title">Select File(s)</h3>
+                    <template if:true={isFileInputDisabled}>
+                        <p class="upload-subtitle">Select a document type before adding files</p>
+                    </template>
+                    <lightning-input
+                        type="file"
+                        accept={fileAccept}
+                        onchange={handleFileChange}
+                        label=""
+                        variant="label-hidden"
+                        class="slds-m-bottom_small"
+                        multiple
+                        disabled={isFileInputDisabled}
+                    ></lightning-input>
+                </div>
+            </div>
 
-			<!-- Error Message -->
-			<div class="slds-form-element__help slds-text-color_error" if:true={fileError}>
-				{fileError}
-			</div>
+            <!-- Error Message -->
+            <div class="slds-form-element__help slds-text-color_error" if:true={fileError}>
+                {fileError}
+            </div>
 
-			<!-- Selected Files List -->
-			<template if:true={selectedFiles.length}>
-				<div class="slds-text-heading_small slds-m-bottom_x-small">Selected Files</div>
-				<ul class="slds-has-dividers_bottom-space">
-					<template for:each={selectedFiles} for:item="file">
-						<li key={file.name} class="slds-item slds-p-around_xx-small">
-							<div class="slds-grid slds-grid_align-spread">
-								<div class="slds-col slds-size_5-of-6">
-									<p class="slds-text-body_small slds-text-title_bold">{file.name}</p>
-									<div class="slds-m-top_xx-small">
-										<span class="slds-text-body_small slds-text-color_weak">
-											Type: {file.documentTypeLabel}
-										</span>
-									</div>
-									<template if:true={file.notes}>
-										<div class="slds-m-top_xx-small">
-											<span class="slds-text-body_small slds-text-color_weak">
-												Notes: {file.notes}
-											</span>
-										</div>
-									</template>
-								</div>
-								<div class="slds-col slds-col_bump-left">
-									<lightning-button-icon
-										icon-name="utility:delete"
-										alternative-text="Remove"
-										title="Remove"
-										onclick={handleRemoveFile}
-										data-name={file.name}
-										disabled={isUploading}
-									></lightning-button-icon>
-								</div>
-							</div>
-						</li>
-					</template>
-				</ul>
+            <!-- Selected Files List - Grouped by Type -->
+            <template if:true={groupedFilesByType.length}>
+                <div class="slds-text-heading_small slds-m-bottom_x-small">
+                    Selected Files ({totalFileCount})
+                </div>
+                <div class="selected-files-container">
+                    <template for:each={groupedFilesByType} for:item="group">
+                        <div key={group.documentType} class="file-group slds-m-bottom_medium">
+                            <!-- Group Header: Document Type Name and Count -->
+                            <div
+                                class="group-header slds-text-heading_small slds-m-bottom_x-small slds-p-bottom_x-small slds-border_bottom"
+                            >
+                                {group.documentTypeLabel} ({group.files.length})
+                            </div>
+                            <!-- Files in this group -->
+                            <ul class="slds-has-dividers_bottom-space">
+                                <template for:each={group.files} for:item="file">
+                                    <li key={file.id} class="slds-item slds-p-around_xx-small">
+                                        <div class="slds-grid slds-grid_align-spread">
+                                            <div class="slds-col slds-size_5-of-6">
+                                                <p
+                                                    class="slds-text-body_small slds-text-title_bold"
+                                                >
+                                                    {file.name}
+                                                </p>
+                                                <template if:true={file.notes}>
+                                                    <div class="slds-m-top_xx-small">
+                                                        <span
+                                                            class="slds-text-body_small slds-text-color_weak"
+                                                        >
+                                                            Notes: {file.notes}
+                                                        </span>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                            <div class="slds-col slds-col_bump-left">
+                                                <lightning-button-icon
+                                                    icon-name="utility:delete"
+                                                    alternative-text="Remove"
+                                                    title="Remove"
+                                                    onclick={handleRemoveFile}
+                                                    data-id={file.id}
+                                                    data-type={group.documentType}
+                                                    disabled={isUploading}
+                                                ></lightning-button-icon>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </template>
+                </div>
 
-				<!-- Upload Button -->
-				<div class="slds-grid slds-grid_align-end slds-m-top_medium">
-					<lightning-button
-						label={uploadButtonLabel}
-						variant="brand"
-						onclick={handleUploadAll}
-						disabled={isUploading}
-						class="slds-m-right_x-small"
-					></lightning-button>
-				</div>
-			</template>
+                <!-- Upload Button -->
+                <div class="slds-grid slds-grid_align-end slds-m-top_medium">
+                    <lightning-button
+                        label={uploadButtonLabel}
+                        variant="brand"
+                        onclick={handleUploadAll}
+                        disabled={isUploading}
+                        class="slds-m-right_x-small"
+                    ></lightning-button>
+                </div>
+            </template>
 
-			<!-- Loading Spinner -->
-			<template if:true={isUploading}>
-				<div class="slds-is-relative slds-p-around_medium">
-					<lightning-spinner alternative-text="Uploading" size="medium"></lightning-spinner>
-				</div>
-			</template>
-		</div>
-	</lightning-card>
+            <!-- Loading Spinner -->
+            <template if:true={isUploading}>
+                <div class="slds-is-relative slds-p-around_medium">
+                    <lightning-spinner
+                        alternative-text="Uploading"
+                        size="medium"
+                    ></lightning-spinner>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
 </template>
-

@@ -93,6 +93,7 @@ public with sharing class RI_DocumentMapperController {
 
     /**
      * @description Fetches a list of Document_Mapper__c records based on sObject type, department type, and policy type.
+     *              Returns all matching records without filtering by customer-facing status.
      *
      * @param sObjectType The API name of the sObject (e.g., Account, Case).
      * @param departmentType Department associated with Policy.
@@ -109,13 +110,8 @@ public with sharing class RI_DocumentMapperController {
             // Validate input parameters
             if (sObjectType != null && departmentType != null && policyType != null) {
                 // Query document mapper records based on input criteria
-                List<Document_Mapper__c> records = RI_DocumentMapperSelector.getByDepartmentTypePolicyType(
-                    sObjectType,
-                    departmentType,
-                    policyType
-                );
-
-                return filterCustomerFacingRecords(records);
+                // Return all matching records without filtering by customer-facing
+                return RI_DocumentMapperSelector.getByDepartmentTypePolicyType(sObjectType, departmentType, policyType);
             } else {
                 // Return an empty list if any parameter is null
                 return new List<Document_Mapper__c>();
@@ -148,24 +144,5 @@ public with sharing class RI_DocumentMapperController {
             // Return an empty map if input is null or empty
             return new Map<String, DocumentMapperDTO>();
         }
-    }
-
-    /**
-     * @description Filters customer facing records from a list of Document_Mapper__c records.
-     *
-     * @param records List of Document_Mapper__c records to filter.
-     * @return A list of Document_Mapper__c records that are customer facing.
-     */
-    private static List<Document_Mapper__c> filterCustomerFacingRecords(List<Document_Mapper__c> records) {
-        List<Document_Mapper__c> customerFacingRecords = new List<Document_Mapper__c>();
-        for (Document_Mapper__c record : records) {
-            if (
-                record.Is_Applicable_For_All_Types__c ||
-                (record.Customer_Facing__c == true && String.isNotBlank(record.Description__c))
-            ) {
-                customerFacingRecords.add(record);
-            }
-        }
-        return customerFacingRecords;
     }
 }

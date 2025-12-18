@@ -194,9 +194,11 @@
 
             <!-- Action Buttons -->
             <div class="action-buttons">
-                <button class="action-button secondary" onclick={handleAddNew}>
-                    Add New
-                </button>
+                <template if:true={showAddNewButton}>
+                    <button class="action-button secondary" onclick={handleAddNew}>
+                        Add New
+                    </button>
+                </template>
                 <a class="action-button secondary" href={accountUrl}>
                     Go to Account Page
                 </a>

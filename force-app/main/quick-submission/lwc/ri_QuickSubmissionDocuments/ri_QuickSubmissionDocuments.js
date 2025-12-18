@@ -1,5 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { createRecord, updateRecord } from 'lightning/uiRecordApi';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 
 export default class RiQuickSubmissionDocuments extends LightningElement {
@@ -78,6 +79,7 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             // Return only the status change, parent will update its policy object
             return { status: 'Written (Sold)' };
         } catch (error) {
+            console.error('Failed to update policy status:', error);
             // Fallback to "Pending" status
             const fallbackFields = {
                 Id: this.policy.Id,
@@ -97,5 +99,39 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
         this.dispatchEvent(new CustomEvent('backclick', {
             detail: {}
         }));
+    }
+
+    handleCompleteSubmission() {
+        // This is called from ri_DocumentManager's Complete Submission button
+        this.handleSaveAndContinue();
+    }
+
+    async handleSaveAndContinue() {
+        try {
+            // Validate documents first
+            const documentManager = this.template.querySelector('c-ri_document-manager');
+            if (documentManager && typeof documentManager.validateDocuments === 'function') {
+                const validation = documentManager.validateDocuments();
+                if (!validation.isValid) {
+                    this.showToast('Validation Error', validation.message, 'error');
+                    return;
+                }
+            }
+
+            // Proceed with completion logic
+            await this.handleDocumentsComplete();
+        } catch (error) {
+            console.error('Error completing submission:', error);
+            this.showToast('Error', 'Failed to complete submission: ' + (error.body?.message || error.message), 'error');
+        }
+    }
+
+    showToast(title, message, variant) {
+        const event = new ShowToastEvent({
+            title,
+            message,
+            variant
+        });
+        this.dispatchEvent(event);
     }
 }

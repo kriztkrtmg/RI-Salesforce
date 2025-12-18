@@ -37,6 +37,11 @@
                 <default>false</default>
                 <label>Not Applicable</label>
             </value>
+            <value>
+                <fullName>Requested</fullName>
+                <default>false</default>
+                <label>Requested</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
