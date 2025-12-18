@@ -365,11 +365,11 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     }
     handleSignerClose(details, success = false, error = null) {
         if(success){
-            this.showToast('Success',
-                `eSign request for ${details.template.name.split('-')[1]} ${details.submitters[0].status} successfully to ${details.submitters[0].email} .`, 'success');
+            // Don't show toast here - parent will show a single message after all processes complete
             // this.logSubmission(details);
             
             // Dispatch event to parent to notify e-sign was created
+            // Parent will handle closing modal after all processes are done
             this.dispatchEvent(new CustomEvent('esignrequested', {
                 detail: {
                     success: true,
@@ -379,7 +379,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 }
             }));
             
-            this.closeModal();
+            // Don't close modal here - parent will close it after processing
         }
         else{
             this.showToast('Error','eSign request failed',
@@ -393,6 +393,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 }
             }));
             
+            // Close modal on error
             this.closeModal();
         }
     }

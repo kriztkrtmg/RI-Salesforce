@@ -111,11 +111,49 @@ export default class DocumentRequestForm extends LightningElement {
 			documentTypeMap: documentTypeMap,
 			otherDocuments: this.otherDocuments || null
 		})
-			.then(() => {
-				this.showToast("Success", "Document request created successfully.", "success");
-				// Dispatch event to refresh parent component
-				this.dispatchEvent(new CustomEvent('requestcreated', { bubbles: true, composed: true }));
-				this.closeModal();
+			.then((createdItems) => {
+				// Build success message with document type labels (not gen codes)
+				const documentLabels = [];
+				
+				// Add labels from documentTypeMap
+				for (const genCode of this.documentType) {
+					const option = this.documentTypeOptions.find(opt => opt.value === genCode);
+					if (option && option.label) {
+						documentLabels.push(option.label);
+					}
+				}
+				
+				// Add "Other Documents" if present
+				if (this.otherDocuments && this.otherDocuments.trim().length > 0) {
+					const otherDocs = this.otherDocuments.split(',').map(doc => doc.trim()).filter(doc => doc.length > 0);
+					documentLabels.push(...otherDocs);
+				}
+				
+				// Remove duplicates
+				const uniqueLabels = [...new Set(documentLabels)];
+				
+				let successMessage;
+				if (uniqueLabels.length === 1) {
+					successMessage = `${uniqueLabels[0]} request created successfully`;
+				} else if (uniqueLabels.length <= 3) {
+					successMessage = `${uniqueLabels.join(', ')} requests created successfully`;
+				} else {
+					successMessage = `${uniqueLabels.length} document request(s) created successfully`;
+				}
+				
+				this.showToast("Success", successMessage, "success");
+				
+				// Dispatch event to refresh parent component (parent will handle closing modal)
+				this.dispatchEvent(new CustomEvent('requestcreated', { 
+					bubbles: true, 
+					composed: true,
+					detail: {
+						createdItems: createdItems,
+						documentLabels: uniqueLabels
+					}
+				}));
+				
+				// Clear form but don't close modal - parent will close it after refresh
 				this.clearForm();
 			})
 			.catch((error) => {

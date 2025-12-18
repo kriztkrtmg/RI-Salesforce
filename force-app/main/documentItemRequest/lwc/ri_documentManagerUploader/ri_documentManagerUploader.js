@@ -254,23 +254,8 @@ export default class RiDocumentManagerUploader extends LightningElement {
             // Note: uses Logger on the server side via the uploadSingleFile call chain.
             await this.uploadFilesSequentially(allFiles);
             
-            // Clear state after successful upload
-            this.groupedFilesByType = [];
-            this.currentDocumentType = '';
-            this.currentFileNotes = '';
-            
-            // Clear file input safely
-            try {
-                const fileInput = this.template.querySelector('.upload-file-input');
-                if (fileInput) {
-                    // Clear the lightning-input value
-                    fileInput.value = '';
-                }
-            } catch (error) {
-                console.error('Error clearing file input:', error);
-            }
-            
-            // Success - parent will handle closing modal via uploadsuccess event
+            // Don't clear form here - parent will handle it when closing modal
+            // This ensures form stays visible until modal closes
         } catch (error) {
             this.showToast('Error', error.message, 'error');
         } finally {
@@ -282,11 +267,15 @@ export default class RiDocumentManagerUploader extends LightningElement {
         let successCount = 0;
         let failureCount = 0;
         const failedFiles = [];
+        const successfulUploads = [];
 
         for (const file of files) {
             try {
-                await this.uploadSingleFile(file);
+                const uploadResult = await this.uploadSingleFile(file);
                 successCount++;
+                if (uploadResult) {
+                    successfulUploads.push(uploadResult);
+                }
             } catch (error) {
                 failureCount++;
                 failedFiles.push(file.name);
@@ -294,9 +283,31 @@ export default class RiDocumentManagerUploader extends LightningElement {
             }
         }
 
+        // Wait for all E&O events to be created if needed
+        if (this.eAndO && successfulUploads.length > 0) {
+            const eAndOPromises = successfulUploads
+                .filter(upload => upload.docId)
+                .map(upload => this.handleCreateEvent(upload.docId, upload.fileName, upload.notes));
+            
+            if (eAndOPromises.length > 0) {
+                await Promise.all(eAndOPromises);
+            }
+        }
+
+        // Dispatch single event with all successful uploads after everything is done
+        if (successfulUploads.length > 0) {
+            this.dispatchEvent(new CustomEvent('uploadsuccess', {
+                detail: {
+                    uploads: successfulUploads,
+                    successCount: successCount,
+                    failureCount: failureCount
+                }
+            }));
+        }
+
         // Show appropriate toast based on results
         if (failureCount === 0) {
-            this.showToast('Success', `All ${successCount} document(s) uploaded successfully`, 'success');
+            // Don't show toast here - parent will show a single message
         } else if (successCount === 0) {
             this.showToast('Error', `Failed to upload all ${failureCount} document(s)`, 'error');
             throw new Error(`Failed to upload documents`);
@@ -349,34 +360,28 @@ export default class RiDocumentManagerUploader extends LightningElement {
                 throw new Error('Upload failed: Invalid response');
             }
 
-            // Create E&O Note event if checkbox is checked
-            if (result.docId && this.eAndO) {
-                this.handleCreateEvent(result.docId, fileData.name, trimmedNotes);
-            }
-
-            // Dispatch event for successful upload with file-specific notes
-            this.dispatchEvent(new CustomEvent('uploadsuccess', {
-                detail: {
-                    documentId: result.docId,
-                    documentName: fileData.documentTypeLabel,
-                    documentType: fileData.documentType,
-                    fileName: fileData.name,
-                    notes: trimmedNotes,
-                    complianceData: {
-                        documentsRelatedRisk: fileData.documentType,
-                        policyDocumentsUploaded: true,
-                        uploadDate: new Date().toISOString(),
-                        documentStatus: 'Uploaded'
-                    }
+            // Return upload result - E&O event will be created in batch after all uploads
+            return {
+                documentId: result.docId,
+                documentName: fileData.documentTypeLabel,
+                documentType: fileData.documentType,
+                fileName: fileData.name,
+                notes: trimmedNotes,
+                docId: result.docId,
+                complianceData: {
+                    documentsRelatedRisk: fileData.documentType,
+                    policyDocumentsUploaded: true,
+                    uploadDate: new Date().toISOString(),
+                    documentStatus: 'Uploaded'
                 }
-            }));
+            };
         } catch (error) {
             console.error('@@Error uploading file:', JSON.stringify(error));
             throw new Error(`Failed to upload ${fileData.name}: ${error.message}`);
         }
     }
 
-    handleCreateEvent(documentId, fileName, notes) {
+    async handleCreateEvent(documentId, fileName, notes) {
         const eventData = {
             whatId: this.recordId,
             subject: 'Document Uploaded - ' + fileName,
@@ -384,14 +389,15 @@ export default class RiDocumentManagerUploader extends LightningElement {
             documentId: documentId
         };
 
-        createEvent({ eventData })
-            .then(event => {
-                console.log('E&O Event Created, Event Subject: ' + event.Subject);
-            })
-            .catch((error) => {
-                console.error('Error creating E&O event:', error);
-                // Don't show error toast as upload was successful, just log it
-            });
+        try {
+            const event = await createEvent({ eventData });
+            console.log('E&O Event Created, Event Subject: ' + event.Subject);
+            return event;
+        } catch (error) {
+            console.error('Error creating E&O event:', error);
+            // Don't throw - upload was successful, just log the error
+            return null;
+        }
     }
 
     showToast(title, message, variant) {
@@ -402,6 +408,26 @@ export default class RiDocumentManagerUploader extends LightningElement {
                 variant
             })
         );
+    }
+
+    // Public method to reset the form state (called by parent when modal closes)
+    @api
+    resetForm() {
+        this.groupedFilesByType = [];
+        this.currentDocumentType = '';
+        this.currentFileNotes = '';
+        this.fileError = '';
+        this.isUploading = false;
+        
+        // Clear file input safely
+        try {
+            const fileInput = this.template.querySelector('.upload-file-input');
+            if (fileInput) {
+                fileInput.value = '';
+            }
+        } catch (error) {
+            console.error('Error clearing file input:', error);
+        }
     }
 }
 

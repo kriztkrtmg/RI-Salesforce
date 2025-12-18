@@ -1064,13 +1064,18 @@ export default class Ri_documentManager extends LightningElement {
         const { success, documentType, submissionId, error } = event.detail || {};
 
         if (success && documentType) {
+            // Show loading while we process the eSign request
+            this.isLoading = true;
+
             try {
                 const documentData = this.allDocumentTypes.find(doc => doc.name === documentType);
 
                 if (!documentData) {
+                    this.isLoading = false;
                     this.showToast('Error', `Unable to locate document entry for ${documentType}`, 'error');
                     return;
                 }
+                
                 const itemId = await this.ensureDocumentItemExists(documentData, 'E-Sign');
                 await markAsESignRequested({
                     itemId: itemId,
@@ -1078,9 +1083,21 @@ export default class Ri_documentManager extends LightningElement {
                 });
 
                 await refreshApex(this.wiredDocumentItemsResult);
-                this.showToast('Success', 'E-Sign request sent successfully', 'success');
-                this.handleCloseEsignModal();
+                
+                // Get document label before closing
+                const documentLabel = documentData.name || documentType;
+                
+                // Use setTimeout to batch all updates in the same render cycle
+                setTimeout(() => {
+                    // Do all three simultaneously: stop loading, close modal, show success
+                    this.isLoading = false;
+                    this.showEsignModal = false;
+                    this.preselectedEsignDocumentType = null;
+                    this.disableEsignDocumentTypeSelection = false;
+                    this.showToast('Success', `${documentLabel} eSign request sent successfully`, 'success');
+                }, 0);
             } catch (err) {
+                this.isLoading = false;
                 this.showToast('Error', `Failed to update document for e-sign request: ${err.message}`, 'error');
             }
         } else if (error) {
@@ -1589,6 +1606,12 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     handleCloseUploadModal() {
+        // Reset uploader form before closing
+        const uploader = this.template.querySelector('c-ri_document-manager-uploader');
+        if (uploader) {
+            uploader.resetForm();
+        }
+        
         this.showUploadModal = false;
         this.preselectedUploadGenCode = null;
         this.preselectedUploadDocumentName = null;
@@ -1608,9 +1631,28 @@ export default class Ri_documentManager extends LightningElement {
     handleCloseRequestModal() {
         this.showRequestModal = false;
         this.selectedRequestGenCodes = [];
-        // Refresh document items when modal closes (in case items were created)
-        if (this.wiredDocumentItemsResult) {
-            refreshApex(this.wiredDocumentItemsResult);
+    }
+
+    // Handle document request created event
+    async handleRequestCreated(event) {
+        // Show loading while we refresh document items
+        this.isLoading = true;
+
+        try {
+            // Refresh document items to show the newly created requests
+            await refreshApex(this.wiredDocumentItemsResult);
+            
+            // Use setTimeout to batch all updates in the same render cycle
+            setTimeout(() => {
+                // Do all three simultaneously: stop loading, close modal
+                // Success message is already shown by the document request page component
+                this.isLoading = false;
+                this.showRequestModal = false;
+            }, 0);
+        } catch (error) {
+            console.error('Error refreshing document items:', error);
+            this.isLoading = false;
+            this.showToast('Error', 'Failed to refresh document list', 'error');
         }
     }
 
@@ -1659,136 +1701,305 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     async handleUploadSuccess(event) {
-        const { documentId, documentType, documentName, fileName, notes } = event.detail;
+        const { uploads, successCount, failureCount } = event.detail;
 
-        // Validate that we actually have a file uploaded
-        if (!documentId || !fileName) {
-            // Don't close modal or show success if no file was uploaded
-            return;
-        }
-
-        // Show loading while we create/track the Document_Item__c
-        this.isLoading = true;
-
-        try {
-            // Create Document_Item__c for manual upload
-            // documentType from uploader is the selected VDocs GenCode (e.g., OTH, QUOTE, etc.)
-            const genCode = String(documentType || 'OTH');
-            const labelFromUploader = (documentName || '').trim();
-
-            // Try to align this upload with an existing Document_Mapper__c by VDocs GenCode
-            // and applicability (Applicable_Department_Type__c, Applicable_sObject_Type__c).
-            const candidateMappers = (this.documentMappers || []).filter(
-                (mapper) => mapper.genCode === genCode
-            );
-
-            let matchingMapper = null;
-
-            if (candidateMappers.length === 1) {
-                matchingMapper = candidateMappers[0];
-            } else if (candidateMappers.length > 1) {
-                // Prefer mappers that explicitly match current object and department
-                const dept = this.departmentType;
-                const sobj = this.objectApiName;
-
-                matchingMapper =
-                    candidateMappers.find((mapper) => {
-                        const deptVal = mapper.applicableDepartmentType || '';
-                        const sobjVal = mapper.applicableSObjectType || '';
-
-                        const deptMatches =
-                            !dept ||
-                            !deptVal ||
-                            deptVal.split(';').map((v) => v.trim()).includes(dept);
-
-                        const sobjMatches =
-                            !sobj ||
-                            !sobjVal ||
-                            sobjVal.split(';').map((v) => v.trim()).includes(sobj);
-
-                        return deptMatches && sobjMatches;
-                    }) ||
-                    // Fallback: mapper marked as applicable for all types
-                    candidateMappers.find((mapper) => mapper.isApplicableForAllTypes) ||
-                    // Last resort: first candidate
-                    candidateMappers[0];
+        // Handle new format with multiple uploads
+        if (uploads && Array.isArray(uploads)) {
+            if (uploads.length === 0) {
+                return;
             }
 
-            // Base request defaults for a manual/internal document
-            let request = {
-                mapperId: null,
-                // Use the human-friendly label from the uploader when no mapper is found;
-                // fall back to the GenCode if the label is not available.
-                documentType: labelFromUploader !== '' ? labelFromUploader : genCode,
-                vdocsGenCode: genCode,
-                description: 'Manually uploaded document',
-                isInternal: true,
-                needsESign: false,
-                parentFieldApiName: null,
-                isRequired: false,
-                agentLabel: String(fileName), // Filename as agent label
-                customerLabel: null,
-                notes: String(notes || '')
-            };
+            // Show loading while we create/track all Document_Item__c records
+            this.isLoading = true;
 
-            // If a mapper exists for this GenCode, use its labels/flags so the item
-            // lines up with the mapped document row (Document_Type__c, labels, etc.)
-            if (matchingMapper) {
-                request = {
-                    ...request,
-                    mapperId: matchingMapper.mapperId ? String(matchingMapper.mapperId) : null,
-                    documentType: matchingMapper.name ? String(matchingMapper.name) : genCode,
-                    vdocsGenCode: matchingMapper.genCode ? String(matchingMapper.genCode) : genCode,
-                    description:
-                        matchingMapper.description != null
-                            ? String(matchingMapper.description)
-                            : request.description,
-                    isInternal: Boolean(!matchingMapper.isCustomerFacing),
-                    needsESign: Boolean(matchingMapper.needsESign),
-                    parentFieldApiName: matchingMapper.parentFieldApiName
-                        ? String(matchingMapper.parentFieldApiName)
-                        : null,
-                    isRequired: Boolean(matchingMapper.isRequired),
-                    agentLabel:
-                        matchingMapper.agentLabel && matchingMapper.agentLabel.trim().length > 0
-                            ? String(matchingMapper.agentLabel)
-                            : String(fileName),
-                    customerLabel:
-                        matchingMapper.customerLabel && matchingMapper.customerLabel.trim().length > 0
-                            ? String(matchingMapper.customerLabel)
-                            : null
+            try {
+                const requests = [];
+                const uploadDataMap = new Map(); // Map to track upload data for each request
+
+                // Process each upload
+                for (const upload of uploads) {
+                    const { documentId, documentType, documentName, fileName, notes } = upload;
+
+                    if (!documentId || !fileName) {
+                        continue;
+                    }
+
+                    const genCode = String(documentType || 'OTH');
+                    const labelFromUploader = (documentName || '').trim();
+
+                    // Try to align this upload with an existing Document_Mapper__c by VDocs GenCode
+                    const candidateMappers = (this.documentMappers || []).filter(
+                        (mapper) => mapper.genCode === genCode
+                    );
+
+                    let matchingMapper = null;
+
+                    if (candidateMappers.length === 1) {
+                        matchingMapper = candidateMappers[0];
+                    } else if (candidateMappers.length > 1) {
+                        const dept = this.departmentType;
+                        const sobj = this.objectApiName;
+
+                        matchingMapper =
+                            candidateMappers.find((mapper) => {
+                                const deptVal = mapper.applicableDepartmentType || '';
+                                const sobjVal = mapper.applicableSObjectType || '';
+
+                                const deptMatches =
+                                    !dept ||
+                                    !deptVal ||
+                                    deptVal.split(';').map((v) => v.trim()).includes(dept);
+
+                                const sobjMatches =
+                                    !sobj ||
+                                    !sobjVal ||
+                                    sobjVal.split(';').map((v) => v.trim()).includes(sobj);
+
+                                return deptMatches && sobjMatches;
+                            }) ||
+                            candidateMappers.find((mapper) => mapper.isApplicableForAllTypes) ||
+                            candidateMappers[0];
+                    }
+
+                    // Base request defaults
+                    let request = {
+                        mapperId: null,
+                        documentType: labelFromUploader !== '' ? labelFromUploader : genCode,
+                        vdocsGenCode: genCode,
+                        description: 'Manually uploaded document',
+                        isInternal: true,
+                        needsESign: false,
+                        parentFieldApiName: null,
+                        isRequired: false,
+                        agentLabel: String(fileName),
+                        customerLabel: null,
+                        notes: String(notes || '')
+                    };
+
+                    // If a mapper exists, use its properties
+                    if (matchingMapper) {
+                        request = {
+                            ...request,
+                            mapperId: matchingMapper.mapperId ? String(matchingMapper.mapperId) : null,
+                            documentType: matchingMapper.name ? String(matchingMapper.name) : genCode,
+                            vdocsGenCode: matchingMapper.genCode ? String(matchingMapper.genCode) : genCode,
+                            description:
+                                matchingMapper.description != null
+                                    ? String(matchingMapper.description)
+                                    : request.description,
+                            isInternal: Boolean(!matchingMapper.isCustomerFacing),
+                            needsESign: Boolean(matchingMapper.needsESign),
+                            parentFieldApiName: matchingMapper.parentFieldApiName
+                                ? String(matchingMapper.parentFieldApiName)
+                                : null,
+                            isRequired: Boolean(matchingMapper.isRequired),
+                            agentLabel:
+                                matchingMapper.agentLabel && matchingMapper.agentLabel.trim().length > 0
+                                    ? String(matchingMapper.agentLabel)
+                                    : String(fileName),
+                            customerLabel:
+                                matchingMapper.customerLabel && matchingMapper.customerLabel.trim().length > 0
+                                    ? String(matchingMapper.customerLabel)
+                                    : null
+                        };
+                    }
+
+                    requests.push(request);
+                    uploadDataMap.set(requests.length - 1, upload); // Store upload data by index
+                }
+
+                // Create all document items at once
+                if (requests.length > 0) {
+                    const params = {
+                        parentId: String(this.recordId),
+                        parentType: String(this.parentType),
+                        requests: requests,
+                        source: 'Agent - Manual'
+                    };
+
+                    const createdItems = await createDocumentItems(params);
+
+                    // Mark all as uploaded in parallel
+                    const uploadPromises = [];
+                    for (let i = 0; i < createdItems.length && i < requests.length; i++) {
+                        const createdItem = createdItems[i];
+                        const upload = uploadDataMap.get(i);
+                        
+                        if (upload) {
+                            uploadPromises.push(
+                                markAsUploadedWithNote({
+                                    itemId: createdItem.Id,
+                                    vdocsDocId: upload.documentId,
+                                    fileName: upload.fileName,
+                                    reason: upload.notes || 'Document uploaded by ' + this.currentUserName
+                                })
+                            );
+                        }
+                    }
+
+                    await Promise.all(uploadPromises);
+                }
+
+                await refreshApex(this.wiredDocumentItemsResult);
+
+                // Build success message with document type labels (not gen codes)
+                const documentLabels = requests
+                    .map(r => r.documentType)
+                    .filter((label, index, self) => self.indexOf(label) === index); // Unique labels
+                
+                let successMessage;
+                if (documentLabels.length === 1) {
+                    successMessage = `${documentLabels[0]} uploaded successfully`;
+                } else if (documentLabels.length <= 3) {
+                    successMessage = `${documentLabels.join(', ')} uploaded successfully`;
+                } else {
+                    successMessage = `${successCount} document(s) uploaded successfully`;
+                }
+
+                // Clear form first (while loading is still showing)
+                const uploader = this.template.querySelector('c-ri_document-manager-uploader');
+                if (uploader) {
+                    uploader.resetForm();
+                }
+
+                // Use setTimeout to batch all updates in the same render cycle
+                setTimeout(() => {
+                    // Do all three simultaneously: stop loading, close modal, show success
+                    this.isLoading = false;
+                    this.showUploadModal = false;
+                    this.showToast('Success', successMessage, 'success');
+                }, 0);
+            } catch (error) {
+                console.error('Error tracking uploaded documents:', error);
+                this.isLoading = false;
+                this.showToast('Error', 'Failed to track uploaded documents', 'error');
+            }
+        } else {
+            // Legacy single upload format (for backward compatibility)
+            const { documentId, documentType, documentName, fileName, notes } = event.detail;
+
+            if (!documentId || !fileName) {
+                return;
+            }
+
+            this.isLoading = true;
+
+            try {
+                const genCode = String(documentType || 'OTH');
+                const labelFromUploader = (documentName || '').trim();
+
+                const candidateMappers = (this.documentMappers || []).filter(
+                    (mapper) => mapper.genCode === genCode
+                );
+
+                let matchingMapper = null;
+
+                if (candidateMappers.length === 1) {
+                    matchingMapper = candidateMappers[0];
+                } else if (candidateMappers.length > 1) {
+                    const dept = this.departmentType;
+                    const sobj = this.objectApiName;
+
+                    matchingMapper =
+                        candidateMappers.find((mapper) => {
+                            const deptVal = mapper.applicableDepartmentType || '';
+                            const sobjVal = mapper.applicableSObjectType || '';
+
+                            const deptMatches =
+                                !dept ||
+                                !deptVal ||
+                                deptVal.split(';').map((v) => v.trim()).includes(dept);
+
+                            const sobjMatches =
+                                !sobj ||
+                                !sobjVal ||
+                                sobjVal.split(';').map((v) => v.trim()).includes(sobj);
+
+                            return deptMatches && sobjMatches;
+                        }) ||
+                        candidateMappers.find((mapper) => mapper.isApplicableForAllTypes) ||
+                        candidateMappers[0];
+                }
+
+                let request = {
+                    mapperId: null,
+                    documentType: labelFromUploader !== '' ? labelFromUploader : genCode,
+                    vdocsGenCode: genCode,
+                    description: 'Manually uploaded document',
+                    isInternal: true,
+                    needsESign: false,
+                    parentFieldApiName: null,
+                    isRequired: false,
+                    agentLabel: String(fileName),
+                    customerLabel: null,
+                    notes: String(notes || '')
                 };
+
+                if (matchingMapper) {
+                    request = {
+                        ...request,
+                        mapperId: matchingMapper.mapperId ? String(matchingMapper.mapperId) : null,
+                        documentType: matchingMapper.name ? String(matchingMapper.name) : genCode,
+                        vdocsGenCode: matchingMapper.genCode ? String(matchingMapper.genCode) : genCode,
+                        description:
+                            matchingMapper.description != null
+                                ? String(matchingMapper.description)
+                                : request.description,
+                        isInternal: Boolean(!matchingMapper.isCustomerFacing),
+                        needsESign: Boolean(matchingMapper.needsESign),
+                        parentFieldApiName: matchingMapper.parentFieldApiName
+                            ? String(matchingMapper.parentFieldApiName)
+                            : null,
+                        isRequired: Boolean(matchingMapper.isRequired),
+                        agentLabel:
+                            matchingMapper.agentLabel && matchingMapper.agentLabel.trim().length > 0
+                                ? String(matchingMapper.agentLabel)
+                                : String(fileName),
+                        customerLabel:
+                            matchingMapper.customerLabel && matchingMapper.customerLabel.trim().length > 0
+                                ? String(matchingMapper.customerLabel)
+                                : null
+                    };
+                }
+
+                const params = {
+                    parentId: String(this.recordId),
+                    parentType: String(this.parentType),
+                    requests: [request],
+                    source: 'Agent - Manual'
+                };
+
+                const createdItems = await createDocumentItems(params);
+
+                if (createdItems && createdItems.length > 0) {
+                    await markAsUploadedWithNote({
+                        itemId: createdItems[0].Id,
+                        vdocsDocId: documentId,
+                        fileName: fileName,
+                        reason: notes || 'Document uploaded by ' + this.currentUserName
+                    });
+                }
+
+                await refreshApex(this.wiredDocumentItemsResult);
+                
+                // Clear form first (while loading is still showing)
+                const uploader = this.template.querySelector('c-ri_document-manager-uploader');
+                if (uploader) {
+                    uploader.resetForm();
+                }
+                
+                // Use setTimeout to batch all updates in the same render cycle
+                setTimeout(() => {
+                    // Do all three simultaneously: stop loading, close modal, show success
+                    this.isLoading = false;
+                    this.showUploadModal = false;
+                    this.showToast('Success', `${request.documentType} uploaded successfully`, 'success');
+                }, 0);
+            } catch (error) {
+                console.error('Error tracking uploaded document:', error);
+                this.isLoading = false;
+                this.showToast('Error', 'Failed to track uploaded document', 'error');
             }
-
-            const params = {
-                parentId: String(this.recordId),
-                parentType: String(this.parentType),
-                requests: [request],
-                source: 'Agent - Manual'
-            };
-
-            const createdItems = await createDocumentItems(params);
-
-            // Immediately mark as uploaded using the created item ID
-            if (createdItems && createdItems.length > 0) {
-                await markAsUploadedWithNote({
-                    itemId: createdItems[0].Id,
-                    vdocsDocId: documentId,
-                    fileName: fileName,
-                    reason: notes || 'Document uploaded by ' + this.currentUserName
-                });
-            }
-
-            await refreshApex(this.wiredDocumentItemsResult);
-            this.showToast('Success', 'Document of ' + String(documentType || 'Other') + ' type uploaded successfully', 'success');
-
-            // Only close the modal once tracking + toast are complete
-            this.showUploadModal = false;
-        } catch (error) {
-            console.error('Error tracking uploaded document:', error);
-            this.showToast('Error', 'Failed to track uploaded document', 'error');
-        } finally {
-            this.isLoading = false;
         }
     }
 
