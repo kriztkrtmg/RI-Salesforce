@@ -95,6 +95,7 @@ export default class DocumentRequestForm extends LightningElement {
 		}
 
 		this.isDcoumentSendDisabled = true;
+		this.isLoading = true; // Start loading
 		this.errorMessage = "";
 
 		// Build map of GenCode to label from selected document types

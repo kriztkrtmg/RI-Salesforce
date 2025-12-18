@@ -1099,7 +1099,23 @@ export default class Ri_documentManager extends LightningElement {
 
     // Called after e-sign submission is created
     async handleESignRequested(event) {
+        console.log('@@handleESignRequested called', event.detail);
         const { success, documentType, submissionId, error } = event.detail || {};
+
+        // Always close modals and stop loading, even if there's an error
+        const closeModals = () => {
+            // Stop inner modal loading first, then close outer modal
+            const eSignComponent = this.template.querySelector('c-ri-_-docu-seal-template-builder');
+            if (eSignComponent && eSignComponent.closeModal) {
+                eSignComponent.closeModal();
+            }
+            
+            // Close outer modal and reset state
+            this.isLoading = false;
+            this.showEsignModal = false;
+            this.preselectedEsignDocumentType = null;
+            this.disableEsignDocumentTypeSelection = false;
+        };
 
         if (success && documentType) {
             // Show loading while we process the eSign request
@@ -1107,39 +1123,48 @@ export default class Ri_documentManager extends LightningElement {
 
             try {
                 const documentData = this.allDocumentTypes.find(doc => doc.name === documentType);
+                console.log('@@Found documentData:', documentData, 'for documentType:', documentType);
 
                 if (!documentData) {
-                    this.isLoading = false;
+                    console.warn('@@Document data not found, closing modals anyway');
+                    closeModals();
                     this.showToast('Error', `Unable to locate document entry for ${documentType}`, 'error');
                     return;
                 }
                 
                 const itemId = await this.ensureDocumentItemExists(documentData, 'E-Sign');
+                console.log('@@Document item ID:', itemId);
+                
                 await markAsESignRequested({
                     itemId: itemId,
                     eSignSubmissionId: submissionId || null
                 });
+                console.log('@@Marked as eSign requested');
 
                 await refreshApex(this.wiredDocumentItemsResult);
+                console.log('@@Refreshed document items');
                 
                 // Get document label before closing
                 const documentLabel = documentData.name || documentType;
                 
                 // Use setTimeout to batch all updates in the same render cycle
                 setTimeout(() => {
-                    // Do all three simultaneously: stop loading, close modal, show success
-                    this.isLoading = false;
-                    this.showEsignModal = false;
-                    this.preselectedEsignDocumentType = null;
-                    this.disableEsignDocumentTypeSelection = false;
+                    closeModals();
                     this.showToast('Success', `${documentLabel} eSign request sent successfully`, 'success');
                 }, 0);
             } catch (err) {
-                this.isLoading = false;
+                closeModals();
                 this.showToast('Error', `Failed to update document for e-sign request: ${err.message}`, 'error');
             }
         } else if (error) {
+            console.error('@@E-sign request failed:', error);
+            closeModals();
             this.showToast('Error', `E-sign request failed: ${error}`, 'error');
+        } else {
+            // No success, no error - something unexpected happened
+            console.warn('@@Unexpected state in handleESignRequested:', event.detail);
+            closeModals();
+            this.showToast('Error', 'E-sign request completed but with unexpected state', 'error');
         }
     }
 
@@ -1776,13 +1801,14 @@ export default class Ri_documentManager extends LightningElement {
             // Refresh document items to show the newly created requests
             await refreshApex(this.wiredDocumentItemsResult);
             
-            // Stop inner modal loading first
-            const requestComponent = this.template.querySelector('c-ri_document-request-page');
-            if (requestComponent) {
-                requestComponent.isLoading = false;
-            }
             // Use setTimeout to batch all updates in the same render cycle
             setTimeout(() => {
+                // Stop inner modal loading first, then close outer modal
+                const requestComponent = this.template.querySelector('c-ri_document-request-page');
+                if (requestComponent) {
+                    requestComponent.isLoading = false;
+                }
+                
                 // Do all three simultaneously: stop loading, close modal
                 // Success message is already shown by the document request page component
                 this.isLoading = false;
