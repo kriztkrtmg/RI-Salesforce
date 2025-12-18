@@ -348,35 +348,6 @@
                                                                 </button>
                                                             </template>
 
-                                                            <!-- Waiver requested actions -->
-                                                            <template
-                                                                if:true={doc.isWaiverRequested}
-                                                            >
-                                                                <button
-                                                                    class={doc.cancelButtonClass}
-                                                                    title={doc.cancelButtonTitle}
-                                                                    data-value="cancel_waiver"
-                                                                    data-id={doc._tempId}
-                                                                    onclick={handleRowActionClick}
-                                                                >
-                                                                    Cancel Waiver
-                                                                </button>
-                                                            </template>
-                                                            <!-- Waiver in progress actions -->
-                                                            <template
-                                                                if:true={doc.isWaiverInProgress}
-                                                            >
-                                                                <button
-                                                                    class={doc.cancelButtonClass}
-                                                                    title={doc.cancelButtonTitle}
-                                                                    data-value="cancel_waiver"
-                                                                    data-id={doc._tempId}
-                                                                    onclick={handleRowActionClick}
-                                                                >
-                                                                    Cancel Waiver
-                                                                </button>
-                                                            </template>
-
                                                             <!-- Uploaded / Received document actions -->
                                                             <template if:true={doc.isUploaded}>
                                                                 <div class="row-icon-actions">

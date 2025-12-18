@@ -29,6 +29,7 @@ export default class DocumentRequestForm extends LightningElement {
 	@track otherDocuments = "";
 	@track errorMessage = "";
 	@track isDcoumentSendDisabled = false;
+	@track isLoading = false;
 
 	_preselectedGenCodes = [];
 
@@ -157,6 +158,7 @@ export default class DocumentRequestForm extends LightningElement {
 				this.clearForm();
 			})
 			.catch((error) => {
+				this.isLoading = false; // Stop loading on error
 				this.showToast("Error", error.body?.message || "Failed to create document request", "error");
 			})
 			.finally(() => {

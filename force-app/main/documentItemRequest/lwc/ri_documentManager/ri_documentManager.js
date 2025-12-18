@@ -433,9 +433,8 @@ export default class Ri_documentManager extends LightningElement {
                     expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
                     isMenuOpen: this.openActionMenuId === mapper._tempId,
                     canCancelESign: !hasCompletedSubmission && mapper.genCode !== 'WAIVER', // Show cancel only if none of the submissions are completed and not a waiver
-                    canCancelWaiver: !hasCompletedSubmission && mapper.genCode === 'WAIVER', // Show cancel only if none of the submissions are completed and is a waiver
                     cancelButtonClass: `row-action-button row-action-button_single row-action-button_secondary${!hasCompletedSubmission ? '' : ' row-action-button_disabled'}`,
-                    cancelButtonTitle: !hasCompletedSubmission ? (mapper.genCode === 'WAIVER' ? "Cancel Waiver Request" : "Cancel E-Sign Request") : (mapper.genCode === 'WAIVER' ? "Cancel Waiver Request (Cannot cancel - Submission in progress)" : "Cancel E-Sign Request (Cannot cancel - Submission in progress)")
+                    cancelButtonTitle: !hasCompletedSubmission ? "Cancel E-Sign Request" : "Cancel E-Sign Request (Cannot cancel - Submission in progress)"
                 };
 
                 // Use itemId as key if exists, otherwise mapper tempId
@@ -571,9 +570,8 @@ export default class Ri_documentManager extends LightningElement {
                     expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
                     isMenuOpen: this.openActionMenuId === item.Id,
                     canCancelESign: !hasCompletedSubmission && item.VDocs_GenCode__c !== 'WAIVER', // Show cancel only if none of the submissions are completed and not a waiver
-                    canCancelWaiver: !hasCompletedSubmission && item.VDocs_GenCode__c === 'WAIVER', // Show cancel only if none of the submissions are completed and is a waiver
                     cancelButtonClass: `row-action-button row-action-button_single row-action-button_secondary${!hasCompletedSubmission ? '' : ' row-action-button_disabled'}`,
-                    cancelButtonTitle: !hasCompletedSubmission ? (item.VDocs_GenCode__c === 'WAIVER' ? "Cancel Waiver Request" : "Cancel E-Sign Request") : (item.VDocs_GenCode__c === 'WAIVER' ? "Cancel Waiver Request (Cannot cancel - Submission in progress)" : "Cancel E-Sign Request (Cannot cancel - Submission in progress)")
+                    cancelButtonTitle: !hasCompletedSubmission ? "Cancel E-Sign Request" : "Cancel E-Sign Request (Cannot cancel - Submission in progress)"
                 };
 
                 documentsMap.set(item.Id, doc);
@@ -1199,16 +1197,32 @@ export default class Ri_documentManager extends LightningElement {
                 
                 // Use setTimeout to batch all updates in the same render cycle
                 setTimeout(() => {
+                    // Stop inner modal loading first
+                    const waiverComponent = this.template.querySelector('c-ri-_-docu-seal-submission-handler');
+                    if (waiverComponent) {
+                        waiverComponent.stopLoading();
+                    }
                     // Do all three simultaneously: stop loading, close modal, show success
                     this.isLoading = false;
                     this.showWaiverModal = false;
                     this.showToast('Success', `Waiver request sent successfully`, 'success');
                 }, 0);
             } catch (err) {
+                // Stop inner modal loading on error
+                const waiverComponent = this.template.querySelector('c-ri-_-docu-seal-submission-handler');
+                if (waiverComponent) {
+                    waiverComponent.stopLoading();
+                }
                 this.isLoading = false;
                 this.showToast('Error', `Failed to update document for waiver request: ${err.message}`, 'error');
             }
         } else if (error) {
+            // Stop inner modal loading on error
+            const waiverComponent = this.template.querySelector('c-ri-_-docu-seal-submission-handler');
+            if (waiverComponent) {
+                waiverComponent.stopLoading();
+            }
+            this.isLoading = false;
             this.showToast('Error', `Waiver request failed: ${error}`, 'error');
         }
     }
@@ -1423,8 +1437,7 @@ export default class Ri_documentManager extends LightningElement {
                 break;
             case 'cancel_request':
             case 'cancel_esign':
-            case 'cancel_waiver':
-                // Both use the same cancel request path; downstream logic checks e-sign/waiver state
+                // Cancel eSign request (waivers cannot be cancelled)
                 this.handleCancelRequest(proxyEvent);
                 break;
             case 'request_upload':
@@ -1662,11 +1675,15 @@ export default class Ri_documentManager extends LightningElement {
             return;
         }
 
-        // Check if eSign/waiver cancellation is allowed
-        if ((documentData.isESignDocument || documentData.isWaiverDocument) && 
-            !documentData.canCancelESign && !documentData.canCancelWaiver) {
-            const docType = documentData.isWaiverDocument ? 'waiver' : 'eSign';
-            this.showToast('Error', `Cannot cancel ${docType} request. One or more signers have already completed their submission.`, 'error');
+        // Check if eSign cancellation is allowed (waivers cannot be cancelled)
+        if (documentData.isESignDocument && !documentData.canCancelESign) {
+            this.showToast('Error', 'Cannot cancel eSign request. One or more signers have already completed their submission.', 'error');
+            return;
+        }
+
+        // Waivers cannot be cancelled
+        if (documentData.isWaiverDocument) {
+            this.showToast('Error', 'Waiver requests cannot be cancelled.', 'error');
             return;
         }
 
@@ -1699,8 +1716,8 @@ export default class Ri_documentManager extends LightningElement {
         }
 
         try {
-            // If it's an e-sign or waiver request, recall from DocuSeal first
-            if ((this.documentToCancel.isESignRequested || this.documentToCancel.isWaiverRequested) && this.documentToCancel.eSignSubmissionId) {
+            // If it's an e-sign request, recall from DocuSeal first (waivers cannot be cancelled)
+            if (this.documentToCancel.isESignRequested && this.documentToCancel.eSignSubmissionId) {
                 await recallSubmission({ submissionId: this.documentToCancel.eSignSubmissionId });
             }
             // Mark as cancelled with reason
@@ -1759,6 +1776,11 @@ export default class Ri_documentManager extends LightningElement {
             // Refresh document items to show the newly created requests
             await refreshApex(this.wiredDocumentItemsResult);
             
+            // Stop inner modal loading first
+            const requestComponent = this.template.querySelector('c-ri_document-request-page');
+            if (requestComponent) {
+                requestComponent.isLoading = false;
+            }
             // Use setTimeout to batch all updates in the same render cycle
             setTimeout(() => {
                 // Do all three simultaneously: stop loading, close modal

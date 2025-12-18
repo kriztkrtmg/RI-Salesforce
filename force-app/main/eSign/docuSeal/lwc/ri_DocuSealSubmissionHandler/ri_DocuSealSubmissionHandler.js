@@ -48,6 +48,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @track agencyName ='';
     @track garagingAddress = '';
     @track recordFields = [];
+    @track isLoading = false;
 
     currentUserEmail = '';
     currentUserName = '';
@@ -244,7 +245,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
      */
     updateSubmissionButtonState() {
         // Check if all required validations pass
-        this.disallowSubmission = !this.validateInputs(false);
+        // Also disable if loading
+        this.disallowSubmission = !this.validateInputs(false) || this.isLoading;
     }
 
     /**
@@ -389,6 +391,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             return;
         }
 
+        this.isLoading = true; // Start loading
         this.overrideDetails();
 
         const submitterDetails = this.submitters.map(submitter => ({
@@ -467,9 +470,11 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                     }
                 }));
                 // Don't reset form or show toast - parent will handle it
+                // Keep loading state - parent will handle stopping it
                 return;
             } else {
                 // For non-waiver submissions, show toast as before
+                this.isLoading = false; // Stop loading for non-waiver
                 this.resetForm();
                 this.showToast('Success', 
                     `eSign request ${parsedResult.status} successfully to ${parsedResult.email}`, 
@@ -478,6 +483,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             }
             
         } catch (error) {
+            this.isLoading = false; // Stop loading on error
             if (this.folderName === 'Waivers') {
                 this.dispatchEvent(new CustomEvent('waiverrequested', {
                     detail: {
@@ -674,5 +680,13 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 element.value = '';
             });
         }
+    }
+
+    /**
+     * @description Stops the loading state (called by parent when done)
+     */
+    @api
+    stopLoading() {
+        this.isLoading = false;
     }
 }

@@ -146,16 +146,12 @@
                     ></lightning-button>
                 </div>
             </template>
-
-            <!-- Loading Spinner -->
-            <template if:true={isUploading}>
-                <div class="slds-is-relative slds-p-around_medium">
-                    <lightning-spinner
-                        alternative-text="Uploading"
-                        size="medium"
-                    ></lightning-spinner>
-                </div>
-            </template>
         </div>
     </lightning-card>
+    <!-- Loading Spinner Overlay -->
+    <template if:true={isUploading}>
+        <div class="loading-overlay">
+            <lightning-spinner alternative-text="Uploading" size="large"></lightning-spinner>
+        </div>
+    </template>
 </template>
