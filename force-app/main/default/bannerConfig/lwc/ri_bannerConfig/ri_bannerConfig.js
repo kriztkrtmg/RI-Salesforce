@@ -28,15 +28,22 @@ export default class RiBannerConfig extends LightningElement {
     snowflakeCount = 30;
     ornamentCount = 25;
     yearCount = 8; // New: Number of year displays for New Year
-    animationDuration = 12000; // 12 seconds
+    animationDuration = 12000; // Default 12 seconds, will be overridden by Interval_Seconds__c
     _animationsApplied = false; // Flag to prevent duplicate animation applications
+    autoHideTimer = null; // Timer for auto-hiding banner after interval duration
 
     @wire(getActiveBanners)
     wiredBanners({ error, data }) {
         if (data) {
             this.banners = data;
             if (this.banners.length > 0) {
-                this.initializeBanner();
+                // Filter out banners that user has dismissed
+                this.banners = this.filterDismissedBanners(this.banners);
+                if (this.banners.length > 0) {
+                    this.initializeBanner();
+                } else {
+                    this.hideBanner();
+                }
             } else {
                 this.hideBanner();
             }
@@ -54,6 +61,54 @@ export default class RiBannerConfig extends LightningElement {
         // Clean up rotation interval
         if (this.rotationInterval) {
             clearInterval(this.rotationInterval);
+        }
+        // Clean up auto-hide timer
+        if (this.autoHideTimer) {
+            clearTimeout(this.autoHideTimer);
+            this.autoHideTimer = null;
+        }
+    }
+
+    /**
+     * Filter out banners that user has dismissed
+     */
+    filterDismissedBanners(banners) {
+        if (!banners || banners.length === 0) {
+            return banners;
+        }
+        
+        const dismissedBannerIds = this.getDismissedBannerIds();
+        return banners.filter(banner => {
+            const bannerId = banner.Id || banner.DeveloperName;
+            return !dismissedBannerIds.includes(bannerId);
+        });
+    }
+
+    /**
+     * Get list of dismissed banner IDs from localStorage
+     */
+    getDismissedBannerIds() {
+        try {
+            const dismissed = localStorage.getItem('banner_dismissed_ids');
+            return dismissed ? JSON.parse(dismissed) : [];
+        } catch (error) {
+            console.warn('Error reading dismissed banners from localStorage:', error);
+            return [];
+        }
+    }
+
+    /**
+     * Save dismissed banner ID to localStorage
+     */
+    saveDismissedBanner(bannerId) {
+        try {
+            const dismissed = this.getDismissedBannerIds();
+            if (!dismissed.includes(bannerId)) {
+                dismissed.push(bannerId);
+                localStorage.setItem('banner_dismissed_ids', JSON.stringify(dismissed));
+            }
+        } catch (error) {
+            console.warn('Error saving dismissed banner to localStorage:', error);
         }
     }
 
@@ -77,11 +132,18 @@ export default class RiBannerConfig extends LightningElement {
             return;
         }
 
+        // Update animation duration from Interval_Seconds__c (convert seconds to milliseconds)
+        const intervalSeconds = this.currentBanner?.Interval_Seconds__c || 12;
+        this.animationDuration = intervalSeconds * 1000;
+
         // Check if this banner should have animation (Christmas theme)
         this.checkAndInitializeAnimation();
 
         // Show banner
         this.isVisible = true;
+
+        // Set up auto-hide timer
+        this.setupAutoHide();
 
         // Set up rotation if multiple banners
         if (this.banners.length > 1) {
@@ -501,8 +563,15 @@ export default class RiBannerConfig extends LightningElement {
             return;
         }
 
+        // Update animation duration from Interval_Seconds__c for new banner
+        const intervalSeconds = this.currentBanner?.Interval_Seconds__c || 12;
+        this.animationDuration = intervalSeconds * 1000;
+
         // Check and initialize animation for new banner
         this.checkAndInitializeAnimation();
+
+        // Set up auto-hide timer for new banner
+        this.setupAutoHide();
 
         // Restart rotation with new banner's interval
         this.startRotation();
@@ -558,6 +627,26 @@ export default class RiBannerConfig extends LightningElement {
     }
 
     /**
+     * Setup auto-hide timer based on Interval_Seconds__c
+     */
+    setupAutoHide() {
+        // Clear any existing auto-hide timer
+        if (this.autoHideTimer) {
+            clearTimeout(this.autoHideTimer);
+            this.autoHideTimer = null;
+        }
+
+        // Get interval from current banner (in milliseconds)
+        const intervalSeconds = this.currentBanner?.Interval_Seconds__c || 12;
+        const intervalMs = intervalSeconds * 1000;
+        
+        // Set timer to hide banner after interval
+        this.autoHideTimer = setTimeout(() => {
+            this.hideBanner();
+        }, intervalMs);
+    }
+
+    /**
      * Hide banner
      */
     hideBanner() {
@@ -569,6 +658,10 @@ export default class RiBannerConfig extends LightningElement {
             clearInterval(this.rotationInterval);
             this.rotationInterval = null;
         }
+        if (this.autoHideTimer) {
+            clearTimeout(this.autoHideTimer);
+            this.autoHideTimer = null;
+        }
     }
 
     /**
@@ -576,6 +669,20 @@ export default class RiBannerConfig extends LightningElement {
      */
     handleClose() {
         this.hideBanner();
+    }
+
+    /**
+     * Handle "Don't show me again" checkbox change
+     */
+    handleDontShowAgain(event) {
+        const isChecked = event.target.checked;
+        if (isChecked && this.currentBanner) {
+            // Save dismissed banner ID
+            const bannerId = this.currentBanner.Id || this.currentBanner.DeveloperName;
+            this.saveDismissedBanner(bannerId);
+            // Hide the banner immediately
+            this.hideBanner();
+        }
     }
 
     /**

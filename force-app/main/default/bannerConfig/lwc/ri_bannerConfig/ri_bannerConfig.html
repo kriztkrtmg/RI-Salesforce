@@ -76,19 +76,8 @@
                     ×
                 </button>
 
-                <!-- Sub Image (Icon/Logo) - Only show if animation is not active -->
-                <template if:true={subImageUrl}>
-                    <template if:false={showAnimation}>
-                        <div class="sub-image-container">
-                            <img 
-                                src={subImageUrl} 
-                                alt="Banner icon" 
-                                class="sub-image"
-                                onerror={handleImageError}
-                            />
-                        </div>
-                    </template>
-                </template>
+                <!-- Sub Image (Icon/Logo) - Hidden from static banner, only shown in animation -->
+                <!-- Removed static display - images only appear in animation -->
 
                 <!-- Main Content -->
                 <div class="banner-main-content">
@@ -103,19 +92,20 @@
                     </template>
                 </div>
 
-                <!-- Main Image - Only show if animation is not active -->
-                <template if:true={mainImageUrl}>
-                    <template if:false={showAnimation}>
-                        <div class="main-image-container">
-                            <img 
-                                src={mainImageUrl} 
-                                alt={bannerTitle} 
-                                class="main-image"
-                                onerror={handleImageError}
-                            />
-                        </div>
-                    </template>
-                </template>
+                <!-- Don't Show Me Again Checkbox - Bottom Right -->
+                <div class="dont-show-again-container">
+                    <label class="dont-show-again-label">
+                        <input 
+                            type="checkbox" 
+                            class="dont-show-again-checkbox"
+                            onchange={handleDontShowAgain}
+                        />
+                        <span class="dont-show-again-text">Don't show this again</span>
+                    </label>
+                </div>
+
+                <!-- Main Image - Hidden from static banner, only shown in animation -->
+                <!-- Removed static display - images only appear in animation -->
 
                 <!-- Banner Indicator (if multiple banners) -->
                 <template if:true={hasMultipleBanners}>
