@@ -17,7 +17,6 @@ import { LightningElement, track, wire, api } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import createSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.createSubmission';
 import getTemplates from '@salesforce/apex/RI_DocuSealTemplateController.getTemplates';
-import createSubmissions from '@salesforce/apex/RI_DocuSealService.createSubmissions';
 
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import Id from '@salesforce/user/Id';
@@ -425,39 +424,10 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 }
             });
 
-            const parsedResult = JSON.parse(result)[0];
-            const submissionId = parsedResult.id || parsedResult.submission_id || parsedResult.submissionId;
+            const parsedResult = JSON.parse(result);
+            const submission = Array.isArray(parsedResult) ? parsedResult[0] : parsedResult;
+            const submissionId = submission?.submission_id || submission?.id || submission?.submissionId;
             
-            // Create ESign_Submission__c records for all submitters (similar to eSign template builder)
-            try {
-                const templateOption = this.templateOptions.find(t => t.value === this.selectedTemplate);
-                const templateName = templateOption ? templateOption.label : this.selectedTemplate;
-                
-                // Prepare submitters for createSubmissions
-                const submitterDetailsForLogging = this.submitters.map(submitter => ({
-                    id: submissionId,
-                    name: submitter.name,
-                    email: submitter.email,
-                    phone: submitter.phone,
-                    role: submitter.role || 'Recipient',
-                    status: 'Sent',
-                    sent_at: new Date().toISOString(),
-                    slug: parsedResult.slug || parsedResult.link || ''
-                }));
-                
-                await createSubmissions({
-                    submissionId: submissionId,
-                    templateName: templateName,
-                    externalId: this.recordId,
-                    documentType: this.folderName === 'Waivers' ? 'Waiver' : templateName,
-                    submitters: JSON.stringify(submitterDetailsForLogging)
-                });
-            } catch (error) {
-                console.error('Error creating ESign_Submission__c records:', error);
-                // Continue even if submission logging fails
-            }
-            
-            // If this is a waiver, dispatch event to parent to create document item
             if (this.folderName === 'Waivers') {
                 const templateOption = this.templateOptions.find(t => t.value === this.selectedTemplate);
                 this.dispatchEvent(new CustomEvent('waiverrequested', {
@@ -469,12 +439,9 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                         templateName: templateOption ? templateOption.label : null
                     }
                 }));
-                // Don't reset form or show toast - parent will handle it
-                // Keep loading state - parent will handle stopping it
                 return;
             } else {
-                // For non-waiver submissions, show toast as before
-                this.isLoading = false; // Stop loading for non-waiver
+                this.isLoading = false;
                 this.resetForm();
                 this.showToast('Success', 
                     `eSign request ${parsedResult.status} successfully to ${parsedResult.email}`, 
@@ -486,6 +453,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             this.isLoading = false; // Stop loading on error
             if (this.folderName === 'Waivers') {
                 this.dispatchEvent(new CustomEvent('waiverrequested', {
+                    bubbles: true,
+                    composed: true,
                     detail: {
                         success: false,
                         error: error.body?.message || 'Waiver request failed'
@@ -493,7 +462,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 }));
             } else {
                 this.resetForm();
-                this.showToast('Error', error.body.message, 'error');
+                this.showToast('Error', error.body?.message || 'Request failed', 'error');
             }
         }
     }
