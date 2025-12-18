@@ -406,6 +406,12 @@ export default class Ri_QuoteAssist extends NavigationMixin(LightningElement) {
         const policyId = this.computedRecordId;
         if (this.policyInfo?.isCancellationPolicy) {
             const remarketShellId = await getOrCreateRemarketShell({ policyId: policyId });
+            
+            // Validate that remarket shell was created successfully
+            if (!remarketShellId || remarketShellId.trim() === '') {
+                throw new Error('Failed to create remarket shell. The quote assist request cannot be created without a valid remarket shell policy.');
+            }
+            
             return {
                 targetPolicyId: remarketShellId,
                 remarketShellCreated: true
