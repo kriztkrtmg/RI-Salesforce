@@ -1,0 +1,20 @@
+.date-range-selector {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: var(--lwc-colorBackgroundAlt, #f3f2f2);
+    border-radius: var(--lwc-borderRadiusMedium, 0.25rem);
+}
+
+.date-input {
+    margin-bottom: 0.5rem;
+}
+
+.apply-button {
+    margin-top: 1.5rem;
+}
+
+.date-summary {
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--lwc-colorBorder, #dddbda);
+}

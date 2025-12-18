@@ -1,0 +1,16 @@
+<template>
+    <div class="chart-container">
+        <div class="chart-header" if:true={title}>
+            <h3 class="slds-text-heading_small">{title}</h3>
+        </div>
+        <div class="chart-wrapper">
+            <canvas lwc:dom="manual" class="chart-canvas"></canvas>
+        </div>
+        <div if:true={isLoading} class="loading-container">
+            <lightning-spinner alternative-text="Loading chart..." size="small"></lightning-spinner>
+        </div>
+        <div if:true={error} class="error-container">
+            <p class="slds-text-color_error">{error}</p>
+        </div>
+    </div>
+</template>

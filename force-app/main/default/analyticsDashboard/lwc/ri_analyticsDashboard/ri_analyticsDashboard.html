@@ -1,0 +1,99 @@
+<template>
+    <div class="analytics-dashboard">
+        <div class="dashboard-header">
+            <h1 class="slds-text-heading_large">Analytics Dashboard</h1>
+            <p class="slds-text-body_small">Policy analytics with dynamic date filtering</p>
+        </div>
+
+        <!-- Date Range Selector -->
+        <div class="date-filter-section">
+            <c-ri-date-range-selector ondaterangechange={handleDateRangeChange}>
+            </c-ri-date-range-selector>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div if:true={isLoading} class="loading-overlay">
+            <lightning-spinner alternative-text="Loading dashboard data..." size="large"></lightning-spinner>
+        </div>
+
+        <!-- Error Message -->
+        <div if:true={error} class="error-message">
+            <p class="slds-text-color_error">{error}</p>
+        </div>
+
+        <!-- Charts Grid -->
+        <div if:false={isLoading} class="charts-grid">
+            <!-- Row 1: Customer and Policy Charts -->
+            <div class="chart-row">
+                <div class="chart-col">
+                    <c-ri-chart-renderer
+                        title="Total Customers by Branch"
+                        chart-type="bar"
+                        chart-data={totalCustomersData}>
+                    </c-ri-chart-renderer>
+                </div>
+                <div class="chart-col">
+                    <c-ri-chart-renderer
+                        title="Total Policies In Force by Branch"
+                        chart-type="bar"
+                        chart-data={totalPoliciesData}>
+                    </c-ri-chart-renderer>
+                </div>
+            </div>
+
+            <!-- Row 2: Premium Charts -->
+            <div class="chart-row">
+                <div class="chart-col">
+                    <c-ri-chart-renderer
+                        title="Total Premium by Branch"
+                        chart-type="bar"
+                        chart-data={totalPremiumData}>
+                    </c-ri-chart-renderer>
+                </div>
+                <div class="chart-col">
+                    <c-ri-chart-renderer
+                        title="Department-Wise Premium by Branch"
+                        chart-type="stackedBar"
+                        chart-data={departmentPremiumData}>
+                    </c-ri-chart-renderer>
+                </div>
+            </div>
+
+            <!-- Row 3: Department Split and New/Cancelled -->
+            <div class="chart-row">
+                <div class="chart-col">
+                    <c-ri-chart-renderer
+                        title="Department Premium % Split"
+                        chart-type="doughnut"
+                        chart-data={departmentSplitData}>
+                    </c-ri-chart-renderer>
+                </div>
+                <div class="chart-col">
+                    <c-ri-chart-renderer
+                        title="New vs Cancelled Policies by Branch"
+                        chart-type="groupedBar"
+                        chart-data={newCancelledPoliciesData}>
+                    </c-ri-chart-renderer>
+                </div>
+            </div>
+
+            <!-- Row 4: Policy Count and New Customers -->
+            <div class="chart-row">
+                <div class="chart-col">
+                    <c-ri-chart-renderer
+                        title="Policy Count per Department by Branch"
+                        chart-type="groupedBar"
+                        chart-data={policyCountData}>
+                    </c-ri-chart-renderer>
+                </div>
+                <div class="chart-col">
+                    <c-ri-chart-renderer
+                        title="New Customers by Branch"
+                        chart-type="bar"
+                        chart-data={newCustomersData}>
+                    </c-ri-chart-renderer>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
