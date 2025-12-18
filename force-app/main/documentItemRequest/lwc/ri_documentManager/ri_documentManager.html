@@ -319,9 +319,34 @@
                                                                 </button>
                                                             </template>
 
-                                                            <!-- E-Sign requested actions -->
+                                                            <!-- E-Sign requested/in progress actions -->
                                                             <template
                                                                 if:true={doc.isESignRequested}
+                                                            >
+                                                                <template if:true={doc.canCancelESign}>
+                                                                    <button
+                                                                        class="row-action-button row-action-button_single row-action-button_secondary"
+                                                                        title="Cancel E-Sign Request"
+                                                                        data-value="cancel_esign"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        Cancel E-Sign
+                                                                    </button>
+                                                                </template>
+                                                                <template if:false={doc.canCancelESign}>
+                                                                    <button
+                                                                        class="row-action-button row-action-button_single row-action-button_secondary"
+                                                                        title="Cancel E-Sign Request (Disabled - Submission in progress)"
+                                                                        disabled
+                                                                    >
+                                                                        Cancel E-Sign
+                                                                    </button>
+                                                                </template>
+                                                            </template>
+                                                            <!-- E-Sign in progress actions -->
+                                                            <template
+                                                                if:true={doc.isESignInProgress}
                                                             >
                                                                 <template if:true={doc.canCancelESign}>
                                                                     <button
@@ -391,6 +416,24 @@
                                                                             ></lightning-icon>
                                                                         </button>
                                                                     </template>
+                                                                </div>
+                                                            </template>
+                                                            
+                                                            <!-- E-Sign In Progress with completed URL - show download button -->
+                                                            <template if:true={doc.canDownloadESign}>
+                                                                <div class="row-icon-actions">
+                                                                    <button
+                                                                        class="icon-only-button"
+                                                                        title="Download Document"
+                                                                        data-value="download"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        <lightning-icon
+                                                                            icon-name="utility:download"
+                                                                            size="x-small"
+                                                                        ></lightning-icon>
+                                                                    </button>
                                                                 </div>
                                                             </template>
 

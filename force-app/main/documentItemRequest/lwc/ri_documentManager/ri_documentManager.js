@@ -353,12 +353,18 @@ export default class Ri_documentManager extends LightningElement {
                 const hasESignSubmitters = item?.ESign_Submission_ID__c &&
                     (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined');
                 const isExpanded = this.expandedDocuments.has(mapper._tempId);
-                const submitters = this.submittersByDocId.get(mapper._tempId) || [];
+                // Try both mapper tempId and item.Id as keys to get submitters
+                const submitters = this.submittersByDocId.get(mapper._tempId) || 
+                                  this.submittersByDocId.get(item?.Id) || 
+                                  [];
                 
-                // Check if any submission is completed (to disable cancel button)
-                const hasCompletedSubmission = submitters.some(sub => 
-                    sub.Status__c === 'Completed' || sub.Status__c === 'completed'
-                );
+                // Check if any submission is completed (for showing download button and hiding cancel button)
+                // Use case-insensitive check and also check for exact match
+                const hasCompletedSubmission = submitters.length > 0 && submitters.some(sub => {
+                    const status = sub.Status__c;
+                    return status === 'Completed' || status === 'completed' || 
+                           (status && status.toLowerCase() === 'completed');
+                });
 
                 const doc = {
                     ...mapper,
@@ -380,13 +386,15 @@ export default class Ri_documentManager extends LightningElement {
                     isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
                     canPreview: this.canPreviewDocument(item?.Uploaded_File_Name__c),
                     eSignSubmissionId: item?.ESign_Submission_ID__c,
-                    eSignDocumentUrl: null, // Will be populated from submissions when loaded
+                    eSignDocumentUrl: item?.ESign_Document_URL__c, // Use URL from document item
                     isESignDocument: !!(item?.ESign_Submission_ID__c),
                     notes: item?.Notes__c,
                     hasNotes: item?.Notes__c && item.Notes__c.trim().length > 0,
                     isPending: status === 'Pending',
                     isUploading: isUploading,
                     isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
+                    // For eSign in progress, show download if any submission is completed
+                    canDownloadESign: (status === 'E-Sign In Progress' || status === 'In Progress') && hasCompletedSubmission,
                     isRequested: status === 'Requested',
                     isESignRequested: status === 'E-Sign Requested',
                     isESignInProgress: status === 'E-Sign In Progress',
@@ -406,7 +414,7 @@ export default class Ri_documentManager extends LightningElement {
                     submitters: submitters,
                     expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
                     isMenuOpen: this.openActionMenuId === mapper._tempId,
-                    canCancelESign: !hasCompletedSubmission // Disable cancel if any submission is completed
+                    canCancelESign: !hasCompletedSubmission // Show cancel only if none of the submissions are completed
                 };
 
                 // Use itemId as key if exists, otherwise mapper tempId
@@ -461,10 +469,13 @@ export default class Ri_documentManager extends LightningElement {
                 const isExpanded = this.expandedDocuments.has(item.Id);
                 const submitters = this.submittersByDocId.get(item.Id) || [];
                 
-                // Check if any submission is completed (to disable cancel button)
-                const hasCompletedSubmission = submitters.some(sub => 
-                    sub.Status__c === 'Completed' || sub.Status__c === 'completed'
-                );
+                // Check if any submission is completed (for showing download button and hiding cancel button)
+                // Use case-insensitive check and also check for exact match
+                const hasCompletedSubmission = submitters.length > 0 && submitters.some(sub => {
+                    const status = sub.Status__c;
+                    return status === 'Completed' || status === 'completed' || 
+                           (status && status.toLowerCase() === 'completed');
+                });
 
                 const doc = {
                     _tempId: item.Id, // Use item ID as temp ID
@@ -494,13 +505,15 @@ export default class Ri_documentManager extends LightningElement {
                     canPreview: this.canPreviewDocument(item.Uploaded_File_Name__c),
                     isInternal: item.Is_Internal__c,
                     eSignSubmissionId: item.ESign_Submission_ID__c,
-                    eSignDocumentUrl: null, // Will be populated from submissions when loaded
+                    eSignDocumentUrl: item.ESign_Document_URL__c, // Use URL from document item
                     isESignDocument: !!(item.ESign_Submission_ID__c),
                     notes: item.Notes__c,
                     hasNotes: item.Notes__c && item.Notes__c.trim().length > 0,
                     isPending: status === 'Pending',
                     isUploading: false,
                     isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
+                    // For eSign in progress, show download if any submission is completed
+                    canDownloadESign: (status === 'E-Sign In Progress' || status === 'In Progress') && hasCompletedSubmission,
                     isRequested: status === 'Requested',
                     isESignRequested: status === 'E-Sign Requested',
                     isDeclined: status === 'Declined',
@@ -519,7 +532,7 @@ export default class Ri_documentManager extends LightningElement {
                     submitters: submitters,
                     expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
                     isMenuOpen: this.openActionMenuId === item.Id,
-                    canCancelESign: !hasCompletedSubmission // Disable cancel if any submission is completed
+                    canCancelESign: !hasCompletedSubmission // Show cancel only if none of the submissions are completed
                 };
 
                 documentsMap.set(item.Id, doc);
@@ -1136,13 +1149,10 @@ export default class Ri_documentManager extends LightningElement {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
 
-        // For eSign documents, get URL from submission
-        if (documentData?.isESignDocument && documentData?.eSignSubmissionId) {
-            const url = await this.getESignDocumentUrlFromSubmission(documentData.eSignSubmissionId);
-            if (url) {
-                window.open(url, '_blank');
-                return;
-            }
+        // For eSign documents, use ESign_Document_URL__c from document item
+        if (documentData?.isESignDocument && documentData?.eSignDocumentUrl) {
+            window.open(documentData.eSignDocumentUrl, '_blank');
+            return;
         }
 
         if (!documentData || !documentData.vdocsDocId) {
