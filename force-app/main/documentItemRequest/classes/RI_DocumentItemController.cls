@@ -271,4 +271,15 @@ public with sharing class RI_DocumentItemController {
             throw new AuraHandledException('Error fetching submitters: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Fetch documents from vdocs and create document items if none exist
+     * @param parentId ID of the parent record
+     * @param parentType Type of parent ('Policy', 'Account', or 'Submission')
+     * @return List of created Document_Item__c records
+     */
+    @AuraEnabled
+    public static List<Document_Item__c> fetchAndCreateDocumentItemsFromVdocs(Id parentId, String parentType) {
+        return RI_VDocsDocumentItemService.fetchAndCreateDocumentItemsFromVdocs(parentId, parentType);
+    }
 }

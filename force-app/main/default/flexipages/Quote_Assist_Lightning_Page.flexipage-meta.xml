@@ -63,17 +63,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Policy__c</fieldItem>
-                <identifier>RecordPolicy_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quote_Assist_Requested_By__c</fieldItem>
                 <identifier>RecordQuote_Assist_Requested_By_cField</identifier>
@@ -83,7 +73,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Needed_In_Days__c</fieldItem>
                 <identifier>RecordNeeded_In_Days_cField</identifier>
@@ -99,10 +89,30 @@
                 <identifier>RecordComplete_Quote_By_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Turn_Around_Time__c</fieldItem>
+                <identifier>RecordTurn_Around_Time_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-4513009f-a8b6-44a5-9d9c-a66df5719365</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy__c</fieldItem>
+                <identifier>RecordPolicy_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -117,7 +127,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quote_Assist_Type__c</fieldItem>
                 <identifier>RecordQuote_Assist_Type_cField</identifier>
@@ -137,7 +147,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quote_Assist_Reason__c</fieldItem>
                 <identifier>RecordQuote_Assist_Reason_cField</identifier>
@@ -147,7 +157,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Carriers_Requested__c</fieldItem>
                 <identifier>RecordCarriers_Requested_cField</identifier>
@@ -209,6 +219,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Won_Carrier_Selected__c</fieldItem>
                 <identifier>RecordWon_Carrier_Selected_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Quote_Assist_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Quote Hand-off</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-191dcad1-abec-44d8-b36c-62c71e14b53d</name>
@@ -335,7 +352,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Updates</value>
+                    <value>Checklists</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection2</identifier>

@@ -21,6 +21,7 @@ import markAsRequested from '@salesforce/apex/RI_DocumentItemController.markAsRe
 import markAsCancelledWithReason from '@salesforce/apex/RI_DocumentItemController.markAsCancelledWithReason';
 import updateDocumentStatusWithReason from '@salesforce/apex/RI_DocumentItemController.updateDocumentStatusWithReason';
 import markAsESignRequested from '@salesforce/apex/RI_DocumentItemController.markAsESignRequested';
+import fetchAndCreateDocumentItemsFromVdocs from '@salesforce/apex/RI_DocumentItemController.fetchAndCreateDocumentItemsFromVdocs';
 
 // VDocs Upload
 import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
@@ -39,6 +40,7 @@ export default class Ri_documentManager extends LightningElement {
     @api objectApiName;      // Parent object type
     @api showBackButton = false;
     @api isSubmitting = false;
+    @api showNavigationFooter = false;  // Control visibility of Complete Submission and Back buttons
 
     @track documentMappers = [];      // From Document_Mapper__c
     @track documentItems = [];        // From Document_Item__c (single source of truth)
@@ -62,6 +64,7 @@ export default class Ri_documentManager extends LightningElement {
     @track disableEsignDocumentTypeSelection = false; // Whether to disable document type selection in e-sign modal
     @track openActionMenuId = null; // which row's action dropdown is open
     @track openActionMenuStyle = ''; // inline style for fixed-position dropdown
+    @track hasCheckedVdocs = false; // Flag to prevent multiple vdocs checks
 
     wiredDocumentItemsResult;
     wiredPolicyRecord;
@@ -184,9 +187,38 @@ export default class Ri_documentManager extends LightningElement {
         if (data) {
             this.documentItems = data;
             this.error = undefined;
+            
+            // If no document items found and we haven't checked vdocs yet, fetch from vdocs
+            if (data.length === 0 && !this.hasCheckedVdocs && this.recordId && this.parentType) {
+                this.hasCheckedVdocs = true;
+                this.fetchAndCreateFromVdocs();
+            }
         } else if (error) {
             console.error('Error loading document items:', error);
             this.documentItems = [];
+        }
+    }
+
+    // Fetch documents from vdocs and create document items
+    async fetchAndCreateFromVdocs() {
+        try {
+            this.isLoading = true;
+            const createdItems = await fetchAndCreateDocumentItemsFromVdocs({
+                parentId: this.recordId,
+                parentType: this.parentType
+            });
+            
+            if (createdItems && createdItems.length > 0) {
+                // Refresh the document items after creation
+                await refreshApex(this.wiredDocumentItemsResult);
+                this.showToast('Success', `Found and imported ${createdItems.length} document(s) from vdocs`, 'success');
+            }
+        } catch (error) {
+            console.error('Error fetching documents from vdocs:', error);
+            // Don't show error toast as this is a background operation
+            // Only log for debugging
+        } finally {
+            this.isLoading = false;
         }
     }
 
@@ -282,9 +314,14 @@ export default class Ri_documentManager extends LightningElement {
                 const status = item ? item.Status__c : 'Pending';
                 const isUploading = this.uploadingDocuments.includes(mapper._tempId);
                 const lastUpdated = item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate;
-                const daysPending = this.calculateDaysPending(item?.Request_Date__c, status);
-                const daysPendingText = this.getDaysPendingText(item?.Request_Date__c, status);
-                const showDaysPending = status === 'Requested' && item?.Request_Date__c;
+                // For E-Sign Requested, use Request_Date__c if available, otherwise fallback to CreatedDate
+                const requestDateForEsign = status === 'E-Sign Requested' 
+                    ? (item?.Request_Date__c || item?.CreatedDate)
+                    : item?.Request_Date__c;
+                
+                const daysPending = this.calculateDaysPending(requestDateForEsign, status);
+                const daysPendingText = this.getDaysPendingText(requestDateForEsign, status);
+                const showDaysPending = (status === 'Requested' || status === 'E-Sign Requested') && requestDateForEsign;
                 const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
                 // Check if this document has e-sign submitters
@@ -328,6 +365,7 @@ export default class Ri_documentManager extends LightningElement {
                     isSelectable: mapper.isCustomerFacing && status !== 'Requested' && status !== 'E-Sign Requested',
                     isSelected: this.selectedDocumentIds.includes(mapper._tempId),
                     daysPending: daysPending,
+                    daysPendingText: daysPendingText,
                     showDaysPending: showDaysPending,
                     daysPendingClass: daysPendingClass,
                     hasESignSubmitters: hasESignSubmitters,
@@ -354,9 +392,14 @@ export default class Ri_documentManager extends LightningElement {
                 // This is a document without a mapper (e.g., manually uploaded)
                 const status = item.Status__c;
                 const lastUpdated = item.Upload_Date__c || item.Request_Date__c || item.CreatedDate;
-                const daysPending = this.calculateDaysPending(item.Request_Date__c, status);
-                const daysPendingText = this.getDaysPendingText(item.Request_Date__c, status);
-                const showDaysPending = status === 'Requested' && item.Request_Date__c;
+                // For E-Sign Requested, use Request_Date__c if available, otherwise fallback to CreatedDate
+                const requestDateForEsign = status === 'E-Sign Requested' 
+                    ? (item.Request_Date__c || item.CreatedDate)
+                    : item.Request_Date__c;
+                
+                const daysPending = this.calculateDaysPending(requestDateForEsign, status);
+                const daysPendingText = this.getDaysPendingText(requestDateForEsign, status);
+                const showDaysPending = (status === 'Requested' || status === 'E-Sign Requested') && requestDateForEsign;
                 const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
                 // Check if this document has e-sign submitters
@@ -525,9 +568,18 @@ export default class Ri_documentManager extends LightningElement {
         });
 
         // Convert to array format with group info
-        return Array.from(groups.entries()).map(([genCode, docs]) => {
+        const groupedArray = Array.from(groups.entries()).map(([genCode, docs]) => {
             const isExpanded = this.expandedGenCodeGroups.has(genCode);
             const isGroup = docs.length > 1;
+            
+            // Get display name - use "Other Document" for OTH genCode
+            const getDisplayName = (genCode, doc) => {
+                if (genCode === 'OTH' || genCode === 'oth') {
+                    return 'Other Document';
+                }
+                return doc?.displayNameForType || doc?.name || genCode;
+            };
+            
             // Mark first document in each group
             const documentsWithGroupInfo = docs.map((doc, index) => {
                 const isFirst = isGroup && index === 0;
@@ -535,7 +587,7 @@ export default class Ri_documentManager extends LightningElement {
                     ...doc,
                     isFirstInGroup: isFirst,
                     groupGenCode: genCode,
-                    groupDisplayName: docs[0]?.displayNameForType || docs[0]?.name || genCode,
+                    groupDisplayName: getDisplayName(genCode, docs[0]),
                     groupCount: docs.length,
                     // Show first document if it's a group (even when collapsed), or show all if expanded or single doc
                     shouldShow: !isGroup || index === 0 || isExpanded
@@ -547,11 +599,24 @@ export default class Ri_documentManager extends LightningElement {
                 count: docs.length,
                 isGroup: isGroup,
                 isExpanded: isExpanded,
-                displayName: docs[0]?.displayNameForType || docs[0]?.name || genCode,
+                displayName: getDisplayName(genCode, docs[0]),
                 expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
                 expandText: isExpanded ? 'Collapse group' : 'Expand group',
                 shouldShowDocuments: docs.length === 1 || isExpanded
             };
+        });
+        
+        // Sort groups: OTH (Other Document) should be last
+        return groupedArray.sort((a, b) => {
+            const aIsOTH = a.genCode === 'OTH' || a.genCode === 'oth';
+            const bIsOTH = b.genCode === 'OTH' || b.genCode === 'oth';
+            
+            // If one is OTH and the other isn't, OTH goes last
+            if (aIsOTH && !bIsOTH) return 1;
+            if (!aIsOTH && bIsOTH) return -1;
+            
+            // Otherwise, sort alphabetically by display name
+            return a.displayName.localeCompare(b.displayName);
         });
     }
 
@@ -673,7 +738,7 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     calculateDaysPending(requestDate, status) {
-        if (!requestDate || status !== 'Requested') {
+        if (!requestDate || (status !== 'Requested' && status !== 'E-Sign Requested')) {
             return null;
         }
 
@@ -692,7 +757,7 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     getDaysPendingText(requestDate, status) {
-        if (!requestDate || status !== 'Requested') {
+        if (!requestDate || (status !== 'Requested' && status !== 'E-Sign Requested')) {
             return null;
         }
 
@@ -710,13 +775,7 @@ export default class Ri_documentManager extends LightningElement {
             return null;
         }
 
-        if (diffDays === 0) {
-            return 'Today';
-        } else if (diffDays === 1) {
-            return 'Yesterday';
-        } else {
-            return `${diffDays} days ago`;
-        }
+        return diffDays === 0 ? 'Today' : (diffDays === 1 ? 'Yesterday' : `${diffDays} days ago`);
     }
 
     formatDateForDisplay(dateInput) {
@@ -887,6 +946,7 @@ export default class Ri_documentManager extends LightningElement {
 
                 await refreshApex(this.wiredDocumentItemsResult);
                 this.showToast('Success', 'E-Sign request sent successfully', 'success');
+                this.handleCloseEsignModal();
             } catch (err) {
                 this.showToast('Error', `Failed to update document for e-sign request: ${err.message}`, 'error');
             }
@@ -1410,6 +1470,10 @@ export default class Ri_documentManager extends LightningElement {
         // Reset preselected values when modal closes
         this.preselectedEsignDocumentType = null;
         this.disableEsignDocumentTypeSelection = false;
+        // Refresh document items when modal closes (in case items were created/updated)
+        if (this.wiredDocumentItemsResult) {
+            refreshApex(this.wiredDocumentItemsResult);
+        }
     }
 
     // Notes modal
@@ -1694,6 +1758,11 @@ export default class Ri_documentManager extends LightningElement {
             default:
                 return 'Pending';
         }
+    }
+
+    handleCompleteSubmission() {
+        // Dispatch event to parent to handle completion
+        this.dispatchEvent(new CustomEvent('completesubmission'));
     }
 
     showToast(title, message, variant) {

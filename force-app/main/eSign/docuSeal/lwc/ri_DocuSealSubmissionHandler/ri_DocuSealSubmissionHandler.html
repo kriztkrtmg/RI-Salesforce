@@ -25,15 +25,10 @@
                 disabled={templateOptionsEmpty}
                 required>
             </lightning-combobox>
-            <div class="slds-grid slds-grid_align-space">
-                <div class="slds-col slds-size_1-of-1 slds-p-around_medium">
-                    <template if:false={templateOptionsEmpty}>
-                        <!-- <lightning-button 
-                            variant="neutral" 
-                            label="Preview" 
-                            onclick={handlePreview}
-                            class="slds-m-bottom_medium slds-m-right_medium">
-                        </lightning-button> -->
+            <template if:false={templateOptionsEmpty}>
+                <div class="submission-layout">
+                    <!-- Left Column: Submission Details -->
+                    <div class="submission-column submission-details-column">
                         <div class="slds-box slds-m-bottom_small">
                             <h3 class="slds-text-heading_small slds-m-bottom_medium">
                                 Submission Details
@@ -65,6 +60,9 @@
                                 required>
                             </lightning-input>
                         </div>
+                    </div>
+                    <!-- Right Column: Agent Details -->
+                    <div class="submission-column agent-details-column">
                         <template for:each={filteredSubmitters} for:item="submitter" for:index="index">
                             <div key={submitter.id} class="slds-box slds-m-bottom_small">
                                 <h3 class="slds-text-heading_small slds-m-bottom_medium">
@@ -87,30 +85,19 @@
                                 </template>
                             </div>
                         </template>
-                        <br/>
-
-                        <div class="button-container">
-                            <lightning-button 
-                                variant="brand" 
-                                label="Create Submission" 
-                                onclick={createSubmission}
-                                disabled={disallowSubmission}
-                                class="slds-m-top_medium">
-                            </lightning-button>
-                        </div>
-                    </template>
+                    </div>
                 </div>
-                <!--As this component is removed from the utility, removing preview-->
-                <!-- <div class="slds-col slds-size_1-of-2 slds-p-around_medium">
-                    <template if:false={templateOptionsEmpty}>
-                        <template if:true={previewImageUrl}>
-                            <img 
-                                src={previewImageUrl} 
-                                alt="E-Sign Document Preview" >
-                        </template>
-                    </template>
-                </div> -->
-            </div>
+                <!-- Button Container: Full Width -->
+                <div class="button-container">
+                    <lightning-button 
+                        variant="brand" 
+                        label="Create Submission" 
+                        onclick={createSubmission}
+                        disabled={disallowSubmission}
+                        class="slds-m-top_medium">
+                    </lightning-button>
+                </div>
+            </template>
         </div>
     </lightning-card>
 </template>

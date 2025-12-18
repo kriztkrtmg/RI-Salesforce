@@ -50,6 +50,7 @@ import PAY_MODE from '@salesforce/schema/VRNA__Policy__c.Pay_Mode__c';
 export default class RiQuickSubmissionSummary extends NavigationMixin(LightningElement) {
     @api accountId;
     @api policyId;
+    @api isReadOnlyMode = false;
 
     @wire(getRecord, { recordId: '$accountId', fields: [
         ACCOUNT_NAME,
@@ -96,6 +97,10 @@ export default class RiQuickSubmissionSummary extends NavigationMixin(LightningE
 
     get policyUrl() {
         return this.policyId ? `/lightning/r/VRNA__Policy__c/${this.policyId}/view` : '#';
+    }
+
+    get showAddNewButton() {
+        return !this.isReadOnlyMode;
     }
 
     get isCommercialAccount() {

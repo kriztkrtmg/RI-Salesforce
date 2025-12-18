@@ -1,10 +1,20 @@
-import { LightningElement, track, api } from "lwc";
+import { LightningElement, track, api, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { NavigationMixin } from 'lightning/navigation';
 import hasPermission from '@salesforce/customPermission/RNG_Beta_User_Visibility';
+import getAccountAndPolicyForSubmission from '@salesforce/apex/RI_QuickSubmissionService.getAccountAndPolicyForSubmission';
 
 export default class Ri_Quick_Submission extends NavigationMixin(LightningElement) {
     @api recordId;
+    
+    // API properties to accept account and policy IDs from parent
+    @api accountId;
+    @api policyId;
+    
+    // Flag to indicate read-only mode when account and policy are pre-selected
+    get isReadOnlyMode() {
+        return !!(this.accountId && this.policyId);
+    }
 
     @track currentStepIndex = 0;
 
@@ -74,6 +84,53 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     
     // Store document data from prefill event for VDoc upload
     @track documentData = null;
+
+    // Track if we should auto-complete CAO step
+    @track shouldAutoComplete = false;
+    @track isInitializing = false;
+
+    connectedCallback() {
+        // If both accountId and policyId are provided, auto-complete the CAO step
+        if (this.accountId && this.policyId) {
+            this.initializeWithExistingPolicy();
+        }
+    }
+
+    async initializeWithExistingPolicy() {
+        if (this.isInitializing) return;
+        this.isInitializing = true;
+        
+        try {
+            // Fetch account and policy data using Apex method
+            const result = await getAccountAndPolicyForSubmission({ 
+                accountId: this.accountId, 
+                policyId: this.policyId 
+            });
+            
+            if (result && result.account && result.policy) {
+                // Set preselected data
+                this.preselectedAccountId = result.account.Id;
+                this.preselectedAccount = result.account;
+                this.preselectedPolicyId = result.policy.Id;
+                
+                // Store account and policy for later use
+                this.account = result.account;
+                this.policy = result.policy;
+                
+                // Store policy data to pass to account selection flow for pre-population
+                this.preservedPolicyFormData = result.policy;
+                
+                // Stay on Account & Policy Details step (step 0) - don't auto-advance
+                // The account selection flow will show read-only account details and pre-populate policy form
+                this.currentStepIndex = 0;
+            }
+        } catch (error) {
+            console.error('Error initializing with existing policy:', error);
+            this.showToast('Error', 'Failed to load policy data: ' + (error.body?.message || error.message), 'error');
+        } finally {
+            this.isInitializing = false;
+        }
+    }
 
     get isStepCAO() {
         return this.currentStepIndex === 0;
@@ -215,6 +272,14 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
 
             this.showToast("Success", message, "success");
             this.currentStepIndex = 3;
+            
+            // Dispatch completion event for parent components (e.g., modal close)
+            // this.dispatchEvent(new CustomEvent('submissioncomplete', {
+            //     detail: {
+            //         accountId: this.account?.Id,
+            //         policyId: this.policy?.Id
+            //     }
+            // }));
         } else {
             this.showToast("Error", "Failed to submit policy: " + error, "error");
         }

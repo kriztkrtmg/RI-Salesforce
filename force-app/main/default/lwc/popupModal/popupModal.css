@@ -39,13 +39,21 @@
 .modal-content {
     background: white;
     border-radius: 8px;
-    /* Allow dropdown popovers from inner LWC (e.g. combobox) to render outside */
-    overflow: visible;
     position: relative;
     padding: 1.5rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     width: 100%;
     height: 100%;
+    box-sizing: border-box;
+    /* Make modal-content itself scrollable */
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 100%;
+}
+
+/* Ensure all slotted content stays within bounds */
+.modal-content ::slotted(*) {
+    max-width: 100%;
     box-sizing: border-box;
 }
 
@@ -62,6 +70,16 @@
     height: 30vh;
     min-width: 20vw;
     min-height: 25vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-container.extra-small .modal-content {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
 }
 
 .modal-container.small {
@@ -69,6 +87,16 @@
     height: 45vh;
     min-width: 30vw;
     min-height: 40vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-container.small .modal-content {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
 }
 
 .modal-container.medium {
@@ -76,6 +104,16 @@
     height: 65vh;
     min-width: 40vw;
     min-height: 55vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-container.medium .modal-content {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
 }
 
 .modal-container.large {
@@ -83,6 +121,16 @@
     height: 85vh;
     max-width: 1600px;
     max-height: 1200px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-container.large .modal-content {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
 }
 
 .modal-container.xlarge {
@@ -95,6 +143,9 @@
 .modal-container.auto {
   max-width: calc(100vw - 2rem);
   max-height: calc(100vh - 2rem);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .modal-container.auto .modal-content {
@@ -102,6 +153,10 @@
   height: auto;
   max-width: 100%;
   max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  min-height: 0;
 }
 
 

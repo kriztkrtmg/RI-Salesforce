@@ -9679,6 +9679,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.On_Quote_Assist__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Offered_300K_Personal_Liability_limit__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -13289,6 +13294,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Quote_Assist__c.Completed_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Quote_Assist__c.Complete_Quote_By__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -13340,6 +13350,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Quote_Assist__c.Won_Carrier_Selected__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Quote_Assist__c.Turn_Around_Time__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -10,6 +10,7 @@ import NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.Name';
 import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
 import CANCELLATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Cancellation_Date__c';
 import DAYS_PAST_CANCELLATION_FIELD from '@salesforce/schema/VRNA__Policy__c.Days_Past_Cancellation__c';
+import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -23,7 +24,7 @@ const FIELDS = [
     EXPIRATION_DATE_FIELD,
     CANCELLATION_DATE_FIELD,
     DAYS_PAST_CANCELLATION_FIELD
-];
+, ACCOUNT_FIELD];
 const RENEWAL_STATUSES = ['Remarket CL', 'Remarket PL','Remarket Benefits','Remarket PL LOB','Remarket CL LOB'];
 export default class RiPolicyLayoutNextActions extends LightningElement {
     @api recordId;
@@ -36,6 +37,7 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     expirationDate;
     cancellationDate;
     daysPastCancellation;
+    accountId;
     @track isLoading = false;
 
     @track modals = {
@@ -58,6 +60,7 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
             this.expirationDate = getFieldValue(data, EXPIRATION_DATE_FIELD);
             this.cancellationDate = getFieldValue(data, CANCELLATION_DATE_FIELD);
             this.daysPastCancellation = getFieldValue(data, DAYS_PAST_CANCELLATION_FIELD);
+            this.accountId = getFieldValue(data, ACCOUNT_FIELD);
         } else if (error) {
             this.status = undefined;
             this.riskState = undefined;
@@ -65,6 +68,7 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
             this.recordType = undefined;
             this.cancellationDate = undefined;
             this.daysPastCancellation = undefined;
+            this.accountId = undefined;
         }
     }
 

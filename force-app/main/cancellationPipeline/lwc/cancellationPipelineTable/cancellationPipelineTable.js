@@ -2,8 +2,8 @@
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
  * @group             : Cancellation Pipeline
- * @last modified on  : 09-30-2025
- * @last modified by  : Arijeet
+ * @last modified on  : 12-17-2025
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -232,29 +232,27 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         return {
             'Saved': [
                 { label: 'Explore Markets', eventName: 'exploremarket' },
-                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' }
             ],
             'Lost': [
                 { label: 'Explore Markets', eventName: 'exploremarket' },
-                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' }
             ],
             'In Progress': [
                 { label: 'Reinstate', eventName: 'reinstate' },
                 { label: 'Rewrite', eventName: 'rewrite' },
                 { label: 'Submit Rewrite', eventName: 'submitrewrite' },
-                { label: 'Explore Markets', eventName: 'exploremarket' },
                 { label: 'Quote Assist', eventName: 'quoteassist' },
+                { label: 'Explore Markets', eventName: 'exploremarket' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Not Started': [
                 { label: 'Reinstate', eventName: 'reinstate' },
                 { label: 'Rewrite', eventName: 'rewrite' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Submit Rewrite', eventName: 'submitrewrite' },
                 { label: 'Explore Markets', eventName: 'exploremarket' },
-                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ]
