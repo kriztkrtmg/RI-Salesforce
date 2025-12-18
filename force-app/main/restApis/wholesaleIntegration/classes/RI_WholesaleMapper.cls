@@ -146,6 +146,16 @@ public class RI_WholesaleMapper {
         acc.VRNA__Organization_Type__c = insured.entityType; //required
         acc.VRNA__Referral_Source__c = insured.referralSource;
         acc.Website = insured.website;
+        acc.VRNA__Date_Business_Started__c = RI_WholesaleMapperUtil.safeToDate(insured.businessStartDate);
+        // acc.VRNA__Years_in_Industry__c = RI_WholesaleMapperUtil.safeToInteger(insured.yearsInIndustry);
+
+        if (String.isNotBlank(insured.naicsCode)) {
+            Business_NAICS_Code__c naicsCode = RI_WholesaleSelector.getBusinessNAICSCodeByCode(insured.naicsCode);
+            if (naicsCode != null) {
+                acc.Business_NAICS_Code__c = naicsCode.Id;
+            }
+            Logger.info('RI_WholesaleMapper.mapCoreCommercialAccountFields: mapped naics code=' + naicsCode.Id);
+        }
         Logger.info('RI_WholesaleMapper.mapCoreCommercialAccountFields: end');
     }
 

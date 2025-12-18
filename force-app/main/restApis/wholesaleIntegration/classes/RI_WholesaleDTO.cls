@@ -28,7 +28,6 @@ public class RI_WholesaleDTO {
         public String businessStartDate;
         public String yearsInIndustry;
         public String naicsCode;
-        public String naicsDesc;
         public Address physicalAddress;
         public Operations operations;
     }

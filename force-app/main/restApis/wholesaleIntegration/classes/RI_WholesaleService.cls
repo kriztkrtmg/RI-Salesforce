@@ -2,7 +2,7 @@
  * @description       : Wholesale service for handling submissions.
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 12-17-2025
+ * @last modified on  : 12-18-2025
  * @last modified by  : Sankalpa KC
  **/
 public with sharing class RI_WholesaleService {
@@ -80,32 +80,12 @@ public with sharing class RI_WholesaleService {
             ? commercialDTO.insured.insuredId
             : null;
 
-        Account existing = findAccountByInsuredId(insuredId);
+        Account existing = RI_WholesaleSelector.getAccountByInsuredId(insuredId);
         if (existing != null) {
             Logger.info('Found existing account for insuredId=' + insuredId + ' accountId=' + existing.Id);
             return new AccountResolution(existing, true);
         }
         return new AccountResolution(createAccountFromCommercial(commercialDTO), false);
-    }
-
-    /**
-     * @description Finds the account by the insured ID
-     * @param insuredId The insured ID
-     * @return The account
-     */
-    private static Account findAccountByInsuredId(String insuredId) {
-        if (String.isBlank(insuredId)) {
-            return null;
-        }
-
-        List<Account> accounts = [
-            SELECT Id, Legacy_AccountId__c
-            FROM Account
-            WHERE Legacy_AccountId__c = :insuredId
-            WITH USER_MODE
-            LIMIT 1
-        ];
-        return accounts.isEmpty() ? null : accounts[0];
     }
 
     /**
