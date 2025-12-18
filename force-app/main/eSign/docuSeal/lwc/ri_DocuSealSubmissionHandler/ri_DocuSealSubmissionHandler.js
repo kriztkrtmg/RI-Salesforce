@@ -17,6 +17,7 @@ import { LightningElement, track, wire, api } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import createSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.createSubmission';
 import getTemplates from '@salesforce/apex/RI_DocuSealTemplateController.getTemplates';
+import createSubmissions from '@salesforce/apex/RI_DocuSealService.createSubmissions';
 
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import Id from '@salesforce/user/Id';
@@ -422,16 +423,72 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             });
 
             const parsedResult = JSON.parse(result)[0];
+            const submissionId = parsedResult.id || parsedResult.submission_id || parsedResult.submissionId;
             
-            this.resetForm();
-            this.showToast('Success', 
-                `eSign request ${parsedResult.status} successfully to ${parsedResult.email}`, 
-                'success'
-            );
+            // Create ESign_Submission__c records for all submitters (similar to eSign template builder)
+            try {
+                const templateOption = this.templateOptions.find(t => t.value === this.selectedTemplate);
+                const templateName = templateOption ? templateOption.label : this.selectedTemplate;
+                
+                // Prepare submitters for createSubmissions
+                const submitterDetailsForLogging = this.submitters.map(submitter => ({
+                    id: submissionId,
+                    name: submitter.name,
+                    email: submitter.email,
+                    phone: submitter.phone,
+                    role: submitter.role || 'Recipient',
+                    status: 'Sent',
+                    sent_at: new Date().toISOString(),
+                    slug: parsedResult.slug || parsedResult.link || ''
+                }));
+                
+                await createSubmissions({
+                    submissionId: submissionId,
+                    templateName: templateName,
+                    externalId: this.recordId,
+                    documentType: this.folderName === 'Waivers' ? 'Waiver' : templateName,
+                    submitters: JSON.stringify(submitterDetailsForLogging)
+                });
+            } catch (error) {
+                console.error('Error creating ESign_Submission__c records:', error);
+                // Continue even if submission logging fails
+            }
+            
+            // If this is a waiver, dispatch event to parent to create document item
+            if (this.folderName === 'Waivers') {
+                const templateOption = this.templateOptions.find(t => t.value === this.selectedTemplate);
+                this.dispatchEvent(new CustomEvent('waiverrequested', {
+                    bubbles: true,
+                    composed: true,
+                    detail: {
+                        success: true,
+                        submissionId: submissionId,
+                        templateName: templateOption ? templateOption.label : null
+                    }
+                }));
+                // Don't reset form or show toast - parent will handle it
+                return;
+            } else {
+                // For non-waiver submissions, show toast as before
+                this.resetForm();
+                this.showToast('Success', 
+                    `eSign request ${parsedResult.status} successfully to ${parsedResult.email}`, 
+                    'success'
+                );
+            }
             
         } catch (error) {
-            this.resetForm();
-            this.showToast('Error', error.body.message, 'error');
+            if (this.folderName === 'Waivers') {
+                this.dispatchEvent(new CustomEvent('waiverrequested', {
+                    detail: {
+                        success: false,
+                        error: error.body?.message || 'Waiver request failed'
+                    }
+                }));
+            } else {
+                this.resetForm();
+                this.showToast('Error', error.body.message, 'error');
+            }
         }
     }
 

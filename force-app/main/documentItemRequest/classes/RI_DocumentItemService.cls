@@ -279,6 +279,15 @@ public without sharing class RI_DocumentItemService {
     }
 
     /**
+     * @description Mark document item as waiver requested
+     * @param itemId Document_Item__c ID
+     * @param waiverSubmissionId Waiver submission ID (same as eSign submission ID)
+     */
+    public static void markAsWaiverRequested(Id itemId, String waiverSubmissionId) {
+        updateESignStatus(itemId, waiverSubmissionId, 'Sent');
+    }
+
+    /**
      * @description Update Document_Item__c status from e-sign webhook
      * @param eSignSubmissionId E-Sign submission ID
      * @param status New status from webhook

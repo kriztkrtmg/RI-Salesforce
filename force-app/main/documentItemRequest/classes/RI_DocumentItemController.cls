@@ -197,6 +197,16 @@ public with sharing class RI_DocumentItemController {
     }
 
     /**
+     * @description Mark document item as waiver requested
+     * @param itemId Document_Item__c ID
+     * @param waiverSubmissionId Waiver submission ID
+     */
+    @AuraEnabled
+    public static void markAsWaiverRequested(Id itemId, String waiverSubmissionId) {
+        RI_DocumentItemService.markAsWaiverRequested(itemId, waiverSubmissionId);
+    }
+
+    /**
      * @description Update document status with reason note
      * @param itemId Document_Item__c ID
      * @param status New status value

@@ -414,11 +414,19 @@
   border-radius: 5px;
 }
 
-.row-action-button_secondary:hover {
+/* Disabled state for secondary buttons (visual only, still clickable) */
+.row-action-button_disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #f3f3f3;
+  border-color: #cccccc;
+}
+
+/* .row-action-button_secondary:hover {
   background-color: #bee6fb;
   border: 1px solid #000000;
   border: none;
-}
+} */
 
 /* Small rounded icon-only action buttons (upload, delete, etc.) */
 .row-icon-actions {
