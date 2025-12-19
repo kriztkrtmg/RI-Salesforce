@@ -147,7 +147,7 @@ public without sharing class RI_DocumentReminderService {
 
             // Get policy with account
             VRNA__Policy__c policy = [
-                SELECT VRNA__Account__c, VRNA__Account__r.VRNA__Email__c
+                SELECT Id, VRNA__Account__c
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
                 LIMIT 1
@@ -157,16 +157,11 @@ public without sharing class RI_DocumentReminderService {
                 return null;
             }
 
-            String accountEmail = policy.VRNA__Account__r.VRNA__Email__c;
-            if (String.isBlank(accountEmail)) {
-                return null;
-            }
-
             // Get latest created contact with matching email
             List<Contact> contacts = [
                 SELECT Id, Email, AccountId
                 FROM Contact
-                WHERE AccountId = :policy.VRNA__Account__c AND Email = :accountEmail
+                WHERE AccountId = :policy.VRNA__Account__c
                 ORDER BY CreatedDate DESC
                 LIMIT 1
             ];
