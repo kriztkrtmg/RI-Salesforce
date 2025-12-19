@@ -71,6 +71,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     @api preselectedPolicyId;
     @api preservedPolicyFormData;
     @api isReadOnlyMode = false;
+    @api isInModal = false;
+    
+    get bottomNavigationClass() {
+        return this.isInModal ? 'bottom-navigation in-modal' : 'bottom-navigation';
+    }
     @track selectedPolicy = null;
     
     // Selected policy message tracking

@@ -47,6 +47,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @track agencyName ='';
     @track garagingAddress = '';
     @track recordFields = [];
+    @track isLoading = false;
 
     currentUserEmail = '';
     currentUserName = '';
@@ -243,7 +244,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
      */
     updateSubmissionButtonState() {
         // Check if all required validations pass
-        this.disallowSubmission = !this.validateInputs(false);
+        // Also disable if loading
+        this.disallowSubmission = !this.validateInputs(false) || this.isLoading;
     }
 
     /**
@@ -388,6 +390,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             return;
         }
 
+        this.isLoading = true; // Start loading
         this.overrideDetails();
 
         const submitterDetails = this.submitters.map(submitter => ({
@@ -421,17 +424,46 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 }
             });
 
-            const parsedResult = JSON.parse(result)[0];
+            const parsedResult = JSON.parse(result);
+            const submission = Array.isArray(parsedResult) ? parsedResult[0] : parsedResult;
+            const submissionId = submission?.submission_id || submission?.id || submission?.submissionId;
             
-            this.resetForm();
-            this.showToast('Success', 
-                `eSign request ${parsedResult.status} successfully to ${parsedResult.email}`, 
-                'success'
-            );
+            if (this.folderName === 'Waivers') {
+                const templateOption = this.templateOptions.find(t => t.value === this.selectedTemplate);
+                this.dispatchEvent(new CustomEvent('waiverrequested', {
+                    bubbles: true,
+                    composed: true,
+                    detail: {
+                        success: true,
+                        submissionId: submissionId,
+                        templateName: templateOption ? templateOption.label : null
+                    }
+                }));
+                return;
+            } else {
+                this.isLoading = false;
+                this.resetForm();
+                this.showToast('Success', 
+                    `eSign request ${parsedResult.status} successfully to ${parsedResult.email}`, 
+                    'success'
+                );
+            }
             
         } catch (error) {
-            this.resetForm();
-            this.showToast('Error', error.body.message, 'error');
+            this.isLoading = false; // Stop loading on error
+            if (this.folderName === 'Waivers') {
+                this.dispatchEvent(new CustomEvent('waiverrequested', {
+                    bubbles: true,
+                    composed: true,
+                    detail: {
+                        success: false,
+                        error: error.body?.message || 'Waiver request failed'
+                    }
+                }));
+            } else {
+                this.resetForm();
+                this.showToast('Error', error.body?.message || 'Request failed', 'error');
+            }
         }
     }
 
@@ -617,5 +649,13 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 element.value = '';
             });
         }
+    }
+
+    /**
+     * @description Stops the loading state (called by parent when done)
+     */
+    @api
+    stopLoading() {
+        this.isLoading = false;
     }
 }

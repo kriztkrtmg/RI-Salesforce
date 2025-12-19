@@ -116,11 +116,73 @@ public with sharing class RI_QuickSubmissionPolicyHelper {
      * @param department - Department of the policy
      */
     private static void handlePolicyInsertOrUpdate(VRNA__Policy__c policy, String department) {
+        Boolean isInsert = false;
         if (Schema.sObjectType.VRNA__Policy__c.isCreateable() && policy.Id == null) {
             setPolicyDefaults(policy, department);
             insert policy;
+            isInsert = true;
         } else if (Schema.sObjectType.VRNA__Policy__c.isUpdateable() && policy.Id != null) {
             update policy;
+        }
+
+        // Create Proposed Carrier after policy is inserted/updated
+        if (policy.Id != null) {
+            createProposedCarrierIfNeeded(policy, isInsert);
+        }
+    }
+
+    /**
+     * @description Creates Proposed Carrier if conditions are met
+     * @param policy - Policy record
+     * @param isInsert - Whether this is a new insert or an update
+     */
+    private static void createProposedCarrierIfNeeded(VRNA__Policy__c policy, Boolean isInsert) {
+        try {
+            // Check if Issuing Carrier and Initial Premium are present
+            if (
+                String.isBlank(policy.VRNA__Issuing_Carrier__c) ||
+                policy.VRNA__Initial_Premium_Amount__c == null ||
+                policy.VRNA__Initial_Premium_Amount__c == 0
+            ) {
+                return; // Skip creation if required fields are missing
+            }
+
+            // For updates, check if there's already a Proposed Carrier with Status = 'Won'
+            if (!isInsert) {
+                if (!Schema.sObjectType.Proposed_Carrier__c.isAccessible()) {
+                    return; // Can't read, skip creation
+                }
+
+                List<Proposed_Carrier__c> existingProposedCarriers = [
+                    SELECT Id
+                    FROM Proposed_Carrier__c
+                    WHERE Policy__c = :policy.Id AND Status__c = 'Won'
+                    LIMIT 1
+                ];
+
+                // If there's already a 'Won' status Proposed Carrier, don't create (avoid duplicates)
+                if (!existingProposedCarriers.isEmpty()) {
+                    return;
+                }
+            }
+
+            // Create Proposed Carrier
+            if (!Schema.sObjectType.Proposed_Carrier__c.isCreateable()) {
+                return; // Can't create, skip
+            }
+
+            Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
+            proposedCarrier.Policy__c = policy.Id;
+            proposedCarrier.Carrier_Name__c = policy.VRNA__Issuing_Carrier__c;
+            proposedCarrier.Status__c = 'Won';
+            proposedCarrier.Premium__c = policy.VRNA__Initial_Premium_Amount__c;
+            proposedCarrier.Policy_Term__c = policy.Policy_Term__c;
+
+            insert proposedCarrier;
+        } catch (Exception e) {
+            // Log error but don't throw - allow policy creation/update to continue
+            Logger.debug('Error creating Proposed Carrier: ' + e.getMessage());
+            Logger.saveLog();
         }
     }
 

@@ -1,7 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getActivities from '@salesforce/apex/RI_ActivityTimelineController.getActivities';
-import getPriorPolicyActivities from '@salesforce/apex/RI_ActivityTimelineController.getPriorPolicyActivities';
 
 const TYPE_ICONS = {
     Task: 'standard:task',
@@ -83,14 +82,9 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     async loadActivities() {
         this.isLoading = true;
         this.allActivities = [];
-        let activities = [];
         try {
-            activities = await getActivities({ recordId: this.recordId });
-            // If Policy, get prior activities
-            if (this.recordId && this.recordId.startsWith('a0')) {
-                const prior = await getPriorPolicyActivities({ policyId: this.recordId });
-                activities = activities.concat(prior);
-            }
+            // Only get activities for the current record
+            const activities = await getActivities({ recordId: this.recordId });
             this.allActivities = activities;
             this.groupActivities();
         } catch (e) {

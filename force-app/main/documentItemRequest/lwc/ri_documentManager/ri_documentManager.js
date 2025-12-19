@@ -21,6 +21,7 @@ import markAsRequested from '@salesforce/apex/RI_DocumentItemController.markAsRe
 import markAsCancelledWithReason from '@salesforce/apex/RI_DocumentItemController.markAsCancelledWithReason';
 import updateDocumentStatusWithReason from '@salesforce/apex/RI_DocumentItemController.updateDocumentStatusWithReason';
 import markAsESignRequested from '@salesforce/apex/RI_DocumentItemController.markAsESignRequested';
+import markAsWaiverRequested from '@salesforce/apex/RI_DocumentItemController.markAsWaiverRequested';
 import fetchAndCreateDocumentItemsFromVdocs from '@salesforce/apex/RI_DocumentItemController.fetchAndCreateDocumentItemsFromVdocs';
 
 // VDocs Upload
@@ -29,9 +30,12 @@ import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUpload
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
 import getSynergyVDocsBaseUrl from '@salesforce/apex/RI_DocumentUploadController.getSynergyVDocsBaseUrl';
+import isEAndOEvent from '@salesforce/apex/RI_DocumentUploadController.isEAndOEvent';
 
 // E-Sign
 import recallSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.recallSubmission';
+import getReminderInfo from '@salesforce/apex/RI_DocumentReminderService.getReminderInfo';
+import sendReminder from '@salesforce/apex/RI_DocumentReminderService.sendReminder';
 
 const ENABLE_PREVIEW_LIST = ['jpeg', 'jpg', 'pdf', 'png'];
 
@@ -41,6 +45,11 @@ export default class Ri_documentManager extends LightningElement {
     @api showBackButton = false;
     @api isSubmitting = false;
     @api showNavigationFooter = false;  // Control visibility of Complete Submission and Back buttons
+    @api isInModal = false;  // Flag to indicate if component is inside a modal
+    
+    get bottomNavigationClass() {
+        return this.isInModal ? 'bottom-navigation in-modal' : 'bottom-navigation';
+    }
 
     @track documentMappers = [];      // From Document_Mapper__c
     @track documentItems = [];        // From Document_Item__c (single source of truth)
@@ -56,6 +65,9 @@ export default class Ri_documentManager extends LightningElement {
     @track showNotesModal = false;
     @track selectedDocumentNotes = '';
     @track isLoading = false;
+    @track showReminderModal = false;
+    @track reminderDocumentItem = null;
+    @track reminderInfo = null;
     @track selectedDocumentIds = []; // For bulk request
     @track selectedRequestGenCodes = []; // For document request modal preselection
     @track preselectedUploadGenCode = null; // For upload modal document type preselection
@@ -78,11 +90,19 @@ export default class Ri_documentManager extends LightningElement {
     connectedCallback() {
         this._boundHandleGlobalClick = this.handleGlobalClick.bind(this);
         window.addEventListener('click', this._boundHandleGlobalClick);
+        
+        // Add explicit event listener for onesignrequested event as backup
+        // The HTML attribute binding should work, but this ensures we catch the event
+        this._boundHandleESignRequested = this.handleESignRequested.bind(this);
+        this.addEventListener('onesignrequested', this._boundHandleESignRequested);
     }
 
     disconnectedCallback() {
         if (this._boundHandleGlobalClick) {
             window.removeEventListener('click', this._boundHandleGlobalClick);
+        }
+        if (this._boundHandleESignRequested) {
+            this.removeEventListener('onesignrequested', this._boundHandleESignRequested);
         }
     }
 
@@ -188,8 +208,15 @@ export default class Ri_documentManager extends LightningElement {
             this.documentItems = data;
             this.error = undefined;
             
-            // If no document items found and we haven't checked vdocs yet, fetch from vdocs
-            if (data.length === 0 && !this.hasCheckedVdocs && this.recordId && this.parentType) {
+            // Load submitters for eSign items to compute display status
+            this.loadESignSubmittersForStatusCheck(data).then(() => {
+                // Force re-render after submitters are loaded by updating the Map reference
+                this.submittersByDocId = new Map(this.submittersByDocId);
+            });
+            
+            // Always check VDocs on first load to sync any new documents
+            // This will create items for VDocs documents that don't have a matching VDocs_Document_ID__c
+            if (!this.hasCheckedVdocs && this.recordId && this.parentType) {
                 this.hasCheckedVdocs = true;
                 this.fetchAndCreateFromVdocs();
             }
@@ -311,24 +338,77 @@ export default class Ri_documentManager extends LightningElement {
                     return false;
                 });
 
-                const status = item ? item.Status__c : 'Pending';
+                let status = item ? item.Status__c : 'Pending';
                 const isUploading = this.uploadingDocuments.includes(mapper._tempId);
-                const lastUpdated = item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate;
-                // For E-Sign Requested, use Request_Date__c if available, otherwise fallback to CreatedDate
-                const requestDateForEsign = status === 'E-Sign Requested' 
-                    ? (item?.Request_Date__c || item?.CreatedDate)
-                    : item?.Request_Date__c;
+                
+                // For eSign items (including waivers), compute display status based on submission statuses
+                // Check submitters if item has ESign_Submission_ID__c and is in eSign/waiver status OR is a waiver with any status
+                if (item?.ESign_Submission_ID__c) {
+                    const isESignOrWaiverStatus = status === 'In Progress' || status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Waiver Requested' || status === 'Waiver In Progress' || status === 'Waiver Completed';
+                    const isWaiver = item?.Source__c === 'Waiver';
+                    
+                    // Check submitters if it's an eSign/waiver status OR if it's a waiver (even with Pending status)
+                    if (isESignOrWaiverStatus || (isWaiver && status === 'Pending')) {
+                        const submitters = this.submittersByDocId.get(mapper._tempId) || [];
+                        if (submitters.length > 0) {
+                            const allCompleted = submitters.every(sub => 
+                                sub.Status__c === 'Completed' || sub.Status__c === 'completed'
+                            );
+                            if (allCompleted) {
+                                // For waivers, check Source__c - if 'Waiver', show 'Received' (like eSign), otherwise 'Waiver Completed'
+                                if (isWaiver) {
+                                    // Check Source__c to determine if it should show as 'Received'
+                                    if (item?.Source__c === 'Waiver') {
+                                        status = 'Received';
+                                    } else {
+                                        status = 'Waiver Completed';
+                                    }
+                                } else {
+                                    status = 'E-Sign Completed';
+                                }
+                            } else {
+                                // For waivers, use 'Waiver In Progress', for eSign use 'E-Sign In Progress'
+                                if (isWaiver) {
+                                    status = 'Waiver In Progress';
+                                } else {
+                                    status = 'E-Sign In Progress';
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Always use Request_Date__c for display if available for eSign, waiver, and Requested statuses
+                const displayDate = (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Waiver Requested' || status === 'Waiver In Progress' || status === 'Waiver Completed' || status === 'Received' || status === 'Requested') && item?.Request_Date__c
+                    ? item.Request_Date__c
+                    : (item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate);
+                
+                const lastUpdated = displayDate;
+                const requestDateForEsign = item?.Request_Date__c;
                 
                 const daysPending = this.calculateDaysPending(requestDateForEsign, status);
                 const daysPendingText = this.getDaysPendingText(requestDateForEsign, status);
-                const showDaysPending = (status === 'Requested' || status === 'E-Sign Requested') && requestDateForEsign;
+                // Show requested date if Request_Date__c has a value, regardless of status
+                const showDaysPending = !!requestDateForEsign;
                 const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
-                // Check if this document has e-sign submitters
+                // Check if this document has e-sign submitters (including waivers)
                 const hasESignSubmitters = item?.ESign_Submission_ID__c &&
-                    (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined');
+                    (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined' ||
+                     status === 'Waiver Requested' || status === 'Waiver In Progress' || status === 'Waiver Completed');
                 const isExpanded = this.expandedDocuments.has(mapper._tempId);
-                const submitters = this.submittersByDocId.get(mapper._tempId) || [];
+                // Try both mapper tempId and item.Id as keys to get submitters
+                const submitters = this.submittersByDocId.get(mapper._tempId) || 
+                                  this.submittersByDocId.get(item?.Id) || 
+                                  [];
+                
+                // Check if any submission is completed (for showing download button and hiding cancel button)
+                // Use case-insensitive check and also check for exact match
+                const hasCompletedSubmission = submitters.length > 0 && submitters.some(sub => {
+                    const status = sub.Status__c;
+                    return status === 'Completed' || status === 'completed' || 
+                           (status && status.toLowerCase() === 'completed');
+                });
 
                 const doc = {
                     ...mapper,
@@ -345,18 +425,27 @@ export default class Ri_documentManager extends LightningElement {
                     uploadedFileName: item?.Uploaded_File_Name__c,
                     truncatedFileName: this.truncateFileName(item?.Uploaded_File_Name__c),
                     vdocsDocId: item?.VDocs_Document_ID__c,
-                    isRequired: item?.Is_Required__c || false,
+                    isRequired: mapper.isRequired ?? item?.Is_Required__c ?? false,
                     isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
                     canPreview: this.canPreviewDocument(item?.Uploaded_File_Name__c),
                     eSignSubmissionId: item?.ESign_Submission_ID__c,
+                    eSignDocumentUrl: item?.ESign_Document_URL__c, // Use URL from document item
+                    isESignDocument: !!(item?.ESign_Submission_ID__c) && item?.Source__c !== 'Waiver',
+                    isWaiverDocument: !!(item?.ESign_Submission_ID__c) && item?.Source__c === 'Waiver',
                     notes: item?.Notes__c,
                     hasNotes: item?.Notes__c && item.Notes__c.trim().length > 0,
                     isPending: status === 'Pending',
                     isUploading: isUploading,
-                    isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
+                    isUploaded: status === 'Uploaded' || status === 'E-Sign Completed' || status === 'Waiver Completed' || status === 'Received',
+                    // For eSign in progress, show download if any submission is completed
+                    canDownloadESign: (status === 'E-Sign In Progress' || status === 'In Progress') && hasCompletedSubmission && item?.Source__c !== 'Waiver',
+                    // For waiver in progress, show download if any submission is completed
+                    canDownloadWaiver: (status === 'E-Sign In Progress' || status === 'In Progress' || status === 'Waiver In Progress') && hasCompletedSubmission && item?.Source__c === 'Waiver',
                     isRequested: status === 'Requested',
-                    isESignRequested: status === 'E-Sign Requested',
-                    isESignInProgress: status === 'E-Sign In Progress',
+                    isESignRequested: status === 'E-Sign Requested' && item?.Source__c !== 'Waiver',
+                    isESignInProgress: status === 'E-Sign In Progress' && item?.Source__c !== 'Waiver',
+                    isWaiverRequested: status === 'E-Sign Requested' && item?.Source__c === 'Waiver',
+                    isWaiverInProgress: (status === 'E-Sign In Progress' || status === 'Waiver In Progress') && item?.Source__c === 'Waiver',
                     isDeclined: status === 'Declined',
                     isCancelled: status === 'Cancelled',
                     isDeleted: status === 'Deleted',
@@ -372,7 +461,10 @@ export default class Ri_documentManager extends LightningElement {
                     isExpanded: isExpanded,
                     submitters: submitters,
                     expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
-                    isMenuOpen: this.openActionMenuId === mapper._tempId
+                    isMenuOpen: this.openActionMenuId === mapper._tempId,
+                    canCancelESign: !hasCompletedSubmission && item?.Source__c !== 'Waiver', // Show cancel only if none of the submissions are completed and not a waiver
+                    cancelButtonClass: `row-action-button row-action-button_single row-action-button_secondary${!hasCompletedSubmission ? '' : ' row-action-button_disabled'}`,
+                    cancelButtonTitle: !hasCompletedSubmission ? "Cancel E-Sign Request" : "Cancel E-Sign Request (Cannot cancel - Submission in progress)"
                 };
 
                 // Use itemId as key if exists, otherwise mapper tempId
@@ -390,23 +482,73 @@ export default class Ri_documentManager extends LightningElement {
                 }
 
                 // This is a document without a mapper (e.g., manually uploaded)
-                const status = item.Status__c;
-                const lastUpdated = item.Upload_Date__c || item.Request_Date__c || item.CreatedDate;
-                // For E-Sign Requested, use Request_Date__c if available, otherwise fallback to CreatedDate
-                const requestDateForEsign = status === 'E-Sign Requested' 
-                    ? (item.Request_Date__c || item.CreatedDate)
-                    : item.Request_Date__c;
+                let status = item.Status__c;
+                
+                // For eSign items (including waivers), compute display status based on submission statuses
+                // Check submitters if item has ESign_Submission_ID__c and is in eSign/waiver status OR is a waiver with any status
+                if (item.ESign_Submission_ID__c) {
+                    const isESignOrWaiverStatus = status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Waiver Requested' || status === 'Waiver In Progress' || status === 'Waiver Completed';
+                    const isWaiver = item.Source__c === 'Waiver';
+                    
+                    // Check submitters if it's an eSign/waiver status OR if it's a waiver (even with Pending status)
+                    if (isESignOrWaiverStatus || (isWaiver && status === 'Pending')) {
+                        const submitters = this.submittersByDocId.get(item.Id) || [];
+                        if (submitters.length > 0) {
+                            const allCompleted = submitters.every(sub => 
+                                sub.Status__c === 'Completed' || sub.Status__c === 'completed'
+                            );
+                            if (allCompleted) {
+                                // For waivers, check Source__c - if 'Waiver', show 'Received' (like eSign), otherwise 'Waiver Completed'
+                                if (isWaiver) {
+                                    // Check Source__c to determine if it should show as 'Received'
+                                    if (item.Source__c === 'Waiver') {
+                                        status = 'Received';
+                                    } else {
+                                        status = 'Waiver Completed';
+                                    }
+                                } else {
+                                    status = 'E-Sign Completed';
+                                }
+                            } else {
+                                // For waivers, use 'Waiver In Progress', for eSign use 'E-Sign In Progress'
+                                if (isWaiver) {
+                                    status = 'Waiver In Progress';
+                                } else {
+                                    status = 'E-Sign In Progress';
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Always use Request_Date__c for display if available for eSign and Requested statuses
+                const displayDate = (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Requested') && item.Request_Date__c
+                    ? item.Request_Date__c
+                    : (item.Upload_Date__c || item.Request_Date__c || item.CreatedDate);
+                
+                const lastUpdated = displayDate;
+                const requestDateForEsign = item.Request_Date__c;
                 
                 const daysPending = this.calculateDaysPending(requestDateForEsign, status);
                 const daysPendingText = this.getDaysPendingText(requestDateForEsign, status);
-                const showDaysPending = (status === 'Requested' || status === 'E-Sign Requested') && requestDateForEsign;
+                // Show requested date if Request_Date__c has a value, regardless of status
+                const showDaysPending = !!requestDateForEsign;
                 const daysPendingClass = daysPending !== null && daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
-                // Check if this document has e-sign submitters
+                // Check if this document has e-sign submitters (including waivers)
                 const hasESignSubmitters = item.ESign_Submission_ID__c &&
-                    (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined');
+                    (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined' ||
+                     status === 'Waiver Requested' || status === 'Waiver In Progress' || status === 'Waiver Completed');
                 const isExpanded = this.expandedDocuments.has(item.Id);
                 const submitters = this.submittersByDocId.get(item.Id) || [];
+                
+                // Check if any submission is completed (for showing download button and hiding cancel button)
+                // Use case-insensitive check and also check for exact match
+                const hasCompletedSubmission = submitters.length > 0 && submitters.some(sub => {
+                    const status = sub.Status__c;
+                    return status === 'Completed' || status === 'completed' || 
+                           (status && status.toLowerCase() === 'completed');
+                });
 
                 const doc = {
                     _tempId: item.Id, // Use item ID as temp ID
@@ -419,6 +561,7 @@ export default class Ri_documentManager extends LightningElement {
                     isCustomerFacing: !item.Is_Internal__c,
                     needsESign: item.Needs_ESign__c || false,
                     isRequired: item.Is_Required__c || false,
+                    isApplicableForAllTypes: null, // Items without mappers don't have this field
                     parentFieldApiName: item.Parent_Field_API_Name__c,
                     agentLabel: item.Agent_Document_Label__c,
                     customerLabel: item.Customer_Document_Label__c,
@@ -435,13 +578,23 @@ export default class Ri_documentManager extends LightningElement {
                     canPreview: this.canPreviewDocument(item.Uploaded_File_Name__c),
                     isInternal: item.Is_Internal__c,
                     eSignSubmissionId: item.ESign_Submission_ID__c,
+                    eSignDocumentUrl: item.ESign_Document_URL__c, // Use URL from document item
+                    isESignDocument: !!(item.ESign_Submission_ID__c) && item.VDocs_GenCode__c !== 'WAIVER',
+                    isWaiverDocument: !!(item.ESign_Submission_ID__c) && item.Source__c === 'Waiver',
                     notes: item.Notes__c,
                     hasNotes: item.Notes__c && item.Notes__c.trim().length > 0,
                     isPending: status === 'Pending',
                     isUploading: false,
-                    isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
+                    isUploaded: status === 'Uploaded' || status === 'E-Sign Completed' || status === 'Waiver Completed' || status === 'Received',
+                    // For eSign in progress, show download if any submission is completed
+                    canDownloadESign: (status === 'E-Sign In Progress' || status === 'In Progress') && hasCompletedSubmission && item.VDocs_GenCode__c !== 'WAIVER',
+                    // For waiver in progress, show download if any submission is completed
+                    canDownloadWaiver: (status === 'E-Sign In Progress' || status === 'In Progress' || status === 'Waiver In Progress') && hasCompletedSubmission && item.Source__c === 'Waiver',
                     isRequested: status === 'Requested',
-                    isESignRequested: status === 'E-Sign Requested',
+                    isESignRequested: status === 'E-Sign Requested' && item.VDocs_GenCode__c !== 'WAIVER',
+                    isESignInProgress: status === 'E-Sign In Progress' && item.VDocs_GenCode__c !== 'WAIVER',
+                    isWaiverRequested: status === 'E-Sign Requested' && item.Source__c === 'Waiver',
+                    isWaiverInProgress: (status === 'E-Sign In Progress' || status === 'Waiver In Progress') && item.Source__c === 'Waiver',
                     isDeclined: status === 'Declined',
                     isCancelled: status === 'Cancelled',
                     isDeleted: status === 'Deleted',
@@ -457,7 +610,10 @@ export default class Ri_documentManager extends LightningElement {
                     isExpanded: isExpanded,
                     submitters: submitters,
                     expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
-                    isMenuOpen: this.openActionMenuId === item.Id
+                    isMenuOpen: this.openActionMenuId === item.Id,
+                    canCancelESign: !hasCompletedSubmission && item.VDocs_GenCode__c !== 'WAIVER', // Show cancel only if none of the submissions are completed and not a waiver
+                    cancelButtonClass: `row-action-button row-action-button_single row-action-button_secondary${!hasCompletedSubmission ? '' : ' row-action-button_disabled'}`,
+                    cancelButtonTitle: !hasCompletedSubmission ? "Cancel E-Sign Request" : "Cancel E-Sign Request (Cannot cancel - Submission in progress)"
                 };
 
                 documentsMap.set(item.Id, doc);
@@ -467,13 +623,41 @@ export default class Ri_documentManager extends LightningElement {
         // Convert map to array and sort
         const documents = Array.from(documentsMap.values());
 
+        // Helper function to get document priority for sorting
+        const getDocumentPriority = (doc) => {
+            // 0. SIGNAPP gen code (highest priority)
+            const genCode = (doc.genCode || '').toUpperCase();
+            if (genCode === 'SIGNAPP') return 0;
+            
+            // 1. Mandatory Document Type (Is_Required__c = true)
+            if (doc.isRequired) return 1;
+            
+            // 2. Document type configured for E-Sign (Esign_Requested__c = true)
+            if (doc.needsESign) return 2;
+            
+            // 3. Customer Facing Document Type (Customer_Facing__c = true)
+            if (doc.isCustomerFacing) return 3;
+            
+            // 4. Document Type Configured for that LOB (Is_Applicable_For_All_Types__c = false)
+            if (doc.isApplicableForAllTypes === false) return 4;
+            
+            // 5. Other Document Type (gen code OTH)
+            if (genCode === 'OTH') return 5;
+            
+            // Default: documents that don't match any category
+            return 6;
+        };
+
         documents.sort((a, b) => {
-            if (a.isCustomerFacing !== b.isCustomerFacing) {
-                return b.isCustomerFacing - a.isCustomerFacing;
+            const priorityA = getDocumentPriority(a);
+            const priorityB = getDocumentPriority(b);
+            
+            // First, sort by priority
+            if (priorityA !== priorityB) {
+                return priorityA - priorityB;
             }
-            if (a.isRequired !== b.isRequired) {
-                return b.isRequired - a.isRequired;
-            }
+            
+            // Within same priority, sort alphabetically by name
             return a.name.localeCompare(b.name);
         });
 
@@ -580,15 +764,24 @@ export default class Ri_documentManager extends LightningElement {
                 return doc?.displayNameForType || doc?.name || genCode;
             };
             
+            const mapperForGenCode = this.documentMappers.find(m => m.genCode === genCode);
+            const mapperIsRequired = mapperForGenCode?.isRequired || false;
+            
             // Mark first document in each group
             const documentsWithGroupInfo = docs.map((doc, index) => {
-                const isFirst = isGroup && index === 0;
+                const isFirst = !isGroup || (isGroup && index === 0);
+                // For single documents (not a group) or group header (first document), use mapper's isRequired
+                const shouldUseMapperIsRequired = !isGroup || (isGroup && index === 0);
+                const finalIsRequired = shouldUseMapperIsRequired ? mapperIsRequired : doc.isRequired;
+               
                 return {
                     ...doc,
-                    isFirstInGroup: isFirst,
+                    isFirstInGroup: isFirst, // true for single documents OR first document in a group
+                    isGroup: isGroup, // Track if this is actually a group (more than 1 document)
                     groupGenCode: genCode,
                     groupDisplayName: getDisplayName(genCode, docs[0]),
                     groupCount: docs.length,
+                    isRequired: finalIsRequired,
                     // Show first document if it's a group (even when collapsed), or show all if expanded or single doc
                     shouldShow: !isGroup || index === 0 || isExpanded
                 };
@@ -606,16 +799,45 @@ export default class Ri_documentManager extends LightningElement {
             };
         });
         
-        // Sort groups: OTH (Other Document) should be last
+        // Helper function to get group priority for sorting
+        const getGroupPriority = (group) => {
+            // Get the first document in the group to determine priority
+            const firstDoc = group.documents[0];
+            
+            // 0. SIGNAPP gen code (highest priority)
+            const genCode = (group.genCode || '').toUpperCase();
+            if (genCode === 'SIGNAPP') return 0;
+            
+            // 1. Mandatory Document Type (Is_Required__c = true)
+            if (firstDoc.isRequired) return 1;
+            
+            // 2. Document type configured for E-Sign (Esign_Requested__c = true)
+            if (firstDoc.needsESign) return 2;
+            
+            // 3. Customer Facing Document Type (Customer_Facing__c = true)
+            if (firstDoc.isCustomerFacing) return 3;
+            
+            // 4. Document Type Configured for that LOB (Is_Applicable_For_All_Types__c = false)
+            if (firstDoc.isApplicableForAllTypes === false) return 4;
+            
+            // 5. Other Document Type (gen code OTH)
+            if (genCode === 'OTH') return 5;
+            
+            // Default: groups that don't match any category
+            return 6;
+        };
+
+        // Sort groups by priority, then alphabetically
         return groupedArray.sort((a, b) => {
-            const aIsOTH = a.genCode === 'OTH' || a.genCode === 'oth';
-            const bIsOTH = b.genCode === 'OTH' || b.genCode === 'oth';
+            const priorityA = getGroupPriority(a);
+            const priorityB = getGroupPriority(b);
             
-            // If one is OTH and the other isn't, OTH goes last
-            if (aIsOTH && !bIsOTH) return 1;
-            if (!aIsOTH && bIsOTH) return -1;
+            // First, sort by priority
+            if (priorityA !== priorityB) {
+                return priorityA - priorityB;
+            }
             
-            // Otherwise, sort alphabetically by display name
+            // Within same priority, sort alphabetically by display name
             return a.displayName.localeCompare(b.displayName);
         });
     }
@@ -690,6 +912,10 @@ export default class Ri_documentManager extends LightningElement {
                 return wasRequested ? 'status-received' : 'status-uploaded';
             case 'E-Sign Completed':
                 return 'status-received';
+            case 'Received':
+                return 'status-received';
+            case 'E-Sign Completed':
+                return 'status-received';
             case 'Requested':
                 return 'status-requested';
             case 'E-Sign Requested':
@@ -716,12 +942,14 @@ export default class Ri_documentManager extends LightningElement {
                 return wasRequested ? 'Received' : 'Uploaded';
             case 'E-Sign Completed':
                 return 'Received';
+            case 'Received':
+                return 'Received';
             case 'Requested':
                 return 'Requested';
             case 'E-Sign Requested':
-                return 'E-Sign Requested';
+                return 'Requested';
             case 'E-Sign In Progress':
-                return 'E-Sign In Progress';
+                return 'In Progress';
             case 'Uploading':
                 return 'Uploading...';
             case 'Declined':
@@ -757,7 +985,7 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     getDaysPendingText(requestDate, status) {
-        if (!requestDate || (status !== 'Requested' && status !== 'E-Sign Requested')) {
+        if (!requestDate) {
             return null;
         }
 
@@ -928,30 +1156,162 @@ export default class Ri_documentManager extends LightningElement {
 
     // Called after e-sign submission is created
     async handleESignRequested(event) {
+        console.log('@@handleESignRequested called', event.detail);
         const { success, documentType, submissionId, error } = event.detail || {};
 
+        // Get reference to inner eSign component
+        const eSignComponent = this.template.querySelector('c-ri-_-docu-seal-template-builder');
+
+        // Helper to close both modals
+        const closeModals = () => {
+            // Close inner modal first
+            if (eSignComponent && typeof eSignComponent.closeModal === 'function') {
+                console.log('@@Closing inner eSign modal');
+                eSignComponent.closeModal();
+            }
+            
+            // Close outer modal and reset state
+            this.isLoading = false;
+            this.showEsignModal = false;
+            this.preselectedEsignDocumentType = null;
+            this.disableEsignDocumentTypeSelection = false;
+        };
+
         if (success && documentType) {
+            // Show loading while we process the eSign request
+            this.isLoading = true;
+
             try {
                 const documentData = this.allDocumentTypes.find(doc => doc.name === documentType);
+                console.log('@@Found documentData:', documentData, 'for documentType:', documentType);
 
                 if (!documentData) {
+                    console.warn('@@Document data not found, closing modals anyway');
+                    closeModals();
                     this.showToast('Error', `Unable to locate document entry for ${documentType}`, 'error');
                     return;
                 }
+                
                 const itemId = await this.ensureDocumentItemExists(documentData, 'E-Sign');
+                console.log('@@Document item ID:', itemId);
+                
                 await markAsESignRequested({
                     itemId: itemId,
                     eSignSubmissionId: submissionId || null
                 });
+                console.log('@@Marked as eSign requested');
 
                 await refreshApex(this.wiredDocumentItemsResult);
-                this.showToast('Success', 'E-Sign request sent successfully', 'success');
-                this.handleCloseEsignModal();
+                console.log('@@Refreshed document items');
+                
+                // Get document label before closing
+                const documentLabel = documentData.name || documentType;
+                
+                // Use setTimeout to batch all updates in the same render cycle
+                setTimeout(() => {
+                    closeModals();
+                    this.showToast('Success', `${documentLabel} eSign request sent successfully`, 'success');
+                }, 0);
             } catch (err) {
+                closeModals();
                 this.showToast('Error', `Failed to update document for e-sign request: ${err.message}`, 'error');
             }
         } else if (error) {
+            console.error('@@E-sign request failed:', error);
+            closeModals();
             this.showToast('Error', `E-sign request failed: ${error}`, 'error');
+        } else {
+            // No success, no error - something unexpected happened
+            console.warn('@@Unexpected state in handleESignRequested:', event.detail);
+            closeModals();
+            this.showToast('Error', 'E-sign request completed but with unexpected state', 'error');
+        }
+    }
+
+    // Called after waiver submission is created
+    async handleWaiverRequested(event) {
+        const { success, submissionId, templateName, error } = event.detail || {};
+
+        if (success && submissionId) {
+            // Show loading while we process the waiver request
+            this.isLoading = true;
+
+            try {
+                console.log('@@Waiver requested - submissionId:', submissionId, 'templateName:', templateName);
+                
+                // For waivers, we need to find or create a document item
+                // Since waiver doesn't have a specific document type in the mapper,
+                // we'll create a generic waiver document item
+                // First, try to find an existing waiver document item
+                // Check by Source__c === 'Waiver' instead of genCode
+                let documentData = this.allDocumentTypes.find(doc => {
+                    // Check if it's a waiver by looking at the item's Source__c
+                    const item = this.documentItems?.find(item => item.Id === doc.itemId);
+                    return (item?.Source__c === 'Waiver') || doc.name?.toLowerCase().includes('waiver');
+                });
+
+                console.log('@@Found existing waiver document:', documentData);
+
+                // If no existing waiver document found, create a new one
+                let itemId;
+                if (!documentData) {
+                    console.log('@@Creating new waiver document item');
+                    // Create a document item for waiver
+                    itemId = await this.ensureDocumentItemExists({
+                        genCode: 'WAIVER',
+                        name: templateName || 'Waiver Form',
+                        needsESign: false,
+                        isRequired: false,
+                        isCustomerFacing: true,
+                        itemId: null // Ensure we create a new one
+                    }, 'Waiver');
+                    console.log('@@Created waiver document item with ID:', itemId);
+                } else {
+                    console.log('@@Using existing waiver document item:', documentData.itemId);
+                    itemId = await this.ensureDocumentItemExists(documentData, 'Waiver');
+                }
+                
+                // Mark as waiver requested (this updates status and sets submission ID)
+                console.log('@@Marking waiver as requested - itemId:', itemId, 'submissionId:', submissionId);
+                await markAsWaiverRequested({
+                    itemId: itemId,
+                    waiverSubmissionId: submissionId
+                });
+                console.log('@@Waiver marked as requested successfully');
+
+                // Refresh to show the new/updated document
+                await refreshApex(this.wiredDocumentItemsResult);
+                console.log('@@Refreshed document items');
+                
+                // Use setTimeout to batch all updates in the same render cycle
+                setTimeout(() => {
+                    // Stop inner modal loading first
+                    const waiverComponent = this.template.querySelector('c-ri-_-docu-seal-submission-handler');
+                    if (waiverComponent) {
+                        waiverComponent.stopLoading();
+                    }
+                    // Do all three simultaneously: stop loading, close modal, show success
+                    this.isLoading = false;
+                    this.showWaiverModal = false;
+                    this.showToast('Success', `Waiver request sent successfully`, 'success');
+                }, 0);
+            } catch (err) {
+                // Stop inner modal loading on error
+                const waiverComponent = this.template.querySelector('c-ri-_-docu-seal-submission-handler');
+                if (waiverComponent) {
+                    waiverComponent.stopLoading();
+                }
+                this.isLoading = false;
+                this.showToast('Error', `Failed to update document for waiver request: ${err.message}`, 'error');
+            }
+        } else if (error) {
+            // Stop inner modal loading on error
+            const waiverComponent = this.template.querySelector('c-ri-_-docu-seal-submission-handler');
+            if (waiverComponent) {
+                waiverComponent.stopLoading();
+            }
+            this.isLoading = false;
+            this.showToast('Error', `Waiver request failed: ${error}`, 'error');
         }
     }
 
@@ -978,6 +1338,51 @@ export default class Ri_documentManager extends LightningElement {
     async handlePreviewDocument(event) {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        // For eSign and waiver documents, prefer VDocs URL if available (after upload to VDocs)
+        // Otherwise fall back to eSign completed URL
+        if (documentData?.isESignDocument || documentData?.isWaiverDocument) {
+            // If VDocs ID exists, use VDocs preview (document was uploaded to VDocs after completion)
+            if (documentData?.vdocsDocId) {
+                const fileName = documentData.uploadedFileName || documentData.name;
+                const extension = fileName.split('.').pop().toLowerCase();
+                
+                if (!ENABLE_PREVIEW_LIST.includes(extension)) {
+                    this.showToast('Warning', `${fileName} cannot be previewed. Please download the file.`, 'warning');
+                    return;
+                }
+                
+                this.isLoading = true;
+                try {
+                    const blob = await this.downloadVdocs(documentData.vdocsDocId);
+                    // Determine MIME type from file extension
+                    const mimeTypeMap = {
+                        'pdf': 'application/pdf',
+                        'jpg': 'image/jpeg',
+                        'jpeg': 'image/jpeg',
+                        'png': 'image/png'
+                    };
+                    const fileType = mimeTypeMap[extension] || 'application/pdf';
+                    const previewBlobUrl = URL.createObjectURL(new Blob([blob], { type: fileType }));
+                    window.open(`${previewBlobUrl}#filename=${fileName}`, '_blank');
+                } catch (error) {
+                    console.error('Preview error:', error);
+                    this.showToast('Error', `Document preview failed: ${error.message}`, 'error');
+                } finally {
+                    setTimeout(() => {
+                        this.isLoading = false;
+                    }, 2000);
+                }
+                return;
+            }
+            // Fallback to eSign URL if VDocs not available yet
+            if (documentData?.eSignDocumentUrl) {
+                window.open(documentData.eSignDocumentUrl, '_blank');
+                return;
+            }
+            this.showToast('Error', 'Document not available for preview', 'error');
+            return;
+        }
 
         if (!documentData || !documentData.vdocsDocId) {
             this.showToast('Error', 'Document not available for preview', 'error');
@@ -1007,9 +1412,26 @@ export default class Ri_documentManager extends LightningElement {
         }
     }
 
-    handleDownloadDocument(event) {
+    async handleDownloadDocument(event) {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        // For eSign and waiver documents, prefer VDocs URL if available (after upload to VDocs)
+        // Otherwise fall back to eSign completed URL
+        if (documentData?.isESignDocument || documentData?.isWaiverDocument) {
+            // If VDocs ID exists, use VDocs download (document was uploaded to VDocs after completion)
+            if (documentData?.vdocsDocId) {
+                this.downloadDocument(documentData);
+                return;
+            }
+            // Fallback to eSign URL if VDocs not available yet
+            if (documentData?.eSignDocumentUrl) {
+                window.open(documentData.eSignDocumentUrl, '_blank');
+                return;
+            }
+            this.showToast('Error', 'Document not available for download', 'error');
+            return;
+        }
 
         if (!documentData || !documentData.vdocsDocId) {
             this.showToast('Error', 'Document not found', 'error');
@@ -1153,7 +1575,7 @@ export default class Ri_documentManager extends LightningElement {
                 break;
             case 'cancel_request':
             case 'cancel_esign':
-                // Both use the same cancel request path; downstream logic checks e-sign state
+                // Cancel eSign request (waivers cannot be cancelled)
                 this.handleCancelRequest(proxyEvent);
                 break;
             case 'request_upload':
@@ -1229,13 +1651,34 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     // Handle delete/cancel document
-    handleDeleteDocument(event) {
+    async handleDeleteDocument(event) {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
 
         if (!documentData || !documentData.itemId) {
             this.showToast('Error', 'Document not found', 'error');
             return;
+        }
+
+        // Check if this is an uploaded file that might have an E&O event
+        const isUploadedFile = documentData.vdocsDocId && (documentData.status === 'Uploaded' || documentData.status === 'E-Sign Completed');
+        
+        if (isUploadedFile && documentData.vdocsDocId) {
+            // Check for E&O event before allowing deletion
+            try {
+                const hasEAndOEvent = await isEAndOEvent({ 
+                    whatId: this.recordId, 
+                    documentId: documentData.vdocsDocId 
+                });
+                
+                if (hasEAndOEvent) {
+                    this.showToast('Error', 'Error and Omission related documents cannot be deleted.', 'error');
+                    return;
+                }
+            } catch (error) {
+                console.error('Error checking E&O event:', error);
+                // Continue with deletion if check fails (don't block user)
+            }
         }
 
         // Show confirmation modal
@@ -1347,18 +1790,77 @@ export default class Ri_documentManager extends LightningElement {
         }
 
         try {
-            // TODO: Trigger email reminder flow/automation
-            // For now, just show a success message
-            // Future: Call Platform Event or Flow to send email
-
-            this.showToast('Success', `Reminder email sent for ${documentData.name}`, 'success');
-
-            // Optional: Update a "Last Reminder Sent" field if needed
-            // await updateLastReminderDate({ itemId: documentData.itemId });
-
+            // Get reminder information
+            this.reminderDocumentItem = documentData;
+            this.reminderInfo = await getReminderInfo({ itemId: documentData.itemId });
+            this.showReminderModal = true;
         } catch (error) {
-            this.showToast('Error', `Failed to send reminder: ${error.message}`, 'error');
+            this.showToast('Error', `Failed to load reminder info: ${error.body?.message || error.message}`, 'error');
         }
+    }
+
+    // Handle reminder modal cancel
+    handleCancelReminder() {
+        this.showReminderModal = false;
+        this.reminderDocumentItem = null;
+        this.reminderInfo = null;
+    }
+
+    // Handle reminder confirmation and send email
+    async handleConfirmReminder() {
+        if (!this.reminderDocumentItem || !this.reminderDocumentItem.itemId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        try {
+            this.isLoading = true;
+            const success = await sendReminder({ itemId: this.reminderDocumentItem.itemId });
+            
+            if (success) {
+                this.showReminderModal = false;
+                await refreshApex(this.wiredDocumentItemsResult);
+                this.showToast('Success', `Reminder email sent for ${this.reminderDocumentItem.name}`, 'success');
+            } else {
+                this.showReminderModal = false;
+            }
+        } catch (error) {
+            this.showReminderModal = false;
+            this.showToast('Error', `Failed to send reminder: ${error.body?.message || error.message}`, 'error');
+        } finally {
+            this.isLoading = false;
+            this.reminderDocumentItem = null;
+            this.reminderInfo = null;
+        }
+    }
+
+    // Get reminder message text
+    get reminderMessage() {
+        if (!this.reminderInfo) return '';
+        
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (this.reminderInfo.reminderDate) {
+            const reminderDate = new Date(this.reminderInfo.reminderDate);
+            reminderDate.setHours(0, 0, 0, 0);
+            
+            if (reminderDate.getTime() === today.getTime()) {
+                return `The last reminder made for this document request was today. Do you still want to send?`;
+            }
+        }
+        
+        if (this.reminderInfo.requestDate) {
+            const requestDate = new Date(this.reminderInfo.requestDate);
+            const formattedDate = requestDate.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            return `The request was made on ${formattedDate}. Do you want to send the reminder?`;
+        }
+        
+        return 'Do you want to send the reminder?';
     }
 
     handleCancelRequest(event) {
@@ -1367,6 +1869,18 @@ export default class Ri_documentManager extends LightningElement {
 
         if (!documentData || !documentData.itemId) {
             this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        // Check if eSign cancellation is allowed (waivers cannot be cancelled)
+        if (documentData.isESignDocument && !documentData.canCancelESign) {
+            this.showToast('Error', 'Cannot cancel eSign request. One or more signers have already completed their submission.', 'error');
+            return;
+        }
+
+        // Waivers cannot be cancelled
+        if (documentData.isWaiverDocument) {
+            this.showToast('Error', 'Waiver requests cannot be cancelled.', 'error');
             return;
         }
 
@@ -1399,7 +1913,7 @@ export default class Ri_documentManager extends LightningElement {
         }
 
         try {
-            // If it's an e-sign request, recall from DocuSeal first
+            // If it's an e-sign request, recall from DocuSeal first (waivers cannot be cancelled)
             if (this.documentToCancel.isESignRequested && this.documentToCancel.eSignSubmissionId) {
                 await recallSubmission({ submissionId: this.documentToCancel.eSignSubmissionId });
             }
@@ -1423,6 +1937,12 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     handleCloseUploadModal() {
+        // Reset uploader form before closing
+        const uploader = this.template.querySelector('c-ri_document-manager-uploader');
+        if (uploader) {
+            uploader.resetForm();
+        }
+        
         this.showUploadModal = false;
         this.preselectedUploadGenCode = null;
         this.preselectedUploadDocumentName = null;
@@ -1442,9 +1962,34 @@ export default class Ri_documentManager extends LightningElement {
     handleCloseRequestModal() {
         this.showRequestModal = false;
         this.selectedRequestGenCodes = [];
-        // Refresh document items when modal closes (in case items were created)
-        if (this.wiredDocumentItemsResult) {
-            refreshApex(this.wiredDocumentItemsResult);
+    }
+
+    // Handle document request created event
+    async handleRequestCreated(event) {
+        // Show loading while we refresh document items
+        this.isLoading = true;
+
+        try {
+            // Refresh document items to show the newly created requests
+            await refreshApex(this.wiredDocumentItemsResult);
+            
+            // Use setTimeout to batch all updates in the same render cycle
+            setTimeout(() => {
+                // Stop inner modal loading first, then close outer modal
+                const requestComponent = this.template.querySelector('c-ri_document-request-page');
+                if (requestComponent) {
+                    requestComponent.isLoading = false;
+                }
+                
+                // Do all three simultaneously: stop loading, close modal
+                // Success message is already shown by the document request page component
+                this.isLoading = false;
+                this.showRequestModal = false;
+            }, 0);
+        } catch (error) {
+            console.error('Error refreshing document items:', error);
+            this.isLoading = false;
+            this.showToast('Error', 'Failed to refresh document list', 'error');
         }
     }
 
@@ -1493,25 +2038,193 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     async handleUploadSuccess(event) {
+        const { uploads, successCount, failureCount } = event.detail;
+
+        // Handle new format with multiple uploads
+        if (uploads && Array.isArray(uploads)) {
+            if (uploads.length === 0) {
+                return;
+            }
+
+            // Show loading while we create/track all Document_Item__c records
+            this.isLoading = true;
+
+            try {
+                const requests = [];
+                const uploadDataMap = new Map(); // Map to track upload data for each request
+
+                // Process each upload
+                for (const upload of uploads) {
+                    const { documentId, documentType, documentName, fileName, notes } = upload;
+
+                    if (!documentId || !fileName) {
+                        continue;
+                    }
+
+                    const genCode = String(documentType || 'OTH');
+                    const labelFromUploader = (documentName || '').trim();
+
+                    // Try to align this upload with an existing Document_Mapper__c by VDocs GenCode
+                    const candidateMappers = (this.documentMappers || []).filter(
+                        (mapper) => mapper.genCode === genCode
+                    );
+
+                    let matchingMapper = null;
+
+                    if (candidateMappers.length === 1) {
+                        matchingMapper = candidateMappers[0];
+                    } else if (candidateMappers.length > 1) {
+                        const dept = this.departmentType;
+                        const sobj = this.objectApiName;
+
+                        matchingMapper =
+                            candidateMappers.find((mapper) => {
+                                const deptVal = mapper.applicableDepartmentType || '';
+                                const sobjVal = mapper.applicableSObjectType || '';
+
+                                const deptMatches =
+                                    !dept ||
+                                    !deptVal ||
+                                    deptVal.split(';').map((v) => v.trim()).includes(dept);
+
+                                const sobjMatches =
+                                    !sobj ||
+                                    !sobjVal ||
+                                    sobjVal.split(';').map((v) => v.trim()).includes(sobj);
+
+                                return deptMatches && sobjMatches;
+                            }) ||
+                            candidateMappers.find((mapper) => mapper.isApplicableForAllTypes) ||
+                            candidateMappers[0];
+                    }
+
+                    // Base request defaults
+                    let request = {
+                        mapperId: null,
+                        documentType: labelFromUploader !== '' ? labelFromUploader : genCode,
+                        vdocsGenCode: genCode,
+                        description: 'Manually uploaded document',
+                        isInternal: true,
+                        needsESign: false,
+                        parentFieldApiName: null,
+                        isRequired: false,
+                        agentLabel: String(fileName),
+                        customerLabel: null,
+                        notes: String(notes || '')
+                    };
+
+                    // If a mapper exists, use its properties
+                    if (matchingMapper) {
+                        request = {
+                            ...request,
+                            mapperId: matchingMapper.mapperId ? String(matchingMapper.mapperId) : null,
+                            documentType: matchingMapper.name ? String(matchingMapper.name) : genCode,
+                            vdocsGenCode: matchingMapper.genCode ? String(matchingMapper.genCode) : genCode,
+                            description:
+                                matchingMapper.description != null
+                                    ? String(matchingMapper.description)
+                                    : request.description,
+                            isInternal: Boolean(!matchingMapper.isCustomerFacing),
+                            needsESign: Boolean(matchingMapper.needsESign),
+                            parentFieldApiName: matchingMapper.parentFieldApiName
+                                ? String(matchingMapper.parentFieldApiName)
+                                : null,
+                            isRequired: Boolean(matchingMapper.isRequired),
+                            agentLabel:
+                                matchingMapper.agentLabel && matchingMapper.agentLabel.trim().length > 0
+                                    ? String(matchingMapper.agentLabel)
+                                    : String(fileName),
+                            customerLabel:
+                                matchingMapper.customerLabel && matchingMapper.customerLabel.trim().length > 0
+                                    ? String(matchingMapper.customerLabel)
+                                    : null
+                        };
+                    }
+
+                    requests.push(request);
+                    uploadDataMap.set(requests.length - 1, upload); // Store upload data by index
+                }
+
+                // Create all document items at once
+                if (requests.length > 0) {
+                    const params = {
+                        parentId: String(this.recordId),
+                        parentType: String(this.parentType),
+                        requests: requests,
+                        source: 'Agent - Manual'
+                    };
+
+                    const createdItems = await createDocumentItems(params);
+
+                    // Mark all as uploaded in parallel
+                    const uploadPromises = [];
+                    for (let i = 0; i < createdItems.length && i < requests.length; i++) {
+                        const createdItem = createdItems[i];
+                        const upload = uploadDataMap.get(i);
+                        
+                        if (upload) {
+                            uploadPromises.push(
+                                markAsUploadedWithNote({
+                                    itemId: createdItem.Id,
+                                    vdocsDocId: upload.documentId,
+                                    fileName: upload.fileName,
+                                    reason: upload.notes || 'Document uploaded by ' + this.currentUserName
+                                })
+                            );
+                        }
+                    }
+
+                    await Promise.all(uploadPromises);
+                }
+
+                await refreshApex(this.wiredDocumentItemsResult);
+
+                // Build success message with document type labels (not gen codes)
+                const documentLabels = requests
+                    .map(r => r.documentType)
+                    .filter((label, index, self) => self.indexOf(label) === index); // Unique labels
+                
+                let successMessage;
+                if (documentLabels.length === 1) {
+                    successMessage = `${documentLabels[0]} uploaded successfully`;
+                } else if (documentLabels.length <= 3) {
+                    successMessage = `${documentLabels.join(', ')} uploaded successfully`;
+                } else {
+                    successMessage = `${successCount} document(s) uploaded successfully`;
+                }
+
+                // Clear form first (while loading is still showing)
+                const uploader = this.template.querySelector('c-ri_document-manager-uploader');
+                if (uploader) {
+                    uploader.resetForm();
+                }
+
+                // Use setTimeout to batch all updates in the same render cycle
+                setTimeout(() => {
+                    // Do all three simultaneously: stop loading, close modal, show success
+                    this.isLoading = false;
+                    this.showUploadModal = false;
+                    this.showToast('Success', successMessage, 'success');
+                }, 0);
+            } catch (error) {
+                console.error('Error tracking uploaded documents:', error);
+                this.isLoading = false;
+                this.showToast('Error', 'Failed to track uploaded documents', 'error');
+            }
+        } else {
+            // Legacy single upload format (for backward compatibility)
         const { documentId, documentType, documentName, fileName, notes } = event.detail;
 
-        // Validate that we actually have a file uploaded
         if (!documentId || !fileName) {
-            // Don't close modal or show success if no file was uploaded
             return;
         }
 
-        // Show loading while we create/track the Document_Item__c
         this.isLoading = true;
 
         try {
-            // Create Document_Item__c for manual upload
-            // documentType from uploader is the selected VDocs GenCode (e.g., OTH, QUOTE, etc.)
             const genCode = String(documentType || 'OTH');
             const labelFromUploader = (documentName || '').trim();
 
-            // Try to align this upload with an existing Document_Mapper__c by VDocs GenCode
-            // and applicability (Applicable_Department_Type__c, Applicable_sObject_Type__c).
             const candidateMappers = (this.documentMappers || []).filter(
                 (mapper) => mapper.genCode === genCode
             );
@@ -1521,7 +2234,6 @@ export default class Ri_documentManager extends LightningElement {
             if (candidateMappers.length === 1) {
                 matchingMapper = candidateMappers[0];
             } else if (candidateMappers.length > 1) {
-                // Prefer mappers that explicitly match current object and department
                 const dept = this.departmentType;
                 const sobj = this.objectApiName;
 
@@ -1542,17 +2254,12 @@ export default class Ri_documentManager extends LightningElement {
 
                         return deptMatches && sobjMatches;
                     }) ||
-                    // Fallback: mapper marked as applicable for all types
                     candidateMappers.find((mapper) => mapper.isApplicableForAllTypes) ||
-                    // Last resort: first candidate
                     candidateMappers[0];
             }
 
-            // Base request defaults for a manual/internal document
             let request = {
                 mapperId: null,
-                // Use the human-friendly label from the uploader when no mapper is found;
-                // fall back to the GenCode if the label is not available.
                 documentType: labelFromUploader !== '' ? labelFromUploader : genCode,
                 vdocsGenCode: genCode,
                 description: 'Manually uploaded document',
@@ -1560,13 +2267,11 @@ export default class Ri_documentManager extends LightningElement {
                 needsESign: false,
                 parentFieldApiName: null,
                 isRequired: false,
-                agentLabel: String(fileName), // Filename as agent label
+                    agentLabel: String(fileName),
                 customerLabel: null,
                 notes: String(notes || '')
             };
 
-            // If a mapper exists for this GenCode, use its labels/flags so the item
-            // lines up with the mapped document row (Document_Type__c, labels, etc.)
             if (matchingMapper) {
                 request = {
                     ...request,
@@ -1603,7 +2308,6 @@ export default class Ri_documentManager extends LightningElement {
 
             const createdItems = await createDocumentItems(params);
 
-            // Immediately mark as uploaded using the created item ID
             if (createdItems && createdItems.length > 0) {
                 await markAsUploadedWithNote({
                     itemId: createdItems[0].Id,
@@ -1614,15 +2318,25 @@ export default class Ri_documentManager extends LightningElement {
             }
 
             await refreshApex(this.wiredDocumentItemsResult);
-            this.showToast('Success', 'Document of ' + String(documentType || 'Other') + ' type uploaded successfully', 'success');
-
-            // Only close the modal once tracking + toast are complete
-            this.showUploadModal = false;
+                
+                // Clear form first (while loading is still showing)
+                const uploader = this.template.querySelector('c-ri_document-manager-uploader');
+                if (uploader) {
+                    uploader.resetForm();
+                }
+                
+                // Use setTimeout to batch all updates in the same render cycle
+                setTimeout(() => {
+                    // Do all three simultaneously: stop loading, close modal, show success
+                    this.isLoading = false;
+                    this.showUploadModal = false;
+                    this.showToast('Success', `${request.documentType} uploaded successfully`, 'success');
+                }, 0);
         } catch (error) {
-            console.error('Error tracking uploaded document:', error);
-            this.showToast('Error', 'Failed to track uploaded document', 'error');
-        } finally {
-            this.isLoading = false;
+                console.error('Error tracking uploaded document:', error);
+                this.isLoading = false;
+                this.showToast('Error', 'Failed to track uploaded document', 'error');
+            }
         }
     }
 
@@ -1653,20 +2367,112 @@ export default class Ri_documentManager extends LightningElement {
     @api
     validateDocuments() {
         const requiredDocs = this.requiredDocuments;
-        const missingDocuments = requiredDocs.filter(doc =>
-            !doc.isUploaded && !doc.isRequested && !doc.isESignRequested
-        );
+        
+        // Get the set of gen codes that are required (from required documents)
+        const requiredGenCodes = new Set();
+        requiredDocs.forEach(doc => {
+            const genCode = doc.genCode || 'UNKNOWN';
+            requiredGenCodes.add(genCode);
+        });
+        
+        const docsByGenCode = new Map();
+        this.allDocumentTypes.forEach(doc => {
+            const genCode = doc.genCode || 'UNKNOWN';
+            // Only include documents for gen codes that are required
+            if (requiredGenCodes.has(genCode)) {
+                if (!docsByGenCode.has(genCode)) {
+                    docsByGenCode.set(genCode, []);
+                }
+                docsByGenCode.get(genCode).push(doc);
+            }
+        });
 
-        const isValid = missingDocuments.length === 0;
+        // For each unique gen code, check if at least one document is in a valid state
+        // Valid states: In Progress, E-Sign In Progress, Requested, Uploaded, Received, Completed, E-Sign Completed, Waiver Completed
+        const missingGenCodes = [];
+        
+        docsByGenCode.forEach((docs, genCode) => {
+            // Check ALL documents (including deleted) - don't filter anything out
+            const validStatuses = [
+                'In Progress',
+                'E-Sign In Progress',
+                'Waiver In Progress',
+                'Requested',
+                'Uploaded',
+                'Received',
+                'Completed',
+                'E-Sign Completed',
+                'Waiver Completed'
+            ];
+            
+            // Check if at least one document in this gen code group has a valid status
+            const hasAtLeastOnePresent = docs.some(doc => {
+                const status = (doc.status || '').trim();
+                
+                // Check status (case-insensitive) against valid statuses
+                const statusMatches = validStatuses.some(validStatus => 
+                    status.toLowerCase() === validStatus.toLowerCase()
+                );
+                
+                // Also check the boolean flags - these are set based on status, so they're reliable
+                // isRequested is set when status === 'Requested', so this should catch it
+                const hasValidFlag = doc.isUploaded || doc.isRequested || doc.isESignRequested || 
+                                    doc.isESignInProgress || doc.isWaiverInProgress;
+                
+                // Return true if either status string matches OR boolean flag is set
+                // This ensures "Requested" status is recognized both ways
+                return statusMatches || hasValidFlag;
+            });
+            
+            // Debug: Log result for HOMEPONP
+            if (genCode === 'HOMEPONP') {
+                console.log(`HOMEPONP Validation Result: hasAtLeastOnePresent=${hasAtLeastOnePresent}, totalDocs=${docs.length}`);
+                docs.forEach((doc, idx) => {
+                    console.log(`  Doc ${idx + 1}: name="${doc.name}", status="${doc.status}", genCode="${doc.genCode}"`);
+                });
+            }
+            
+            if (!hasAtLeastOnePresent) {
+                // Use the first document's name as representative for this gen code
+                missingGenCodes.push({
+                    genCode: genCode,
+                    name: docs[0].name,
+                    count: docs.length
+                });
+            }
+        });
+
+        const isValid = missingGenCodes.length === 0;
         let message;
 
         if (isValid) {
             message = 'All required documents are present';
-        } else if (missingDocuments.length === 1) {
-            message = `Missing required document: ${missingDocuments[0].name}`;
+        } else if (missingGenCodes.length === 1) {
+            message = `Missing required document: ${missingGenCodes[0].name}`;
         } else {
-            message = `Missing ${missingDocuments.length} required documents`;
+            message = `Missing ${missingGenCodes.length} required documents`;
         }
+
+        // Return missing documents for backward compatibility (flatten the missing gen codes)
+        const missingDocuments = missingGenCodes.flatMap(mgc => 
+            docsByGenCode.get(mgc.genCode).filter(doc => {
+                const status = doc.status || '';
+                // Check for all valid statuses that indicate document is present or in progress
+                const validStatuses = [
+                    'In Progress',
+                    'E-Sign In Progress',
+                    'Waiver In Progress',
+                    'Requested',
+                    'Uploaded',
+                    'Received',
+                    'Completed',
+                    'E-Sign Completed',
+                    'Waiver Completed'
+                ];
+                const isInValidState = validStatuses.includes(status) || doc.isUploaded || doc.isRequested || doc.isESignRequested;
+                return !isInValidState;
+            })
+        );
 
         return { isValid, missingDocuments, message };
     }
@@ -1767,6 +2573,118 @@ export default class Ri_documentManager extends LightningElement {
 
     showToast(title, message, variant) {
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+
+    // Load eSign submitters for status computation (doesn't update records)
+    async loadESignSubmittersForStatusCheck(documentItems) {
+        if (!documentItems || documentItems.length === 0) {
+            return;
+        }
+
+        // Process items that have eSign submission IDs (including waivers)
+        // Include waivers even if status is 'Pending' to check if all submitters are completed
+        const itemsToCheck = documentItems.filter(item => {
+            if (!item.ESign_Submission_ID__c) {
+                return false;
+            }
+            const isESignOrWaiverStatus = item.Status__c === 'In Progress' || item.Status__c === 'E-Sign In Progress' || item.Status__c === 'E-Sign Requested' || item.Status__c === 'E-Sign Completed' ||
+                item.Status__c === 'Waiver Requested' || item.Status__c === 'Waiver In Progress' || item.Status__c === 'Waiver Completed';
+            const isWaiver = item.Source__c === 'Waiver';
+            // Include if it's an eSign/waiver status OR if it's a waiver (even with Pending status)
+            return isESignOrWaiverStatus || (isWaiver && item.Status__c === 'Pending');
+        });
+
+        if (itemsToCheck.length === 0) {
+            return;
+        }
+
+        // Load submitters for each item (for display status computation)
+        for (const item of itemsToCheck) {
+            try {
+                // Find the mapper temp ID for this item
+                const mapper = this.documentMappers.find(m => 
+                    (m.name === item.Document_Type__c && m.genCode === item.VDocs_GenCode__c) ||
+                    (m.genCode === item.VDocs_GenCode__c && item.ESign_Submission_ID__c)
+                );
+                
+                const tempId = mapper?._tempId || item.Id;
+                
+                // Only fetch if not already cached
+                if (!this.submittersByDocId.has(tempId)) {
+                    const submitters = await getESignSubmitters({ submissionId: item.ESign_Submission_ID__c });
+                    if (submitters && submitters.length > 0) {
+                        // Process submitters to add display properties
+                        const processedSubmitters = submitters.map(sub => {
+                            return {
+                                ...sub,
+                                statusClass: this.getSubmitterStatusClass(sub.Status__c),
+                                statusText: this.getSubmitterStatusText(sub.Status__c),
+                                formattedSentDate: this.formatDateForDisplay(sub.Sent_At__c),
+                                formattedOpenedDate: this.formatDateForDisplay(sub.Opened_At__c),
+                                formattedCompletedDate: this.formatDateForDisplay(sub.Completed_At__c),
+                                formattedDeclinedDate: this.formatDateForDisplay(sub.Declined_At__c),
+                                isCompleted: sub.Status__c === 'Completed',
+                                isDeclined: sub.Status__c === 'Declined',
+                                isPending: sub.Status__c === 'Sent' || sub.Status__c === 'Opened' || sub.Status__c === 'Viewed'
+                            };
+                        });
+                        this.submittersByDocId.set(tempId, processedSubmitters);
+                    }
+                }
+            } catch (error) {
+                console.error(`Error loading submitters for document item ${item.Id}:`, error);
+            }
+        }
+    }
+
+    // Get eSign document URL from cached submitters
+    getESignDocumentUrlFromSubmitters(tempId) {
+        const submitters = this.submittersByDocId.get(tempId) || [];
+        // Find first completed submission with a completed document URL
+        for (const submitter of submitters) {
+            if ((submitter.Status__c === 'Completed' || submitter.Status__c === 'completed') && 
+                submitter.Completed_Document_URL__c) {
+                return submitter.Completed_Document_URL__c;
+            }
+        }
+        return null;
+    }
+
+    // Get eSign document URL from submission (fetches if not cached)
+    async getESignDocumentUrlFromSubmission(submissionId) {
+        if (!submissionId) {
+            return null;
+        }
+
+        // First check if we have cached submitters
+        for (const [tempId, submitters] of this.submittersByDocId.entries()) {
+            if (submitters.length > 0 && submitters[0].Submission_ID__c === submissionId) {
+                for (const submitter of submitters) {
+                    if ((submitter.Status__c === 'Completed' || submitter.Status__c === 'completed') && 
+                        submitter.Completed_Document_URL__c) {
+                        return submitter.Completed_Document_URL__c;
+                    }
+                }
+            }
+        }
+
+        // If not cached, fetch submitters
+        try {
+            const submitters = await getESignSubmitters({ submissionId: submissionId });
+            if (submitters && submitters.length > 0) {
+                // Find first completed submission with a completed document URL
+                for (const submitter of submitters) {
+                    if ((submitter.Status__c === 'Completed' || submitter.Status__c === 'completed') && 
+                        submitter.Completed_Document_URL__c) {
+                        return submitter.Completed_Document_URL__c;
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching submission URL:', error);
+        }
+
+        return null;
     }
 }
 

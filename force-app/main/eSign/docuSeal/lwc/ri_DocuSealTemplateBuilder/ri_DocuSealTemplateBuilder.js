@@ -364,35 +364,62 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         }
     }
     handleSignerClose(details, success = false, error = null) {
+        console.log('@@handleSignerClose called', { success, details, error });
+        
         if(success){
-            this.showToast('Success',
-                `eSign request for ${details.template.name.split('-')[1]} ${details.submitters[0].status} successfully to ${details.submitters[0].email} .`, 'success');
+            // Set loading state to show spinner
+            this.isLoading = true;
+            
+            // Extract submission ID - check multiple possible locations
+            const submissionId = details.id || details.submission_id || details.submissionId;
+            console.log('@@Extracted submission ID:', submissionId, 'from details:', JSON.stringify(details));
+            
+            // Don't show toast here - parent will show a single message after all processes complete
             // this.logSubmission(details);
             
             // Dispatch event to parent to notify e-sign was created
-            this.dispatchEvent(new CustomEvent('esignrequested', {
+            // Parent will handle closing modal after all processes are done
+            const event = new CustomEvent('onesignrequested', {
+                bubbles: true,
+                composed: true,
                 detail: {
                     success: true,
                     documentType: this.documentType,
-                    submissionId: details.id,
-                    recipientEmail: details.submitters[0].email
+                    submissionId: submissionId,
+                    recipientEmail: details.submitters && details.submitters[0] ? details.submitters[0].email : null
                 }
-            }));
+            });
             
-            this.closeModal();
+            console.log('@@Dispatching onesignrequested event:', event.detail);
+            this.dispatchEvent(event);
+            
+            // Fallback: Close modal after 10 seconds if parent doesn't handle it
+            setTimeout(() => {
+                if (this.isModalOpen) {
+                    console.warn('@@Fallback: Closing modal after timeout');
+                    this.closeModal();
+                }
+            }, 10000);
+            
+            // Don't close modal here - parent will close it after processing
+            // Loading will continue until parent calls closeModal()
         }
         else{
+            this.isLoading = false; // Stop loading on error
             this.showToast('Error','eSign request failed',
                 'error.message', error? error.message : 'Error occurred while sending the request. Please try again.');
             
             // Dispatch event to parent to notify e-sign failed
-            this.dispatchEvent(new CustomEvent('esignrequested', {
+            this.dispatchEvent(new CustomEvent('onesignrequested', {
+                bubbles: true,
+                composed: true,
                 detail: {
                     success: false,
                     error: error || 'E-sign request failed'
                 }
             }));
             
+            // Close modal on error
             this.closeModal();
         }
     }
@@ -402,7 +429,9 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         this.loadDocusealBuilder(); // Load the builder when the modal opens
     }
 
+    @api
     closeModal() {
+        this.isLoading = false; // Stop loading when modal closes
         this.isModalOpen = false;
         this.jwtToken = null;
         this.hasScriptLoaded = false; // Reset script load status
@@ -415,6 +444,8 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         }
         this.template.querySelectorAll('lightning-input-field').forEach(field => field.reset());
         const container = this.template.querySelector('.builder-container');
-        container.innerHTML = ''; // Clear the builder content
+        if (container) {
+            container.innerHTML = ''; // Clear the builder content
+        }
     }
 }

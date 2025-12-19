@@ -10,6 +10,11 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     
     // Property to track if "Use This Account" has been used
     @api hasUsedExistingAccount = false;
+    @api isInModal = false;
+    
+    get bottomNavigationClass() {
+        return this.isInModal ? 'bottom-navigation in-modal' : 'bottom-navigation';
+    }
     
     // Duplicate account tracking properties
     @track duplicateAccount = null;

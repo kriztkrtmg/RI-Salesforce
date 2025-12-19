@@ -9,6 +9,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_DocumentReminderService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_AccountCustomerTierHandler</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -5295,6 +5299,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Document_Item__c.Agent_Document_Label__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Item__c.Reminder_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Item__c.ESign_Document_URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

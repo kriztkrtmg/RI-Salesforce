@@ -43,7 +43,6 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     @track modals = {
         renewalPrep: false,
         addQuote: false,
-        renew: false,
         markAsLost: false,
         exploreMarkets: false,
         submitPolicy: false
@@ -174,7 +173,7 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
                 this.modals.addQuote = true;
                 break;
             case 'renew':
-                this.modals.renew = true;
+                this.modals.submitPolicy = true;
                 break;
             case 'markaslost':
                 this.modals.markAsLost = true;
@@ -194,14 +193,8 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     handleCloseAddQuoteModal() {
         this.modals.addQuote = false;
     }
-    handleCloseRenewModal() {
-        this.modals.renew = false;
-    }
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
-    }
-    handlePolicyRenewed() {
-        this.handleCloseRenewModal();
     }
     handleRenewalPrepCompleted() {
         this.handleCloseRenewalPrepModal();

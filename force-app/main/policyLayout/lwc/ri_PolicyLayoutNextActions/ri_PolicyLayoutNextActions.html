@@ -88,6 +88,7 @@
                 <c-ri-_-quick-_-submission 
                     account-id={accountId}
                     policy-id={recordId}
+                    is-in-modal
                     onsubmissioncomplete={handleSubmitPolicy}>
                 </c-ri-_-quick-_-submission>
             </template>
@@ -99,21 +100,6 @@
         </div>
     </c-popup-modal>
 
-    <!-- Renew Modal -->
-    <c-popup-modal is-open={modals.renew} onclosemodal={handleCloseRenewModal} size="large">
-        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
-            style="overflow-y: auto">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Policy Renewal</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Complete the policy
-                    details to renew to Written (Sold) status</p>
-            </div>
-            <div class="slds-card slds-p-around_large slds-m-top_medium">
-                <c-ri-_renew-policy row-id={recordId} onclose={handleCloseRenewModal}
-                    onpolicyrenewed={handlePolicyRenewed}></c-ri-_renew-policy>
-            </div>
-        </div>
-    </c-popup-modal>
 
     <!-- Renewal Prep Modal -->
 

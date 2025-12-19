@@ -48,4 +48,10 @@
 			</div>
 		</div>
 	</lightning-card>
+	<!-- Loading Spinner Overlay -->
+	<template if:true={isLoading}>
+		<div class="loading-overlay">
+			<lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+		</div>
+	</template>
 </template>
