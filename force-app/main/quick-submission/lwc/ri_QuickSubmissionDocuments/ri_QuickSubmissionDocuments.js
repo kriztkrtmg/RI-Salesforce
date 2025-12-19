@@ -13,10 +13,6 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
     async handleDocumentsComplete() {
         try {
             this.isSubmitting = true;
-            if(!this.isProposalCreated) {
-                await this.createProposedCarrier();
-                this.isProposalCreated = true;
-            }
 
             const statusUpdate = await this.updatePolicyStatusToWritten();
             this.dispatchEvent(
@@ -43,26 +39,7 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
         }
     }
 
-    async createProposedCarrier() {
-        try {
-        if (!this.policy || !this.policy.Id) {
-            console.error('Missing policy for Proposed Carrier');
-            throw new Error('Missing policy for Proposed Carrier');
-        }
 
-        const fields = {
-            Policy__c: this.policy.Id,
-            Carrier_Name__c: this.policy?.VRNA__Issuing_Carrier__r?.Id || this.policy?.VRNA__Issuing_Carrier__c || '',
-            Status__c: 'Won',
-            Premium__c: this.policy?.VRNA__Initial_Premium_Amount__c || null,
-            Policy_Term__c: this.policy?.Policy_Term__c || null,
-        };
-
-            await createRecord({ apiName: 'Proposed_Carrier__c', fields });
-        } catch (error) {
-            console.warn('Failed to create proposed carrier:', error);
-        }
-    }
 
     async updatePolicyStatusToWritten() {
 
