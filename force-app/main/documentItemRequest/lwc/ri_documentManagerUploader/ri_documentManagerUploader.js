@@ -13,6 +13,9 @@ import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSyn
 import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
+import createEvent from '@salesforce/apex/RI_DocumentUploadController.createEvent';
+
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB in bytes
 
 export default class RiDocumentManagerUploader extends LightningElement {
     @api recordId;
@@ -39,6 +42,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
     @track documentTypeOptions = [];
     @track groupedFilesByType = []; // Grouped files by document type
     @track isDragOver = false;
+    @track eAndO = true; // E&O Note checkbox - checked by default
 
     _preselectedGenCode = null;
 
@@ -116,6 +120,10 @@ export default class RiDocumentManagerUploader extends LightningElement {
         this.currentFileNotes = event.detail.value;
     }
 
+    handleEAndOChange(event) {
+        this.eAndO = event.target.checked;
+    }
+
     getDocumentTypeLabel(value) {
         if (!value || !this.documentTypeOptions) {
             return '';
@@ -149,6 +157,23 @@ export default class RiDocumentManagerUploader extends LightningElement {
 
         const files = event.dataTransfer.files;
         if (files && files.length > 0) {
+            // Validate file sizes before processing
+            const oversizedFiles = [];
+            for (let i = 0; i < files.length; i++) {
+                if (files[i].size > MAX_FILE_SIZE) {
+                    oversizedFiles.push(files[i].name);
+                }
+            }
+            
+            if (oversizedFiles.length > 0) {
+                const fileList = oversizedFiles.join(', ');
+                this.fileError = `The following file(s) exceed the 50 MB limit: ${fileList}. Please select smaller files.`;
+                this.showToast('Error', `File size limit exceeded. Maximum file size is 50 MB.`, 'error');
+                return;
+            }
+            
+            // Clear any previous errors
+            this.fileError = '';
             this.processFiles(files);
         }
     }
@@ -156,6 +181,28 @@ export default class RiDocumentManagerUploader extends LightningElement {
     handleFileChange(event) {
         const files = event.target.files;
         if (files && files.length > 0) {
+            // Validate file sizes before processing
+            const oversizedFiles = [];
+            for (let i = 0; i < files.length; i++) {
+                if (files[i].size > MAX_FILE_SIZE) {
+                    oversizedFiles.push(files[i].name);
+                }
+            }
+            
+            if (oversizedFiles.length > 0) {
+                const fileList = oversizedFiles.join(', ');
+                this.fileError = `The following file(s) exceed the 50 MB limit: ${fileList}. Please select smaller files.`;
+                this.showToast('Error', `File size limit exceeded. Maximum file size is 50 MB.`, 'error');
+                // Clear the file input
+                const fileInput = event.target;
+                if (fileInput) {
+                    fileInput.value = '';
+                }
+                return;
+            }
+            
+            // Clear any previous errors
+            this.fileError = '';
             this.processFiles(files);
             // Clear the file input
             const fileInput = event.target;
@@ -248,23 +295,8 @@ export default class RiDocumentManagerUploader extends LightningElement {
             // Note: uses Logger on the server side via the uploadSingleFile call chain.
             await this.uploadFilesSequentially(allFiles);
             
-            // Clear state after successful upload
-            this.groupedFilesByType = [];
-            this.currentDocumentType = '';
-            this.currentFileNotes = '';
-            
-            // Clear file input safely
-            try {
-                const fileInput = this.template.querySelector('.upload-file-input');
-                if (fileInput) {
-                    // Clear the lightning-input value
-                    fileInput.value = '';
-                }
-            } catch (error) {
-                console.error('Error clearing file input:', error);
-            }
-            
-            // Success - parent will handle closing modal via uploadsuccess event
+            // Don't clear form here - parent will handle it when closing modal
+            // This ensures form stays visible until modal closes
         } catch (error) {
             this.showToast('Error', error.message, 'error');
         } finally {
@@ -276,11 +308,15 @@ export default class RiDocumentManagerUploader extends LightningElement {
         let successCount = 0;
         let failureCount = 0;
         const failedFiles = [];
+        const successfulUploads = [];
 
         for (const file of files) {
             try {
-                await this.uploadSingleFile(file);
+                const uploadResult = await this.uploadSingleFile(file);
                 successCount++;
+                if (uploadResult) {
+                    successfulUploads.push(uploadResult);
+                }
             } catch (error) {
                 failureCount++;
                 failedFiles.push(file.name);
@@ -288,9 +324,31 @@ export default class RiDocumentManagerUploader extends LightningElement {
             }
         }
 
+        // Wait for all E&O events to be created if needed
+        if (this.eAndO && successfulUploads.length > 0) {
+            const eAndOPromises = successfulUploads
+                .filter(upload => upload.docId)
+                .map(upload => this.handleCreateEvent(upload.docId, upload.fileName, upload.notes));
+            
+            if (eAndOPromises.length > 0) {
+                await Promise.all(eAndOPromises);
+            }
+        }
+
+        // Dispatch single event with all successful uploads after everything is done
+        if (successfulUploads.length > 0) {
+            this.dispatchEvent(new CustomEvent('uploadsuccess', {
+                detail: {
+                    uploads: successfulUploads,
+                    successCount: successCount,
+                    failureCount: failureCount
+                }
+            }));
+        }
+
         // Show appropriate toast based on results
         if (failureCount === 0) {
-            this.showToast('Success', `All ${successCount} document(s) uploaded successfully`, 'success');
+            // Don't show toast here - parent will show a single message
         } else if (successCount === 0) {
             this.showToast('Error', `Failed to upload all ${failureCount} document(s)`, 'error');
             throw new Error(`Failed to upload documents`);
@@ -342,25 +400,44 @@ export default class RiDocumentManagerUploader extends LightningElement {
             if (!Object.values(result).includes('Successfully linked file')) {
                 throw new Error('Upload failed: Invalid response');
             }
-            // Dispatch event for successful upload with file-specific notes
-            this.dispatchEvent(new CustomEvent('uploadsuccess', {
-                detail: {
-                    documentId: result.docId,
-                    documentName: fileData.documentTypeLabel,
-                    documentType: fileData.documentType,
-                    fileName: fileData.name,
-                    notes: trimmedNotes,
-                    complianceData: {
-                        documentsRelatedRisk: fileData.documentType,
-                        policyDocumentsUploaded: true,
-                        uploadDate: new Date().toISOString(),
-                        documentStatus: 'Uploaded'
-                    }
+
+            // Return upload result - E&O event will be created in batch after all uploads
+            return {
+                documentId: result.docId,
+                documentName: fileData.documentTypeLabel,
+                documentType: fileData.documentType,
+                fileName: fileData.name,
+                notes: trimmedNotes,
+                docId: result.docId,
+                complianceData: {
+                    documentsRelatedRisk: fileData.documentType,
+                    policyDocumentsUploaded: true,
+                    uploadDate: new Date().toISOString(),
+                    documentStatus: 'Uploaded'
                 }
-            }));
+            };
         } catch (error) {
             console.error('@@Error uploading file:', JSON.stringify(error));
             throw new Error(`Failed to upload ${fileData.name}: ${error.message}`);
+        }
+    }
+
+    async handleCreateEvent(documentId, fileName, notes) {
+        const eventData = {
+            whatId: this.recordId,
+            subject: 'Document Uploaded - ' + fileName,
+            description: notes ? notes : 'Document Name: ' + fileName,
+            documentId: documentId
+        };
+
+        try {
+            const event = await createEvent({ eventData });
+            console.log('E&O Event Created, Event Subject: ' + event.Subject);
+            return event;
+        } catch (error) {
+            console.error('Error creating E&O event:', error);
+            // Don't throw - upload was successful, just log the error
+            return null;
         }
     }
 
@@ -372,6 +449,26 @@ export default class RiDocumentManagerUploader extends LightningElement {
                 variant
             })
         );
+    }
+
+    // Public method to reset the form state (called by parent when modal closes)
+    @api
+    resetForm() {
+        this.groupedFilesByType = [];
+        this.currentDocumentType = '';
+        this.currentFileNotes = '';
+        this.fileError = '';
+        this.isUploading = false;
+        
+        // Clear file input safely
+        try {
+            const fileInput = this.template.querySelector('.upload-file-input');
+            if (fileInput) {
+                fileInput.value = '';
+            }
+        } catch (error) {
+            console.error('Error clearing file input:', error);
+        }
     }
 }
 

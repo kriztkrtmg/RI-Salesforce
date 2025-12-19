@@ -6,20 +6,14 @@
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
 public without sharing class RI_VDocsDocumentItemService {
     /**
-     * @description Fetch documents from vdocs and create document items if none exist
+     * @description Fetch documents from vdocs and create document items for documents that don't already exist
      * @param parentId ID of the parent record
      * @param parentType Type of parent ('Policy', 'Account', or 'Submission')
      * @return List of created Document_Item__c records
      */
     public static List<Document_Item__c> fetchAndCreateDocumentItemsFromVdocs(Id parentId, String parentType) {
         try {
-            // Check if document items already exist
-            if (checkIfDocumentItemsExist(parentId, parentType)) {
-                Logger.debug('@@Document items already exist, skipping vdocs fetch');
-                Logger.saveLog();
-                return new List<Document_Item__c>();
-            }
-
+            // Always fetch from VDocs, regardless of whether items exist
             // Build search request based on parent type
             RI_VDocSearchRequestDto searchRequest = buildVdocsSearchRequest(parentId, parentType);
 
@@ -33,9 +27,10 @@ public without sharing class RI_VDocsDocumentItemService {
             }
 
             // Get existing vdocs doc IDs to avoid duplicates
+            // Only create items for documents that don't have a matching VDocs_Document_ID__c
             Set<String> existingDocIds = getExistingVdocsDocIds(parentId, parentType);
 
-            // Create document items from vdocs documents
+            // Create document items from vdocs documents (only for documents not already in system)
             List<Document_Item__c> itemsToInsert = createDocumentItemsFromVdocs(
                 vdocsDocuments,
                 parentId,
@@ -45,7 +40,15 @@ public without sharing class RI_VDocsDocumentItemService {
 
             if (!itemsToInsert.isEmpty()) {
                 insert itemsToInsert;
-                Logger.info('@@Created ' + itemsToInsert.size() + ' document items from vdocs');
+                Logger.info(
+                    '@@Created ' +
+                        itemsToInsert.size() +
+                        ' new document items from vdocs (skipped ' +
+                        existingDocIds.size() +
+                        ' existing)'
+                );
+            } else {
+                Logger.debug('@@All vdocs documents already have corresponding document items');
             }
 
             Logger.saveLog();
@@ -56,17 +59,6 @@ public without sharing class RI_VDocsDocumentItemService {
             Logger.saveLog();
             throw new AuraHandledException('Failed to fetch and create document items from vdocs: ' + e.getMessage());
         }
-    }
-
-    /**
-     * @description Check if document items already exist for the parent
-     * @param parentId ID of the parent record
-     * @param parentType Type of parent
-     * @return true if document items exist, false otherwise
-     */
-    private static Boolean checkIfDocumentItemsExist(Id parentId, String parentType) {
-        List<Document_Item__c> existingItems = RI_DocumentItemService.getDocumentItems(parentId, parentType);
-        return existingItems != null && !existingItems.isEmpty();
     }
 
     /**
