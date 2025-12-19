@@ -300,7 +300,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
         } catch (error) {
             this.showToast('Error', error.message, 'error');
         } finally {
-            this.isUploading = false;
+            //this.isUploading = false;
         }
     }
 
