@@ -30,6 +30,26 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
     <actionCalls>
+        <name>Check_If_First_Flow_Interview_In_Transaction</name>
+        <label>Check If First Flow Interview In Transaction</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>UTILS_FlowTransactionGuard</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Should_Proceed</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>flowIdentifier</name>
+            <value>
+                <stringValue>Document_Request_Notification_Automation</stringValue>
+            </value>
+        </inputParameters>
+        <nameSegment>UTILS_FlowTransactionGuard</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <actionCalls>
         <name>Send_Custom_Notification_to_Requestor</name>
         <label>Send Custom Notification to Requestor</label>
         <locationX>0</locationX>
@@ -142,7 +162,6 @@
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>recipientAddresses</name>
-            <value/>
         </inputParameters>
         <inputParameters>
             <name>senderType</name>
@@ -193,11 +212,11 @@
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
-            <targetReference>Get_Document_Uploaded_Email_Notification_Agent_Template</targetReference>
+            <targetReference>Send_Document_Uploaded_Email_to_Agent</targetReference>
         </connector>
         <faultConnector>
             <isGoTo>true</isGoTo>
-            <targetReference>Get_Document_Uploaded_Email_Notification_Agent_Template</targetReference>
+            <targetReference>Add_Log_Entry_Action</targetReference>
         </faultConnector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -262,35 +281,10 @@
         </connector>
     </assignments>
     <decisions>
-        <name>Is_Agent_Template_Available</name>
-        <label>Is Agent Template Available?</label>
+        <name>Are_Uploaded_Email_Templates_Available</name>
+        <label>Are Uploaded Email Templates Available?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
-        <rules>
-            <name>Agent_Template_Available</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Document_Uploaded_Email_Notification_Agent_Template</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Send_Document_Uploaded_Email_to_Agent</targetReference>
-            </connector>
-            <label>Agent Template Available</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Is_Customer_Template_Available</name>
-        <label>Is Customer Template Available?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Get_Document_Uploaded_Email_Notification_Agent_Template</targetReference>
-        </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Customer_Template_Available</name>
@@ -302,8 +296,15 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Get_Document_Uploaded_Email_Notification_Agent_Template</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
-                <targetReference>Send_Document_Uploaded_Email_to_Customer</targetReference>
+                <targetReference>Get_Uploaded_Email_Sent_in_Last_10_Minutes</targetReference>
             </connector>
             <label>Customer Template Available</label>
         </rules>
@@ -406,6 +407,28 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Should_Proceed</name>
+        <label>Should Proceed?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No - Exit Flow</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Continue</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Check_If_First_Flow_Interview_In_Transaction.shouldProceed</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Related_Policy</targetReference>
+            </connector>
+            <label>Yes - Continue</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Was_Email_Sent_In_Last_10_Minutes</name>
         <label>Was Email Sent In Last 10 Minutes</label>
         <locationX>0</locationX>
@@ -419,6 +442,28 @@
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Get_Request_Email_Sent_in_Last_10_Minutes</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Was_Uploaded_Email_Sent_In_Last_10_Minutes</name>
+        <label>Was Uploaded Email Sent In Last 10 Minutes</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Send_Document_Uploaded_Email_to_Customer</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Uploaded_Email_Sent</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Uploaded_Email_Sent_in_Last_10_Minutes</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -564,7 +609,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_Agent_Template_Available</targetReference>
+            <targetReference>Are_Uploaded_Email_Templates_Available</targetReference>
         </connector>
         <faultConnector>
             <isGoTo>true</isGoTo>
@@ -596,11 +641,11 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_Customer_Template_Available</targetReference>
+            <targetReference>Get_Document_Uploaded_Email_Notification_Agent_Template</targetReference>
         </connector>
         <faultConnector>
             <isGoTo>true</isGoTo>
-            <targetReference>Get_Document_Uploaded_Email_Notification_Agent_Template</targetReference>
+            <targetReference>Add_Log_Entry_Action</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -630,6 +675,10 @@
         <connector>
             <targetReference>Requested_or_Uploaded</targetReference>
         </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Add_Log_Entry_Action</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>AccountId</field>
@@ -713,11 +762,52 @@
         <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_Uploaded_Email_Sent_in_Last_10_Minutes</name>
+        <label>Get Uploaded Email Sent in Last 10 Minutes</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Was_Uploaded_Email_Sent_In_Last_10_Minutes</targetReference>
+        </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Add_Log_Entry_Action</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>RelatedToId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Related_Policy.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>EmailTemplateId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Document_Uploaded_Email_Notification_Customer_Template.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>CreatedDate</field>
+            <operator>GreaterThan</operator>
+            <value>
+                <elementReference>TenMinutesBeforeNow</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailMessage</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Related_Policy</targetReference>
+            <targetReference>Check_If_First_Flow_Interview_In_Transaction</targetReference>
         </connector>
         <filterFormula>AND(
     NOT(ISBLANK({!$Record.Parent_Record_Id__c})),
