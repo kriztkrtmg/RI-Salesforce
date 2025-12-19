@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 12-18-2025
+ * @last modified on  : 12-19-2025
  * @last modified by  : Sankalpa KC
  **/
 public with sharing class RI_WholesaleSelector {
@@ -51,5 +51,26 @@ public with sharing class RI_WholesaleSelector {
             LIMIT 1
         ];
         return queues.isEmpty() ? null : queues[0].Id;
+    }
+
+    /**
+     * @description Gets the account by the email
+     * @param email The email
+     * @return The account
+     */
+    public static Account getAccountByEmail(String email) {
+        Logger.info('RI_WholesaleSelector.getAccountByEmail: Getting account by email=' + email);
+        List<Account> accounts = [
+            SELECT Id
+            FROM Account
+            WHERE VRNA__Email__c = :email
+            WITH USER_MODE
+            LIMIT 1
+        ];
+        Logger.info(
+            'RI_WholesaleSelector.getAccountByEmail: ' +
+            (accounts.isEmpty() ? 'No account found' : 'Account found with Id=' + accounts[0].Id)
+        );
+        return accounts.isEmpty() ? null : accounts[0];
     }
 }

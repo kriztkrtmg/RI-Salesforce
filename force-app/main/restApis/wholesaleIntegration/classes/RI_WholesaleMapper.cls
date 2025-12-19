@@ -87,9 +87,8 @@ public class RI_WholesaleMapper {
                 RI_WholesaleDTO.Agency a = pDto.agency;
                 p.VRNA__Agency__c = a.agencyName; //required
                 p.VRNA__Branch__c = a.branchName; //required
-                // p.VRNA__Sub_Producer__c = a.agentName;
+                mapSubProducerIfExists(p, a);
             }
-
             policies.add(p);
         }
 
@@ -223,5 +222,27 @@ public class RI_WholesaleMapper {
             acc.BillingCountryCode = primary.mailingAddress.country;
         }
         Logger.info('RI_WholesaleMapper.mapPrimaryContactFields: end');
+    }
+
+    /**
+     * @description Maps the sub producer if it exists
+     * @param p The policy record to populate
+     * @param a The agency DTO containing the data
+     */
+    private static void mapSubProducerIfExists(VRNA__Policy__c p, RI_WholesaleDTO.Agency a) {
+        Logger.info('RI_WholesaleMapper.mapSubProducerIfExists: start with email=' + a.agentEmail);
+        if (a.agentEmail != null && String.isNotBlank(a.agentEmail)) {
+            Account agentAccount = RI_WholesaleSelector.getAccountByEmail(a.agentEmail);
+
+            if (agentAccount != null) {
+                Logger.info(
+                    'RI_WholesaleMapper.mapSubProducerIfExists: Employee account found, mapping sub producer=' +
+                    agentAccount.Id
+                );
+                p.VRNA__Sub_Producer__c = agentAccount.Id;
+            } else {
+                Logger.info('RI_WholesaleMapper.mapSubProducerIfExists: Employee account not found, skipping');
+            }
+        }
     }
 }
