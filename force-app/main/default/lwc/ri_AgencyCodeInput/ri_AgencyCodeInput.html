@@ -207,14 +207,23 @@
                             </div>
                         </template>
 
-                        <!-- Manual Agency Code Input Option - Only show if no options available -->
+                        <!-- Manual Agency Code Input - Always available for manual entry -->
                         <template lwc:if={showManualAgencyCodeInput}>
                             <div class="manual-input-section">
-                                <div class="info-hint">
-                                    <lightning-icon icon-name="utility:info" size="x-small"
-                                        class="hint-icon"></lightning-icon>
-                                    <span>No agency codes found.</span>
-                                </div>
+                                <template lwc:if={hasAgencyCodeOptions}>
+                                    <div class="info-hint">
+                                        <lightning-icon icon-name="utility:info" size="x-small"
+                                            class="hint-icon"></lightning-icon>
+                                        <span>Or enter an agency code manually:</span>
+                                    </div>
+                                </template>
+                                <template lwc:else>
+                                    <div class="info-hint">
+                                        <lightning-icon icon-name="utility:info" size="x-small"
+                                            class="hint-icon"></lightning-icon>
+                                        <span>No agency codes found.</span>
+                                    </div>
+                                </template>
                                 <div class="input-wrapper">
                                     <input id="manual-agency-code" type="text" class="form-input"
                                         placeholder="Enter Agency Code ..." value={manualAgencyCode}
