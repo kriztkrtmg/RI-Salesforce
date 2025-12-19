@@ -263,7 +263,8 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 return;
             }
             String fileExtension = resolveFileExtension(fileUrl);
-            String fullFileName = fileName + fileExtension;
+            String dateStr = DateTime.now().format('yyyy-MM-dd');
+            String fullFileName = 'Esign_Verification_Signed_Application_' + dateStr + fileExtension;
 
             // Query Document_Item__c to get genCode and update with VDoc ID
             List<Document_Item__c> items = [

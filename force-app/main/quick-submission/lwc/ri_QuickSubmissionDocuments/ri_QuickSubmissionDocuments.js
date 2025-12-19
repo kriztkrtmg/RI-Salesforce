@@ -1,6 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
 import { createRecord, updateRecord } from 'lightning/uiRecordApi';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 
 export default class RiQuickSubmissionDocuments extends LightningElement {
@@ -114,7 +113,12 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             if (documentManager && typeof documentManager.validateDocuments === 'function') {
                 const validation = documentManager.validateDocuments();
                 if (!validation.isValid) {
-                    this.showToast('Validation Error', validation.message, 'error');
+                    // Show error banner only, no toast
+                    this.dispatchEvent(new CustomEvent('showerror', {
+                        bubbles: true,
+                        composed: true,
+                        detail: { title: 'Validation Error', message: validation.message }
+                    }));
                     return;
                 }
             }
@@ -123,24 +127,14 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             await this.handleDocumentsComplete();
         } catch (error) {
             console.error('Error completing submission:', error);
-            this.showToast('Error', 'Failed to complete submission: ' + (error.body?.message || error.message), 'error');
-        }
-    }
-
-    showToast(title, message, variant) {
-        const event = new ShowToastEvent({
-            title,
-            message,
-            variant
-        });
-        this.dispatchEvent(event);
-        
-        // Dispatch error event to parent to show inline error banner
-        if (variant === 'error') {
+            // Show error banner only, no toast
             this.dispatchEvent(new CustomEvent('showerror', {
                 bubbles: true,
                 composed: true,
-                detail: { title, message }
+                detail: { 
+                    title: 'Error', 
+                    message: 'Failed to complete submission: ' + (error.body?.message || error.message) 
+                }
             }));
         }
     }

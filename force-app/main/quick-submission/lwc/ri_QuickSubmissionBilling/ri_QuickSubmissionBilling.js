@@ -402,7 +402,12 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         event.stopPropagation();
         
         if (!this.policy || !this.policy.Id) {
-           this.showToast('Error', 'Policy information is not available', 'error');
+           // Show error banner only, no toast
+           this.dispatchEvent(new CustomEvent('showerror', {
+               bubbles: true,
+               composed: true,
+               detail: { title: 'Error', message: 'Policy information is not available' }
+           }));
            return;
         }
 
@@ -449,7 +454,15 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 })
                 .catch((error) => {
                     console.error('Error updating billing information:', error);
-                    this.showToast('Error', 'Failed to update billing information: ' + (error.body?.message || error.message), 'error');
+                    // Show error banner only, no toast
+                    this.dispatchEvent(new CustomEvent('showerror', {
+                        bubbles: true,
+                        composed: true,
+                        detail: { 
+                            title: 'Error', 
+                            message: 'Failed to update billing information: ' + (error.body?.message || error.message) 
+                        }
+                    }));
                 })
                 .finally(() => {
                     this.isLoading = false;
@@ -562,12 +575,26 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         }
 
         if (!isValid) {
-            // Show toast message with missing fields
+            // Show error banner with missing fields, no toast
             if (missingFields.length > 0) {
                 const fieldsList = missingFields.join(', ');
-                this.showToast('Validation Error', `Please fill in the following required fields: ${fieldsList}`, 'error');
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    bubbles: true,
+                    composed: true,
+                    detail: { 
+                        title: 'Validation Error', 
+                        message: `Please fill in the following required fields: ${fieldsList}` 
+                    }
+                }));
             } else {
-                this.showToast('Validation Error', 'Please correct the errors in the form before continuing.', 'error');
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    bubbles: true,
+                    composed: true,
+                    detail: { 
+                        title: 'Validation Error', 
+                        message: 'Please correct the errors in the form before continuing.' 
+                    }
+                }));
             }
             // Scroll to first error field
             this.scrollToFirstError();
@@ -604,20 +631,14 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     }
 
     showToast(title, message, variant) {
-        const evt = new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant
-        });
-        this.dispatchEvent(evt);
-        
-        // Dispatch error event to parent to show inline error banner
-        if (variant === 'error') {
-            this.dispatchEvent(new CustomEvent('showerror', {
-                bubbles: true,
-                composed: true,
-                detail: { title, message }
-            }));
+        // Only show toast for success/warning, not for errors
+        if (variant !== 'error') {
+            const evt = new ShowToastEvent({
+                title: title,
+                message: message,
+                variant: variant
+            });
+            this.dispatchEvent(evt);
         }
     }
 
