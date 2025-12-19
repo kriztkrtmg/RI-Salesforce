@@ -153,18 +153,13 @@ public class RI_WholesaleMapper {
         acc.VRNA__Date_Business_Started__c = RI_WholesaleMapperUtil.safeToDate(insured.businessStartDate);
         acc.Years_In_Industry__c = RI_WholesaleMapperUtil.safeToInteger(insured.yearsInIndustry);
 
-        if (String.isNotBlank(insured.naicsCode)) {
-            Business_NAICS_Code__c naicsCode = RI_WholesaleSelector.getBusinessNAICSCodeByCode(insured.naicsCode);
-            if (naicsCode != null) {
-                acc.Business_NAICS_Code__c = naicsCode.Id;
-                Logger.info('RI_WholesaleMapper.mapCoreCommercialAccountFields: mapped naics code=' + naicsCode.Id);
-            } else {
-                Logger.info(
-                    'RI_WholesaleMapper.mapCoreCommercialAccountFields: naics code not found for code=' +
-                    insured.naicsCode
-                );
-            }
+        // Map NAICS fields using utility method
+        if (insured.naicsCode != null && String.isNotBlank(insured.naicsCode)) {
+            RI_WholesaleMapperUtil.mapNaicsFieldsToAccount(acc, insured);
+        } else {
+            Logger.info('RI_WholesaleMapper.mapCoreCommercialAccountFields: naicsCode is blank, skipping');
         }
+
         Logger.info('RI_WholesaleMapper.mapCoreCommercialAccountFields: end');
     }
 

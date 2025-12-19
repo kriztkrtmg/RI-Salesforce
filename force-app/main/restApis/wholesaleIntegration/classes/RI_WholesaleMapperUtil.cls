@@ -163,4 +163,47 @@ public class RI_WholesaleMapperUtil {
             throw new RI_MissingParamException(errorMessage);
         }
     }
+
+    /**
+     * @description Maps NAICS code fields from CommercialInsured DTO to Account record.
+     * Uses getOrCreateNaicsCode to retrieve or create the NAICS code, and applies
+     * the same field-setting logic as updateAccountWithNaics.
+     * @param acc The Account record to populate
+     * @param insured The CommercialInsured DTO containing NAICS data
+     */
+    public static void mapNaicsFieldsToAccount(Account acc, RI_WholesaleDTO.CommercialInsured insured) {
+        Logger.info('RI_WholesaleMapperUtil.mapNaicsFieldsToAccount: start');
+        if (String.isBlank(insured.naicsCode)) {
+            Logger.info('RI_WholesaleMapperUtil.mapNaicsFieldsToAccount: naicsCode is blank, skipping');
+            return;
+        }
+
+        // Create NaicsUpdateRequest from DTO fields
+        RI_NaicsLookupController.NaicsUpdateRequest naicsRequest = new RI_NaicsLookupController.NaicsUpdateRequest();
+        naicsRequest.naicsCode = insured.naicsCode;
+        naicsRequest.naicsDescription = insured.naicsDescription;
+        naicsRequest.sicCode = insured.naicsSicCode;
+        naicsRequest.nationalIndustryTitle = insured.naicsIndustryTitle;
+
+        Business_NAICS_Code__c naicsCode = RI_NaicsLookupHelper.getOrCreateNaicsCode(naicsRequest);
+
+        // Build the naics text for inserting into Account
+        String naicsText = naicsRequest.naicsCode;
+        if (String.isNotBlank(naicsRequest.naicsDescription)) {
+            naicsText += ' - ' + naicsRequest.naicsDescription;
+        }
+        if (String.isNotBlank(naicsRequest.nationalIndustryTitle)) {
+            naicsText += ' - ' + naicsRequest.nationalIndustryTitle;
+        }
+
+        acc.Business_NAICS_Code__c = naicsCode.Id;
+        acc.Business_NAICS_Text__c = naicsText.left(255);
+
+        Logger.info(
+            'RI_WholesaleMapperUtil.mapNaicsFieldsToAccount: mapped naics code=' +
+                naicsCode.Id +
+                ' naicsText=' +
+                naicsText
+        );
+    }
 }
