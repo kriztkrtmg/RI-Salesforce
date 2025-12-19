@@ -236,8 +236,15 @@ export default class RiPolicyBasicDetails extends LightningElement {
         return this.oldProducer || this.emptyValue;
     }
 
-    get getDisplayPolicyNumber() {
-        return this.policyNumber || this.emptyValue;
+    get getDisplayPolicyNumberTruncated() {
+        if (!this.policyNumber || this.policyNumber === this.emptyValue) {
+            return this.emptyValue;
+        }
+        const policyNumberStr = String(this.policyNumber);
+        if (policyNumberStr.length > 10) {
+            return policyNumberStr.substring(0, 10) + '...';
+        }
+        return policyNumberStr;
     }
 
     get getDisplayRecordType() {
