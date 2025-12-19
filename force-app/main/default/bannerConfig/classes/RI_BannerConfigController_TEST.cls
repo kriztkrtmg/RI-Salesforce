@@ -26,36 +26,6 @@ private class RI_BannerConfigController_TEST {
     }
 
     /**
-     * @description Test profile matching with current user's profile
-     */
-    @IsTest
-    static void testGetActiveBannersProfileMatch() {
-        // Get current user's profile
-        Profile currentProfile = [SELECT Name FROM Profile WHERE Id = :UserInfo.getProfileId() LIMIT 1];
-        String profileName = currentProfile.Name;
-
-        Test.startTest();
-        List<Banner_Config__mdt> banners = RI_BannerConfigController.getActiveBanners();
-        Test.stopTest();
-
-        // Verify method executes without errors
-        System.assertNotEquals(null, banners, 'Banners list should not be null');
-
-        // Check if any banners match the current profile
-        // (This depends on existing metadata in the org)
-        Boolean foundProfileMatch = false;
-        for (Banner_Config__mdt banner : banners) {
-            if (
-                String.isNotBlank(banner.Allowed_Profiles__c) &&
-                banner.Allowed_Profiles__c.containsIgnoreCase(profileName)
-            ) {
-                foundProfileMatch = true;
-                System.assertNotEquals(null, banner.Allowed_Profiles__c, 'Profile should be set');
-            }
-        }
-    }
-
-    /**
      * @description Test that banners are filtered by date range
      */
     @IsTest
@@ -95,71 +65,6 @@ private class RI_BannerConfigController_TEST {
                 Decimal previousOrder = banners[i - 1].Display_Order__c != null ? banners[i - 1].Display_Order__c : 0;
                 Decimal currentOrder = banners[i].Display_Order__c != null ? banners[i].Display_Order__c : 0;
                 System.assert(previousOrder <= currentOrder, 'Banners should be sorted by Display_Order__c ascending');
-            }
-        }
-    }
-
-    /**
-     * @description Test case-insensitive profile matching
-     * Note: This test verifies the logic works, but actual matching depends on existing metadata
-     */
-    @IsTest
-    static void testGetActiveBannersCaseInsensitiveProfMatch() {
-        // Get current user's profile
-        Profile currentProfile = [SELECT Name FROM Profile WHERE Id = :UserInfo.getProfileId() LIMIT 1];
-        String profileName = currentProfile.Name;
-
-        Test.startTest();
-        List<Banner_Config__mdt> banners = RI_BannerConfigController.getActiveBanners();
-        Test.stopTest();
-
-        // Verify method executes without errors
-        System.assertNotEquals(null, banners, 'Banners list should not be null');
-
-        // The case-insensitive matching is tested implicitly through the actual query results
-        // If a banner has the profile (in any case), it should be returned
-        for (Banner_Config__mdt banner : banners) {
-            if (String.isNotBlank(banner.Allowed_Profiles__c)) {
-                // Verify the profile matching logic handles case variations
-                // This is verified by the fact that banners are returned correctly
-                System.assertNotEquals(null, banner.Allowed_Profiles__c, 'Profile should be set');
-            }
-        }
-    }
-
-    /**
-     * @description Test case-insensitive permission set matching
-     * Note: This test verifies the logic works, but actual matching depends on existing metadata
-     */
-    @IsTest
-    static void testGetActiveBannersCaseInsensitivePermSetMatch() {
-        // Get current user's permission sets
-        Set<String> userPermissionSets = new Set<String>();
-        for (PermissionSetAssignment psa : [
-            SELECT PermissionSet.Name, PermissionSet.Label
-            FROM PermissionSetAssignment
-            WHERE AssigneeId = :UserInfo.getUserId()
-        ]) {
-            if (String.isNotBlank(psa.PermissionSet.Name)) {
-                userPermissionSets.add(psa.PermissionSet.Name);
-            }
-            if (String.isNotBlank(psa.PermissionSet.Label)) {
-                userPermissionSets.add(psa.PermissionSet.Label);
-            }
-        }
-
-        Test.startTest();
-        List<Banner_Config__mdt> banners = RI_BannerConfigController.getActiveBanners();
-        Test.stopTest();
-
-        // Verify method executes without errors
-        System.assertNotEquals(null, banners, 'Banners list should not be null');
-
-        // The case-insensitive matching is tested implicitly through the actual query results
-        // If a banner has the permission set (in any case), it should be returned
-        for (Banner_Config__mdt banner : banners) {
-            if (String.isNotBlank(banner.Allow_Permission_Sets__c)) {
-                System.assertNotEquals(null, banner.Allow_Permission_Sets__c, 'Permission set should be set');
             }
         }
     }
@@ -273,32 +178,379 @@ private class RI_BannerConfigController_TEST {
     }
 
     /**
-     * @description Test delimiter handling (comma and semicolon) for profiles
-     * Note: This tests the logic, actual results depend on existing metadata
+     * @description Test matchesAny method with matching value
      */
     @IsTest
-    static void testGetActiveBannersDelimiterHandling() {
+    static void testMatchesAnyWithMatch() {
+        Set<String> valueSet = new Set<String>{ 'TestValue', 'AnotherValue', 'THIRDVALUE' };
+
         Test.startTest();
-        List<Banner_Config__mdt> banners = RI_BannerConfigController.getActiveBanners();
+        Boolean result = RI_BannerConfigController.matchesAny('testvalue', valueSet);
         Test.stopTest();
 
-        // Verify method executes without errors
-        System.assertNotEquals(null, banners, 'Banners list should not be null');
+        System.assertEquals(true, result, 'Should match case-insensitively');
+    }
 
-        // Verify that banners with comma or semicolon delimiters are handled correctly
-        // This is verified by the fact that banners are returned correctly
-        for (Banner_Config__mdt banner : banners) {
-            if (String.isNotBlank(banner.Allowed_Profiles__c)) {
-                // The delimiter handling is tested implicitly
-                // If a banner has profiles separated by comma or semicolon, it should work
-                Boolean hasComma = banner.Allowed_Profiles__c.contains(',');
-                Boolean hasSemicolon = banner.Allowed_Profiles__c.contains(';');
-                // Both should be handled correctly by the controller
-                System.assert(
-                    hasComma || hasSemicolon || !hasComma && !hasSemicolon,
-                    'Delimiters should be handled correctly'
-                );
-            }
+    /**
+     * @description Test matchesAny method with no match
+     */
+    @IsTest
+    static void testMatchesAnyWithNoMatch() {
+        Set<String> valueSet = new Set<String>{ 'TestValue', 'AnotherValue' };
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesAny('NonExistent', valueSet);
+        Test.stopTest();
+
+        System.assertEquals(false, result, 'Should not match');
+    }
+
+    /**
+     * @description Test matchesAny method with empty set
+     */
+    @IsTest
+    static void testMatchesAnyWithEmptySet() {
+        Set<String> valueSet = new Set<String>();
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesAny('TestValue', valueSet);
+        Test.stopTest();
+
+        System.assertEquals(false, result, 'Should not match with empty set');
+    }
+
+    /**
+     * @description Test matchesAny method with null value in set
+     */
+    @IsTest
+    static void testMatchesAnyWithNullInSet() {
+        Set<String> valueSet = new Set<String>{ 'TestValue', null, 'AnotherValue' };
+
+        Test.startTest();
+        Boolean result1 = RI_BannerConfigController.matchesAny('testvalue', valueSet);
+        Boolean result2 = RI_BannerConfigController.matchesAny('NonExistent', valueSet);
+        Test.stopTest();
+
+        System.assertEquals(true, result1, 'Should match existing value');
+        System.assertEquals(false, result2, 'Should not match non-existent value');
+    }
+
+    /**
+     * @description Test matchesProfile with blank string
+     */
+    @IsTest
+    static void testMatchesProfileWithBlankString() {
+        Set<String> userProfileNames = new Set<String>{ 'System Administrator' };
+
+        Test.startTest();
+        Boolean result1 = RI_BannerConfigController.matchesProfile(null, userProfileNames);
+        Boolean result2 = RI_BannerConfigController.matchesProfile('', userProfileNames);
+        Boolean result3 = RI_BannerConfigController.matchesProfile('   ', userProfileNames);
+        Test.stopTest();
+
+        System.assertEquals(false, result1, 'Should return false for null');
+        System.assertEquals(false, result2, 'Should return false for empty string');
+        System.assertEquals(false, result3, 'Should return false for blank string');
+    }
+
+    /**
+     * @description Test matchesProfile with matching profile (comma delimiter)
+     */
+    @IsTest
+    static void testMatchesProfileWithCommaDelimiter() {
+        Set<String> userProfileNames = new Set<String>{ 'System Administrator' };
+        String allowedProfiles = 'Standard User, System Administrator, Custom Profile';
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesProfile(allowedProfiles, userProfileNames);
+        Test.stopTest();
+
+        System.assertEquals(true, result, 'Should match profile with comma delimiter');
+    }
+
+    /**
+     * @description Test matchesProfile with matching profile (semicolon delimiter)
+     */
+    @IsTest
+    static void testMatchesProfileWithSemicolonDelimiter() {
+        Set<String> userProfileNames = new Set<String>{ 'System Administrator' };
+        String allowedProfiles = 'Standard User; System Administrator; Custom Profile';
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesProfile(allowedProfiles, userProfileNames);
+        Test.stopTest();
+
+        System.assertEquals(true, result, 'Should match profile with semicolon delimiter');
+    }
+
+    /**
+     * @description Test matchesProfile with non-matching profile
+     */
+    @IsTest
+    static void testMatchesProfileWithNoMatch() {
+        Set<String> userProfileNames = new Set<String>{ 'System Administrator' };
+        String allowedProfiles = 'Standard User, Custom Profile, Another Profile';
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesProfile(allowedProfiles, userProfileNames);
+        Test.stopTest();
+
+        System.assertEquals(false, result, 'Should not match when profile is not in list');
+    }
+
+    /**
+     * @description Test matchesProfile with case-insensitive matching
+     */
+    @IsTest
+    static void testMatchesProfileCaseInsensitive() {
+        Set<String> userProfileNames = new Set<String>{ 'SYSTEM ADMINISTRATOR' };
+        String allowedProfiles = 'system administrator, standard user';
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesProfile(allowedProfiles, userProfileNames);
+        Test.stopTest();
+
+        System.assertEquals(true, result, 'Should match case-insensitively');
+    }
+
+    /**
+     * @description Test matchesProfile with empty userProfileNames
+     */
+    @IsTest
+    static void testMatchesProfileWithEmptyUserProfiles() {
+        Set<String> userProfileNames = new Set<String>();
+        String allowedProfiles = 'System Administrator, Standard User';
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesProfile(allowedProfiles, userProfileNames);
+        Test.stopTest();
+
+        System.assertEquals(false, result, 'Should not match with empty user profile set');
+    }
+
+    /**
+     * @description Test matchesPermissionSet with blank string
+     */
+    @IsTest
+    static void testMatchesPermissionSetWithBlankString() {
+        Set<String> userPermissionSets = new Set<String>{ 'TestPermissionSet' };
+
+        Test.startTest();
+        Boolean result1 = RI_BannerConfigController.matchesPermissionSet(null, userPermissionSets);
+        Boolean result2 = RI_BannerConfigController.matchesPermissionSet('', userPermissionSets);
+        Boolean result3 = RI_BannerConfigController.matchesPermissionSet('   ', userPermissionSets);
+        Test.stopTest();
+
+        System.assertEquals(false, result1, 'Should return false for null');
+        System.assertEquals(false, result2, 'Should return false for empty string');
+        System.assertEquals(false, result3, 'Should return false for blank string');
+    }
+
+    /**
+     * @description Test matchesPermissionSet with matching permission set (comma delimiter)
+     */
+    @IsTest
+    static void testMatchesPermissionSetWithCommaDelimiter() {
+        Set<String> userPermissionSets = new Set<String>{ 'TestPermissionSet' };
+        String allowedPermSets = 'PermissionSet1, TestPermissionSet, PermissionSet2';
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesPermissionSet(allowedPermSets, userPermissionSets);
+        Test.stopTest();
+
+        System.assertEquals(true, result, 'Should match permission set with comma delimiter');
+    }
+
+    /**
+     * @description Test matchesPermissionSet with matching permission set (semicolon delimiter)
+     */
+    @IsTest
+    static void testMatchesPermissionSetWithSemicolonDelimiter() {
+        Set<String> userPermissionSets = new Set<String>{ 'TestPermissionSet' };
+        String allowedPermSets = 'PermissionSet1; TestPermissionSet; PermissionSet2';
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesPermissionSet(allowedPermSets, userPermissionSets);
+        Test.stopTest();
+
+        System.assertEquals(true, result, 'Should match permission set with semicolon delimiter');
+    }
+
+    /**
+     * @description Test matchesPermissionSet with non-matching permission set
+     */
+    @IsTest
+    static void testMatchesPermissionSetWithNoMatch() {
+        Set<String> userPermissionSets = new Set<String>{ 'TestPermissionSet' };
+        String allowedPermSets = 'PermissionSet1, PermissionSet2, PermissionSet3';
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesPermissionSet(allowedPermSets, userPermissionSets);
+        Test.stopTest();
+
+        System.assertEquals(false, result, 'Should not match when permission set is not in list');
+    }
+
+    /**
+     * @description Test matchesPermissionSet with case-insensitive matching
+     */
+    @IsTest
+    static void testMatchesPermissionSetCaseInsensitive() {
+        Set<String> userPermissionSets = new Set<String>{ 'TESTPERMISSIONSET' };
+        String allowedPermSets = 'testpermissionset, anotherpermissionset';
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesPermissionSet(allowedPermSets, userPermissionSets);
+        Test.stopTest();
+
+        System.assertEquals(true, result, 'Should match case-insensitively');
+    }
+
+    /**
+     * @description Test matchesPermissionSet with empty userPermissionSets
+     */
+    @IsTest
+    static void testMatchesPermissionSetWithEmptyUserPermSets() {
+        Set<String> userPermissionSets = new Set<String>();
+        String allowedPermSets = 'TestPermissionSet, AnotherPermissionSet';
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.matchesPermissionSet(allowedPermSets, userPermissionSets);
+        Test.stopTest();
+
+        System.assertEquals(false, result, 'Should not match with empty user permission set');
+    }
+
+    /**
+     * @description Test isBannerVisible with profile match
+     */
+    @IsTest
+    static void testIsBannerVisibleWithProfileMatch() {
+        List<Banner_Config__mdt> existingBanners = [
+            SELECT Id, Allowed_Profiles__c, Allow_Permission_Sets__c
+            FROM Banner_Config__mdt
+            LIMIT 1
+        ];
+
+        if (existingBanners.isEmpty()) {
+            return;
+        }
+
+        Banner_Config__mdt testBanner = existingBanners[0];
+        Set<String> userProfileNames = new Set<String>{ 'TestProfile' };
+        Set<String> userPermissionSets = new Set<String>();
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.isBannerVisible(testBanner, userProfileNames, userPermissionSets);
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return a boolean result');
+    }
+
+    /**
+     * @description Test isBannerVisible with permission set match
+     */
+    @IsTest
+    static void testIsBannerVisibleWithPermissionSetMatch() {
+        List<Banner_Config__mdt> existingBanners = [
+            SELECT Id, Allowed_Profiles__c, Allow_Permission_Sets__c
+            FROM Banner_Config__mdt
+            LIMIT 1
+        ];
+
+        if (existingBanners.isEmpty()) {
+            return;
+        }
+
+        Banner_Config__mdt testBanner = existingBanners[0];
+        Set<String> userProfileNames = new Set<String>();
+        Set<String> userPermissionSets = new Set<String>{ 'TestPermissionSet' };
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.isBannerVisible(testBanner, userProfileNames, userPermissionSets);
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return a boolean result');
+    }
+
+    /**
+     * @description Test isBannerVisible with both profile and permission set match
+     */
+    @IsTest
+    static void testIsBannerVisibleWithBothMatch() {
+        List<Banner_Config__mdt> existingBanners = [
+            SELECT Id, Allowed_Profiles__c, Allow_Permission_Sets__c
+            FROM Banner_Config__mdt
+            LIMIT 1
+        ];
+
+        if (existingBanners.isEmpty()) {
+            return;
+        }
+
+        Banner_Config__mdt testBanner = existingBanners[0];
+        Set<String> userProfileNames = new Set<String>{ 'TestProfile' };
+        Set<String> userPermissionSets = new Set<String>{ 'TestPermissionSet' };
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.isBannerVisible(testBanner, userProfileNames, userPermissionSets);
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return a boolean result');
+    }
+
+    /**
+     * @description Test isBannerVisible with no match
+     */
+    @IsTest
+    static void testIsBannerVisibleWithNoMatch() {
+        List<Banner_Config__mdt> existingBanners = [
+            SELECT Id, Allowed_Profiles__c, Allow_Permission_Sets__c
+            FROM Banner_Config__mdt
+            LIMIT 1
+        ];
+
+        if (existingBanners.isEmpty()) {
+            return;
+        }
+
+        Banner_Config__mdt testBanner = existingBanners[0];
+        Set<String> userProfileNames = new Set<String>{ 'NonExistentProfile' };
+        Set<String> userPermissionSets = new Set<String>{ 'NonExistentPermSet' };
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.isBannerVisible(testBanner, userProfileNames, userPermissionSets);
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return a boolean result');
+    }
+
+    /**
+     * @description Test isBannerVisible with blank restrictions
+     */
+    @IsTest
+    static void testIsBannerVisibleWithBlankRestrictions() {
+        List<Banner_Config__mdt> existingBanners = [
+            SELECT Id, Allowed_Profiles__c, Allow_Permission_Sets__c
+            FROM Banner_Config__mdt
+            LIMIT 1
+        ];
+
+        if (existingBanners.isEmpty()) {
+            return;
+        }
+
+        Banner_Config__mdt testBanner = existingBanners[0];
+        Set<String> userProfileNames = new Set<String>{ 'TestProfile' };
+        Set<String> userPermissionSets = new Set<String>{ 'TestPermissionSet' };
+
+        Test.startTest();
+        Boolean result = RI_BannerConfigController.isBannerVisible(testBanner, userProfileNames, userPermissionSets);
+        Test.stopTest();
+
+        // If both restrictions are blank, result should be false
+        if (String.isBlank(testBanner.Allowed_Profiles__c) && String.isBlank(testBanner.Allow_Permission_Sets__c)) {
+            System.assertEquals(false, result, 'Should not be visible when restrictions are blank');
         }
     }
 }

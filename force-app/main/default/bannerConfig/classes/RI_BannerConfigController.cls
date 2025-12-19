@@ -111,6 +111,7 @@ public with sharing class RI_BannerConfigController {
      * @param userPermissionSets User's permission set names and labels
      * @return Boolean True if banner is visible
      */
+    @TestVisible
     private static Boolean isBannerVisible(
         Banner_Config__mdt banner,
         Set<String> userProfileNames,
@@ -128,6 +129,7 @@ public with sharing class RI_BannerConfigController {
      * @param userProfileNames User's profile names
      * @return Boolean True if profile matches
      */
+    @TestVisible
     private static Boolean matchesProfile(String allowedProfilesStr, Set<String> userProfileNames) {
         if (String.isBlank(allowedProfilesStr)) {
             return false;
@@ -152,6 +154,7 @@ public with sharing class RI_BannerConfigController {
      * @param userPermissionSets User's permission set names and labels
      * @return Boolean True if permission set matches
      */
+    @TestVisible
     private static Boolean matchesPermissionSet(String allowedPermSetsStr, Set<String> userPermissionSets) {
         if (String.isBlank(allowedPermSetsStr)) {
             return false;
@@ -175,6 +178,7 @@ public with sharing class RI_BannerConfigController {
      * @param valueSet Set of values to match against
      * @return Boolean True if match found
      */
+    @TestVisible
     private static Boolean matchesAny(String trimmedValue, Set<String> valueSet) {
         for (String value : valueSet) {
             if (value != null && value.equalsIgnoreCase(trimmedValue)) {
