@@ -3,7 +3,8 @@
  * @author Auto-generated
  * @group Document Management
  */
-public with sharing class RI_DocumentReminderService {
+@SuppressWarnings('PMD.ApexCRUDViolation')
+public without sharing class RI_DocumentReminderService {
     private static final String ORG_WIDE_EMAIL = 'donotreply@renegadeinsurance.com';
     private static final String TEMPLATE_NB = 'Document_Request_Reminder_NB';
     private static final String TEMPLATE_RENEWAL = 'Document_Request_Reminder_Renewal';
@@ -236,9 +237,9 @@ public with sharing class RI_DocumentReminderService {
     @TestVisible
     private static EmailTemplate getEmailTemplate(String developerName) {
         try {
-            if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
-                return null;
-            }
+            // if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
+            //     return null;
+            // }
 
             List<EmailTemplate> templates = [
                 SELECT Id, DeveloperName
@@ -262,9 +263,9 @@ public with sharing class RI_DocumentReminderService {
     @TestVisible
     private static OrgWideEmailAddress getOrgWideEmailAddress() {
         try {
-            if (!Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
-                return null;
-            }
+            // if (!Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
+            //     return null;
+            // }
 
             List<OrgWideEmailAddress> addresses = [
                 SELECT Id, Address

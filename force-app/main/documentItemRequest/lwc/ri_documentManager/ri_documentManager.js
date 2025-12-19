@@ -1788,8 +1788,11 @@ export default class Ri_documentManager extends LightningElement {
                 this.showReminderModal = false;
                 await refreshApex(this.wiredDocumentItemsResult);
                 this.showToast('Success', `Reminder email sent for ${this.reminderDocumentItem.name}`, 'success');
+            } else {
+                this.showReminderModal = false;
             }
         } catch (error) {
+            this.showReminderModal = false;
             this.showToast('Error', `Failed to send reminder: ${error.body?.message || error.message}`, 'error');
         } finally {
             this.isLoading = false;
@@ -2177,111 +2180,111 @@ export default class Ri_documentManager extends LightningElement {
             }
         } else {
             // Legacy single upload format (for backward compatibility)
-            const { documentId, documentType, documentName, fileName, notes } = event.detail;
+        const { documentId, documentType, documentName, fileName, notes } = event.detail;
 
-            if (!documentId || !fileName) {
-                return;
+        if (!documentId || !fileName) {
+            return;
+        }
+
+        this.isLoading = true;
+
+        try {
+            const genCode = String(documentType || 'OTH');
+            const labelFromUploader = (documentName || '').trim();
+
+            const candidateMappers = (this.documentMappers || []).filter(
+                (mapper) => mapper.genCode === genCode
+            );
+
+            let matchingMapper = null;
+
+            if (candidateMappers.length === 1) {
+                matchingMapper = candidateMappers[0];
+            } else if (candidateMappers.length > 1) {
+                const dept = this.departmentType;
+                const sobj = this.objectApiName;
+
+                matchingMapper =
+                    candidateMappers.find((mapper) => {
+                        const deptVal = mapper.applicableDepartmentType || '';
+                        const sobjVal = mapper.applicableSObjectType || '';
+
+                        const deptMatches =
+                            !dept ||
+                            !deptVal ||
+                            deptVal.split(';').map((v) => v.trim()).includes(dept);
+
+                        const sobjMatches =
+                            !sobj ||
+                            !sobjVal ||
+                            sobjVal.split(';').map((v) => v.trim()).includes(sobj);
+
+                        return deptMatches && sobjMatches;
+                    }) ||
+                    candidateMappers.find((mapper) => mapper.isApplicableForAllTypes) ||
+                    candidateMappers[0];
             }
 
-            this.isLoading = true;
-
-            try {
-                const genCode = String(documentType || 'OTH');
-                const labelFromUploader = (documentName || '').trim();
-
-                const candidateMappers = (this.documentMappers || []).filter(
-                    (mapper) => mapper.genCode === genCode
-                );
-
-                let matchingMapper = null;
-
-                if (candidateMappers.length === 1) {
-                    matchingMapper = candidateMappers[0];
-                } else if (candidateMappers.length > 1) {
-                    const dept = this.departmentType;
-                    const sobj = this.objectApiName;
-
-                    matchingMapper =
-                        candidateMappers.find((mapper) => {
-                            const deptVal = mapper.applicableDepartmentType || '';
-                            const sobjVal = mapper.applicableSObjectType || '';
-
-                            const deptMatches =
-                                !dept ||
-                                !deptVal ||
-                                deptVal.split(';').map((v) => v.trim()).includes(dept);
-
-                            const sobjMatches =
-                                !sobj ||
-                                !sobjVal ||
-                                sobjVal.split(';').map((v) => v.trim()).includes(sobj);
-
-                            return deptMatches && sobjMatches;
-                        }) ||
-                        candidateMappers.find((mapper) => mapper.isApplicableForAllTypes) ||
-                        candidateMappers[0];
-                }
-
-                let request = {
-                    mapperId: null,
-                    documentType: labelFromUploader !== '' ? labelFromUploader : genCode,
-                    vdocsGenCode: genCode,
-                    description: 'Manually uploaded document',
-                    isInternal: true,
-                    needsESign: false,
-                    parentFieldApiName: null,
-                    isRequired: false,
+            let request = {
+                mapperId: null,
+                documentType: labelFromUploader !== '' ? labelFromUploader : genCode,
+                vdocsGenCode: genCode,
+                description: 'Manually uploaded document',
+                isInternal: true,
+                needsESign: false,
+                parentFieldApiName: null,
+                isRequired: false,
                     agentLabel: String(fileName),
-                    customerLabel: null,
-                    notes: String(notes || '')
+                customerLabel: null,
+                notes: String(notes || '')
+            };
+
+            if (matchingMapper) {
+                request = {
+                    ...request,
+                    mapperId: matchingMapper.mapperId ? String(matchingMapper.mapperId) : null,
+                    documentType: matchingMapper.name ? String(matchingMapper.name) : genCode,
+                    vdocsGenCode: matchingMapper.genCode ? String(matchingMapper.genCode) : genCode,
+                    description:
+                        matchingMapper.description != null
+                            ? String(matchingMapper.description)
+                            : request.description,
+                    isInternal: Boolean(!matchingMapper.isCustomerFacing),
+                    needsESign: Boolean(matchingMapper.needsESign),
+                    parentFieldApiName: matchingMapper.parentFieldApiName
+                        ? String(matchingMapper.parentFieldApiName)
+                        : null,
+                    isRequired: Boolean(matchingMapper.isRequired),
+                    agentLabel:
+                        matchingMapper.agentLabel && matchingMapper.agentLabel.trim().length > 0
+                            ? String(matchingMapper.agentLabel)
+                            : String(fileName),
+                    customerLabel:
+                        matchingMapper.customerLabel && matchingMapper.customerLabel.trim().length > 0
+                            ? String(matchingMapper.customerLabel)
+                            : null
                 };
+            }
 
-                if (matchingMapper) {
-                    request = {
-                        ...request,
-                        mapperId: matchingMapper.mapperId ? String(matchingMapper.mapperId) : null,
-                        documentType: matchingMapper.name ? String(matchingMapper.name) : genCode,
-                        vdocsGenCode: matchingMapper.genCode ? String(matchingMapper.genCode) : genCode,
-                        description:
-                            matchingMapper.description != null
-                                ? String(matchingMapper.description)
-                                : request.description,
-                        isInternal: Boolean(!matchingMapper.isCustomerFacing),
-                        needsESign: Boolean(matchingMapper.needsESign),
-                        parentFieldApiName: matchingMapper.parentFieldApiName
-                            ? String(matchingMapper.parentFieldApiName)
-                            : null,
-                        isRequired: Boolean(matchingMapper.isRequired),
-                        agentLabel:
-                            matchingMapper.agentLabel && matchingMapper.agentLabel.trim().length > 0
-                                ? String(matchingMapper.agentLabel)
-                                : String(fileName),
-                        customerLabel:
-                            matchingMapper.customerLabel && matchingMapper.customerLabel.trim().length > 0
-                                ? String(matchingMapper.customerLabel)
-                                : null
-                    };
-                }
+            const params = {
+                parentId: String(this.recordId),
+                parentType: String(this.parentType),
+                requests: [request],
+                source: 'Agent - Manual'
+            };
 
-                const params = {
-                    parentId: String(this.recordId),
-                    parentType: String(this.parentType),
-                    requests: [request],
-                    source: 'Agent - Manual'
-                };
+            const createdItems = await createDocumentItems(params);
 
-                const createdItems = await createDocumentItems(params);
+            if (createdItems && createdItems.length > 0) {
+                await markAsUploadedWithNote({
+                    itemId: createdItems[0].Id,
+                    vdocsDocId: documentId,
+                    fileName: fileName,
+                    reason: notes || 'Document uploaded by ' + this.currentUserName
+                });
+            }
 
-                if (createdItems && createdItems.length > 0) {
-                    await markAsUploadedWithNote({
-                        itemId: createdItems[0].Id,
-                        vdocsDocId: documentId,
-                        fileName: fileName,
-                        reason: notes || 'Document uploaded by ' + this.currentUserName
-                    });
-                }
-
-                await refreshApex(this.wiredDocumentItemsResult);
+            await refreshApex(this.wiredDocumentItemsResult);
                 
                 // Clear form first (while loading is still showing)
                 const uploader = this.template.querySelector('c-ri_document-manager-uploader');
@@ -2296,7 +2299,7 @@ export default class Ri_documentManager extends LightningElement {
                     this.showUploadModal = false;
                     this.showToast('Success', `${request.documentType} uploaded successfully`, 'success');
                 }, 0);
-            } catch (error) {
+        } catch (error) {
                 console.error('Error tracking uploaded document:', error);
                 this.isLoading = false;
                 this.showToast('Error', 'Failed to track uploaded document', 'error');
@@ -2332,22 +2335,69 @@ export default class Ri_documentManager extends LightningElement {
     validateDocuments() {
         const requiredDocs = this.requiredDocuments;
         
-        // Group required documents by unique gen code
-        const docsByGenCode = new Map();
+        // Get the set of gen codes that are required (from required documents)
+        const requiredGenCodes = new Set();
         requiredDocs.forEach(doc => {
             const genCode = doc.genCode || 'UNKNOWN';
-            if (!docsByGenCode.has(genCode)) {
-                docsByGenCode.set(genCode, []);
+            requiredGenCodes.add(genCode);
+        });
+        
+        const docsByGenCode = new Map();
+        this.allDocumentTypes.forEach(doc => {
+            const genCode = doc.genCode || 'UNKNOWN';
+            // Only include documents for gen codes that are required
+            if (requiredGenCodes.has(genCode)) {
+                if (!docsByGenCode.has(genCode)) {
+                    docsByGenCode.set(genCode, []);
+                }
+                docsByGenCode.get(genCode).push(doc);
             }
-            docsByGenCode.get(genCode).push(doc);
         });
 
-        // For each unique gen code, check if at least one document is uploaded/requested/eSign requested
+        // For each unique gen code, check if at least one document is in a valid state
+        // Valid states: In Progress, E-Sign In Progress, Requested, Uploaded, Received, Completed, E-Sign Completed, Waiver Completed
         const missingGenCodes = [];
+        
         docsByGenCode.forEach((docs, genCode) => {
-            const hasAtLeastOnePresent = docs.some(doc =>
-                doc.isUploaded || doc.isRequested || doc.isESignRequested
-            );
+            // Check ALL documents (including deleted) - don't filter anything out
+            const validStatuses = [
+                'In Progress',
+                'E-Sign In Progress',
+                'Waiver In Progress',
+                'Requested',
+                'Uploaded',
+                'Received',
+                'Completed',
+                'E-Sign Completed',
+                'Waiver Completed'
+            ];
+            
+            // Check if at least one document in this gen code group has a valid status
+            const hasAtLeastOnePresent = docs.some(doc => {
+                const status = (doc.status || '').trim();
+                
+                // Check status (case-insensitive) against valid statuses
+                const statusMatches = validStatuses.some(validStatus => 
+                    status.toLowerCase() === validStatus.toLowerCase()
+                );
+                
+                // Also check the boolean flags - these are set based on status, so they're reliable
+                // isRequested is set when status === 'Requested', so this should catch it
+                const hasValidFlag = doc.isUploaded || doc.isRequested || doc.isESignRequested || 
+                                    doc.isESignInProgress || doc.isWaiverInProgress;
+                
+                // Return true if either status string matches OR boolean flag is set
+                // This ensures "Requested" status is recognized both ways
+                return statusMatches || hasValidFlag;
+            });
+            
+            // Debug: Log result for HOMEPONP
+            if (genCode === 'HOMEPONP') {
+                console.log(`HOMEPONP Validation Result: hasAtLeastOnePresent=${hasAtLeastOnePresent}, totalDocs=${docs.length}`);
+                docs.forEach((doc, idx) => {
+                    console.log(`  Doc ${idx + 1}: name="${doc.name}", status="${doc.status}", genCode="${doc.genCode}"`);
+                });
+            }
             
             if (!hasAtLeastOnePresent) {
                 // Use the first document's name as representative for this gen code
@@ -2372,9 +2422,23 @@ export default class Ri_documentManager extends LightningElement {
 
         // Return missing documents for backward compatibility (flatten the missing gen codes)
         const missingDocuments = missingGenCodes.flatMap(mgc => 
-            docsByGenCode.get(mgc.genCode).filter(doc =>
-                !doc.isUploaded && !doc.isRequested && !doc.isESignRequested
-            )
+            docsByGenCode.get(mgc.genCode).filter(doc => {
+                const status = doc.status || '';
+                // Check for all valid statuses that indicate document is present or in progress
+                const validStatuses = [
+                    'In Progress',
+                    'E-Sign In Progress',
+                    'Waiver In Progress',
+                    'Requested',
+                    'Uploaded',
+                    'Received',
+                    'Completed',
+                    'E-Sign Completed',
+                    'Waiver Completed'
+                ];
+                const isInValidState = validStatuses.includes(status) || doc.isUploaded || doc.isRequested || doc.isESignRequested;
+                return !isInValidState;
+            })
         );
 
         return { isValid, missingDocuments, message };
