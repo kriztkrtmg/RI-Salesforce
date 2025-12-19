@@ -38,10 +38,10 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         return this.policy?.Id;
     }
 
-    // Wire to get policy record updates (for agency code, UW contact, and billing company changes from ri_AgencyCodeInput)
+    // Wire to get policy record updates (for agency code, UW contact, billing company, and billed via broker changes from ri_AgencyCodeInput)
     @wire(getRecord, { 
         recordId: '$policyRecordId', 
-        fields: [VRNA__AGENCY_CODE_FIELD, UW_CONTACT_FIELD, UW_CONTACT_NAME_FIELD, VRNA__BILLING_COMPANY_FIELD, BILLING_COMPANY_NAME_FIELD] 
+        fields: [VRNA__AGENCY_CODE_FIELD, UW_CONTACT_FIELD, UW_CONTACT_NAME_FIELD, VRNA__BILLING_COMPANY_FIELD, BILLING_COMPANY_NAME_FIELD, BILLED_VIA_BROKER_FIELD] 
     })
     wiredPolicy({ error, data }) {
         if (data) {
@@ -85,6 +85,12 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             if (this.localFormData) {
                 this.localFormData.billingCompanyId = billingCompanyId;
                 this.localFormData.billingCompanyName = billingCompanyName;
+            }
+            
+            // Update Billed via Broker from policy (set by Agency Code Input)
+            const billedViaBroker = data.fields.Billed_Via_Broker__c?.value || false;
+            if (this.localFormData && this.localFormData.billedViaBroker !== billedViaBroker) {
+                this.localFormData.billedViaBroker = billedViaBroker;
             }
         } else if (error) {
             console.error('Error loading policy:', error);
@@ -284,16 +290,18 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         return this.riskState === 'TX';
     }
     
-    // Check if Agency Code is required (only for Agency billed policies)
+    // Check if Agency Code is required
+    // Mandatory: For all cases
+    // Optional: When "Billed via Broker" checkbox is checked
     get isAgencyCodeRequired() {
-        return this.localFormData.billingType === 'Agency';
+        return !this.localFormData.billedViaBroker;
     }
     
-    // Check if UW Contact is required (only for Agency/Broker billed CL policies)
+    // Check if UW Contact is required
+    // Mandatory: Only for CL (Commercial Lines) policies when "Billed via Broker" checkbox is checked
+    // Optional: In all other cases
     get isUWContactRequired() {
-        const isAgencyOrBroker = this.localFormData.billingType === 'Agency' || this.localFormData.billingType === 'Broker';
-        const isCommercial = this.department === 'Commercial';
-        return isAgencyOrBroker && isCommercial;
+        return this.department === 'Commercial' && this.localFormData.billedViaBroker === true;
     }
 
     handleFieldChange(event) {
@@ -306,8 +314,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
 
         this.clearFieldError(name);
         
-        // When billing type changes, clear Agency Code and UW Contact errors if they're no longer required
-        if (name === 'billingType') {
+        // When "Billed via Broker" checkbox changes, clear Agency Code and UW Contact errors if they're no longer required
+        if (name === 'billedViaBroker') {
             if (!this.isAgencyCodeRequired) {
                 this.clearFieldError('agencyCode');
             }
@@ -514,18 +522,22 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('payMode', 'Pay Mode is required');
         }
 
-        // Validate Agency Code - mandatory only for Agency billed policies
+        // Validate Agency Code
+        // Mandatory: For all cases
+        // Optional: When "Billed via Broker" checkbox is checked
         if (this.isAgencyCodeRequired && this.localFormData.agencyCode === '') {
             isValid = false;
             missingFields.push('Agency Code');
-            this.showErrorMessage('agencyCode', 'Agency Code is required for Agency billed policies. Please use the Agency Code input in the right panel to set the value.');
+            this.showErrorMessage('agencyCode', 'Agency Code is required. Please use the Agency Code input in the right panel to set the value.');
         }
         
-        // Validate UW Contact - mandatory only for Agency/Broker billed CL policies
+        // Validate UW Contact
+        // Mandatory: Only for CL (Commercial Lines) policies when "Billed via Broker" checkbox is checked
+        // Optional: In all other cases
         if (this.isUWContactRequired && (!this.localFormData.uwContactId || this.localFormData.uwContactId === '')) {
             isValid = false;
             missingFields.push('Underwriting Contact');
-            this.showErrorMessage('uwContact', 'Underwriting Contact is required for Agency/Broker billed Commercial policies. Please use the Agency Code input in the right panel to set the value.');
+            this.showErrorMessage('uwContact', 'Underwriting Contact is required for Commercial policies when "Billed via Broker" is checked. Please use the Agency Code input in the right panel to set the value.');
         }
 
         if (this.isCommercialOrTrucking && this.localFormData.detailedOperationsDescription === '') {
