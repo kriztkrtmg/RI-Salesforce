@@ -217,6 +217,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.searchKey = '';
         this.showDropdown = false;
         this.showSelectedValue = true;
+        // Clear manual input when selecting from dropdown
+        this.manualAgencyCode = '';
     }
     
     clearSearch() {
@@ -706,6 +708,10 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     // Manual agency code handlers
     handleManualAgencyCodeChange(event) {
         this.manualAgencyCode = event.target.value;
+        // Clear selected option when user starts typing manually
+        if (this.manualAgencyCode && this.selectedOption) {
+            this.clearSelection();
+        }
     }
     
     // UW Contact methods
@@ -829,7 +835,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     get showManualAgencyCodeInput() {
-        return this.currentBillingCompanyId && !this.options?.length;
+        // Always show manual input even when billing company is selected
+        return !!this.currentBillingCompanyId;
     }
     
     get hasUWContactOptions() {
