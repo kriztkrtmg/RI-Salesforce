@@ -18,16 +18,16 @@ export default class RiBannerConfig extends LightningElement {
     showAnimation = false;
     showMessage = false;
     confettiParticles = [];
-    santaElements = [];
+    flyingElements = []; // Generic flying animated elements (e.g., Santa, flags, etc.)
     snowflakeElements = [];
     ornamentElements = [];
-    yearElements = []; // New: For New Year animations
-    animationType = null; // New: 'christmas' or 'newyear'
+    yearElements = []; // For year-based animations (e.g., New Year)
+    animationType = null; // 'flying' (requires sub image for flying elements) or 'standard' (uses main/sub image)
     particleCount = 120;
-    santaCount = 5; // Number of flying Santa sleighs
+    flyingElementCount = 5; // Number of flying animated elements
     snowflakeCount = 30;
     ornamentCount = 25;
-    yearCount = 8; // New: Number of year displays for New Year
+    yearCount = 8; // Number of year displays for year-based animations
     animationDuration = 12000; // Default 12 seconds, will be overridden by Interval_Seconds__c
     _animationsApplied = false; // Flag to prevent duplicate animation applications
     autoHideTimer = null; // Timer for auto-hiding banner after interval duration
@@ -173,46 +173,26 @@ export default class RiBannerConfig extends LightningElement {
             return;
         }
 
-        // Detect animation type based on banner name, label, or image names
-        const bannerName = (this.currentBanner.DeveloperName || '').toLowerCase();
-        const bannerLabel = (this.currentBanner.Label || '').toLowerCase();
-        const mainImage = (this.currentBanner.Main_Image__c || '').toLowerCase();
-        const subImage = (this.currentBanner.Sub_Image__c || '').toLowerCase();
-        
-        const isChristmasBanner = bannerName.includes('christmas') || 
-                                  bannerLabel.includes('christmas') ||
-                                  bannerName.includes('holiday') ||
-                                  bannerLabel.includes('holiday');
-        
-        const isNewYearBanner = bannerName.includes('newyear') || 
-                               bannerName.includes('new_year') ||
-                               bannerName.includes('new-year') ||
-                               bannerLabel.includes('new year') ||
-                               bannerLabel.includes('newyear') ||
-                               mainImage.includes('newyear') ||
-                               subImage.includes('newyear') ||
-                               bannerName.includes('schedule') ||
-                               bannerLabel.includes('schedule');
-
-        // Check if sub image exists (required for animations)
+        // Check if images exist
         const hasSubImage = this.currentBanner?.Sub_Image__c && 
                            this.currentBanner.Sub_Image__c.trim().length > 0;
+        const hasMainImage = this.currentBanner?.Main_Image__c && 
+                            this.currentBanner.Main_Image__c.trim().length > 0;
 
-        if (isChristmasBanner && hasSubImage) {
-            this.animationType = 'christmas';
+        // Determine animation type:
+        // 'flying' = requires both main and sub images (main for static banner, sub for flying elements)
+        // 'standard' = can work with either main or sub image (flexible)
+        if (hasSubImage && hasMainImage) {
+            // Both images available: use 'flying' type (main for static, sub for flying elements)
+            this.animationType = 'flying';
             setTimeout(() => {
-                this.initializeAnimation();
+                this.initializeFlyingAnimation();
             }, 300);
-        } else if (isNewYearBanner && hasSubImage) {
-            this.animationType = 'newyear';
+        } else if (hasSubImage || hasMainImage) {
+            // Only one image available: use 'standard' type
+            this.animationType = 'standard';
             setTimeout(() => {
-                this.initializeNewYearAnimation();
-            }, 300);
-        } else if (hasSubImage) {
-            // Default to New Year animation if Show_Animation is true but type is unclear
-            this.animationType = 'newyear';
-            setTimeout(() => {
-                this.initializeNewYearAnimation();
+                this.initializeStandardAnimation();
             }, 300);
         } else {
             this.showAnimation = false;
@@ -222,15 +202,23 @@ export default class RiBannerConfig extends LightningElement {
     }
 
     /**
-     * Initialize Christmas animation
+     * Initialize flying animation (requires both main and sub images)
+     * Main image = static banner, Sub image = flying animated elements
      */
-    initializeAnimation() {
+    initializeFlyingAnimation() {
         // Reset animation applied flag
         this._animationsApplied = false;
         
-        // Verify sub image URL is available
+        // Verify sub image URL is available for flying elements
         if (!this.subImageUrl) {
-            console.warn('Sub image URL not available for Santa animation');
+            console.warn('Sub image URL not available for flying animation');
+            this.showAnimation = false;
+            return;
+        }
+        
+        // Verify main image URL is available for static banner
+        if (!this.mainImageUrl) {
+            console.warn('Main image URL not available for static banner');
             this.showAnimation = false;
             return;
         }
@@ -238,8 +226,8 @@ export default class RiBannerConfig extends LightningElement {
         // Create confetti particles
         this.createConfettiParticles();
         
-        // Create flying Santa sleighs
-        this.createFlyingSantas();
+        // Create flying animated elements (e.g., Santa, flags, etc.)
+        this.createFlyingElements();
         
         // Create falling snowflakes
         this.createFallingSnowflakes();
@@ -267,22 +255,22 @@ export default class RiBannerConfig extends LightningElement {
     }
 
     /**
-     * Initialize New Year animation
+     * Initialize standard animation (works with either main or sub image)
      */
-    initializeNewYearAnimation() {
+    initializeStandardAnimation() {
         // Reset animation applied flag
         this._animationsApplied = false;
         
-        // Verify sub image URL is available
-        if (!this.subImageUrl) {
-            console.warn('Sub image URL not available for New Year animation');
+        // Verify at least one image URL is available (main or sub)
+        if (!this.mainImageUrl && !this.subImageUrl) {
+            console.warn('No image URL available for animation');
             this.showAnimation = false;
             return;
         }        
-        // Create confetti particles with New Year colors
-        this.createNewYearConfetti();
+        // Create confetti particles
+        this.createConfettiParticles();
         
-        // Create year displays (2026, etc.)
+        // Create year displays (for year-based campaigns like New Year)
         this.createYearElements();
         
         this.showAnimation = true;
@@ -309,7 +297,8 @@ export default class RiBannerConfig extends LightningElement {
      */
     createConfettiParticles() {
         this.confettiParticles = [];
-        const burstPositions = [30, 50, 70];
+        // Use more burst positions for standard animations, fewer for flying animations
+        const burstPositions = this.animationType === 'flying' ? [30, 50, 70] : [20, 40, 60, 80];
         
         burstPositions.forEach((baseLeft, burstIndex) => {
             for (let i = 0; i < this.particleCount / burstPositions.length; i++) {
@@ -317,12 +306,12 @@ export default class RiBannerConfig extends LightningElement {
                 const left = baseLeft + (Math.random() - 0.5) * 10;
                 const delay = Math.random() * 0.8 + (burstIndex * 0.2);
                 const duration = Math.random() * 3 + 6;
-                const color = this.getChristmasColor();
+                const color = this.getAnimationColor();
                 const rotation = Math.random() * 1080;
                 const size = Math.random() * 8 + 8;
                 
                 this.confettiParticles.push({
-                    id: `${burstIndex}-${i}`,
+                    id: `confetti-${burstIndex}-${i}`,
                     left: left,
                     color: color,
                     delay: delay,
@@ -337,43 +326,11 @@ export default class RiBannerConfig extends LightningElement {
     }
 
     /**
-     * Create New Year confetti particles
+     * Create flying animated elements (e.g., Santa, flags, etc.)
      */
-    createNewYearConfetti() {
-        this.confettiParticles = [];
-        const burstPositions = [20, 40, 60, 80];
-        
-        burstPositions.forEach((baseLeft, burstIndex) => {
-            for (let i = 0; i < this.particleCount / burstPositions.length; i++) {
-                const randomX = (Math.random() - 0.5) * 600;
-                const left = baseLeft + (Math.random() - 0.5) * 10;
-                const delay = Math.random() * 0.8 + (burstIndex * 0.2);
-                const duration = Math.random() * 3 + 6;
-                const color = this.getNewYearColor();
-                const rotation = Math.random() * 1080;
-                const size = Math.random() * 8 + 8;
-                
-                this.confettiParticles.push({
-                    id: `newyear-${burstIndex}-${i}`,
-                    left: left,
-                    color: color,
-                    delay: delay,
-                    duration: duration,
-                    randomX: randomX,
-                    rotation: rotation,
-                    size: size,
-                    styleString: `left: ${left}%; background-color: ${color}; width: ${size}px; height: ${size}px;`
-                });
-            }
-        });
-    }
-
-    /**
-     * Create flying Santa sleighs
-     */
-    createFlyingSantas() {
-        this.santaElements = [];
-        for (let i = 0; i < this.santaCount; i++) {
+    createFlyingElements() {
+        this.flyingElements = [];
+        for (let i = 0; i < this.flyingElementCount; i++) {
             const startY = Math.random() * 60 + 10; // Upper 70% of screen
             const direction = 1; // Always left to right
             const startX = -15;
@@ -381,8 +338,8 @@ export default class RiBannerConfig extends LightningElement {
             const delay = Math.random() * 3;
             const size = Math.random() * 100 + 200; // 200-300px
             
-            this.santaElements.push({
-                id: `santa-${i}`,
+            this.flyingElements.push({
+                id: `flying-${i}`,
                 startX: startX,
                 startY: startY,
                 direction: direction,
@@ -462,7 +419,7 @@ export default class RiBannerConfig extends LightningElement {
             const duration = Math.random() * 2 + 3;
             const size = Math.random() * 8 + 6;
             const randomX = (Math.random() - 0.5) * 150;
-            const color = this.getChristmasColor();
+            const color = this.getAnimationColor();
             
             this.ornamentElements.push({
                 id: `ornament-${i}`,
@@ -478,40 +435,26 @@ export default class RiBannerConfig extends LightningElement {
     }
 
     /**
-     * Get Christmas-themed colors
+     * Get animation colors (generic for all campaign types)
      */
-    getChristmasColor() {
+    getAnimationColor() {
         const colors = [
             '#232A40', // Renegade dark blue
             '#BEE6FA', // Renegade light blue
             '#0056b3', // Renegade blue
-            '#C41E3A', // Christmas red
-            '#165B33', // Christmas green
+            '#C41E3A', // Red
+            '#165B33', // Green
             '#FFFFFF', // White
             '#FFD700', // Gold
             '#C0C0C0', // Silver
             '#FF6B6B', // Light red
             '#90EE90', // Light green
-            '#FFA500'  // Orange
-        ];
-        return colors[Math.floor(Math.random() * colors.length)];
-    }
-
-    /**
-     * Get New Year-themed colors
-     */
-    getNewYearColor() {
-        const colors = [
-            '#BEE6FA', // Renegade light blue
-            '#FFFFFF', // White
-            '#FFD700', // Gold
-            '#FF6B6B', // Light red
+            '#FFA500', // Orange
             '#4ECDC4', // Turquoise
             '#FFE66D', // Yellow
             '#A8E6CF', // Light green
             '#FF8B94', // Pink
             '#C7CEEA', // Lavender
-            '#FFA500', // Orange
             '#00CED1', // Dark turquoise
             '#FF1493'  // Deep pink
         ];
@@ -707,6 +650,22 @@ export default class RiBannerConfig extends LightningElement {
     }
 
     /**
+     * Get animation image URL
+     * For 'flying' type: uses main image for static banner
+     * For 'standard' type: prefers sub image, falls back to main image
+     */
+    get animationImageUrl() {
+        if (this.animationType === 'flying') {
+            // For flying animations, use main image for static banner
+            return this.mainImageUrl;
+        } else if (this.animationType === 'standard') {
+            // For standard animations, prefer sub image, but fall back to main image
+            return this.subImageUrl || this.mainImageUrl;
+        }
+        return this.mainImageUrl;
+    }
+
+    /**
      * Get banner title (handles metadata field name)
      */
     get bannerTitle() {
@@ -752,9 +711,9 @@ export default class RiBannerConfig extends LightningElement {
     }
 
     /**
-     * Handle Santa image load (for debugging)
+     * Handle flying element image load (for debugging)
      */
-    handleSantaImageLoad(event) {
+    handleFlyingImageLoad(event) {
     }
 
     renderedCallback() {
@@ -769,12 +728,12 @@ export default class RiBannerConfig extends LightningElement {
                 this._animationsApplied = true;
                 requestAnimationFrame(() => {
                     setTimeout(() => {
-                        if (this.animationType === 'christmas') {
+                        if (this.animationType === 'flying') {
                             this.applyAnimations();
-                            this.applySantaAnimations();
+                            this.applyFlyingAnimations();
                             this.applySnowflakeAnimations();
                             this.applyOrnamentAnimations();
-                        } else if (this.animationType === 'newyear') {
+                        } else if (this.animationType === 'standard') {
                             this.applyAnimations();
                             this.applyYearAnimations();
                         }
@@ -804,22 +763,22 @@ export default class RiBannerConfig extends LightningElement {
     }
 
     /**
-     * Apply Santa sleigh animations
+     * Apply flying element animations
      */
-    applySantaAnimations() {
-        const santas = this.template.querySelectorAll('.flying-santa');
-        if (santas.length === 0) {
-            console.warn('No Santa elements found in DOM');
+    applyFlyingAnimations() {
+        const flyingElements = this.template.querySelectorAll('.flying-element');
+        if (flyingElements.length === 0) {
+            console.warn('No flying elements found in DOM');
             return;
         }
         
-        santas.forEach((santa, index) => {
-            const santaData = this.santaElements[index];
-            if (santaData) {
-                const animationName = `santa-fly-${index}`;
-                this.addSantaKeyframe(animationName, santaData);
-                santa.style.animation = `${animationName} ${santaData.speed}s linear ${santaData.delay}s infinite`;
-                santa.style.position = 'absolute';
+        flyingElements.forEach((element, index) => {
+            const elementData = this.flyingElements[index];
+            if (elementData) {
+                const animationName = `flying-${index}`;
+                this.addFlyingKeyframe(animationName, elementData);
+                element.style.animation = `${animationName} ${elementData.speed}s linear ${elementData.delay}s infinite`;
+                element.style.position = 'absolute';
             }
         });
     }
@@ -894,9 +853,9 @@ export default class RiBannerConfig extends LightningElement {
     }
 
     /**
-     * Add Santa keyframe animation
+     * Add flying element keyframe animation
      */
-    addSantaKeyframe(animationName, santaData) {
+    addFlyingKeyframe(animationName, elementData) {
         const existingStyle = document.getElementById(`keyframe-${animationName}`);
         if (existingStyle) return;
         
@@ -906,7 +865,7 @@ export default class RiBannerConfig extends LightningElement {
         styleSheet.textContent = `
             @keyframes ${animationName} {
                 0% {
-                    transform: translate(${santaData.startX}vw, 0);
+                    transform: translate(${elementData.startX}vw, 0);
                     opacity: 0;
                     filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
                 }

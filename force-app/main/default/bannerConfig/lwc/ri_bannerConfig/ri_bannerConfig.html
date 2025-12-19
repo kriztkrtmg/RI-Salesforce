@@ -2,32 +2,32 @@
     <!-- Animation Layer (behind banner) -->
     <template if:true={showAnimation}>
         <div class="animation-container">
-            <!-- Christmas Message Banner (centered) -->
+            <!-- Animation Message Banner (centered) -->
             <template if:true={showMessage}>
-                <div class="christmas-message">
+                <div class="animation-message">
                     <div class="banner-container">
                         <img 
-                            src={mainImageUrl} 
-                            alt="Christmas Banner" 
-                            class="christmas-banner"
+                            src={animationImageUrl} 
+                            alt={bannerTitle} 
+                            class="animation-banner"
                             onerror={handleImageError}
                         />
                     </div>
                 </div>
             </template>
             
-            <!-- Flying Santa Sleighs -->
-            <template for:each={santaElements} for:item="santa">
+            <!-- Flying Animated Elements -->
+            <template for:each={flyingElements} for:item="element">
                 <div 
-                    key={santa.id}
-                    class="flying-santa" 
-                    style={santa.styleString}>
+                    key={element.id}
+                    class="flying-element" 
+                    style={element.styleString}>
                     <img 
                         src={subImageUrl} 
-                        alt="Santa Sleigh" 
-                        class="santa-image"
+                        alt="Flying Element" 
+                        class="flying-image"
                         onerror={handleImageError}
-                        onload={handleSantaImageLoad}
+                        onload={handleFlyingImageLoad}
                     />
                 </div>
             </template>
