@@ -2331,20 +2331,51 @@ export default class Ri_documentManager extends LightningElement {
     @api
     validateDocuments() {
         const requiredDocs = this.requiredDocuments;
-        const missingDocuments = requiredDocs.filter(doc =>
-            !doc.isUploaded && !doc.isRequested && !doc.isESignRequested
-        );
+        
+        // Group required documents by unique gen code
+        const docsByGenCode = new Map();
+        requiredDocs.forEach(doc => {
+            const genCode = doc.genCode || 'UNKNOWN';
+            if (!docsByGenCode.has(genCode)) {
+                docsByGenCode.set(genCode, []);
+            }
+            docsByGenCode.get(genCode).push(doc);
+        });
 
-        const isValid = missingDocuments.length === 0;
+        // For each unique gen code, check if at least one document is uploaded/requested/eSign requested
+        const missingGenCodes = [];
+        docsByGenCode.forEach((docs, genCode) => {
+            const hasAtLeastOnePresent = docs.some(doc =>
+                doc.isUploaded || doc.isRequested || doc.isESignRequested
+            );
+            
+            if (!hasAtLeastOnePresent) {
+                // Use the first document's name as representative for this gen code
+                missingGenCodes.push({
+                    genCode: genCode,
+                    name: docs[0].name,
+                    count: docs.length
+                });
+            }
+        });
+
+        const isValid = missingGenCodes.length === 0;
         let message;
 
         if (isValid) {
             message = 'All required documents are present';
-        } else if (missingDocuments.length === 1) {
-            message = `Missing required document: ${missingDocuments[0].name}`;
+        } else if (missingGenCodes.length === 1) {
+            message = `Missing required document: ${missingGenCodes[0].name}`;
         } else {
-            message = `Missing ${missingDocuments.length} required documents`;
+            message = `Missing ${missingGenCodes.length} required documents`;
         }
+
+        // Return missing documents for backward compatibility (flatten the missing gen codes)
+        const missingDocuments = missingGenCodes.flatMap(mgc => 
+            docsByGenCode.get(mgc.genCode).filter(doc =>
+                !doc.isUploaded && !doc.isRequested && !doc.isESignRequested
+            )
+        );
 
         return { isValid, missingDocuments, message };
     }
