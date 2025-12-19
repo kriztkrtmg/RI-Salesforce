@@ -264,9 +264,10 @@
                                         value={localFormData.agencyCode}
                                         readonly
                                         data-id="agencyCode"
-                                        required
+                                        required={isAgencyCodeRequired}
                                         class="readonly-field-display"
-                                        message-when-value-missing="Agency Code is required. Please use the Agency Code input in the right panel to set the value."
+                                        message-when-value-missing="Agency Code is required for Agency billed policies. Please use the Agency Code input in the right panel to set the value."
+                                        field-level-help="Please use Agency Code Lookup to set the value."
                                     ></lightning-input>
                                 </div>
                                 <div class="readonly-field-item">
@@ -276,10 +277,10 @@
                                         value={uwContactDisplayValue}
                                         readonly
                                         data-id="uwContact"
-                                        required
+                                        required={isUWContactRequired}
                                         class="readonly-field-display"
-                                        message-when-value-missing="Underwriting Contact is required. Please use the Agency Code input in the right panel to set the value."
-                                        placeholder="Underwriting Contact will appear here after you select it using the input above"
+                                        message-when-value-missing="Underwriting Contact is required for Agency/Broker billed Commercial policies. Please use the Agency Code input in the right panel to set the value."
+                                        field-level-help="Carrier Representative of your Billing Company. Please use Underwriting Contact Lookup to set the value."
                                     ></lightning-input>
                                 </div>
                             </div>
@@ -302,7 +303,7 @@
             </div>
         </div>
 
-        <div class="bottom-navigation">
+        <div class={bottomNavigationClass}>
             <div class="navigation-buttons">
                 <button
                     type="button"

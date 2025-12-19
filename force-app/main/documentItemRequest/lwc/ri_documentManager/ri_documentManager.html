@@ -697,7 +697,7 @@
 
     <!-- Navigation Footer - Only show when showNavigationFooter is true -->
     <template if:true={showNavigationFooter}>
-        <div class="bottom-navigation">
+        <div class={bottomNavigationClass}>
             <div class="navigation-buttons">
                 <template if:true={showBackButton}>
                     <button onclick={handleBackClick} class="back-button">

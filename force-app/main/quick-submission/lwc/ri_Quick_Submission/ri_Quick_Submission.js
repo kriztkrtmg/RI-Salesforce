@@ -11,6 +11,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     @api accountId;
     @api policyId;
     
+    // Flag to indicate if component is inside a modal
+    @api isInModal = false;
+    
     // Flag to indicate read-only mode when account and policy are pre-selected
     get isReadOnlyMode() {
         return !!(this.accountId && this.policyId);

@@ -6,6 +6,7 @@ import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 export default class RiQuickSubmissionDocuments extends LightningElement {
     @api account;
     @api policy;
+    @api isInModal = false;
 
     isProposalCreated = false;
     @track isSubmitting = false;

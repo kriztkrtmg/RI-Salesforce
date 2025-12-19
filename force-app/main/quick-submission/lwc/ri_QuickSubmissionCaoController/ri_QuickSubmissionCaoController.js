@@ -27,6 +27,7 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
     @api preservedPolicyFormData;
     @api hasUsedExistingAccount = false;
     @api isReadOnlyMode = false;
+    @api isInModal = false;
     
     // Prefill data property
     @api prefillData = null;

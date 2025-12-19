@@ -41,6 +41,11 @@ export default class Ri_documentManager extends LightningElement {
     @api showBackButton = false;
     @api isSubmitting = false;
     @api showNavigationFooter = false;  // Control visibility of Complete Submission and Back buttons
+    @api isInModal = false;  // Flag to indicate if component is inside a modal
+    
+    get bottomNavigationClass() {
+        return this.isInModal ? 'bottom-navigation in-modal' : 'bottom-navigation';
+    }
 
     @track documentMappers = [];      // From Document_Mapper__c
     @track documentItems = [];        // From Document_Item__c (single source of truth)

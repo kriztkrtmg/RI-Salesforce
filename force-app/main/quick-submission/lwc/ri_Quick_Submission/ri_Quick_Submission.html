@@ -99,6 +99,7 @@
                                 preserved-policy-form-data={preservedPolicyFormData}
                                 has-used-existing-account={hasUsedExistingAccount}
                                 is-read-only-mode={isReadOnlyMode}
+                                is-in-modal={isInModal}
                                 onbackclick={handleBackClick}
                             ></c-ri-_-quick-submission-cao-controller>
                             <template if:true={shouldShowUploadComponents}>
@@ -129,6 +130,7 @@
                         <c-ri-_-quick-submission-billing
                             account={account}
                             policy={policy}
+                            is-in-modal={isInModal}
                             onbillingcomplete={handleBillingComplete}
                             onbackclick={handleBillingBackClick}
                             onshowerror={handleShowError}
@@ -140,6 +142,7 @@
                         <c-ri-_-quick-submission-documents
                             account={account}
                             policy={policy}
+                            is-in-modal={isInModal}
                             ondocumentscomplete={handleDocumentsComplete}
                             onbackclick={handleDocumentsBackClick}
                             onshowerror={handleShowError}

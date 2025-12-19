@@ -1081,6 +1081,10 @@
   border-top: 1px solid rgba(0, 0, 0, 0.2);
 }
 
+.bottom-navigation.in-modal {
+  bottom: 1rem;
+}
+
 .navigation-buttons {
   display: flex;
   gap: 1rem;

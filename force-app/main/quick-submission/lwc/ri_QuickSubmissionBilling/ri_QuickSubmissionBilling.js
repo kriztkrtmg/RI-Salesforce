@@ -28,6 +28,11 @@ import PLEASE_PROVIDE_MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c
 export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
     @api policy;
+    @api isInModal = false;
+    
+    get bottomNavigationClass() {
+        return this.isInModal ? 'bottom-navigation in-modal' : 'bottom-navigation';
+    }
 
     get policyRecordId() {
         return this.policy?.Id;
@@ -278,6 +283,18 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     get isTexasRiskState() {
         return this.riskState === 'TX';
     }
+    
+    // Check if Agency Code is required (only for Agency billed policies)
+    get isAgencyCodeRequired() {
+        return this.localFormData.billingType === 'Agency';
+    }
+    
+    // Check if UW Contact is required (only for Agency/Broker billed CL policies)
+    get isUWContactRequired() {
+        const isAgencyOrBroker = this.localFormData.billingType === 'Agency' || this.localFormData.billingType === 'Broker';
+        const isCommercial = this.department === 'Commercial';
+        return isAgencyOrBroker && isCommercial;
+    }
 
     handleFieldChange(event) {
         const { name, value, type, checked } = event.target;
@@ -288,6 +305,17 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         }
 
         this.clearFieldError(name);
+        
+        // When billing type changes, clear Agency Code and UW Contact errors if they're no longer required
+        if (name === 'billingType') {
+            if (!this.isAgencyCodeRequired) {
+                this.clearFieldError('agencyCode');
+            }
+            if (!this.isUWContactRequired) {
+                this.clearFieldError('uwContact');
+            }
+        }
+        
         if (name === 'paymentMethod' && ['Cheque', 'Cash', 'Money Order'].includes(value)) {
             this.localFormData.payMode = 'Manual';
         }
@@ -473,17 +501,18 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('payMode', 'Pay Mode is required');
         }
 
-        if (this.localFormData.agencyCode === '') {
+        // Validate Agency Code - mandatory only for Agency billed policies
+        if (this.isAgencyCodeRequired && this.localFormData.agencyCode === '') {
             isValid = false;
             missingFields.push('Agency Code');
-            this.showErrorMessage('agencyCode', 'Agency Code is required. Please use the Agency Code input in the right panel to set the value.');
+            this.showErrorMessage('agencyCode', 'Agency Code is required for Agency billed policies. Please use the Agency Code input in the right panel to set the value.');
         }
         
-        // Validate UW Contact is required
-        if (!this.localFormData.uwContactId || this.localFormData.uwContactId === '') {
+        // Validate UW Contact - mandatory only for Agency/Broker billed CL policies
+        if (this.isUWContactRequired && (!this.localFormData.uwContactId || this.localFormData.uwContactId === '')) {
             isValid = false;
             missingFields.push('Underwriting Contact');
-            this.showErrorMessage('uwContact', 'Underwriting Contact is required. Please use the Agency Code input in the right panel to set the value.');
+            this.showErrorMessage('uwContact', 'Underwriting Contact is required for Agency/Broker billed Commercial policies. Please use the Agency Code input in the right panel to set the value.');
         }
 
         if (this.isCommercialOrTrucking && this.localFormData.detailedOperationsDescription === '') {
