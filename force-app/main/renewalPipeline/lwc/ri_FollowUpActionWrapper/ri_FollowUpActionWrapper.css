@@ -1,16 +1,10 @@
-.follow-up-container {
+.follow-up-description {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-.follow-up-description {
-    color: #2E844A;
-    line-height: 1.5;
+    gap: 0.125rem;
 }
 
 .button-container {
     min-width: 150px;
-    --slds-c-button-brand-color-background: #232A40;
+    /* --slds-c-button-brand-color-background: #232A40; */
 }
