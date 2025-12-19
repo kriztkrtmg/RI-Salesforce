@@ -61,14 +61,14 @@
                                     <tr>
                                         <td class="email-content" align="left">
                                             <p class="email-text">
-                                                Your agent,  {!relatedTo.VRNA__Primary_Producer__r.Name},  is requesting few document(s) for your policy.
+                                                We require a few documents to proceed with your policy.
                                             </p>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td class="email-content" align="left">
                                             <p class="email-text">
-                                                Please log in to our <a href="{!$Label.Insured_App_Base_URL}" target="_blank">customer portal</a> to view the list of requested documents under pending tasks and upload them at your earliest convenience.
+                                                Please log in to your <a href="{!$Label.Insured_App_Base_URL}" target="_blank">customer portal</a> to view the list of requested documents under pending tasks and upload them at your earliest convenience.
                                             </p>
                                         </td>
                                     </tr>
@@ -76,18 +76,13 @@
                                         <td class="email-content" align="left">
                                             <p class="email-text">
                                                 <strong>Policy Details:</strong><br/>
-                                                Policy Type: {!relatedTo.VRNA__Policy_Type__c}<br/>
-                                                Effective Date:&nbsp;<apex:outputText value="{0,date,MMM dd, yyyy}"><apex:param value="{!relatedTo.VRNA__Effective_Date__c}" /></apex:outputText>
-                                                <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Issuing_Carrier__r.Name))}">
-                                                    <br/>Issuing Carrier: {!relatedTo.VRNA__Issuing_Carrier__r.Name}
-                                                </apex:outputPanel>
-                                            </p>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="email-content" align="left">
-                                            <p class="email-text">
-                                                If you have any questions or need assistance,  please contact us by replying to this email.
+                                                <ul>
+                                                    <li>Policy Type: {!relatedTo.VRNA__Policy_Type__c}</li>
+                                                    <li>Effective Date:&nbsp;<apex:outputText value="{0,date,MMM dd, yyyy}"><apex:param value="{!relatedTo.VRNA__Effective_Date__c}" /></apex:outputText></li>
+                                                    <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Issuing_Carrier__r.Name))}">
+                                                        <li>Issuing Carrier: {!relatedTo.VRNA__Issuing_Carrier__r.Name}</li>
+                                                    </apex:outputPanel>
+                                                </ul>
                                             </p>
                                         </td>
                                     </tr>
@@ -102,7 +97,7 @@
                                         <td class="email-content" align="left">
                                             <p class="email-text">
                                                 Best regards,<br/>
-                                                {!relatedTo.VRNA__Primary_Producer__r.Name}
+                                                {!IF(AND(relatedTo.VRNA__House__c, NOT(ISBLANK(relatedTo.VRNA__Account_Manager__r.Name))), relatedTo.VRNA__Account_Manager__r.Name, relatedTo.VRNA__Primary_Producer__r.Name)}
                                             </p>
                                         </td>
                                     </tr>
