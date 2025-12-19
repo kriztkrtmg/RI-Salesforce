@@ -111,6 +111,11 @@ lightning-card {
 	transform: scale(1.02);
 }
 
+/* Prevent file input from intercepting drop events during drag */
+.upload-area[data-drag-over="true"] lightning-input {
+	pointer-events: none;
+}
+
 .upload-content {
 	text-align: center;
 	padding: 2rem;
