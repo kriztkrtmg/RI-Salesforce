@@ -83,8 +83,9 @@
             <!-- Step Content -->
             <div class="scrollable-content">
                 <div class="step-content">
-                    <div class="form-container">
-                        <template if:true={isStepCAO}>
+                    <!-- Step 1: Account & Policy Details -->
+                    <template if:true={isStepCAO}>
+                        <div class="form-container">
                             <c-ri-_-quick-submission-cao-controller
                                 oncaocomplete={handleCAOComplete}
                                 onshowtoast={handleShowToast}
@@ -100,28 +101,29 @@
                                 is-read-only-mode={isReadOnlyMode}
                                 onbackclick={handleBackClick}
                             ></c-ri-_-quick-submission-cao-controller>
-                        </template>
-                        <template if:true={shouldShowUploadComponents}>
-                            <template if:false={shouldShowDuplicateCheck}>
-                                <div class="docuparser-upload-container">
-                                    <c-ri-_-policy-upload-and-preview
-                                        onprefill={handlePrefill}
-                                        onaccountselect={handleAccountSelect}
-                                        onclearformdata={handleClearFormData}
-                                    ></c-ri-_-policy-upload-and-preview>
-                                </div>
+                            <template if:true={shouldShowUploadComponents}>
+                                <template if:false={shouldShowDuplicateCheck}>
+                                    <div class="docuparser-upload-container">
+                                        <c-ri-_-policy-upload-and-preview
+                                            onprefill={handlePrefill}
+                                            onaccountselect={handleAccountSelect}
+                                            onclearformdata={handleClearFormData}
+                                        ></c-ri-_-policy-upload-and-preview>
+                                    </div>
+                                </template>
+                                <template if:true={shouldShowDuplicateCheck}>
+                                    <c-ri-_-duplicate-account-check
+                                        has-duplicate={hasDuplicate}
+                                        duplicate-account={duplicateAccount}
+                                        duplicate-policies={duplicatePolicies}
+                                        has-used-existing-account={hasUsedExistingAccount}
+                                        onopenaccountselection={handleOpenAccountSelection}
+                                    ></c-ri-_-duplicate-account-check>
+                                </template>
                             </template>
-                            <template if:true={shouldShowDuplicateCheck}>
-                                <c-ri-_-duplicate-account-check
-                                    has-duplicate={hasDuplicate}
-                                    duplicate-account={duplicateAccount}
-                                    duplicate-policies={duplicatePolicies}
-                                    has-used-existing-account={hasUsedExistingAccount}
-                                    onopenaccountselection={handleOpenAccountSelection}
-                                ></c-ri-_-duplicate-account-check>
-                            </template>
-                        </template>
-                    </div>
+                        </div>
+                    </template>
+                    
                     <!-- Step 2: Billing -->
                     <template if:true={isStepBilling}>
                         <c-ri-_-quick-submission-billing

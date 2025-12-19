@@ -17,6 +17,8 @@ import VRNA__BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA
 import VRNA__ISSUING_CARRIER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Issuing_Carrier__c';
 import VRNA__AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
 import UW_CONTACT_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__c';
+import UW_CONTACT_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__r.Name';
+import BILLING_COMPANY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__r.Name';
 import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Initial_Amount_Collected__c';
 import VRNA__CUSTOM_FEE_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Custom_Fee_2__c';
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
@@ -31,10 +33,10 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         return this.policy?.Id;
     }
 
-    // Wire to get policy record updates (for agency code and UW contact changes from ri_AgencyCodeInput)
+    // Wire to get policy record updates (for agency code, UW contact, and billing company changes from ri_AgencyCodeInput)
     @wire(getRecord, { 
         recordId: '$policyRecordId', 
-        fields: [VRNA__AGENCY_CODE_FIELD, UW_CONTACT_FIELD] 
+        fields: [VRNA__AGENCY_CODE_FIELD, UW_CONTACT_FIELD, UW_CONTACT_NAME_FIELD, VRNA__BILLING_COMPANY_FIELD, BILLING_COMPANY_NAME_FIELD] 
     })
     wiredPolicy({ error, data }) {
         if (data) {
@@ -44,13 +46,40 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 this.localFormData.agencyCode = agencyCode;
             }
             
-            // Update UW Contact info - use displayValue if available, otherwise use the ID
+            // Update UW Contact info - try displayValue first, then relationship field, then fallback to empty
             const uwContactField = data.fields.UW_Contact__c;
             const uwContactId = uwContactField?.value || null;
-            const uwContactName = uwContactField?.displayValue || '';
+            let uwContactName = uwContactField?.displayValue || '';
+            
+            // If displayValue is not available, try to get from relationship field
+            if (!uwContactName && uwContactId) {
+                const uwContactRelationship = data.fields.UW_Contact__r;
+                if (uwContactRelationship?.value?.fields?.Name?.value) {
+                    uwContactName = uwContactRelationship.value.fields.Name.value;
+                }
+            }
+            
             if (this.localFormData) {
                 this.localFormData.uwContactId = uwContactId;
                 this.localFormData.uwContactName = uwContactName;
+            }
+            
+            // Update Billing Company from policy (set by Agency Code Input)
+            const billingCompanyField = data.fields.VRNA__Billing_Company__c;
+            const billingCompanyId = billingCompanyField?.value || null;
+            let billingCompanyName = billingCompanyField?.displayValue || '';
+            
+            // If displayValue is not available, try to get from relationship field
+            if (!billingCompanyName && billingCompanyId) {
+                const billingCompanyRelationship = data.fields.VRNA__Billing_Company__r;
+                if (billingCompanyRelationship?.value?.fields?.Name?.value) {
+                    billingCompanyName = billingCompanyRelationship.value.fields.Name.value;
+                }
+            }
+            
+            if (this.localFormData) {
+                this.localFormData.billingCompanyId = billingCompanyId;
+                this.localFormData.billingCompanyName = billingCompanyName;
             }
         } else if (error) {
             console.error('Error loading policy:', error);
@@ -87,6 +116,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 billingFrequency: this.policy.VRNA__Billing_Frequency__c || '',
                 billedViaBroker: this.policy.Billed_Via_Broker__c || false,
                 billingCompanyId: this.policy.VRNA__Billing_Company__c || '',
+                billingCompanyName: this.policy.VRNA__Billing_Company__r?.Name || '',
                 agentFee: this.policy.VRNA__Custom_Fee_2__c || '',
                 agencyCode: this.policy.VRNA__Agency_Code__c || '',
                 uwContactId: this.policy.UW_Contact__c || null,
@@ -280,10 +310,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         }
     }
 
-    handleBillingCompanyChange(event) {
-        this.localFormData.billingCompanyId = event.detail.recordId;
-        this.clearFieldError('billingCompanyId');
-    }
+    // Billing Company is read-only - no change handler needed
+    // It's automatically set via Agency Code Input component
 
     handleIssuingCarrierChange(event) {
         this.localFormData.issuingCarrierId = event.detail.recordId;
@@ -343,6 +371,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
 
     handleSaveAndContinue(event) {
         event.preventDefault();
+        event.stopPropagation();
+        
         if (!this.policy || !this.policy.Id) {
            this.showToast('Error', 'Policy information is not available', 'error');
            return;
@@ -428,11 +458,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('initialAmountCollected', 'Initial Amount Collected is required');
         }
 
-        if (this.localFormData.billingCompanyId === '') {
-            isValid = false;
-            missingFields.push('Billing Company');
-            this.showErrorMessage('billingCompanyId', 'Billing Company is required');
-        }
+        // Billing Company is read-only and set automatically via Agency Code Input
+        // No validation needed as it's derived from Agency Code
 
         if (this.localFormData.paymentMethod === '') {
             isValid = false;
@@ -449,7 +476,14 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         if (this.localFormData.agencyCode === '') {
             isValid = false;
             missingFields.push('Agency Code');
-            this.showErrorMessage('agencyCode', 'Agency Code is required');
+            this.showErrorMessage('agencyCode', 'Agency Code is required. Please use the Agency Code input in the right panel to set the value.');
+        }
+        
+        // Validate UW Contact is required
+        if (!this.localFormData.uwContactId || this.localFormData.uwContactId === '') {
+            isValid = false;
+            missingFields.push('Underwriting Contact');
+            this.showErrorMessage('uwContact', 'Underwriting Contact is required. Please use the Agency Code input in the right panel to set the value.');
         }
 
         if (this.isCommercialOrTrucking && this.localFormData.detailedOperationsDescription === '') {
@@ -499,9 +533,29 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         }
 
         if (!isValid) {
+            // Show toast message with missing fields
+            if (missingFields.length > 0) {
+                const fieldsList = missingFields.join(', ');
+                this.showToast('Validation Error', `Please fill in the following required fields: ${fieldsList}`, 'error');
+            } else {
+                this.showToast('Validation Error', 'Please correct the errors in the form before continuing.', 'error');
+            }
+            // Scroll to first error field
+            this.scrollToFirstError();
             return false;
         }
         return true;
+    }
+    
+    scrollToFirstError() {
+        // Find first field with error and scroll to it
+        setTimeout(() => {
+            const firstErrorField = this.template.querySelector('[data-id].slds-has-error, [data-id][aria-invalid="true"]');
+            if (firstErrorField) {
+                firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstErrorField.focus();
+            }
+        }, 100);
     }
 
     showErrorMessage(fieldName, message) {
