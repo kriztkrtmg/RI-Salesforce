@@ -52,34 +52,37 @@ public with sharing class RI_DocumentItemController {
         Map<String, String> documentTypeMap,
         String otherDocuments
     ) {
-        if (documentTypeMap == null || documentTypeMap.isEmpty()) {
+        // Only return early if both documentTypeMap and otherDocuments are empty
+        if ((documentTypeMap == null || documentTypeMap.isEmpty()) && String.isBlank(otherDocuments)) {
             return new List<Document_Item__c>();
         }
 
         List<RI_DocumentItemService.DocumentItemRequest> requests = new List<RI_DocumentItemService.DocumentItemRequest>();
 
-        // Create requests from GenCode map
-        for (String genCode : documentTypeMap.keySet()) {
-            String label = documentTypeMap.get(genCode);
-            if (String.isBlank(label)) {
-                label = genCode; // Use GenCode as fallback if label is blank
+        // Create requests from GenCode map (if provided)
+        if (documentTypeMap != null && !documentTypeMap.isEmpty()) {
+            for (String genCode : documentTypeMap.keySet()) {
+                String label = documentTypeMap.get(genCode);
+                if (String.isBlank(label)) {
+                    label = genCode; // Use GenCode as fallback if label is blank
+                }
+
+                RI_DocumentItemService.DocumentItemRequest req = new RI_DocumentItemService.DocumentItemRequest();
+                req.mapperId = null;
+                req.documentType = label;
+                req.vdocsGenCode = genCode;
+                req.description = null;
+                req.isInternal = false; // Default to customer-facing
+                req.needsESign = false; // Default to false
+                req.isRequired = false; // Default to false
+                req.parentFieldApiName = null;
+                req.agentLabel = label;
+                req.customerLabel = label;
+                req.notes = null;
+                req.status = 'Requested'; // Set status directly during creation
+
+                requests.add(req);
             }
-
-            RI_DocumentItemService.DocumentItemRequest req = new RI_DocumentItemService.DocumentItemRequest();
-            req.mapperId = null;
-            req.documentType = label;
-            req.vdocsGenCode = genCode;
-            req.description = null;
-            req.isInternal = false; // Default to customer-facing
-            req.needsESign = false; // Default to false
-            req.isRequired = false; // Default to false
-            req.parentFieldApiName = null;
-            req.agentLabel = label;
-            req.customerLabel = label;
-            req.notes = null;
-            req.status = 'Requested'; // Set status directly during creation
-
-            requests.add(req);
         }
 
         // Handle "Other Documents" if provided - split by comma and create separate items
@@ -106,7 +109,7 @@ public with sharing class RI_DocumentItemController {
                 req.parentFieldApiName = null;
                 req.agentLabel = docName;
                 req.customerLabel = docName;
-                req.notes = docName;
+                req.notes = null;
                 req.status = 'Requested'; // Set status directly during creation
 
                 requests.add(req);
@@ -191,6 +194,16 @@ public with sharing class RI_DocumentItemController {
     @AuraEnabled
     public static void markAsESignRequested(Id itemId, String eSignSubmissionId) {
         RI_DocumentItemService.markAsESignRequested(itemId, eSignSubmissionId);
+    }
+
+    /**
+     * @description Mark document item as waiver requested
+     * @param itemId Document_Item__c ID
+     * @param waiverSubmissionId Waiver submission ID
+     */
+    @AuraEnabled
+    public static void markAsWaiverRequested(Id itemId, String waiverSubmissionId) {
+        RI_DocumentItemService.markAsWaiverRequested(itemId, waiverSubmissionId);
     }
 
     /**
