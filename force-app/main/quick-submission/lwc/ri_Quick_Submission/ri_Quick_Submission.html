@@ -7,41 +7,9 @@
 -->
 <template>
     <template if:true={hasBetaPermission}>
-        <div class="quick-submission-container">
-            <!-- Error Banner -->
-            <template if:true={errorMessage}>
-                <div class="error-banner" role="alert">
-                    <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error">
-                        <span class="slds-assistive-text">error</span>
-                        <div class="slds-media">
-                            <div class="slds-media__figure">
-                                <lightning-icon 
-                                    icon-name="utility:error" 
-                                    alternative-text="Error" 
-                                    size="small" 
-                                    variant="error">
-                                </lightning-icon>
-                            </div>
-                            <div class="slds-media__body">
-                                <h2 class="slds-text-heading_small">{errorTitle}</h2>
-                                <div class="slds-text-body_small">{errorMessage}</div>
-                            </div>
-                            <div class="slds-media__figure slds-media__figure_reverse">
-                                <lightning-button-icon
-                                    icon-name="utility:close"
-                                    variant="bare-inverse"
-                                    alternative-text="Close"
-                                    onclick={handleCloseError}
-                                    class="slds-m-left_x-small">
-                                </lightning-button-icon>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </template>
-            
-            <!-- Step Indicator Header -->
-            <div class="slds-card slds-m-bottom_medium">
+        <!-- Step Indicator Header - Full Width at Top -->
+        <div class="header-container">
+            <div class="slds-card header-card">
                 <div class="slds-card__body slds-card__body_inner">
                     <div class="header-layout">
                         <h2 class="slds-text-heading_large slds-m-bottom_none">Quick Submission</h2>
@@ -79,6 +47,40 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div class="quick-submission-container">
+            <!-- Error Banner (after header) -->
+            <template if:true={errorMessage}>
+                <div class="error-banner" role="alert">
+                    <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error">
+                        <span class="slds-assistive-text">error</span>
+                        <div class="slds-media">
+                            <div class="slds-media__figure">
+                                <lightning-icon 
+                                    icon-name="utility:error" 
+                                    alternative-text="Error" 
+                                    size="small" 
+                                    variant="error">
+                                </lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <h2 class="slds-text-heading_small">{errorTitle}</h2>
+                                <div class="slds-text-body_small">{errorMessage}</div>
+                            </div>
+                            <div class="slds-media__figure slds-media__figure_reverse">
+                                <lightning-button-icon
+                                    icon-name="utility:close"
+                                    variant="bare-inverse"
+                                    alternative-text="Close"
+                                    onclick={handleCloseError}
+                                    class="slds-m-left_x-small">
+                                </lightning-button-icon>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
 
             <!-- Step Content -->
             <div class="scrollable-content">
@@ -89,6 +91,7 @@
                             <c-ri-_-quick-submission-cao-controller
                                 oncaocomplete={handleCAOComplete}
                                 onshowtoast={handleShowToast}
+                                onshowerror={handleShowError}
                                 onduplicatedata={handleDuplicateData}
                                 onaccountdeselected={handleAccountDeselected}
                                 onaccountselected={handleAccountSelectedInCAO}

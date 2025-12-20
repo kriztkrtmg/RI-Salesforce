@@ -77,3 +77,18 @@ lightning-card {
 	align-items: center;
 	z-index: 9999;
 }
+
+.loading-content {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+}
+
+.loading-message {
+	margin-top: 5rem;
+	color: #3e3e3c;
+	font-size: 0.875rem;
+	text-align: center;
+}

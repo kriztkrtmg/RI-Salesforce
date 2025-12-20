@@ -133,7 +133,8 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             }
         } catch (error) {
             console.error('Error initializing with existing policy:', error);
-            this.showToast('Error', 'Failed to load policy data: ' + (error.body?.message || error.message), 'error');
+            this.errorTitle = 'Error';
+            this.errorMessage = 'Failed to load policy data: ' + this.extractErrorMessage(error);
         } finally {
             this.isInitializing = false;
         }
@@ -288,20 +289,76 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             //     }
             // }));
         } else {
-            this.showToast("Error", "Failed to submit policy: " + error, "error");
+            this.errorTitle = "Error";
+            this.errorMessage = "Failed to submit policy: " + error;
         }
     }
 
+    /**
+     * Extracts error message from various Apex error formats
+     * @param {Object} error - The error object from Apex
+     * @returns {string} The extracted error message
+     */
+    extractErrorMessage(error) {
+        if (!error) {
+            return 'An unknown error occurred';
+        }
+
+        // If error is a string, return it
+        if (typeof error === 'string') {
+            return error;
+        }
+
+        // Check for page-level errors (validation rules)
+        if (error.body?.pageErrors?.length > 0) {
+            return error.body.pageErrors.map(e => e.message).join(' ');
+        }
+
+        // Check for output errors (DML errors)
+        if (error.body?.output?.errors?.length > 0) {
+            return error.body.output.errors.map(e => e.message).join(' ');
+        }
+
+        // Check for field-level errors
+        if (error.body?.output?.fieldErrors) {
+            const fieldErrorMessages = [];
+            Object.values(error.body.output.fieldErrors).forEach(fieldErrors => {
+                fieldErrors.forEach(err => fieldErrorMessages.push(err.message));
+            });
+            if (fieldErrorMessages.length > 0) {
+                return fieldErrorMessages.join(' ');
+            }
+        }
+
+        // Standard error message from Apex
+        if (error.body?.message) {
+            return error.body.message;
+        }
+
+        // JavaScript error message
+        if (error.message) {
+            return error.message;
+        }
+
+        // Last fallback
+        return 'An unknown error occurred';
+    }
+
     showToast(title, message, variant) {
-        const event = new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant
-        });
-        this.dispatchEvent(event);
-        
-        // If error, show inline error banner at top of modal
-        if (variant === 'error') {
+        // Only show toast for success/warning, not errors
+        if (variant !== 'error') {
+            const event = new ShowToastEvent({
+                title: title,
+                message: message,
+                variant: variant
+            });
+            this.dispatchEvent(event);
+            
+            // Clear error on success
+            this.errorMessage = null;
+            this.errorTitle = null;
+        } else {
+            // For errors, show banner instead of toast
             this.errorTitle = title;
             this.errorMessage = message;
             // Auto-hide error after 10 seconds
@@ -309,10 +366,6 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 this.errorMessage = null;
                 this.errorTitle = null;
             }, 10000);
-        } else {
-            // Clear error on success
-            this.errorMessage = null;
-            this.errorTitle = null;
         }
     }
     
@@ -396,13 +449,15 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             
             if (error) {
                 console.error('Prefill error received:', error);
-                this.showToast('Error', 'Failed to prefill data: ' + error, 'error');
+                this.errorTitle = 'Error';
+                this.errorMessage = 'Failed to prefill data: ' + error;
                 return;
             }
             
             if (!prefillData) {
                 console.error('No prefill data received');
-                this.showToast('Error', 'No prefill data available.', 'error');
+                this.errorTitle = 'Error';
+                this.errorMessage = 'No prefill data available.';
                 return;
             }
             
@@ -416,12 +471,14 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 // Prefill the CAO (Account & Policy Details) form
                 this.prefillCAOForm(prefillData);
             } else {
-                this.showToast('Error', 'Please navigate to the Account & Policy Details step to prefill the form.', 'error');
+                this.errorTitle = 'Error';
+                this.errorMessage = 'Please navigate to the Account & Policy Details step to prefill the form.';
             }
             
         } catch (error) {
             console.error('Error in handlePrefill:', error);
-            this.showToast('Error', 'An error occurred while processing prefill data.', 'error');
+            this.errorTitle = 'Error';
+            this.errorMessage = 'An error occurred while processing prefill data.';
         }
     }
 
@@ -435,7 +492,8 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             
         } catch (error) {
             console.error('Error prefilling CAO form:', error);
-            this.showToast('Error', 'Failed to prefill form.', 'error');
+            this.errorTitle = 'Error';
+            this.errorMessage = 'Failed to prefill form.';
         }
     }
 
@@ -458,12 +516,14 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 this.showToast('Success', 'Form prefilled successfully!', 'success');
             } else {
                 console.error('handlePrefillData method not available on CAO controller');
-                this.showToast('Error', 'Prefill method not available.', 'error');
+                this.errorTitle = 'Error';
+                this.errorMessage = 'Prefill method not available.';
             }
             
         } catch (error) {
             console.error('Error prefilling form fields:', error);
-            this.showToast('Error', 'Failed to prefill form fields.', 'error');
+            this.errorTitle = 'Error';
+            this.errorMessage = 'Failed to prefill form fields.';
         }
     }
 
@@ -530,6 +590,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             } catch (error) {
                 console.error('Error in background uploadDocumentToVDoc:', error);
                 // Show error toast but don't block the user
+                // Show warning as toast (not error)
                 this.showToast('Warning', 'Document upload to VDoc failed: ' + error.message, 'warning');
             }
         }).catch(error => {
