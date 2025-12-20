@@ -272,7 +272,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                     console.error('Unexpected error in result endpoint call:', error);
                     
                     // User-friendly error message
-                    const userFriendlyMessage = 'Unable to parse the document. Please ensure you have uploaded a valid Policy document and try again. If the issue persists, you can enter the information manually.';
+                    const userFriendlyMessage = 'Document parsing could not be completed. Please try re-uploading the document or proceed by filling the form manually.';
                     
                     // Update state immediately to stop parsing indicator
                     // Set parsingError first, then isParsing to false to ensure button text updates
@@ -302,7 +302,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             console.error('Document processing error:', JSON.stringify(error));
             
             // User-friendly error message
-            const userFriendlyMessage = 'Unable to parse the document. Please ensure you have uploaded a valid Policy document and try again. If the issue persists, you can enter the information manually.';
+            const userFriendlyMessage = 'Document parsing could not be completed. Please try re-uploading the document or proceed by filling the form manually.';
             
             this.isProcessing = false;
             this.isParsing = false;
@@ -377,7 +377,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             console.error('Error in result endpoint call:', error);
             
             // User-friendly error message
-            const userFriendlyMessage = 'Unable to parse the document. Please ensure you have uploaded a valid Policy document and try again. If the issue persists, you can enter the information manually.';
+            const userFriendlyMessage = 'Document parsing could not be completed. Please try re-uploading the document or proceed by filling the form manually.';
             
             // Update state immediately to stop parsing indicator
             // Set parsingError first, then isParsing to false to ensure button text updates
