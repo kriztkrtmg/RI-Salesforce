@@ -114,6 +114,7 @@
                                                     key={doc._tempId}
                                                     class={doc.rowClass}
                                                     data-customer-facing={doc.isCustomerFacing}
+                                                    data-gen-code={group.genCode}
                                                 >
                                                     <td class="checkbox-cell">
                                                         <div class="checkbox-cell-content">
@@ -174,65 +175,74 @@
                                                         </template>
                                                     </td>
                                                     <td class="document-file">
-                                                        <template if:true={doc.uploadedFileName}>
-                                                            <span title={doc.uploadedFileName}>
-                                                                {doc.truncatedFileName}
-                                                            </span>
-                                                        </template>
-                                                        <template if:false={doc.uploadedFileName}>
-                                                            <span class="document-file-empty">
-                                                                —
-                                                            </span>
+                                                        <template if:false={doc.isOtherDocumentHeader}>
+                                                            <template if:true={doc.uploadedFileName}>
+                                                                <span title={doc.uploadedFileName}>
+                                                                    {doc.truncatedFileName}
+                                                                </span>
+                                                            </template>
+                                                            <template if:false={doc.uploadedFileName}>
+                                                                <span class="document-file-empty">
+                                                                    —
+                                                                </span>
+                                                            </template>
                                                         </template>
                                                     </td>
                                                     <td class="document-status">
-                                                        <div class="status-container">
-                                                            <template if:true={doc.isDeleting}>
-                                                                <lightning-spinner
-                                                                    alternative-text="Deleting..."
-                                                                    size="x-small"
-                                                                    variant="brand"
-                                                                ></lightning-spinner>
-                                                                <span class="deleting-text">Deleting...</span>
-                                                            </template>
-                                                            <template if:false={doc.isDeleting}>
-                                                                <span class={doc.statusClass}>
-                                                                    {doc.statusText}
-                                                                </span>
-                                                                <template
-                                                                    if:true={doc.hasESignSubmitters}
-                                                                >
-                                                                    <lightning-button-icon
-                                                                        icon-name={doc.expandIcon}
-                                                                        alternative-text="Toggle submitter details"
-                                                                        title="View submitter details"
+                                                        <template if:false={doc.isOtherDocumentHeader}>
+                                                            <div class="status-container">
+                                                                <template if:true={doc.isDeleting}>
+                                                                    <lightning-spinner
+                                                                        alternative-text="Deleting..."
                                                                         size="x-small"
-                                                                        variant="bare"
-                                                                        class="submitter-toggle"
-                                                                        data-id={doc._tempId}
-                                                                        onclick={handleToggleSubmitters}
-                                                                    ></lightning-button-icon>
+                                                                        variant="brand"
+                                                                    ></lightning-spinner>
+                                                                    <span class="deleting-text">Deleting...</span>
                                                                 </template>
-                                                            </template>
-                                                        </div>
+                                                                <template if:false={doc.isDeleting}>
+                                                                    <span class={doc.statusClass}>
+                                                                        {doc.statusText}
+                                                                    </span>
+                                                                    <template
+                                                                        if:true={doc.hasESignSubmitters}
+                                                                    >
+                                                                        <lightning-button-icon
+                                                                            icon-name={doc.expandIcon}
+                                                                            alternative-text="Toggle submitter details"
+                                                                            title="View submitter details"
+                                                                            size="x-small"
+                                                                            variant="bare"
+                                                                            class="submitter-toggle"
+                                                                            data-id={doc._tempId}
+                                                                            onclick={handleToggleSubmitters}
+                                                                        ></lightning-button-icon>
+                                                                    </template>
+                                                                </template>
+                                                            </div>
+                                                        </template>
                                                     </td>
                                                     <td class="document-date">
-                                                        <span title={doc.formattedDate}>
-                                                            {doc.formattedDateShort}
-                                                        </span>
-                                                    </td>
-                                                    <td class="days-pending-cell">
-                                                        <template if:true={doc.showDaysPending}>
-                                                            <span class={doc.daysPendingClass}>
-                                                                {doc.daysPendingText}
+                                                        <template if:false={doc.isOtherDocumentHeader}>
+                                                            <span title={doc.formattedDate}>
+                                                                {doc.formattedDateShort}
                                                             </span>
                                                         </template>
-                                                        <template if:false={doc.showDaysPending}>
-                                                            <span class="days-pending-na">—</span>
+                                                    </td>
+                                                    <td class="days-pending-cell">
+                                                        <template if:false={doc.isOtherDocumentHeader}>
+                                                            <template if:true={doc.showDaysPending}>
+                                                                <span class={doc.daysPendingClass}>
+                                                                    {doc.daysPendingText}
+                                                                </span>
+                                                            </template>
+                                                            <template if:false={doc.showDaysPending}>
+                                                                <span class="days-pending-na">—</span>
+                                                            </template>
                                                         </template>
                                                     </td>
                                                     <td class="next-step-column">
-                                                        <div class="document-actions">
+                                                        <template if:false={doc.isOtherDocumentHeader}>
+                                                            <div class="document-actions">
                                                             <!-- Hidden upload input to be triggered from Upload button -->
                                                             <template
                                                                 if:true={doc.showActionButtons}
@@ -499,7 +509,8 @@
                                                                     </c-ri-_-compliance-documents-e-sign>
                                                                 </template>
                                                             </template>
-                                                        </div>
+                                                            </div>
+                                                        </template>
                                                     </td>
                                                 </tr>
                                                 <!-- Submitter Details Row (Expanded) -->
