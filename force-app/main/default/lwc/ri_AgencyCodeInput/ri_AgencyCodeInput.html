@@ -108,7 +108,8 @@
                     </div>
 
                     <template lwc:if={isAgencyCodeSectionExpanded}>
-                        <template lwc:if={hasAgencyCodeOptions}>
+                        <div data-section="agency-code">
+                            <template lwc:if={hasAgencyCodeOptions}>
                             <div class="form-section">
                                 <div class="input-wrapper">
                                     <lightning-icon icon-name="utility:search" size="small"
@@ -231,6 +232,7 @@
                                 </div>
                             </div>
                         </template>
+                        </div>
                     </template>
                 </div>
 
@@ -249,7 +251,8 @@
                     </div>
 
                     <template lwc:if={isUWContactSectionExpanded}>
-                        <template lwc:if={hasUWContactOptions}>
+                        <div data-section="uw-contact">
+                            <template lwc:if={hasUWContactOptions}>
                             <div class="form-section">
                                 <div class="input-wrapper">
                                     <lightning-icon icon-name="utility:search" size="small"
@@ -357,7 +360,7 @@
                                 <span>Can't find the contact? Create a new one</span>
                             </div>
                             <template lwc:if={showCreateForm}>
-                                <div class="create-form">
+                                <div class="create-form" data-section="create-contact-form">
                                     <div class="create-form-header">
                                         <h4 class="create-form-title">
                                             Create New Underwriting Contact
@@ -380,6 +383,7 @@
                                 <lightning-button variant="neutral" label="Create New Contact" icon-name="utility:add"
                                     onclick={handleToggleCreateForm} class="create-button"></lightning-button>
                             </template>
+                        </div>
                         </div>
                     </template>
                 </div>

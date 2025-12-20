@@ -228,8 +228,11 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             });
 
             if (!response.ok) {
+                // Don't show technical error details to users
+                // Log the error for debugging but throw a user-friendly message
                 const errorText = await response.text();
-                throw new Error(`Upload failed: ${response.statusText} - ${errorText}`);
+                console.error('Upload failed:', response.statusText, errorText);
+                throw new Error('Unable to upload the document. Please ensure you have uploaded a valid Policy document and try again.');
             }
 
             const result = await response.json();
@@ -237,7 +240,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             // Check if result has the expected structure
             if (!result || !result.data || !result.data[0] || !result.data[0].result_id) {
                 console.error('Invalid response structure from analyze API:', result);
-                throw new Error('Invalid response from analyze API - missing result_id');
+                throw new Error('Unable to parse the document. Please ensure you have uploaded a valid Policy document and try again.');
             }
             
             const resultPayload = result.data[0].result_id;
@@ -264,11 +267,31 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 try {
                     await this.callResultEndpoint(resultPayload, token);
                 } catch (error) {
-                    console.error('Error in result endpoint call:', error);
-                    this.showToast('Error', 'Parsing document is currently unavailable. Please try again later or try manual entry.', 'error');
+                    // This catch is a backup - callResultEndpoint should handle its own errors
+                    // But if an unexpected error occurs, ensure parsing stops
+                    console.error('Unexpected error in result endpoint call:', error);
+                    
+                    // User-friendly error message
+                    const userFriendlyMessage = 'Unable to parse the document. Please ensure you have uploaded a valid Policy document and try again. If the issue persists, you can enter the information manually.';
+                    
+                    // Update state immediately to stop parsing indicator
+                    // Set parsingError first, then isParsing to false to ensure button text updates
+                    this.parsingError = userFriendlyMessage;
                     this.isProcessing = false;
                     this.isParsing = false;
-                    this.parsingError = 'Failed to get analysis results: ' + error.message;
+                    
+                    // Dispatch error event to parent component
+                    this.dispatchEvent(new CustomEvent('prefill', {
+                        detail: {
+                            error: this.parsingError,
+                            prefillData: null,
+                            documentData: null
+                        }
+                    }));
+                } finally {
+                    // Ensure parsing is always stopped, even if there's an unexpected error
+                    this.isParsing = false;
+                    this.isProcessing = false;
                 }
             }, timeoutMs);
             
@@ -277,10 +300,26 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
 
         } catch (error) {
             console.error('Document processing error:', JSON.stringify(error));
-            this.showToast('Error', 'An error occurred while processing the document. Please try again later or try manual entry.', 'error');
+            
+            // User-friendly error message
+            const userFriendlyMessage = 'Unable to parse the document. Please ensure you have uploaded a valid Policy document and try again. If the issue persists, you can enter the information manually.';
+            
             this.isProcessing = false;
             this.isParsing = false;
-            this.parsingError = 'An error occurred while processing the document. Please try again later or try manual entry.';
+            this.parsingError = userFriendlyMessage;
+            
+            // Dispatch error event to parent component
+            this.dispatchEvent(new CustomEvent('prefill', {
+                detail: {
+                    error: this.parsingError,
+                    prefillData: null,
+                    documentData: null
+                }
+            }));
+        } finally {
+            // Ensure parsing is always stopped, even if there's an unexpected error
+            this.isParsing = false;
+            this.isProcessing = false;
         }
     }
 
@@ -301,14 +340,24 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             });
             
             if (!response2.ok) {
+                // Don't show technical error details to users
+                // Log the error for debugging but throw a user-friendly message
                 const errorText2 = await response2.text();
-                throw new Error(`Result fetch failed: ${response2.status} - ${errorText2}`);
+                console.error('Result fetch failed:', response2.status, errorText2);
+                throw new Error('Unable to parse the document. Please ensure you have uploaded a valid Policy document and try again.');
             }
 
             const resultResponse = await response2.json();          
 
             // Store the full result object (contains both gpt_response and normalized_json)
             this.jsonPayload = resultResponse?.data?.results?.[0];
+            
+            // Stop parsing indicator on success
+            this.isParsing = false;
+            this.isProcessing = false;
+            
+            // Show success toast when parsing completes and button changes to "Prefill"
+            this.showToast('Success', 'Document parsing completed successfully! You can now prefill the form.', 'success');
             
             // Dispatch event with the parsed data and document metadata
             this.dispatchEvent(new CustomEvent('prefilldata', {
@@ -326,10 +375,28 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
 
         } catch (error) {
             console.error('Error in result endpoint call:', error);
-            this.showToast('Error', 'Parsing document is currently unavailable. Please try again later or try manual entry.');
-        } finally {
+            
+            // User-friendly error message
+            const userFriendlyMessage = 'Unable to parse the document. Please ensure you have uploaded a valid Policy document and try again. If the issue persists, you can enter the information manually.';
+            
+            // Update state immediately to stop parsing indicator
+            // Set parsingError first, then isParsing to false to ensure button text updates
+            this.parsingError = userFriendlyMessage;
             this.isProcessing = false;
             this.isParsing = false;
+            
+            // Dispatch error event to parent component
+            this.dispatchEvent(new CustomEvent('prefill', {
+                detail: {
+                    error: this.parsingError,
+                    prefillData: null,
+                    documentData: null
+                }
+            }));
+        } finally {
+            // Ensure parsing is always stopped, even if there's an unexpected error
+            this.isParsing = false;
+            this.isProcessing = false;
         }
     }
 
@@ -342,13 +409,13 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         const fileSizeMB = fileSizeBytes / (1024 * 1024);
         
         if (fileSizeMB < 4) {
-            return 45 * 1000; // 45 seconds
+            return 15 * 1000; // 25 seconds
         } else if (fileSizeMB >= 4 && fileSizeMB < 10) {
-            return 60 * 1000; // 1 minute
+            return 35 * 1000; // 45 seconds
         } else if (fileSizeMB >= 10 && fileSizeMB <= 15) {
-            return 90 * 1000; // 1.5 minutes
+            return 60 * 1000; // 60 seconds
         } else {
-            return 120 * 1000; // 2 minutes
+            return 90 * 1000; // 90 seconds
         }
     }
 

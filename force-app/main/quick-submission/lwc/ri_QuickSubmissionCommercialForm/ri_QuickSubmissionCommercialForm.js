@@ -508,8 +508,18 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
                 composed: true,
                 detail: { title: 'Validation Error', message: `Please fix the following fields: ${missingFields.join(", ")}` }
             }));
+            this.scrollToFirstError();
         }
         return !invalidFormElementName;
+    }
+
+    scrollToFirstError() {
+        setTimeout(() => {
+            const firstErrorField = this.template.querySelector('.slds-has-error, [data-has-error="true"]');
+            if (firstErrorField) {
+                firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }, 100);
     }
 
     isValidEmail(email) {

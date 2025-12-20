@@ -29,6 +29,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     // Error message tracking for inline display
     @track errorMessage = null;
     @track errorTitle = null;
+    errorTimeoutId = null; // Track timeout ID for auto-hide
 
     // Step configuration
     get stepNames() {
@@ -133,8 +134,21 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             }
         } catch (error) {
             console.error('Error initializing with existing policy:', error);
+            // Clear any existing timeout before setting a new one
+            if (this.errorTimeoutId) {
+                clearTimeout(this.errorTimeoutId);
+                this.errorTimeoutId = null;
+            }
+            
             this.errorTitle = 'Error';
             this.errorMessage = 'Failed to load policy data: ' + this.extractErrorMessage(error);
+            
+            // Auto-hide error after 10 seconds
+            this.errorTimeoutId = setTimeout(() => {
+                this.errorMessage = null;
+                this.errorTitle = null;
+                this.errorTimeoutId = null;
+            }, 10000);
         } finally {
             this.isInitializing = false;
         }
@@ -289,8 +303,21 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             //     }
             // }));
         } else {
+            // Clear any existing timeout before setting a new one
+            if (this.errorTimeoutId) {
+                clearTimeout(this.errorTimeoutId);
+                this.errorTimeoutId = null;
+            }
+            
             this.errorTitle = "Error";
             this.errorMessage = "Failed to submit policy: " + error;
+            
+            // Auto-hide error after 10 seconds
+            this.errorTimeoutId = setTimeout(() => {
+                this.errorMessage = null;
+                this.errorTitle = null;
+                this.errorTimeoutId = null;
+            }, 10000);
         }
     }
 
@@ -359,17 +386,30 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             this.errorTitle = null;
         } else {
             // For errors, show banner instead of toast
+            // Clear any existing timeout before setting a new one
+            if (this.errorTimeoutId) {
+                clearTimeout(this.errorTimeoutId);
+                this.errorTimeoutId = null;
+            }
+            
             this.errorTitle = title;
             this.errorMessage = message;
+            
             // Auto-hide error after 10 seconds
-            setTimeout(() => {
+            this.errorTimeoutId = setTimeout(() => {
                 this.errorMessage = null;
                 this.errorTitle = null;
+                this.errorTimeoutId = null;
             }, 10000);
         }
     }
     
     handleCloseError() {
+        // Clear timeout if user manually closes error
+        if (this.errorTimeoutId) {
+            clearTimeout(this.errorTimeoutId);
+            this.errorTimeoutId = null;
+        }
         this.errorMessage = null;
         this.errorTitle = null;
     }
@@ -381,12 +421,29 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     
     handleShowError(event) {
         const { title, message } = event.detail;
+        
+        // Clear any existing timeout before setting a new one
+        if (this.errorTimeoutId) {
+            clearTimeout(this.errorTimeoutId);
+            this.errorTimeoutId = null;
+        }
+        
         this.errorTitle = title;
         this.errorMessage = message;
-        // Auto-hide error after 10 seconds
+        
+        // Scroll to error banner after DOM updates
         setTimeout(() => {
+            const errorBanner = this.template.querySelector('[data-section="error-banner"]');
+            if (errorBanner) {
+                errorBanner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 100);
+        
+        // Auto-hide error after 10 seconds
+        this.errorTimeoutId = setTimeout(() => {
             this.errorMessage = null;
             this.errorTitle = null;
+            this.errorTimeoutId = null;
         }, 10000);
     }
 
@@ -449,15 +506,29 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             
             if (error) {
                 console.error('Prefill error received:', error);
-                this.errorTitle = 'Error';
-                this.errorMessage = 'Failed to prefill data: ' + error;
+                // Don't show parsing errors in the banner - they're already shown in the document preview area
+                // Only log the error, don't set errorMessage/errorTitle
+                // The error is already displayed in ri_DocumentPreview via parsingError prop
                 return;
             }
             
             if (!prefillData) {
                 console.error('No prefill data received');
+                // Clear any existing timeout before setting a new one
+                if (this.errorTimeoutId) {
+                    clearTimeout(this.errorTimeoutId);
+                    this.errorTimeoutId = null;
+                }
+                
                 this.errorTitle = 'Error';
                 this.errorMessage = 'No prefill data available.';
+                
+                // Auto-hide error after 10 seconds
+                this.errorTimeoutId = setTimeout(() => {
+                    this.errorMessage = null;
+                    this.errorTitle = null;
+                    this.errorTimeoutId = null;
+                }, 10000);
                 return;
             }
             
@@ -471,14 +542,40 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 // Prefill the CAO (Account & Policy Details) form
                 this.prefillCAOForm(prefillData);
             } else {
+                // Clear any existing timeout before setting a new one
+                if (this.errorTimeoutId) {
+                    clearTimeout(this.errorTimeoutId);
+                    this.errorTimeoutId = null;
+                }
+                
                 this.errorTitle = 'Error';
                 this.errorMessage = 'Please navigate to the Account & Policy Details step to prefill the form.';
+                
+                // Auto-hide error after 10 seconds
+                this.errorTimeoutId = setTimeout(() => {
+                    this.errorMessage = null;
+                    this.errorTitle = null;
+                    this.errorTimeoutId = null;
+                }, 10000);
             }
             
         } catch (error) {
             console.error('Error in handlePrefill:', error);
+            // Clear any existing timeout before setting a new one
+            if (this.errorTimeoutId) {
+                clearTimeout(this.errorTimeoutId);
+                this.errorTimeoutId = null;
+            }
+            
             this.errorTitle = 'Error';
             this.errorMessage = 'An error occurred while processing prefill data.';
+            
+            // Auto-hide error after 10 seconds
+            this.errorTimeoutId = setTimeout(() => {
+                this.errorMessage = null;
+                this.errorTitle = null;
+                this.errorTimeoutId = null;
+            }, 10000);
         }
     }
 
@@ -492,8 +589,21 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             
         } catch (error) {
             console.error('Error prefilling CAO form:', error);
+            // Clear any existing timeout before setting a new one
+            if (this.errorTimeoutId) {
+                clearTimeout(this.errorTimeoutId);
+                this.errorTimeoutId = null;
+            }
+            
             this.errorTitle = 'Error';
             this.errorMessage = 'Failed to prefill form.';
+            
+            // Auto-hide error after 10 seconds
+            this.errorTimeoutId = setTimeout(() => {
+                this.errorMessage = null;
+                this.errorTitle = null;
+                this.errorTimeoutId = null;
+            }, 10000);
         }
     }
 
@@ -516,14 +626,40 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 this.showToast('Success', 'Form prefilled successfully!', 'success');
             } else {
                 console.error('handlePrefillData method not available on CAO controller');
+                // Clear any existing timeout before setting a new one
+                if (this.errorTimeoutId) {
+                    clearTimeout(this.errorTimeoutId);
+                    this.errorTimeoutId = null;
+                }
+                
                 this.errorTitle = 'Error';
                 this.errorMessage = 'Prefill method not available.';
+                
+                // Auto-hide error after 10 seconds
+                this.errorTimeoutId = setTimeout(() => {
+                    this.errorMessage = null;
+                    this.errorTitle = null;
+                    this.errorTimeoutId = null;
+                }, 10000);
             }
             
         } catch (error) {
             console.error('Error prefilling form fields:', error);
+            // Clear any existing timeout before setting a new one
+            if (this.errorTimeoutId) {
+                clearTimeout(this.errorTimeoutId);
+                this.errorTimeoutId = null;
+            }
+            
             this.errorTitle = 'Error';
             this.errorMessage = 'Failed to prefill form fields.';
+            
+            // Auto-hide error after 10 seconds
+            this.errorTimeoutId = setTimeout(() => {
+                this.errorMessage = null;
+                this.errorTitle = null;
+                this.errorTimeoutId = null;
+            }, 10000);
         }
     }
 

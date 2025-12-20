@@ -113,6 +113,14 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
             this.dispatchEvent(new CustomEvent('lobselected', {
                 detail: this.selectedLOB
             }));
+            
+            // Scroll to the form when LOB is selected
+            setTimeout(() => {
+                const formSection = this.template.querySelector('[data-section="cao-form-content"]');
+                if (formSection) {
+                    formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
         } catch (error) {
             console.error('Error in handleLOBSelected:', error);
         }
