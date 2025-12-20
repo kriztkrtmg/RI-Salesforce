@@ -891,6 +891,23 @@
   gap: 0.5rem;
 }
 
+.deleting-text {
+  font-size: 12px;
+  color: #6c757d;
+  font-style: italic;
+}
+
+.row-deleting {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.row-deleting .row-action-button,
+.row-deleting .icon-only-button {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .submitter-toggle {
   cursor: pointer;
 }

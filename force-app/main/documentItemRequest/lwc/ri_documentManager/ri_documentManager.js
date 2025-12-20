@@ -65,6 +65,7 @@ export default class Ri_documentManager extends LightningElement {
     @track showNotesModal = false;
     @track selectedDocumentNotes = '';
     @track isLoading = false;
+    @track deletingDocumentId = null; // Track which document is being deleted
     @track showReminderModal = false;
     @track reminderDocumentItem = null;
     @track reminderInfo = null;
@@ -449,8 +450,9 @@ export default class Ri_documentManager extends LightningElement {
                     isDeclined: status === 'Declined',
                     isCancelled: status === 'Cancelled',
                     isDeleted: status === 'Deleted',
+                    isDeleting: this.deletingDocumentId === item?.Id, // Check if this document is being deleted
                     showActionButtons: this.shouldShowActionButtons(isUploading ? 'Uploading' : status),
-                    rowClass: mapper.isCustomerFacing ? 'customer-facing-row' : '',
+                    rowClass: (mapper.isCustomerFacing ? 'customer-facing-row' : '') + (this.deletingDocumentId === item?.Id ? ' row-deleting' : ''),
                     isSelectable: mapper.isCustomerFacing && status !== 'Requested' && status !== 'E-Sign Requested',
                     isSelected: this.selectedDocumentIds.includes(mapper._tempId),
                     daysPending: daysPending,
@@ -598,8 +600,9 @@ export default class Ri_documentManager extends LightningElement {
                     isDeclined: status === 'Declined',
                     isCancelled: status === 'Cancelled',
                     isDeleted: status === 'Deleted',
+                    isDeleting: this.deletingDocumentId === item.Id, // Check if this document is being deleted
                     showActionButtons: this.shouldShowActionButtons(status),
-                    rowClass: !item.Is_Internal__c ? 'customer-facing-row' : '',
+                    rowClass: (!item.Is_Internal__c ? 'customer-facing-row' : '') + (this.deletingDocumentId === item.Id ? ' row-deleting' : ''),
                     isSelectable: false, // Don't allow selection of items without mappers
                     isSelected: false,
                     daysPending: daysPending,
@@ -749,6 +752,57 @@ export default class Ri_documentManager extends LightningElement {
                 groups.set(genCode, []);
             }
             groups.get(genCode).push(doc);
+        });
+
+        // Helper function to get status priority for sorting within genCode groups
+        const getStatusPriority = (status) => {
+            if (!status) return 999; // Unknown status goes to bottom
+            
+            const statusUpper = status.toUpperCase();
+            
+            // 1. Uploaded (top) - includes Uploaded, E-Sign Completed, Waiver Completed, Received
+            if (statusUpper === 'UPLOADED' || 
+                statusUpper === 'E-SIGN COMPLETED' || 
+                statusUpper === 'WAIVER COMPLETED' || 
+                statusUpper === 'RECEIVED') {
+                return 1;
+            }
+            
+            // 2. Requested - includes Requested, E-Sign Requested, Waiver Requested
+            if (statusUpper === 'REQUESTED' || 
+                statusUpper === 'E-SIGN REQUESTED' || 
+                statusUpper === 'WAIVER REQUESTED') {
+                return 2;
+            }
+            
+            // 3. Pending
+            if (statusUpper === 'PENDING') {
+                return 3;
+            }
+            
+            // 4. Canceled/Deleted (bottom)
+            if (statusUpper === 'CANCELLED' || statusUpper === 'DELETED') {
+                return 4;
+            }
+            
+            // Other statuses (like 'In Progress', 'Declined', etc.) go between Pending and Cancelled
+            return 3.5;
+        };
+
+        // Sort documents within each genCode group by status priority
+        groups.forEach((docs, genCode) => {
+            docs.sort((a, b) => {
+                const priorityA = getStatusPriority(a.status);
+                const priorityB = getStatusPriority(b.status);
+                
+                // First, sort by status priority
+                if (priorityA !== priorityB) {
+                    return priorityA - priorityB;
+                }
+                
+                // Within same status priority, maintain original order (or sort by date if needed)
+                return 0;
+            });
         });
 
         // Convert to array format with group info
@@ -1709,6 +1763,8 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     async performDelete(documentData, reason) {
+        // Set loading state for this specific document
+        this.deletingDocumentId = documentData.itemId;
         try {
             // Determine if this is a delete (uploaded file) or cancel (request)
             const isUploadedFile = documentData.vdocsDocId && (documentData.status === 'Uploaded' || documentData.status === 'E-Sign Completed');
@@ -1743,6 +1799,7 @@ export default class Ri_documentManager extends LightningElement {
         } catch (error) {
             this.showToast('Error', `Failed to process deletion: ${error.message}`, 'error');
         } finally {
+            this.deletingDocumentId = null; // Clear loading state
             this.documentToDelete = null;
             this.deleteReason = '';
         }
