@@ -1,5 +1,6 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
+import { getRecord } from 'lightning/uiRecordApi';
 import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
 import POLICY_BILLING_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Type__c';
 import POLICY_BILLING_FREQUENCY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Frequency__c';
@@ -7,6 +8,12 @@ import POLICY_PAYMENT_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.Paymen
 import POLICY_PAY_MODE_FIELD from '@salesforce/schema/VRNA__Policy__c.Pay_Mode__c';
 import POLICY_POLICY_TERM_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Term__c';
 import POLICY_AUTO_PAY_DECLINED_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_Auto_Pay_Declined_by_insured__c';
+import VRNA__AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
+import UW_CONTACT_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__c';
+import UW_CONTACT_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__r.Name';
+import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
+import VRNA__BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__c';
+import BILLING_COMPANY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__r.Name';
 import getPolicyDetails from '@salesforce/apex/RI_RenewPolicyController.getPolicyDetails';
 import updatePolicyToWrittenSold from '@salesforce/apex/RI_RenewPolicyController.updatePolicyToWrittenSold';
 
@@ -26,7 +33,12 @@ export default class RiRenewPolicy extends LightningElement {
         initialAmountCollected: '',
         billingCompany: '',
         issuingCarrier: '',
-        offeredAutoPayDeclined: ''
+        offeredAutoPayDeclined: '',
+        detailedOperationsDescription: '',
+        agencyCode: '',
+        uwContactId: '',
+        naicsCode: '',
+        billedViaBroker: false
     };
     @track errors = {};
     @track isLoading = true;
@@ -35,6 +47,71 @@ export default class RiRenewPolicy extends LightningElement {
     @track submitError = ''; // For showing submission errors within modal
     @track agencyBillingWarning = ''; // For showing agency billing warning
     @track policyRecordTypeId; // Add this property to store the policy's record type ID
+    @track department; // Store department to determine if it's Commercial
+    @track accountId; // Store account ID for NAICS update
+    @track uwContactName = ''; // Store UW Contact name for display
+    @track billingCompanyName = ''; // Store Billing Company name for display
+    @track selectedNaicsData = null; // Store selected NAICS data
+    @track existingNaicsData = null; // Store existing NAICS data from account
+    
+    // Wire to get policy record updates (for agency code, UW contact, billing company, and billed via broker changes from ri_AgencyCodeInput)
+    @wire(getRecord, { 
+        recordId: '$rowId', 
+        fields: [VRNA__AGENCY_CODE_FIELD, UW_CONTACT_FIELD, UW_CONTACT_NAME_FIELD, VRNA__BILLING_COMPANY_FIELD, BILLING_COMPANY_NAME_FIELD, BILLED_VIA_BROKER_FIELD] 
+    })
+    wiredPolicy({ error, data }) {
+        if (data) {
+            // Update Agency Code from policy (set by Agency Code Input)
+            const agencyCode = data.fields.VRNA__Agency_Code__c?.value || '';
+            if (this.formData && this.formData.agencyCode !== agencyCode) {
+                this.formData.agencyCode = agencyCode;
+            }
+            
+            // Update UW Contact info
+            const uwContactField = data.fields.UW_Contact__c;
+            const uwContactId = uwContactField?.value || null;
+            let uwContactName = uwContactField?.displayValue || '';
+            
+            // If displayValue is not available, try to get from relationship field
+            if (!uwContactName && uwContactId) {
+                const uwContactRelationship = data.fields.UW_Contact__r;
+                if (uwContactRelationship?.value?.fields?.Name?.value) {
+                    uwContactName = uwContactRelationship.value.fields.Name.value;
+                }
+            }
+            
+            // Update Billing Company from policy (set by Agency Code Input)
+            const billingCompanyField = data.fields.VRNA__Billing_Company__c;
+            const billingCompanyId = billingCompanyField?.value || null;
+            let billingCompanyName = billingCompanyField?.displayValue || '';
+            
+            // If displayValue is not available, try to get from relationship field
+            if (!billingCompanyName && billingCompanyId) {
+                const billingCompanyRelationship = data.fields.VRNA__Billing_Company__r;
+                if (billingCompanyRelationship?.value?.fields?.Name?.value) {
+                    billingCompanyName = billingCompanyRelationship.value.fields.Name.value;
+                }
+            }
+            
+            if (this.formData) {
+                this.formData.billingCompany = billingCompanyId;
+                this.billingCompanyName = billingCompanyName;
+            }
+            
+            if (this.formData) {
+                this.formData.uwContactId = uwContactId;
+            }
+            this.uwContactName = uwContactName;
+            
+            // Update Billed via Broker from policy (set by Agency Code Input)
+            const billedViaBroker = data.fields.Billed_Via_Broker__c?.value || false;
+            if (this.formData && this.formData.billedViaBroker !== billedViaBroker) {
+                this.formData.billedViaBroker = billedViaBroker;
+            }
+        } else if (error) {
+            console.error('Error loading policy:', error);
+        }
+    }
 
     // Filter criteria for record pickers
     get billingCompanyFilter() {
@@ -132,15 +209,50 @@ export default class RiRenewPolicy extends LightningElement {
         if (this.showAutoPayDeclinedField) {
             dynamicRequiredFields.push('offeredAutoPayDeclined');
         }
+        
+        // Add CL-specific fields
+        if (this.isCommercial) {
+            if (!this.formData.detailedOperationsDescription || this.formData.detailedOperationsDescription.trim() === '') {
+                return false;
+            }
+            if (!this.formData.naicsCode || this.formData.naicsCode.trim() === '') {
+                return false;
+            }
+        }
+        
+        // Add Agency Code if billing type is Agency
+        if (this.formData.billingType === 'Agency' && (!this.formData.agencyCode || this.formData.agencyCode.trim() === '')) {
+            return false;
+        }
 
         return dynamicRequiredFields.every(field =>
             this.formData[field] && this.formData[field].toString().trim() !== ''
         );
     }
+    
+    // Check if policy is Commercial
+    get isCommercial() {
+        return this.department === 'Commercial';
+    }
 
     // Computed property to show/hide auto-pay declined field
     get showAutoPayDeclinedField() {
         return this.formData.payMode === 'Manual' && this.formData.billingType === 'Direct';
+    }
+    
+    
+    // Check if Agency Code is required
+    // Mandatory: For all cases
+    // Optional: When "Billed via Broker" checkbox is checked
+    get isAgencyCodeRequired() {
+        return !this.formData.billedViaBroker;
+    }
+    
+    // Check if UW Contact is required
+    // Mandatory: Only for CL (Commercial Lines) policies when "Billed via Broker" checkbox is checked
+    // Optional: In all other cases
+    get isUWContactRequired() {
+        return this.isCommercial && this.formData.billedViaBroker === true;
     }
 
     // Computed property to check if agency billing warning should be shown
@@ -239,6 +351,12 @@ export default class RiRenewPolicy extends LightningElement {
                 // Store the policy's record type ID
                 this.policyRecordTypeId = policy.RecordTypeId || (this.objectInfo.data ? this.objectInfo.data.defaultRecordTypeId : null);
                 
+                this.department = policy.VRNA__Department__c || '';
+                this.accountId = policy.VRNA__Account__c || '';
+                
+                // Set billing company name for display
+                this.billingCompanyName = policy.VRNA__Billing_Company__r?.Name || '';
+                
                 this.formData = {
                     status: 'Written (Sold)',
                     policyNumber: policy.VRNA__Policy_Number__c || '',
@@ -253,8 +371,26 @@ export default class RiRenewPolicy extends LightningElement {
                     initialAmountCollected: policy.Initial_Amount_Collected__c ? policy.Initial_Amount_Collected__c.toString() : '',
                     billingCompany: policy.VRNA__Billing_Company__c || '',
                     issuingCarrier: policy.VRNA__Issuing_Carrier__c || '',
-                    offeredAutoPayDeclined: policy.Offered_Auto_Pay_Declined_by_insured__c || ''
+                    offeredAutoPayDeclined: policy.Offered_Auto_Pay_Declined_by_insured__c || '',
+                    detailedOperationsDescription: policy.Detailed_Operation_Descriptions__c || '',
+                    agencyCode: policy.VRNA__Agency_Code__c || '',
+                    uwContactId: policy.UW_Contact__c || '',
+                    naicsCode: policy.VRNA__Account__r?.Business_NAICS_Text__c || '',
+                    billedViaBroker: policy.Billed_Via_Broker__c || false
                 };
+                
+                // Set existing NAICS data if available
+                if (policy.VRNA__Account__r?.Business_NAICS_Code__r) {
+                    this.existingNaicsData = {
+                        naicsCode: policy.VRNA__Account__r.Business_NAICS_Code__r.NAICS_Code__c || '',
+                        description: policy.VRNA__Account__r.Business_NAICS_Code__r.NAICS_Description__c || '',
+                        sicCode: policy.VRNA__Account__r.Business_NAICS_Code__r.NAICS_SIC__c || '',
+                        nationalIndustryTitle: policy.VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c || ''
+                    };
+                } else {
+                    this.existingNaicsData = null;
+                }
+                
                 this.hasLoaded = true;
             } else {
                 this.submitError = 'No policy data received';
@@ -319,12 +455,15 @@ export default class RiRenewPolicy extends LightningElement {
     }
 
     handleInputChange(event) {
-        const { name, value } = event.target;
+        const { name, value, type, checked } = event.target;
+        
+        // Handle checkbox inputs
+        const fieldValue = type === 'checkbox' ? checked : value;
 
         // Create a new formData object to ensure proper reactivity
         this.formData = {
             ...this.formData,
-            [name]: value
+            [name]: fieldValue
         };
 
         // Clear error when user starts typing
@@ -334,9 +473,25 @@ export default class RiRenewPolicy extends LightningElement {
 
         // Clear related validation errors when fields that affect validation logic change
         this.clearRelatedValidationErrors(name);
+        
+        // When "Billed via Broker" checkbox changes, clear Agency Code and UW Contact errors if they're no longer required
+        if (name === 'billedViaBroker') {
+            if (!this.isAgencyCodeRequired) {
+                this.clearFieldError('agencyCode');
+            }
+            if (!this.isUWContactRequired) {
+                this.clearFieldError('uwContact');
+            }
+        }
 
         // Add visual feedback for field completion
         this.addFieldCompletionFeedback(event.target);
+    }
+    
+    clearFieldError(fieldName) {
+        if (this.errors[fieldName]) {
+            delete this.errors[fieldName];
+        }
     }
 
     clearRelatedValidationErrors(changedFieldName) {
@@ -512,18 +667,61 @@ export default class RiRenewPolicy extends LightningElement {
             isValid = false;
         }
 
-        if (!this.formData.billingCompany || this.formData.billingCompany.toString().trim() === '') {
-            this.errors.billingCompany = 'Billing Company is required';
-            if (!firstErrorField) {
-                firstErrorField = 'billingCompany';
-            }
-            isValid = false;
-        }
+        // Billing Company is read-only and set automatically via Agency Code Input - no validation needed
 
         if (!this.formData.issuingCarrier || this.formData.issuingCarrier.toString().trim() === '') {
             this.errors.issuingCarrier = 'Issuing Carrier is required';
             if (!firstErrorField) {
                 firstErrorField = 'issuingCarrier';
+            }
+            isValid = false;
+        }
+
+        // CL-specific validation
+        if (this.isCommercial) {
+            // Description of Operation validation
+            if (!this.formData.detailedOperationsDescription || this.formData.detailedOperationsDescription.trim() === '') {
+                this.errors.detailedOperationsDescription = 'Description of Operations is required for Commercial policies';
+                if (!firstErrorField) {
+                    firstErrorField = 'detailedOperationsDescription';
+                }
+                isValid = false;
+            } else if (this.formData.detailedOperationsDescription.trim().length <= 30) {
+                this.errors.detailedOperationsDescription = 'Description of Operations must be more than 30 characters';
+                if (!firstErrorField) {
+                    firstErrorField = 'detailedOperationsDescription';
+                }
+                isValid = false;
+            }
+            
+            // NAICS validation
+            if (!this.selectedNaicsData && !this.existingNaicsData) {
+                this.errors.naicsCode = 'NAICS Code is required for Commercial policies';
+                if (!firstErrorField) {
+                    firstErrorField = 'naicsCode';
+                }
+                isValid = false;
+            }
+        }
+
+        // Validate Agency Code
+        // Mandatory: For all cases
+        // Optional: When "Billed via Broker" checkbox is checked
+        if (this.isAgencyCodeRequired && (!this.formData.agencyCode || this.formData.agencyCode.trim() === '')) {
+            this.errors.agencyCode = 'Agency Code is required. Please use the Agency Code lookup to set the value.';
+            if (!firstErrorField) {
+                firstErrorField = 'agencyCode';
+            }
+            isValid = false;
+        }
+        
+        // Validate UW Contact
+        // Mandatory: Only for CL (Commercial Lines) policies when "Billed via Broker" checkbox is checked
+        // Optional: In all other cases
+        if (this.isUWContactRequired && (!this.formData.uwContactId || this.formData.uwContactId === '')) {
+            this.errors.uwContact = 'Underwriting Contact is required for Commercial policies when "Billed via Broker" is checked. Please use the Agency Code input in the right panel to set the value.';
+            if (!firstErrorField) {
+                firstErrorField = 'uwContact';
             }
             isValid = false;
         }
@@ -603,6 +801,12 @@ export default class RiRenewPolicy extends LightningElement {
                 billingCompany: this.formData.billingCompany,
                 issuingCarrier: this.formData.issuingCarrier,
                 offeredAutoPayDeclined: this.formData.offeredAutoPayDeclined,
+                
+                // Additional fields
+                detailedOperationsDescription: this.formData.detailedOperationsDescription || '',
+                agencyCode: this.formData.agencyCode || '',
+                uwContactId: this.formData.uwContactId || '',
+                billedViaBroker: this.formData.billedViaBroker || false,
 
                 // Status
                 status: finalStatus
@@ -720,5 +924,32 @@ export default class RiRenewPolicy extends LightningElement {
                 message: 'Table data refresh requested'
             }
         }));
+    }
+    
+    // NAICS Input Event Handlers
+    handleNaicsSelected(event) {
+        const { detail } = event;
+        // Map the data structure from ri_NAICSInput component
+        this.selectedNaicsData = {
+            naicsCode: detail.naicsCode,
+            description: detail.description,
+            sicCode: detail.sicCode || null,
+            nationalIndustryTitle: detail.nationalIndustryTitle || null
+        };
+        
+        // Clear NAICS error if present
+        if (this.errors.naicsCode) {
+            delete this.errors.naicsCode;
+        }
+    }
+
+    handleNaicsCleared(event) {
+        event.preventDefault();
+        this.selectedNaicsData = null;
+        
+        // Clear NAICS error if present
+        if (this.errors.naicsCode) {
+            delete this.errors.naicsCode;
+        }
     }
 }

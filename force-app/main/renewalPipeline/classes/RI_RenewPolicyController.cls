@@ -21,7 +21,11 @@ public with sharing class RI_RenewPolicyController {
         'billingCompany' => 'VRNA__Billing_Company__c',
         'policyTerm' => 'Policy_Term__c',
         'billingFrequency' => 'VRNA__Billing_Frequency__c',
-        'offeredAutoPayDeclined' => 'Offered_Auto_Pay_Declined_by_insured__c'
+        'offeredAutoPayDeclined' => 'Offered_Auto_Pay_Declined_by_insured__c',
+        'detailedOperationsDescription' => 'Detailed_Operation_Descriptions__c',
+        'agencyCode' => 'VRNA__Agency_Code__c',
+        'uwContactId' => 'UW_Contact__c',
+        'billedViaBroker' => 'Billed_Via_Broker__c'
     };
 
     // Field mappings for data transformation
@@ -39,7 +43,11 @@ public with sharing class RI_RenewPolicyController {
         'billingCompany' => 'String',
         'policyTerm' => 'String',
         'billingFrequency' => 'String',
-        'offeredAutoPayDeclined' => 'String'
+        'offeredAutoPayDeclined' => 'String',
+        'detailedOperationsDescription' => 'String',
+        'agencyCode' => 'String',
+        'uwContactId' => 'String',
+        'billedViaBroker' => 'Boolean'
     };
 
     /**
@@ -101,9 +109,22 @@ public with sharing class RI_RenewPolicyController {
                 Pay_Mode__c,
                 VRNA__Issuing_Carrier__c,
                 VRNA__Billing_Company__c,
+                VRNA__Billing_Company__r.Name,
                 Policy_Term__c,
                 VRNA__Billing_Frequency__c,
-                Offered_Auto_Pay_Declined_by_insured__c
+                Offered_Auto_Pay_Declined_by_insured__c,
+                VRNA__Department__c,
+                Detailed_Operation_Descriptions__c,
+                VRNA__Agency_Code__c,
+                UW_Contact__c,
+                Billed_Via_Broker__c,
+                VRNA__Account__c,
+                VRNA__Account__r.Business_NAICS_Code__c,
+                VRNA__Account__r.Business_NAICS_Text__c,
+                VRNA__Account__r.Business_NAICS_Code__r.NAICS_Code__c,
+                VRNA__Account__r.Business_NAICS_Code__r.NAICS_Description__c,
+                VRNA__Account__r.Business_NAICS_Code__r.NAICS_SIC__c,
+                VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c
             FROM VRNA__Policy__c
             WHERE Id = :policyId
             LIMIT 1
