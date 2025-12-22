@@ -7,7 +7,6 @@
  **/
 @isTest
 private class RI_DocuSealService_TEST {
-
     private static final String TEST_ACCOUNT_NAME = 'Test Docuseal Test Account';
 
     /**
@@ -15,7 +14,8 @@ private class RI_DocuSealService_TEST {
      * @description Prepares test data for various test scenarios
      */
     @testSetup
-    static void setupTestData() { // Create test user
+    static void setupTestData() {
+        // Create test user
         User testUser = RI_TestUtility.createAdminUser();
 
         System.runAs(testUser) {
@@ -26,6 +26,29 @@ private class RI_DocuSealService_TEST {
             // Create test Policy
             VRNA__Policy__c testPolicy = new VRNA__Policy__c(Name = 'Test Policy', VRNA__Account__c = testAccount.Id);
             insert testPolicy;
+
+            // Create Document_Mapper__c records for field mapping tests
+            List<Document_Mapper__c> mappers = new List<Document_Mapper__c>();
+
+            Document_Mapper__c driverExclusionMapper = new Document_Mapper__c(
+                Document_Label__c = 'Driver Exclusion Documentation',
+                VDocs_GenCode__c = 'AUTODREXL',
+                Parent_Field_API_Name__c = 'Any_excluded_drivers__c',
+                Applicable_sObject_Type__c = 'VRNA__Policy__c'
+            );
+            mappers.add(driverExclusionMapper);
+
+            Document_Mapper__c umUimMapper = new Document_Mapper__c(
+                Document_Label__c = 'UM/UIM Form',
+                VDocs_GenCode__c = 'SIGNUMUIM',
+                Parent_Field_API_Name__c = 'UM_UIM_is_rejected__c',
+                Applicable_sObject_Type__c = 'VRNA__Policy__c'
+            );
+            mappers.add(umUimMapper);
+
+            if (!mappers.isEmpty()) {
+                insert mappers;
+            }
         }
     }
 
@@ -33,26 +56,31 @@ private class RI_DocuSealService_TEST {
      * @description Get test user
      * @return User The test user
      */
-	static User getTestUser() {
+    static User getTestUser() {
         User testUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
         return testUser;
     }
 
-	/**
-	 * @description Get test account
+    /**
+     * @description Get test account
      * @return Account The test account
-	 */
-	static Account getTestAccount(){
-		return [SELECT Id, Name, VRNA__Email__c FROM Account WHERE Name = :TEST_ACCOUNT_NAME LIMIT 1];
-	}
+     */
+    static Account getTestAccount() {
+        return [SELECT Id, Name, VRNA__Email__c FROM Account WHERE Name = :TEST_ACCOUNT_NAME LIMIT 1];
+    }
 
-	/**
-	 * @description Get test policy
+    /**
+     * @description Get test policy
      * @return VRNA__Policy__c The test policy
-	 */
-	static VRNA__Policy__c getTestPolicy(){
-		return [SELECT Id, vrna__Account__c FROM VRNA__Policy__c WHERE vrna__Account__r.name =:TEST_ACCOUNT_NAME LIMIT 1];
-	}
+     */
+    static VRNA__Policy__c getTestPolicy() {
+        return [
+            SELECT Id, vrna__Account__c
+            FROM VRNA__Policy__c
+            WHERE vrna__Account__r.name = :TEST_ACCOUNT_NAME
+            LIMIT 1
+        ];
+    }
 
     /**
      * @description Test createSubmissions method
@@ -60,7 +88,7 @@ private class RI_DocuSealService_TEST {
      */
     @isTest
     static void testCreateSubmissions() {
-		System.runAs(getTestUser()) {
+        System.runAs(getTestUser()) {
             Account testAccount = getTestAccount();
 
             // Prepare test data
@@ -116,8 +144,8 @@ private class RI_DocuSealService_TEST {
      */
     @isTest
     static void testUpdateSubmissionStatus() {
-		System.runAs(getTestUser()) {
-        // Create a test submission
+        System.runAs(getTestUser()) {
+            // Create a test submission
             ESign_Submission__c testSubmission = new ESign_Submission__c(
                 Submission_ID__c = 'TEST-SUBMISSION-003',
                 Recipient_Email__c = 'test@example.com',
@@ -149,12 +177,16 @@ private class RI_DocuSealService_TEST {
      */
     @isTest
     static void testUpdateParentRecordOnDocumentCompletionInvalidDocumentType() {
-		System.runAs(getTestUser()) {
+        System.runAs(getTestUser()) {
             VRNA__Policy__c testPolicy = getTestPolicy();
 
             Test.startTest();
             // This should not throw an exception, but should log and return gracefully
-            RI_DocuSealService.updateParentRecordOnDocumentCompletion('Invalid Document Type', testPolicy.Id, 'VRNA__Policy__c');
+            RI_DocuSealService.updateParentRecordOnDocumentCompletion(
+                'Invalid Document Type',
+                testPolicy.Id,
+                'VRNA__Policy__c'
+            );
             Test.stopTest();
 
             // Verify the field was not updated
@@ -164,17 +196,20 @@ private class RI_DocuSealService_TEST {
                 WHERE Id = :testPolicy.Id
             ];
 
-            System.assertEquals(null, updatedPolicy.Signed_Application_provided__c, 'Policy field should remain unchanged');
+            System.assertEquals(
+                null,
+                updatedPolicy.Signed_Application_provided__c,
+                'Policy field should remain unchanged'
+            );
         }
     }
-
 
     /**
      * @description Test updateParentRecordOnDocumentCompletion with invalid parameters
      */
     @isTest
     static void testUpdateParentRecordOnDocumentCompletionForInvalidParams() {
-		System.runAs(getTestUser()) {
+        System.runAs(getTestUser()) {
             VRNA__Policy__c testPolicy = getTestPolicy();
 
             Test.startTest();
@@ -188,7 +223,11 @@ private class RI_DocuSealService_TEST {
             RI_DocuSealService.updateParentRecordOnDocumentCompletion('Signed Application', testPolicy.Id, '');
 
             // Test with invalid object type
-            RI_DocuSealService.updateParentRecordOnDocumentCompletion('Signed Application', testPolicy.Id, 'InvalidObjectType');
+            RI_DocuSealService.updateParentRecordOnDocumentCompletion(
+                'Signed Application',
+                testPolicy.Id,
+                'InvalidObjectType'
+            );
 
             Test.stopTest();
 
@@ -199,7 +238,11 @@ private class RI_DocuSealService_TEST {
                 WHERE Id = :testPolicy.Id
             ];
 
-            System.assertEquals(null, updatedPolicy.Signed_Application_provided__c, 'Policy field should remain unchanged');
+            System.assertEquals(
+                null,
+                updatedPolicy.Signed_Application_provided__c,
+                'Policy field should remain unchanged'
+            );
         }
     }
 
@@ -208,12 +251,16 @@ private class RI_DocuSealService_TEST {
      */
     @isTest
     static void testUpdateParentRecordOnDocumentCompletionMultipleDocumentTypesPolicy() {
-		System.runAs(getTestUser()) {
+        System.runAs(getTestUser()) {
             VRNA__Policy__c testPolicy = getTestPolicy();
 
             Test.startTest();
             // Test multiple document types
-            RI_DocuSealService.updateParentRecordOnDocumentCompletion('Driver Exclusion Documentation', testPolicy.Id, 'VRNA__Policy__c');
+            RI_DocuSealService.updateParentRecordOnDocumentCompletion(
+                'Driver Exclusion Documentation',
+                testPolicy.Id,
+                'VRNA__Policy__c'
+            );
             RI_DocuSealService.updateParentRecordOnDocumentCompletion('UM/UIM Form', testPolicy.Id, 'VRNA__Policy__c');
             Test.stopTest();
 
@@ -224,7 +271,11 @@ private class RI_DocuSealService_TEST {
                 WHERE Id = :testPolicy.Id
             ];
 
-            System.assertEquals('Yes', updatedPolicy.Any_excluded_drivers__c, 'Any_excluded_drivers__c should be updated');
+            System.assertEquals(
+                'Yes',
+                updatedPolicy.Any_excluded_drivers__c,
+                'Any_excluded_drivers__c should be updated'
+            );
             System.assertEquals('Yes', updatedPolicy.UM_UIM_is_rejected__c, 'UM_UIM_is_rejected__c should be updated');
         }
     }
@@ -234,7 +285,7 @@ private class RI_DocuSealService_TEST {
      */
     @isTest
     static void testExceptionScenarios() {
-		System.runAs(getTestUser()) {
+        System.runAs(getTestUser()) {
             // Test invalid submission ID
             try {
                 RI_DocuSealService.updateSubmissionStatus('INVALID-ID', 'test');

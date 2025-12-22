@@ -55,11 +55,11 @@
 
 .col-select {
   width: 40px;
-  text-align: center;
+  text-align: left;
 }
 
 .checkbox-cell {
-  text-align: center;
+  text-align: left;
   vertical-align: middle;
 }
 
@@ -90,7 +90,7 @@
 
 .col-days-pending {
   width: 100px;
-  text-align: center;
+  text-align: left;
 }
 
 .col-next-step {
@@ -99,7 +99,7 @@
 }
 
 .days-pending-cell {
-  text-align: center;
+  text-align: left;
   vertical-align: middle;
   font-weight: 600;
 }
@@ -301,33 +301,35 @@
   top: 0;
   z-index: 10;
   background-color: #f8f9fa;
-  text-align: center;
+  text-align: left;
   height: 30px;
 }
 
 .document-table th {
   background-color: #f8f9fa;
   padding: 0.375rem 0.5rem;
-  text-align: center;
+  text-align: left;
   font-weight: 1000;
   color: #495057;
   border-bottom: 1px solid #dee2e6;
   height: 45px;
 }
 
-/* Header alignment to match column content */
-.document-table th.col-type { text-align: center; }
-.document-table th.col-name { text-align: center; }
-.document-table th.col-status { text-align: center; }
-.document-table th.col-last-action { text-align: center; }
-.document-table th.col-next-step { text-align: center; }
+/* Header alignment - all left */
+.document-table th.col-type { text-align: left; }
+.document-table th.col-name { text-align: left; }
+.document-table th.col-status { text-align: left; }
+.document-table th.col-last-action { text-align: left; }
+.document-table th.col-next-step { text-align: left; }
+.document-table th.col-days-pending { text-align: left; }
 
 .document-table td {
   padding: 0.375rem 0.5rem;
-  border-bottom: 2px solid #f1f3f4;
+  border-bottom: 1px solid #c1c1c1;
   vertical-align: middle;
   word-wrap: break-word;
   overflow-wrap: break-word;
+  text-align: left;
 }
 
 /* Remove border between rows of the same document type */
@@ -587,7 +589,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 .document-table tr:hover {
@@ -718,13 +721,13 @@
 }
 
 .document-status {
-  text-align: center;
+  text-align: left;
 }
 
 .document-date {
   color: #6c757d;
   font-size: 12px;
-  text-align: center;
+  text-align: left;
 }
 
 .clickable-pill {
@@ -768,7 +771,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 .status-requested {
@@ -778,7 +782,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 .status-pending {
@@ -788,7 +793,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 .status-uploading {
@@ -799,7 +805,8 @@
   font-size: 12px;
   font-weight: 500;
   animation: pulse 1.5s infinite;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 .status-esign-requested {
@@ -809,7 +816,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 .status-esign-sent {
@@ -819,7 +827,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 .status-esign-in-progress {
@@ -829,7 +838,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 .status-declined {
@@ -839,7 +849,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 .status-cancelled {
@@ -849,7 +860,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 .status-deleted {
@@ -859,7 +871,8 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  text-align: center;
+  text-align: left;
+  display: inline-block;
 }
 
 @keyframes pulse {
@@ -887,8 +900,41 @@
 .status-container {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.5rem;
+  width: 100%;
+}
+
+.status-container .status-uploaded,
+.status-container .status-requested,
+.status-container .status-pending,
+.status-container .status-uploading,
+.status-container .status-esign-requested,
+.status-container .status-esign-sent,
+.status-container .status-esign-in-progress,
+.status-container .status-declined,
+.status-container .status-cancelled,
+.status-container .status-deleted,
+.status-container .status-received {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.deleting-text {
+  font-size: 12px;
+  color: #6c757d;
+  font-style: italic;
+}
+
+.row-deleting {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.row-deleting .row-action-button,
+.row-deleting .icon-only-button {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .submitter-toggle {
@@ -1099,7 +1145,6 @@
   align-items: center;
   justify-content: flex-end;
   width: 100%;
-  padding-right: 40px;
 }
 
 .back-button {

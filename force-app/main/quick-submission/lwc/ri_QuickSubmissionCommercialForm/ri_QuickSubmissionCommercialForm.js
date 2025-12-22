@@ -490,7 +490,11 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             invalidFormElementName = 'state';
             missingFields.push("State");
             this.showErrorMessage("state", "State must be exactly 2 letters code");
-            this.showToast("Error", `State must be exactly 2 letters code`, "error");
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title: 'Validation Error', message: 'State must be exactly 2 letters code' }
+            }));
         }
         if (!this.accountData.address.postalCode) {
             invalidFormElementName = 'postalCode';
@@ -499,9 +503,23 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         }
 
         if (invalidFormElementName) {
-            this.showToast("Error", `Please fix the following fields: ${missingFields.join(", ")}`, "error");
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title: 'Validation Error', message: `Please fix the following fields: ${missingFields.join(", ")}` }
+            }));
+            this.scrollToFirstError();
         }
         return !invalidFormElementName;
+    }
+
+    scrollToFirstError() {
+        setTimeout(() => {
+            const firstErrorField = this.template.querySelector('.slds-has-error, [data-has-error="true"]');
+            if (firstErrorField) {
+                firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }, 100);
     }
 
     isValidEmail(email) {

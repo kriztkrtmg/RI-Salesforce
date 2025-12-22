@@ -65,6 +65,7 @@ export default class Ri_documentManager extends LightningElement {
     @track showNotesModal = false;
     @track selectedDocumentNotes = '';
     @track isLoading = false;
+    @track deletingDocumentId = null; // Track which document is being deleted
     @track showReminderModal = false;
     @track reminderDocumentItem = null;
     @track reminderInfo = null;
@@ -449,8 +450,9 @@ export default class Ri_documentManager extends LightningElement {
                     isDeclined: status === 'Declined',
                     isCancelled: status === 'Cancelled',
                     isDeleted: status === 'Deleted',
+                    isDeleting: this.deletingDocumentId === item?.Id, // Check if this document is being deleted
                     showActionButtons: this.shouldShowActionButtons(isUploading ? 'Uploading' : status),
-                    rowClass: mapper.isCustomerFacing ? 'customer-facing-row' : '',
+                    rowClass: (mapper.isCustomerFacing ? 'customer-facing-row' : '') + (this.deletingDocumentId === item?.Id ? ' row-deleting' : ''),
                     isSelectable: mapper.isCustomerFacing && status !== 'Requested' && status !== 'E-Sign Requested',
                     isSelected: this.selectedDocumentIds.includes(mapper._tempId),
                     daysPending: daysPending,
@@ -598,8 +600,9 @@ export default class Ri_documentManager extends LightningElement {
                     isDeclined: status === 'Declined',
                     isCancelled: status === 'Cancelled',
                     isDeleted: status === 'Deleted',
+                    isDeleting: this.deletingDocumentId === item.Id, // Check if this document is being deleted
                     showActionButtons: this.shouldShowActionButtons(status),
-                    rowClass: !item.Is_Internal__c ? 'customer-facing-row' : '',
+                    rowClass: (!item.Is_Internal__c ? 'customer-facing-row' : '') + (this.deletingDocumentId === item.Id ? ' row-deleting' : ''),
                     isSelectable: false, // Don't allow selection of items without mappers
                     isSelected: false,
                     daysPending: daysPending,
@@ -742,18 +745,98 @@ export default class Ri_documentManager extends LightningElement {
     // Group documents by gen code
     get groupedDocumentsByGenCode() {
         const groups = new Map();
+        const otherDocuments = []; // Collect all OTH/empty/null genCode documents
+        
+        // Helper to check if a genCode should go to "Other Document" group
+        const shouldGoToOtherDocument = (genCode) => {
+            if (!genCode || genCode.trim() === '') {
+                return true; // Empty or null genCode
+            }
+            const normalized = genCode.trim().toUpperCase();
+            return normalized === 'OTH'; // OTH genCode
+        };
         
         this.filteredDocumentTypes.forEach(doc => {
-            const genCode = doc.genCode || 'OTH';
-            if (!groups.has(genCode)) {
-                groups.set(genCode, []);
+            const genCode = doc.genCode || '';
+            const normalizedGenCode = genCode.trim() || 'OTH';
+            
+            // If genCode is OTH, empty, or null, add to "Other Document" group
+            if (shouldGoToOtherDocument(genCode)) {
+                otherDocuments.push(doc);
+            } else {
+                // Group by genCode
+                if (!groups.has(normalizedGenCode)) {
+                    groups.set(normalizedGenCode, []);
+                }
+                groups.get(normalizedGenCode).push(doc);
             }
-            groups.get(genCode).push(doc);
+        });
+        
+        // Add "Other Document" group if there are any OTH/empty/null documents
+        // Use uppercase 'OTH' consistently
+        if (otherDocuments.length > 0) {
+            groups.set('OTH', otherDocuments);
+        }
+
+        // Helper function to get status priority for sorting within genCode groups
+        const getStatusPriority = (status) => {
+            if (!status) return 999; // Unknown status goes to bottom
+            
+            const statusUpper = status.toUpperCase();
+            
+            // 1. Uploaded (top) - includes Uploaded, E-Sign Completed, Waiver Completed, Received
+            if (statusUpper === 'UPLOADED' || 
+                statusUpper === 'E-SIGN COMPLETED' || 
+                statusUpper === 'WAIVER COMPLETED' || 
+                statusUpper === 'RECEIVED') {
+                return 1;
+            }
+            
+            // 2. Requested - includes Requested, E-Sign Requested, Waiver Requested
+            if (statusUpper === 'REQUESTED' || 
+                statusUpper === 'E-SIGN REQUESTED' || 
+                statusUpper === 'WAIVER REQUESTED') {
+                return 2;
+            }
+            
+            // 3. Pending
+            if (statusUpper === 'PENDING') {
+                return 3;
+            }
+            
+            // 4. Canceled/Deleted (bottom)
+            if (statusUpper === 'CANCELLED' || statusUpper === 'DELETED') {
+                return 4;
+            }
+            
+            // Other statuses (like 'In Progress', 'Declined', etc.) go between Pending and Cancelled
+            return 3.5;
+        };
+
+        // Sort documents within each genCode group by status priority
+        groups.forEach((docs, genCode) => {
+            docs.sort((a, b) => {
+                const priorityA = getStatusPriority(a.status);
+                const priorityB = getStatusPriority(b.status);
+                
+                // First, sort by status priority
+                if (priorityA !== priorityB) {
+                    return priorityA - priorityB;
+                }
+                
+                // Within same status priority, maintain original order (or sort by date if needed)
+                return 0;
+            });
         });
 
         // Convert to array format with group info
         const groupedArray = Array.from(groups.entries()).map(([genCode, docs]) => {
-            const isExpanded = this.expandedGenCodeGroups.has(genCode);
+            // Normalize genCode for expansion check (ensure uppercase for OTH)
+            const normalizedGenCodeForExpansion = (genCode || '').toUpperCase();
+            // Check expansion state - try both normalized and original
+            const isExpanded = this.expandedGenCodeGroups.has(normalizedGenCodeForExpansion) || 
+                              this.expandedGenCodeGroups.has(genCode) ||
+                              (genCode && this.expandedGenCodeGroups.has(genCode.toUpperCase()));
             const isGroup = docs.length > 1;
             
             // Get display name - use "Other Document" for OTH genCode
@@ -767,35 +850,83 @@ export default class Ri_documentManager extends LightningElement {
             const mapperForGenCode = this.documentMappers.find(m => m.genCode === genCode);
             const mapperIsRequired = mapperForGenCode?.isRequired || false;
             
+            // For OTH group, always treat it as a group and show "Other Document" as header
+            const isOtherDocumentGroup = (genCode === 'OTH' || genCode === 'oth');
+            const effectiveIsGroup = isOtherDocumentGroup ? true : isGroup;
+            
+            // For OTH group with only 1 document, we need to show both header and the document as a child when expanded
+            // So we'll create entries: one for header, one for the document
+            let documentsToProcess = docs;
+            if (isOtherDocumentGroup && docs.length === 1) {
+                // Duplicate the single document so we can show it as both header and child
+                documentsToProcess = [docs[0], docs[0]];
+            }
+            
             // Mark first document in each group
-            const documentsWithGroupInfo = docs.map((doc, index) => {
-                const isFirst = !isGroup || (isGroup && index === 0);
+            const documentsWithGroupInfo = documentsToProcess.map((doc, index) => {
+                // For OTH group, first document is always the header showing "Other Document"
+                // If we duplicated for single doc case, index 0 is header, index 1 is the child
+                const isFirst = !effectiveIsGroup || (effectiveIsGroup && index === 0);
+                const isHeaderRow = isOtherDocumentGroup && index === 0;
+                const isChildRow = isOtherDocumentGroup && index > 0;
+                
                 // For single documents (not a group) or group header (first document), use mapper's isRequired
-                const shouldUseMapperIsRequired = !isGroup || (isGroup && index === 0);
+                const shouldUseMapperIsRequired = !effectiveIsGroup || (effectiveIsGroup && index === 0);
                 const finalIsRequired = shouldUseMapperIsRequired ? mapperIsRequired : doc.isRequired;
+                
+                // For OTH genCode documents, always show document type for non-first items
+                let displayNameForType = doc.displayNameForType;
+                if (isOtherDocumentGroup) {
+                    if (isHeaderRow) {
+                        // Header row shows "Other Document" as header, so hide document type
+                        displayNameForType = '';
+                    } else {
+                        // Child rows show their document type name
+                        displayNameForType = doc.name || doc.displayNameForType || '';
+                    }
+                } else if (!isFirst && effectiveIsGroup) {
+                    // For other groups, use existing logic
+                    displayNameForType = doc.displayNameForType;
+                }
+                
+                // Determine if this document should be shown
+                // For OTH group header (index 0): always show
+                // For OTH group children (index > 0): show when expanded
+                // For other groups: use standard logic
+                let shouldShow;
+                if (isOtherDocumentGroup) {
+                    if (isHeaderRow) {
+                        shouldShow = true; // Header always shows
+                    } else {
+                        shouldShow = isExpanded; // Children show when expanded
+                    }
+                } else {
+                    shouldShow = !effectiveIsGroup || index === 0 || isExpanded; // Standard logic
+                }
                
                 return {
                     ...doc,
                     isFirstInGroup: isFirst, // true for single documents OR first document in a group
-                    isGroup: isGroup, // Track if this is actually a group (more than 1 document)
+                    isGroup: effectiveIsGroup, // Track if this is actually a group (more than 1 document)
+                    isOtherDocumentHeader: isHeaderRow, // Flag for OTH group header row
                     groupGenCode: genCode,
                     groupDisplayName: getDisplayName(genCode, docs[0]),
-                    groupCount: docs.length,
+                    groupCount: docs.length, // Use original docs.length, not duplicated length
                     isRequired: finalIsRequired,
-                    // Show first document if it's a group (even when collapsed), or show all if expanded or single doc
-                    shouldShow: !isGroup || index === 0 || isExpanded
+                    displayNameForType: displayNameForType, // Override for OTH documents to show their type
+                    shouldShow: shouldShow
                 };
             });
             return {
                 genCode: genCode,
                 documents: documentsWithGroupInfo,
                 count: docs.length,
-                isGroup: isGroup,
+                isGroup: effectiveIsGroup,
                 isExpanded: isExpanded,
                 displayName: getDisplayName(genCode, docs[0]),
                 expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
                 expandText: isExpanded ? 'Collapse group' : 'Expand group',
-                shouldShowDocuments: docs.length === 1 || isExpanded
+                shouldShowDocuments: !effectiveIsGroup || isExpanded
             };
         });
         
@@ -804,8 +935,12 @@ export default class Ri_documentManager extends LightningElement {
             // Get the first document in the group to determine priority
             const firstDoc = group.documents[0];
             
-            // 0. SIGNAPP gen code (highest priority)
             const genCode = (group.genCode || '').toUpperCase();
+            
+            // Check OTH first - always put at the end regardless of other properties
+            if (genCode === 'OTH') return 999;
+            
+            // 0. SIGNAPP gen code (highest priority)
             if (genCode === 'SIGNAPP') return 0;
             
             // 1. Mandatory Document Type (Is_Required__c = true)
@@ -819,9 +954,6 @@ export default class Ri_documentManager extends LightningElement {
             
             // 4. Document Type Configured for that LOB (Is_Applicable_For_All_Types__c = false)
             if (firstDoc.isApplicableForAllTypes === false) return 4;
-            
-            // 5. Other Document Type (gen code OTH)
-            if (genCode === 'OTH') return 5;
             
             // Default: groups that don't match any category
             return 6;
@@ -845,18 +977,53 @@ export default class Ri_documentManager extends LightningElement {
     // Handle gen code group toggle
     handleToggleGenCodeGroup(event) {
         const genCode = event.currentTarget.dataset.genCode;
+        // Normalize genCode (ensure consistency, especially for OTH)
+        const normalizedGenCode = (genCode || '').toUpperCase();
         
-        if (this.expandedGenCodeGroups.has(genCode)) {
-            // Collapse this group
-            this.expandedGenCodeGroups.delete(genCode);
+        // Check both original and normalized
+        const isCurrentlyExpanded = this.expandedGenCodeGroups.has(genCode) || this.expandedGenCodeGroups.has(normalizedGenCode);
+        
+        // Create a new Set to ensure reactivity
+        const newExpandedSet = new Set(this.expandedGenCodeGroups);
+        
+        if (isCurrentlyExpanded) {
+            // Collapse this group - remove both original and normalized if they exist
+            newExpandedSet.delete(genCode);
+            newExpandedSet.delete(normalizedGenCode);
         } else {
             // Expand this group - collapse all others first
-            this.expandedGenCodeGroups.clear();
-            this.expandedGenCodeGroups.add(genCode);
+            newExpandedSet.clear();
+            // Use normalized genCode for consistency
+            newExpandedSet.add(normalizedGenCode);
+            
+            // Scroll to the expanded group after DOM updates
+            setTimeout(() => {
+                this.scrollToGenCodeGroup(normalizedGenCode);
+            }, 100);
         }
         
-        // Force reactivity
-        this.expandedGenCodeGroups = new Set(this.expandedGenCodeGroups);
+        // Force reactivity by assigning new Set
+        this.expandedGenCodeGroups = newExpandedSet;
+    }
+    
+    // Scroll to a specific genCode group
+    scrollToGenCodeGroup(genCode) {
+        try {
+            // Normalize genCode for search
+            const normalizedGenCode = (genCode || '').toUpperCase();
+            
+            // Try to find the row with the matching genCode (try both normalized and original)
+            let row = this.template.querySelector(`tr[data-gen-code="${normalizedGenCode}"]`);
+            if (!row) {
+                row = this.template.querySelector(`tr[data-gen-code="${genCode}"]`);
+            }
+            
+            if (row) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        } catch (error) {
+            console.error('Error scrolling to genCode group:', error);
+        }
     }
 
     async handleRefreshClick() {
@@ -1709,6 +1876,8 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     async performDelete(documentData, reason) {
+        // Set loading state for this specific document
+        this.deletingDocumentId = documentData.itemId;
         try {
             // Determine if this is a delete (uploaded file) or cancel (request)
             const isUploadedFile = documentData.vdocsDocId && (documentData.status === 'Uploaded' || documentData.status === 'E-Sign Completed');
@@ -1743,6 +1912,7 @@ export default class Ri_documentManager extends LightningElement {
         } catch (error) {
             this.showToast('Error', `Failed to process deletion: ${error.message}`, 'error');
         } finally {
+            this.deletingDocumentId = null; // Clear loading state
             this.documentToDelete = null;
             this.deleteReason = '';
         }

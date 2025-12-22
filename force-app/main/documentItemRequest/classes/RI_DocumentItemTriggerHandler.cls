@@ -98,7 +98,6 @@ public with sharing class RI_DocumentItemTriggerHandler {
                 (item.Status__c == 'Requested' ||
                 item.Status__c == 'E-Sign Requested' ||
                 item.Status__c == 'Uploaded' ||
-                item.Status__c == 'Pending' ||
                 item.Status__c == 'E-Sign Completed' ||
                 item.Status__c == 'E-Sign In Progress' ||
                 item.Status__c == 'Deleted' ||
@@ -190,7 +189,7 @@ public with sharing class RI_DocumentItemTriggerHandler {
         if (status == 'Uploaded' || status == 'E-Sign Completed' || status == 'E-Sign In Progress') {
             return 'Yes';
         }
-        if (status == 'Deleted' || status == 'Cancelled' || status == 'Pending') {
+        if (status == 'Deleted' || status == 'Cancelled') {
             return 'No';
         }
         return null;

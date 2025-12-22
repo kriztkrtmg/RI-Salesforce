@@ -156,6 +156,15 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         }));
     }
 
+    handleShowError(event) {
+        // Forward error event to parent
+        this.dispatchEvent(new CustomEvent('showerror', {
+            bubbles: true,
+            composed: true,
+            detail: event.detail
+        }));
+    }
+
     handleDuplicateData(event) {
         // Pass through the duplicate data event to parent
         this.dispatchEvent(new CustomEvent('duplicatedata', {

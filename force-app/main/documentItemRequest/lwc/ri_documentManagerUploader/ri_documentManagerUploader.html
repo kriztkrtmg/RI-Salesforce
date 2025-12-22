@@ -154,7 +154,10 @@
     <!-- Loading Spinner Overlay -->
     <template if:true={isUploading}>
         <div class="loading-overlay">
-            <lightning-spinner alternative-text="Uploading" size="large"></lightning-spinner>
+            <div class="loading-content">
+                <lightning-spinner alternative-text="Uploading" size="large"></lightning-spinner>
+                <p class="loading-message">Your document is currently being uploaded. Please wait.</p>
+            </div>
         </div>
     </template>
 </template>

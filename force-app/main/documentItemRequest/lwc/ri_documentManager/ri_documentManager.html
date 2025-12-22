@@ -114,6 +114,7 @@
                                                     key={doc._tempId}
                                                     class={doc.rowClass}
                                                     data-customer-facing={doc.isCustomerFacing}
+                                                    data-gen-code={group.genCode}
                                                 >
                                                     <td class="checkbox-cell">
                                                         <div class="checkbox-cell-content">
@@ -174,275 +175,306 @@
                                                         </template>
                                                     </td>
                                                     <td class="document-file">
-                                                        <template if:true={doc.uploadedFileName}>
-                                                            <span title={doc.uploadedFileName}>
-                                                                {doc.truncatedFileName}
-                                                            </span>
-                                                        </template>
-                                                        <template if:false={doc.uploadedFileName}>
-                                                            <span class="document-file-empty">
-                                                                —
-                                                            </span>
+                                                        <template if:false={doc.isOtherDocumentHeader}>
+                                                            <template if:true={doc.uploadedFileName}>
+                                                                <span title={doc.uploadedFileName}>
+                                                                    {doc.truncatedFileName}
+                                                                </span>
+                                                            </template>
+                                                            <template if:false={doc.uploadedFileName}>
+                                                                <span class="document-file-empty">
+                                                                    —
+                                                                </span>
+                                                            </template>
                                                         </template>
                                                     </td>
                                                     <td class="document-status">
-                                                        <div class="status-container">
-                                                            <span class={doc.statusClass}>
-                                                                {doc.statusText}
-                                                            </span>
-                                                            <template
-                                                                if:true={doc.hasESignSubmitters}
-                                                            >
-                                                                <lightning-button-icon
-                                                                    icon-name={doc.expandIcon}
-                                                                    alternative-text="Toggle submitter details"
-                                                                    title="View submitter details"
-                                                                    size="x-small"
-                                                                    variant="bare"
-                                                                    class="submitter-toggle"
-                                                                    data-id={doc._tempId}
-                                                                    onclick={handleToggleSubmitters}
-                                                                ></lightning-button-icon>
-                                                            </template>
-                                                        </div>
+                                                        <template if:false={doc.isOtherDocumentHeader}>
+                                                            <div class="status-container">
+                                                                <template if:true={doc.isDeleting}>
+                                                                    <lightning-spinner
+                                                                        alternative-text="Deleting..."
+                                                                        size="x-small"
+                                                                        variant="brand"
+                                                                    ></lightning-spinner>
+                                                                    <span class="deleting-text">Deleting...</span>
+                                                                </template>
+                                                                <template if:false={doc.isDeleting}>
+                                                                    <span class={doc.statusClass}>
+                                                                        {doc.statusText}
+                                                                    </span>
+                                                                    <template
+                                                                        if:true={doc.hasESignSubmitters}
+                                                                    >
+                                                                        <lightning-button-icon
+                                                                            icon-name={doc.expandIcon}
+                                                                            alternative-text="Toggle submitter details"
+                                                                            title="View submitter details"
+                                                                            size="x-small"
+                                                                            variant="bare"
+                                                                            class="submitter-toggle"
+                                                                            data-id={doc._tempId}
+                                                                            onclick={handleToggleSubmitters}
+                                                                        ></lightning-button-icon>
+                                                                    </template>
+                                                                </template>
+                                                            </div>
+                                                        </template>
                                                     </td>
                                                     <td class="document-date">
-                                                        <span title={doc.formattedDate}>
-                                                            {doc.formattedDateShort}
-                                                        </span>
-                                                    </td>
-                                                    <td class="days-pending-cell">
-                                                        <template if:true={doc.showDaysPending}>
-                                                            <span class={doc.daysPendingClass}>
-                                                                {doc.daysPendingText}
+                                                        <template if:false={doc.isOtherDocumentHeader}>
+                                                            <span title={doc.formattedDate}>
+                                                                {doc.formattedDateShort}
                                                             </span>
                                                         </template>
-                                                        <template if:false={doc.showDaysPending}>
-                                                            <span class="days-pending-na">—</span>
+                                                    </td>
+                                                    <td class="days-pending-cell">
+                                                        <template if:false={doc.isOtherDocumentHeader}>
+                                                            <template if:true={doc.showDaysPending}>
+                                                                <span class={doc.daysPendingClass}>
+                                                                    {doc.daysPendingText}
+                                                                </span>
+                                                            </template>
+                                                            <template if:false={doc.showDaysPending}>
+                                                                <span class="days-pending-na">—</span>
+                                                            </template>
                                                         </template>
                                                     </td>
                                                     <td class="next-step-column">
-                                                        <div class="document-actions">
+                                                        <template if:false={doc.isOtherDocumentHeader}>
+                                                            <div class="document-actions">
                                                             <!-- Hidden upload input to be triggered from Upload button -->
                                                             <template
                                                                 if:true={doc.showActionButtons}
                                                             >
-                                                                <input
-                                                                    class="hidden-upload-input"
-                                                                    type="file"
-                                                                    hidden
-                                                                    accept={fileAccept}
-                                                                    onchange={handleFileChange}
-                                                                    aria-label="Upload {doc.name}"
-                                                                    data-id={doc._tempId}
-                                                                />
-                                                            </template>
-                                                            <!-- Base actions (Pending/Declined/Cancelled/Deleted) -->
-                                                            <template
-                                                                if:true={doc.showActionButtons}
-                                                            >
-                                                                <!-- E-Sign documents: Request e-Sign and Upload buttons -->
-                                                                <template if:true={doc.needsESign}>
-                                                                    <button
-                                                                        class="row-action-button row-action-button_single row-action-button_secondary"
-                                                                        data-value="request_esign"
+                                                                <template if:false={doc.isDeleting}>
+                                                                    <input
+                                                                        class="hidden-upload-input"
+                                                                        type="file"
+                                                                        hidden
+                                                                        accept={fileAccept}
+                                                                        onchange={handleFileChange}
+                                                                        aria-label="Upload {doc.name}"
                                                                         data-id={doc._tempId}
-                                                                        onclick={handleRowActionClick}
-                                                                    >
-                                                                        Request e-Sign
-                                                                    </button>
-                                                                    <button
-                                                                        class="row-action-button row-action-button_single row-action-button_primary"
-                                                                        title="Upload Document"
-                                                                        data-value="upload"
-                                                                        data-id={doc._tempId}
-                                                                        onclick={handleRowActionClick}
-                                                                    >
-                                                                        Upload
-                                                                        <lightning-icon
-                                                                            icon-name="utility:upload"
-                                                                            size="x-small"
-                                                                        ></lightning-icon>
-                                                                    </button>
+                                                                    />
                                                                 </template>
-
-                                                                <!-- Request / Upload buttons for non e-Sign documents -->
-                                                                <template if:false={doc.needsESign}>
-                                                                    <template
-                                                                        if:true={doc.isCustomerFacing}
-                                                                    >
+                                                                <!-- Base actions (Pending/Declined/Cancelled/Deleted) -->
+                                                                <template if:false={doc.isDeleting}>
+                                                                    <!-- E-Sign documents: Request e-Sign and Upload buttons -->
+                                                                    <template if:true={doc.needsESign}>
                                                                         <button
                                                                             class="row-action-button row-action-button_single row-action-button_secondary"
-                                                                            title="Request Document from Customer"
-                                                                            data-value="request_upload"
+                                                                            data-value="request_esign"
                                                                             data-id={doc._tempId}
                                                                             onclick={handleRowActionClick}
                                                                         >
-                                                                            Send Request
+                                                                            Request e-Sign
+                                                                        </button>
+                                                                        <button
+                                                                            class="row-action-button row-action-button_single row-action-button_primary"
+                                                                            title="Upload Document"
+                                                                            data-value="upload"
+                                                                            data-id={doc._tempId}
+                                                                            onclick={handleRowActionClick}
+                                                                        >
+                                                                            Upload
                                                                             <lightning-icon
-                                                                                icon-name="utility:send"
+                                                                                icon-name="utility:upload"
                                                                                 size="x-small"
                                                                             ></lightning-icon>
                                                                         </button>
                                                                     </template>
-                                                                    <button
-                                                                        class="row-action-button row-action-button_single row-action-button_primary"
-                                                                        title="Upload Document"
-                                                                        data-value="upload"
-                                                                        data-id={doc._tempId}
-                                                                        onclick={handleRowActionClick}
-                                                                    >
-                                                                        Upload
-                                                                        <lightning-icon
-                                                                            icon-name="utility:upload"
-                                                                            size="x-small"
-                                                                        ></lightning-icon>
-                                                                    </button>
+
+                                                                    <!-- Request / Upload buttons for non e-Sign documents -->
+                                                                    <template if:false={doc.needsESign}>
+                                                                        <template
+                                                                            if:true={doc.isCustomerFacing}
+                                                                        >
+                                                                            <button
+                                                                                class="row-action-button row-action-button_single row-action-button_secondary"
+                                                                                title="Request Document from Customer"
+                                                                                data-value="request_upload"
+                                                                                data-id={doc._tempId}
+                                                                                onclick={handleRowActionClick}
+                                                                            >
+                                                                                Send Request
+                                                                                <lightning-icon
+                                                                                    icon-name="utility:send"
+                                                                                    size="x-small"
+                                                                                ></lightning-icon>
+                                                                            </button>
+                                                                        </template>
+                                                                        <button
+                                                                            class="row-action-button row-action-button_single row-action-button_primary"
+                                                                            title="Upload Document"
+                                                                            data-value="upload"
+                                                                            data-id={doc._tempId}
+                                                                            onclick={handleRowActionClick}
+                                                                        >
+                                                                            Upload
+                                                                            <lightning-icon
+                                                                                icon-name="utility:upload"
+                                                                                size="x-small"
+                                                                            ></lightning-icon>
+                                                                        </button>
+                                                                    </template>
                                                                 </template>
                                                             </template>
 
                                                             <!-- Requested document actions -->
                                                             <template if:true={doc.isRequested}>
-                                                                <button
-                                                                    class="row-action-button row-action-button_single row-action-button_secondary"
-                                                                    title="Send Reminder"
-                                                                    data-value="send_reminder"
-                                                                    data-id={doc._tempId}
-                                                                    onclick={handleRowActionClick}
-                                                                >
-                                                                    Send Reminder
-                                                                </button>
-                                                                <button
-                                                                    class="row-action-button row-action-button_single row-action-button_secondary"
-                                                                    title="Cancel Request"
-                                                                    data-value="cancel_request"
-                                                                    data-id={doc._tempId}
-                                                                    onclick={handleRowActionClick}
-                                                                >
-                                                                    Cancel Request
-                                                                </button>
+                                                                <template if:false={doc.isDeleting}>
+                                                                    <button
+                                                                        class="row-action-button row-action-button_single row-action-button_secondary"
+                                                                        title="Send Reminder"
+                                                                        data-value="send_reminder"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        Send Reminder
+                                                                    </button>
+                                                                    <button
+                                                                        class="row-action-button row-action-button_single row-action-button_secondary"
+                                                                        title="Cancel Request"
+                                                                        data-value="cancel_request"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        Cancel Request
+                                                                    </button>
+                                                                </template>
                                                             </template>
 
                                                             <!-- E-Sign requested/in progress actions -->
                                                             <template
                                                                 if:true={doc.isESignRequested}
                                                             >
-                                                                <button
-                                                                    class={doc.cancelButtonClass}
-                                                                    title={doc.cancelButtonTitle}
-                                                                    data-value="cancel_esign"
-                                                                    data-id={doc._tempId}
-                                                                    onclick={handleRowActionClick}
-                                                                >
-                                                                    Cancel E-Sign
-                                                                </button>
+                                                                <template if:false={doc.isDeleting}>
+                                                                    <button
+                                                                        class={doc.cancelButtonClass}
+                                                                        title={doc.cancelButtonTitle}
+                                                                        data-value="cancel_esign"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        Cancel E-Sign
+                                                                    </button>
+                                                                </template>
                                                             </template>
                                                             <!-- E-Sign in progress actions -->
                                                             <template
                                                                 if:true={doc.isESignInProgress}
                                                             >
-                                                                <button
-                                                                    class={doc.cancelButtonClass}
-                                                                    title={doc.cancelButtonTitle}
-                                                                    data-value="cancel_esign"
-                                                                    data-id={doc._tempId}
-                                                                    onclick={handleRowActionClick}
-                                                                >
-                                                                    Cancel E-Sign
-                                                                </button>
+                                                                <template if:false={doc.isDeleting}>
+                                                                    <button
+                                                                        class={doc.cancelButtonClass}
+                                                                        title={doc.cancelButtonTitle}
+                                                                        data-value="cancel_esign"
+                                                                        data-id={doc._tempId}
+                                                                        onclick={handleRowActionClick}
+                                                                    >
+                                                                        Cancel E-Sign
+                                                                    </button>
+                                                                </template>
                                                             </template>
 
                                                             <!-- Uploaded / Received document actions -->
                                                             <template if:true={doc.isUploaded}>
-                                                                <div class="row-icon-actions">
-                                                                    <!-- Hide preview button for eSign and waiver documents -->
-                                                                    <template if:false={doc.isESignDocument}>
-                                                                        <template if:false={doc.isWaiverDocument}>
-                                                                            <button
-                                                                                class="icon-only-button"
-                                                                                title="Preview Document"
-                                                                                data-value="preview"
-                                                                                data-id={doc._tempId}
-                                                                                onclick={handleRowActionClick}
-                                                                            >
-                                                                                <lightning-icon
-                                                                                    icon-name="utility:document_preview"
-                                                                                    size="x-small"
-                                                                                    class="row-action-button-icon"
-                                                                                ></lightning-icon>
-                                                                            </button>
+                                                                <template if:false={doc.isDeleting}>
+                                                                    <div class="row-icon-actions">
+                                                                        <!-- Hide preview button for eSign and waiver documents -->
+                                                                        <template if:false={doc.isESignDocument}>
+                                                                            <template if:false={doc.isWaiverDocument}>
+                                                                                <button
+                                                                                    class="icon-only-button"
+                                                                                    title="Preview Document"
+                                                                                    data-value="preview"
+                                                                                    data-id={doc._tempId}
+                                                                                    onclick={handleRowActionClick}
+                                                                                >
+                                                                                    <lightning-icon
+                                                                                        icon-name="utility:document_preview"
+                                                                                        size="x-small"
+                                                                                        class="row-action-button-icon"
+                                                                                    ></lightning-icon>
+                                                                                </button>
+                                                                            </template>
                                                                         </template>
-                                                                    </template>
-                                                                    <button
-                                                                        class="icon-only-button"
-                                                                        title="Download Document"
-                                                                        data-value="download"
-                                                                        data-id={doc._tempId}
-                                                                        onclick={handleRowActionClick}
-                                                                    >
-                                                                        <lightning-icon
-                                                                            icon-name="utility:download"
-                                                                            size="x-small"
-                                                                        ></lightning-icon>
-                                                                    </button>
-                                                                    <!-- Hide delete button for eSign and waiver documents -->
-                                                                    <template if:false={doc.isESignDocument}>
-                                                                        <template if:false={doc.isWaiverDocument}>
-                                                                            <button
-                                                                                class="icon-only-button icon-only-button_danger"
-                                                                                title="Delete Document"
-                                                                                data-value="delete"
-                                                                                data-id={doc._tempId}
-                                                                                onclick={handleRowActionClick}
-                                                                            >
-                                                                                <lightning-icon
-                                                                                    icon-name="utility:delete"
-                                                                                    size="x-small"
-                                                                                ></lightning-icon>
-                                                                            </button>
+                                                                        <button
+                                                                            class="icon-only-button"
+                                                                            title="Download Document"
+                                                                            data-value="download"
+                                                                            data-id={doc._tempId}
+                                                                            onclick={handleRowActionClick}
+                                                                        >
+                                                                            <lightning-icon
+                                                                                icon-name="utility:download"
+                                                                                size="x-small"
+                                                                            ></lightning-icon>
+                                                                        </button>
+                                                                        <!-- Hide delete button for eSign and waiver documents -->
+                                                                        <template if:false={doc.isESignDocument}>
+                                                                            <template if:false={doc.isWaiverDocument}>
+                                                                                <button
+                                                                                    class="icon-only-button icon-only-button_danger"
+                                                                                    title="Delete Document"
+                                                                                    data-value="delete"
+                                                                                    data-id={doc._tempId}
+                                                                                    onclick={handleRowActionClick}
+                                                                                >
+                                                                                    <lightning-icon
+                                                                                        icon-name="utility:delete"
+                                                                                        size="x-small"
+                                                                                    ></lightning-icon>
+                                                                                </button>
+                                                                            </template>
                                                                         </template>
-                                                                    </template>
-                                                                </div>
+                                                                    </div>
+                                                                </template>
                                                             </template>
                                                             
                                                             <!-- E-Sign In Progress with completed URL - show download button -->
                                                             <template if:true={doc.canDownloadESign}>
-                                                                <div class="row-icon-actions">
-                                                                    <button
-                                                                        class="icon-only-button"
-                                                                        title="Download Document"
-                                                                        data-value="download"
-                                                                        data-id={doc._tempId}
-                                                                        onclick={handleRowActionClick}
-                                                                    >
-                                                                        <lightning-icon
-                                                                            icon-name="utility:download"
-                                                                            size="x-small"
-                                                                        ></lightning-icon>
-                                                                    </button>
-                                                                </div>
+                                                                <template if:false={doc.isDeleting}>
+                                                                    <div class="row-icon-actions">
+                                                                        <button
+                                                                            class="icon-only-button"
+                                                                            title="Download Document"
+                                                                            data-value="download"
+                                                                            data-id={doc._tempId}
+                                                                            onclick={handleRowActionClick}
+                                                                        >
+                                                                            <lightning-icon
+                                                                                icon-name="utility:download"
+                                                                                size="x-small"
+                                                                            ></lightning-icon>
+                                                                        </button>
+                                                                    </div>
+                                                                </template>
                                                             </template>
                                                             <!-- Waiver In Progress with completed URL - show download button -->
                                                             <template if:true={doc.canDownloadWaiver}>
-                                                                <div class="row-icon-actions">
-                                                                    <button
-                                                                        class="icon-only-button"
-                                                                        title="Download Document"
-                                                                        data-value="download"
-                                                                        data-id={doc._tempId}
-                                                                        onclick={handleRowActionClick}
-                                                                    >
-                                                                        <lightning-icon
-                                                                            icon-name="utility:download"
-                                                                            size="x-small"
-                                                                            class="row-action-button-icon"
-                                                                        ></lightning-icon>
-                                                                    </button>
-                                                                </div>
+                                                                <template if:false={doc.isDeleting}>
+                                                                    <div class="row-icon-actions">
+                                                                        <button
+                                                                            class="icon-only-button"
+                                                                            title="Download Document"
+                                                                            data-value="download"
+                                                                            data-id={doc._tempId}
+                                                                            onclick={handleRowActionClick}
+                                                                        >
+                                                                            <lightning-icon
+                                                                                icon-name="utility:download"
+                                                                                size="x-small"
+                                                                                class="row-action-button-icon"
+                                                                            ></lightning-icon>
+                                                                        </button>
+                                                                    </div>
+                                                                </template>
                                                             </template>
-
                                                             <!-- Notes -->
                                                             <template if:true={doc.hasNotes}>
+                                                                <template if:false={doc.isDeleting}>
                                                                 <button
                                                                     class="row-action-button row-action-button_secondary"
                                                                     title="View Notes"
@@ -452,6 +484,7 @@
                                                                 >
                                                                     View Notes
                                                                 </button>
+                                                                </template>
                                                             </template>
 
                                                             <!-- Hidden E-Sign trigger (invoked from dropdown) -->
@@ -476,7 +509,8 @@
                                                                     </c-ri-_-compliance-documents-e-sign>
                                                                 </template>
                                                             </template>
-                                                        </div>
+                                                            </div>
+                                                        </template>
                                                     </td>
                                                 </tr>
                                                 <!-- Submitter Details Row (Expanded) -->
