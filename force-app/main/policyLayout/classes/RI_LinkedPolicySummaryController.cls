@@ -305,20 +305,22 @@ public with sharing class RI_LinkedPolicySummaryController {
 
         Map<String, Integer> documentRequestStatusCounts = documentRequestCountsByStatus.get(policyId);
 
-        // Calculate total documents requested (all non-cancelled, non-deleted items)
+        // Calculate total documents requested (Requested, E-Sign Requested, Waiver Requested)
         Integer totalRequested = 0;
         if (documentRequestStatusCounts != null) {
-            for (Integer count : documentRequestStatusCounts.values()) {
-                totalRequested += count;
-            }
+            totalRequested =
+                getStatusCount(documentRequestStatusCounts, 'Requested') +
+                getStatusCount(documentRequestStatusCounts, 'E-Sign Requested') +
+                getStatusCount(documentRequestStatusCounts, 'Waiver Requested');
         }
 
-        // Calculate documents received (Uploaded + E-Sign Completed)
+        // Calculate documents received (Received, E-Sign In Progress, Waiver In Progress)
         Integer documentsReceived = 0;
         if (documentRequestStatusCounts != null) {
             documentsReceived =
-                getStatusCount(documentRequestStatusCounts, 'Uploaded') +
-                getStatusCount(documentRequestStatusCounts, 'E-Sign Completed');
+                getStatusCount(documentRequestStatusCounts, 'Received') +
+                getStatusCount(documentRequestStatusCounts, 'E-Sign In Progress') +
+                getStatusCount(documentRequestStatusCounts, 'Waiver In Progress');
         }
 
         // Map to old status names for backward compatibility with the wrapper class

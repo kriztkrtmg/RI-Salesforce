@@ -82,7 +82,7 @@ private class RI_LinkedPolicySummaryController_TEST {
             // Create test data for document items with various statuses
             List<Document_Item__c> docItems = new List<Document_Item__c>();
 
-            // 2 items with Pending status (will count as requested)
+            // 1 item with Pending status (will NOT count as requested)
             Document_Item__c docItem1 = new Document_Item__c();
             docItem1.Parent_Record_Id__c = String.valueOf(testPolicy.Id);
             docItem1.Parent_Object_Type__c = 'Policy';
@@ -90,6 +90,7 @@ private class RI_LinkedPolicySummaryController_TEST {
             docItem1.Status__c = 'Pending';
             docItems.add(docItem1);
 
+            // 1 item with Requested status (will count as requested)
             Document_Item__c docItem2 = new Document_Item__c();
             docItem2.Parent_Record_Id__c = String.valueOf(testPolicy.Id);
             docItem2.Parent_Object_Type__c = 'Policy';
@@ -106,7 +107,7 @@ private class RI_LinkedPolicySummaryController_TEST {
             docItem3.ESign_Submission_ID__c = 'TEST-ESIGN-SUBMISSION-123';
             docItems.add(docItem3);
 
-            // 1 item with Uploading status (will count as requested)
+            // 1 item with Uploading status (will NOT count as requested)
             Document_Item__c docItem4 = new Document_Item__c();
             docItem4.Parent_Record_Id__c = String.valueOf(testPolicy.Id);
             docItem4.Parent_Object_Type__c = 'Policy';
@@ -114,7 +115,7 @@ private class RI_LinkedPolicySummaryController_TEST {
             docItem4.Status__c = 'Uploading';
             docItems.add(docItem4);
 
-            // 1 item with Uploaded status (will count as requested and received)
+            // 1 item with Uploaded status (will NOT count as requested or received)
             Document_Item__c docItem5 = new Document_Item__c();
             docItem5.Parent_Record_Id__c = String.valueOf(testPolicy.Id);
             docItem5.Parent_Object_Type__c = 'Policy';
@@ -123,7 +124,7 @@ private class RI_LinkedPolicySummaryController_TEST {
             docItem5.VDocs_Document_ID__c = 'TEST-VDOCS-123';
             docItems.add(docItem5);
 
-            // 1 item with E-Sign Completed status (will count as requested and received)
+            // 1 item with E-Sign Completed status (will NOT count as requested or received)
             Document_Item__c docItem6 = new Document_Item__c();
             docItem6.Parent_Record_Id__c = String.valueOf(testPolicy.Id);
             docItem6.Parent_Object_Type__c = 'Policy';
@@ -278,9 +279,14 @@ private class RI_LinkedPolicySummaryController_TEST {
                 result.proposalCount,
                 'Should have 2 proposal (Status = Proposed to Insured + Won + Rejected by Insured)'
             );
-            // documentRequestNewCount now represents total requested (all non-cancelled, non-deleted items)
-            // We have 6 items: 2 Pending/Requested, 1 E-Sign Requested, 1 Uploading, 1 Uploaded, 1 E-Sign Completed
-            System.assertEquals(6, result.documentRequestNewCount, 'Should have 6 total document items requested');
+            // documentRequestNewCount now represents documents requested (Requested, E-Sign Requested, Waiver Requested)
+            // We have: 1 Requested + 1 E-Sign Requested = 2 requested
+            // (Pending, Uploading, Uploaded, E-Sign Completed do not count as requested)
+            System.assertEquals(
+                2,
+                result.documentRequestNewCount,
+                'Should have 2 requested documents (Requested + E-Sign Requested)'
+            );
             // documentRequestSentCount is no longer used (set to 0)
             System.assertEquals(
                 0,
@@ -293,12 +299,12 @@ private class RI_LinkedPolicySummaryController_TEST {
                 result.documentRequestErrorCount,
                 'documentRequestErrorCount should be 0 (not used for Document_Item__c)'
             );
-            // documentRequestCompletedCount now represents documents received (Uploaded + E-Sign Completed)
-            // We have 1 Uploaded + 1 E-Sign Completed = 2 received
+            // documentRequestCompletedCount now represents documents received (Received, E-Sign In Progress, Waiver In Progress)
+            // We have: 0 items with these statuses in test data
             System.assertEquals(
-                2,
+                0,
                 result.documentRequestCompletedCount,
-                'Should have 2 received documents (Uploaded + E-Sign Completed)'
+                'Should have 0 received documents (Received, E-Sign In Progress, Waiver In Progress)'
             );
             System.assertEquals(2, result.openTasksCount, 'Should have 2 open tasks (not Completed)');
         }

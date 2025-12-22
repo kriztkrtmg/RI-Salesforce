@@ -342,11 +342,16 @@ export default class Ri_documentManager extends LightningElement {
                 let status = item ? item.Status__c : 'Pending';
                 const isUploading = this.uploadingDocuments.includes(mapper._tempId);
                 
+                // If it's a waiver with ESign_Submission_ID__c but status is still Pending, treat it as E-Sign Requested
+                const isWaiver = item?.Source__c === 'Waiver';
+                if (isWaiver && item?.ESign_Submission_ID__c && status === 'Pending') {
+                    status = 'Waiver Requested';
+                }
+                
                 // For eSign items (including waivers), compute display status based on submission statuses
                 // Check submitters if item has ESign_Submission_ID__c and is in eSign/waiver status OR is a waiver with any status
                 if (item?.ESign_Submission_ID__c) {
                     const isESignOrWaiverStatus = status === 'In Progress' || status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Waiver Requested' || status === 'Waiver In Progress' || status === 'Waiver Completed';
-                    const isWaiver = item?.Source__c === 'Waiver';
                     
                     // Check submitters if it's an eSign/waiver status OR if it's a waiver (even with Pending status)
                     if (isESignOrWaiverStatus || (isWaiver && status === 'Pending')) {
@@ -445,8 +450,8 @@ export default class Ri_documentManager extends LightningElement {
                     isRequested: status === 'Requested',
                     isESignRequested: status === 'E-Sign Requested' && item?.Source__c !== 'Waiver',
                     isESignInProgress: status === 'E-Sign In Progress' && item?.Source__c !== 'Waiver',
-                    isWaiverRequested: status === 'E-Sign Requested' && item?.Source__c === 'Waiver',
-                    isWaiverInProgress: (status === 'E-Sign In Progress' || status === 'Waiver In Progress') && item?.Source__c === 'Waiver',
+                    isWaiverRequested: status === 'Waiver Requested',
+                    isWaiverInProgress: status === 'Waiver In Progress',
                     isDeclined: status === 'Declined',
                     isCancelled: status === 'Cancelled',
                     isDeleted: status === 'Deleted',
@@ -486,11 +491,16 @@ export default class Ri_documentManager extends LightningElement {
                 // This is a document without a mapper (e.g., manually uploaded)
                 let status = item.Status__c;
                 
-                // For eSign items (including waivers), compute display status based on submission statuses
-                // Check submitters if item has ESign_Submission_ID__c and is in eSign/waiver status OR is a waiver with any status
+                // If it's a waiver with ESign_Submission_ID__c but status is still Pending, treat it as Waiver Requested
+                const isWaiver = item.Source__c === 'Waiver';
+                if (isWaiver && item.ESign_Submission_ID__c && status === 'Pending') {
+                    status = 'Waiver Requested';
+                }
+                
+                // For eSign items and waivers, compute display status based on submission statuses
+                // Check submitters if item has ESign_Submission_ID__c and is in eSign/waiver status
                 if (item.ESign_Submission_ID__c) {
                     const isESignOrWaiverStatus = status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Waiver Requested' || status === 'Waiver In Progress' || status === 'Waiver Completed';
-                    const isWaiver = item.Source__c === 'Waiver';
                     
                     // Check submitters if it's an eSign/waiver status OR if it's a waiver (even with Pending status)
                     if (isESignOrWaiverStatus || (isWaiver && status === 'Pending')) {
@@ -500,19 +510,14 @@ export default class Ri_documentManager extends LightningElement {
                                 sub.Status__c === 'Completed' || sub.Status__c === 'completed'
                             );
                             if (allCompleted) {
-                                // For waivers, check Source__c - if 'Waiver', show 'Received' (like eSign), otherwise 'Waiver Completed'
+                                // Set appropriate completed status based on whether it's a waiver or e-sign
                                 if (isWaiver) {
-                                    // Check Source__c to determine if it should show as 'Received'
-                                    if (item.Source__c === 'Waiver') {
-                                        status = 'Received';
-                                    } else {
-                                        status = 'Waiver Completed';
-                                    }
+                                    status = 'Waiver Completed';
                                 } else {
                                     status = 'E-Sign Completed';
                                 }
                             } else {
-                                // For waivers, use 'Waiver In Progress', for eSign use 'E-Sign In Progress'
+                                // Set appropriate in-progress status based on whether it's a waiver or e-sign
                                 if (isWaiver) {
                                     status = 'Waiver In Progress';
                                 } else {
@@ -595,8 +600,8 @@ export default class Ri_documentManager extends LightningElement {
                     isRequested: status === 'Requested',
                     isESignRequested: status === 'E-Sign Requested' && item.VDocs_GenCode__c !== 'WAIVER',
                     isESignInProgress: status === 'E-Sign In Progress' && item.VDocs_GenCode__c !== 'WAIVER',
-                    isWaiverRequested: status === 'E-Sign Requested' && item.Source__c === 'Waiver',
-                    isWaiverInProgress: (status === 'E-Sign In Progress' || status === 'Waiver In Progress') && item.Source__c === 'Waiver',
+                    isWaiverRequested: status === 'Waiver Requested',
+                    isWaiverInProgress: status === 'Waiver In Progress',
                     isDeclined: status === 'Declined',
                     isCancelled: status === 'Cancelled',
                     isDeleted: status === 'Deleted',
@@ -1089,6 +1094,12 @@ export default class Ri_documentManager extends LightningElement {
                 return 'status-esign-requested';
             case 'E-Sign In Progress':
                 return 'status-esign-in-progress';
+            case 'Waiver Requested':
+                return 'status-esign-requested';
+            case 'Waiver In Progress':
+                return 'status-esign-in-progress';
+            case 'Waiver Completed':
+                return 'status-received';
             case 'Uploading':
                 return 'status-uploading';
             case 'Declined':
@@ -1117,6 +1128,12 @@ export default class Ri_documentManager extends LightningElement {
                 return 'Requested';
             case 'E-Sign In Progress':
                 return 'In Progress';
+            case 'Waiver Requested':
+                return 'Requested';
+            case 'Waiver In Progress':
+                return 'In Progress';
+            case 'Waiver Completed':
+                return 'Received';
             case 'Uploading':
                 return 'Uploading...';
             case 'Declined':

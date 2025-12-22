@@ -115,7 +115,7 @@ private class RI_DocumentItemApiController_TEST {
                 FROM Document_Item__c
                 WHERE Id = :docItem.Id
             ];
-            System.assertEquals('Uploaded', updatedItem.Status__c, 'Status should be Uploaded');
+            System.assertEquals('Received', updatedItem.Status__c, 'Status should be Received');
             System.assertEquals(TEST_VDOCS_DOC_ID, updatedItem.VDocs_Document_ID__c, 'VDocs Doc ID should match');
             System.assertEquals(TEST_FILE_NAME, updatedItem.Uploaded_File_Name__c, 'File name should match');
             System.assert(updatedItem.Notes__c.contains(TEST_NOTE), 'Notes should contain the test note');
@@ -311,7 +311,7 @@ private class RI_DocumentItemApiController_TEST {
                 FROM Document_Item__c
                 WHERE Id = :docItem.Id
             ];
-            System.assertEquals('Uploaded', updatedItem.Status__c, 'Status should be Uploaded');
+            System.assertEquals('Received', updatedItem.Status__c, 'Status should be Received');
             System.assertEquals(TEST_VDOCS_DOC_ID, updatedItem.VDocs_Document_ID__c, 'VDocs Doc ID should match');
             System.assertEquals(TEST_FILE_NAME, updatedItem.Uploaded_File_Name__c, 'File name should match');
         }
