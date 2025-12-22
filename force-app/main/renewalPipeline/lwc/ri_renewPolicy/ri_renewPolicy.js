@@ -776,7 +776,7 @@ export default class RiRenewPolicy extends LightningElement {
         try {
             // Determine the status based on billing type and frequency
             let finalStatus = 'Written (Sold)';
-            let statusMessage = 'Policy successfully renewed to Written (Sold) status';
+            let statusMessage = 'Policy successfully renewed';
 
             if (this.showAgencyBillingWarning) {
                 finalStatus = 'Pending';

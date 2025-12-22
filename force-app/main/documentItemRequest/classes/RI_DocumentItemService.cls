@@ -245,6 +245,24 @@ public without sharing class RI_DocumentItemService {
     }
 
     /**
+     * @description Mark document as received with reason note
+     * @param itemId Document_Item__c ID
+     * @param vdocsDocId VDocs document ID
+     * @param fileName Uploaded file name
+     * @param reason Reason note for upload
+     * @return Updated Document_Item__c record
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static Document_Item__c markAsUploadedWithNoteFromCustomer(
+        Id itemId,
+        String vdocsDocId,
+        String fileName,
+        String reason
+    ) {
+        return updateDocumentStatusWithReason(itemId, 'Received', vdocsDocId, fileName, null, reason);
+    }
+
+    /**
      * @description Mark document as requested from customer (convenience wrapper)
      * @param itemId ID of the Document_Item__c record
      */
@@ -320,7 +338,8 @@ public without sharing class RI_DocumentItemService {
                         Parent_Object_Type__c,
                         Parent_Field_API_Name__c,
                         ESign_Submission_ID__c,
-                        ESign_Document_URL__c
+                        ESign_Document_URL__c,
+                        Source__c
                     FROM Document_Item__c
                     WHERE Id = :itemId
                     LIMIT 1
@@ -334,7 +353,8 @@ public without sharing class RI_DocumentItemService {
                         Parent_Record_Id__c,
                         Parent_Object_Type__c,
                         Parent_Field_API_Name__c,
-                        ESign_Document_URL__c
+                        ESign_Document_URL__c,
+                        Source__c
                     FROM Document_Item__c
                     WHERE ESign_Submission_ID__c = :eSignSubmissionId
                 ];
@@ -389,19 +409,22 @@ public without sharing class RI_DocumentItemService {
                     }
                 }
 
+                // Check if this is a waiver to set appropriate status
+                Boolean isWaiver = item.Source__c == 'Waiver';
+
                 switch on status {
                     when 'Sent' {
-                        item.Status__c = 'E-Sign Requested';
+                        item.Status__c = isWaiver ? 'Waiver Requested' : 'E-Sign Requested';
                         item.ESign_Submission_ID__c = eSignSubmissionId;
                         item.Request_Date__c = DateTime.now();
                     }
                     when 'Completed' {
-                        item.Status__c = 'E-Sign Completed';
+                        item.Status__c = isWaiver ? 'Waiver Completed' : 'E-Sign Completed';
                         item.Completed_Date__c = DateTime.now();
                         updateParentRecordField(item);
                     }
                     when 'In Progress' {
-                        item.Status__c = 'E-Sign In Progress';
+                        item.Status__c = isWaiver ? 'Waiver In Progress' : 'E-Sign In Progress';
                     }
                     when 'Declined', 'Cancelled', 'Opened', 'Started' {
                         item.Status__c = status;
@@ -525,7 +548,7 @@ public without sharing class RI_DocumentItemService {
                     item.Request_Date__c = DateTime.now();
                     item.Requested_By__c = UserInfo.getUserId();
                 }
-                when 'Uploaded' {
+                when 'Uploaded', 'Received' {
                     item.VDocs_Document_ID__c = vdocsDocId;
                     item.Uploaded_File_Name__c = fileName;
                     item.Upload_Date__c = DateTime.now();

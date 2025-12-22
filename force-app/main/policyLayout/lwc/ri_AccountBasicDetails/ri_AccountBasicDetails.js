@@ -180,8 +180,8 @@ export default class RiAccountBasicDetails extends LightningElement {
             return this.emptyValue;
         }
         const descStr = String(this.description);
-        if (descStr.length > 30) {
-            return descStr.substring(0, 30) + '...';
+        if (descStr.length > 15) {
+            return descStr.substring(0, 15) + '...';
         }
         return descStr;
     }

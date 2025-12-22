@@ -191,6 +191,16 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     }
     
     /**
+     * Check if scanning animation should be shown
+     * Show scanning until parsing is complete (jsonPayload exists) OR Prefill button becomes available
+     */
+    get shouldShowScanningAnimation() {
+        return this.contentVersionUrl && 
+               !this.jsonPayload && 
+               !this.parsingError;
+    }
+    
+    /**
      * Get prefill button text
      */
     get prefillButtonText() {

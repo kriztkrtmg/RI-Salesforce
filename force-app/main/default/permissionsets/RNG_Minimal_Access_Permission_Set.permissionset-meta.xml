@@ -121,6 +121,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_BannerConfigController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_BrizaApiMock</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -3424,6 +3428,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.What_Makes_You_a_Great_Insurance_Agent__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Years_In_Industry__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

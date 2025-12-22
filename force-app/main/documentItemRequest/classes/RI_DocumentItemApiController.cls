@@ -43,7 +43,7 @@ global with sharing class RI_DocumentItemApiController {
                 requestBody,
                 DocumentItemMarkerRequestWithNote.class
             );
-            Document_Item__c updatedItem = RI_DocumentItemService.markAsUploadedWithNote(
+            Document_Item__c updatedItem = RI_DocumentItemService.markAsUploadedWithNoteFromCustomer(
                 transformedRequestBody.itemId,
                 transformedRequestBody.vdocsDocId,
                 transformedRequestBody.fileName,

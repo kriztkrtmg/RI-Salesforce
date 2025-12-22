@@ -31,6 +31,11 @@
                 <label>Uploaded</label>
             </value>
             <value>
+                <fullName>Received</fullName>
+                <default>false</default>
+                <label>Received</label>
+            </value>
+            <value>
                 <fullName>E-Sign Requested</fullName>
                 <default>false</default>
                 <label>E-Sign Requested</label>
@@ -44,6 +49,21 @@
                 <fullName>E-Sign Completed</fullName>
                 <default>false</default>
                 <label>E-Sign Completed</label>
+            </value>
+            <value>
+                <fullName>Waiver Requested</fullName>
+                <default>false</default>
+                <label>Waiver Requested</label>
+            </value>
+            <value>
+                <fullName>Waiver In Progress</fullName>
+                <default>false</default>
+                <label>Waiver In Progress</label>
+            </value>
+            <value>
+                <fullName>Waiver Completed</fullName>
+                <default>false</default>
+                <label>Waiver Completed</label>
             </value>
             <value>
                 <fullName>Declined</fullName>

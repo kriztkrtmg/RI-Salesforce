@@ -91,7 +91,7 @@
                 <template if:true={canShowFilePreview}>
                     <div class="pdf-iframe-container">
                         <!-- Scanning Animation Overlay -->
-                        <template if:true={isParsing}>
+                        <template if:true={shouldShowScanningAnimation}>
                             <div class="scanning-overlay">
                                 <div class="scanner">
                                     <div class="scanner-beam"></div>
@@ -130,7 +130,7 @@
 
                 <!-- Scanning Animation when no file preview available -->
                 <template if:false={canShowFilePreview}>
-                    <template if:true={isParsing}>
+                    <template if:true={shouldShowScanningAnimation}>
                         <div class="pdf-iframe-container">
                             <!-- Parsing Error Display -->
                             <template if:true={parsingError}>
@@ -144,6 +144,7 @@
                             
                             <div class="scanning-overlay">
                                 <div class="scanner">
+                                    <div class="scanner-beam"></div>
                                     <div class="scanning-text">Scanning Document...</div>
                                 </div>
                             </div>
