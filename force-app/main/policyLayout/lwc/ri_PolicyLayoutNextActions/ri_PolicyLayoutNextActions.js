@@ -173,7 +173,7 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
                 this.modals.addQuote = true;
                 break;
             case 'renew':
-                this.modals.submitPolicy = true;
+                this.modals.renew = true;
                 break;
             case 'markaslost':
                 this.modals.markAsLost = true;
@@ -192,6 +192,21 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     }
     handleCloseAddQuoteModal() {
         this.modals.addQuote = false;
+    }
+    handleCloseRenewModal() {
+        this.modals.renew = false;
+    }
+    handlePolicyRenewed(event) {
+        const message = event.detail?.message || 'Policy renewed successfully. Reloading page...';
+        this.showToast(
+            'Success',
+            message,
+            'success'
+        );
+        this.handleCloseRenewModal();
+        setTimeout(() => {
+            window.location.reload();
+        }, 2000);
     }
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
