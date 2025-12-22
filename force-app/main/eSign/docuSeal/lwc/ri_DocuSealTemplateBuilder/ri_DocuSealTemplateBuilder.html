@@ -97,4 +97,13 @@
             </template>
         </div>
     </lightning-card>
+    <!-- Loading Spinner Overlay -->
+    <template if:true={isLoading}>
+        <div class="loading-overlay">
+            <div class="loading-content">
+                <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+                <p class="loading-message">Your e-sign request is currently being processed. Please wait.</p>
+            </div>
+        </div>
+    </template>
 </template>

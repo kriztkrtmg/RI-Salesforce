@@ -366,3 +366,10 @@ lightning-spinner {
         gap: 0.5rem;
     }
 }
+
+/* ===== NAICS INPUT CONTAINER ===== */
+.naics-input-container {
+    padding: 1rem;
+    background-color: #ffffff;
+    border-radius: 0.25rem;
+}

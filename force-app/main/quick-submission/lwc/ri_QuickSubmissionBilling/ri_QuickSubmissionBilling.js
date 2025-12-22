@@ -17,6 +17,8 @@ import VRNA__BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA
 import VRNA__ISSUING_CARRIER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Issuing_Carrier__c';
 import VRNA__AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
 import UW_CONTACT_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__c';
+import UW_CONTACT_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__r.Name';
+import BILLING_COMPANY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__r.Name';
 import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Initial_Amount_Collected__c';
 import VRNA__CUSTOM_FEE_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Custom_Fee_2__c';
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
@@ -26,15 +28,20 @@ import PLEASE_PROVIDE_MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c
 export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
     @api policy;
+    @api isInModal = false;
+    
+    get bottomNavigationClass() {
+        return this.isInModal ? 'bottom-navigation in-modal' : 'bottom-navigation';
+    }
 
     get policyRecordId() {
         return this.policy?.Id;
     }
 
-    // Wire to get policy record updates (for agency code and UW contact changes from ri_AgencyCodeInput)
+    // Wire to get policy record updates (for agency code, UW contact, billing company, and billed via broker changes from ri_AgencyCodeInput)
     @wire(getRecord, { 
         recordId: '$policyRecordId', 
-        fields: [VRNA__AGENCY_CODE_FIELD, UW_CONTACT_FIELD] 
+        fields: [VRNA__AGENCY_CODE_FIELD, UW_CONTACT_FIELD, UW_CONTACT_NAME_FIELD, VRNA__BILLING_COMPANY_FIELD, BILLING_COMPANY_NAME_FIELD, BILLED_VIA_BROKER_FIELD] 
     })
     wiredPolicy({ error, data }) {
         if (data) {
@@ -44,13 +51,46 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 this.localFormData.agencyCode = agencyCode;
             }
             
-            // Update UW Contact info - use displayValue if available, otherwise use the ID
+            // Update UW Contact info - try displayValue first, then relationship field, then fallback to empty
             const uwContactField = data.fields.UW_Contact__c;
             const uwContactId = uwContactField?.value || null;
-            const uwContactName = uwContactField?.displayValue || '';
+            let uwContactName = uwContactField?.displayValue || '';
+            
+            // If displayValue is not available, try to get from relationship field
+            if (!uwContactName && uwContactId) {
+                const uwContactRelationship = data.fields.UW_Contact__r;
+                if (uwContactRelationship?.value?.fields?.Name?.value) {
+                    uwContactName = uwContactRelationship.value.fields.Name.value;
+                }
+            }
+            
             if (this.localFormData) {
                 this.localFormData.uwContactId = uwContactId;
                 this.localFormData.uwContactName = uwContactName;
+            }
+            
+            // Update Billing Company from policy (set by Agency Code Input)
+            const billingCompanyField = data.fields.VRNA__Billing_Company__c;
+            const billingCompanyId = billingCompanyField?.value || null;
+            let billingCompanyName = billingCompanyField?.displayValue || '';
+            
+            // If displayValue is not available, try to get from relationship field
+            if (!billingCompanyName && billingCompanyId) {
+                const billingCompanyRelationship = data.fields.VRNA__Billing_Company__r;
+                if (billingCompanyRelationship?.value?.fields?.Name?.value) {
+                    billingCompanyName = billingCompanyRelationship.value.fields.Name.value;
+                }
+            }
+            
+            if (this.localFormData) {
+                this.localFormData.billingCompanyId = billingCompanyId;
+                this.localFormData.billingCompanyName = billingCompanyName;
+            }
+            
+            // Update Billed via Broker from policy (set by Agency Code Input)
+            const billedViaBroker = data.fields.Billed_Via_Broker__c?.value || false;
+            if (this.localFormData && this.localFormData.billedViaBroker !== billedViaBroker) {
+                this.localFormData.billedViaBroker = billedViaBroker;
             }
         } else if (error) {
             console.error('Error loading policy:', error);
@@ -87,6 +127,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 billingFrequency: this.policy.VRNA__Billing_Frequency__c || '',
                 billedViaBroker: this.policy.Billed_Via_Broker__c || false,
                 billingCompanyId: this.policy.VRNA__Billing_Company__c || '',
+                billingCompanyName: this.policy.VRNA__Billing_Company__r?.Name || '',
                 agentFee: this.policy.VRNA__Custom_Fee_2__c || '',
                 agencyCode: this.policy.VRNA__Agency_Code__c || '',
                 uwContactId: this.policy.UW_Contact__c || null,
@@ -248,6 +289,20 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     get isTexasRiskState() {
         return this.riskState === 'TX';
     }
+    
+    // Check if Agency Code is required
+    // Mandatory: For all cases
+    // Optional: When "Billed via Broker" checkbox is checked
+    get isAgencyCodeRequired() {
+        return !this.localFormData.billedViaBroker;
+    }
+    
+    // Check if UW Contact is required
+    // Mandatory: Only for CL (Commercial Lines) policies when "Billed via Broker" checkbox is checked
+    // Optional: In all other cases
+    get isUWContactRequired() {
+        return this.department === 'Commercial' && this.localFormData.billedViaBroker === true;
+    }
 
     handleFieldChange(event) {
         const { name, value, type, checked } = event.target;
@@ -258,6 +313,17 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         }
 
         this.clearFieldError(name);
+        
+        // When "Billed via Broker" checkbox changes, clear Agency Code and UW Contact errors if they're no longer required
+        if (name === 'billedViaBroker') {
+            if (!this.isAgencyCodeRequired) {
+                this.clearFieldError('agencyCode');
+            }
+            if (!this.isUWContactRequired) {
+                this.clearFieldError('uwContact');
+            }
+        }
+        
         if (name === 'paymentMethod' && ['Cheque', 'Cash', 'Money Order'].includes(value)) {
             this.localFormData.payMode = 'Manual';
         }
@@ -280,10 +346,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         }
     }
 
-    handleBillingCompanyChange(event) {
-        this.localFormData.billingCompanyId = event.detail.recordId;
-        this.clearFieldError('billingCompanyId');
-    }
+    // Billing Company is read-only - no change handler needed
+    // It's automatically set via Agency Code Input component
 
     handleIssuingCarrierChange(event) {
         this.localFormData.issuingCarrierId = event.detail.recordId;
@@ -343,8 +407,15 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
 
     handleSaveAndContinue(event) {
         event.preventDefault();
+        event.stopPropagation();
+        
         if (!this.policy || !this.policy.Id) {
-           this.showToast('Error', 'Policy information is not available', 'error');
+           // Show error banner only, no toast
+           this.dispatchEvent(new CustomEvent('showerror', {
+               bubbles: true,
+               composed: true,
+               detail: { title: 'Error', message: 'Policy information is not available' }
+           }));
            return;
         }
 
@@ -391,7 +462,16 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 })
                 .catch((error) => {
                     console.error('Error updating billing information:', error);
-                    this.showToast('Error', 'Failed to update billing information: ' + (error.body?.message || error.message), 'error');
+                    // Show error banner only, no toast
+                    const errorMessage = this.extractErrorMessage(error);
+                    this.dispatchEvent(new CustomEvent('showerror', {
+                        bubbles: true,
+                        composed: true,
+                        detail: { 
+                            title: 'Error', 
+                            message: 'Failed to update billing information: ' + errorMessage
+                        }
+                    }));
                 })
                 .finally(() => {
                     this.isLoading = false;
@@ -428,11 +508,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('initialAmountCollected', 'Initial Amount Collected is required');
         }
 
-        if (this.localFormData.billingCompanyId === '') {
-            isValid = false;
-            missingFields.push('Billing Company');
-            this.showErrorMessage('billingCompanyId', 'Billing Company is required');
-        }
+        // Billing Company is read-only and set automatically via Agency Code Input
+        // No validation needed as it's derived from Agency Code
 
         if (this.localFormData.paymentMethod === '') {
             isValid = false;
@@ -446,10 +523,22 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('payMode', 'Pay Mode is required');
         }
 
-        if (this.localFormData.agencyCode === '') {
+        // Validate Agency Code
+        // Mandatory: For all cases
+        // Optional: When "Billed via Broker" checkbox is checked
+        if (this.isAgencyCodeRequired && this.localFormData.agencyCode === '') {
             isValid = false;
             missingFields.push('Agency Code');
-            this.showErrorMessage('agencyCode', 'Agency Code is required');
+            this.showErrorMessage('agencyCode', 'Agency Code is required. Please use the Agency Code input in the right panel to set the value.');
+        }
+        
+        // Validate UW Contact
+        // Mandatory: Only for CL (Commercial Lines) policies when "Billed via Broker" checkbox is checked
+        // Optional: In all other cases
+        if (this.isUWContactRequired && (!this.localFormData.uwContactId || this.localFormData.uwContactId === '')) {
+            isValid = false;
+            missingFields.push('Underwriting Contact');
+            this.showErrorMessage('uwContact', 'Underwriting Contact is required for Commercial policies when "Billed via Broker" is checked. Please use the Agency Code input in the right panel to set the value.');
         }
 
         if (this.isCommercialOrTrucking && this.localFormData.detailedOperationsDescription === '') {
@@ -499,9 +588,43 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         }
 
         if (!isValid) {
+            // Show error banner with missing fields, no toast
+            if (missingFields.length > 0) {
+                const fieldsList = missingFields.join(', ');
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    bubbles: true,
+                    composed: true,
+                    detail: { 
+                        title: 'Validation Error', 
+                        message: `Please fill in the following required fields: ${fieldsList}` 
+                    }
+                }));
+            } else {
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    bubbles: true,
+                    composed: true,
+                    detail: { 
+                        title: 'Validation Error', 
+                        message: 'Please correct the errors in the form before continuing.' 
+                    }
+                }));
+            }
+            // Scroll to first error field
+            this.scrollToFirstError();
             return false;
         }
         return true;
+    }
+    
+    scrollToFirstError() {
+        // Find first field with error and scroll to it
+        setTimeout(() => {
+            const firstErrorField = this.template.querySelector('[data-id].slds-has-error, [data-id][aria-invalid="true"]');
+            if (firstErrorField) {
+                firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstErrorField.focus();
+            }
+        }, 100);
     }
 
     showErrorMessage(fieldName, message) {
@@ -520,13 +643,66 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         });
     }
 
+    /**
+     * Extracts error message from various Apex error formats
+     * @param {Object} error - The error object from Apex
+     * @returns {string} The extracted error message
+     */
+    extractErrorMessage(error) {
+        if (!error) {
+            return 'An unknown error occurred';
+        }
+
+        // If error is a string, return it
+        if (typeof error === 'string') {
+            return error;
+        }
+
+        // Check for page-level errors (validation rules)
+        if (error.body?.pageErrors?.length > 0) {
+            return error.body.pageErrors.map(e => e.message).join(' ');
+        }
+
+        // Check for output errors (DML errors)
+        if (error.body?.output?.errors?.length > 0) {
+            return error.body.output.errors.map(e => e.message).join(' ');
+        }
+
+        // Check for field-level errors
+        if (error.body?.output?.fieldErrors) {
+            const fieldErrorMessages = [];
+            Object.values(error.body.output.fieldErrors).forEach(fieldErrors => {
+                fieldErrors.forEach(err => fieldErrorMessages.push(err.message));
+            });
+            if (fieldErrorMessages.length > 0) {
+                return fieldErrorMessages.join(' ');
+            }
+        }
+
+        // Standard error message from Apex
+        if (error.body?.message) {
+            return error.body.message;
+        }
+
+        // JavaScript error message
+        if (error.message) {
+            return error.message;
+        }
+
+        // Last fallback
+        return 'An unknown error occurred';
+    }
+
     showToast(title, message, variant) {
-        const evt = new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant
-        });
-        this.dispatchEvent(evt);
+        // Only show toast for success/warning, not for errors
+        if (variant !== 'error') {
+            const evt = new ShowToastEvent({
+                title: title,
+                message: message,
+                variant: variant
+            });
+            this.dispatchEvent(evt);
+        }
     }
 
     handleBackClick() {

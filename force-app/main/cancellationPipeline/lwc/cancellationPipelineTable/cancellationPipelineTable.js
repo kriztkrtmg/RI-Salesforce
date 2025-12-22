@@ -2,7 +2,7 @@
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
  * @group             : Cancellation Pipeline
- * @last modified on  : 12-17-2025
+ * @last modified on  : 12-18-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -236,6 +236,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             ],
             'Lost': [
                 { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' }
             ],
             'In Progress': [

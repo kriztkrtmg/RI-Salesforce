@@ -36,6 +36,15 @@
                 class="slds-m-bottom_small"
             ></lightning-textarea>
 
+            <!-- E&O Note Checkbox -->
+            <lightning-input
+                type="checkbox"
+                label="E&O Note"
+                checked={eAndO}
+                onchange={handleEAndOChange}
+                class="slds-m-bottom_small"
+            ></lightning-input>
+
             <!-- Large File Upload Area -->
             <div
                 class="upload-area"
@@ -53,6 +62,9 @@
                     <h3 class="upload-title">Select File(s)</h3>
                     <template if:true={isFileInputDisabled}>
                         <p class="upload-subtitle">Select a document type before adding files</p>
+                    </template>
+                    <template if:false={isFileInputDisabled}>
+                        <p class="upload-subtitle slds-text-color_weak">Maximum file size: 50 MB</p>
                     </template>
                     <lightning-input
                         type="file"
@@ -137,16 +149,15 @@
                     ></lightning-button>
                 </div>
             </template>
-
-            <!-- Loading Spinner -->
-            <template if:true={isUploading}>
-                <div class="slds-is-relative slds-p-around_medium">
-                    <lightning-spinner
-                        alternative-text="Uploading"
-                        size="medium"
-                    ></lightning-spinner>
-                </div>
-            </template>
         </div>
     </lightning-card>
+    <!-- Loading Spinner Overlay -->
+    <template if:true={isUploading}>
+        <div class="loading-overlay">
+            <div class="loading-content">
+                <lightning-spinner alternative-text="Uploading" size="large"></lightning-spinner>
+                <p class="loading-message">Your document is currently being uploaded. Please wait.</p>
+            </div>
+        </div>
+    </template>
 </template>

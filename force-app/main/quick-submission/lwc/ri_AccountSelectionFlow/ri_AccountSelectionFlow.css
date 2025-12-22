@@ -39,12 +39,16 @@
     padding-right: 40px;
     align-items: center;
     background-color: white;
-    bottom: 1rem;
+    bottom: 2.4rem;
     right: 0;
     left: 0;
     height: 4rem;
     z-index: 1000;
     border-top: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.bottom-navigation.in-modal {
+    bottom: 1rem;
 }
 
 .next-button {

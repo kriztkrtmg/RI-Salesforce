@@ -62,7 +62,7 @@
                                     <tr>
                                         <td class="email-content" align="left">
                                             <p class="email-text">
-                                                Good news! Your customer has uploaded the requested document(s) for <apex:outputLink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)}/{!relatedTo.Id}" style="color:#007bff;text-decoration:underline;">{!relatedTo.Name}</apex:outputLink>.
+                                                Good news! Your customer has uploaded the requested document(s) for <apex:outputLink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)}/{!relatedTo.Id}" style="color:#007bff;text-decoration:underline;"> {!relatedTo.Name}</apex:outputLink>.
                                             </p>
                                         </td>
                                     </tr>
@@ -75,13 +75,6 @@
                                                 <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Issuing_Carrier__r.Name))}">
                                                     <br/><strong>Issuing Carrier:</strong> {!relatedTo.VRNA__Issuing_Carrier__r.Name}
                                                 </apex:outputPanel>
-                                            </p>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="email-content" align="left">
-                                            <p class="email-text">
-                                                <apex:outputLink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)}/{!relatedTo.Id}" style="color:#007bff;text-decoration:underline;">View policy and documents</apex:outputLink>
                                             </p>
                                         </td>
                                     </tr>

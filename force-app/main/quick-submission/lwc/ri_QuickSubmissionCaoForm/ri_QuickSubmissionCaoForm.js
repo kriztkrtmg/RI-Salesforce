@@ -10,6 +10,11 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     
     // Property to track if "Use This Account" has been used
     @api hasUsedExistingAccount = false;
+    @api isInModal = false;
+    
+    get bottomNavigationClass() {
+        return this.isInModal ? 'bottom-navigation in-modal' : 'bottom-navigation';
+    }
     
     // Duplicate account tracking properties
     @track duplicateAccount = null;
@@ -108,6 +113,14 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
             this.dispatchEvent(new CustomEvent('lobselected', {
                 detail: this.selectedLOB
             }));
+            
+            // Scroll to the form when LOB is selected
+            setTimeout(() => {
+                const formSection = this.template.querySelector('[data-section="cao-form-content"]');
+                if (formSection) {
+                    formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
         } catch (error) {
             console.error('Error in handleLOBSelected:', error);
         }
@@ -250,15 +263,13 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
 
             } catch (error) {
                 console.error('Error submitting CAO details:', error);
-                let errorMessage = 'Failed to submit CAO details';
+                const errorMessage = this.extractErrorMessage(error);
                 
-                if (error.body && error.body.message) {
-                    errorMessage += ': ' + error.body.message;
-                } else if (error.message) {
-                    errorMessage += ': ' + error.message;
-                }
-                
-                this.showToast('Error', errorMessage, 'error');
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    bubbles: true,
+                    composed: true,
+                    detail: { title: 'Error', message: errorMessage }
+                }));
             } finally {
                 this.isLoading = false;
             }
@@ -267,7 +278,11 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
 
     validateForm() {
         if (!this.hasLOBSelection) {
-            this.showToast('Error', 'Please select a Line of Business', 'error');
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title: 'Validation Error', message: 'Please select a Line of Business' }
+            }));
             return false;
         }
 
@@ -279,7 +294,11 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                     return false;
                 }
             } else {
-                this.showToast('Error', 'Personal form component not found', 'error');
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    bubbles: true,
+                    composed: true,
+                    detail: { title: 'Error', message: 'Personal form component not found' }
+                }));
                 return false;
             }
         } else if (this.isCommercial) {
@@ -289,11 +308,65 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                     return false;
                 }
             } else {
-                this.showToast('Error', 'Commercial form component not found', 'error');
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    bubbles: true,
+                    composed: true,
+                    detail: { title: 'Error', message: 'Commercial form component not found' }
+                }));
                 return false;
             }
         }
         return true;
+    }
+
+    /**
+     * Extracts error message from various Apex error formats
+     * @param {Object} error - The error object from Apex
+     * @returns {string} The extracted error message
+     */
+    extractErrorMessage(error) {
+        if (!error) {
+            return 'An unknown error occurred';
+        }
+
+        // If error is a string, return it
+        if (typeof error === 'string') {
+            return error;
+        }
+
+        // Check for page-level errors (validation rules)
+        if (error.body?.pageErrors?.length > 0) {
+            return error.body.pageErrors.map(e => e.message).join(' ');
+        }
+
+        // Check for output errors (DML errors)
+        if (error.body?.output?.errors?.length > 0) {
+            return error.body.output.errors.map(e => e.message).join(' ');
+        }
+
+        // Check for field-level errors
+        if (error.body?.output?.fieldErrors) {
+            const fieldErrorMessages = [];
+            Object.values(error.body.output.fieldErrors).forEach(fieldErrors => {
+                fieldErrors.forEach(err => fieldErrorMessages.push(err.message));
+            });
+            if (fieldErrorMessages.length > 0) {
+                return fieldErrorMessages.join(' ');
+            }
+        }
+
+        // Standard error message from Apex
+        if (error.body?.message) {
+            return error.body.message;
+        }
+
+        // JavaScript error message
+        if (error.message) {
+            return error.message;
+        }
+
+        // Last fallback
+        return 'Failed to submit CAO details. Please try again.';
     }
 
     showToast(title, message, variant) {

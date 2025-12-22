@@ -11,6 +11,8 @@ export default class Ri_PolicyStatusComponent extends LightningElement {
     @track documentsCompletedCount = 0;
     @track openTasksCount = 0;
     wiredCountsResult;
+    refreshTimeout;
+    REFRESH_INTERVAL = 5000; // 5 seconds
 
     @wire(getPolicyStatusCounts, { policyId: '$recordId' })
     wiredPolicyStatusCounts(result) {
@@ -31,26 +33,27 @@ export default class Ri_PolicyStatusComponent extends LightningElement {
     }
 
     connectedCallback() {
-        this.messageHandler = this.handleMessage.bind(this);
-        window.addEventListener('message', this.messageHandler);
+        // Set up periodic refresh to keep counts updated
+        this.setupPeriodicRefresh();
     }
 
     disconnectedCallback() {
-        if (this.messageHandler) {
-            window.removeEventListener('message', this.messageHandler);
+        if (this.refreshTimeout) {
+            clearInterval(this.refreshTimeout);
         }
     }
 
-    handleMessage(event) {
-        const data = event.data;
-        if (
-            data &&
-            data.action === 'refreshActivities' &&
-            data.recordId === this.recordId
-        ) {
-            if (this.wiredCountsResult) {
-                refreshApex(this.wiredCountsResult);
-            }
+    refreshCounts() {
+        if (this.wiredCountsResult) {
+            refreshApex(this.wiredCountsResult);
         }
     }
+
+    setupPeriodicRefresh() {
+        // Refresh every 5 seconds to keep counts updated
+        this.refreshTimeout = setInterval(() => {
+            this.refreshCounts();
+        }, this.REFRESH_INTERVAL);
+    }
 }
+

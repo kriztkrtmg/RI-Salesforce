@@ -1,7 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getActivities from '@salesforce/apex/RI_ActivityTimelineController.getActivities';
-import getPriorPolicyActivities from '@salesforce/apex/RI_ActivityTimelineController.getPriorPolicyActivities';
 
 const TYPE_ICONS = {
     Task: 'standard:task',
@@ -83,14 +82,9 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     async loadActivities() {
         this.isLoading = true;
         this.allActivities = [];
-        let activities = [];
         try {
-            activities = await getActivities({ recordId: this.recordId });
-            // If Policy, get prior activities
-            if (this.recordId && this.recordId.startsWith('a0')) {
-                const prior = await getPriorPolicyActivities({ policyId: this.recordId });
-                activities = activities.concat(prior);
-            }
+            // Only get activities for the current record
+            const activities = await getActivities({ recordId: this.recordId });
             this.allActivities = activities;
             this.groupActivities();
         } catch (e) {
@@ -160,7 +154,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
                         case 'Emails':
                             return activity.activityType === 'Email';
                         case 'Notes':
-                            return activity.type === 'E&O Notes' || activity.activityType === 'Note';
+                            return activity.activityType === 'Note'; // Only actual RI_Notes__c records, not Events with Type 'E&O Notes'
                         case 'SMS':
                             return activity.type === 'SMS';
                         default:
@@ -234,8 +228,10 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         }
         return {
             ...activity,
-            iconName: activity.type == 'E&O Notes' || activity.activityType == 'Note'
-                ? TYPE_ICONS['Document'] 
+            iconName: activity.type == 'E&O Notes'
+            ? TYPE_ICONS['Document'] 
+            : activity.activityType == 'Note'
+                ? TYPE_ICONS['Note'] 
                 : activity.type == 'SMS' 
                     ? TYPE_ICONS['Message'] 
                     : activity.type == 'Call' 

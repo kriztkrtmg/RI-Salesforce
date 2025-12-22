@@ -35,10 +35,11 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
         }
 
         // Handle submission.created events - create Document_Item records
-        if (!submissionCreatedEntries.isEmpty()) {
-            Logger.debug('@@Calling handleSubmissionCreated');
-            handleSubmissionCreated(submissionCreatedEntries);
-        }
+        //Commented out to avoid creating duplicate Document_Item records from webhook
+        // if (!submissionCreatedEntries.isEmpty()) {
+        //     Logger.debug('@@Calling handleSubmissionCreated');
+        //     handleSubmissionCreated(submissionCreatedEntries);
+        // }
 
         // Handle submission.completed events - upload to VDocs and update Document_Item
         if (!submissionCompletedEntries.isEmpty()) {
@@ -262,19 +263,40 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 return;
             }
             String fileExtension = resolveFileExtension(fileUrl);
-            String fullFileName = fileName + fileExtension;
+            String dateStr = DateTime.now().format('yyyy-MM-dd');
+            String fullFileName = 'Esign_Verification_Signed_Application_' + dateStr + fileExtension;
+
+            // Query Document_Item__c to get genCode and update with VDoc ID
+            List<Document_Item__c> items = [
+                SELECT Id, VDocs_GenCode__c
+                FROM Document_Item__c
+                WHERE ESign_Submission_ID__c = :submissionId AND VDocs_Document_ID__c = NULL
+                ORDER BY LastModifiedDate DESC
+                LIMIT 1
+            ];
+
+            if (items.isEmpty()) {
+                Logger.error('@@No Document_Item found for submission: ' + submissionId);
+                return;
+            }
+
+            // Get genCode from Document_Item__c record
+            String genCode = items[0].VDocs_GenCode__c;
 
             // Upload file to VDocs
             HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
                 fullFileName,
                 fileExtension,
-                getGenCode(fileName),
+                genCode,
                 fileUrl,
                 externalId
             );
 
             if (uploadResponse == null || uploadResponse.getStatusCode() != 200) {
-                Logger.error('@@File upload failed with status: ' + uploadResponse.getStatusCode());
+                Logger.error(
+                    '@@File upload failed with status: ' +
+                    (uploadResponse != null ? String.valueOf(uploadResponse.getStatusCode()) : 'null')
+                );
                 return;
             }
 
@@ -295,28 +317,12 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 return;
             }
 
-                // Update Document_Item with VDoc ID (happens asynchronously after status update)
-                // Query for items that were just completed and don't have a VDoc ID yet
-                List<Document_Item__c> items = [
-                    SELECT Id
-                    FROM Document_Item__c
-                    WHERE
-                        ESign_Submission_ID__c = :submissionId
-                        AND VDocs_Document_ID__c = null
-                    ORDER BY LastModifiedDate DESC
-                    LIMIT 1
-                ];
-
-                if (items.isEmpty()) {
-                    Logger.error('@@No Document_Item found for submission: ' + submissionId);
-                    return;
-                }
-                items[0].VDocs_Document_ID__c = vDocId;
-                items[0].Uploaded_File_Name__c = fullFileName;
-                items[0].Status__c = 'E-Sign Completed';
-                update items[0];
-                Logger.debug('@@Updated Document_Item with VDoc ID: ' + items[0].Id);
-
+            // Update Document_Item with VDoc ID
+            items[0].VDocs_Document_ID__c = vDocId;
+            items[0].Uploaded_File_Name__c = fullFileName;
+            items[0].Status__c = 'E-Sign Completed';
+            update items[0];
+            Logger.debug('@@Updated Document_Item with VDoc ID: ' + items[0].Id);
         } catch (Exception e) {
             Logger.error('@@Error uploading file to VDocs: ' + e.getMessage());
         } finally {
@@ -362,7 +368,6 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static Boolean hasExistingDocumentItemsForSubmissions(List<Docuseal_Webhook_Entry__c> entries) {
-
         Set<String> submissionIds = new Set<String>();
         for (Docuseal_Webhook_Entry__c entry : entries) {
             if (String.isNotBlank(entry.Submission_ID__c)) {
@@ -391,13 +396,20 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     private static void handleSubmissionCreated(List<Docuseal_Webhook_Entry__c> entries) {
         // Short-circuit if any Document_Item already exists for these submissions
         if (hasExistingDocumentItemsForSubmissions(entries)) {
-            Logger.debug('@@Skipping submission.created - Document_Item already exists for one or more Submission_ID__c values in this batch');
+            Logger.debug(
+                '@@Skipping submission.created - Document_Item already exists for one or more Submission_ID__c values in this batch'
+            );
             return;
         }
 
         List<Document_Item__c> documentItemsToCreate = new List<Document_Item__c>();
         for (Docuseal_Webhook_Entry__c entry : entries) {
-            Logger.debug('@@Processing submission.created - External_ID: ' + entry.External_ID__c + ', Submission_ID: ' + entry.Submission_ID__c);
+            Logger.debug(
+                '@@Processing submission.created - External_ID: ' +
+                    entry.External_ID__c +
+                    ', Submission_ID: ' +
+                    entry.Submission_ID__c
+            );
 
             if (String.isBlank(entry.External_ID__c) || String.isBlank(entry.Submission_ID__c)) {
                 Logger.debug('@@Skipping submission.created - missing External_ID or Submission_ID');
@@ -429,7 +441,9 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 docItem.Parent_Object_Type__c = 'Account';
             }
 
-            Logger.debug('@@Created Document_Item with Status: ' + docItem.Status__c + ', Type: ' + docItem.Document_Type__c);
+            Logger.debug(
+                '@@Created Document_Item with Status: ' + docItem.Status__c + ', Type: ' + docItem.Document_Type__c
+            );
             documentItemsToCreate.add(docItem);
         }
 
@@ -438,7 +452,11 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
         if (!documentItemsToCreate.isEmpty()) {
             try {
                 insert documentItemsToCreate;
-                Logger.debug('@@Successfully created ' + documentItemsToCreate.size() + ' Document_Item records from submission.created');
+                Logger.debug(
+                    '@@Successfully created ' +
+                        documentItemsToCreate.size() +
+                        ' Document_Item records from submission.created'
+                );
             } catch (Exception e) {
                 Logger.error('@@Error creating Document_Item records from submission.created: ' + e.getMessage(), e);
             }

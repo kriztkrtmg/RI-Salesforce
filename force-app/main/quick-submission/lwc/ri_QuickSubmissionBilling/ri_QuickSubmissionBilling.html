@@ -79,18 +79,15 @@
                                 ></lightning-helptext>
                             </div>
 
-                            <lightning-record-picker
+                            <!-- Read-only Billing Company Display -->
+                            <lightning-input
                                 label="Billing Company"
-                                placeholder="Account to search"
-                                object-api-name="Account"
-                                filter={billingCompanyFilterCriteria}
-                                name="billingCompanyId"
-                                onchange={handleBillingCompanyChange}
-                                required
-                                value={localFormData.billingCompanyId}
+                                value={localFormData.billingCompanyName}
+                                readonly
                                 data-id="billingCompanyId"
-                                message-when-value-missing="Billing Company is required"
-                            ></lightning-record-picker>
+                                class="readonly-field-display"
+                                placeholder="Billing Company will be set automatically when you enter Agency Code"
+                            ></lightning-input>
 
                             <lightning-combobox
                                 label="Payment Method"
@@ -267,17 +264,23 @@
                                         value={localFormData.agencyCode}
                                         readonly
                                         data-id="agencyCode"
-                                        required
+                                        required={isAgencyCodeRequired}
                                         class="readonly-field-display"
                                         message-when-value-missing="Agency Code is required. Please use the Agency Code input in the right panel to set the value."
+                                        field-level-help="Please use Agency Code Lookup to set the value."
                                     ></lightning-input>
                                 </div>
                                 <div class="readonly-field-item">
                                     <lightning-input
                                         label="Underwriting Contact"
+                                        name="uwContact"
                                         value={uwContactDisplayValue}
                                         readonly
+                                        data-id="uwContact"
+                                        required={isUWContactRequired}
                                         class="readonly-field-display"
+                                        message-when-value-missing="Underwriting Contact is required for Commercial policies when &quot;Billed via Broker&quot; is checked. Please use the Agency Code input in the right panel to set the value."
+                                        field-level-help="Carrier Representative of your Billing Company. Please use Underwriting Contact Lookup to set the value."
                                     ></lightning-input>
                                 </div>
                             </div>
@@ -292,15 +295,15 @@
                         </c-ri_-agency-code-input>
                     </div>
                     
-                    <c-ri-_-quick-submission-summary-card
+                    <!-- <c-ri-_-quick-submission-summary-card
                         account={account}
                         policy={policy}
-                    ></c-ri-_-quick-submission-summary-card>
+                    ></c-ri-_-quick-submission-summary-card> -->
                 </div>
             </div>
         </div>
 
-        <div class="bottom-navigation">
+        <div class={bottomNavigationClass}>
             <div class="navigation-buttons">
                 <button
                     type="button"
@@ -310,7 +313,7 @@
                     <span class="back-icon">◄</span> Back
                 </button>
                 <template if:false={isLoading}>
-                    <button class="next-button" type="submit">Continue</button>
+                    <button class="next-button" type="button" onclick={handleSaveAndContinue}>Continue</button>
                 </template>
                 <template if:true={isLoading}>
                     <button class="next-button" disabled>Saving...</button>

@@ -78,7 +78,7 @@
             <div class="field-group">
                 <span class="field-label">Policy Number</span>
                 <div class="policy-number-section">
-                    <div class="policy-number-value">{getDisplayPolicyNumber}</div>
+                    <div class="policy-number-value" title={policyNumber}>{getDisplayPolicyNumberTruncated}</div>
                     <template if:true={hasPolicyNumber}>
                         <div class="copy-button-container">
                             <lightning-button-icon

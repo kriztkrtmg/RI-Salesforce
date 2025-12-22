@@ -3,6 +3,7 @@
  *                      when documents are requested, uploaded, or e-sign completed/requested.
  *                      Sets fields to "Requested" when status is Requested or E-Sign Requested.
  *                      Sets fields to "Yes" when status is Uploaded or E-Sign Completed.
+ *                      Sets fields to "No" when status is Deleted or Cancelled.
  * @author            : Auto
  * @last modified on  : 2025-01-16
  */
@@ -12,34 +13,63 @@ public with sharing class RI_DocumentItemTriggerHandler {
      *              Based on compliance checklist mapping in new business flow
      */
     private static final Map<String, String> GENCODE_TO_POLICY_FIELD = new Map<String, String>{
+        // Signed Applications
         'SIGNAPP' => 'Signed_Application_provided__c',
+        'APP' => 'Signed_Application_provided__c',
+        'ACORD' => 'Signed_Application_provided__c',
+        // Auto - Prior Insurance
         'AUTOPOP' => 'Proof_of_Prior__c',
+        'CLAUTOPOP' => 'Proof_of_Prior__c',
+        // Auto - Driver Related
         'AUTODREXL' => 'Any_excluded_drivers__c',
+        'MVR' => 'MVRs_Provided_with_Quote_if_Applicable__c',
+        'DRISCH' => 'MVRs_Provided_with_Quote_if_Applicable__c',
+        // Auto - UM/UIM
         'AUTOUMUIM' => 'UM_UIM_is_rejected_lower_limit_than_BI__c',
-        'AUTODEFDRV' => 'Defensive_Driving_Discount_applied__c',
-        'AUTOGOODS' => 'Good_Student_Discount_applied__c',
-        'PLAUTOPOH' => 'Proof_of_Homeownership_Discount_applied__c',
-        'AUTOPIPREJ' => 'PIP_rejected__c',
-        'HOMECCENTAL' => 'Central_Alarm_discount_applied__c',
+        'SIGNUMUIM' => 'UM_UIM_is_rejected_lower_limit_than_BI__c',
+        'TRUCKUMUIM' => 'UM_UIM_is_Rejected__c',
+        // Auto - Discounts
+        'AUTODEFDRV' => 'Defensive_Driving_Discount_Applied__c',
+        'AUTOGOODS' => 'Good_Student_Discount_Applied__c',
+        'PLAUTOPOH' => 'Proof_of_Homeownership_Discount_Applied__c',
+        // Auto - PIP
+        'AUTOPIPREJ' => 'PIP_Rejected__c',
+        // Home - Discounts
+        'HOMECCENTAL' => 'Central_Alarm_Discount_Applied__c',
         'HOMEWM' => 'Wind_Mitigation_discount__c',
         'HOME4POINT' => 'Have_4_point_inspections_done__c',
-        'WAIVER' => 'Flood_policy_rejection_acceptance_form__c',
-        'HOMEPONP' => 'Proof_of_Prior_New_Purchase_provided__c',
-        'APP' => 'Signed_Application_provided__c',
-        'PHOTO' => 'Carrier_requested_photos__c',
+        'HOMEPONP' => 'Proof_of_Prior_New_Purchase_Provided__c',
+        // Flood
+        'WAIVER' => 'Flood_Policy_Rejection_Acceptance_Form__c',
+        'FLELECERT' => 'Flood_Policy_Rejection_Acceptance_Form__c',
+        // Photos
+        'PHOTO' => 'Carrier_Requested_Photos__c',
+        // Underlying Policies
         'UNDPOLICY' => 'Different_carriers_for_base_policies__c',
-        'LIFEBENAPP' => 'Beneficiary_forms_submitted__c',
-        'LOSSRUN' => 'Loss_Runs_provided_with_the_quote__c',
-        'SIGNTRIA' => 'Terrorism_Form_signed_if_rejected__c',
-        'CLQPROP' => 'Quote_Proposal_signed__c',
-        'CLSIGNSAPP' => 'Supplemental_Applications_submitted__c',
-        'SIGNSLDD' => 'Diligent_effort_forms_submitted__c',
-        'TRUCKQPROP' => 'Quote_Proposal_submitted__c',
-        'BIND' => 'Policy_Binder_submitted__c',
-        'MVR' => 'MVRs_provided_with_Quote_if_applicable__c',
-        'TRUCKUMUIM' => 'UM_UIM_is_rejected__c',
+        // Life Insurance
+        'LIFEBENAPP' => 'Beneficiary_Forms_Submitted__c',
+        // Loss Runs
+        'LOSSRUN' => 'Loss_Runs_Provided_with_the_Quote__c',
+        // Terrorism
+        'SIGNTRIA' => 'Terrorism_Form_Signed_if_Rejected__c',
+        // Quote & Proposal
+        'QUOTE' => 'Quote_Proposal_Signed__c',
+        'CLQPROP' => 'Quote_Proposal_Signed__c',
+        'TRUCKQPROP' => 'Quote_Proposal_Submitted__c',
+        // Supplemental Applications
+        'CLSIGNSAPP' => 'Supplemental_Applications_Submitted__c',
+        // Diligent Effort
+        'SIGNSLDD' => 'Diligent_Effort_Forms_Submitted__c',
+        // Policy Binder
+        'BIND' => 'Policy_Binder_Submitted__c',
+        // Trucking - IFTA & Identification
         'TRUCKIFTA' => 'IFTA_reports_provided_with_the_quote__c',
-        'TRUCKMCDOT' => 'FEIN_MC_DOT_numbers_provided__c'
+        'TRUCKMCDOT' => 'FEIN_MC_DOT_numbers_provided__c',
+        // Trucking - Garaging Address
+        'TRUCKGADD' => 'Address_Discrepancies__c',
+        'PLAUTOGADD' => 'Address_Discrepancies__c',
+        // Vehicle Schedule
+        'VEHSCH' => 'MVRs_Provided_with_Quote_if_Applicable__c'
     };
 
     /**
@@ -61,14 +91,17 @@ public with sharing class RI_DocumentItemTriggerHandler {
         for (Document_Item__c item : newList) {
             // Only process if:
             // 1. Parent is a Policy
-            // 2. Status is 'Requested', 'E-Sign Requested', 'Uploaded', or 'E-Sign Completed'
+            // 2. Status is 'Requested', 'E-Sign Requested', 'Uploaded', 'E-Sign Completed', 'Deleted', or 'Cancelled'
             // 3. For updates: status changed to one of these values
             if (
                 item.Parent_Object_Type__c == 'Policy' &&
                 (item.Status__c == 'Requested' ||
                 item.Status__c == 'E-Sign Requested' ||
                 item.Status__c == 'Uploaded' ||
-                item.Status__c == 'E-Sign Completed')
+                item.Status__c == 'E-Sign Completed' ||
+                item.Status__c == 'E-Sign In Progress' ||
+                item.Status__c == 'Deleted' ||
+                item.Status__c == 'Cancelled')
             ) {
                 // For updates, check if status changed
                 if (oldMap == null || oldMap.get(item.Id).Status__c != item.Status__c) {
@@ -147,14 +180,17 @@ public with sharing class RI_DocumentItemTriggerHandler {
     /**
      * @description Gets the field value based on document status
      * @param status Document status
-     * @return Field value ('Requested' or 'Yes') or null if status doesn't match
+     * @return Field value ('Requested', 'Yes', or 'No') or null if status doesn't match
      */
     private static String getFieldValueForStatus(String status) {
         if (status == 'Requested' || status == 'E-Sign Requested') {
             return 'Requested';
         }
-        if (status == 'Uploaded' || status == 'E-Sign Completed') {
+        if (status == 'Uploaded' || status == 'E-Sign Completed' || status == 'E-Sign In Progress') {
             return 'Yes';
+        }
+        if (status == 'Deleted' || status == 'Cancelled') {
+            return 'No';
         }
         return null;
     }

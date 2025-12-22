@@ -71,6 +71,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     @api preselectedPolicyId;
     @api preservedPolicyFormData;
     @api isReadOnlyMode = false;
+    @api isInModal = false;
+    
+    get bottomNavigationClass() {
+        return this.isInModal ? 'bottom-navigation in-modal' : 'bottom-navigation';
+    }
     @track selectedPolicy = null;
     
     // Selected policy message tracking
@@ -425,7 +430,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             const selectedPolicy = this.policies.find(policy => policy && policy.Id === this.selectedPolicyId);
 
             if (!selectedPolicy || selectedPolicy === null || selectedPolicy === undefined) {
-                this.showToast('Error', 'Selected policy not found.', 'error');
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    bubbles: true,
+                    composed: true,
+                    detail: { title: 'Error', message: 'Selected policy not found.' }
+                }));
                 return;
             }
 
@@ -472,7 +481,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
         } catch (error) {
             console.error('Error pre-filling policy form:', error);
-            this.showToast('Error', 'Failed to pre-fill policy form: ' + (error.body?.message || error.message), 'error');
+            const errorMessage = this.extractErrorMessage(error);
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title: 'Error', message: 'Failed to pre-fill policy form: ' + errorMessage }
+            }));
         }
     }
 
@@ -550,7 +564,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
         } catch (error) {
             console.error('Error deselecting policy:', error);
-            this.showToast('Error', 'Failed to deselect policy: ' + (error.body?.message || error.message), 'error');
+            const errorMessage = this.extractErrorMessage(error);
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title: 'Error', message: 'Failed to deselect policy: ' + errorMessage }
+            }));
         }
     }
 
@@ -655,7 +674,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             }));
         } catch (error) {
             console.error('Error submitting policy details:', error);
-            this.showToast('Error', 'Failed to submit policy details: ' + (error.body?.message || error.message), 'error');
+            const errorMessage = this.extractErrorMessage(error);
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title: 'Error', message: errorMessage }
+            }));
         } finally {
             this.isLoading = false;
         }
@@ -760,6 +784,56 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         return policyFormElement;
     }
 
+    /**
+     * Extracts error message from various Apex error formats
+     * @param {Object} error - The error object from Apex
+     * @returns {string} The extracted error message
+     */
+    extractErrorMessage(error) {
+        if (!error) {
+            return 'An unknown error occurred';
+        }
+
+        // If error is a string, return it
+        if (typeof error === 'string') {
+            return error;
+        }
+
+        // Check for page-level errors (validation rules)
+        if (error.body?.pageErrors?.length > 0) {
+            return error.body.pageErrors.map(e => e.message).join(' ');
+        }
+
+        // Check for output errors (DML errors)
+        if (error.body?.output?.errors?.length > 0) {
+            return error.body.output.errors.map(e => e.message).join(' ');
+        }
+
+        // Check for field-level errors
+        if (error.body?.output?.fieldErrors) {
+            const fieldErrorMessages = [];
+            Object.values(error.body.output.fieldErrors).forEach(fieldErrors => {
+                fieldErrors.forEach(err => fieldErrorMessages.push(err.message));
+            });
+            if (fieldErrorMessages.length > 0) {
+                return fieldErrorMessages.join(' ');
+            }
+        }
+
+        // Standard error message from Apex
+        if (error.body?.message) {
+            return error.body.message;
+        }
+
+        // JavaScript error message
+        if (error.message) {
+            return error.message;
+        }
+
+        // Last fallback
+        return 'Failed to submit. Please try again.';
+    }
+
     showToast(title, message, variant) {
         const event = new ShowToastEvent({
             title: title,
@@ -822,7 +896,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
         // For commercial accounts, NAICS is mandatory
         if (this.department === 'Commercial' && !this.selectedNaicsData && !this.existingNaicsData) {
-            this.showToast('Error', 'NAICS Code is required for Commercial policies', 'error');
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title: 'Validation Error', message: 'NAICS Code is required for Commercial policies' }
+            }));
             return null;
         }
 
@@ -834,7 +912,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     validateForm() {
         // Check if account is selected
         if (!this.selectedAccountId) {
-            this.showToast('Error', 'Please select an account', 'error');
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title: 'Validation Error', message: 'Please select an account' }
+            }));
             return false;
         }
 
@@ -857,7 +939,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
         // For commercial accounts, NAICS is mandatory
         if (this.department === 'Commercial' && !this.selectedNaicsData && !this.existingNaicsData) {
-            this.showToast('Error', 'NAICS Code is required for Commercial accounts', 'error');
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { title: 'Validation Error', message: 'NAICS Code is required for Commercial accounts' }
+            }));
             return false;
         }
 

@@ -27,6 +27,7 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
     @api preservedPolicyFormData;
     @api hasUsedExistingAccount = false;
     @api isReadOnlyMode = false;
+    @api isInModal = false;
     
     // Prefill data property
     @api prefillData = null;
@@ -152,6 +153,15 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
             title: title,
             message: message,
             variant: variant
+        }));
+    }
+
+    handleShowError(event) {
+        // Forward error event to parent
+        this.dispatchEvent(new CustomEvent('showerror', {
+            bubbles: true,
+            composed: true,
+            detail: event.detail
         }));
     }
 
