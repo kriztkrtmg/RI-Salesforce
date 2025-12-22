@@ -6444,12 +6444,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_FollowUpActionWrapper</componentName>
-                <identifier>c_ri_FollowUpActionWrapper</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentName>ri_BrizaActionButton</componentName>
                 <identifier>c_ri_BrizaActionButton</identifier>
                 <visibilityRule>
@@ -6489,15 +6483,14 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_NAICSLookupHandler</componentName>
-                <identifier>c_ri_NAICSLookupHandler</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Remarket CL</rightValue>
-                    </criteria>
-                </visibilityRule>
+                <componentName>ri_LinkedPoliciesSummary</componentName>
+                <identifier>c_ri_LinkedPoliciesSummary</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_FollowUpActionWrapper</componentName>
+                <identifier>c_ri_FollowUpActionWrapper</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -6541,8 +6534,41 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_LinkedPoliciesSummary</componentName>
-                <identifier>c_ri_LinkedPoliciesSummary</identifier>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>VRNA__Policy__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Histories</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListComponentOverride</name>
+                    <value>NONE</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>rowsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>force:relatedListSingleContainer</componentName>
+                <identifier>force_relatedListSingleContainer3</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_NAICSLookupHandler</componentName>
+                <identifier>c_ri_NAICSLookupHandler</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Remarket CL</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -6571,32 +6597,6 @@
                         <rightValue>LOB</rightValue>
                     </criteria>
                 </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>parentFieldApiName</name>
-                    <value>VRNA__Policy__c.Id</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListApiName</name>
-                    <value>Histories</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListComponentOverride</name>
-                    <value>NONE</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>rowsToDisplay</name>
-                    <value>10</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>showActionBar</name>
-                    <value>true</value>
-                </componentInstanceProperties>
-                <componentName>force:relatedListSingleContainer</componentName>
-                <identifier>force_relatedListSingleContainer3</identifier>
             </componentInstance>
         </itemInstances>
         <name>rightsidebar</name>
