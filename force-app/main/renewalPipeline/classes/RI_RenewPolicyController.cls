@@ -25,7 +25,11 @@ public with sharing class RI_RenewPolicyController {
         'detailedOperationsDescription' => 'Detailed_Operation_Descriptions__c',
         'agencyCode' => 'VRNA__Agency_Code__c',
         'uwContactId' => 'UW_Contact__c',
-        'billedViaBroker' => 'Billed_Via_Broker__c'
+        'billedViaBroker' => 'Billed_Via_Broker__c',
+        'riskAddressStreet' => 'Risk_Address__Street__s',
+        'riskAddressCity' => 'Risk_Address__City__s',
+        'riskAddressPostalCode' => 'Risk_Address__PostalCode__s',
+        'riskAddressStateCode' => 'Risk_Address__StateCode__s'
     };
 
     // Field mappings for data transformation
@@ -47,7 +51,11 @@ public with sharing class RI_RenewPolicyController {
         'detailedOperationsDescription' => 'String',
         'agencyCode' => 'String',
         'uwContactId' => 'String',
-        'billedViaBroker' => 'Boolean'
+        'billedViaBroker' => 'Boolean',
+        'riskAddressStreet' => 'String',
+        'riskAddressCity' => 'String',
+        'riskAddressPostalCode' => 'String',
+        'riskAddressStateCode' => 'String'
     };
 
     /**

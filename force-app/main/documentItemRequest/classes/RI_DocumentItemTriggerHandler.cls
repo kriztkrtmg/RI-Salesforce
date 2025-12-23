@@ -91,15 +91,21 @@ public with sharing class RI_DocumentItemTriggerHandler {
         for (Document_Item__c item : newList) {
             // Only process if:
             // 1. Parent is a Policy
-            // 2. Status is 'Requested', 'E-Sign Requested', 'Uploaded', 'E-Sign Completed', 'Deleted', or 'Cancelled'
+            // 2. Status is 'Requested', 'E-Sign Requested', 'Waiver Requested', 'Uploaded', 'Received',
+            //    'E-Sign Completed', 'Waiver Completed', 'E-Sign In Progress', 'Waiver In Progress',
+            //    'Deleted', or 'Cancelled'
             // 3. For updates: status changed to one of these values
             if (
                 item.Parent_Object_Type__c == 'Policy' &&
                 (item.Status__c == 'Requested' ||
                 item.Status__c == 'E-Sign Requested' ||
+                item.Status__c == 'Waiver Requested' ||
                 item.Status__c == 'Uploaded' ||
+                item.Status__c == 'Received' ||
                 item.Status__c == 'E-Sign Completed' ||
+                item.Status__c == 'Waiver Completed' ||
                 item.Status__c == 'E-Sign In Progress' ||
+                item.Status__c == 'Waiver In Progress' ||
                 item.Status__c == 'Deleted' ||
                 item.Status__c == 'Cancelled')
             ) {
@@ -183,10 +189,17 @@ public with sharing class RI_DocumentItemTriggerHandler {
      * @return Field value ('Requested', 'Yes', or 'No') or null if status doesn't match
      */
     private static String getFieldValueForStatus(String status) {
-        if (status == 'Requested' || status == 'E-Sign Requested') {
+        if (status == 'Requested' || status == 'E-Sign Requested' || status == 'Waiver Requested') {
             return 'Requested';
         }
-        if (status == 'Uploaded' || status == 'E-Sign Completed' || status == 'E-Sign In Progress') {
+        if (
+            status == 'Uploaded' ||
+            status == 'Received' ||
+            status == 'E-Sign Completed' ||
+            status == 'Waiver Completed' ||
+            status == 'E-Sign In Progress' ||
+            status == 'Waiver In Progress'
+        ) {
             return 'Yes';
         }
         if (status == 'Deleted' || status == 'Cancelled') {

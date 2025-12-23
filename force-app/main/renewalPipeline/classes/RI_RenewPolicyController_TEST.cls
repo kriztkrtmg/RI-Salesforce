@@ -72,6 +72,10 @@ private class RI_RenewPolicyController_TEST {
             testPolicy.VRNA__Postal_Code__c = '30655';
             testPolicy.VRNA__State_txt__c = 'GA';
             testPolicy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
+            testPolicy.Risk_Address__Street__s = '655 Unisia Drive';
+            testPolicy.Risk_Address__City__s = 'Monroe';
+            testPolicy.Risk_Address__PostalCode__s = '30655';
+            testPolicy.Risk_Address__StateCode__s = 'GA';
             testPolicy.VRNA__Initial_Premium_Amount__c = 600;
             testPolicy.VRNA__Issuing_Carrier__c = billingCompanyAccount.Id;
             update testPolicy;
@@ -192,6 +196,10 @@ private class RI_RenewPolicyController_TEST {
             'billingCompany' => billingCompanyAccount.Id,
             'policyTerm' => '3',
             'billingFrequency' => '3 Pay',
+            'riskAddressStreet' => '655 Unisia Drive',
+            'riskAddressCity' => 'Monroe',
+            'riskAddressPostalCode' => '30655',
+            'riskAddressStateCode' => 'GA',
             'offeredAutoPayDeclined' => 'No'
         };
 

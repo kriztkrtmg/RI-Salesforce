@@ -1,11 +1,19 @@
 <template>
   <div style="position:relative;">
     <div class="slds-form-element">
+      <template if:true={label}>
+        <label class="slds-form-element__label" for="naics-search">
+          <template if:true={required}>
+            <abbr class="slds-required" title="required">*</abbr>
+          </template>
+          {label}
+        </label>
+      </template>
       <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
         <lightning-icon icon-name="utility:search" size="x-small"
           class="slds-icon slds-input__icon slds-input__icon_left"></lightning-icon>
         <input id="naics-search" type="text" class="slds-input naics-input"
-          placeholder={placeholder} value={searchKey} label={label} required={required}
+          placeholder={placeholder} value={searchKey} required={required}
           onkeyup={handleSearchKeyChange} onfocus={handleFocus} onblur={handleBlur} autocomplete="off" />
         <template if:true={searchKey}>
           <button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" title="Clear"
