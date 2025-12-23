@@ -2,7 +2,7 @@
  * @description       : Wholesale service for handling submissions.
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 12-19-2025
+ * @last modified on  : 12-23-2025
  * @last modified by  : Sankalpa KC
  **/
 public without sharing class RI_WholesaleService {
@@ -112,7 +112,8 @@ public without sharing class RI_WholesaleService {
     private static Account createAccountFromCommercial(RI_WholesaleDTO.CommercialDTO commercialDTO) {
         Logger.info('Mapping and creating account from commercial DTO');
         Account account = RI_WholesaleMapper.mapAccountFromCommercial(commercialDTO);
-        Database.insert(account);
+        account.Creation_Source__c = 'Wholesale';
+        Database.insert(account, AccessLevel.USER_MODE);
         Logger.info('Account created: ' + account);
         return account;
     }
