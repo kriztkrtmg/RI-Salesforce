@@ -47,7 +47,10 @@ public without sharing class RI_WholesaleService {
             }
 
             Logger.info('Mapping and creating policies from commercial DTO');
-            List<VRNA__Policy__c> policies = RI_WholesaleMapper.mapPolicies(commercialDTO.policies);
+            List<VRNA__Policy__c> policies = RI_WholesaleMapper.mapPolicies(
+                commercialDTO.policies,
+                commercialDTO.insured.operations
+            );
             List<VRNA__Policy__c> insertedPolicies = insertPoliciesForAccount(account.Id, policies);
             Logger.info('Policies inserted: ' + insertedPolicies.size());
 

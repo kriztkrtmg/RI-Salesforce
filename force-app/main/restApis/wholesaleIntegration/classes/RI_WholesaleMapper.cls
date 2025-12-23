@@ -35,7 +35,10 @@ public class RI_WholesaleMapper {
      * @param policyDtos The list of policy DTOs to map
      * @return The list of mapped VRNA__Policy__c records
      */
-    public static List<VRNA__Policy__c> mapPolicies(List<RI_WholesaleDTO.Policy> policyDtos) {
+    public static List<VRNA__Policy__c> mapPolicies(
+        List<RI_WholesaleDTO.Policy> policyDtos,
+        RI_WholesaleDTO.Operations operations
+    ) {
         Logger.info('RI_WholesaleMapper.mapPolicies: start, count=' + (policyDtos == null ? 0 : policyDtos.size()));
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
         if (policyDtos == null || policyDtos.isEmpty()) {
@@ -72,6 +75,9 @@ public class RI_WholesaleMapper {
             p.VRNA__Billing_Type__c = pDto.billingType;
             p.VRNA__Billing_Frequency__c = pDto.billingFrequency;
             p.Policy_Notes__c = pDto.underwritingNotes;
+            if (operations != null) {
+                p.Detailed_Operation_Descriptions__c = operations.description;
+            }
 
             if (pDto.riskAddress != null) {
                 RI_WholesaleDTO.Address a = pDto.riskAddress;
