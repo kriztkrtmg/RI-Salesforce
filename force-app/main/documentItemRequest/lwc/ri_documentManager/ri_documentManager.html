@@ -193,11 +193,11 @@
                                                             <div class="status-container">
                                                                 <template if:true={doc.isDeleting}>
                                                                     <lightning-spinner
-                                                                        alternative-text="Deleting..."
+                                                                        alternative-text="Loading..."
                                                                         size="x-small"
                                                                         variant="brand"
                                                                     ></lightning-spinner>
-                                                                    <span class="deleting-text">Deleting...</span>
+                                                                    <span class="deleting-text">Loading...</span>
                                                                 </template>
                                                                 <template if:false={doc.isDeleting}>
                                                                     <span class={doc.statusClass}>

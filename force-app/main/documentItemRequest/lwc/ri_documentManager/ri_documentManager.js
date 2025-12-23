@@ -1599,7 +1599,7 @@ export default class Ri_documentManager extends LightningElement {
                     return;
                 }
                 
-                const itemId = await this.ensureDocumentItemExists(documentData, 'E-Sign');
+                const itemId = await this.createDocumentItemForMapper(documentData, 'E-Sign');
                 console.log('@@Document item ID:', itemId);
                 
                 await markAsESignRequested({
@@ -2315,12 +2315,15 @@ export default class Ri_documentManager extends LightningElement {
             this.showToast('Warning', 'Please provide a reason of at least 20 characters.', 'warning');
             return;
         }
-        this.showCancelConfirmModal = false;
 
         if (!this.documentToCancel || !this.documentToCancel.itemId) {
             this.showToast('Error', 'Document not found', 'error');
             return;
         }
+
+        // Set loading state immediately before closing modal
+        this.deletingDocumentId = this.documentToCancel.itemId;
+        this.showCancelConfirmModal = false;
 
         try {
             // If it's an e-sign request, recall from DocuSeal first (waivers cannot be cancelled)
@@ -2334,6 +2337,7 @@ export default class Ri_documentManager extends LightningElement {
         } catch (error) {
             this.showToast('Error', `Failed to cancel request: ${error.message}`, 'error');
         } finally {
+            this.deletingDocumentId = null; // Clear loading state
             this.documentToCancel = null;
             this.cancelReason = '';
         }
