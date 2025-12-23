@@ -22,14 +22,19 @@
                 <label>Renegade Insurance LLC</label>
             </value>
             <value>
-                <fullName>Renegade Insurance Holdco, Inc</fullName>
-                <default>false</default>
-                <label>Renegade Insurance Holdco, Inc</label>
-            </value>
-            <value>
                 <fullName>Renegade Insurance Franchising LLC</fullName>
                 <default>false</default>
                 <label>Renegade Insurance Franchising LLC</label>
+            </value>
+            <value>
+                <fullName>Renegade Wholesale</fullName>
+                <default>false</default>
+                <label>Renegade Wholesale</label>
+            </value>
+            <value>
+                <fullName>Renegade Insurance Holdco, Inc</fullName>
+                <default>false</default>
+                <label>Renegade Insurance Holdco, Inc</label>
             </value>
         </valueSetDefinition>
     </valueSet>
