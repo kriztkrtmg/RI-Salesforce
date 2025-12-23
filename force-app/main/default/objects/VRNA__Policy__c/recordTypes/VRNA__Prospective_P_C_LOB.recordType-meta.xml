@@ -1493,6 +1493,10 @@
             <fullName>Renegade Insurance Franchising LLC</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Renegade Wholesale</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Are_benefits_purchased_through_a_trust__c</picklist>
@@ -1723,6 +1727,10 @@
         </values>
         <values>
             <fullName>Savannah</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Stratos Risk LLC</fullName>
             <default>false</default>
         </values>
         <values>
