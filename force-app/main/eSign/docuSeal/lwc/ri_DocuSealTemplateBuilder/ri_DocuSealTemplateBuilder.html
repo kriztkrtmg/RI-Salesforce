@@ -10,7 +10,7 @@
 	</div>
     <lightning-card>
         <div class="slds-card__body slds-card__body_inner card-content">
-            <lightning-layout-item size="12" class="slds-p-small">
+            <lightning-layout-item size="12" class="slds-p-small" style="padding-bottom: 10px;">
                 <lightning-layout vertical-align="center">
                     <lightning-layout-item size="3" padding="horizontal-small">
                         <label class="slds-form-element__label">
@@ -29,7 +29,7 @@
                     </lightning-layout-item>
                 </lightning-layout>
             </lightning-layout-item>
-            <lightning-layout-item size="12" class="slds-p-small">
+            <lightning-layout-item size="12" class="slds-p-small" style="padding-bottom: 10px;">
                 <lightning-layout vertical-align="center">
                     <lightning-layout-item size="3" padding="horizontal-small">
                         <label class="slds-form-element__label">
@@ -48,20 +48,24 @@
                     </lightning-layout-item>
                 </lightning-layout>
             </lightning-layout-item>
-            <lightning-layout-item size="12" class="slds-p-small">
+            <lightning-layout-item size="12" class="slds-p-small" style="padding-bottom: 10px;">
                 <lightning-layout vertical-align="center">
-                    <lightning-layout-item size="12" class="slds-p-right_x-small slds-p-left_x-small">
-                        <lightning-record-edit-form 
-                                object-api-name="ESign_Submission__c">
-                                <lightning-input-field
-                                    field-name="Document_Type__c"
-                                    class="slds-p-none"
-                                    value={selectedDocumentType}
-                                    onchange={handleDocumentTypeChange}
-                                    disabled={disableDocumentTypeSelection}
-                                    required>
-                                </lightning-input-field>
-                        </lightning-record-edit-form>
+                    <lightning-layout-item size="3" padding="horizontal-small">
+                        <label class="slds-form-element__label">
+                            <abbr class="slds-required" title="required">*</abbr>
+                            Document Type
+                        </label>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="9" padding="horizontal-small">
+                        <lightning-combobox
+                            variant="label-hidden"
+                            options={documentTypeOptions}
+                            value={selectedDocumentType}
+                            onchange={handleDocumentTypeChange}
+                            disabled={disableDocumentTypeSelection}
+                            required
+                            placeholder="--None--">
+                        </lightning-combobox>
                     </lightning-layout-item>
                 </lightning-layout>
             </lightning-layout-item>

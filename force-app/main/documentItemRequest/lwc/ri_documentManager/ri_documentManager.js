@@ -384,12 +384,8 @@ export default class Ri_documentManager extends LightningElement {
                     }
                 }
                 
-                // Always use Request_Date__c for display if available for eSign, waiver, and Requested statuses
-                const displayDate = (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Waiver Requested' || status === 'Waiver In Progress' || status === 'Waiver Completed' || status === 'Received' || status === 'Requested') && item?.Request_Date__c
-                    ? item.Request_Date__c
-                    : (item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate);
-                
-                const lastUpdated = displayDate;
+                // Always use LastModifiedDate as it reflects any update to the record
+                const lastUpdated = item?.LastModifiedDate || null;
                 const requestDateForEsign = item?.Request_Date__c;
                 
                 const daysPending = this.calculateDaysPending(requestDateForEsign, status);
@@ -440,6 +436,9 @@ export default class Ri_documentManager extends LightningElement {
                     isWaiverDocument: !!(item?.ESign_Submission_ID__c) && item?.Source__c === 'Waiver',
                     notes: item?.Notes__c,
                     hasNotes: item?.Notes__c && item.Notes__c.trim().length > 0,
+                    createdByName: item?.CreatedBy?.Name,
+                    cancelledByName: item?.Cancelled_By__r?.Name,
+                    formattedNotes: this.formatNotesForDisplay(item),
                     isPending: status === 'Pending',
                     isUploading: isUploading,
                     isUploaded: status === 'Uploaded' || status === 'E-Sign Completed' || status === 'Waiver Completed' || status === 'Received',
@@ -528,12 +527,8 @@ export default class Ri_documentManager extends LightningElement {
                     }
                 }
                 
-                // Always use Request_Date__c for display if available for eSign and Requested statuses
-                const displayDate = (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Requested') && item.Request_Date__c
-                    ? item.Request_Date__c
-                    : (item.Upload_Date__c || item.Request_Date__c || item.CreatedDate);
-                
-                const lastUpdated = displayDate;
+                // Always use LastModifiedDate as it reflects any update to the record
+                const lastUpdated = item.LastModifiedDate || null;
                 const requestDateForEsign = item.Request_Date__c;
                 
                 const daysPending = this.calculateDaysPending(requestDateForEsign, status);
@@ -590,6 +585,9 @@ export default class Ri_documentManager extends LightningElement {
                     isWaiverDocument: !!(item.ESign_Submission_ID__c) && item.Source__c === 'Waiver',
                     notes: item.Notes__c,
                     hasNotes: item.Notes__c && item.Notes__c.trim().length > 0,
+                    createdByName: item.CreatedBy?.Name,
+                    cancelledByName: item.Cancelled_By__r?.Name,
+                    formattedNotes: this.formatNotesForDisplay(item),
                     isPending: status === 'Pending',
                     isUploading: false,
                     isUploaded: status === 'Uploaded' || status === 'E-Sign Completed' || status === 'Waiver Completed' || status === 'Received',
@@ -858,19 +856,22 @@ export default class Ri_documentManager extends LightningElement {
             // For OTH group, always treat it as a group and show "Other Document" as header
             const isOtherDocumentGroup = (genCode === 'OTH' || genCode === 'oth');
             const effectiveIsGroup = isOtherDocumentGroup ? true : isGroup;
-            
-            // For OTH group with only 1 document, we need to show both header and the document as a child when expanded
-            // So we'll create entries: one for header, one for the document
             let documentsToProcess = docs;
-            if (isOtherDocumentGroup && docs.length === 1) {
-                // Duplicate the single document so we can show it as both header and child
-                documentsToProcess = [docs[0], docs[0]];
+            if (isOtherDocumentGroup && docs.length > 0) {
+                // Create a synthetic header object (not based on any actual document)
+                const headerDoc = {
+                    _tempId: `oth-header-${genCode}`,
+                    name: '',
+                    displayNameForType: '',
+                    isOtherDocumentHeader: true,
+                    isFirstInGroup: true
+                };
+                // Prepend the synthetic header, then add all documents as children
+                documentsToProcess = [headerDoc, ...docs];
             }
             
             // Mark first document in each group
             const documentsWithGroupInfo = documentsToProcess.map((doc, index) => {
-                // For OTH group, first document is always the header showing "Other Document"
-                // If we duplicated for single doc case, index 0 is header, index 1 is the child
                 const isFirst = !effectiveIsGroup || (effectiveIsGroup && index === 0);
                 const isHeaderRow = isOtherDocumentGroup && index === 0;
                 const isChildRow = isOtherDocumentGroup && index > 0;
@@ -895,8 +896,8 @@ export default class Ri_documentManager extends LightningElement {
                 }
                 
                 // Determine if this document should be shown
-                // For OTH group header (index 0): always show
-                // For OTH group children (index > 0): show when expanded
+                // For OTH group header (index 0): always show (as header only, no document data)
+                // For OTH group children (index 1+): show when expanded
                 // For other groups: use standard logic
                 let shouldShow;
                 if (isOtherDocumentGroup) {
@@ -911,14 +912,15 @@ export default class Ri_documentManager extends LightningElement {
                
                 return {
                     ...doc,
-                    isFirstInGroup: isFirst, // true for single documents OR first document in a group
-                    isGroup: effectiveIsGroup, // Track if this is actually a group (more than 1 document)
-                    isOtherDocumentHeader: isHeaderRow, // Flag for OTH group header row
+                    _tempId: isHeaderRow ? `oth-header-${genCode}` : doc._tempId,
+                    isFirstInGroup: isFirst,
+                    isGroup: effectiveIsGroup,
+                    isOtherDocumentHeader: isHeaderRow,
                     groupGenCode: genCode,
                     groupDisplayName: getDisplayName(genCode, docs[0]),
-                    groupCount: docs.length, // Use original docs.length, not duplicated length
+                    groupCount: docs.length,
                     isRequired: finalIsRequired,
-                    displayNameForType: displayNameForType, // Override for OTH documents to show their type
+                    displayNameForType: displayNameForType,
                     shouldShow: shouldShow
                 };
             });
@@ -1191,8 +1193,10 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     formatDateForDisplay(dateInput) {
-        if (!dateInput) return '';
+        if (!dateInput) return '—';
         const date = new Date(dateInput);
+        // Check if date is valid
+        if (isNaN(date.getTime())) return '—';
         const day = date.getDate();
         const month = date.toLocaleString('en-US', { month: 'short' });
         const year = date.getFullYear();
@@ -1212,12 +1216,223 @@ export default class Ri_documentManager extends LightningElement {
 
     // Short date (no time) for table display; full datetime shown in tooltip
     formatDateShortForDisplay(dateInput) {
-        if (!dateInput) return '';
+        if (!dateInput) return '—';
         const date = new Date(dateInput);
+        // Check if date is valid
+        if (isNaN(date.getTime())) return '—';
         const day = date.getDate();
         const month = date.toLocaleString('en-US', { month: 'short' });
         const year = date.getFullYear();
         return `${month} ${day}, ${year}`;
+    }
+
+    formatNotesForDisplay(item) {
+        if (!item) return '';
+        
+        const entries = [];
+        const status = item.Status__c;
+        
+        // Parse all timestamp entries from notes
+        // Format: [MMM,dd yyyy HH:mm:ss - Action Label: reason]
+        if (item.Notes__c && item.Notes__c.trim().length > 0) {
+            const notesContent = item.Notes__c.trim();
+            
+            // Match all timestamp entries: [timestamp - Label: reason]
+            const entryRegex = /\[\s*([^\]]+)\s*-\s*([^:]+):\s*([^\]]+)\s*\]/g;
+            let match;
+            
+            // Reset regex lastIndex
+            entryRegex.lastIndex = 0;
+            
+            // Find all matches
+            while ((match = entryRegex.exec(notesContent)) !== null) {
+                const timestamp = match[1].trim();
+                const actionLabel = match[2].trim();
+                const reason = match[3].trim();
+                
+                // Determine action type and user
+                let action = '';
+                let userName = '';
+                
+                if (actionLabel.includes('Deletion Reason')) {
+                    action = 'Deleted';
+                    userName = item.Cancelled_By__r?.Name || 'Unknown User';
+                } else if (actionLabel.includes('Cancellation Reason')) {
+                    action = 'Cancelled';
+                    userName = item.Cancelled_By__r?.Name || 'Unknown User';
+                } else if (actionLabel.includes('Status Update')) {
+                    // Status Update typically means upload
+                    action = 'Uploaded';
+                    userName = item.CreatedBy?.Name || 'Unknown User';
+                } else {
+                    // Generic status update - assume upload
+                    action = 'Uploaded';
+                    userName = item.CreatedBy?.Name || 'Unknown User';
+                }
+                
+                entries.push({
+                    timestamp,
+                    dateTime: this.parseTimestamp(timestamp),
+                    userName,
+                    action,
+                    reason
+                });
+            }
+        }
+        
+        // Add upload entry if document was uploaded but not in notes
+        const isUploaded = item.Uploaded_File_Name__c || item.Upload_Date__c || 
+                          status === 'Uploaded' || status === 'Received' ||
+                          status === 'E-Sign Completed' || status === 'Waiver Completed';
+        if (isUploaded && item.CreatedBy?.Name && item.Upload_Date__c) {
+            // Check if we already have an upload entry with this date
+            const uploadDate = new Date(item.Upload_Date__c);
+            const hasUploadEntry = entries.some(e => {
+                const entryDate = this.parseTimestamp(e.timestamp);
+                // Check if dates are within 1 second (same upload event)
+                return Math.abs(entryDate - uploadDate) < 1000 && e.action === 'Uploaded';
+            });
+            
+            if (!hasUploadEntry) {
+                const uploadTimestamp = this.formatTimestamp(uploadDate);
+                // Extract any notes that aren't in timestamp format
+                const uploadNotes = this.extractPlainNotes(item.Notes__c);
+                
+                entries.push({
+                    timestamp: uploadTimestamp,
+                    dateTime: uploadDate,
+                    userName: item.CreatedBy.Name,
+                    action: 'Uploaded',
+                    reason: uploadNotes || ''
+                });
+            }
+        }
+        
+        // Add deletion entry if document was deleted but not in notes
+        if (status === 'Deleted' && item.Cancelled_By__r?.Name && item.Cancelled_Date__c) {
+            const deleteDate = new Date(item.Cancelled_Date__c);
+            const hasDeleteEntry = entries.some(e => {
+                const entryDate = this.parseTimestamp(e.timestamp);
+                return Math.abs(entryDate - deleteDate) < 1000 && e.action === 'Deleted';
+            });
+            
+            if (!hasDeleteEntry) {
+                const deleteTimestamp = this.formatTimestamp(deleteDate);
+                const deleteReason = this.extractDeletionReason(item.Notes__c) || '';
+                
+                entries.push({
+                    timestamp: deleteTimestamp,
+                    dateTime: deleteDate,
+                    userName: item.Cancelled_By__r.Name,
+                    action: 'Deleted',
+                    reason: deleteReason
+                });
+            }
+        }
+        
+        // Add cancellation entry if document was cancelled but not in notes
+        if (status === 'Cancelled' && item.Cancelled_By__r?.Name && item.Cancelled_Date__c) {
+            const cancelDate = new Date(item.Cancelled_Date__c);
+            const hasCancelEntry = entries.some(e => {
+                const entryDate = this.parseTimestamp(e.timestamp);
+                return Math.abs(entryDate - cancelDate) < 1000 && e.action === 'Cancelled';
+            });
+            
+            if (!hasCancelEntry) {
+                const cancelTimestamp = this.formatTimestamp(cancelDate);
+                const cancelReason = this.extractCancellationReason(item.Notes__c) || '';
+                
+                entries.push({
+                    timestamp: cancelTimestamp,
+                    dateTime: cancelDate,
+                    userName: item.Cancelled_By__r.Name,
+                    action: 'Cancelled',
+                    reason: cancelReason
+                });
+            }
+        }
+        
+        // Sort by date (most recent first)
+        entries.sort((a, b) => b.dateTime - a.dateTime);
+        
+        // Format entries as: [Date Time : User: Action: 'Reason']
+        return entries.map(entry => {
+            const reasonText = entry.reason && entry.reason.trim() ? `'${entry.reason.trim()}'` : '';
+            return `[${entry.timestamp} : ${entry.userName}: ${entry.action}: ${reasonText}]`;
+        }).join('\n\n');
+    }
+    
+    parseTimestamp(timestampStr) {
+        // Parse format: "MMM,dd yyyy HH:mm:ss" (e.g., "Dec,22 2025 06:15:34")
+        try {
+            // Replace comma after month with space for parsing
+            // "Dec,22 2025 06:15:34" -> "Dec 22 2025 06:15:34"
+            const normalized = timestampStr.replace(/(\w+),(\d+)/, '$1 $2');
+            return new Date(normalized);
+        } catch (e) {
+            console.error('Error parsing timestamp:', timestampStr, e);
+            return new Date(0); // Return epoch if parsing fails
+        }
+    }
+    
+    formatTimestamp(date) {
+        // Format as: "MMM,dd yyyy HH:mm:ss" (e.g., "Dec,22 2025 06:15:34")
+        if (!date) return '';
+        try {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const month = months[date.getMonth()];
+            const day = String(date.getDate()).padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${month},${day} ${year} ${hours}:${minutes}:${seconds}`;
+        } catch (e) {
+            return '';
+        }
+    }
+    
+    extractPlainNotes(notes) {
+        // Extract notes that are not in timestamp format (plain text notes)
+        if (!notes) return '';
+        let notesContent = notes.trim();
+        
+        // Remove all timestamp entries
+        const entryRegex = /\[\s*[^\]]+\s*-\s*[^:]+:\s*[^\]]+\s*\]/g;
+        notesContent = notesContent.replace(entryRegex, '').trim();
+        
+        // Clean up extra newlines
+        notesContent = notesContent.replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '').trim();
+        
+        return notesContent;
+    }
+    
+    extractDeletionReason(notes) {
+        if (!notes) return '';
+        // Get the most recent deletion reason
+        const regex = /\[\s*([^\]]+)\s*-\s*Deletion\s+Reason:\s*([^\]]+)\s*\]/g;
+        let match;
+        let lastMatch = null;
+        
+        while ((match = regex.exec(notes)) !== null) {
+            lastMatch = match[2].trim();
+        }
+        
+        return lastMatch || '';
+    }
+    
+    extractCancellationReason(notes) {
+        if (!notes) return '';
+        // Get the most recent cancellation reason
+        const regex = /\[\s*([^\]]+)\s*-\s*Cancellation\s+Reason:\s*([^\]]+)\s*\]/g;
+        let match;
+        let lastMatch = null;
+        
+        while ((match = regex.exec(notes)) !== null) {
+            lastMatch = match[2].trim();
+        }
+        
+        return lastMatch || '';
     }
 
     // Truncate file name for display with tooltip showing full name
@@ -1366,7 +1581,15 @@ export default class Ri_documentManager extends LightningElement {
             this.isLoading = true;
 
             try {
-                const documentData = this.allDocumentTypes.find(doc => doc.name === documentType);
+                // documentType can be either the GenCode (value) or the name (label)
+                // Try to find by genCode first (most common case from e-sign modal)
+                let documentData = this.allDocumentTypes.find(doc => doc.genCode === documentType);
+                
+                // If not found by genCode, try by name
+                if (!documentData) {
+                    documentData = this.allDocumentTypes.find(doc => doc.name === documentType);
+                }
+                
                 console.log('@@Found documentData:', documentData, 'for documentType:', documentType);
 
                 if (!documentData) {
@@ -2213,8 +2436,9 @@ export default class Ri_documentManager extends LightningElement {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
 
-        if (documentData && documentData.notes) {
-            this.selectedDocumentNotes = documentData.notes;
+        if (documentData) {
+            // Use formatted notes if available, otherwise fall back to raw notes
+            this.selectedDocumentNotes = documentData.formattedNotes || documentData.notes || '';
             this.showNotesModal = true;
         }
     }
