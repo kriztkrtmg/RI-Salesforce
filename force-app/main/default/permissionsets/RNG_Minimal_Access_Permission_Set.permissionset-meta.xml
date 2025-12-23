@@ -14734,10 +14734,6 @@
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>
-        <tab>Feature_Showcase</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
         <tab>Underwriting_Submission__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>
