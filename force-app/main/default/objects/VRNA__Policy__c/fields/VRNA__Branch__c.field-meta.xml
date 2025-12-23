@@ -198,6 +198,11 @@
                 <label>Savannah</label>
             </value>
             <value>
+                <fullName>Stratos Risk LLC</fullName>
+                <default>false</default>
+                <label>Stratos Risk LLC</label>
+            </value>
+            <value>
                 <fullName>Sui and Chin Agency</fullName>
                 <default>false</default>
                 <label>Sui and Chin Agency</label>
@@ -404,6 +409,12 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Platform</valueName>
+        </valueSettings>
+
+        <!-- Renegade Wholesale -->
+        <valueSettings>
+            <controllingFieldValue>Renegade Wholesale</controllingFieldValue>
+            <valueName>Stratos Risk LLC</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
