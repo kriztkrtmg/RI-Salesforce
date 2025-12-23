@@ -71,6 +71,7 @@ export default class Ri_documentManager extends LightningElement {
     @track reminderInfo = null;
     @track selectedDocumentIds = []; // For bulk request
     @track selectedRequestGenCodes = []; // For document request modal preselection
+    @track selectedRequestItemsByGenCode = new Map(); // Map of GenCode to {itemId, status} for document request modal
     @track preselectedUploadGenCode = null; // For upload modal document type preselection
     @track preselectedUploadDocumentName = null; // For upload modal document name (when opened from row)
     @track preselectedEsignDocumentType = null; // For e-sign modal document type preselection
@@ -1716,11 +1717,20 @@ export default class Ri_documentManager extends LightningElement {
         }
 
         // Open request modal with this document's GenCode preselected
+        // Also pass item ID and status if it exists
+        const requestItemsByGenCode = new Map();
         if (documentData.genCode) {
             this.selectedRequestGenCodes = [documentData.genCode];
+            if (documentData.itemId && documentData.status) {
+                requestItemsByGenCode.set(documentData.genCode, {
+                    itemId: documentData.itemId,
+                    status: documentData.status
+                });
+            }
         } else {
             this.selectedRequestGenCodes = [];
         }
+        this.selectedRequestItemsByGenCode = requestItemsByGenCode;
         this.showRequestModal = true;
     }
 
@@ -2359,6 +2369,7 @@ export default class Ri_documentManager extends LightningElement {
     handleCloseRequestModal() {
         this.showRequestModal = false;
         this.selectedRequestGenCodes = [];
+        this.selectedRequestItemsByGenCode = new Map();
     }
 
     // Handle document request created event
@@ -2392,6 +2403,7 @@ export default class Ri_documentManager extends LightningElement {
 
     handleOpenRequestModal() {
         this.selectedRequestGenCodes = [];
+        this.selectedRequestItemsByGenCode = new Map();
         this.showRequestModal = true;
     }
 
