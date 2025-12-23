@@ -118,6 +118,7 @@ public class RI_WholesaleMapper {
             c.LastName = cDto.lastName;
             c.Email = cDto.email;
             c.Phone = cDto.phone;
+            c.VRNA__Communication_Preference__c = cDto.preferredContactMethod;
 
             if (cDto.mailingAddress != null) {
                 RI_WholesaleDTO.Address a = cDto.mailingAddress;
