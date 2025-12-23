@@ -205,6 +205,10 @@
             <fullName>Renegade Insurance Franchising LLC</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Renegade Wholesale</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Branch__c</picklist>
@@ -354,6 +358,10 @@
         </values>
         <values>
             <fullName>Savannah</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Stratos Risk LLC</fullName>
             <default>false</default>
         </values>
         <values>
