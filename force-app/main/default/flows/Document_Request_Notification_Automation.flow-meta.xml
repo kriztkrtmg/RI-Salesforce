@@ -263,7 +263,7 @@
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
     </actionCalls>
-    <apiVersion>63.0</apiVersion>
+    <apiVersion>65.0</apiVersion>
     <assignments>
         <name>Assign_Recipient_Id</name>
         <label>Assign Recipient Id</label>
