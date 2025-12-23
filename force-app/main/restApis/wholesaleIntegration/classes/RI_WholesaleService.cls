@@ -155,6 +155,7 @@ public without sharing class RI_WholesaleService {
             p.VRNA__Account__c = accountId;
             p.VRNA__Status__c = 'Submission to Underwriters';
             p.VRNA__Primary_Producer__c = UserInfo.getUserId();
+            p.Creation_Source__c = 'Wholesale';
         }
         List<Database.SaveResult> policyResults = Database.insert(policies, false);
         RI_WholesaleSubmission.logSaveResultsOrThrow('Policy', policyResults);

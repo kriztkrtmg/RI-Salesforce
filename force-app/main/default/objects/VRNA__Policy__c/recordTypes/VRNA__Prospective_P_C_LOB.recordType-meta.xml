@@ -308,6 +308,10 @@
             <fullName>Quick_Submission</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Wholesale</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Coverage_Related_Risk__c</picklist>
