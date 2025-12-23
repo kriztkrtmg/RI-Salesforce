@@ -50,9 +50,13 @@ public with sharing class RI_PremiumCategoryHandler {
      */
     private static List<VRNA__Policy__c> getActivePolicies(Set<Id> accountIds) {
         return [
-            SELECT Id, VRNA__Account__c, VRNA__Policy_Type__c, VRNA__Initial_Premium_Amount__c
+            SELECT Id, VRNA__Account__c, VRNA__Policy_Type__c, VRNA__Initial_Premium_Amount__c, VRNA__Department__c
             FROM VRNA__Policy__c
-            WHERE VRNA__Account__c IN :accountIds
+            WHERE
+                VRNA__Account__c IN :accountIds
+                AND Active_Policy__c = TRUE
+                AND VRNA__Initial_Premium_Amount__c != NULL
+                AND VRNA__Initial_Premium_Amount__c > 0
             WITH SECURITY_ENFORCED
         ];
     }
