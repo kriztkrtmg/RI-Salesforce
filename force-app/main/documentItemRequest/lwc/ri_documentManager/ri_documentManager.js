@@ -1281,75 +1281,58 @@ export default class Ri_documentManager extends LightningElement {
         }
         
         // Add upload entry if document was uploaded but not in notes
+        // Only add fallback entry if we didn't parse any upload entries from notes
+        const hasParsedUploadEntry = entries.some(e => e.action === 'Uploaded');
         const isUploaded = item.Uploaded_File_Name__c || item.Upload_Date__c || 
                           status === 'Uploaded' || status === 'Received' ||
                           status === 'E-Sign Completed' || status === 'Waiver Completed';
-        if (isUploaded && item.CreatedBy?.Name && item.Upload_Date__c) {
-            // Check if we already have an upload entry with this date
+        if (isUploaded && item.CreatedBy?.Name && item.Upload_Date__c && !hasParsedUploadEntry) {
             const uploadDate = new Date(item.Upload_Date__c);
-            const hasUploadEntry = entries.some(e => {
-                const entryDate = this.parseTimestamp(e.timestamp);
-                // Check if dates are within 1 second (same upload event)
-                return Math.abs(entryDate - uploadDate) < 1000 && e.action === 'Uploaded';
-            });
+            const uploadTimestamp = this.formatTimestamp(uploadDate);
+            // Extract any notes that aren't in timestamp format
+            const uploadNotes = this.extractPlainNotes(item.Notes__c);
             
-            if (!hasUploadEntry) {
-                const uploadTimestamp = this.formatTimestamp(uploadDate);
-                // Extract any notes that aren't in timestamp format
-                const uploadNotes = this.extractPlainNotes(item.Notes__c);
-                
-                entries.push({
-                    timestamp: uploadTimestamp,
-                    dateTime: uploadDate,
-                    userName: item.CreatedBy.Name,
-                    action: 'Uploaded',
-                    reason: uploadNotes || ''
-                });
-            }
+            entries.push({
+                timestamp: uploadTimestamp,
+                dateTime: uploadDate,
+                userName: item.CreatedBy.Name,
+                action: 'Uploaded',
+                reason: uploadNotes || ''
+            });
         }
         
         // Add deletion entry if document was deleted but not in notes
-        if (status === 'Deleted' && item.Cancelled_By__r?.Name && item.Cancelled_Date__c) {
+        // Only add fallback entry if we didn't parse any delete entries from notes
+        const hasParsedDeleteEntry = entries.some(e => e.action === 'Deleted');
+        if (status === 'Deleted' && item.Cancelled_By__r?.Name && item.Cancelled_Date__c && !hasParsedDeleteEntry) {
             const deleteDate = new Date(item.Cancelled_Date__c);
-            const hasDeleteEntry = entries.some(e => {
-                const entryDate = this.parseTimestamp(e.timestamp);
-                return Math.abs(entryDate - deleteDate) < 1000 && e.action === 'Deleted';
-            });
+            const deleteTimestamp = this.formatTimestamp(deleteDate);
+            const deleteReason = this.extractDeletionReason(item.Notes__c) || '';
             
-            if (!hasDeleteEntry) {
-                const deleteTimestamp = this.formatTimestamp(deleteDate);
-                const deleteReason = this.extractDeletionReason(item.Notes__c) || '';
-                
-                entries.push({
-                    timestamp: deleteTimestamp,
-                    dateTime: deleteDate,
-                    userName: item.Cancelled_By__r.Name,
-                    action: 'Deleted',
-                    reason: deleteReason
-                });
-            }
+            entries.push({
+                timestamp: deleteTimestamp,
+                dateTime: deleteDate,
+                userName: item.Cancelled_By__r.Name,
+                action: 'Deleted',
+                reason: deleteReason
+            });
         }
         
         // Add cancellation entry if document was cancelled but not in notes
-        if (status === 'Cancelled' && item.Cancelled_By__r?.Name && item.Cancelled_Date__c) {
+        // Only add fallback entry if we didn't parse any cancel entries from notes
+        const hasParsedCancelEntry = entries.some(e => e.action === 'Cancelled');
+        if (status === 'Cancelled' && item.Cancelled_By__r?.Name && item.Cancelled_Date__c && !hasParsedCancelEntry) {
             const cancelDate = new Date(item.Cancelled_Date__c);
-            const hasCancelEntry = entries.some(e => {
-                const entryDate = this.parseTimestamp(e.timestamp);
-                return Math.abs(entryDate - cancelDate) < 1000 && e.action === 'Cancelled';
-            });
+            const cancelTimestamp = this.formatTimestamp(cancelDate);
+            const cancelReason = this.extractCancellationReason(item.Notes__c) || '';
             
-            if (!hasCancelEntry) {
-                const cancelTimestamp = this.formatTimestamp(cancelDate);
-                const cancelReason = this.extractCancellationReason(item.Notes__c) || '';
-                
-                entries.push({
-                    timestamp: cancelTimestamp,
-                    dateTime: cancelDate,
-                    userName: item.Cancelled_By__r.Name,
-                    action: 'Cancelled',
-                    reason: cancelReason
-                });
-            }
+            entries.push({
+                timestamp: cancelTimestamp,
+                dateTime: cancelDate,
+                userName: item.Cancelled_By__r.Name,
+                action: 'Cancelled',
+                reason: cancelReason
+            });
         }
         
         // Sort by date (most recent first)

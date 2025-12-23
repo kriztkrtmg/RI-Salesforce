@@ -689,11 +689,7 @@ public without sharing class RI_DocumentItemService {
             }
 
             String trimmedReason = reasonNote.trim();
-            String currentNotes = existingNotes == null ? '' : existingNotes;
-
-            if (!String.isBlank(currentNotes) && currentNotes.trim() == trimmedReason) {
-                currentNotes = '';
-            }
+            String currentNotes = existingNotes == null ? '' : existingNotes.trim();
 
             String timestamp = DateTime.now().format('MMM,dd yyyy HH:mm:ss');
             String entry = '\n\n[' + timestamp + ' - ' + actionLabel + ': ' + trimmedReason + ']';
