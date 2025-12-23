@@ -3,11 +3,13 @@
     <fullName>Remarket_Status_Mandatory_When_Completed</fullName>
     <active>true</active>
     <errorConditionFormula>AND(
-				RecordType.DeveloperName = &apos;Remarket_Request_Task&apos;,
-				ISCHANGED(Status),
-    ISPICKVAL(Status, &quot;Completed&quot;),
-    ISBLANK(TEXT(Remarket_Status__c))
-)</errorConditionFormula>
-    <errorDisplayField>Remarket_Status__c</errorDisplayField>
-    <errorMessage>Remarket Status is required to complete this task.</errorMessage>
+        RecordType.DeveloperName = &apos;Remarket_Request_Task&apos;,
+        ISCHANGED(Status),
+        ISPICKVAL(Status, &quot;Completed&quot;),
+        OR(
+            ISBLANK(TEXT(Remarket_Status__c)),
+            ISBLANK(TEXT(Carrier_Competitiveness__c))
+        )
+    )</errorConditionFormula>
+    <errorMessage>Remarket Status and Carrier Competitiveness are required to complete this task.</errorMessage>
 </ValidationRule>
