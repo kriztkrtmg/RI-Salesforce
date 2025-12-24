@@ -7991,6 +7991,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Carrier_Competitiveness__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Task.Call_SID__c</field>
         <readable>true</readable>
@@ -13303,6 +13308,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task_Automation__c.Task_Record_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote_Assist__c.Carrier_Competitiveness__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

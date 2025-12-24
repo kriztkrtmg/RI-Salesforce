@@ -2,7 +2,7 @@
  * @description       : Wholesale service for handling submissions.
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 12-19-2025
+ * @last modified on  : 12-23-2025
  * @last modified by  : Sankalpa KC
  **/
 public without sharing class RI_WholesaleService {
@@ -47,7 +47,10 @@ public without sharing class RI_WholesaleService {
             }
 
             Logger.info('Mapping and creating policies from commercial DTO');
-            List<VRNA__Policy__c> policies = RI_WholesaleMapper.mapPolicies(commercialDTO.policies);
+            List<VRNA__Policy__c> policies = RI_WholesaleMapper.mapPolicies(
+                commercialDTO.policies,
+                commercialDTO.insured.operations
+            );
             List<VRNA__Policy__c> insertedPolicies = insertPoliciesForAccount(account.Id, policies);
             Logger.info('Policies inserted: ' + insertedPolicies.size());
 
@@ -112,7 +115,8 @@ public without sharing class RI_WholesaleService {
     private static Account createAccountFromCommercial(RI_WholesaleDTO.CommercialDTO commercialDTO) {
         Logger.info('Mapping and creating account from commercial DTO');
         Account account = RI_WholesaleMapper.mapAccountFromCommercial(commercialDTO);
-        Database.insert(account);
+        account.Creation_Source__c = 'Wholesale';
+        Database.insert(account, AccessLevel.USER_MODE);
         Logger.info('Account created: ' + account);
         return account;
     }
@@ -151,6 +155,7 @@ public without sharing class RI_WholesaleService {
             p.VRNA__Account__c = accountId;
             p.VRNA__Status__c = 'Submission to Underwriters';
             p.VRNA__Primary_Producer__c = UserInfo.getUserId();
+            p.Creation_Source__c = 'Wholesale';
         }
         List<Database.SaveResult> policyResults = Database.insert(policies, false);
         RI_WholesaleSubmission.logSaveResultsOrThrow('Policy', policyResults);

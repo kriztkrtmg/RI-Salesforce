@@ -163,6 +163,16 @@
                 <identifier>RecordCarriers_Requested_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Carrier_Competitiveness__c</fieldItem>
+                <identifier>RecordCarrier_Competitiveness_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-68c8cbb2-2fa6-479b-911f-901b1103ec7c</name>
         <type>Facet</type>
     </flexiPageRegions>

@@ -17,7 +17,7 @@ public class RI_WholesaleMapper {
         }
 
         RI_WholesaleDTO.CommercialInsured insured = dto.insured;
-        RI_WholesaleMapperUtil.validateRequiredCommercialInsuredFields(insured);
+        RI_WholesaleValidator.validateRequiredCommercialInsuredFields(insured);
 
         Account acc = new Account();
 
@@ -33,9 +33,13 @@ public class RI_WholesaleMapper {
     /**
      * @description Generic mapper: DTO Policy list → VRNA__Policy__c list.
      * @param policyDtos The list of policy DTOs to map
+     * @param operations The operations DTO containing the data (optional)
      * @return The list of mapped VRNA__Policy__c records
      */
-    public static List<VRNA__Policy__c> mapPolicies(List<RI_WholesaleDTO.Policy> policyDtos) {
+    public static List<VRNA__Policy__c> mapPolicies(
+        List<RI_WholesaleDTO.Policy> policyDtos,
+        RI_WholesaleDTO.Operations operations
+    ) {
         Logger.info('RI_WholesaleMapper.mapPolicies: start, count=' + (policyDtos == null ? 0 : policyDtos.size()));
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
         if (policyDtos == null || policyDtos.isEmpty()) {
@@ -47,7 +51,7 @@ public class RI_WholesaleMapper {
                 continue;
             }
 
-            RI_WholesaleMapperUtil.validateRequiredPolicyFields(pDto);
+            RI_WholesaleValidator.validateRequiredPolicyFields(pDto);
 
             VRNA__Policy__c p = new VRNA__Policy__c();
 
@@ -72,6 +76,9 @@ public class RI_WholesaleMapper {
             p.VRNA__Billing_Type__c = pDto.billingType;
             p.VRNA__Billing_Frequency__c = pDto.billingFrequency;
             p.Policy_Notes__c = pDto.underwritingNotes;
+            if (operations != null) {
+                p.Detailed_Operation_Descriptions__c = operations.description;
+            }
 
             if (pDto.riskAddress != null) {
                 RI_WholesaleDTO.Address a = pDto.riskAddress;
@@ -118,6 +125,7 @@ public class RI_WholesaleMapper {
             c.LastName = cDto.lastName;
             c.Email = cDto.email;
             c.Phone = cDto.phone;
+            c.VRNA__Communication_Preference__c = cDto.preferredContactMethod;
 
             if (cDto.mailingAddress != null) {
                 RI_WholesaleDTO.Address a = cDto.mailingAddress;
@@ -146,11 +154,15 @@ public class RI_WholesaleMapper {
         acc.Name = insured.businessName; //required
         acc.VRNA__D_B_A__c = insured.dbaName;
         acc.VRNA__Federal_TaxID__c = insured.fein; //required
-        acc.VRNA__Organization_Type__c = insured.entityType; //required
         acc.VRNA__Referral_Source__c = insured.referralSource;
         acc.Website = insured.website;
         acc.VRNA__Date_Business_Started__c = RI_WholesaleMapperUtil.safeToDate(insured.businessStartDate);
         acc.Years_In_Industry__c = RI_WholesaleMapperUtil.safeToInteger(insured.yearsInIndustry);
+
+        acc.VRNA__Organization_Type__c = insured.entityType; //required
+        if (insured.entityType == 'Other') {
+            acc.VRNA__Other_Organization_Type__c = insured.otherEntityType;
+        }
 
         // Map NAICS fields using utility method
         if (insured.naicsCode != null && String.isNotBlank(insured.naicsCode)) {

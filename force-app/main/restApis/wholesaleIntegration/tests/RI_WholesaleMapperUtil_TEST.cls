@@ -95,7 +95,7 @@ private class RI_WholesaleMapperUtil_TEST {
 
             Test.startTest();
             try {
-                RI_WholesaleMapperUtil.validateRequiredPolicyFields(validPolicy);
+                RI_WholesaleValidator.validateRequiredPolicyFields(validPolicy);
                 System.assert(true, 'Valid policy should not throw exception');
             } catch (Exception e) {
                 System.assert(false, 'Valid policy should not throw exception: ' + e.getMessage());
@@ -103,7 +103,7 @@ private class RI_WholesaleMapperUtil_TEST {
 
             // Test null policy
             try {
-                RI_WholesaleMapperUtil.validateRequiredPolicyFields(null);
+                RI_WholesaleValidator.validateRequiredPolicyFields(null);
                 System.assert(false, 'Null policy should throw exception');
             } catch (RI_MissingParamException e) {
                 System.assert(e.getMessage().contains('Policy DTO cannot be null'), 'Should mention null policy');
@@ -113,7 +113,7 @@ private class RI_WholesaleMapperUtil_TEST {
             RI_WholesaleDTO.Policy missingPolicyId = validPolicy.clone();
             missingPolicyId.policyId = null;
             try {
-                RI_WholesaleMapperUtil.validateRequiredPolicyFields(missingPolicyId);
+                RI_WholesaleValidator.validateRequiredPolicyFields(missingPolicyId);
                 System.assert(false, 'Missing policyId should throw exception');
             } catch (RI_MissingParamException e) {
                 System.assert(e.getMessage().contains('policyId'), 'Should mention policyId');
@@ -123,7 +123,7 @@ private class RI_WholesaleMapperUtil_TEST {
             RI_WholesaleDTO.Policy missingAgency = validPolicy.clone();
             missingAgency.agency = null;
             try {
-                RI_WholesaleMapperUtil.validateRequiredPolicyFields(missingAgency);
+                RI_WholesaleValidator.validateRequiredPolicyFields(missingAgency);
                 System.assert(false, 'Missing agency should throw exception');
             } catch (RI_MissingParamException e) {
                 System.assert(e.getMessage().contains('agency'), 'Should mention agency');
@@ -133,7 +133,7 @@ private class RI_WholesaleMapperUtil_TEST {
             RI_WholesaleDTO.Policy invalidDate = validPolicy.clone();
             invalidDate.effectiveDate = 'invalid-date';
             try {
-                RI_WholesaleMapperUtil.validateRequiredPolicyFields(invalidDate);
+                RI_WholesaleValidator.validateRequiredPolicyFields(invalidDate);
                 System.assert(false, 'Invalid date should throw exception');
             } catch (RI_MissingParamException e) {
                 System.assert(e.getMessage().contains('effectiveDate'), 'Should mention effectiveDate');
@@ -158,7 +158,7 @@ private class RI_WholesaleMapperUtil_TEST {
 
             Test.startTest();
             try {
-                RI_WholesaleMapperUtil.validateRequiredCommercialInsuredFields(validInsured);
+                RI_WholesaleValidator.validateRequiredCommercialInsuredFields(validInsured);
                 System.assert(true, 'Valid insured should not throw exception');
             } catch (Exception e) {
                 System.assert(false, 'Valid insured should not throw exception: ' + e.getMessage());
@@ -166,7 +166,7 @@ private class RI_WholesaleMapperUtil_TEST {
 
             // Test null insured
             try {
-                RI_WholesaleMapperUtil.validateRequiredCommercialInsuredFields(null);
+                RI_WholesaleValidator.validateRequiredCommercialInsuredFields(null);
                 System.assert(false, 'Null insured should throw exception');
             } catch (RI_MissingParamException e) {
                 System.assert(e.getMessage().contains('CommercialInsured DTO cannot be null'), 'Should mention null');
@@ -179,7 +179,7 @@ private class RI_WholesaleMapperUtil_TEST {
             missingInsuredId.fein = '12-3456789';
             missingInsuredId.entityType = 'LLC';
             try {
-                RI_WholesaleMapperUtil.validateRequiredCommercialInsuredFields(missingInsuredId);
+                RI_WholesaleValidator.validateRequiredCommercialInsuredFields(missingInsuredId);
                 System.assert(false, 'Missing insuredId should throw exception');
             } catch (RI_MissingParamException e) {
                 System.assert(e.getMessage().contains('insuredId'), 'Should mention insuredId');
@@ -192,7 +192,7 @@ private class RI_WholesaleMapperUtil_TEST {
             missingBusinessName.fein = '12-3456789';
             missingBusinessName.entityType = 'LLC';
             try {
-                RI_WholesaleMapperUtil.validateRequiredCommercialInsuredFields(missingBusinessName);
+                RI_WholesaleValidator.validateRequiredCommercialInsuredFields(missingBusinessName);
                 System.assert(false, 'Missing businessName should throw exception');
             } catch (RI_MissingParamException e) {
                 System.assert(e.getMessage().contains('businessName'), 'Should mention businessName');
@@ -205,7 +205,7 @@ private class RI_WholesaleMapperUtil_TEST {
             multipleMissing.fein = '12-3456789';
             multipleMissing.entityType = 'LLC';
             try {
-                RI_WholesaleMapperUtil.validateRequiredCommercialInsuredFields(multipleMissing);
+                RI_WholesaleValidator.validateRequiredCommercialInsuredFields(multipleMissing);
                 System.assert(false, 'Multiple missing fields should throw exception');
             } catch (RI_MissingParamException e) {
                 System.assert(e.getMessage().contains('insuredId'), 'Should mention insuredId');
