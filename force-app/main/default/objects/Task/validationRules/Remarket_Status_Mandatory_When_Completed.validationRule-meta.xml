@@ -7,9 +7,8 @@
         ISCHANGED(Status),
         ISPICKVAL(Status, &quot;Completed&quot;),
         OR(
-            ISBLANK(TEXT(Remarket_Status__c)),
-            ISBLANK(TEXT(Carrier_Competitiveness__c))
+            ISBLANK(TEXT(Remarket_Status__c))
         )
     )</errorConditionFormula>
-    <errorMessage>Remarket Status and Carrier Competitiveness are required to complete this task.</errorMessage>
+    <errorMessage>Remarket Status is required to complete this task.</errorMessage>
 </ValidationRule>

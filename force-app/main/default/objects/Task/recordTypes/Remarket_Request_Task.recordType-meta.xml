@@ -4,21 +4,6 @@
     <active>true</active>
     <label>Remarket Request Task</label>
     <picklistValues>
-        <picklist>Carrier_Competitiveness__c</picklist>
-        <values>
-            <fullName>Competitive</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Non-Competitive</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Not Applicable</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>Priority</picklist>
         <values>
             <fullName>High</fullName>
