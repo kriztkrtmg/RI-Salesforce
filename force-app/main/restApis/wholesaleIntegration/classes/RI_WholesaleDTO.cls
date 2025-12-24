@@ -15,6 +15,7 @@ public class RI_WholesaleDTO {
     /**
      * @description Commercial Insured DTO
      */
+    @SuppressWarnings('PMD.TooManyFields, Design.TooManyFields, PMD.ExcessivePublicCount')
     public class CommercialInsured {
         public String insuredId;
         public String type;
@@ -23,6 +24,7 @@ public class RI_WholesaleDTO {
         public String dbaName;
         public String fein;
         public String entityType;
+        public String otherEntityType;
         public String referralSource;
         public String website;
         public String businessStartDate;
