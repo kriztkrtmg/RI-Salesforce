@@ -791,11 +791,6 @@
                 <div class="reminder-confirm-modal">
                     <h2 class="modal-title-small">Send Reminder</h2>
                     <div class="modal-content-compact">
-                        <template if:true={reminderDocumentItem}>
-                            <p>
-                                <strong>{reminderDocumentItem.name}</strong>
-                            </p>
-                        </template>
                         <p class="slds-m-top_small">
                             {reminderMessage}
                         </p>
@@ -811,7 +806,7 @@
                             label="Yes, Send Reminder"
                             variant="brand"
                             onclick={handleConfirmReminder}
-                            disabled={isLoading}
+                            disabled={isReminderButtonDisabled}
                         ></lightning-button>
                     </div>
                 </div>

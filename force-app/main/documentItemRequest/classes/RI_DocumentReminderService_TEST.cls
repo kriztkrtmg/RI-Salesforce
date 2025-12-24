@@ -103,12 +103,20 @@ private class RI_DocumentReminderService_TEST {
 
     @isTest
     static void testGetReminderInfoWithReminderDate() {
-        Document_Item__c docItem = [SELECT Id FROM Document_Item__c LIMIT 1];
+        Document_Item__c docItem = [
+            SELECT Id, Parent_Record_Id__c, Parent_Object_Type__c, Document_Type__c
+            FROM Document_Item__c
+            LIMIT 1
+        ];
         docItem.Reminder_Date__c = DateTime.now();
         update docItem;
 
         Test.startTest();
-        RI_DocumentReminderService.ReminderInfo info = RI_DocumentReminderService.getReminderInfo(docItem.Id);
+        RI_DocumentReminderService.ReminderInfo info = RI_DocumentReminderService.getReminderInfo(
+            docItem.Parent_Record_Id__c,
+            docItem.Parent_Object_Type__c,
+            docItem.Document_Type__c
+        );
         Test.stopTest();
 
         System.assertNotEquals(null, info, 'ReminderInfo should not be null');
@@ -119,15 +127,49 @@ private class RI_DocumentReminderService_TEST {
 
     @isTest
     static void testGetReminderInfoWithoutReminderDate() {
-        Document_Item__c docItem = [SELECT Id FROM Document_Item__c LIMIT 1];
+        Document_Item__c docItem = [
+            SELECT Id, Parent_Record_Id__c, Parent_Object_Type__c, Document_Type__c
+            FROM Document_Item__c
+            LIMIT 1
+        ];
 
         Test.startTest();
-        RI_DocumentReminderService.ReminderInfo info = RI_DocumentReminderService.getReminderInfo(docItem.Id);
+        RI_DocumentReminderService.ReminderInfo info = RI_DocumentReminderService.getReminderInfo(
+            docItem.Parent_Record_Id__c,
+            docItem.Parent_Object_Type__c,
+            docItem.Document_Type__c
+        );
         Test.stopTest();
 
         System.assertNotEquals(null, info, 'ReminderInfo should not be null');
         System.assertEquals(null, info.reminderDate, 'Reminder date should be null');
         System.assertNotEquals(null, info.requestDate, 'Request date should be set');
+        System.assertEquals(false, info.alreadyRemindedToday, 'Should not be reminded today');
+    }
+
+    @isTest
+    static void testGetReminderInfoAlreadyRemindedToday() {
+        Document_Item__c docItem = [
+            SELECT Id, Parent_Record_Id__c, Parent_Object_Type__c, Document_Type__c
+            FROM Document_Item__c
+            LIMIT 1
+        ];
+
+        // Set reminder date to today
+        docItem.Reminder_Date__c = DateTime.now();
+        update docItem;
+
+        Test.startTest();
+        RI_DocumentReminderService.ReminderInfo info = RI_DocumentReminderService.getReminderInfo(
+            docItem.Parent_Record_Id__c,
+            docItem.Parent_Object_Type__c,
+            docItem.Document_Type__c
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, info, 'ReminderInfo should not be null');
+        System.assertNotEquals(null, info.reminderDate, 'Reminder date should be set');
+        System.assertEquals(true, info.alreadyRemindedToday, 'Should be marked as already reminded today');
     }
 
     @isTest

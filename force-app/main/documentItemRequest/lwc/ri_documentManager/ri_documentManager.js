@@ -2195,7 +2195,11 @@ export default class Ri_documentManager extends LightningElement {
         try {
             // Get reminder information
             this.reminderDocumentItem = documentData;
-            this.reminderInfo = await getReminderInfo({ itemId: documentData.itemId });
+            this.reminderInfo = await getReminderInfo({ 
+                parentId: String(this.recordId),
+                parentType: this.parentType,
+                documentType: documentData.name
+            });
             this.showReminderModal = true;
         } catch (error) {
             this.showToast('Error', `Failed to load reminder info: ${error.body?.message || error.message}`, 'error');
@@ -2241,16 +2245,21 @@ export default class Ri_documentManager extends LightningElement {
     get reminderMessage() {
         if (!this.reminderInfo) return '';
         
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        // Check if ANY document item for this parent was already reminded today
+        // If ANY item was reminded today, show this message for ALL items
+        if (this.reminderInfo.alreadyRemindedToday) {
+            return `A document request reminder was already sent today. Please avoid sending duplicate reminders.`;
+        }
         
+        // Show message based on reminder date or request date
         if (this.reminderInfo.reminderDate) {
             const reminderDate = new Date(this.reminderInfo.reminderDate);
-            reminderDate.setHours(0, 0, 0, 0);
-            
-            if (reminderDate.getTime() === today.getTime()) {
-                return `The last reminder made for this document request was today. Do you still want to send?`;
-            }
+            const formattedDate = reminderDate.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            return `This document was reminded on ${formattedDate}. Do you want to send another reminder?`;
         }
         
         if (this.reminderInfo.requestDate) {
@@ -2260,10 +2269,15 @@ export default class Ri_documentManager extends LightningElement {
                 month: 'long', 
                 day: 'numeric' 
             });
-            return `The request was made on ${formattedDate}. Do you want to send the reminder?`;
+            return `This document was requested on ${formattedDate}. Do you want to send the reminder?`;
         }
         
         return 'Do you want to send the reminder?';
+    }
+
+    // Check if reminder button should be disabled
+    get isReminderButtonDisabled() {
+        return this.isLoading || (this.reminderInfo && this.reminderInfo.alreadyRemindedToday);
     }
 
     handleCancelRequest(event) {
