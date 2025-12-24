@@ -205,6 +205,10 @@
             <fullName>Renegade Insurance Franchising LLC</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Renegade Wholesale</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Branch__c</picklist>
@@ -357,6 +361,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Stratos Risk LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Sui and Chin Agency</fullName>
             <default>false</default>
         </values>
@@ -425,6 +433,10 @@
         </values>
         <values>
             <fullName>Quick_Submission</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wholesale</fullName>
             <default>false</default>
         </values>
     </picklistValues>

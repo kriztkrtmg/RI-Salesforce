@@ -12,7 +12,8 @@ public with sharing class RI_QuoteAssistHelper {
         'Cancelled',
         'Pending Cancellation',
         'Flat Cancelled',
-        'Non-Renewed'
+        'Non-Renewed',
+        'AOR Prospect'
     };
 
     /**

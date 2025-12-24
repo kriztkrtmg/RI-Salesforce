@@ -89,7 +89,7 @@ private class RI_VDocsDocumentItemService_TEST {
     }
 
     /**
-     * @description Test when document items already exist - should skip vdocs fetch
+     * @description Test when document items already exist - should still fetch from vdocs but return empty if no new docs
      */
     @isTest
     static void testDocumentItemsAlreadyExist() {
@@ -102,9 +102,14 @@ private class RI_VDocsDocumentItemService_TEST {
             Parent_Object_Type__c = 'Policy',
             Document_Type__c = 'Test Document',
             Status__c = 'Pending',
-            Source__c = 'Manual'
+            Source__c = 'Manual',
+            VDocs_Document_ID__c = 'VDOC-EXISTING-001'
         );
         insert existingItem;
+
+        // Mock empty VDocs response (no new documents)
+        String emptyResponse = '{"documents": []}';
+        setVDocsApiMock(emptyResponse);
 
         // When
         Test.startTest();
@@ -115,7 +120,7 @@ private class RI_VDocsDocumentItemService_TEST {
         Test.stopTest();
 
         // Then
-        System.assertEquals(0, result.size(), 'Should return empty list when items already exist');
+        System.assertEquals(0, result.size(), 'Should return empty list when no new documents in vdocs');
     }
 
     /**

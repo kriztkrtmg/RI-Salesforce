@@ -3,6 +3,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_bannerConfig</componentName>
+                <identifier>c_ri_bannerConfig</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>dashboardName</name>
                     <value>DcOxVuRDtvHYQzvddXbCBjAqaCPDFB1</value>

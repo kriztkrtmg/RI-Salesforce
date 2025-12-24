@@ -207,17 +207,25 @@
 }
 
 .close-button {
-    position: absolute;
+    position: sticky;
     top: 0.75rem;
-    right: 0.75rem;
-    background: transparent;
+    float: right;
+    background: white;
     border: none;
     font-size: 1.5rem;
     cursor: pointer;
     color: #555;
     padding: 0.25rem;
     border-radius: 50%;
-    z-index: 1;
+    z-index: 10;
+    margin-bottom: -2rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
 }
 
 .close-button:hover {

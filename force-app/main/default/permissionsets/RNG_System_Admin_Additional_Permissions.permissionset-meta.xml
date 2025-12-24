@@ -2255,6 +2255,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Years_In_Industry__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Work_Experience__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5740,6 +5745,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Carrier_Competitiveness__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Call_Log__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8601,6 +8611,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Website_Lead_Assignment__c.Lead_Assignee__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote_Assist__c.Carrier_Competitiveness__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

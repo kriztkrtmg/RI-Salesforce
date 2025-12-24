@@ -43,7 +43,6 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     @track modals = {
         renewalPrep: false,
         addQuote: false,
-        renew: false,
         markAsLost: false,
         exploreMarkets: false,
         submitPolicy: false
@@ -197,11 +196,20 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     handleCloseRenewModal() {
         this.modals.renew = false;
     }
+    handlePolicyRenewed(event) {
+        const message = event.detail?.message || 'Policy renewed successfully. Reloading page...';
+        this.showToast(
+            'Success',
+            message,
+            'success'
+        );
+        this.handleCloseRenewModal();
+        setTimeout(() => {
+            window.location.reload();
+        }, 2000);
+    }
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
-    }
-    handlePolicyRenewed() {
-        this.handleCloseRenewModal();
     }
     handleRenewalPrepCompleted() {
         this.handleCloseRenewalPrepModal();

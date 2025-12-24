@@ -1,5 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getOrgDomain from '@salesforce/apex/RI_DocumentPreviewController.getOrgDomain';
 
 export default class Ri_DocumentPreview extends NavigationMixin(LightningElement) {
@@ -190,6 +191,16 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     }
     
     /**
+     * Check if scanning animation should be shown
+     * Show scanning until parsing is complete (jsonPayload exists) OR Prefill button becomes available
+     */
+    get shouldShowScanningAnimation() {
+        return this.contentVersionUrl && 
+               !this.jsonPayload && 
+               !this.parsingError;
+    }
+    
+    /**
      * Get prefill button text
      */
     get prefillButtonText() {
@@ -198,6 +209,9 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         }
         if (this.isAnalyzing || this.isParsing) {
             return 'Parsing...';
+        }
+        if (this.isPrefillDisabled) {
+            return 'It takes about 2 minutes to parse the document. Please wait.';
         }
         return 'Prefill';
     }

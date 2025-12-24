@@ -2550,9 +2550,30 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 * - Uses `NavigationMixin.Navigate` to navigate to the record view page of the `VRNA__Policy__c` object.
 	 * - This effectively refreshes the record detail tab in Lightning Experience.
 	 * - Any error encountered during navigation is logged and displayed via a toast notification.
+	 * @param {string} status - Optional proposal status that triggered the refresh
 	 */
-	refreshPolicyDetail() {
-		return refreshApex(this.wiredProposal);
+	refreshPolicyDetail(status) {
+		const policyId = this.recordId || this.selectedPolicyId;
+		
+		// If status is provided, use the scheduled refresh mechanism to allow backend flows/triggers to complete
+		if (status) {
+			this.schedulePolicyRefresh(status);
+		} else {
+			// Immediate refresh for proposals
+			refreshApex(this.wiredProposal);
+			
+			// Schedule policy record refresh to allow backend flows/triggers to complete
+			if (policyId) {
+				setTimeout(() => {
+					this.notifyPolicyRecordChange(policyId);
+					
+					// Refresh the wired policy record if it exists
+					if (this.wiredPolicy) {
+						refreshApex(this.wiredPolicy);
+					}
+				}, TRIGGER_PROCESSING_DELAY);
+			}
+		}
 	}
 
 	dispatchStatusChangeEvent() {
@@ -2605,6 +2626,11 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.policyRefreshTimeoutId = setTimeout(() => {
 			// Notify LDS cache that the policy record has changed
 			this.notifyPolicyRecordChange(policyId);
+			
+			// Refresh the wired policy record if it exists
+			if (this.wiredPolicy) {
+				refreshApex(this.wiredPolicy);
+			}
 			
 			// Refresh the proposals wire
 			refreshApex(this.wiredProposal);

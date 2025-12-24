@@ -250,6 +250,12 @@
                 <identifier>c_ri_documentManager3</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SubmissionHistoryViewer</componentName>
+                <identifier>c_ri_SubmissionHistoryViewer</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-blmqepb0hwr</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -5126,12 +5132,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_quotingToolSidePane</componentName>
-                <identifier>ri_quotingToolSidePane</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentName>ri_BrizaActionButton</componentName>
                 <identifier>c_ri_BrizaActionButton</identifier>
                 <visibilityRule>
@@ -5171,15 +5171,8 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_NAICSLookupHandler</componentName>
-                <identifier>c_ri_NAICSLookupHandler</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Prospective CL</rightValue>
-                    </criteria>
-                </visibilityRule>
+                <componentName>ri_LinkedPoliciesSummary</componentName>
+                <identifier>c_ri_LinkedPoliciesSummary</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -5197,31 +5190,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Proposal</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>LOB</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_LinkedPoliciesSummary</componentName>
-                <identifier>c_ri_LinkedPoliciesSummary</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>VRNA:AddNameInsureds</componentName>
-                <identifier>AddNameInsureds</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND ( NOT 2)</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>Prospective</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
@@ -5259,28 +5227,34 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentInstanceProperties>
-                    <name>parentFieldApiName</name>
-                    <value>VRNA__Policy__c.Id</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListApiName</name>
-                    <value>AttachedContentNotes</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListComponentOverride</name>
-                    <value>NONE</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>rowsToDisplay</name>
-                    <value>10</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>showActionBar</name>
-                    <value>true</value>
-                </componentInstanceProperties>
-                <componentName>force:relatedListSingleContainer</componentName>
-                <identifier>force_relatedListSingleContainer12</identifier>
+                <componentName>ri_NAICSLookupHandler</componentName>
+                <identifier>c_ri_NAICSLookupHandler</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Prospective CL</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>VRNA:AddNameInsureds</componentName>
+                <identifier>AddNameInsureds</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND ( NOT 2)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Prospective</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>LOB</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <name>rightsidebar</name>

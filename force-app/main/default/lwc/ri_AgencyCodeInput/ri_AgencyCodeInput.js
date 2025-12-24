@@ -217,6 +217,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.searchKey = '';
         this.showDropdown = false;
         this.showSelectedValue = true;
+        // Clear manual input when selecting from dropdown
+        this.manualAgencyCode = '';
     }
     
     clearSearch() {
@@ -706,6 +708,10 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     // Manual agency code handlers
     handleManualAgencyCodeChange(event) {
         this.manualAgencyCode = event.target.value;
+        // Clear selected option when user starts typing manually
+        if (this.manualAgencyCode && this.selectedOption) {
+            this.clearSelection();
+        }
     }
     
     // UW Contact methods
@@ -805,6 +811,14 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.showCreateForm = !this.showCreateForm;
         if (this.showCreateForm) {
             this.clearUWContactSelection();
+            
+            // Scroll to create form when it opens
+            setTimeout(() => {
+                const createForm = this.template.querySelector('[data-section="create-contact-form"]');
+                if (createForm) {
+                    createForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
         }
     }
     
@@ -829,7 +843,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     get showManualAgencyCodeInput() {
-        return this.currentBillingCompanyId && !this.options?.length;
+        // Always show manual input even when billing company is selected
+        return !!this.currentBillingCompanyId;
     }
     
     get hasUWContactOptions() {
@@ -1018,10 +1033,30 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     
     toggleAgencyCodeSection() {
         this.isAgencyCodeSectionExpanded = !this.isAgencyCodeSectionExpanded;
+        
+        // Scroll to expanded section
+        if (this.isAgencyCodeSectionExpanded) {
+            setTimeout(() => {
+                const section = this.template.querySelector('[data-section="agency-code"]');
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
+        }
     }
-    
+
     toggleUWContactSection() {
         this.isUWContactSectionExpanded = !this.isUWContactSectionExpanded;
+        
+        // Scroll to expanded section
+        if (this.isUWContactSectionExpanded) {
+            setTimeout(() => {
+                const section = this.template.querySelector('[data-section="uw-contact"]');
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
+        }
     }
     
     handleAgencyCodeToggleKeydown(event) {

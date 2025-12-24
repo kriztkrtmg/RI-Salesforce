@@ -2,7 +2,7 @@
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
  * @group             : Cancellation Pipeline
- * @last modified on  : 12-17-2025
+ * @last modified on  : 12-22-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -110,7 +110,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         rewrite: false,
         submitRewrite: false,
         communication: false,
-        quoteAssist: false
+        // quoteAssist: false
     };
     @track recordTypeIds = {
         pl: null,
@@ -236,13 +236,14 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             ],
             'Lost': [
                 { label: 'Explore Markets', eventName: 'exploremarket' },
+                // { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' }
             ],
             'In Progress': [
                 { label: 'Reinstate', eventName: 'reinstate' },
                 { label: 'Rewrite', eventName: 'rewrite' },
                 { label: 'Submit Rewrite', eventName: 'submitrewrite' },
-                { label: 'Quote Assist', eventName: 'quoteassist' },
+                // { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Explore Markets', eventName: 'exploremarket' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
@@ -250,7 +251,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             'Not Started': [
                 { label: 'Reinstate', eventName: 'reinstate' },
                 { label: 'Rewrite', eventName: 'rewrite' },
-                { label: 'Quote Assist', eventName: 'quoteassist' },
+                // { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Submit Rewrite', eventName: 'submitrewrite' },
                 { label: 'Explore Markets', eventName: 'exploremarket' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
@@ -376,9 +377,9 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             case 'communication':
                 this.handleOpenCommunicationModal(rowId);
                 break;
-            case 'quoteassist':
-                this.handleOpenQuoteAssistModal(rowId);
-                break;
+            // case 'quoteassist':
+            //     this.handleOpenQuoteAssistModal(rowId);
+            //     break;
             default:
                 console.warn('Unknown eventName:', eventName);
         }
@@ -550,15 +551,15 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         this.modals.communication = false;
     }
 
-    handleOpenQuoteAssistModal(rowId) {
-        this.rowId = rowId;
-        this.modals.quoteAssist = true;
-        logInteraction({ actionName: 'Quote Assist Button', apiPath: 'Cancellation_Pipeline', description: 'Quote Assist button clicked on the cancellation pipeline table.', policyId: this.rowId });
-    }
+    // handleOpenQuoteAssistModal(rowId) {
+    //     this.rowId = rowId;
+    //     this.modals.quoteAssist = true;
+    //     logInteraction({ actionName: 'Quote Assist Button', apiPath: 'Cancellation_Pipeline', description: 'Quote Assist button clicked on the cancellation pipeline table.', policyId: this.rowId });
+    // }
 
-    handleCloseQuoteAssistModal() {
-        this.modals.quoteAssist = false;
-    }
+    // handleCloseQuoteAssistModal() {
+    //     this.modals.quoteAssist = false;
+    // }
 
     async handleSendPortalLink(rowId) {
         this.loading = true;

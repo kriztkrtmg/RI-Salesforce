@@ -189,7 +189,8 @@
                                             required
                                             value={formData.issuingCarrier}
                                             data-id="issuingCarrier"
-                                            filter={issuingCarrierFilter}>
+                                            filter={issuingCarrierFilter}
+                                            field-level-help="If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com">
                                         </lightning-record-picker>
                                         <template if:true={errors.issuingCarrier}>
                                             <div class="slds-text-color_error slds-text-body_small">{errors.issuingCarrier}</div>
@@ -197,23 +198,14 @@
                                     </div>
                                 </div>
 
-                                <!-- Billing Company Field -->
+                                <!-- Read-only Billing Company Field -->
                                 <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
                                     <div class="field-container">
-                                        <lightning-record-picker
+                                        <lightning-input
                                             label="Billing Company"
-                                            placeholder="Search Billing Company"
-                                            object-api-name="Account"
-                                            name="billingCompany"
-                                            onchange={handleBillingCompanyChange}
-                                            required
-                                            value={formData.billingCompany}
-                                            data-id="billingCompany"
-                                            filter={billingCompanyFilter}>
-                                        </lightning-record-picker>
-                                        <template if:true={errors.billingCompany}>
-                                            <div class="slds-text-color_error slds-text-body_small">{errors.billingCompany}</div>
-                                        </template>
+                                            value={billingCompanyName}
+                                            readonly
+                                            data-id="billingCompany"></lightning-input>
                                     </div>
                                 </div>
 
@@ -289,6 +281,20 @@
                                     </div>
                                 </div>
                                 
+                                <!-- Billed via Broker Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-input 
+                                            type="checkbox" 
+                                            name="billedViaBroker" 
+                                            label="Billed via Broker?" 
+                                            checked={formData.billedViaBroker} 
+                                            onchange={handleInputChange}>
+                                        </lightning-input>
+                                        <lightning-helptext content="Check this box if you're working with a broker/MGA"></lightning-helptext>
+                                    </div>
+                                </div>
+                                
                                 <!-- Offered Auto-Pay Declined Field - Only show when Pay Mode is Manual -->
                                 <template if:true={showAutoPayDeclinedField}>
                                     <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
@@ -311,7 +317,123 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>           
+
+                <!-- Agency Code & UW Contact Section -->
+                    <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                        <div class="slds-card">
+                            <div class="slds-card__header">
+                                <h3 class="slds-card__header-title">
+                                    <lightning-icon icon-name="standard:contact" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                    <span class="slds-text-heading_small">Agency & Underwriting Information</span>
+                                </h3>
+                            </div>
+                            <div class="slds-card__body">
+                                <div class="slds-grid slds-wrap">
+                                    <!-- Right Column - Agency Code Input Component -->
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <c-ri_-agency-code-input record-id={rowId}></c-ri_-agency-code-input>
+                                    </div>
+                                    
+                                    <!-- Left Column - Read-only Display Fields -->
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <div class="slds-grid slds-wrap two-column-grid">
+                                            <!-- Agency Code Display -->
+                                            <div class="slds-col slds-size_1-of-1 slds-p-horizontal_small field-column">
+                                                <div class="field-container">
+                                                    <lightning-input 
+                                                        name="agencyCode" 
+                                                        label="Agency Code" 
+                                                        value={formData.agencyCode} 
+                                                        readonly
+                                                        required={isAgencyCodeRequired}
+                                                        message-when-value-missing="Agency Code is required. Please use the Agency Code lookup to set the value."
+                                                        field-level-help="Please use Agency Code Lookup to set the value.">
+                                                    </lightning-input>
+                                                    <template if:true={errors.agencyCode}>
+                                                        <div class="slds-text-color_error slds-text-body_small">{errors.agencyCode}</div>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- UW Contact Display -->
+                                            <div class="slds-col slds-size_1-of-1 slds-p-horizontal_small field-column">
+                                                <div class="field-container">
+                                                    <lightning-input 
+                                                        name="uwContact" 
+                                                        label="Underwriting Contact" 
+                                                        value={uwContactName} 
+                                                        readonly
+                                                        required={isUWContactRequired}
+                                                        message-when-value-missing="Underwriting Contact is required for Commercial policies when &quot;Billed via Broker&quot; is checked. Please use the Underwriting Contact lookup to set the value."
+                                                        field-level-help="Carrier Representative of your Billing Company. Please use Underwriting Contact Lookup to set the value.">
+                                                    </lightning-input>
+                                                    <template if:true={errors.uwContact}>
+                                                        <div class="slds-text-color_error slds-text-body_small">{errors.uwContact}</div>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                <!-- Commercial Lines Specific Section -->
+                <template if:true={isCommercial}>
+                    <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                        <div class="slds-card">
+                            <div class="slds-card__header">
+                                <h3 class="slds-card__header-title">
+                                    <lightning-icon icon-name="standard:account" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                    <span class="slds-text-heading_small">Commercial Lines Information</span>
+                                </h3>
+                            </div>
+                            <div class="slds-card__body">
+                                <div class="slds-grid slds-wrap two-column-grid">
+                                    <!-- NAICS Code Field -->
+                                    <div class="slds-col slds-size_1-of-1 slds-p-horizontal_small field-column">
+                                        <div class="field-container">
+                                            <div class="naics-input-container">
+                                                <c-ri-_-naics-input
+                                                    name="accountNaics"
+                                                    label="NAICS Code"
+                                                    placeholder="Search for NAICS code..."
+                                                    initial-value={existingNaicsData}
+                                                    onnaicsselected={handleNaicsSelected}
+                                                    onclearsearch={handleNaicsCleared}
+                                                    required>
+                                                </c-ri-_-naics-input>
+                                            </div>
+                                            <template if:true={errors.naicsCode}>
+                                                <div class="slds-text-color_error slds-text-body_small">{errors.naicsCode}</div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Description of Operations Field -->
+                                    <div class="slds-col slds-size_1-of-1 slds-p-horizontal_small field-column">
+                                        <div class="field-container">
+                                            <lightning-textarea 
+                                                name="detailedOperationsDescription" 
+                                                label="Description of Operations" 
+                                                value={formData.detailedOperationsDescription} 
+                                                onchange={handleInputChange}
+                                                field-level-help="A quick narrative snapshot of the business. Must be more than 30 characters."
+                                                rows="4"
+                                                required
+                                            ></lightning-textarea>
+                                            <template if:true={errors.detailedOperationsDescription}>
+                                                <div class="slds-text-color_error slds-text-body_small">{errors.detailedOperationsDescription}</div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
             </div>
 
             <!-- Footer -->

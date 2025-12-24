@@ -1,11 +1,11 @@
 import { LightningElement, api, track } from 'lwc';
 import { createRecord, updateRecord } from 'lightning/uiRecordApi';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 
 export default class RiQuickSubmissionDocuments extends LightningElement {
     @api account;
     @api policy;
+    @api isInModal = false;
 
     isProposalCreated = false;
     @track isSubmitting = false;
@@ -13,10 +13,6 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
     async handleDocumentsComplete() {
         try {
             this.isSubmitting = true;
-            if(!this.isProposalCreated) {
-                await this.createProposedCarrier();
-                this.isProposalCreated = true;
-            }
 
             const statusUpdate = await this.updatePolicyStatusToWritten();
             this.dispatchEvent(
@@ -43,26 +39,7 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
         }
     }
 
-    async createProposedCarrier() {
-        try {
-        if (!this.policy || !this.policy.Id) {
-            console.error('Missing policy for Proposed Carrier');
-            throw new Error('Missing policy for Proposed Carrier');
-        }
 
-        const fields = {
-            Policy__c: this.policy.Id,
-            Carrier_Name__c: this.policy?.VRNA__Issuing_Carrier__r?.Id || this.policy?.VRNA__Issuing_Carrier__c || '',
-            Status__c: 'Won',
-            Premium__c: this.policy?.VRNA__Initial_Premium_Amount__c || null,
-            Policy_Term__c: this.policy?.Policy_Term__c || null,
-        };
-
-            await createRecord({ apiName: 'Proposed_Carrier__c', fields });
-        } catch (error) {
-            console.warn('Failed to create proposed carrier:', error);
-        }
-    }
 
     async updatePolicyStatusToWritten() {
 
@@ -113,7 +90,12 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             if (documentManager && typeof documentManager.validateDocuments === 'function') {
                 const validation = documentManager.validateDocuments();
                 if (!validation.isValid) {
-                    this.showToast('Validation Error', validation.message, 'error');
+                    // Show error banner only, no toast
+                    this.dispatchEvent(new CustomEvent('showerror', {
+                        bubbles: true,
+                        composed: true,
+                        detail: { title: 'Validation Error', message: validation.message }
+                    }));
                     return;
                 }
             }
@@ -122,16 +104,66 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             await this.handleDocumentsComplete();
         } catch (error) {
             console.error('Error completing submission:', error);
-            this.showToast('Error', 'Failed to complete submission: ' + (error.body?.message || error.message), 'error');
+            const errorMessage = this.extractErrorMessage(error);
+            // Show error banner only, no toast
+            this.dispatchEvent(new CustomEvent('showerror', {
+                bubbles: true,
+                composed: true,
+                detail: { 
+                    title: 'Error', 
+                    message: 'Failed to complete submission: ' + errorMessage
+                }
+            }));
         }
     }
 
-    showToast(title, message, variant) {
-        const event = new ShowToastEvent({
-            title,
-            message,
-            variant
-        });
-        this.dispatchEvent(event);
+    /**
+     * Extracts error message from various Apex error formats
+     * @param {Object} error - The error object from Apex
+     * @returns {string} The extracted error message
+     */
+    extractErrorMessage(error) {
+        if (!error) {
+            return 'An unknown error occurred';
+        }
+
+        // If error is a string, return it
+        if (typeof error === 'string') {
+            return error;
+        }
+
+        // Check for page-level errors (validation rules)
+        if (error.body?.pageErrors?.length > 0) {
+            return error.body.pageErrors.map(e => e.message).join(' ');
+        }
+
+        // Check for output errors (DML errors)
+        if (error.body?.output?.errors?.length > 0) {
+            return error.body.output.errors.map(e => e.message).join(' ');
+        }
+
+        // Check for field-level errors
+        if (error.body?.output?.fieldErrors) {
+            const fieldErrorMessages = [];
+            Object.values(error.body.output.fieldErrors).forEach(fieldErrors => {
+                fieldErrors.forEach(err => fieldErrorMessages.push(err.message));
+            });
+            if (fieldErrorMessages.length > 0) {
+                return fieldErrorMessages.join(' ');
+            }
+        }
+
+        // Standard error message from Apex
+        if (error.body?.message) {
+            return error.body.message;
+        }
+
+        // JavaScript error message
+        if (error.message) {
+            return error.message;
+        }
+
+        // Last fallback
+        return 'An unknown error occurred';
     }
 }

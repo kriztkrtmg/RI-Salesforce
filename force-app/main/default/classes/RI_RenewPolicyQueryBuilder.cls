@@ -108,6 +108,7 @@ public class RI_RenewPolicyQueryBuilder {
     private List<String> getRequiredFields() {
         return new List<String>{
             'AOR_Date__c',
+            'Customer_Service_Representative__c',
             'Billed_Via_Broker__c',
             'Bookroll_Policy__c',
             'Cloned_for_remarketing__c',

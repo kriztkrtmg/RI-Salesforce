@@ -9,6 +9,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_DocumentReminderService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_AccountCustomerTierHandler</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -114,6 +118,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_AutoOpportunity</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_BannerConfigController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -3423,6 +3431,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Years_In_Industry__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Years_of_experience_selling_P_C__c</field>
         <readable>true</readable>
@@ -5295,6 +5308,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Document_Item__c.Agent_Document_Label__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Item__c.Reminder_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Item__c.ESign_Document_URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7965,6 +7988,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Audit_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Carrier_Competitiveness__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -13280,6 +13308,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task_Automation__c.Task_Record_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote_Assist__c.Carrier_Competitiveness__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

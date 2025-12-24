@@ -1,0 +1,126 @@
+<template>
+    <!-- Animation Layer (behind banner) -->
+    <template if:true={showAnimation}>
+        <div class="animation-container">
+            <!-- Animation Message Banner (centered) -->
+            <template if:true={showMessage}>
+                <div class="animation-message">
+                    <div class="banner-container">
+                        <img 
+                            src={animationImageUrl} 
+                            alt={bannerTitle} 
+                            class="animation-banner"
+                            onerror={handleImageError}
+                        />
+                    </div>
+                </div>
+            </template>
+            
+            <!-- Flying Animated Elements -->
+            <template for:each={flyingElements} for:item="element">
+                <div 
+                    key={element.id}
+                    class="flying-element" 
+                    style={element.styleString}>
+                    <img 
+                        src={subImageUrl} 
+                        alt="Flying Element" 
+                        class="flying-image"
+                        onerror={handleImageError}
+                        onload={handleFlyingImageLoad}
+                    />
+                </div>
+            </template>
+            
+            <!-- Falling Snowflakes -->
+            <template for:each={snowflakeElements} for:item="snowflake">
+                <div 
+                    key={snowflake.id}
+                    class="falling-snowflake" 
+                    style={snowflake.styleString}>
+                    ❄️
+                </div>
+            </template>
+            
+            <!-- Falling Ornaments -->
+            <template for:each={ornamentElements} for:item="ornament">
+                <div 
+                    key={ornament.id}
+                    class="falling-ornament" 
+                    style={ornament.styleString}>
+                </div>
+            </template>
+            
+            <!-- Confetti Particles -->
+            <template for:each={confettiParticles} for:item="particle">
+                <div 
+                    key={particle.id}
+                    class="confetti" 
+                    style={particle.styleString}>
+                </div>
+            </template>
+        </div>
+    </template>
+
+    <!-- Main Banner Container -->
+    <template if:true={isVisible}>
+        <template if:true={showTopBanner}>
+            <div class="holiday-banner-container" data-banner-id={bannerDeveloperName}>
+            <div class="banner-content">
+                <!-- Close Button -->
+                <button 
+                    class="close-button" 
+                    onclick={handleClose}
+                    title="Close banner"
+                    aria-label="Close banner">
+                    ×
+                </button>
+
+                <!-- Sub Image (Icon/Logo) - Hidden from static banner, only shown in animation -->
+                <!-- Removed static display - images only appear in animation -->
+
+                <!-- Main Content -->
+                <div class="banner-main-content">
+                    <!-- Banner Title -->
+                    <template if:true={bannerTitle}>
+                        <h2 class="banner-title">{bannerTitle}</h2>
+                    </template>
+
+                    <!-- Banner Message -->
+                    <template if:true={bannerMessage}>
+                        <p class="banner-message">{bannerMessage}</p>
+                    </template>
+                </div>
+
+                <!-- Don't Show Me Again Checkbox - Bottom Right -->
+                <div class="dont-show-again-container">
+                    <label class="dont-show-again-label">
+                        <input 
+                            type="checkbox" 
+                            class="dont-show-again-checkbox"
+                            onchange={handleDontShowAgain}
+                        />
+                        <span class="dont-show-again-text">Don't show this again</span>
+                    </label>
+                </div>
+
+                <!-- Main Image - Hidden from static banner, only shown in animation -->
+                <!-- Removed static display - images only appear in animation -->
+
+                <!-- Banner Indicator (if multiple banners) -->
+                <template if:true={hasMultipleBanners}>
+                    <div class="banner-indicator">
+                        <template for:each={banners} for:item="banner" for:index="index">
+                            <span 
+                                key={banner.DeveloperName}
+                                class="indicator-dot"
+                                data-index={index}
+                            ></span>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+        </template>
+    </template>
+</template>

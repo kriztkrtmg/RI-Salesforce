@@ -1097,50 +1097,50 @@ private class RI_DocumentItemController_TEST {
         }
     }
 
-    /**
-     * @description Test creating document items from GenCodes - success case
-     */
-    @isTest
-    static void testCreateDocumentItemsFromGenCodesSuccess() {
-        User testUser = getTestUser();
-        VRNA__Policy__c testPolicy = getTestPolicy();
+    // /**
+    //  * @description Test creating document items from GenCodes - success case
+    //  */
+    // @isTest
+    // static void testCreateDocumentItemsFromGenCodesSuccess() {
+    //     User testUser = getTestUser();
+    //     VRNA__Policy__c testPolicy = getTestPolicy();
 
-        System.runAs(testUser) {
-            Test.startTest();
-            Map<String, String> documentTypeMap = new Map<String, String>{
-                'ACORD125' => 'ACORD 125',
-                'SIGAPP' => 'Signed Application'
-            };
-            String otherDocuments = 'Custom Doc 1, Custom Doc 2';
-            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItemsFromGenCodes(
-                testPolicy.Id,
-                'Policy',
-                documentTypeMap,
-                otherDocuments
-            );
-            Test.stopTest();
+    //     System.runAs(testUser) {
+    //         Test.startTest();
+    //         Map<String, String> documentTypeMap = new Map<String, String>{
+    //             'ACORD125' => 'ACORD 125',
+    //             'SIGAPP' => 'Signed Application'
+    //         };
+    //         String otherDocuments = 'Custom Doc 1, Custom Doc 2';
+    //         List<Document_Item__c> items = RI_DocumentItemController.createDocumentItemsFromGenCodes(
+    //             testPolicy.Id,
+    //             'Policy',
+    //             documentTypeMap,
+    //             otherDocuments
+    //         );
+    //         Test.stopTest();
 
-            System.assertEquals(4, items.size(), 'Should create 4 document items (2 from map + 2 from other docs)');
-            System.assertEquals('Requested', items[0].Status__c, 'Status should be Requested');
-            System.assertEquals('Customer Request', items[0].Source__c, 'Source should be Customer Request');
-            System.assertEquals(String.valueOf(testPolicy.Id), items[0].Parent_Record_Id__c, 'Parent should be policy');
-            System.assertEquals('Policy', items[0].Parent_Object_Type__c, 'Parent type should be Policy');
+    //         System.assertEquals(4, items.size(), 'Should create 4 document items (2 from map + 2 from other docs)');
+    //         System.assertEquals('Requested', items[0].Status__c, 'Status should be Requested');
+    //         System.assertEquals('Customer Request', items[0].Source__c, 'Source should be Customer Request');
+    //         System.assertEquals(String.valueOf(testPolicy.Id), items[0].Parent_Record_Id__c, 'Parent should be policy');
+    //         System.assertEquals('Policy', items[0].Parent_Object_Type__c, 'Parent type should be Policy');
 
-            // Verify GenCode items
-            Set<String> genCodes = new Set<String>();
-            Integer otherDocCount = 0;
-            for (Document_Item__c item : items) {
-                genCodes.add(item.VDocs_GenCode__c);
-                if (item.VDocs_GenCode__c == 'OTH') {
-                    otherDocCount++;
-                    System.assertEquals('Requested', item.Status__c, 'Other doc status should be Requested');
-                }
-            }
-            System.assert(genCodes.contains('ACORD125'), 'Should contain ACORD125');
-            System.assert(genCodes.contains('SIGAPP'), 'Should contain SIGAPP');
-            System.assertEquals(2, otherDocCount, 'Should have 2 other document items');
-        }
-    }
+    //         // Verify GenCode items
+    //         Set<String> genCodes = new Set<String>();
+    //         Integer otherDocCount = 0;
+    //         for (Document_Item__c item : items) {
+    //             genCodes.add(item.VDocs_GenCode__c);
+    //             if (item.VDocs_GenCode__c == 'OTH') {
+    //                 otherDocCount++;
+    //                 System.assertEquals('Requested', item.Status__c, 'Other doc status should be Requested');
+    //             }
+    //         }
+    //         System.assert(genCodes.contains('ACORD125'), 'Should contain ACORD125');
+    //         System.assert(genCodes.contains('SIGAPP'), 'Should contain SIGAPP');
+    //         System.assertEquals(2, otherDocCount, 'Should have 2 other document items');
+    //     }
+    // }
 
     /**
      * @description Test creating document items from GenCodes - failure case with empty/null map

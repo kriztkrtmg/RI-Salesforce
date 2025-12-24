@@ -108,7 +108,8 @@
                     </div>
 
                     <template lwc:if={isAgencyCodeSectionExpanded}>
-                        <template lwc:if={hasAgencyCodeOptions}>
+                        <div data-section="agency-code">
+                            <template lwc:if={hasAgencyCodeOptions}>
                             <div class="form-section">
                                 <div class="input-wrapper">
                                     <lightning-icon icon-name="utility:search" size="small"
@@ -207,14 +208,23 @@
                             </div>
                         </template>
 
-                        <!-- Manual Agency Code Input Option - Only show if no options available -->
+                        <!-- Manual Agency Code Input - Always available for manual entry -->
                         <template lwc:if={showManualAgencyCodeInput}>
                             <div class="manual-input-section">
-                                <div class="info-hint">
-                                    <lightning-icon icon-name="utility:info" size="x-small"
-                                        class="hint-icon"></lightning-icon>
-                                    <span>No agency codes found.</span>
-                                </div>
+                                <template lwc:if={hasAgencyCodeOptions}>
+                                    <div class="info-hint">
+                                        <lightning-icon icon-name="utility:info" size="x-small"
+                                            class="hint-icon"></lightning-icon>
+                                        <span>Or enter an agency code manually:</span>
+                                    </div>
+                                </template>
+                                <template lwc:else>
+                                    <div class="info-hint">
+                                        <lightning-icon icon-name="utility:info" size="x-small"
+                                            class="hint-icon"></lightning-icon>
+                                        <span>No agency codes found.</span>
+                                    </div>
+                                </template>
                                 <div class="input-wrapper">
                                     <input id="manual-agency-code" type="text" class="form-input"
                                         placeholder="Enter Agency Code ..." value={manualAgencyCode}
@@ -222,6 +232,7 @@
                                 </div>
                             </div>
                         </template>
+                        </div>
                     </template>
                 </div>
 
@@ -240,7 +251,8 @@
                     </div>
 
                     <template lwc:if={isUWContactSectionExpanded}>
-                        <template lwc:if={hasUWContactOptions}>
+                        <div data-section="uw-contact">
+                            <template lwc:if={hasUWContactOptions}>
                             <div class="form-section">
                                 <div class="input-wrapper">
                                     <lightning-icon icon-name="utility:search" size="small"
@@ -348,7 +360,7 @@
                                 <span>Can't find the contact? Create a new one</span>
                             </div>
                             <template lwc:if={showCreateForm}>
-                                <div class="create-form">
+                                <div class="create-form" data-section="create-contact-form">
                                     <div class="create-form-header">
                                         <h4 class="create-form-title">
                                             Create New Underwriting Contact
@@ -371,6 +383,7 @@
                                 <lightning-button variant="neutral" label="Create New Contact" icon-name="utility:add"
                                     onclick={handleToggleCreateForm} class="create-button"></lightning-button>
                             </template>
+                        </div>
                         </div>
                     </template>
                 </div>

@@ -26,11 +26,13 @@
                     preselected-policy-id={preselectedPolicyId}
                     preserved-policy-form-data={preservedPolicyFormData}
                     is-read-only-mode={isReadOnlyMode}
+                    is-in-modal={isInModal}
                     onaccountselectioncomplete={handleAccountSelectionComplete}
                     onaccountselected={handleAccountSelected}
                     onaccountdeselected={handleAccountDeselected}
                     onclearduplicateinfo={handleClearDuplicateInfo}
                     onbackclick={handleBackClick}
+                    onshowerror={handleShowError}
                 ></c-ri-_-account-selection-flow>
             </div>
         </div>
@@ -59,8 +61,10 @@
                 </div>
                 <div class="slds-card__body slds-card__body_inner">
                     <c-ri-_-quick-submission-cao-form
+                        is-in-modal={isInModal}
                         oncaoformcomplete={handleCaoFormComplete}
                         onshowtoast={handleShowToast}
+                        onshowerror={handleShowError}
                         onswitchtoaccountselection={handleSwitchToAccountSelection}
                         onduplicatedata={handleDuplicateData}
                         onlobselected={handleLOBSelected}

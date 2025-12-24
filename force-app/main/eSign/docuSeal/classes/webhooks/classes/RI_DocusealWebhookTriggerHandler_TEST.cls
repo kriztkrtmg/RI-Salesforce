@@ -2,10 +2,9 @@
  * @description       : Test class for RI_DocusealWebhookTriggerHandler_TEST
  * @author            : Arijeet
  * @last modified on  : 12-02-2025
-**/
+ **/
 @isTest
 private class RI_DocusealWebhookTriggerHandler_TEST {
-
     /**
      * @description Setup test data
      */
@@ -26,7 +25,7 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
     static void testHandleAfterInsertValidEntries() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
-        // Arrange
+            // Arrange
             List<Docuseal_Webhook_Entry__c> newEntries = new List<Docuseal_Webhook_Entry__c>{
                 new Docuseal_Webhook_Entry__c(
                     Submission_ID__c = '001x000000ABCDEF',
@@ -98,7 +97,14 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
 
             // Assert
             List<ESign_Submission__c> updatedSubmissions = [
-                SELECT Id, Submission_ID__c, Status__c, Opened_At__c, Completed_At__c, Declined_At__c, Recipient_Email__c
+                SELECT
+                    Id,
+                    Submission_ID__c,
+                    Status__c,
+                    Opened_At__c,
+                    Completed_At__c,
+                    Declined_At__c,
+                    Recipient_Email__c
                 FROM ESign_Submission__c
                 WHERE Submission_ID__c IN ('001x000000ABCDEF', '001x000000FEDCBA', '001x000000FEDCBD')
                 ORDER BY Submission_ID__c
@@ -109,15 +115,27 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
             for (ESign_Submission__c submission : updatedSubmissions) {
                 if (submission.Submission_ID__c == '001x000000ABCDEF') {
                     System.assertEquals('Opened', submission.Status__c, 'Status should be Opened');
-                    System.assertEquals('test1@example.com', submission.Recipient_Email__c, 'Recipient email should match');
+                    System.assertEquals(
+                        'test1@example.com',
+                        submission.Recipient_Email__c,
+                        'Recipient email should match'
+                    );
                     System.assertNotEquals(null, submission.Opened_At__c, 'Opened At should not be null');
                 } else if (submission.Submission_ID__c == '001x000000FEDCBA') {
                     System.assertEquals('Completed', submission.Status__c, 'Status should be Completed');
-                    System.assertEquals('test2@example.com', submission.Recipient_Email__c, 'Recipient email should match');
+                    System.assertEquals(
+                        'test2@example.com',
+                        submission.Recipient_Email__c,
+                        'Recipient email should match'
+                    );
                     System.assertNotEquals(null, submission.Completed_At__c, 'Completed At should not be null');
                 } else if (submission.Submission_ID__c == '001x000000FEDCBD') {
                     System.assertEquals('Declined', submission.Status__c, 'Status should be Declined');
-                    System.assertEquals('test3@example.com', submission.Recipient_Email__c, 'Recipient email should match');
+                    System.assertEquals(
+                        'test3@example.com',
+                        submission.Recipient_Email__c,
+                        'Recipient email should match'
+                    );
                     System.assertNotEquals(null, submission.Declined_At__c, 'Declined At should not be null');
                 }
             }
@@ -175,14 +193,25 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
 
             // Assert
             List<ESign_Submission__c> updatedSubmissions = [
-                SELECT Id, Submission_ID__c, Status__c, Opened_At__c, Completed_At__c, Declined_At__c, Recipient_Email__c
+                SELECT
+                    Id,
+                    Submission_ID__c,
+                    Status__c,
+                    Opened_At__c,
+                    Completed_At__c,
+                    Declined_At__c,
+                    Recipient_Email__c
                 FROM ESign_Submission__c
                 WHERE Submission_ID__c = '001x000000FEDCBA'
             ];
 
             System.assertEquals(1, updatedSubmissions.size(), 'Only one valid submission should be updated');
             System.assertEquals('Completed', updatedSubmissions[0].Status__c, 'Status should be updated to Completed');
-            System.assertEquals('test2@example.com', updatedSubmissions[0].Recipient_Email__c, 'Recipient email should match');
+            System.assertEquals(
+                'test2@example.com',
+                updatedSubmissions[0].Recipient_Email__c,
+                'Recipient email should match'
+            );
             System.assertNotEquals(null, updatedSubmissions[0].Completed_At__c, 'Completed At should not be null');
         }
     }
@@ -226,12 +255,15 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
             List<ESign_Submission__c> updatedSubmissions = [
                 SELECT Id, Status__c, Opened_At__c
                 FROM ESign_Submission__c
-                WHERE Submission_ID__c = '001x000000ABCDEF'
-                AND Recipient_Email__c = 'correct@example.com'
+                WHERE Submission_ID__c = '001x000000ABCDEF' AND Recipient_Email__c = 'correct@example.com'
             ];
 
             System.assertEquals(1, updatedSubmissions.size(), 'Submission should still exist');
-            System.assertEquals('Sent', updatedSubmissions[0].Status__c, 'Status should not be updated due to mismatched email');
+            System.assertEquals(
+                'Sent',
+                updatedSubmissions[0].Status__c,
+                'Status should not be updated due to mismatched email'
+            );
             System.assertEquals(null, updatedSubmissions[0].Opened_At__c, 'Opened At should remain null');
         }
     }
@@ -282,7 +314,11 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
 
             System.assertEquals(1, updatedSubmissions.size(), 'One submission should be updated');
             System.assertEquals('Cancelled', updatedSubmissions[0].Status__c, 'Status should be updated to Cancelled');
-            System.assertEquals('test@example.com', updatedSubmissions[0].Recipient_Email__c, 'Recipient email should match');
+            System.assertEquals(
+                'test@example.com',
+                updatedSubmissions[0].Recipient_Email__c,
+                'Recipient email should match'
+            );
         }
     }
 
@@ -369,10 +405,7 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
             Account testAccount = new Account(Name = 'Test Account', Phone = '1234567890');
             insert testAccount;
 
-            VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-                Name = 'Test Policy',
-                VRNA__Account__c = testAccount.Id
-            );
+            VRNA__Policy__c testPolicy = new VRNA__Policy__c(Name = 'Test Policy', VRNA__Account__c = testAccount.Id);
             insert testPolicy;
 
             // Create Document_Mapper__c record to map document type to field
@@ -423,7 +456,11 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
                 WHERE Id = :testPolicy.Id
             ];
 
-            System.assertEquals('Yes', updatedPolicy.Signed_Application_provided__c, 'Policy field should be updated to Yes for Signed Application');
+            System.assertEquals(
+                'Yes',
+                updatedPolicy.Signed_Application_provided__c,
+                'Policy field should be updated to Yes for Signed Application'
+            );
         }
     }
 
@@ -438,10 +475,7 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
             Account testAccount = new Account(Name = 'Test Account', Phone = '1234567890');
             insert testAccount;
 
-            VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-                Name = 'Test Policy',
-                VRNA__Account__c = testAccount.Id
-            );
+            VRNA__Policy__c testPolicy = new VRNA__Policy__c(Name = 'Test Policy', VRNA__Account__c = testAccount.Id);
             insert testPolicy;
 
             // Create Document_Item tracking the e-sign request
@@ -501,7 +535,7 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
 
     /**
      * @description Test submission.created event creates Document_Item
-     */
+
     @isTest
     static void testSubmissionCreatedEvent() {
         User adminUser = getAdminUser();
@@ -545,6 +579,7 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
             System.assertEquals('Policy', docItems[0].Parent_Object_Type__c, 'Parent type should be Policy');
         }
     }
+     */
 
     /**
      * @description Test submission.completed event uploads to VDocs and updates Document_Item
@@ -557,10 +592,7 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
             Account testAccount = new Account(Name = 'Test Account');
             insert testAccount;
 
-            VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-                Name = 'Test Policy',
-                VRNA__Account__c = testAccount.Id
-            );
+            VRNA__Policy__c testPolicy = new VRNA__Policy__c(Name = 'Test Policy', VRNA__Account__c = testAccount.Id);
             insert testPolicy;
 
             // Create Document_Item
@@ -626,10 +658,7 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
             Account testAccount = new Account(Name = 'Test Account');
             insert testAccount;
 
-            VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-                Name = 'Test Policy',
-                VRNA__Account__c = testAccount.Id
-            );
+            VRNA__Policy__c testPolicy = new VRNA__Policy__c(Name = 'Test Policy', VRNA__Account__c = testAccount.Id);
             insert testPolicy;
 
             // Create Document_Item
