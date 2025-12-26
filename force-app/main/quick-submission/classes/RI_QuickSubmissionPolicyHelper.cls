@@ -39,10 +39,6 @@ public with sharing class RI_QuickSubmissionPolicyHelper {
             if (String.isNotBlank(policyData.policyId)) {
                 policy.Id = policyData.policyId;
             }
-            policy.Policy_Term__c = calculatePolicyTerm(
-                policy.VRNA__Effective_Date__c,
-                policy.VRNA__Expiration_Date__c
-            );
         }
 
         private void setPolicyDates() {
@@ -56,6 +52,11 @@ public with sharing class RI_QuickSubmissionPolicyHelper {
                 if (String.isNotBlank(policyData.policyBoundDate)) {
                     policy.Date_Bound__c = Date.valueOf(policyData.policyBoundDate);
                 }
+                // Calculate Policy Term after dates are set
+                policy.Policy_Term__c = calculatePolicyTerm(
+                    policy.VRNA__Effective_Date__c,
+                    policy.VRNA__Expiration_Date__c
+                );
             } catch (Exception e) {
                 throw new AuraHandledException('Invalid date format. Expected a valid date. Error: ' + e.getMessage());
             }
@@ -136,6 +137,7 @@ public with sharing class RI_QuickSubmissionPolicyHelper {
      * @param policy - Policy record
      * @param isInsert - Whether this is a new insert or an update
      */
+    @SuppressWarnings('PMD.CognitiveComplexity')
     private static void createProposedCarrierIfNeeded(VRNA__Policy__c policy, Boolean isInsert) {
         try {
             // Check if Issuing Carrier and Initial Premium are present
@@ -147,8 +149,10 @@ public with sharing class RI_QuickSubmissionPolicyHelper {
                 return; // Skip creation if required fields are missing
             }
 
-            // For updates, check if there's already a Proposed Carrier with Status = 'Won'
-            if (!isInsert) {
+            // For updates only: check if there's already a Proposed Carrier with Status = 'Won'
+            // For new policies (inserts), there would never be an existing Proposed Carrier
+            Proposed_Carrier__c existingProposedCarrier = null;
+            if (!isInsert && policy.Id != null) {
                 if (!Schema.sObjectType.Proposed_Carrier__c.isAccessible()) {
                     return; // Can't read, skip creation
                 }
@@ -160,28 +164,41 @@ public with sharing class RI_QuickSubmissionPolicyHelper {
                     LIMIT 1
                 ];
 
-                // If there's already a 'Won' status Proposed Carrier, don't create (avoid duplicates)
                 if (!existingProposedCarriers.isEmpty()) {
-                    return;
+                    existingProposedCarrier = existingProposedCarriers[0];
                 }
             }
 
-            // Create Proposed Carrier
-            if (!Schema.sObjectType.Proposed_Carrier__c.isCreateable()) {
-                return; // Can't create, skip
+            // If there's already a 'Won' status Proposed Carrier, update it
+            if (existingProposedCarrier != null) {
+                if (!Schema.sObjectType.Proposed_Carrier__c.isUpdateable()) {
+                    return; // Can't update, skip
+                }
+
+                existingProposedCarrier.Carrier_Name__c = policy.VRNA__Issuing_Carrier__c;
+                existingProposedCarrier.Status__c = 'Won';
+                existingProposedCarrier.Premium__c = policy.VRNA__Initial_Premium_Amount__c;
+                existingProposedCarrier.Policy_Term__c = policy.Policy_Term__c;
+
+                update existingProposedCarrier;
+            } else {
+                // Create new Proposed Carrier
+                if (!Schema.sObjectType.Proposed_Carrier__c.isCreateable()) {
+                    return; // Can't create, skip
+                }
+
+                Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
+                proposedCarrier.Policy__c = policy.Id;
+                proposedCarrier.Carrier_Name__c = policy.VRNA__Issuing_Carrier__c;
+                proposedCarrier.Status__c = 'Won';
+                proposedCarrier.Premium__c = policy.VRNA__Initial_Premium_Amount__c;
+                proposedCarrier.Policy_Term__c = policy.Policy_Term__c;
+
+                insert proposedCarrier;
             }
-
-            Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
-            proposedCarrier.Policy__c = policy.Id;
-            proposedCarrier.Carrier_Name__c = policy.VRNA__Issuing_Carrier__c;
-            proposedCarrier.Status__c = 'Won';
-            proposedCarrier.Premium__c = policy.VRNA__Initial_Premium_Amount__c;
-            proposedCarrier.Policy_Term__c = policy.Policy_Term__c;
-
-            insert proposedCarrier;
         } catch (Exception e) {
             // Log error but don't throw - allow policy creation/update to continue
-            Logger.debug('Error creating Proposed Carrier: ' + e.getMessage());
+            Logger.debug('Error creating/updating Proposed Carrier: ' + e.getMessage());
             Logger.saveLog();
         }
     }
