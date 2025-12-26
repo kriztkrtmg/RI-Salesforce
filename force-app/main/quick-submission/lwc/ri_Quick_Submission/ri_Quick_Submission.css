@@ -202,6 +202,7 @@
 /* Scrollable Content Container */
 .scrollable-content {
     border-radius: 0.25rem;
+    padding-bottom: 2.4rem;
 }
 
 /* Step Content */
