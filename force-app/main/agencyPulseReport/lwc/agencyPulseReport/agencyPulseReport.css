@@ -1,0 +1,163 @@
+/**
+ * @description Styles for Agency Pulse Report LWC Component
+ */
+.chart-container {
+    min-height: 350px;
+    width: 100%;
+}
+
+/* Policies Per Month Chart - Left aligned, smaller width */
+.chart-container-left {
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    height: 300px;
+}
+
+.chart-container-left canvas {
+    max-width: 100%;
+    height: 300px !important;
+}
+
+/* Customer Retention Chart - Smaller size and centered */
+.customer-retention-chart {
+    height: 200px;
+    max-height: 200px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.customer-retention-chart canvas {
+    margin: 0 auto;
+}
+
+.slds-card {
+    margin-bottom: 1rem;
+}
+
+.slds-text-heading_large {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.slds-text-heading_medium {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.slds-text-body_medium {
+    font-size: 1.125rem;
+    line-height: 1.5;
+}
+
+.slds-card__header-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* Content Layout */
+/* Scrollable content */
+.scrollable-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem;
+    max-height: calc(100vh - 300px);
+}
+
+/* Section styling */
+.section-container {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid #e5e5e5;
+}
+
+.section-container:last-child {
+    border-bottom: none;
+}
+
+.section-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #d8dde6;
+}
+
+.section-header h2 {
+    color: #080707;
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.3;
+}
+
+/* Badge styling for benchmarks */
+.slds-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.slds-badge_success {
+    background-color: #04844b;
+    color: white;
+}
+
+.slds-badge_warning {
+    background-color: #fe9339;
+    color: white;
+}
+
+/* Benchmark card styling */
+.benchmark-card {
+    position: relative;
+}
+
+.benchmark-card .slds-card__header {
+    border-bottom: 1px solid #dddbda;
+    padding-bottom: 0.75rem;
+}
+
+.benchmark-card .slds-card__header .slds-col:last-child {
+    text-align: right;
+}
+
+.benchmark-arrow {
+    text-align: center;
+    padding: 0 1rem;
+}
+
+.benchmark-arrow span {
+    color: #080707;
+    font-weight: 700;
+}
+
+/* Table styling */
+.slds-table th {
+    background-color: #f3f2f2;
+    font-weight: 600;
+}
+
+.slds-table td {
+    vertical-align: middle;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .slds-grid {
+        flex-direction: column;
+    }
+    
+    .slds-col {
+        width: 100% !important;
+    }
+    
+    .scrollable-content {
+        max-height: calc(100vh - 450px);
+    }
+}
+
