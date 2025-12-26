@@ -3,21 +3,23 @@
  * @author Auto-generated
  * @group Document Management
  */
-@SuppressWarnings('PMD.ApexCRUDViolation')
+@SuppressWarnings('PMD.ApexCRUDViolation,PMD.ExcessiveParameterList')
 public without sharing class RI_DocumentReminderService {
     private static final String ORG_WIDE_EMAIL = 'donotreply@renegadeinsurance.com';
     private static final String TEMPLATE_NB = 'Document_Request_Reminder_NB';
     private static final String TEMPLATE_RENEWAL = 'Document_Request_Reminder_Renewal';
 
     /**
-     * @description Get reminder information for a document item
-     * @param itemId Document_Item__c ID
+     * @description Get reminder information for document items
+     * @param parentId Parent record ID (Policy, Account, or Submission)
+     * @param parentType Parent object type ('Policy', 'Account', or 'Submission')
+     * @param documentType Document type to check (for getting the specific item's reminder/request date)
      * @return ReminderInfo with reminder date and request date
      */
     @AuraEnabled
-    public static ReminderInfo getReminderInfo(Id itemId) {
-        if (String.isBlank(itemId)) {
-            throw new AuraHandledException('Document item ID is required');
+    public static ReminderInfo getReminderInfo(String parentId, String parentType, String documentType) {
+        if (String.isBlank(parentId) || String.isBlank(parentType) || String.isBlank(documentType)) {
+            throw new AuraHandledException('Parent ID, parent type, and document type are required');
         }
 
         try {
@@ -25,17 +27,46 @@ public without sharing class RI_DocumentReminderService {
                 throw new AuraHandledException('Insufficient permissions to access Document Item records');
             }
 
-            Document_Item__c item = [
+            Date today = Date.today();
+            DateTime startOfToday = DateTime.newInstance(today.year(), today.month(), today.day(), 0, 0, 0);
+            DateTime endOfToday = DateTime.newInstance(today.year(), today.month(), today.day(), 23, 59, 59);
+
+            // First check if ANY document item for this parent was reminded today (regardless of document type)
+            Integer itemsRemindedTodayCount = [
+                SELECT COUNT()
+                FROM Document_Item__c
+                WHERE
+                    Parent_Record_Id__c = :parentId
+                    AND Parent_Object_Type__c = :parentType
+                    AND Reminder_Date__c >= :startOfToday
+                    AND Reminder_Date__c <= :endOfToday
+            ];
+
+            Boolean alreadyRemindedToday = itemsRemindedTodayCount > 0;
+
+            // Get the specific item for this document type to get its reminder/request date for the message
+            List<Document_Item__c> items = [
                 SELECT Id, Reminder_Date__c, Request_Date__c, Document_Type__c
                 FROM Document_Item__c
-                WHERE Id = :itemId
+                WHERE
+                    Parent_Record_Id__c = :parentId
+                    AND Parent_Object_Type__c = :parentType
+                    AND Document_Type__c = :documentType
+                ORDER BY Reminder_Date__c DESC NULLS LAST, Request_Date__c DESC NULLS LAST
                 LIMIT 1
             ];
+
+            if (items.isEmpty()) {
+                throw new AuraHandledException('No document items found');
+            }
+
+            Document_Item__c item = items[0];
 
             ReminderInfo info = new ReminderInfo();
             info.reminderDate = item.Reminder_Date__c;
             info.requestDate = item.Request_Date__c;
             info.documentType = item.Document_Type__c;
+            info.alreadyRemindedToday = alreadyRemindedToday;
 
             return info;
         } catch (Exception e) {
@@ -287,5 +318,7 @@ public without sharing class RI_DocumentReminderService {
         public DateTime requestDate;
         @AuraEnabled
         public String documentType;
+        @AuraEnabled
+        public Boolean alreadyRemindedToday;
     }
 }

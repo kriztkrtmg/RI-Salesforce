@@ -320,7 +320,9 @@ public with sharing class RI_LinkedPolicySummaryController {
             documentsReceived =
                 getStatusCount(documentRequestStatusCounts, 'Received') +
                 getStatusCount(documentRequestStatusCounts, 'E-Sign In Progress') +
-                getStatusCount(documentRequestStatusCounts, 'Waiver In Progress');
+                getStatusCount(documentRequestStatusCounts, 'Waiver In Progress') +
+                getStatusCount(documentRequestStatusCounts, 'E-Sign Completed') +
+                getStatusCount(documentRequestStatusCounts, 'Waiver Completed');
         }
 
         // Map to old status names for backward compatibility with the wrapper class
