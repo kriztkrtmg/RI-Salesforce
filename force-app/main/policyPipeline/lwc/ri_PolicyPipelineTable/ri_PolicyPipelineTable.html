@@ -48,11 +48,23 @@
         </c-sliding-modal>
 
         <!-- Submit Policy Modal -->
-        <c-sliding-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="large">
-            <div class="slds-p-around_medium slds-p-horizontal_large">
-                <c-ri-_-submission-handler record-id={rowId} parent-action-row={actionRow}
-                    onsubmissioncompleted={handleCloseSubmitPolicyModal}>
-                </c-ri-_-submission-handler>
+        <c-sliding-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
+            <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
+                style="overflow-y: auto; max-height: calc(100vh - 4rem); height: 100%;">
+                <template if:true={accountId}>
+                    <c-ri-_-quick-_-submission 
+                        account-id={accountId}
+                        policy-id={rowId}
+                        is-in-modal
+                        onsubmissioncomplete={handleCloseSubmitPolicyModal}>
+                    </c-ri-_-quick-_-submission>
+                </template>
+                <template if:false={accountId}>
+                    <div class="slds-p-around_large slds-text-align_center">
+                        <lightning-spinner alternative-text="Loading account information..." size="medium"></lightning-spinner>
+                        <p class="slds-m-top_medium">Loading account information...</p>
+                    </div>
+                </template>
             </div>
         </c-sliding-modal>
 
