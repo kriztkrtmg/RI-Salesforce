@@ -294,7 +294,7 @@ export default class RiComplianceDocumentsESign extends LightningElement {
     // Generate email subject
     getEmailSubject() {
         try {
-            return `${this.signerName}, ${this.currentUserName} has sent you a ${this.documentType} for signing`;
+            return `${this.currentUserName} has sent you a ${this.documentType} for signing`;
         } catch (error) {
             console.error('Error generating email subject:', error);
             return '';

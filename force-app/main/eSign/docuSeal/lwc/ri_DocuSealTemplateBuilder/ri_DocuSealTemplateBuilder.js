@@ -35,7 +35,8 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @track documentUrl;
     @track templateId;
     @track isLoading = false;
-    @track documentType = 'NA';
+    @track documentType = 'NA'; // Stores the code (VDocs_GenCode__c)
+    @track documentTypeLabel = ''; // Stores the label (Document_Label__c)
     @track selectedDocumentType;
     @track error;
     @track jwtToken;
@@ -153,6 +154,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 if (preselectedOption) {
                     this.selectedDocumentType = preselectedOption.value; // Use GenCode as value
                     this.documentType = preselectedOption.value; // Use GenCode for documentType
+                    this.documentTypeLabel = preselectedOption.label; // Store the label
                 }
             }
         } else if (error) {
@@ -181,6 +183,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             if (preselectedOption && this.selectedDocumentType !== preselectedOption.value) {
                 this.selectedDocumentType = preselectedOption.value;
                 this.documentType = preselectedOption.value;
+                this.documentTypeLabel = preselectedOption.label;
             }
         }
     }
@@ -217,8 +220,14 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         if (this.disableDocumentTypeSelection) {
             return;
         }
-        this.documentType = event.detail.value;
         this.selectedDocumentType = event.detail.value;
+        this.documentType = event.detail.value;
+        
+        // Find and store the label for the selected document type
+        const selectedOption = this.documentTypeOptions.find(opt => opt.value === event.detail.value);
+        if (selectedOption) {
+            this.documentTypeLabel = selectedOption.label;
+        }
     }
 
     handleSignerEmailChange(event){
@@ -358,10 +367,10 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
     getEmailSubject(){
         try{
-            const subject =  this.signerName + ', ' +
-                this.currentUserName +
+            const docTypeDisplay = this.documentTypeLabel || this.documentType;
+            const subject = this.currentUserName +
                 ' has sent you a ' +
-                this.documentType +
+                docTypeDisplay +
                 ' for signing';
             return subject;
         }
@@ -373,10 +382,11 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
     getEmailBody(){
         try{
+            const docTypeDisplay = this.documentTypeLabel || this.documentType;
             const body =
                 'Hi {{submitter.first_name}},\n\n'+
                 'You have been invited to sign the ' +
-                this.documentType + ' by '+
+                docTypeDisplay + ' by '+
                 this.currentUserName.split(' ')[0] +
                 ', your insurance agent at {{account.name}}.\n\n' +
                 `Please review and sign [here](${this.customerPortalUrl}/app/action-page/submission/{submitter.slug}). \n\n` +
@@ -439,7 +449,8 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 composed: true,
                 detail: {
                     success: true,
-                    documentType: this.documentType,
+                    documentType: this.documentType, // Keep code in event
+                    documentTypeLabel: this.documentTypeLabel, // Include label in event
                     submissionId: submissionId,
                     recipientEmail: details.submitters && details.submitters[0] ? details.submitters[0].email : null
                 }
@@ -490,7 +501,8 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         this.isModalOpen = false;
         this.jwtToken = null;
         this.hasScriptLoaded = false; // Reset script load status
-        this.documentType = '';
+        this.documentType = 'NA';
+        this.documentTypeLabel = '';
         this.selectedDocumentType = '';
         // Reset the file input
         const fileInput = this.template.querySelector('lightning-input[type="file"]');
