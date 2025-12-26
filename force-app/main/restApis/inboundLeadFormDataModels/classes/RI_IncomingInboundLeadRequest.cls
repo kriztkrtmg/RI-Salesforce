@@ -610,7 +610,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 policy.VRNA__Branch__c = 'Platform';
             }
 
-            if (this.populateAssignedToForLeadBank) {
+            if (this.populateAssignedToForLeadBank != null && this.populateAssignedToForLeadBank) {
                 policy.Lead_Assigned_To__c = account.OwnerId;
             }
 
@@ -626,7 +626,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
             policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
             policy.VRNA__Account__c = account.Id;
             policy.OwnerId = account.OwnerId;
-            policy.Is_Lead_Bank__c = this.forLeadBankIdentifier;
+            policy.Is_Lead_Bank__c = this.forLeadBankIdentifier != null ? this.forLeadBankIdentifier : false;
 
             insert policy;
         } catch (Exception ex) {

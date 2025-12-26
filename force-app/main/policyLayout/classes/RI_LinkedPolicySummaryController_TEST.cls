@@ -124,7 +124,7 @@ private class RI_LinkedPolicySummaryController_TEST {
             docItem5.VDocs_Document_ID__c = 'TEST-VDOCS-123';
             docItems.add(docItem5);
 
-            // 1 item with E-Sign Completed status (will NOT count as requested or received)
+            // 1 item with E-Sign Completed status (will NOT count as requested, but WILL count as received)
             Document_Item__c docItem6 = new Document_Item__c();
             docItem6.Parent_Record_Id__c = String.valueOf(testPolicy.Id);
             docItem6.Parent_Object_Type__c = 'Policy';
@@ -299,12 +299,12 @@ private class RI_LinkedPolicySummaryController_TEST {
                 result.documentRequestErrorCount,
                 'documentRequestErrorCount should be 0 (not used for Document_Item__c)'
             );
-            // documentRequestCompletedCount now represents documents received (Received, E-Sign In Progress, Waiver In Progress)
-            // We have: 0 items with these statuses in test data
+            // documentRequestCompletedCount now represents documents received (Received, E-Sign In Progress, Waiver In Progress, E-Sign Completed, Waiver Completed)
+            // We have: 1 item with E-Sign Completed status
             System.assertEquals(
-                0,
+                1,
                 result.documentRequestCompletedCount,
-                'Should have 0 received documents (Received, E-Sign In Progress, Waiver In Progress)'
+                'Should have 1 received document (E-Sign Completed counts as received)'
             );
             System.assertEquals(2, result.openTasksCount, 'Should have 2 open tasks (not Completed)');
         }
