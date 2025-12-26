@@ -23,6 +23,8 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     };
     @track actionRow;
     @track selectedPolicies = [];
+    @track accountId;
+    @track rowId;
 
     @track sortBy;
     @track sortDirection;
@@ -280,6 +282,11 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         this.rowId = event.detail.rowId;
         this.actionRow = this.policies.find(policy => policy.Id === event.detail.rowId);
         this.selectedPolicies = [this.policies.find(policy => policy.Id === event.detail.rowId)];
+        
+        // Extract account ID from actionRow - check both relationship and direct field
+        this.accountId = this.actionRow?.VRNA__Account__r?.Id || 
+                        this.actionRow?.VRNA__Account__c || 
+                        null;
 
         switch (event.detail.eventName) {
             case 'documentrequest':
@@ -292,6 +299,12 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 this.handleOpenEsignModal();
                 break;
             case 'submitpolicy':
+                // Ensure accountId is available before opening modal
+                if (!this.accountId) {
+                    console.error('Account ID not found for policy:', this.rowId);
+                    // Optionally show error toast here
+                    break;
+                }
                 this.handleOpenSubmitPolicyModal();
                 break;
             case 'addquote':
