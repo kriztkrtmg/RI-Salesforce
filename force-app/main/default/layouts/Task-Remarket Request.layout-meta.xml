@@ -70,10 +70,6 @@
                 <behavior>Edit</behavior>
                 <field>Remarket_Status__c</field>
             </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>Carrier_Competitiveness__c</field>
-            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>

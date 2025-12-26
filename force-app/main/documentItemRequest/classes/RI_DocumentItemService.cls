@@ -608,7 +608,9 @@ public without sharing class RI_DocumentItemService {
                 'VDocs_Document_ID__c, Uploaded_File_Name__c, Upload_Date__c, ' +
                 'Request_Date__c, Completed_Date__c, Source__c, Notes__c, ' +
                 'ESign_Submission_ID__c, ESign_Document_URL__c, ' +
-                'Cancelled_Date__c, Cancelled_By__c, ' +
+                'Cancelled_Date__c, Cancelled_By__c, Cancelled_By__r.Name, ' +
+                'Reminder_Date__c, LastModifiedDate, CreatedDate, ' +
+                'CreatedBy.Name, CreatedBy.Id, ' +
                 'Parent_Record_Id__c, Parent_Object_Type__c, Parent_Field_API_Name__c ' +
                 'FROM Document_Item__c WHERE ';
 
@@ -687,11 +689,7 @@ public without sharing class RI_DocumentItemService {
             }
 
             String trimmedReason = reasonNote.trim();
-            String currentNotes = existingNotes == null ? '' : existingNotes;
-
-            if (!String.isBlank(currentNotes) && currentNotes.trim() == trimmedReason) {
-                currentNotes = '';
-            }
+            String currentNotes = existingNotes == null ? '' : existingNotes.trim();
 
             String timestamp = DateTime.now().format('MMM,dd yyyy HH:mm:ss');
             String entry = '\n\n[' + timestamp + ' - ' + actionLabel + ': ' + trimmedReason + ']';

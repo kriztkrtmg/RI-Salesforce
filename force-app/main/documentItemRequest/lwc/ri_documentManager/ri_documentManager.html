@@ -193,11 +193,11 @@
                                                             <div class="status-container">
                                                                 <template if:true={doc.isDeleting}>
                                                                     <lightning-spinner
-                                                                        alternative-text="Deleting..."
+                                                                        alternative-text="Loading..."
                                                                         size="x-small"
                                                                         variant="brand"
                                                                     ></lightning-spinner>
-                                                                    <span class="deleting-text">Deleting...</span>
+                                                                    <span class="deleting-text">Loading...</span>
                                                                 </template>
                                                                 <template if:false={doc.isDeleting}>
                                                                     <span class={doc.statusClass}>
@@ -688,6 +688,8 @@
                     record-id={recordId}
                     parent-type={parentType}
                     preselected-gen-codes={selectedRequestGenCodes}
+                    document-items={documentItems}
+                    selected-request-items-by-gen-code={selectedRequestItemsByGenCode}
                     onclose={handleCloseRequestModal}
                     onrequestcreated={handleRequestCreated}
                 ></c-ri_document-request-page>
@@ -719,7 +721,7 @@
             >
                 <div class="notes-modal">
                     <h2 class="modal-title">Document Notes</h2>
-                    <div class="notes-content">{selectedDocumentNotes}</div>
+                    <div class="notes-content slds-text-body_regular" style="white-space: pre-wrap;">{selectedDocumentNotes}</div>
                 </div>
             </c-popup-modal>
         </template>
@@ -789,11 +791,6 @@
                 <div class="reminder-confirm-modal">
                     <h2 class="modal-title-small">Send Reminder</h2>
                     <div class="modal-content-compact">
-                        <template if:true={reminderDocumentItem}>
-                            <p>
-                                <strong>{reminderDocumentItem.name}</strong>
-                            </p>
-                        </template>
                         <p class="slds-m-top_small">
                             {reminderMessage}
                         </p>
@@ -809,7 +806,7 @@
                             label="Yes, Send Reminder"
                             variant="brand"
                             onclick={handleConfirmReminder}
-                            disabled={isLoading}
+                            disabled={isReminderButtonDisabled}
                         ></lightning-button>
                     </div>
                 </div>

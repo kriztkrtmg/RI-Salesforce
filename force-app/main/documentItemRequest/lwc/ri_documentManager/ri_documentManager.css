@@ -152,7 +152,7 @@
 /* Compact modal styles for delete confirmation */
 .modal-content-compact {
   padding: 0;
-  margin: 0.5rem 0 0.75rem 0;
+  margin: 3rem 0 0.75rem 0;
 }
 
 .modal-content-compact p {
