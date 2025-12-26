@@ -23,8 +23,8 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     };
     @track actionRow;
     @track selectedPolicies = [];
-    @track accountId; // Add this line
-    @track rowId; // Add this line if not already present
+    @track accountId;
+    @track rowId;
 
     @track sortBy;
     @track sortDirection;
@@ -303,6 +303,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 if (!this.accountId) {
                     console.error('Account ID not found for policy:', this.rowId);
                     // Optionally show error toast here
+                    break;
                 }
                 this.handleOpenSubmitPolicyModal();
                 break;
