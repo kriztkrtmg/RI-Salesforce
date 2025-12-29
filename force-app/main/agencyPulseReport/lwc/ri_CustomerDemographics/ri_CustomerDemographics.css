@@ -1,0 +1,40 @@
+.section-container {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid #e5e5e5;
+}
+
+.section-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #d8dde6;
+}
+
+.section-header h2 {
+    color: #080707;
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.3;
+}
+
+.customer-retention-chart {
+    height: 200px;
+    max-height: 200px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.customer-retention-chart canvas {
+    margin: 0 auto;
+}
+
+.slds-table th {
+    background-color: #f3f2f2;
+    font-weight: 600;
+}
+
+.slds-table td {
+    vertical-align: middle;
+}

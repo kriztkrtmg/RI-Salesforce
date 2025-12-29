@@ -1,0 +1,113 @@
+<template>
+    <div id="bookOfBusiness" class="section-container">
+        <div class="section-header">
+            <h2 class="slds-text-heading_large">Book of Business</h2>
+        </div>
+        <template if:true={bookOfBusinessData}>
+            <div class="slds-grid slds-gutters slds-p-around_medium">
+                <!-- Top 5 LOB Pie Chart -->
+                <div class="slds-col slds-size_1-of-2">
+                    <div class="slds-card">
+                        <div class="slds-card__header">
+                            <h2 class="slds-card__header-title">Top 5 Lines of Business By Premium</h2>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div data-id="lobPieChart"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top 5 Carriers Pie Chart -->
+                <div class="slds-col slds-size_1-of-2">
+                    <div class="slds-card">
+                        <div class="slds-card__header">
+                            <h2 class="slds-card__header-title">Top 5 Carriers By Premium</h2>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div data-id="carrierPieChart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Policies Per Month Chart -->
+            <div class="slds-p-around_medium">
+                <div class="slds-grid slds-gutters">
+                    <div class="slds-col slds-size_1-of-2">
+                        <div class="slds-card">
+                            <div class="slds-card__header">
+                                <h2 class="slds-card__header-title">Policies Per Month By Type</h2>
+                            </div>
+                            <div class="slds-card__body slds-card__body_inner">
+                                <div data-id="policiesByMonthChart" class="chart-container-left"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Policy Metrics Table -->
+            <template if:true={hasFormattedMetrics}>
+                <div class="slds-p-around_medium">
+                    <div class="slds-card">
+                        <div class="slds-card__header">
+                            <h2 class="slds-card__header-title">Detailed Policy Metrics</h2>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                                <thead>
+                                    <tr class="slds-line-height_reset">
+                                        <th scope="col">Metric</th>
+                                        <th scope="col">Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Total Policies In Force</td>
+                                        <td>{formattedMetrics.Total_Active_Policies__c}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Personal Policies</td>
+                                        <td>{formattedMetrics.Personal_Policies_Count__c}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Commercial Policies</td>
+                                        <td>{formattedMetrics.Commercial_Policies_Count__c}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total Annualized Premium</td>
+                                        <td>{formattedMetrics.Total_Annualized_Premium__c}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Personal Annualized Premium</td>
+                                        <td>{formattedMetrics.Personal_Premium__c}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Commercial Annualized Premium</td>
+                                        <td>{formattedMetrics.Commercial_Premium__c}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>New Policies</td>
+                                        <td>{formattedMetrics.New_Policies_Count__c}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Renewed Policies</td>
+                                        <td>{formattedMetrics.Renew_Policies_Count__c}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Rewritten Policies</td>
+                                        <td>{formattedMetrics.Rewritten_Policies_Count__c}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Cancelled Policies</td>
+                                        <td>{formattedMetrics.Cancelled_Policies__c}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

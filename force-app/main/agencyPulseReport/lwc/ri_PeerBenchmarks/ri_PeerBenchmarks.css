@@ -1,0 +1,59 @@
+.section-container {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid #e5e5e5;
+}
+
+.section-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #d8dde6;
+}
+
+.section-header h2 {
+    color: #080707;
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.3;
+}
+
+.benchmark-card {
+    position: relative;
+}
+
+.benchmark-card .slds-card__header {
+    border-bottom: 1px solid #dddbda;
+    padding-bottom: 0.75rem;
+}
+
+.benchmark-card .slds-card__header .slds-col:last-child {
+    text-align: right;
+}
+
+.benchmark-arrow {
+    text-align: center;
+    padding: 0 1rem;
+}
+
+.benchmark-arrow span {
+    color: #080707;
+    font-weight: 700;
+}
+
+.slds-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.slds-badge_success {
+    background-color: #04844b;
+    color: white;
+}
+
+.slds-badge_warning {
+    background-color: #fe9339;
+    color: white;
+}

@@ -324,4 +324,3 @@ public with sharing class RI_AgencyPulseReportController {
         }
     }
 }
-

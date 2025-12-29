@@ -1,0 +1,157 @@
+<template>
+    <div id="agencyHealth" class="section-container">
+        <div class="section-header">
+            <h2 class="slds-text-heading_large">Agency Health</h2>
+        </div>
+        <template if:true={agencyHealthData}>
+            <!-- Policies Overview -->
+            <div class="slds-p-around_medium">
+                <div class="slds-card">
+                    <div class="slds-card__header slds-grid">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="standard:document" size="small"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <h2 class="slds-card__header-title">
+                                    <span>Policies Overview</span>
+                                </h2>
+                            </div>
+                        </header>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_1-of-3">
+                                <div class="slds-text-heading_large">{agencyHealthData.newPoliciesFormatted}</div>
+                                <div class="slds-text-body_medium">New Policies</div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-3">
+                                <div class="slds-text-heading_large">{agencyHealthData.totalPoliciesFormatted}</div>
+                                <div class="slds-text-body_medium">Total Policies</div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-3">
+                                <div class="slds-text-heading_medium">{agencyHealthData.cancelledPoliciesFormatted}</div>
+                                <div class="slds-text-body_medium">Cancelled Policies</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Overview -->
+            <div class="slds-p-around_medium">
+                <div class="slds-card">
+                    <div class="slds-card__header slds-grid">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="standard:contact" size="small"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <h2 class="slds-card__header-title">
+                                    <span>Customers Overview</span>
+                                </h2>
+                            </div>
+                        </header>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_1-of-3">
+                                <div class="slds-text-heading_large">{agencyHealthData.totalCustomersFormatted}</div>
+                                <div class="slds-text-body_medium">Total Customers</div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-3">
+                                <div class="slds-text-heading_large">{agencyHealthData.newCustomersFormatted}</div>
+                                <div class="slds-text-body_medium">New Customers</div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-3">
+                                <div class="slds-text-heading_medium">{agencyHealthData.lostCustomersFormatted}</div>
+                                <div class="slds-text-body_medium">Lost Customers</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Premium Overview -->
+            <div class="slds-p-around_medium">
+                <div class="slds-card">
+                    <div class="slds-card__header slds-grid">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="standard:currency" size="small"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <h2 class="slds-card__header-title">
+                                    <span>Premium Overview</span>
+                                </h2>
+                            </div>
+                        </header>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-gutters slds-wrap">
+                            <template if:true={agencyHealthData.totalPremiumFormatted}>
+                                <div class="slds-col {premiumColumnClass}">
+                                    <div class="slds-text-heading_medium">{agencyHealthData.totalPremiumFormatted}</div>
+                                    <div class="slds-text-body_medium">Total Premium</div>
+                                </div>
+                            </template>
+                            <template if:true={agencyHealthData.personalPremium}>
+                                <div class="slds-col {premiumColumnClass}">
+                                    <div class="slds-text-heading_medium">{agencyHealthData.personalPremiumFormatted}</div>
+                                    <div class="slds-text-body_medium">Personal Premium</div>
+                                </div>
+                            </template>
+                            <template if:true={agencyHealthData.commercialPremium}>
+                                <div class="slds-col {premiumColumnClass}">
+                                    <div class="slds-text-heading_medium">{agencyHealthData.commercialPremiumFormatted}</div>
+                                    <div class="slds-text-body_medium">Commercial Premium</div>
+                                </div>
+                            </template>
+                            <template if:true={showBenefitsPremium}>
+                                <div class="slds-col {premiumColumnClass}">
+                                    <div class="slds-text-heading_medium">{agencyHealthData.benefitsPremiumFormatted}</div>
+                                    <div class="slds-text-body_medium">Benefits Premium</div>
+                                </div>
+                            </template>
+                            <template if:true={showTruckingPremium}>
+                                <div class="slds-col {premiumColumnClass}">
+                                    <div class="slds-text-heading_medium">{agencyHealthData.truckingPremiumFormatted}</div>
+                                    <div class="slds-text-body_medium">Trucking Premium</div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Line of Business Distribution -->
+            <div class="slds-p-around_medium">
+                <div class="slds-card">
+                    <div class="slds-card__header">
+                        <h2 class="slds-card__header-title">Line of Business Distribution</h2>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-gutters">
+                            <div class="slds-col {lobColumnClass}">
+                                <div class="slds-text-heading_medium">Personal Lines: {agencyHealthData.personalSplitFormatted}</div>
+                            </div>
+                            <div class="slds-col {lobColumnClass}">
+                                <div class="slds-text-heading_medium">Commercial Lines: {agencyHealthData.commercialSplitFormatted}</div>
+                            </div>
+                            <template if:true={showBenefitsSplit}>
+                                <div class="slds-col {lobColumnClass}">
+                                    <div class="slds-text-heading_medium">Benefits Lines: {agencyHealthData.benefitsSplitFormatted}</div>
+                                </div>
+                            </template>
+                            <template if:true={showTruckingSplit}>
+                                <div class="slds-col {lobColumnClass}">
+                                    <div class="slds-text-heading_medium">Trucking Lines: {agencyHealthData.truckingSplitFormatted}</div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

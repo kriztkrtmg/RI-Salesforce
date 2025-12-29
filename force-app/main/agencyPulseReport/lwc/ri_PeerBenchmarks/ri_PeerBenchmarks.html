@@ -1,0 +1,46 @@
+<template>
+    <div id="peerBenchmarks" class="section-container">
+        <div class="section-header">
+            <h2 class="slds-text-heading_large">Peer Benchmarks</h2>
+        </div>
+        <template if:true={peerBenchmarksData}>
+            <div class="slds-grid slds-gutters slds-wrap slds-p-around_medium">
+                <template for:each={peerBenchmarkItems} for:item="benchmark">
+                    <div class="slds-col slds-size_1-of-2" key={benchmark.key}>
+                        <div class="slds-card benchmark-card">
+                            <div class="slds-card__header slds-grid">
+                                <div class="slds-col">
+                                    <h2 class="slds-card__header-title">{benchmark.title}</h2>
+                                </div>
+                                <div class="slds-col slds-no-flex">
+                                    <span class={benchmark.statusClass}>{benchmark.status}</span>
+                                </div>
+                            </div>
+                            <div class="slds-card__body slds-card__body_inner">
+                                <div class="slds-grid slds-gutters slds-grid_align-center">
+                                    <div class="slds-col">
+                                        <div class="slds-text-heading_large">{benchmark.currentValue}</div>
+                                        <div class="slds-text-body_small slds-text-color_weak">September</div>
+                                    </div>
+                                    <div class="slds-col slds-no-flex benchmark-arrow">
+                                        <template if:true={benchmark.isAbove}>
+                                            <span class="slds-text-heading_large">&gt;</span>
+                                        </template>
+                                        <template if:false={benchmark.isAbove}>
+                                            <span class="slds-text-heading_large">&lt;</span>
+                                        </template>
+                                    </div>
+                                    <div class="slds-col">
+                                        <div class="slds-text-heading_large">{benchmark.benchmarkValue}</div>
+                                        <div class="slds-text-body_small slds-text-color_weak">Benchmark</div>
+                                    </div>
+                                </div>
+                                <div class="slds-text-body_small slds-m-top_small slds-text-color_weak">{benchmark.description}</div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
+</template>

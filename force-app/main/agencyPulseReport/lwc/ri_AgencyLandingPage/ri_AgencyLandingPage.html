@@ -1,0 +1,105 @@
+<template>
+    <lightning-card title="Agency Pulse Report" icon-name="standard:report">
+        <!-- Filters -->
+        <div class="slds-p-around_medium">
+            <div class="slds-grid slds-gutters">
+                <div class="slds-col slds-size_1-of-3">
+                    <lightning-combobox
+                        label="Select Branch"
+                        value={selectedBranch}
+                        options={branches}
+                        onchange={handleBranchChange}
+                        placeholder="Select a branch">
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-3">
+                    <lightning-combobox
+                        label="Select Agency"
+                        value={selectedAgency}
+                        options={agencies}
+                        onchange={handleAgencyChange}
+                        placeholder="Select an agency">
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-3">
+                    <div class="slds-grid slds-grid_vertical-align-end">
+                        <div class="slds-col slds-size_1-of-2">
+                            <c-ri-_-export-pdf
+                                selected-branch={selectedBranch}
+                                selected-agency={selectedAgency}
+                                selected-date={selectedDate}
+                                agency-health-data={agencyHealthData}
+                                peer-benchmarks-data={peerBenchmarksData}
+                                customer-demographics-data={customerDemographicsData}
+                                book-of-business-data={bookOfBusinessData}
+                                trends-data={trendsData}
+                                distribution-tables-data={distributionTablesData}
+                                appendix-data={appendixData}>
+                            </c-ri-_-export-pdf>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input
+                                type="date"
+                                label="Snapshot Date"
+                                value={selectedDate}
+                                onchange={handleDateChange}
+                                placeholder="Select a date (optional)">
+                            </lightning-input>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <template if:true={loading}>
+            <div class="slds-align_absolute-center slds-p-around_large">
+                <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Child Components -->
+        <template if:false={loading}>
+            <div class="scrollable-content">
+                <!-- Agency Health -->
+                <c-ri-_-agency-health
+                    agency-health-data={agencyHealthData}>
+                </c-ri-_-agency-health>
+
+                <!-- Peer Benchmarks -->
+                <c-ri-_-peer-benchmarks
+                    peer-benchmarks-data={peerBenchmarksData}>
+                </c-ri-_-peer-benchmarks>
+
+                <!-- Customer Demographics -->
+                <c-ri-_-customer-demographics
+                    customer-demographics-data={customerDemographicsData}
+                    chart-library-loaded={chartLibraryLoaded}>
+                </c-ri-_-customer-demographics>
+
+                <!-- Book of Business -->
+                <c-ri-_-book-of-business
+                    book-of-business-data={bookOfBusinessData}
+                    branch-metrics={branchMetrics}
+                    chart-library-loaded={chartLibraryLoaded}>
+                </c-ri-_-book-of-business>
+
+                <!-- Trends -->
+                <c-ri-_-trends
+                    trends-data={trendsData}
+                    chart-library-loaded={chartLibraryLoaded}>
+                </c-ri-_-trends>
+
+                <!-- Distribution Tables -->
+                <c-ri-_-distribution-tables
+                    distribution-tables-data={distributionTablesData}>
+                </c-ri-_-distribution-tables>
+
+                <!-- Appendix -->
+                <c-ri-_-appendix
+                    appendix-data={appendixData}>
+                </c-ri-_-appendix>
+            </div>
+        </template>
+    </lightning-card>
+</template>

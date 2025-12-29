@@ -1,0 +1,75 @@
+<template>
+    <div id="customerDemographics" class="section-container">
+        <div class="section-header">
+            <h2 class="slds-text-heading_large">Customer Demographics</h2>
+        </div>
+        <template if:true={customerDemographicsData}>
+            <div class="slds-p-around_medium">
+                <!-- Customer Retention Chart -->
+                <div class="slds-card slds-m-bottom_medium">
+                    <div class="slds-card__header">
+                        <h2 class="slds-card__header-title">Customer Retention</h2>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div data-id="customerRetentionChart" class="customer-retention-chart"></div>
+                    </div>
+                </div>
+
+                <!-- Customer Metrics Table -->
+                <div class="slds-card">
+                    <div class="slds-card__header">
+                        <h2 class="slds-card__header-title">Customer Metrics</h2>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                            <thead>
+                                <tr class="slds-line-height_reset">
+                                    <th scope="col">Metric</th>
+                                    <th scope="col">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Average Policies Per Customer</td>
+                                    <td>{customerDemographicsData.policiesPerCustomer}</td>
+                                </tr>
+                                <tr>
+                                    <td>Average Premium Per Customer</td>
+                                    <td>{customerDemographicsData.premiumPerCustomerFormatted}</td>
+                                </tr>
+                                <tr>
+                                    <td>Average Premium Per Policy</td>
+                                    <td>{customerDemographicsData.premiumPerPolicyFormatted}</td>
+                                </tr>
+                                <tr>
+                                    <td>Customer Longevity (years)</td>
+                                    <td>{customerDemographicsData.customerLongevity}</td>
+                                </tr>
+                                <tr>
+                                    <td>Customers With Email Addresses</td>
+                                    <td>{customerDemographicsData.customersWithEmailFormatted}</td>
+                                </tr>
+                                <tr>
+                                    <td>Retained</td>
+                                    <td>{customerDemographicsData.retainedFormatted}</td>
+                                </tr>
+                                <tr>
+                                    <td>Retention Rate</td>
+                                    <td>{customerDemographicsData.retentionRateFormatted}</td>
+                                </tr>
+                                <tr>
+                                    <td>Customers With Personal Policies</td>
+                                    <td>{customerDemographicsData.personalCustomersFormatted}</td>
+                                </tr>
+                                <tr>
+                                    <td>Customers With Commercial Policies</td>
+                                    <td>{customerDemographicsData.commercialCustomersFormatted}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
