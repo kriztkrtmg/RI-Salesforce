@@ -1,0 +1,131 @@
+.modal-form-container {
+    padding: 0;
+    position: relative;
+    min-height: 200px;
+}
+
+/* Selection Screen Styles */
+.selection-container {
+    padding: 0;
+}
+
+.modal-header {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+    color: #191919;
+}
+
+.modal-subtitle {
+    font-size: 0.875rem;
+    color: #706e6b;
+    margin-bottom: 1rem;
+}
+
+.selection-box {
+    background: white;
+    padding: 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.policy-type-selection {
+    width: 100%;
+}
+
+.button-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+}
+
+.next-button {
+    min-width: 100px;
+}
+
+/* Form Screen Styles */
+.form-container {
+    padding: 0;
+}
+
+.slds-form-container {
+    padding: 0;
+}
+
+.slds-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e5e5;
+    margin-top: 1rem;
+}
+
+/* Remove extra spacing in form container */
+.form-container {
+    min-height: auto;
+}
+
+.slds-form-container {
+    max-height: none;
+    overflow: visible;
+}
+
+/* Reduce spacing between form elements */
+.slds-form-element {
+    margin-bottom: 1rem;
+}
+
+.slds-form-element.slds-m-bottom_medium {
+    margin-bottom: 1rem;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(3px);
+    border-radius: 8px;
+    pointer-events: all;
+}
+
+.loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.loading-message {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #706e6b;
+    font-weight: 400;
+}
+
+/* Error Message Container */
+.error-message-container {
+    width: 100%;
+}
+
+.error-message-container .slds-notify {
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+}
+
+.error-message-container h2 {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
