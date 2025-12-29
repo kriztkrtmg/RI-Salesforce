@@ -81,13 +81,13 @@
     align-items: center;
     justify-content: center;
     padding: 4px 16px;
-    background: #F9E4D2;
+    background: #fdf3ce;
     border-radius: 12px;
     font-family: 'Archivo', Arial, sans-serif;
     font-weight: 600;
     font-size: 12px;
     line-height: 16px;
-    color: #9A0A0D;
+    color: #963e21;
     text-transform: capitalize;
 }
 
@@ -344,4 +344,14 @@
 
 .premium-value {
     color: #0A5E0E;
+}
+
+/* Clickable icons */
+.clickable-icon {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.clickable-icon:hover {
+    opacity: 0.7;
 }

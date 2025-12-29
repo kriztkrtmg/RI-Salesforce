@@ -192,8 +192,8 @@
             <div class="detail-item">
                 <div class="detail-label">Account Name</div>
                 <div class="detail-value">
-                    <lightning-icon icon-name="utility:call" size="x-small"></lightning-icon>
-                    <lightning-icon icon-name="utility:email" size="x-small"></lightning-icon>
+                    <lightning-icon icon-name="utility:call" size="x-small" onclick={handleCallClick} class="clickable-icon"></lightning-icon>
+                    <lightning-icon icon-name="utility:email" size="x-small" onclick={handleEmailClick} class="clickable-icon"></lightning-icon>
                     <a href={accountUrl}>{accountName}</a>
                 </div>
             </div>
@@ -240,4 +240,33 @@
             </div>
         </div>
     </div>
+
+    <!-- Call Modal -->
+    <c-popup-modal is-open={isCallModalOpen} onclosemodal={handleCloseCallModal} size="medium">
+        <div class="slds-p-around_medium">
+            <c-ri_-call record-id={accountId} object-api-name="Account"></c-ri_-call>
+        </div>
+    </c-popup-modal>
+
+    <!-- Email Modal -->
+    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="large">
+        <div class="slds-p-around_medium">
+            <c-ri_-email record-id={accountId} object-api-name="Account"></c-ri_-email>
+        </div>
+    </c-popup-modal>
+
+    <!-- Explore Markets Modal -->
+    <c-popup-modal is-open={isExploreMarketsModalOpen} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h2 class="slds-text-heading_large slds-text-color_default">Explore Carrier Options</h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Explore Carrier options below that may write this policy</p>
+            </div>
+            <div class="slds-card slds-p-around_large slds-m-top_medium">
+                <c-ri-_-market-access-table record-id={recordId} rater-available=true show-table-by-default=true onclose={handleCloseExploreMarketsModal}></c-ri-_-market-access-table>
+            </div>
+            <c-ri_quoting-tool-side-pane record-id={recordId} hide-get-quote-banner="true"></c-ri_quoting-tool-side-pane>
+            <c-create-quote-rush-lead record-id={recordId}></c-create-quote-rush-lead>
+        </div>
+    </c-popup-modal>
 </template>

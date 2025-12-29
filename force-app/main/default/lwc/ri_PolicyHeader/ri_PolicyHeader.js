@@ -38,15 +38,21 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     error;
     accountPolicies = [];
     isDropdownOpen = false;
+    isCallModalOpen = false;
+    isEmailModalOpen = false;
+    isExploreMarketsModalOpen = false;
+    accountId;
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
         if (data) {
             this.policyRecord = data;
             this.error = undefined;
+            this.accountId = getFieldValue(this.policyRecord, ACCOUNT_FIELD);
         } else if (error) {
             this.error = error;
             this.policyRecord = undefined;
+            this.accountId = undefined;
         }
     }
 
@@ -361,13 +367,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // Button handlers - PROSPECTIVE
     handleSendIntakeForm() {
-        // Send Outreach Quick Action
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: {
-                url: `/lightning/action/quick/VRNA__Policy__c.Send_Outreach?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${this.recordId}`
-            }
-        });
+        // Navigate to Account's Send Outreach Quick Action
+        if (this.accountId) {
+            this[NavigationMixin.Navigate]({
+                type: 'standard__webPage',
+                attributes: {
+                    url: `/lightning/action/quick/Account.Send_Outreach?objectApiName=Account&context=RECORD_DETAIL&recordId=${this.accountId}`
+                }
+            });
+        }
     }
 
     handleSendProposal() {
@@ -381,13 +389,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handleStartQuoting() {
-        // Open Explore Markets (Market Access Table)
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: {
-                url: `/lightning/action/quick/VRNA__Policy__c.Explore_Markets?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${this.recordId}`
-            }
-        });
+        // Open Explore Markets modal with Market Access Table
+        this.isExploreMarketsModalOpen = true;
     }
 
     handleWon() {
@@ -485,11 +488,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleAcordCancellation() {
         this.isDropdownOpen = false;
-        // Custom Button - navigate to Visualforce page (Veruna_AcordCancellation)
+        // Custom Button - navigate to Visualforce page (VerunaAcordCancellationPage)
         this[NavigationMixin.Navigate]({
             type: 'standard__webPage',
             attributes: {
-                url: `/apex/VRNA__Veruna_AcordCancellation?id=${this.recordId}`
+                url: `/apex/VRNA__VerunaAcordCancellationPage?id=${this.recordId}`
             }
         });
     }
@@ -538,5 +541,27 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                 url: `/lightning/action/quick/VRNA__Policy__c.${actionName}?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${this.recordId}`
             }
         });
+    }
+
+    // Modal handlers for Call and Email
+    handleCallClick() {
+        this.isCallModalOpen = true;
+    }
+
+    handleCloseCallModal() {
+        this.isCallModalOpen = false;
+    }
+
+    handleEmailClick() {
+        this.isEmailModalOpen = true;
+    }
+
+    handleCloseEmailModal() {
+        this.isEmailModalOpen = false;
+    }
+
+    // Modal handler for Explore Markets
+    handleCloseExploreMarketsModal() {
+        this.isExploreMarketsModalOpen = false;
     }
 }
