@@ -251,7 +251,7 @@
     <!-- Email Modal -->
     <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="large">
         <div class="slds-p-around_medium">
-            <c-ri_-email record-id={accountId} object-api-name="Account"></c-ri_-email>
+            <c-ri_-send-email record-id={accountId} embedded-mode="true"></c-ri_-send-email>
         </div>
     </c-popup-modal>
 
@@ -267,6 +267,13 @@
             </div>
             <c-ri_quoting-tool-side-pane record-id={recordId} hide-get-quote-banner="true"></c-ri_quoting-tool-side-pane>
             <c-create-quote-rush-lead record-id={recordId}></c-create-quote-rush-lead>
+        </div>
+    </c-popup-modal>
+
+    <!-- Send Proposal Modal -->
+    <c-popup-modal is-open={isSendProposalModalOpen} onclosemodal={handleCloseSendProposalModal} size="xlarge">
+        <div class="slds-p-around_medium">
+            <c-ri_quick-proposal record-id={recordId}></c-ri_quick-proposal>
         </div>
     </c-popup-modal>
 </template>

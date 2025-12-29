@@ -2,6 +2,9 @@ import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { NavigationMixin } from 'lightning/navigation';
 import getPoliciesForAccount from '@salesforce/apex/RI_ProductOfferingsController.getPoliciesForAccount';
+import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
+import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
+import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
 
 // Policy fields
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
@@ -10,6 +13,8 @@ import EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Effec
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 import ANNUALIZED_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Annualized_Premium__c';
 import INITIAL_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
+import POLICY_ISSUING_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
+import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 
 // Account fields
 import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
@@ -22,6 +27,8 @@ const POLICY_FIELDS = [
     ACCOUNT_FIELD,
     ANNUALIZED_PREMIUM_FIELD,
     INITIAL_PREMIUM_FIELD,
+    POLICY_ISSUING_STATE_FIELD,
+    DEPARTMENT_FIELD,
     'VRNA__Policy__c.VRNA__Account__r.Name',
     'VRNA__Policy__c.VRNA__Account__r.Owner.Name',
     'VRNA__Policy__c.VRNA__Account__r.VRNA__Date_First_Policy_Written__c',
@@ -41,6 +48,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isCallModalOpen = false;
     isEmailModalOpen = false;
     isExploreMarketsModalOpen = false;
+    isSendProposalModalOpen = false;
     accountId;
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
@@ -327,21 +335,33 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showQuoteViaQuoteRush() {
-        // Show for FL Personal lines with QuoteRush permission
-        return false; // Requires additional field checks
+        const issuingState = getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD);
+        const department = getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
+        
+        return issuingState === 'FL' && department === 'Personal' && hasQuoterushVisibility;
     }
 
     get showSyncQuoteRush() {
-        // Show for FL Personal Homeowners/Renters/Condo/Dwelling with QuoteRush permission
-        return false; // Requires additional field checks
+        const issuingState = getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD);
+        const department = getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
+        const policyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD);
+        
+        // Check if policy type is one of: Homeowners, Renters, Condominium, or Dwelling Fire
+        const validPolicyTypes = ['Homeowners', 'Renters', 'Condominium', 'Dwelling Fire'];
+        const isValidPolicyType = validPolicyTypes.includes(policyType);
+        
+        return department === 'Personal' && 
+               issuingState === 'FL' && 
+               hasQuoterushVisibility && 
+               isValidPolicyType;
     }
 
     get showChangeRecordType() {
-        return true; // Controlled by permission in actual implementation
+        return hasChangeRecordTypePermission;
     }
 
     get showDelete() {
-        return true; // Controlled by permission in actual implementation
+        return hasDeleteButtonPermission;
     }
 
     // Dropdown toggle
@@ -379,13 +399,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handleSendProposal() {
-        // Open Quick Proposal LWC
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: {
-                url: `/lightning/cmp/c__ri_quickProposal?c__recordId=${this.recordId}`
-            }
-        });
+        // Open Send Proposal modal
+        this.isSendProposalModalOpen = true;
     }
 
     handleStartQuoting() {
@@ -563,5 +578,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     // Modal handler for Explore Markets
     handleCloseExploreMarketsModal() {
         this.isExploreMarketsModalOpen = false;
+    }
+
+    // Modal handler for Send Proposal
+    handleCloseSendProposalModal() {
+        this.isSendProposalModalOpen = false;
     }
 }
