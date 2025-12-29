@@ -357,7 +357,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showChangeRecordType() {
-        return hasChangeRecordTypePermission;
+        return false;
     }
 
     get showDelete() {
