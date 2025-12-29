@@ -1,0 +1,243 @@
+<template>
+    <div class="policy-header-container">
+        <!-- Top Row: Icon, Policy Info, and Actions -->
+        <div class="header-top-row">
+            <!-- Left: Icon and Policy Info -->
+            <div class="policy-info-section">
+                <!-- Policy Icon -->
+                <div class="policy-icon">
+                    <lightning-icon icon-name="standard:account" size="large"></lightning-icon>
+                </div>
+                
+                <!-- Policy Details -->
+                <div class="policy-details">
+                    <div class="policy-title-row">
+                        <h1 class="policy-title">{policyType}</h1>
+                        <lightning-button-icon 
+                            icon-name="utility:down" 
+                            variant="bare" 
+                            alternative-text="Dropdown">
+                        </lightning-button-icon>
+                    </div>
+                    <div class="policy-meta">
+                        <span class="status-badge">{status}</span>
+                        <span class="effective-date">Effective from {effectiveDate}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Action Buttons -->
+            <div class="action-buttons">
+                <!-- PROSPECTIVE: Send Intake Form (Primary for Pre-Qual/Pending) -->
+                <template if:true={showSendIntakeForm}>
+                    <button class={sendIntakeFormClass} onclick={handleSendIntakeForm}>
+                        Send Intake Form
+                    </button>
+                </template>
+                
+                <!-- PROSPECTIVE: Send Proposal (Primary for Proposal/Quoting) -->
+                <template if:true={showSendProposal}>
+                    <button class={sendProposalClass} onclick={handleSendProposal}>
+                        Send Proposal
+                    </button>
+                </template>
+
+                <!-- WRITTEN: Renew Policy (Primary) -->
+                <template if:true={showRenewPolicy}>
+                    <button class={renewPolicyClass} onclick={handleRenewPolicy}>
+                        Renew Policy
+                    </button>
+                </template>
+
+                <!-- WRITTEN: Remarket (Primary for Cancelled statuses) -->
+                <template if:true={showRemarket}>
+                    <button class={remarketClass} onclick={handleRemarket}>
+                        Remarket
+                    </button>
+                </template>
+
+                <!-- PROSPECTIVE: Start Quoting (Single Button) -->
+                <template if:true={showStartQuoting}>
+                    <button class="btn-primary" onclick={handleStartQuoting}>
+                        Start Quoting
+                    </button>
+                </template>
+
+                <!-- PROSPECTIVE: Won / Lost Group -->
+                <template if:true={isProspective}>
+                    <div class="button-group">
+                        <template if:true={showWon}>
+                            <button class="btn-secondary-left" onclick={handleWon}>
+                                Won
+                            </button>
+                        </template>
+                        
+                        <template if:true={showLost}>
+                            <button class="btn-secondary-right" onclick={handleLost}>
+                                Lost
+                            </button>
+                        </template>
+                    </div>
+                </template>
+
+                <!-- WRITTEN: Policy Change / Issue Documents Group -->
+                <template if:true={isWritten}>
+                    <div class="button-group">
+                        <template if:true={showPolicyChange}>
+                            <button class="btn-secondary-left" onclick={handlePolicyChange}>
+                                Policy Change
+                            </button>
+                        </template>
+                        
+                        <template if:true={showIssueDocuments}>
+                            <button class={issueDocumentsClass} onclick={handleIssueDocuments}>
+                                Issue Documents
+                            </button>
+                        </template>
+                    </div>
+                </template>
+
+                <!-- More Actions Dropdown -->
+                <div class="more-actions">
+                    <button class="btn-more-actions" onclick={toggleDropdown}>
+                        More Actions
+                        <lightning-icon icon-name="utility:down" size="xx-small"></lightning-icon>
+                    </button>
+                    
+                    <!-- Custom Dropdown Menu -->
+                    <template if:true={isDropdownOpen}>
+                        <div class="dropdown-menu">
+                            <!-- Prospective Actions -->
+                            <template if:true={showInsertBilling}>
+                                <button class="dropdown-item" onclick={handleInsertBilling}>
+                                    Insert Billings
+                                </button>
+                            </template>
+                            
+                            <template if:true={showPolicySubmissionRequest}>
+                                <button class="dropdown-item" onclick={handlePolicySubmissionRequest}>
+                                    Policy Submission Request
+                                </button>
+                            </template>
+                            
+                            <template if:true={showSendAgentFeeConsent}>
+                                <button class="dropdown-item" onclick={handleSendAgentFeeConsent}>
+                                    Send Agent Fee Consent Form
+                                </button>
+                            </template>
+                            
+                            <template if:true={showQuoteAssist}>
+                                <button class="dropdown-item" onclick={handleQuoteAssist}>
+                                    Quote Assist
+                                </button>
+                            </template>
+                            
+                            <!-- Written Actions -->
+                            <template if:true={showCreateComplianceTask}>
+                                <button class="dropdown-item" onclick={handleCreateComplianceTask}>
+                                    Create Compliance Task
+                                </button>
+                            </template>
+                            
+                            <template if:true={showClaimPolicy}>
+                                <button class="dropdown-item" onclick={handleClaimPolicy}>
+                                    Claim this Policy
+                                </button>
+                            </template>
+                            
+                            <!-- Common Actions -->
+                            <template if:true={showAcordApplication}>
+                                <button class="dropdown-item" onclick={handleAcordApplication}>
+                                    ACORD Application
+                                </button>
+                            </template>
+                            
+                            <template if:true={showAcordCancellation}>
+                                <button class="dropdown-item" onclick={handleAcordCancellation}>
+                                    ACORD Cancellation
+                                </button>
+                            </template>
+                            
+                            <template if:true={showQuoteViaQuoteRush}>
+                                <button class="dropdown-item" onclick={handleQuoteViaQuoteRush}>
+                                    Quote via QuoteRush
+                                </button>
+                            </template>
+                            
+                            <template if:true={showSyncQuoteRush}>
+                                <button class="dropdown-item" onclick={handleSyncQuoteRush}>
+                                    Sync with QuoteRush
+                                </button>
+                            </template>
+                            
+                            <template if:true={showChangeRecordType}>
+                                <button class="dropdown-item" onclick={handleChangeRecordType}>
+                                    Change Record Type
+                                </button>
+                            </template>
+                            
+                            <template if:true={showDelete}>
+                                <button class="dropdown-item" onclick={handleDelete}>
+                                    Delete
+                                </button>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Account Details -->
+        <div class="detail-row">
+            <div class="detail-item">
+                <div class="detail-label">Account Name</div>
+                <div class="detail-value">
+                    <lightning-icon icon-name="utility:call" size="x-small"></lightning-icon>
+                    <lightning-icon icon-name="utility:email" size="x-small"></lightning-icon>
+                    <a href={accountUrl}>{accountName}</a>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Account Owner</div>
+                <div class="detail-value">
+                    <lightning-avatar size="small" initials={ownerInitials}></lightning-avatar>
+                    <span>{accountOwner}</span>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Tier</div>
+                <div class="detail-value">
+                    <lightning-icon icon-name="utility:fallback" size="x-small"></lightning-icon>
+                    <span class="tier-value">{tier}</span>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Type</div>
+                <div class="detail-value">{recordType}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Lead Source</div>
+                <div class="detail-value">{leadSource}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Customer Since</div>
+                <div class="detail-value">{customerSince}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">Annualized Premium</div>
+                <div class="detail-value premium-value">{annualizedPremium}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">{policiesLabel}</div>
+                <div class="detail-value">{policiesDisplayValue}</div>
+            </div>
+        </div>
+    </div>
+</template>

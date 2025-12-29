@@ -70,12 +70,12 @@ public with sharing class RI_ProductOfferingsController {
     /**
      * @description Retrieves Policies for a given Account or Policy record
      * @param recordId The Account or Policy record ID
-     * @return List of VRNA__Policy__c records with Department information
+     * @return List of VRNA__Policy__c records with Department and RecordType information
      */
     @AuraEnabled(cacheable=true)
     public static List<VRNA__Policy__c> getPoliciesForAccount(Id recordId) {
         return [
-            SELECT Id, Name, VRNA__Account__c, VRNA__Department__c
+            SELECT Id, Name, VRNA__Account__c, VRNA__Department__c, RecordType.Name
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :recordId OR ID = :recordId
             ORDER BY Name
