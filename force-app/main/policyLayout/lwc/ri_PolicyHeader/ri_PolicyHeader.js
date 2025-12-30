@@ -15,6 +15,8 @@ import ANNUALIZED_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__A
 import INITIAL_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
 import POLICY_ISSUING_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.Name';
+import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
 
 // Account fields
 import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
@@ -29,6 +31,8 @@ const POLICY_FIELDS = [
     INITIAL_PREMIUM_FIELD,
     POLICY_ISSUING_STATE_FIELD,
     DEPARTMENT_FIELD,
+    NAME_FIELD,
+    EXPIRATION_DATE_FIELD,
     'VRNA__Policy__c.VRNA__Account__r.Name',
     'VRNA__Policy__c.VRNA__Account__r.Owner.Name',
     'VRNA__Policy__c.VRNA__Account__r.VRNA__Date_First_Policy_Written__c',
@@ -45,10 +49,14 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     error;
     accountPolicies = [];
     isDropdownOpen = false;
+    isPolicyDropdownOpen = false;
     isCallModalOpen = false;
     isEmailModalOpen = false;
     isExploreMarketsModalOpen = false;
     isSendProposalModalOpen = false;
+    isMarkAsLostModalOpen = false;
+    isSubmitPolicyModalOpen = false;
+    isRenewPolicyModalOpen = false;
     accountId;
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
@@ -93,6 +101,27 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             });
         }
         return '-';
+    }
+
+    get expirationDate() {
+        const date = getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD);
+        if (date) {
+            return new Date(date).toLocaleDateString('en-US', { 
+                day: 'numeric', 
+                month: 'long', 
+                year: 'numeric' 
+            });
+        }
+        return '-';
+    }
+
+    get dateLabel() {
+        // For Remarket: show "Expires {date}"
+        // For others: show "Effective from {date}"
+        if (this.isRemarket) {
+            return `Expires ${this.expirationDate}`;
+        }
+        return `Effective from ${this.effectiveDate}`;
     }
 
     get accountName() {
@@ -199,6 +228,23 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return accountId ? `/${accountId}` : '#';
     }
 
+    // Written policies for dropdown
+    get writtenPolicies() {
+        return this.accountPolicies
+            .filter(policy => {
+                const recordTypeName = policy.RecordType?.Name;
+                return recordTypeName && recordTypeName.toLowerCase().includes('written');
+            })
+            .map(policy => ({
+                ...policy,
+                url: `/${policy.Id}`
+            }));
+    }
+
+    get hasWrittenPolicies() {
+        return this.writtenPolicies.length > 0;
+    }
+
     // Helper to check if record type contains text
     get isProspective() {
         const recordTypeName = this.recordType;
@@ -210,25 +256,111 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return recordTypeName && recordTypeName.toLowerCase().includes('written');
     }
 
+    get isRemarket() {
+        const recordTypeName = this.recordType;
+        return recordTypeName && recordTypeName.toLowerCase().includes('remarket');
+    }
+
     // PROSPECTIVE BUTTONS
     get showSendIntakeForm() {
-        return this.isProspective && (this.status === 'Pre-Qualification' || this.status === 'Pending');
+        return this.isProspective && (this.status === 'Pre-Qualification');
     }
 
     get showStartQuoting() {
-        return this.isProspective && (this.status === 'Pre-Qualification' || this.status === 'Pending');
+        // Show for Prospective: Pre-Qualification, Pending, or Quoting
+        // Show for Remarket: Renewal Prep or Policy Review
+        if (this.isProspective) {
+            return this.status === 'Pre-Qualification' || this.status === 'Quoting';
+        }
+        if (this.isRemarket) {
+            return this.status === 'Renewal Prep' || this.status === 'Policy Review';
+        }
+        return false;
     }
 
     get showSendProposal() {
-        return this.isProspective && (this.status === 'Proposal' || this.status === 'Quoting');
+        // Show for Prospective: Proposal or Quoting
+        // Show for Remarket: Quoting, Proposal, or Pending
+        if (this.isProspective) {
+            return this.status === 'Proposal' || this.status === 'Quoting' || this.status === 'Pending';
+        }
+        if (this.isRemarket) {
+            return this.status === 'Quoting' || this.status === 'Proposal' || this.status === 'Pending';
+        }
+        return false;
     }
 
     get showWon() {
-        return this.isProspective && (this.status === 'Proposal' || this.status === 'Quoting' || this.status === 'Pending');
+        // Show for Prospective: Always show
+        // Show for Remarket: Renewal Prep, Policy Review, Quoting, Proposal, or Pending
+        if (this.isProspective) {
+            return true;
+        }
+        if (this.isRemarket) {
+            return this.status === 'Renewal Prep' || 
+                   this.status === 'Policy Review' || 
+                   this.status === 'Quoting' || 
+                   this.status === 'Proposal' || 
+                   this.status === 'Pending';
+        }
+        return false;
     }
 
     get showLost() {
-        return this.isProspective && (this.status === 'Proposal' || this.status === 'Quoting' || this.status === 'Pending');
+        // Show for Prospective: Always show
+        // Show for Remarket: Renewal Prep, Policy Review, Quoting, Proposal, or Pending
+        if (this.isProspective) {
+            return true;
+        }
+        if (this.isRemarket) {
+            return this.status === 'Renewal Prep' || 
+                   this.status === 'Policy Review' || 
+                   this.status === 'Quoting' || 
+                   this.status === 'Proposal' || 
+                   this.status === 'Pending';
+        }
+        return false;
+    }
+
+    // Show Won/Lost group for both Prospective and Remarket
+    get showWonLostGroup() {
+        return this.isProspective || this.isRemarket;
+    }
+
+    // Dynamic button classes based on status and primary action
+    get startQuotingClass() {
+        // For Remarket: Renewal Prep = primary (dark), Policy Review = secondary (white)
+        if (this.isRemarket) {
+            return this.status === 'Renewal Prep' ? 'btn-primary-dark' : 'btn-primary';
+        }
+        // For Prospective: always primary
+        return 'btn-primary';
+    }
+
+    get wonButtonClass() {
+        // For Remarket: Policy Review, Quoting, Proposal, Pending = primary (dark)
+        if (this.isRemarket) {
+            if (this.status === 'Policy Review' || 
+                this.status === 'Quoting' || 
+                this.status === 'Proposal' || 
+                this.status === 'Pending') {
+                return 'btn-secondary-left-dark';
+            }
+            return 'btn-secondary-left';
+        }
+        // For Prospective
+        return 'btn-secondary-left';
+    }
+
+    get lostButtonClass() {
+        // Always secondary right
+        return 'btn-secondary-right';
+    }
+
+    get wonButtonLabel() {
+        // For Remarket: "Mark as Renewed"
+        // For Prospective: "Won"
+        return this.isRemarket ? 'Mark as Renewed' : 'Won';
     }
 
     // WRITTEN BUTTONS
@@ -313,6 +445,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get showQuoteAssist() {
         const excludedStatuses = ['Pending', 'Not Written (Not Sold)', 'Flat Cancelled'];
+        
+        // For Remarket: always show
+        if (this.isRemarket) {
+            return true;
+        }
+        
+        // For Prospective: show except for excluded statuses
         return this.isProspective && !excludedStatuses.includes(this.status);
     }
 
@@ -369,19 +508,35 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isDropdownOpen = !this.isDropdownOpen;
     }
 
+    // Policy dropdown toggle
+    togglePolicyDropdown(event) {
+        event.stopPropagation();
+        this.isPolicyDropdownOpen = !this.isPolicyDropdownOpen;
+    }
+
     // Close dropdown when clicking outside
     connectedCallback() {
         this.template.addEventListener('click', this.handleClickOutside.bind(this));
+        document.addEventListener('click', this.handleDocumentClick.bind(this));
     }
 
     disconnectedCallback() {
         this.template.removeEventListener('click', this.handleClickOutside.bind(this));
+        document.removeEventListener('click', this.handleDocumentClick.bind(this));
     }
 
     handleClickOutside(event) {
         const dropdown = this.template.querySelector('.more-actions');
         if (dropdown && !dropdown.contains(event.target)) {
             this.isDropdownOpen = false;
+        }
+    }
+
+    handleDocumentClick(event) {
+        // Close policy dropdown when clicking outside
+        const policyDropdown = this.template.querySelector('.policy-dropdown');
+        if (policyDropdown && !policyDropdown.contains(event.target)) {
+            this.isPolicyDropdownOpen = false;
         }
     }
 
@@ -409,15 +564,19 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handleWon() {
-        // TODO: Update policy status to Won
-        console.log('Won clicked - recordId:', this.recordId);
-        alert('Won functionality coming soon - will update status to Written (Sold)');
+        // For Remarket record types, open Renew Policy modal
+        // For other record types, open Submit Policy modal
+        const recordTypeName = this.recordType || '';
+        if (recordTypeName.toLowerCase().includes('remarket')) {
+            this.isRenewPolicyModalOpen = true;
+        } else {
+            this.isSubmitPolicyModalOpen = true;
+        }
     }
 
     handleLost() {
-        // TODO: Update policy status to Lost
-        console.log('Lost clicked - recordId:', this.recordId);
-        alert('Lost functionality coming soon - will update status to Not Written (Not Sold)');
+        // Open Mark as Lost modal
+        this.isMarkAsLostModalOpen = true;
     }
 
     // Button handlers - WRITTEN
@@ -583,5 +742,57 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     // Modal handler for Send Proposal
     handleCloseSendProposalModal() {
         this.isSendProposalModalOpen = false;
+    }
+
+    // Modal handler for Mark as Lost
+    handleCloseMarkAsLostModal() {
+        this.isMarkAsLostModalOpen = false;
+    }
+
+    handleMarkAsLost(event) {
+        // Handle the mark as lost event and reload the page
+        this.isMarkAsLostModalOpen = false;
+        // Show success toast and reload
+        setTimeout(() => {
+            window.location.reload();
+        }, 2000);
+    }
+
+    // Modal handler for Submit Policy
+    handleCloseSubmitPolicyModal() {
+        this.isSubmitPolicyModalOpen = false;
+    }
+
+    handleSubmitPolicy() {
+        // Handle the submit policy event and reload the page
+        this.isSubmitPolicyModalOpen = false;
+        setTimeout(() => {
+            window.location.reload();
+        }, 2000);
+    }
+
+    // Modal handler for Renew Policy
+    handleCloseRenewPolicyModal() {
+        this.isRenewPolicyModalOpen = false;
+    }
+
+    handlePolicyRenewed(event) {
+        // Handle the policy renewed event and reload the page
+        const message = event.detail?.message || 'Policy renewed successfully. Reloading page...';
+        this.isRenewPolicyModalOpen = false;
+        // In a real implementation, you would show a toast here
+        setTimeout(() => {
+            window.location.reload();
+        }, 2000);
+    }
+
+    // Get selected policies for Mark as Lost component
+    get selectedPolicies() {
+        const policyData = {
+            Id: this.recordId,
+            Name: getFieldValue(this.policyRecord, NAME_FIELD),
+            VRNA__Expiration_Date__c: getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD)
+        };
+        return [policyData];
     }
 }

@@ -13,15 +13,35 @@
                 <div class="policy-details">
                     <div class="policy-title-row">
                         <h1 class="policy-title">{policyType}</h1>
-                        <lightning-button-icon 
-                            icon-name="utility:down" 
-                            variant="bare" 
-                            alternative-text="Dropdown">
-                        </lightning-button-icon>
+                        <div class="policy-dropdown">
+                            <lightning-button-icon 
+                                icon-name="utility:down" 
+                                variant="bare" 
+                                alternative-text="Show policies"
+                                onclick={togglePolicyDropdown}>
+                            </lightning-button-icon>
+                            
+                            <!-- Policy Dropdown Menu -->
+                            <template if:true={isPolicyDropdownOpen}>
+                                <div class="policy-dropdown-menu">
+                                    <div class="policy-dropdown-header">Written Policies</div>
+                                    <template if:true={hasWrittenPolicies}>
+                                        <template for:each={writtenPolicies} for:item="policy">
+                                            <a key={policy.Id} href={policy.url} class="policy-dropdown-item">
+                                                {policy.Name}
+                                            </a>
+                                        </template>
+                                    </template>
+                                    <template if:false={hasWrittenPolicies}>
+                                        <div class="policy-dropdown-empty">No written policies found</div>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
                     </div>
                     <div class="policy-meta">
                         <span class="status-badge">{status}</span>
-                        <span class="effective-date">Effective from {effectiveDate}</span>
+                        <span class="effective-date">{dateLabel}</span>
                     </div>
                 </div>
             </div>
@@ -30,50 +50,50 @@
             <div class="action-buttons">
                 <!-- PROSPECTIVE: Send Intake Form (Primary for Pre-Qual/Pending) -->
                 <template if:true={showSendIntakeForm}>
-                    <button class={sendIntakeFormClass} onclick={handleSendIntakeForm}>
+                    <button class="btn-primary-dark" onclick={handleSendIntakeForm}>
                         Send Intake Form
                     </button>
                 </template>
                 
-                <!-- PROSPECTIVE: Send Proposal (Primary for Proposal/Quoting) -->
+                <!-- PROSPECTIVE/REMARKET: Send Proposal -->
                 <template if:true={showSendProposal}>
-                    <button class={sendProposalClass} onclick={handleSendProposal}>
+                    <button class="btn-primary-dark" onclick={handleSendProposal}>
                         Send Proposal
                     </button>
                 </template>
 
                 <!-- WRITTEN: Renew Policy (Primary) -->
                 <template if:true={showRenewPolicy}>
-                    <button class={renewPolicyClass} onclick={handleRenewPolicy}>
+                    <button class="btn-primary-dark" onclick={handleRenewPolicy}>
                         Renew Policy
                     </button>
                 </template>
 
                 <!-- WRITTEN: Remarket (Primary for Cancelled statuses) -->
                 <template if:true={showRemarket}>
-                    <button class={remarketClass} onclick={handleRemarket}>
+                    <button class="btn-primary-dark" onclick={handleRemarket}>
                         Remarket
                     </button>
                 </template>
 
-                <!-- PROSPECTIVE: Start Quoting (Single Button) -->
+                <!-- PROSPECTIVE/REMARKET: Start Quoting -->
                 <template if:true={showStartQuoting}>
-                    <button class="btn-primary" onclick={handleStartQuoting}>
+                    <button class={startQuotingClass} onclick={handleStartQuoting}>
                         Start Quoting
                     </button>
                 </template>
 
-                <!-- PROSPECTIVE: Won / Lost Group -->
-                <template if:true={isProspective}>
+                <!-- PROSPECTIVE/REMARKET: Won / Lost Group -->
+                <template if:true={showWonLostGroup}>
                     <div class="button-group">
                         <template if:true={showWon}>
-                            <button class="btn-secondary-left" onclick={handleWon}>
-                                Won
+                            <button class={wonButtonClass} onclick={handleWon}>
+                                {wonButtonLabel}
                             </button>
                         </template>
                         
                         <template if:true={showLost}>
-                            <button class="btn-secondary-right" onclick={handleLost}>
+                            <button class={lostButtonClass} onclick={handleLost}>
                                 Lost
                             </button>
                         </template>
@@ -90,7 +110,7 @@
                         </template>
                         
                         <template if:true={showIssueDocuments}>
-                            <button class={issueDocumentsClass} onclick={handleIssueDocuments}>
+                            <button class="btn-secondary-right" onclick={handleIssueDocuments}>
                                 Issue Documents
                             </button>
                         </template>
@@ -274,6 +294,53 @@
     <c-popup-modal is-open={isSendProposalModalOpen} onclosemodal={handleCloseSendProposalModal} size="xlarge">
         <div class="slds-p-around_medium">
             <c-ri_quick-proposal record-id={recordId}></c-ri_quick-proposal>
+        </div>
+    </c-popup-modal>
+
+    <!-- Mark as Lost Modal -->
+    <c-popup-modal is-open={isMarkAsLostModalOpen} onclosemodal={handleCloseMarkAsLostModal} size="large">
+        <c-ri-_-policy-pipeline-mark-as-lost 
+            selected-policies={selectedPolicies}
+            onmarkaslost={handleMarkAsLost}>
+        </c-ri-_-policy-pipeline-mark-as-lost>
+    </c-popup-modal>
+
+    <!-- Submit Policy (Won) Modal -->
+    <c-popup-modal is-open={isSubmitPolicyModalOpen} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
+            style="overflow-y: auto; max-height: calc(100vh - 4rem); height: 100%;">
+            <template if:true={accountId}>
+                <c-ri-_-quick-_-submission 
+                    account-id={accountId}
+                    policy-id={recordId}
+                    is-in-modal
+                    onsubmissioncomplete={handleSubmitPolicy}>
+                </c-ri-_-quick-_-submission>
+            </template>
+            <template if:false={accountId}>
+                <div class="slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+        </div>
+    </c-popup-modal>
+
+    <!-- Renew Policy Modal (for Remarket record types) -->
+    <c-popup-modal is-open={isRenewPolicyModalOpen} onclosemodal={handleCloseRenewPolicyModal} size="large">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
+            style="overflow-y: auto">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h2 class="slds-text-heading_large slds-text-color_default">Policy Renewal</h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Complete the policy
+                    details to renew to Written (Sold) status</p>
+            </div>
+            <div class="slds-card slds-p-around_large slds-m-top_medium">
+                <c-ri-_renew-policy 
+                    row-id={recordId} 
+                    onclose={handleCloseRenewPolicyModal}
+                    onpolicyrenewed={handlePolicyRenewed}>
+                </c-ri-_renew-policy>
+            </div>
         </div>
     </c-popup-modal>
 </template>

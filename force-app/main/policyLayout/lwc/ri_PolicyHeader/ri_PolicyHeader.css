@@ -69,6 +69,68 @@
     margin: 0;
 }
 
+.policy-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.policy-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+    min-width: 250px;
+    max-width: 400px;
+    background-color: #fff;
+    border: 1px solid #E6E9F0;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    padding: 0;
+    margin-top: 4px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.policy-dropdown-header {
+    padding: 0.75rem 1rem;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #232A40;
+    border-bottom: 1px solid #E6E9F0;
+    background-color: #F3F4F6;
+}
+
+.policy-dropdown-item {
+    display: block;
+    padding: 0.75rem 1rem;
+    color: #232A40;
+    text-decoration: none;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.25;
+    border-bottom: 1px solid #F3F4F6;
+    transition: background-color 0.2s ease;
+}
+
+.policy-dropdown-item:hover {
+    background-color: #F3F4F6;
+    text-decoration: none;
+}
+
+.policy-dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.policy-dropdown-empty {
+    padding: 1rem;
+    text-align: center;
+    color: #6B7280;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 14px;
+    font-style: italic;
+}
+
 .policy-meta {
     display: flex;
     flex-direction: row;
@@ -169,6 +231,25 @@
 
 .btn-secondary-left:hover {
     background: #f5f5f5;
+}
+
+.btn-secondary-left-dark {
+    background: #232A40;
+    border: 1px solid #232A40;
+    border-radius: 8px 0 0 8px;
+    color: #FFFFFF;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    padding: 8px 22px;
+    height: 40px;
+    margin-right: -1px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-secondary-left-dark:hover {
+    background: #1a1f30;
 }
 
 /* When button is alone in group, show full rounded corners */
