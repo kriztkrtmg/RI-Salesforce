@@ -1,0 +1,39 @@
+<template>
+    <div class="invite-container">
+        <!-- Header with Icon -->
+        <div class="invite-header">
+            <lightning-icon icon-name="utility:adduser" size="x-small" class="invite-icon"></lightning-icon>
+            <h3 class="invite-title">Invite to Customer Portal!</h3>
+        </div>
+
+        <!-- Content -->
+        <div class="invite-content">
+            <!-- Status Text -->
+            <template if:true={inviteStatus}>
+                <p class="invite-status">{inviteStatus}</p>
+            </template>
+            <template if:false={inviteStatus}>
+                <p class="invite-status">Not yet invited</p>
+            </template>
+
+            <!-- Send Link Button -->
+            <button class="send-link-btn" onclick={handleSendLink} disabled={isLoading}>
+                <span class="btn-text">{buttonText}</span>
+                <lightning-icon icon-name="utility:forward" size="xx-small" class="btn-icon"></lightning-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- Flow Modal -->
+    <c-popup-modal is-open={showFlowModal} onclosemodal={handleCloseModal} size="auto">
+        <div slot="title">Send Customer Portal Link</div>
+        <div class="modal-content-wrapper">
+            <lightning-flow
+                flow-api-name="Insured_Send_App_Login_Details"
+                flow-input-variables={flowInputVariables}
+                onstatuschange={handleFlowStatusChange}>
+            </lightning-flow>
+        </div>
+    </c-popup-modal>
+</template>
+
