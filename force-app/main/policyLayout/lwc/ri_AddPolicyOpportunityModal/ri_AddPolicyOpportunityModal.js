@@ -1,4 +1,5 @@
-import { LightningElement, api, track, wire } from 'lwc';
+import LightningModal from 'lightning/modal';
+import { api, track, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 import getPolicyRecordTypeId from '@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId';
@@ -9,11 +10,10 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import ACCOUNT_RECORD_TYPE from '@salesforce/schema/Account.Record_Type_Initial__c';
 
-export default class RiAddPolicyOpportunityModal extends LightningElement {
+export default class RiAddPolicyOpportunityModal extends LightningModal {
     @api accountId;
     @api recordId; // Policy ID if creating from policy page
 
-    _isOpen = false;
     @track policyType = ''; // 'new' or 'crosssell'
     @track isCurrentlyInsuredValue = ''; // 'Yes', 'No', or ''
     @track showForm = false; // Controls whether to show selection or form
@@ -33,16 +33,9 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
     @track policyRecordTypeId;
     @track department = '';
 
-    @api
-    get isOpen() {
-        return this._isOpen;
-    }
-    set isOpen(value) {
-        this._isOpen = value;
-        if (value) {
-            // Reset form when modal opens
-            this.resetForm();
-        }
+    connectedCallback() {
+        // Reset form when modal opens
+        this.resetForm();
     }
 
     resetForm() {
@@ -131,12 +124,55 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
         return this.policyType === 'new' ? 'New Policy' : 'Cross-Sell Opportunity';
     }
 
+    get formHeaderLabel() {
+        return `Add ${this.policyTypeLabel}`;
+    }
+
     get isCrossSellSelected() {
         return this.policyType === 'crosssell';
     }
 
     get isNewPolicySelected() {
         return this.policyType === 'new';
+    }
+
+    get isNewPolicyChecked() {
+        return this.policyType === 'new';
+    }
+
+    get isCrossSellChecked() {
+        return this.policyType === 'crosssell';
+    }
+
+    // Dynamic class for New Policy card
+    get newPolicyCardClass() {
+        return this.policyType === 'new' 
+            ? 'selection-card selected' 
+            : 'selection-card';
+    }
+
+    // Dynamic class for Cross-Sell card
+    get crossSellCardClass() {
+        return this.policyType === 'crosssell' 
+            ? 'selection-card selected' 
+            : 'selection-card';
+    }
+
+    // Click handler for New Policy card
+    handleSelectNewPolicy() {
+        this.policyType = 'new';
+        this.isCurrentlyInsuredValue = '';
+        this.formData.expirationDate = '';
+        this.formData.currentPremium = '';
+        this.formData.currentCarrier = '';
+        this.formData.followUpDate = '';
+        this.formErrors = {};
+    }
+
+    // Click handler for Cross-Sell card
+    handleSelectCrossSell() {
+        this.policyType = 'crosssell';
+        this.formErrors = {};
     }
 
     get currentlyInsuredOptions() {
@@ -156,6 +192,10 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
 
     get isNextDisabled() {
         return !this.policyType || this.policyType === '';
+    }
+
+    get modalHeadingId() {
+        return this.showForm ? 'modal-heading-form' : 'modal-heading-selection';
     }
 
     get isSaveDisabled() {
@@ -178,7 +218,8 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
     }
 
     handlePolicyTypeChange(event) {
-        this.policyType = event.detail.value;
+        // Handle both native radio inputs (event.target.value) and lightning-radio-group (event.detail.value)
+        this.policyType = event.target.value || event.detail?.value;
         this.isCurrentlyInsuredValue = '';
         // Clear cross-sell specific fields when switching to new policy
         if (this.policyType === 'new') {
@@ -380,16 +421,14 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
                 const policyId = await createAccountOrPolicy({ accountData });
                 
                 this.showToast('Success', 'Policy created successfully', 'success');
-                this.handleClose();
                 
-                // Dispatch success event to parent
-                this.dispatchEvent(new CustomEvent('saved', {
-                    detail: { 
-                        policyId: policyId,
-                        policyType: this.policyType,
-                        accountId: this.accountId
-                    }
-                }));
+                // Close modal and return result
+                this.close({
+                    saved: true,
+                    policyId: policyId,
+                    policyType: this.policyType,
+                    accountId: this.accountId
+                });
             } else if (this.policyType === 'crosssell') {
                 // Create cross-sell opportunity using RI_ProductOfferingsController.upsertProductOffering
                 const offering = {
@@ -419,17 +458,15 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
                 const result = await upsertProductOffering({ offering: offering });
                 
                 this.showToast('Success', 'Cross-Sell Opportunity created successfully', 'success');
-                this.handleClose();
                 
-                // Dispatch success event to parent
-                this.dispatchEvent(new CustomEvent('saved', {
-                    detail: { 
-                        offeringId: result.Id,
-                        policyId: result.Cross_Sell_Policy__c,
-                        policyType: this.policyType,
-                        accountId: this.accountId
-                    }
-                }));
+                // Close modal and return result
+                this.close({
+                    saved: true,
+                    offeringId: result.Id,
+                    policyId: result.Cross_Sell_Policy__c,
+                    policyType: this.policyType,
+                    accountId: this.accountId
+                });
             }
         } catch (error) {
             console.error('Error saving policy/opportunity:', error);
@@ -461,12 +498,8 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
             this.errorMessageTimeout = null;
         }
         
-        // Reset form
-        this.resetForm();
-        this._isOpen = false;
-        
-        // Dispatch close event to parent (popupModal will handle the closemodal event)
-        this.dispatchEvent(new CustomEvent('close'));
+        // Close the modal
+        this.close();
     }
 
     disconnectedCallback() {

@@ -91,15 +91,6 @@
                 </template>
             </div>
         </div>
-
-    <!-- Add Policy/Opportunity Modal -->
-    <c-ri-_-add-policy-opportunity-modal
-        is-open={isAddPolicyModalOpen}
-        account-id={accountId}
-        record-id={recordId}
-        onclose={handleCloseModal}
-        onsaved={handlePolicySaved}>
-    </c-ri-_-add-policy-opportunity-modal>
     </template>
     <template if:false={accountId}>
         <div class="slds-p-around_medium">

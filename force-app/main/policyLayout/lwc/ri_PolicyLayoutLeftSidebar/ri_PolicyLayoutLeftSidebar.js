@@ -3,6 +3,7 @@ import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { refreshApex } from '@salesforce/apex';
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
+import RiAddPolicyOpportunityModal from 'c/ri_AddPolicyOpportunityModal';
 
 export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     @api recordId; // Current Policy Id
@@ -13,7 +14,6 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     @track allOpportunities = [];
     @track showAllPolicies = false;
     @track showAllOpportunities = false;
-    @track isAddPolicyModalOpen = false;
     wiredDataResult;
 
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD] })
@@ -487,18 +487,18 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     }
 
 
-    handleAddPolicyClick() {
-        this.isAddPolicyModalOpen = true;
-    }
-
-    handleCloseModal() {
-        this.isAddPolicyModalOpen = false;
-    }
-
-    handlePolicySaved(event) {
-        // Refresh data after policy is saved
-        this.refreshData();
-        this.isAddPolicyModalOpen = false;
+    async handleAddPolicyClick() {
+        const result = await RiAddPolicyOpportunityModal.open({
+            label: 'Add Policy/Opportunity',
+            size: 'medium',
+            accountId: this.accountId,
+            recordId: this.recordId
+        });
+        
+        if (result && result.saved) {
+            // Refresh data after policy is saved
+            this.refreshData();
+        }
     }
 
     /**
