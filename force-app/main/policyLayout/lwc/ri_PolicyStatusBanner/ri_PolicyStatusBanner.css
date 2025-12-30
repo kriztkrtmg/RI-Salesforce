@@ -1,3 +1,7 @@
+:host {
+    display: block;
+}
+
 .on-track-tag {
     background-color: #c8e6c9;
     color: #388e3c;
