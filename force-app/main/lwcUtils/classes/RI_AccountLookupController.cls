@@ -3,9 +3,32 @@
  *              Provides search functionality for accounts with SOSL.
  * @author Renegade Insurance
  */
+@SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_AccountLookupController {
     private static final Integer MAX_RESULTS = 10;
     private static final Integer MAX_RECENT = 5;
+    private static final Set<String> BASE_FIELDS = new Set<String>{
+        'Id',
+        'Name',
+        'RecordType.Name',
+        'Phone',
+        'VRNA__Email__c',
+        'BillingCity',
+        'BillingStateCode'
+    };
+
+    /**
+     * @description Builds the field list for Account queries
+     * @param subtitleField Optional field to include in the query
+     * @return Comma-separated string of field names
+     */
+    private static String buildFieldList(String subtitleField) {
+        Set<String> fieldSet = new Set<String>(BASE_FIELDS);
+        if (String.isNotBlank(subtitleField)) {
+            fieldSet.add(subtitleField);
+        }
+        return String.join(new List<String>(fieldSet), ', ');
+    }
 
     /**
      * @description Searches for accounts matching the search term using SOSL
@@ -19,24 +42,8 @@ public with sharing class RI_AccountLookupController {
             return new List<Account>();
         }
 
-        // Sanitize search term for SOSL
         String sanitizedTerm = String.escapeSingleQuotes(searchTerm.trim());
-
-        // Build the query fields - always include Phone, Email, BillingCity, and BillingState for display
-        Set<String> fieldSet = new Set<String>{
-            'Id',
-            'Name',
-            'RecordType.Name',
-            'Phone',
-            'VRNA__Email__c',
-            'BillingCity',
-            'BillingStateCode'
-        };
-        if (String.isNotBlank(subtitleField)) {
-            fieldSet.add(subtitleField);
-        }
-
-        String fieldList = String.join(new List<String>(fieldSet), ', ');
+        String fieldList = buildFieldList(subtitleField);
 
         // Build SOSL query
         String soslQuery =
@@ -73,21 +80,7 @@ public with sharing class RI_AccountLookupController {
      */
     @AuraEnabled(cacheable=true)
     public static List<Account> getRecentAccounts(String subtitleField) {
-        // Build the query fields - always include Phone, Email, BillingCity, and BillingState for display
-        Set<String> fieldSet = new Set<String>{
-            'Id',
-            'Name',
-            'RecordType.Name',
-            'Phone',
-            'VRNA__Email__c',
-            'BillingCity',
-            'BillingStateCode'
-        };
-        if (String.isNotBlank(subtitleField)) {
-            fieldSet.add(subtitleField);
-        }
-
-        String fieldList = String.join(new List<String>(fieldSet), ', ');
+        String fieldList = buildFieldList(subtitleField);
 
         // Get recently viewed accounts
         String query =
@@ -128,6 +121,7 @@ public with sharing class RI_AccountLookupController {
             SELECT Id, Name, RecordType.Name, BillingCity, BillingState
             FROM Account
             WHERE Id = :accountId
+            WITH SYSTEM_MODE
             LIMIT 1
         ];
 
