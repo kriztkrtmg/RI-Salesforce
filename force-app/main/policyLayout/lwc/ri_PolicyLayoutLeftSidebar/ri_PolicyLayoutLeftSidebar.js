@@ -1,0 +1,478 @@
+import { LightningElement, api, wire, track } from 'lwc';
+import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
+import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
+import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
+
+export default class RiPolicyLayoutLeftSidebar extends LightningElement {
+    @api recordId; // Current Policy Id
+    @track accountId;
+    @track policies = [];
+    @track allPolicies = [];
+    @track opportunities = [];
+    @track allOpportunities = [];
+    @track showAllPolicies = false;
+    @track showAllOpportunities = false;
+    @track isAddPolicyModalOpen = false;
+    wiredDataResult;
+
+    @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD] })
+    wiredPolicy({ error, data }) {
+        if (data) {
+            this.accountId = getFieldValue(data, ACCOUNT_FIELD);
+        } else if (error) {
+            console.error('Error retrieving accountId from policy:', error);
+            this.accountId = undefined;
+        }
+    }
+
+    @track isLoading = false;
+
+    @wire(getRawPolicies, { accountId: '$accountId' })
+    wiredData(result) {
+        this.wiredDataResult = result;
+        
+        if (result.data) {
+            // Process raw policies in JavaScript - categorize, set status, and sort
+            const categorized = this.categorizePolicies(result.data || []);
+            
+            // Store all processed policies and opportunities
+            this.allPolicies = this.processPolicies(categorized.policies || []);
+            this.allOpportunities = this.processOpportunities(categorized.opportunities || []);
+            
+            // Initially show only first 2 items
+            this.showAllPolicies = false;
+            this.showAllOpportunities = false;
+            this.updateDisplayedItems();
+            
+            this.isLoading = false;
+        } else if (result.error) {
+            console.error('Error fetching data:', result.error);
+            console.error('Error details:', JSON.stringify(result.error, null, 2));
+            this.policies = [];
+            this.opportunities = [];
+            this.isLoading = false;
+        } else {
+            this.isLoading = true;
+        }
+    }
+
+    // Constants matching Apex
+    EXPIRING_DAYS_THRESHOLD = 30;
+    STATUS_EXPIRING = 'Expiring';
+    STATUS_ACTIVE = 'Active';
+    STATUS_EXPIRED = 'Expired';
+
+    /**
+     * Categorizes policies into policies, opportunities, and policy info (moved from Apex)
+     */
+    categorizePolicies(allPolicies) {
+        const policies = [];
+        const opportunities = [];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        for (const policy of allPolicies) {
+            const recordTypeDevName = policy.RecordType?.DeveloperName || '';
+            const display = this.createPolicyDisplay(policy);
+
+            // Process as policy if it matches criteria
+            if (this.isWrittenPolicy(policy, recordTypeDevName)) {
+                // Only set status based on expiration if not already cancelled
+                const originalStatus = policy.VRNA__Status__c || '';
+                if (originalStatus === 'Cancelled' || originalStatus === 'Flat Cancelled') {
+                    // Preserve cancelled status - don't override it
+                    display.status = originalStatus;
+                } else {
+                    // Set status based on expiration date for non-cancelled policies
+                    this.setPolicyStatus(display, policy, today);
+                }
+                policies.push(display);
+            }
+            // Process as opportunity if it matches criteria
+            else if (this.isProspectiveOpportunity(recordTypeDevName)) {
+                opportunities.push(display);
+            }
+        }
+
+        // Sort policies: Active/Expiring first, then Expired
+        policies.sort((p1, p2) => this.comparePoliciesByStatusAndExpiration(p1, p2));
+        
+        // Sort opportunities by effective date DESC (newest effective dates first)
+        opportunities.sort((o1, o2) => this.compareDatesDesc(o1.effectiveDate, o2.effectiveDate));
+
+        return { policies, opportunities, policyInfo: [] };
+    }
+
+    /**
+     * Creates a PolicyDisplay object from a policy record
+     */
+    createPolicyDisplay(policy) {
+        let policyType = policy.VRNA__Policy_Type__c || '';
+        if (policy.VRNA__Package_Type__c && policy.VRNA__Package_Type__c !== 'MonoLine') {
+            policyType = `${policy.VRNA__Package_Type__c} - ${policyType}`;
+        }
+
+        return {
+            id: policy.Id,
+            name: policy.Name,
+            policyType: policyType,
+            status: policy.VRNA__Status__c || '',
+            effectiveDate: policy.VRNA__Effective_Date__c || null,
+            expirationDate: policy.VRNA__Expiration_Date__c || null,
+            cancellationDate: policy.VRNA__Cancellation_Date__c || null,
+            targetPremium: policy.VRNA__Target_Premium__c || 0,
+            initialPremium: policy.VRNA__Initial_Premium_Amount__c || 0,
+            currentAnnualPremium: policy.VRNA__Current_Annual_Premium__c || 0,
+            link: `/${policy.Id}`, // Relative URL works in Salesforce
+            quoteCount: 0,
+            documentRequestCount: 0,
+            claimCount: 0,
+            changeRequestCount: 0,
+            openTasksCount: 0,
+            crossSell: policy.Cross_Sell__c || false
+        };
+    }
+
+    /**
+     * Determines if a policy should be shown in Policies section
+     */
+    isWrittenPolicy(policy, recordTypeDevName) {
+        if (!recordTypeDevName) {
+            return false;
+        }
+        
+        // Check if it's a Written record type (these are active policies) - show all regardless of status
+        if (recordTypeDevName.startsWith('Written')) {
+            return true;
+        }
+        
+        // Check if it's Remarket record type with Written (Sold) status
+        if (recordTypeDevName.startsWith('Remarket')) {
+            return this.hasWrittenSoldStatus(policy);
+        }
+        
+        return false;
+    }
+
+    /**
+     * Checks if policy has Written (Sold) status
+     */
+    hasWrittenSoldStatus(policy) {
+        if (!policy.VRNA__Status__c) {
+            return false;
+        }
+        const status = policy.VRNA__Status__c;
+        return status.includes('Written') || 
+               status === 'Active' || 
+               status === 'In Effect' ||
+               status === 'New';
+    }
+
+    /**
+     * Checks if record type is Prospective
+     */
+    isProspectiveOpportunity(recordTypeDevName) {
+        return recordTypeDevName && recordTypeDevName.startsWith('Prospective');
+    }
+
+    /**
+     * Sets the status for a policy display (Expired, Expiring, or Active)
+     */
+    setPolicyStatus(display, policy, today) {
+        if (this.isPolicyExpired(policy, today)) {
+            display.status = this.STATUS_EXPIRED;
+        } else if (this.isPolicyExpiring(policy, today)) {
+            display.status = this.STATUS_EXPIRING;
+        } else {
+            display.status = this.STATUS_ACTIVE;
+        }
+    }
+
+    /**
+     * Determines if a policy is expired (expiration date is in the past)
+     */
+    isPolicyExpired(policy, today) {
+        if (!policy.VRNA__Expiration_Date__c) {
+            return false;
+        }
+        const expDate = new Date(policy.VRNA__Expiration_Date__c);
+        expDate.setHours(0, 0, 0, 0);
+        return expDate < today;
+    }
+
+    /**
+     * Determines if a policy is expiring within the threshold (30 days)
+     */
+    isPolicyExpiring(policy, today) {
+        if (!policy.VRNA__Expiration_Date__c) {
+            return false;
+        }
+        const expDate = new Date(policy.VRNA__Expiration_Date__c);
+        expDate.setHours(0, 0, 0, 0);
+        const thresholdDate = new Date(today);
+        thresholdDate.setDate(thresholdDate.getDate() + this.EXPIRING_DAYS_THRESHOLD);
+        return expDate >= today && expDate <= thresholdDate;
+    }
+
+    /**
+     * Gets status priority for sorting (lower number = higher priority)
+     */
+    getStatusPriority(status) {
+        if (status === this.STATUS_ACTIVE) {
+            return 1; // Active comes first
+        }
+        if (status === this.STATUS_EXPIRING) {
+            return 2; // Expiring comes second
+        }
+        if (status === this.STATUS_EXPIRED) {
+            return 3; // Expired comes last
+        }
+        return 4; // Other statuses come after expired
+    }
+
+    /**
+     * Compares two dates for ASC sorting (oldest first)
+     */
+    compareDatesAsc(date1, date2) {
+        if (!date1) {
+            return date2 ? 1 : 0;
+        }
+        if (!date2) {
+            return -1;
+        }
+        const d1 = new Date(date1);
+        const d2 = new Date(date2);
+        return d1 < d2 ? -1 : (d1 > d2 ? 1 : 0);
+    }
+
+    /**
+     * Compares two dates for DESC sorting (newest first)
+     */
+    compareDatesDesc(date1, date2) {
+        if (!date1) {
+            return date2 ? 1 : 0;
+        }
+        if (!date2) {
+            return -1;
+        }
+        const d1 = new Date(date1);
+        const d2 = new Date(date2);
+        return d2 > d1 ? -1 : (d2 < d1 ? 1 : 0);
+    }
+
+    /**
+     * Comparator to sort policies by status priority, then expiration date
+     */
+    comparePoliciesByStatusAndExpiration(p1, p2) {
+        // First, compare by status priority
+        const priority1 = this.getStatusPriority(p1.status);
+        const priority2 = this.getStatusPriority(p2.status);
+        
+        if (priority1 !== priority2) {
+            return priority1 < priority2 ? -1 : 1;
+        }
+        
+        // Same status priority - sort by expiration date
+        // For Active (priority 1) and Expiring (priority 2): ASC (soonest to expire first)
+        // For Expired (priority 3): DESC (most recently expired first)
+        if (priority1 === 1 || priority1 === 2) {
+            // Active or Expiring: sort ASC (soonest expiration first)
+            return this.compareDatesAsc(p1.expirationDate, p2.expirationDate);
+        } else {
+            // Expired: sort DESC (most recently expired first)
+            return this.compareDatesDesc(p1.expirationDate, p2.expirationDate);
+        }
+    }
+
+    /**
+     * Extracts the base policy type from a policyType string
+     * If policyType is "Package - Homeowners", returns "Homeowners"
+     * If policyType is "Homeowners", returns "Homeowners"
+     */
+    getBasePolicyType(policyType) {
+        if (!policyType) {
+            return '';
+        }
+        // If policyType contains " - ", extract the part after it
+        const parts = policyType.split(' - ');
+        return parts.length > 1 ? parts[parts.length - 1] : policyType;
+    }
+
+    processPolicies(policies) {
+        return policies.map(policy => {
+            const statusTag = this.getStatusTag(policy.status);
+            // For cancelled or flat cancelled policies, show cancellation date instead of expiration date
+            const isCancelled = policy.status === 'Cancelled' || policy.status === 'Flat Cancelled';
+            let dateText = '';
+            if (isCancelled) {
+                // Show cancellation date if available, otherwise show expiration date as fallback
+                if (policy.cancellationDate) {
+                    dateText = this.getCancellationText(policy.cancellationDate);
+                } else if (policy.expirationDate) {
+                    // Fallback to expiration date if cancellation date is not available
+                    dateText = this.getExpirationText(policy.expirationDate);
+                }
+            } else {
+                dateText = this.getExpirationText(policy.expirationDate);
+            }
+            
+            return {
+                ...policy,
+                displayPolicyType: this.getBasePolicyType(policy.policyType),
+                statusTag: statusTag,
+                statusTagStyle: `background-color: ${statusTag.bgColor}; color: ${statusTag.textColor};`,
+                expirationText: dateText
+            };
+        });
+    }
+
+    processOpportunities(opportunities) {
+        return opportunities.map(opp => {
+            const statusTag = this.getStatusTag(opp.status);
+            const crossSellTag = opp.crossSell ? { label: 'Cross-Sell', bgColor: '#FCE4EC', textColor: '#C2185B' } : null;
+            return {
+                ...opp,
+                displayPolicyType: this.getBasePolicyType(opp.policyType),
+                statusTag: statusTag,
+                statusTagStyle: `background-color: ${statusTag.bgColor}; color: ${statusTag.textColor};`,
+                effectiveText: this.getEffectiveText(opp.effectiveDate),
+                crossSellTag: crossSellTag,
+                crossSellTagStyle: crossSellTag ? `background-color: ${crossSellTag.bgColor}; color: ${crossSellTag.textColor};` : null
+            };
+        });
+    }
+
+    updateDisplayedItems() {
+        // Update displayed policies based on showAllPolicies flag
+        if (this.showAllPolicies) {
+            this.policies = this.allPolicies;
+        } else {
+            this.policies = this.allPolicies.slice(0, 2);
+        }
+
+        // Update displayed opportunities based on showAllOpportunities flag
+        if (this.showAllOpportunities) {
+            this.opportunities = this.allOpportunities;
+        } else {
+            this.opportunities = this.allOpportunities.slice(0, 2);
+        }
+    }
+
+    getStatusTag(status) {
+        const statusMap = {
+            'Active': { label: 'Active', bgColor: '#D4FAD4', textColor: '#0A5E0E' },
+            'Expiring': { label: 'Expiring', bgColor: '#F9E4D2', textColor: '#9A0A0D' },
+            'Expired': { label: 'Expired', bgColor: '#E8E8E8', textColor: '#706E6B' },
+            'Cancelled': { label: 'Cancelled', bgColor: '#E3F2FD', textColor: '#1565C0' },
+            'Flat Cancelled': { label: 'Flat Cancelled', bgColor: '#E3F2FD', textColor: '#1565C0' },
+            'Pre-Qualification': { label: 'Pre-Qualification', bgColor: '#F9E4D2', textColor: '#9A0A0D' },
+            'Quoting': { label: 'Quoting', bgColor: '#FCF2CF', textColor: '#914123' },
+            'Proposal': { label: 'Proposal', bgColor: '#FCF2CF', textColor: '#914123' },
+            'Pending': { label: 'Pending', bgColor: '#FCF2CF', textColor: '#914123' }
+        };
+        return statusMap[status] || { label: status, bgColor: '#F5F7FC', textColor: '#191919' };
+    }
+
+    getExpirationText(expirationDate) {
+        if (!expirationDate) return '';
+        const expDate = new Date(expirationDate);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        expDate.setHours(0, 0, 0, 0);
+        const diffTime = expDate - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays < 0) {
+            return `Expired ${Math.abs(diffDays)} days ago`;
+        } else if (diffDays === 0) {
+            return 'Expires today';
+        } else if (diffDays <= 30) {
+            return `Expires in ${diffDays} days`;
+        } else {
+            return `Expires ${this.formatDate(expirationDate)}`;
+        }
+    }
+
+    getEffectiveText(effectiveDate) {
+        if (!effectiveDate) return '';
+        return `Effective ${this.formatDate(effectiveDate)}`;
+    }
+
+    getCancellationText(cancellationDate) {
+        if (!cancellationDate) return '';
+        return `Cancelled ${this.formatDate(cancellationDate)}`;
+    }
+
+    formatDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const year = date.getFullYear();
+        return `${day} ${month}, ${year}`;
+    }
+
+    handleViewMorePolicies() {
+        // Toggle between showing 2 and showing all policies
+        this.showAllPolicies = !this.showAllPolicies;
+        this.updateDisplayedItems();
+    }
+
+    handleViewMoreOpportunities() {
+        // Toggle between showing 2 and showing all opportunities
+        this.showAllOpportunities = !this.showAllOpportunities;
+        this.updateDisplayedItems();
+    }
+
+    get policiesViewMoreText() {
+        return this.showAllPolicies ? 'Show less' : 'View more';
+    }
+
+    get opportunitiesViewMoreText() {
+        return this.showAllOpportunities ? 'Show less' : 'View more';
+    }
+
+    get hasMorePolicies() {
+        return this.allPolicies.length > 2;
+    }
+
+    get hasMoreOpportunities() {
+        return this.allOpportunities.length > 2;
+    }
+
+    async refreshData() {
+        try {
+            await refreshApex(this.wiredDataResult);
+        } catch (error) {
+            console.error('Error refreshing data:', error);
+        }
+    }
+
+
+    handleAddPolicyClick() {
+        this.isAddPolicyModalOpen = true;
+    }
+
+    handleCloseModal() {
+        this.isAddPolicyModalOpen = false;
+    }
+
+    handlePolicySaved(event) {
+        // Refresh data after policy is saved
+        this.refreshData();
+        this.isAddPolicyModalOpen = false;
+    }
+
+    /**
+     * Navigates to the policy record page in a new tab
+     * @param {Event} event - The click event
+     */
+    handlePolicyTypeClick(event) {
+        const policyId = event.currentTarget.dataset.policyId;
+        if (policyId) {
+            // Open policy page in a new tab
+            window.open(`/${policyId}`, '_blank');
+        }
+    }
+}

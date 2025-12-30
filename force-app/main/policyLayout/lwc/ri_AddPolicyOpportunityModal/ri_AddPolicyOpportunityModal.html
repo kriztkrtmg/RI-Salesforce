@@ -1,0 +1,217 @@
+<template>
+    <c-popup-modal is-open={isOpen} onclosemodal={handleClose} size="auto">
+        <!-- Loading Overlay -->
+        <template if:true={isLoading}>
+            <div class="loading-overlay">
+                <div class="loading-content">
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                    <p class="loading-message">Please wait... saving your details...</p>
+                </div>
+            </div>
+        </template>
+        <div class="modal-form-container">
+            <!-- Step 1: Selection Screen -->
+            <template if:false={showForm}>
+                <div class="selection-container">
+                    <h2 class="modal-header">Add Policy/Opportunity</h2>
+                    <p class="modal-subtitle">Choose the type of policy or opportunity you want to add</p>
+                    
+                    <div class="selection-box">
+                        <lightning-radio-group
+                            label="Is this policy currently insured elsewhere?"
+                            options={policyTypeOptions}
+                            value={policyType}
+                            name="policyType"
+                            onchange={handlePolicyTypeChange}
+                            type="button"
+                            class="policy-type-selection">
+                        </lightning-radio-group>
+                        
+                        <div class="button-container">
+                            <lightning-button
+                                label="Next"
+                                onclick={handleNext}
+                                variant="brand"
+                                disabled={isNextDisabled}
+                                class="next-button">
+                            </lightning-button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Step 2: Form Screen -->
+            <template if:true={showForm}>
+                <div class="form-container">
+                    <h2 class="modal-header">Add {policyTypeLabel}</h2>
+                    
+                    <!-- Error Message Display -->
+                    <template if:true={errorMessage}>
+                        <div class="error-message-container">
+                            <div class="error-notification" role="alert">
+                                <span class="assistive-text">Error</span>
+                                <div class="error-content">
+                                    <lightning-icon icon-name="utility:error" size="x-small" class="error-icon"></lightning-icon>
+                                    <span class="error-message-text">{errorMessage}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <div class="form-fields-container">
+
+                    <!-- Policy Coverage (Always Required) -->
+                    <div class="form-element">
+                        <div class="form-control">
+                            <lightning-combobox
+                                name="policyCoverage"
+                                label="Policy / Coverage Type"
+                                value={formData.policyCoverage}
+                                placeholder="Select an option"
+                                options={policyCoverageOptions}
+                                onchange={handleFieldChange}
+                                message-when-value-missing="Policy/Coverage Type is required"
+                                required>
+                            </lightning-combobox>
+                        </div>
+                    </div>
+
+                    <!-- Effective Date (Only Required for New Policy, NOT for Cross-Sell) -->
+                    <template if:true={isNewPolicySelected}>
+                        <div class="form-element">
+                            <div class="form-control">
+                                <lightning-input
+                                    label="Effective Date"
+                                    type="date"
+                                    name="effectiveDate"
+                                    value={formData.effectiveDate}
+                                    onchange={handleFieldChange}
+                                    message-when-value-missing="Effective Date is required"
+                                    required>
+                                </lightning-input>
+                                <template if:true={formErrors.effectiveDate}>
+                                    <div class="form-help error-text">{formErrors.effectiveDate}</div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Cross-Sell Specific Fields -->
+                    <template if:true={isCrossSellSelected}>
+                        <!-- Currently Insured Selection -->
+                        <div class="form-element">
+                            <label class="form-label" for="currently-insured">
+                                <abbr class="required-indicator" title="required">*</abbr> Is it currently insured?
+                            </label>
+                            <div class="form-control">
+                                <lightning-radio-group
+                                    name="isCurrentlyInsured"
+                                    options={currentlyInsuredOptions}
+                                    value={isCurrentlyInsuredValue}
+                                    type="radio"
+                                    onchange={handleCurrentlyInsuredChange}>
+                                </lightning-radio-group>
+                                <template if:true={formErrors.isCurrentlyInsured}>
+                                    <div class="form-help error-text">{formErrors.isCurrentlyInsured}</div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Expiration Date, Current Premium, Current Carrier (Required if Currently Insured) -->
+                        <template if:true={showCurrentlyInsuredFields}>
+                            <div class="form-element">
+                                <div class="form-control">
+                                    <lightning-input
+                                        label="Expiration Date"
+                                        type="date"
+                                        name="expirationDate"
+                                        value={formData.expirationDate}
+                                        onchange={handleFieldChange}
+                                        message-when-value-missing={formErrors.expirationDate}
+                                        required>
+                                    </lightning-input>
+                                    <template if:true={formErrors.expirationDate}>
+                                        <div class="form-help error-text">{formErrors.expirationDate}</div>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div class="form-element">
+                                <div class="form-control">
+                                    <lightning-input
+                                        type="number"
+                                        name="currentPremium"
+                                        label="Current Premium"
+                                        value={formData.currentPremium}
+                                        onchange={handleFieldChange}
+                                        formatter="currency"
+                                        message-when-value-missing={formErrors.currentPremium}
+                                        required>
+                                    </lightning-input>
+                                </div>
+                            </div>
+
+                            <div class="form-element">
+                                <div class="form-control">
+                                    <lightning-record-picker
+                                        label="Current Carrier"
+                                        placeholder="Search Carrier Account..."
+                                        object-api-name="Account"
+                                        value={formData.currentCarrier}
+                                        onchange={handleCarrierChange}
+                                        filter={carrierAccountFilterCriteria}
+                                        required>
+                                    </lightning-record-picker>
+                                    <template if:true={formErrors.currentCarrier}>
+                                        <div class="form-help error-text">{formErrors.currentCarrier}</div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Follow-up Date (Required if NOT Currently Insured) -->
+                        <template if:true={showFollowUpField}>
+                            <div class="form-element">
+                                <div class="form-control">
+                                    <lightning-input
+                                        type="date"
+                                        name="followUpDate"
+                                        label="Follow-up Date"
+                                        value={formData.followUpDate}
+                                        onchange={handleFieldChange}
+                                        message-when-value-missing={formErrors.followUpDate}
+                                        required>
+                                    </lightning-input>
+                                    <template if:true={formErrors.followUpDate}>
+                                        <div class="form-help error-text">{formErrors.followUpDate}</div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </template>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <lightning-button
+                        variant="neutral"
+                        label="Back"
+                        onclick={handleBack}>
+                    </lightning-button>
+                    <lightning-button
+                        variant="neutral"
+                        label="Cancel"
+                        onclick={handleClose}>
+                    </lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label="Save"
+                        onclick={handleSave}
+                        disabled={isSaveDisabled}
+                        loading={isLoading}>
+                    </lightning-button>
+                </div>
+            </template>
+        </div>
+    </c-popup-modal>
+</template>
