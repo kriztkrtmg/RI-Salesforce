@@ -6,18 +6,18 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <!-- Alerts Section - Only render if there's an alert -->
+    <!-- Alerts Section - Always show status banner -->
     <template if:true={hasAlert}>
-        <div class="alert-banner">
+        <div class={alertBannerClass}>
             <div class="alert-content">
                 <lightning-icon
-                    icon-name="utility:notification"
-                    variant="warning"
-                    alternative-text="Alert"
+                    icon-name={iconName}
+                    variant={iconVariant}
+                    alternative-text={iconAssistiveText}
                     size="small"
                     class="alert-icon">
                 </lightning-icon>
-                <span class="alert-text">{prefixText} <strong>{statusText}</strong></span>
+                <span class={computedTextClasses}>{prefixText} <strong>{statusText}</strong></span>
             </div>
         </div>
     </template>

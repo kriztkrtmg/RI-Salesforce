@@ -57,6 +57,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isEmailModalOpen = false;
     isExploreMarketsModalOpen = false;
     isSendProposalModalOpen = false;
+    isIssueDocumentsModalOpen = false;
     isMarkAsLostModalOpen = false;
     isSubmitPolicyModalOpen = false;
     isRenewPolicyModalOpen = false;
@@ -656,9 +657,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handleIssueDocuments() {
-        // TODO: Issue Documents action
         console.log('Issue Documents clicked - recordId:', this.recordId);
-        alert('Issue Documents functionality coming soon');
+        this.isIssueDocumentsModalOpen = true;
+    }
+
+    handleCloseIssueDocumentsModal() {
+        this.isIssueDocumentsModalOpen = false;
     }
 
     // MORE ACTIONS HANDLERS
