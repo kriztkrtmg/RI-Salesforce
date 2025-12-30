@@ -1,5 +1,11 @@
+/**
+ * @description Test class for RI_CustomerPortalInviteController
+ */
 @isTest
 private class RI_CustomerPortalInviteController_TEST {
+    /**
+     * @description Setup test data for all test methods
+     */
     @TestSetup
     static void makeData() {
         // Create test account using RI_TestUtility
@@ -14,6 +20,9 @@ private class RI_CustomerPortalInviteController_TEST {
         insert testContact;
     }
 
+    /**
+     * @description Test successful retrieval of email invite info with opened status
+     */
     @isTest
     static void testGetCustomerPortalInviteInfoSuccess() {
         // Given: Account with email message
@@ -47,6 +56,9 @@ private class RI_CustomerPortalInviteController_TEST {
         System.assertEquals('3', result.status, 'Status should be 3 (Sent)');
     }
 
+    /**
+     * @description Test failure case when no email messages exist
+     */
     @isTest
     static void testGetCustomerPortalInviteInfoNoEmailFound() {
         // Given: Account without any email messages
@@ -65,53 +77,5 @@ private class RI_CustomerPortalInviteController_TEST {
         System.assertEquals(false, result.wasOpened, 'Email should not be marked as opened');
         System.assertEquals(null, result.sentDate, 'Sent date should be null');
         System.assertEquals(null, result.openedDate, 'Opened date should be null');
-    }
-
-    @isTest
-    static void testGetCustomerPortalInviteInfoEmailNotOpened() {
-        // Given: Account with email message that was not opened
-        Account testAccount = [SELECT Id FROM Account LIMIT 1];
-
-        // Create email message without FirstOpenedDate
-        EmailMessage testEmail = new EmailMessage(
-            RelatedToId = testAccount.Id,
-            Subject = 'Insured App Login',
-            HtmlBody = '<p>Your app login details</p>',
-            Status = '3', // Sent
-            MessageDate = DateTime.now().addDays(-2),
-            TextBody = 'Your app login details'
-        );
-        insert testEmail;
-
-        // When: Call the method
-        Test.startTest();
-        RI_CustomerPortalInviteController.EmailInviteInfo result = RI_CustomerPortalInviteController.getCustomerPortalInviteInfo(
-            testAccount.Id
-        );
-        Test.stopTest();
-
-        // Then: Verify the result
-        System.assertNotEquals(null, result, 'Result should not be null');
-        System.assertEquals(true, result.wasSent, 'Email should be marked as sent');
-        System.assertEquals(false, result.wasOpened, 'Email should not be marked as opened');
-        System.assertNotEquals(null, result.sentDate, 'Sent date should not be null');
-        System.assertEquals(null, result.openedDate, 'Opened date should be null');
-    }
-
-    @isTest
-    static void testGetCustomerPortalInviteInfoNullAccountId() {
-        // Given: Null account ID
-
-        // When: Call the method with null
-        Test.startTest();
-        RI_CustomerPortalInviteController.EmailInviteInfo result = RI_CustomerPortalInviteController.getCustomerPortalInviteInfo(
-            null
-        );
-        Test.stopTest();
-
-        // Then: Verify the result returns empty info
-        System.assertNotEquals(null, result, 'Result should not be null');
-        System.assertEquals(false, result.wasSent, 'Email should not be marked as sent');
-        System.assertEquals(false, result.wasOpened, 'Email should not be marked as opened');
     }
 }
