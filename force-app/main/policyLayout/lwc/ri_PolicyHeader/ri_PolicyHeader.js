@@ -1,6 +1,9 @@
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { NavigationMixin } from 'lightning/navigation';
+import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
+import { getObjectInfo } from 'lightning/uiObjectInfoApi';
+import CHANGE_REQUEST_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
 import getPoliciesForAccount from '@salesforce/apex/RI_ProductOfferingsController.getPoliciesForAccount';
 import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
 import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
@@ -58,6 +61,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isSubmitPolicyModalOpen = false;
     isRenewPolicyModalOpen = false;
     accountId;
+    changeRequestRecordTypeIds = {
+        pl: null,
+        cl: null
+    };
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
@@ -79,6 +86,24 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         } else if (error) {
             console.error('Error fetching policies', error);
             this.accountPolicies = [];
+        }
+    }
+
+    @wire(getObjectInfo, { objectApiName: CHANGE_REQUEST_OBJECT })
+    wiredChangeRequestObjectInfo({ error, data }) {
+        if (data) {
+            const recordTypes = data.recordTypeInfos;
+            for (const recordTypeId in recordTypes) {
+                const recordType = recordTypes[recordTypeId];
+                const name = recordType.name || '';
+                if (name.includes('PL')) {
+                    this.changeRequestRecordTypeIds.pl = recordTypeId;
+                } else if (name.includes('CL')) {
+                    this.changeRequestRecordTypeIds.cl = recordTypeId;
+                }
+            }
+        } else if (error) {
+            console.error('Error loading Change Request object info:', error);
         }
     }
 
@@ -601,9 +626,33 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handlePolicyChange() {
-        // TODO: Policy Change action
-        console.log('Policy Change clicked - recordId:', this.recordId);
-        alert('Policy Change functionality coming soon');
+        // Determine record type based on department
+        const department = getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
+        const recordTypeId = department === 'Personal'
+            ? this.changeRequestRecordTypeIds.pl
+            : this.changeRequestRecordTypeIds.cl;
+
+        if (!recordTypeId) {
+            console.error('Unable to determine record type for Policy Change');
+            return;
+        }
+
+        const defaultValues = encodeDefaultFieldValues({
+            VRNA__Policy__c: this.recordId
+        });
+
+        // Navigate to new Change Request Endorsement page
+        this[NavigationMixin.Navigate]({
+            type: 'standard__objectPage',
+            attributes: {
+                objectApiName: 'VRNA__Change_Request_Endorsement__c',
+                actionName: 'new'
+            },
+            state: {
+                defaultFieldValues: defaultValues,
+                recordTypeId: recordTypeId
+            }
+        });
     }
 
     handleIssueDocuments() {
