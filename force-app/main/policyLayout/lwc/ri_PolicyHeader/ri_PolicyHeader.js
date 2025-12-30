@@ -3,6 +3,8 @@ import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { NavigationMixin } from 'lightning/navigation';
 import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
+import { deleteRecord } from 'lightning/uiRecordApi';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import CHANGE_REQUEST_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
 import getPoliciesForAccount from '@salesforce/apex/RI_ProductOfferingsController.getPoliciesForAccount';
 import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
@@ -748,15 +750,28 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleDelete() {
         this.isDropdownOpen = false;
-        if (confirm('Are you sure you want to delete this policy?')) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: this.recordId,
-                    objectApiName: 'VRNA__Policy__c',
-                    actionName: 'delete'
-                }
-            });
+        if (confirm('Are you sure you want to delete this policy? This action cannot be undone.')) {
+            deleteRecord(this.recordId)
+                .then(() => {
+                    this.dispatchEvent(
+                        new ShowToastEvent({
+                            title: 'Success',
+                            message: 'Policy deleted successfully',
+                            variant: 'success'
+                        })
+                    );
+                    // Refresh the page
+                    window.location.reload();
+                })
+                .catch(error => {
+                    this.dispatchEvent(
+                        new ShowToastEvent({
+                            title: 'Error deleting policy',
+                            message: error.body ? error.body.message : error.message,
+                            variant: 'error'
+                        })
+                    );
+                });
         }
     }
 
