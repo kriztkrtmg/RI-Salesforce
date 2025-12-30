@@ -78,7 +78,15 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
 
             // Process as policy if it matches criteria
             if (this.isWrittenPolicy(policy, recordTypeDevName)) {
-                this.setPolicyStatus(display, policy, today);
+                // Only set status based on expiration if not already cancelled
+                const originalStatus = policy.VRNA__Status__c || '';
+                if (originalStatus === 'Cancelled' || originalStatus === 'Flat Cancelled') {
+                    // Preserve cancelled status - don't override it
+                    display.status = originalStatus;
+                } else {
+                    // Set status based on expiration date for non-cancelled policies
+                    this.setPolicyStatus(display, policy, today);
+                }
                 policies.push(display);
             }
             // Process as opportunity if it matches criteria
@@ -112,6 +120,7 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             status: policy.VRNA__Status__c || '',
             effectiveDate: policy.VRNA__Effective_Date__c || null,
             expirationDate: policy.VRNA__Expiration_Date__c || null,
+            cancellationDate: policy.VRNA__Cancellation_Date__c || null,
             targetPremium: policy.VRNA__Target_Premium__c || 0,
             initialPremium: policy.VRNA__Initial_Premium_Amount__c || 0,
             currentAnnualPremium: policy.VRNA__Current_Annual_Premium__c || 0,
@@ -293,12 +302,27 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     processPolicies(policies) {
         return policies.map(policy => {
             const statusTag = this.getStatusTag(policy.status);
+            // For cancelled or flat cancelled policies, show cancellation date instead of expiration date
+            const isCancelled = policy.status === 'Cancelled' || policy.status === 'Flat Cancelled';
+            let dateText = '';
+            if (isCancelled) {
+                // Show cancellation date if available, otherwise show expiration date as fallback
+                if (policy.cancellationDate) {
+                    dateText = this.getCancellationText(policy.cancellationDate);
+                } else if (policy.expirationDate) {
+                    // Fallback to expiration date if cancellation date is not available
+                    dateText = this.getExpirationText(policy.expirationDate);
+                }
+            } else {
+                dateText = this.getExpirationText(policy.expirationDate);
+            }
+            
             return {
                 ...policy,
                 displayPolicyType: this.getBasePolicyType(policy.policyType),
                 statusTag: statusTag,
                 statusTagStyle: `background-color: ${statusTag.bgColor}; color: ${statusTag.textColor};`,
-                expirationText: this.getExpirationText(policy.expirationDate)
+                expirationText: dateText
             };
         });
     }
@@ -340,6 +364,8 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             'Active': { label: 'Active', bgColor: '#D4FAD4', textColor: '#0A5E0E' },
             'Expiring': { label: 'Expiring', bgColor: '#F9E4D2', textColor: '#9A0A0D' },
             'Expired': { label: 'Expired', bgColor: '#E8E8E8', textColor: '#706E6B' },
+            'Cancelled': { label: 'Cancelled', bgColor: '#E3F2FD', textColor: '#1565C0' },
+            'Flat Cancelled': { label: 'Flat Cancelled', bgColor: '#E3F2FD', textColor: '#1565C0' },
             'Pre-Qualification': { label: 'Pre-Qualification', bgColor: '#F9E4D2', textColor: '#9A0A0D' },
             'Quoting': { label: 'Quoting', bgColor: '#FCF2CF', textColor: '#914123' },
             'Proposal': { label: 'Proposal', bgColor: '#FCF2CF', textColor: '#914123' },
@@ -371,6 +397,11 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     getEffectiveText(effectiveDate) {
         if (!effectiveDate) return '';
         return `Effective ${this.formatDate(effectiveDate)}`;
+    }
+
+    getCancellationText(cancellationDate) {
+        if (!cancellationDate) return '';
+        return `Cancelled ${this.formatDate(cancellationDate)}`;
     }
 
     formatDate(dateString) {

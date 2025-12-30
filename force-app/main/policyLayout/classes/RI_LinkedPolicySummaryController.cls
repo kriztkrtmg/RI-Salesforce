@@ -33,6 +33,7 @@ public with sharing class RI_LinkedPolicySummaryController {
                     VRNA__Status__c,
                     VRNA__Expiration_Date__c,
                     VRNA__Effective_Date__c,
+                    VRNA__Cancellation_Date__c,
                     VRNA__Package_Type__c,
                     VRNA__Target_Premium__c,
                     VRNA__Initial_Premium_Amount__c,

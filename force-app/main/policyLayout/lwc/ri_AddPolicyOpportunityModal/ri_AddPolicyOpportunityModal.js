@@ -135,6 +135,10 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
         return this.policyType === 'crosssell';
     }
 
+    get isNewPolicySelected() {
+        return this.policyType === 'new';
+    }
+
     get currentlyInsuredOptions() {
         return [
             { label: 'Yes', value: 'Yes' },
@@ -159,9 +163,9 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
         if (this.policyType === 'new') {
             return !this.formData.policyCoverage || !this.formData.effectiveDate;
         }
-        // For cross-sell: require policyCoverage, effectiveDate, and currently insured selection
+        // For cross-sell: require policyCoverage only
         if (this.policyType === 'crosssell') {
-            if (!this.formData.policyCoverage || !this.formData.effectiveDate || !this.isCurrentlyInsuredValue) {
+            if (!this.formData.policyCoverage || !this.isCurrentlyInsuredValue) {
                 return true;
             }
             if (this.isCurrentlyInsuredValue === 'Yes') {
@@ -234,9 +238,32 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
             this.formData[fieldName] = value;
         }
         
-        // Clear error for this field when user changes value
-        if (this.formErrors[fieldName]) {
-            delete this.formErrors[fieldName];
+        // Validate dates in real-time
+        if (fieldName === 'expirationDate' && value) {
+            const expDate = new Date(value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            expDate.setHours(0, 0, 0, 0);
+            if (expDate <= today) {
+                this.formErrors.expirationDate = 'Expiration date must be in the future';
+            } else {
+                delete this.formErrors.expirationDate;
+            }
+        } else if (fieldName === 'followUpDate' && value) {
+            const followUpDate = new Date(value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            followUpDate.setHours(0, 0, 0, 0);
+            if (followUpDate <= today) {
+                this.formErrors.followUpDate = 'Follow-up date must be in the future';
+            } else {
+                delete this.formErrors.followUpDate;
+            }
+        } else {
+            // Clear error for this field when user changes value
+            if (this.formErrors[fieldName]) {
+                delete this.formErrors[fieldName];
+            }
         }
     }
 
@@ -276,8 +303,8 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
             isValid = false;
         }
 
-        // Effective date is always required
-        if (!this.formData.effectiveDate) {
+        // Effective date is only required for new policies (not for cross-sell)
+        if (this.policyType === 'new' && !this.formData.effectiveDate) {
             this.formErrors.effectiveDate = 'Effective date is required';
             isValid = false;
         }
@@ -292,6 +319,16 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
                 if (!this.formData.expirationDate) {
                     this.formErrors.expirationDate = 'Expiration date is required';
                     isValid = false;
+                } else {
+                    // Validate expiration date must be in the future
+                    const expDate = new Date(this.formData.expirationDate);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    expDate.setHours(0, 0, 0, 0);
+                    if (expDate <= today) {
+                        this.formErrors.expirationDate = 'Expiration date must be in the future';
+                        isValid = false;
+                    }
                 }
                 if (!this.formData.currentPremium || this.formData.currentPremium.trim() === '') {
                     this.formErrors.currentPremium = 'Current premium is required';
@@ -306,6 +343,16 @@ export default class RiAddPolicyOpportunityModal extends LightningElement {
                 if (!this.formData.followUpDate) {
                     this.formErrors.followUpDate = 'Follow-up date is required';
                     isValid = false;
+                } else {
+                    // Validate follow-up date must be in the future
+                    const followUpDate = new Date(this.formData.followUpDate);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    followUpDate.setHours(0, 0, 0, 0);
+                    if (followUpDate <= today) {
+                        this.formErrors.followUpDate = 'Follow-up date must be in the future';
+                        isValid = false;
+                    }
                 }
             }
         }

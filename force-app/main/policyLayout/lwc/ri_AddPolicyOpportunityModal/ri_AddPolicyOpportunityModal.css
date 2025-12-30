@@ -1,35 +1,36 @@
+/* Main Container */
 .modal-form-container {
-    padding: 0;
+    padding: 1.5rem;
     position: relative;
-    min-height: 200px;
+    min-height: 350px;
+    min-width: 400px;
 }
 
 /* Selection Screen Styles */
 .selection-container {
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
 }
 
 .modal-header {
     font-size: 1.5rem;
     font-weight: bold;
-    margin-bottom: 0.25rem;
+    margin: 0;
     color: #191919;
 }
 
 .modal-subtitle {
     font-size: 0.875rem;
     color: #706e6b;
-    margin-bottom: 1rem;
+    margin: 0;
 }
 
 .selection-box {
-    background: white;
-    padding: 1.25rem;
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 2rem;
 }
 
 .policy-type-selection {
@@ -49,38 +50,103 @@
 /* Form Screen Styles */
 .form-container {
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
 }
 
-.slds-form-container {
+/* Error Message Container */
+.error-message-container {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.error-notification {
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    background-color: #fef7f7;
+    border: 1px solid #c23934;
+}
+
+.error-content {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.error-icon {
+    flex-shrink: 0;
+}
+
+.error-message-text {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: #c23934;
+}
+
+.assistive-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
 }
 
-.slds-modal__footer {
+/* Form Fields Container */
+.form-fields-container {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Form Element */
+.form-element {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: #3e3e3c;
+    margin: 0;
+}
+
+.required-indicator {
+    color: #c23934;
+    text-decoration: none;
+}
+
+.form-control {
+    width: 100%;
+}
+
+.form-help {
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+/* Error text styling for form field errors */
+.error-text {
+    color: #c23934;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+/* Modal Footer */
+.modal-footer {
     display: flex;
     justify-content: flex-end;
     gap: 0.75rem;
-    padding-top: 1rem;
+    padding-top: 1.5rem;
     border-top: 1px solid #e5e5e5;
-    margin-top: 1rem;
-}
-
-/* Remove extra spacing in form container */
-.form-container {
-    min-height: auto;
-}
-
-.slds-form-container {
-    max-height: none;
-    overflow: visible;
-}
-
-/* Reduce spacing between form elements */
-.slds-form-element {
-    margin-bottom: 1rem;
-}
-
-.slds-form-element.slds-m-bottom_medium {
-    margin-bottom: 1rem;
+    margin-top: 0;
 }
 
 /* Loading Overlay */
@@ -112,20 +178,4 @@
     font-size: 0.875rem;
     color: #706e6b;
     font-weight: 400;
-}
-
-/* Error Message Container */
-.error-message-container {
-    width: 100%;
-}
-
-.error-message-container .slds-notify {
-    padding: 0.75rem 1rem;
-    border-radius: 4px;
-}
-
-.error-message-container h2 {
-    display: flex;
-    align-items: center;
-    margin: 0;
 }
