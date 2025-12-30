@@ -16,7 +16,6 @@ import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_T
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 import EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Effective_Date__c';
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
-import ANNUALIZED_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Annualized_Premium__c';
 import INITIAL_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
 import POLICY_ISSUING_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
@@ -32,7 +31,6 @@ const POLICY_FIELDS = [
     STATUS_FIELD,
     EFFECTIVE_DATE_FIELD,
     ACCOUNT_FIELD,
-    ANNUALIZED_PREMIUM_FIELD,
     INITIAL_PREMIUM_FIELD,
     POLICY_ISSUING_STATE_FIELD,
     DEPARTMENT_FIELD,
@@ -61,7 +59,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isEmailModalOpen = false;
     isExploreMarketsModalOpen = false;
     isSendProposalModalOpen = false;
-    isIssueDocumentsModalOpen = false;
+    // isIssueDocumentsModalOpen = false; // Commented out - Issue Documents button disabled
     isMarkAsLostModalOpen = false;
     isSubmitPolicyModalOpen = false;
     isRenewPolicyModalOpen = false;
@@ -290,11 +288,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get annualizedPremium() {
-        const annualizedPremium = getFieldValue(this.policyRecord, ANNUALIZED_PREMIUM_FIELD);
         const initialPremium = getFieldValue(this.policyRecord, INITIAL_PREMIUM_FIELD);
-        
-        const premium = annualizedPremium || initialPremium;
-        return premium ? `$${premium.toLocaleString()}` : '$0';
+        return initialPremium ? `$${initialPremium.toLocaleString()}` : '$0';
     }
 
     get policiesCount() {
@@ -382,7 +377,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         // Show for Prospective: Pre-Qualification, Pending, or Quoting
         // Show for Remarket: Renewal Prep or Policy Review
         if (this.isProspective) {
-            return this.status === 'Pre-Qualification' || this.status === 'Quoting';
+            return this.status === 'Pre-Qualification' || this.status === 'Quoting' || this.status === 'Submission to Carrier(s)';
         }
         if (this.isRemarket) {
             return this.status === 'Renewal Prep' || this.status === 'Policy Review';
@@ -497,9 +492,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return this.isWritten;
     }
 
-    get showIssueDocuments() {
-        return this.isWritten;
-    }
+    // Commented out - Issue Documents button disabled
+    // get showIssueDocuments() {
+    //     return this.isWritten;
+    // }
 
     // Primary button logic - the dark blue highlighted button
     get primaryButton() {
@@ -742,14 +738,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         });
     }
 
-    handleIssueDocuments() {
-        console.log('Issue Documents clicked - recordId:', this.recordId);
-        this.isIssueDocumentsModalOpen = true;
-    }
+    // Commented out - Issue Documents button disabled
+    // handleIssueDocuments() {
+    //     console.log('Issue Documents clicked - recordId:', this.recordId);
+    //     this.isIssueDocumentsModalOpen = true;
+    // }
 
-    handleCloseIssueDocumentsModal() {
-        this.isIssueDocumentsModalOpen = false;
-    }
+    // handleCloseIssueDocumentsModal() {
+    //     this.isIssueDocumentsModalOpen = false;
+    // }
 
     // MORE ACTIONS HANDLERS
     handleInsertBilling() {

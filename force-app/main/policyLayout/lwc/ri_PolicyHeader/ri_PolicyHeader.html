@@ -109,11 +109,12 @@
                             </button>
                         </template>
                         
-                        <template if:true={showIssueDocuments}>
+                        <!-- Issue Documents - Commented out -->
+                        <!-- <template if:true={showIssueDocuments}>
                             <button class="btn-secondary-right" onclick={handleIssueDocuments}>
                                 Issue Documents
                             </button>
-                        </template>
+                        </template> -->
                     </div>
                 </template>
 
@@ -250,7 +251,7 @@
             </div>
 
             <div class="detail-item">
-                <div class="detail-label">Annualized Premium</div>
+                <div class="detail-label">Initial Premium</div>
                 <div class="detail-value premium-value">{annualizedPremium}</div>
             </div>
 
@@ -344,8 +345,8 @@
         </div>
     </c-popup-modal>
 
-    <!-- Issue Documents Modal -->
-    <c-popup-modal is-open={isIssueDocumentsModalOpen} onclosemodal={handleCloseIssueDocumentsModal} size="xlarge">
+    <!-- Issue Documents Modal - Commented out -->
+    <!-- <c-popup-modal is-open={isIssueDocumentsModalOpen} onclosemodal={handleCloseIssueDocumentsModal} size="xlarge">
         <div class="slds-modal__content slds-p-around_medium" style="overflow-y: auto; max-height: calc(100vh - 4rem);">
             <div class="slds-text-align_center slds-m-bottom_medium">
                 <h2 class="slds-text-heading_large slds-text-color_default">Issue Documents</h2>
@@ -357,5 +358,5 @@
                 is-in-modal="true">
             </c-ri_document-manager>
         </div>
-    </c-popup-modal>
+    </c-popup-modal> -->
 </template>
