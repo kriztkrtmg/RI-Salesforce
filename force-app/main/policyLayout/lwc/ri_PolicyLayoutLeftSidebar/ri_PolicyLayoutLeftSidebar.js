@@ -74,17 +74,26 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
 
         for (const policy of allPolicies) {
             const recordTypeDevName = policy.RecordType?.DeveloperName || '';
+            const originalStatus = policy.VRNA__Status__c || '';
+            
+            // Filter out AOR Prospect status from both policies and opportunities
+            if (originalStatus === 'AOR Prospect') {
+                continue;
+            }
+            
             const display = this.createPolicyDisplay(policy);
 
             // Process as policy if it matches criteria
             if (this.isWrittenPolicy(policy, recordTypeDevName)) {
-                // Only set status based on expiration if not already cancelled
-                const originalStatus = policy.VRNA__Status__c || '';
-                if (originalStatus === 'Cancelled' || originalStatus === 'Flat Cancelled') {
-                    // Preserve cancelled status - don't override it
+                // Preserve special statuses - don't override them
+                if (originalStatus === 'Cancelled' || 
+                    originalStatus === 'Flat Cancelled' || 
+                    originalStatus === 'Pending Cancellation' ||
+                    originalStatus === 'Non-Renewed') {
+                    // Preserve these statuses - don't override them
                     display.status = originalStatus;
                 } else {
-                    // Set status based on expiration date for non-cancelled policies
+                    // Set status based on expiration date for other policies
                     this.setPolicyStatus(display, policy, today);
                 }
                 policies.push(display);
@@ -225,10 +234,20 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
         if (status === this.STATUS_EXPIRING) {
             return 2; // Expiring comes second
         }
-        if (status === this.STATUS_EXPIRED) {
-            return 3; // Expired comes last
+        if (status === 'Pending Cancellation') {
+            return 2.5; // Pending Cancellation comes after Expiring
         }
-        return 4; // Other statuses come after expired
+        if (status === 'Non-Renewed') {
+            return 2.6; // Non-Renewed comes after Pending Cancellation
+        }
+        if (status === 'Cancelled' || status === 'Flat Cancelled') {
+            return 3; // Cancelled statuses come after Non-Renewed
+        }
+        if (status === this.STATUS_EXPIRED) {
+            return 3.5; // Expired comes after Cancelled
+        }
+        
+        return 4; // Other statuses come last
     }
 
     /**
@@ -302,17 +321,28 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     processPolicies(policies) {
         return policies.map(policy => {
             const statusTag = this.getStatusTag(policy.status);
-            // For cancelled or flat cancelled policies, show cancellation date instead of expiration date
-            const isCancelled = policy.status === 'Cancelled' || policy.status === 'Flat Cancelled';
+            // For cancelled, flat cancelled, or pending cancellation policies, show cancellation date
+            const isCancelled = policy.status === 'Cancelled' || 
+                               policy.status === 'Flat Cancelled' || 
+                               policy.status === 'Pending Cancellation';
+            // For non-renewed policies, show expiration date
+            const isNonRenewed = policy.status === 'Non-Renewed';
             let dateText = '';
             if (isCancelled) {
                 // Show cancellation date if available, otherwise show expiration date as fallback
                 if (policy.cancellationDate) {
-                    dateText = this.getCancellationText(policy.cancellationDate);
+                    if (policy.status === 'Pending Cancellation') {
+                        dateText = this.getPendingCancellationText(policy.cancellationDate);
+                    } else {
+                        dateText = this.getCancellationText(policy.cancellationDate);
+                    }
                 } else if (policy.expirationDate) {
                     // Fallback to expiration date if cancellation date is not available
                     dateText = this.getExpirationText(policy.expirationDate);
                 }
+            } else if (isNonRenewed) {
+                // For non-renewed, show expiration date
+                dateText = this.getExpirationText(policy.expirationDate);
             } else {
                 dateText = this.getExpirationText(policy.expirationDate);
             }
@@ -366,6 +396,8 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             'Expired': { label: 'Expired', bgColor: '#E8E8E8', textColor: '#706E6B' },
             'Cancelled': { label: 'Cancelled', bgColor: '#E3F2FD', textColor: '#1565C0' },
             'Flat Cancelled': { label: 'Flat Cancelled', bgColor: '#E3F2FD', textColor: '#1565C0' },
+            'Pending Cancellation': { label: 'Pending Cancellation', bgColor: '#E3F2FD', textColor: '#1565C0' },
+            'Non-Renewed': { label: 'Non-Renewed', bgColor: '#F8D7DA', textColor: '#721C24' },
             'Pre-Qualification': { label: 'Pre-Qualification', bgColor: '#F9E4D2', textColor: '#9A0A0D' },
             'Quoting': { label: 'Quoting', bgColor: '#FCF2CF', textColor: '#914123' },
             'Proposal': { label: 'Proposal', bgColor: '#FCF2CF', textColor: '#914123' },
@@ -402,6 +434,11 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     getCancellationText(cancellationDate) {
         if (!cancellationDate) return '';
         return `Cancelled ${this.formatDate(cancellationDate)}`;
+    }
+
+    getPendingCancellationText(cancellationDate) {
+        if (!cancellationDate) return '';
+        return `Pending Cancellation ${this.formatDate(cancellationDate)}`;
     }
 
     formatDate(dateString) {
