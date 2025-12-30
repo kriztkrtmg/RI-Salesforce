@@ -6,7 +6,7 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <!-- Alerts Section -->
+    <!-- Alerts Section - Only render if there's an alert -->
     <template if:true={hasAlert}>
         <div class="alert-banner">
             <div class="alert-content">
@@ -23,15 +23,17 @@
     </template>
     
     <!-- CTA Buttons Section -->
-    <div class="cta-buttons-section">
+    <!-- <div class="cta-buttons-section">
         <c-ri-_-policy-layout-next-actions record-id={recordId}></c-ri-_-policy-layout-next-actions>
-    </div>
+    </div> -->
     
     <!-- Status Metrics Section -->
-    <div class="status-metrics-section">
+    <!-- <div class="status-metrics-section">
         <c-ri-_-policy-status-component record-id={recordId}></c-ri-_-policy-status-component>
-    </div>
-    <template if:true={hasHighlightedNotes}>
+    </div> -->
+    
+    <!-- Highlighted Notes Section -->
+    <!-- <template if:true={hasHighlightedNotes}>
         <div class="highlighted-notes-section">
             <lightning-icon icon-name="utility:pinned" size="x-small" class="slds-m-right_x-small"></lightning-icon>
             <div class="highlighted-notes-header">Pinned Notes</div>
@@ -43,7 +45,9 @@
                 </template>
             </ol>
         </div>
-    </template>
+    </template> -->
+    
+    <!-- Account Sticky Note Section -->
     <!-- <template if:true={accountStickyNote}>
         <ul class="slds-p-left_medium slds-p-top_xx-small slds-list_dotted">
             <li>
