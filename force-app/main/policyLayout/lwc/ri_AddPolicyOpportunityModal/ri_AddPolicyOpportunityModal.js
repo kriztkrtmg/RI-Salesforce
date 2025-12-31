@@ -300,6 +300,19 @@ export default class RiAddPolicyOpportunityModal extends LightningModal {
             } else {
                 delete this.formErrors.followUpDate;
             }
+        } else if (fieldName === 'currentPremium' && value) {
+            // Validate current premium is not negative
+            // Remove currency formatting if present (e.g., "$", ",")
+            const numericValue = value.toString().replace(/[^0-9.-]/g, '');
+            const premiumValue = parseFloat(numericValue);
+            
+            if (isNaN(premiumValue)) {
+                this.formErrors.currentPremium = 'Current premium must be a valid number';
+            } else if (premiumValue < 0) {
+                this.formErrors.currentPremium = 'Current premium cannot be negative';
+            } else {
+                delete this.formErrors.currentPremium;
+            }
         } else {
             // Clear error for this field when user changes value
             if (this.formErrors[fieldName]) {
@@ -371,9 +384,22 @@ export default class RiAddPolicyOpportunityModal extends LightningModal {
                         isValid = false;
                     }
                 }
-                if (!this.formData.currentPremium || this.formData.currentPremium.trim() === '') {
+                if (!this.formData.currentPremium || this.formData.currentPremium.toString().trim() === '') {
                     this.formErrors.currentPremium = 'Current premium is required';
                     isValid = false;
+                } else {
+                    // Validate current premium is not negative
+                    // Remove currency formatting if present (e.g., "$", ",")
+                    const numericValue = this.formData.currentPremium.toString().replace(/[^0-9.-]/g, '');
+                    const premiumValue = parseFloat(numericValue);
+                    
+                    if (isNaN(premiumValue)) {
+                        this.formErrors.currentPremium = 'Current premium must be a valid number';
+                        isValid = false;
+                    } else if (premiumValue < 0) {
+                        this.formErrors.currentPremium = 'Current premium cannot be negative';
+                        isValid = false;
+                    }
                 }
                 if (!this.formData.currentCarrier || this.formData.currentCarrier.trim() === '') {
                     this.formErrors.currentCarrier = 'Current carrier is required';
