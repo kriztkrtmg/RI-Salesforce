@@ -35,7 +35,10 @@ public with sharing class RI_MarketAccessCarrierHelper {
                     requestDTO.raterAvailable
                 );
             
-            processCarrierWrappers(carrierWrappers, uniqueCarriers, carrierPolicyTypesMap, policyType);
+            for (RI_FilteredCarrierLibraryController.CarrierAttributeWrapper wrapper : carrierWrappers) {
+                addToUniqueCarriers(uniqueCarriers, wrapper);
+                addPolicyTypeToMap(carrierPolicyTypesMap, wrapper.carrierId, policyType);
+            }
         }
         
         List<RI_FilteredCarrierLibraryController.CarrierAttributeWrapper> result = 
@@ -51,26 +54,6 @@ public with sharing class RI_MarketAccessCarrierHelper {
         }
         
         return result;
-    }
-
-    /**
-     * @description Processes carrier wrappers and updates unique carriers map and policy types map
-     * @param carrierWrappers List of carrier wrappers to process
-     * @param uniqueCarriers Map to update with unique carriers
-     * @param carrierPolicyTypesMap Map to update with policy types per carrier
-     * @param policyType The policy type being processed
-     */
-    @SuppressWarnings('PMD.ExcessiveParameterList')
-    private static void processCarrierWrappers(
-        List<RI_FilteredCarrierLibraryController.CarrierAttributeWrapper> carrierWrappers,
-        Map<Id, RI_FilteredCarrierLibraryController.CarrierAttributeWrapper> uniqueCarriers,
-        Map<Id, Set<String>> carrierPolicyTypesMap,
-        String policyType
-    ) {
-        for (RI_FilteredCarrierLibraryController.CarrierAttributeWrapper wrapper : carrierWrappers) {
-            addToUniqueCarriers(uniqueCarriers, wrapper);
-            addPolicyTypeToMap(carrierPolicyTypesMap, wrapper.carrierId, policyType);
-        }
     }
 
     /**
