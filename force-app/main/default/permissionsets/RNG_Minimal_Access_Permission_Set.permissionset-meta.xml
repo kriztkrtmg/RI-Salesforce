@@ -13666,11 +13666,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Branch_Metric__c.Daily_Retained_Customers__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Branch_Metric__c.Daily_Rewritten_Policies__c</field>
         <readable>true</readable>
     </fieldPermissions>
