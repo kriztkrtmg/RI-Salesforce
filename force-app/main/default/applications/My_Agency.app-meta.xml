@@ -258,7 +258,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Prospective_Policy_Page</content>
+        <content>RI_CAO_Prospective_Page</content>
         <formFactor>Small</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Prospective_P_C</recordType>
@@ -267,7 +267,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Prospective_Policy_Page</content>
+        <content>RI_CAO_Prospective_Page</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Prospective_P_C</recordType>
@@ -420,7 +420,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Prospective_Policy_Page</content>
+        <content>RI_CAO_Prospective_Page</content>
         <formFactor>Small</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Prospective_PL</recordType>
@@ -429,7 +429,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Prospective_Policy_Page</content>
+        <content>RI_CAO_Prospective_Page</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Prospective_PL</recordType>
@@ -618,7 +618,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Remarket_Policy_Page</content>
+        <content>RI_CAO_Remarket_Page</content>
         <formFactor>Small</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Remarket_P_C</recordType>
@@ -627,7 +627,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Remarket_Policy_Page</content>
+        <content>RI_CAO_Remarket_Page</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Remarket_P_C</recordType>
@@ -780,7 +780,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Remarket_Policy_Page</content>
+        <content>RI_CAO_Remarket_Page</content>
         <formFactor>Small</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Remarket_PL</recordType>
@@ -789,7 +789,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Remarket_Policy_Page</content>
+        <content>RI_CAO_Remarket_Page</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Remarket_PL</recordType>
@@ -906,7 +906,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Written_Policy_Page</content>
+        <content>RI_CAO_Written_Page</content>
         <formFactor>Small</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Written_P_and_C</recordType>
@@ -915,7 +915,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Written_Policy_Page</content>
+        <content>RI_CAO_Written_Page</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Written_P_and_C</recordType>
@@ -924,7 +924,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Written_Policy_Page</content>
+        <content>RI_CAO_Written_Page</content>
         <formFactor>Small</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Written_PL</recordType>
@@ -933,7 +933,7 @@
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
-        <content>RI_Written_Policy_Page</content>
+        <content>RI_CAO_Written_Page</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Written_PL</recordType>
