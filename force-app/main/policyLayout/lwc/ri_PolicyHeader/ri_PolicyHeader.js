@@ -42,7 +42,9 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Account__r.VRNA__Date_First_Policy_Written__c',
     'VRNA__Policy__c.VRNA__Account__r.CreatedDate',
     'VRNA__Policy__c.VRNA__Account__r.Customer_Tier__c',
-    'VRNA__Policy__c.VRNA__Account__r.Creation_Source__c',
+    'VRNA__Policy__c.VRNA__Account__r.VRNA__Referral_Source__c',
+    'VRNA__Policy__c.VRNA__Account__r.Partner__c',
+    'VRNA__Policy__c.VRNA__Account__r.Partner__r.Name',
     'VRNA__Policy__c.RecordType.Name'
 ];
 
@@ -182,6 +184,25 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || 'Homeowners';
     }
 
+    get department() {
+        return getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
+    }
+
+    get policyIconName() {
+        const dept = this.department;
+        
+        if (dept === 'Personal') {
+            return 'standard:person_account';
+        } else if (dept === 'Commercial') {
+            return 'standard:account';
+        } else if (dept === 'Trucking') {
+            return 'custom:custom98';
+        }
+        
+        // Default/General Policy
+        return 'standard:custom';
+    }
+
     get status() {
         return getFieldValue(this.policyRecord, STATUS_FIELD) || 'Pre-Qualification';
     }
@@ -267,8 +288,24 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get leadSource() {
-        const creationSource = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Creation_Source__c?.value;
-        return creationSource || 'Manual';
+        const referralSource = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.VRNA__Referral_Source__c?.value;
+        return referralSource || 'Manual';
+    }
+
+    get isReferralPartner() {
+        return this.leadSource === 'Referral Partner';
+    }
+
+    get partnerName() {
+        return this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Partner__r?.value?.fields?.Name?.value || 'Referral Partner';
+    }
+
+    get partnerId() {
+        return this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Partner__c?.value;
+    }
+
+    get partnerUrl() {
+        return this.partnerId ? `/${this.partnerId}` : '#';
     }
 
     get customerSince() {
