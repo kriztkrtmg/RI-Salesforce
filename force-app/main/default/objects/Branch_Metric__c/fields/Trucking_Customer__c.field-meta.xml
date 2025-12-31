@@ -3,7 +3,7 @@
     <fullName>Trucking_Customer__c</fullName>
     <description>Number of customers with at least one Trucking policy</description>
     <externalId>false</externalId>
-    <label>At Least One Trucking Customer</label>
+    <label>Trucking Customer</label>
     <precision>18</precision>
     <required>false</required>
     <scale>0</scale>
