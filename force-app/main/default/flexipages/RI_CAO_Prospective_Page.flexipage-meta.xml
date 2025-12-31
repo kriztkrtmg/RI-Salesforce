@@ -101,6 +101,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_PolicyLayoutLeftSidebar</componentName>
+                <identifier>c_ri_PolicyLayoutLeftSidebar</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>accordionSections</name>
                     <value>Facet-98d132ed-1b86-4cb9-bd6a-2b0067a18a73</value>
@@ -4848,7 +4854,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>hideUpdateButton</name>
-                    <value>false</value>
+                    <value>true</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>variant</name>

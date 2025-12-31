@@ -3,8 +3,10 @@ import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { NavigationMixin } from 'lightning/navigation';
 import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
+import { deleteRecord } from 'lightning/uiRecordApi';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import CHANGE_REQUEST_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
-import getPoliciesForAccount from '@salesforce/apex/RI_ProductOfferingsController.getPoliciesForAccount';
+import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
 import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
 import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
@@ -14,7 +16,6 @@ import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_T
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 import EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Effective_Date__c';
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
-import ANNUALIZED_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Annualized_Premium__c';
 import INITIAL_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
 import POLICY_ISSUING_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
@@ -30,7 +31,6 @@ const POLICY_FIELDS = [
     STATUS_FIELD,
     EFFECTIVE_DATE_FIELD,
     ACCOUNT_FIELD,
-    ANNUALIZED_PREMIUM_FIELD,
     INITIAL_PREMIUM_FIELD,
     POLICY_ISSUING_STATE_FIELD,
     DEPARTMENT_FIELD,
@@ -51,12 +51,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     policyRecord;
     error;
     accountPolicies = [];
+    categorizedPolicies = [];
+    categorizedOpportunities = [];
     isDropdownOpen = false;
     isPolicyDropdownOpen = false;
     isCallModalOpen = false;
     isEmailModalOpen = false;
     isExploreMarketsModalOpen = false;
     isSendProposalModalOpen = false;
+    // isIssueDocumentsModalOpen = false; // Commented out - Issue Documents button disabled
     isMarkAsLostModalOpen = false;
     isSubmitPolicyModalOpen = false;
     isRenewPolicyModalOpen = false;
@@ -79,14 +82,80 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
     }
 
-    @wire(getPoliciesForAccount, { recordId: '$recordId' })
+    @wire(getRawPolicies, { accountId: '$accountId' })
     wiredPolicies({ error, data }) {
         if (data) {
-            this.accountPolicies = data;
+            // Use same categorization logic as sidebar
+            const categorized = this.categorizePolicies(data || []);
+            this.accountPolicies = data; // Keep raw data for dropdown
+            this.categorizedPolicies = categorized.policies || [];
+            this.categorizedOpportunities = categorized.opportunities || [];
         } else if (error) {
             console.error('Error fetching policies', error);
             this.accountPolicies = [];
+            this.categorizedPolicies = [];
+            this.categorizedOpportunities = [];
         }
+    }
+
+    // Categorize policies using same logic as sidebar
+    categorizePolicies(allPolicies) {
+        const policies = [];
+        const opportunities = [];
+        
+        for (const policy of allPolicies) {
+            const recordTypeDevName = policy.RecordType?.DeveloperName || '';
+            const originalStatus = policy.VRNA__Status__c || '';
+            
+            // Filter out AOR Prospect status
+            if (originalStatus === 'AOR Prospect') {
+                continue;
+            }
+            
+            // Process as policy if it's Written or Remarket with Written status
+            if (this.isWrittenPolicy(policy, recordTypeDevName)) {
+                policies.push(policy);
+            }
+            // Process as opportunity if it's Prospective
+            else if (this.isProspectiveOpportunity(recordTypeDevName)) {
+                opportunities.push(policy);
+            }
+        }
+        
+        return { policies, opportunities };
+    }
+
+    isWrittenPolicy(policy, recordTypeDevName) {
+        if (!recordTypeDevName) {
+            return false;
+        }
+        
+        // Check if it's a Written record type
+        if (recordTypeDevName.startsWith('Written')) {
+            return true;
+        }
+        
+        // Check if it's Remarket record type with Written (Sold) status
+        if (recordTypeDevName.startsWith('Remarket')) {
+            return this.hasWrittenSoldStatus(policy);
+        }
+        
+        return false;
+    }
+
+    hasWrittenSoldStatus(policy) {
+        if (!policy.VRNA__Status__c) {
+            return false;
+        }
+        const status = policy.VRNA__Status__c;
+        return status.includes('Written') || 
+               status === 'Active' || 
+               status === 'In Effect' ||
+               status === 'New';
+    }
+
+    isProspectiveOpportunity(recordTypeDevName) {
+        return recordTypeDevName && recordTypeDevName.startsWith('Prospective');
     }
 
     @wire(getObjectInfo, { objectApiName: CHANGE_REQUEST_OBJECT })
@@ -114,6 +183,30 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get status() {
         return getFieldValue(this.policyRecord, STATUS_FIELD) || 'Pre-Qualification';
+    }
+
+    get statusTag() {
+        // Use same status tag colors as sidebar
+        const status = this.status;
+        const statusMap = {
+            'Active': { label: 'Active', bgColor: '#D4FAD4', textColor: '#0A5E0E' },
+            'Expiring': { label: 'Expiring', bgColor: '#F9E4D2', textColor: '#9A0A0D' },
+            'Expired': { label: 'Expired', bgColor: '#E8E8E8', textColor: '#706E6B' },
+            'Cancelled': { label: 'Cancelled', bgColor: '#E3F2FD', textColor: '#1565C0' },
+            'Flat Cancelled': { label: 'Flat Cancelled', bgColor: '#E3F2FD', textColor: '#1565C0' },
+            'Pending Cancellation': { label: 'Pending Cancellation', bgColor: '#E3F2FD', textColor: '#1565C0' },
+            'Non-Renewed': { label: 'Non-Renewed', bgColor: '#F8D7DA', textColor: '#721C24' },
+            'Pre-Qualification': { label: 'Pre-Qualification', bgColor: '#F9E4D2', textColor: '#9A0A0D' },
+            'Quoting': { label: 'Quoting', bgColor: '#FCF2CF', textColor: '#914123' },
+            'Proposal': { label: 'Proposal', bgColor: '#FCF2CF', textColor: '#914123' },
+            'Pending': { label: 'Pending', bgColor: '#FCF2CF', textColor: '#914123' },
+            'New': { label: 'New', bgColor: '#FFF4E5', textColor: '#E65100' }
+        };
+        return statusMap[status] || { label: status, bgColor: '#F5F7FC', textColor: '#191919' };
+    }
+
+    get statusBadgeStyle() {
+        return `background-color: ${this.statusTag.bgColor}; color: ${this.statusTag.textColor};`;
     }
 
     get effectiveDate() {
@@ -195,29 +288,18 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get annualizedPremium() {
-        const annualizedPremium = getFieldValue(this.policyRecord, ANNUALIZED_PREMIUM_FIELD);
         const initialPremium = getFieldValue(this.policyRecord, INITIAL_PREMIUM_FIELD);
-        
-        const premium = annualizedPremium || initialPremium;
-        return premium ? `$${premium.toLocaleString()}` : '$0';
+        return initialPremium ? `$${initialPremium.toLocaleString()}` : '$0';
     }
 
     get policiesCount() {
-        // Count policies with record type containing "Written" or "Remarket"
-        return this.accountPolicies.filter(policy => {
-            const recordTypeName = policy.RecordType?.Name;
-            return recordTypeName && 
-                   (recordTypeName.toLowerCase().includes('written') || 
-                    recordTypeName.toLowerCase().includes('remarket'));
-        }).length;
+        // Use categorized policies array (same logic as sidebar)
+        return this.categorizedPolicies ? this.categorizedPolicies.length : 0;
     }
 
     get opportunitiesCount() {
-        // Count policies with record type containing "Prospective"
-        return this.accountPolicies.filter(policy => {
-            const recordTypeName = policy.RecordType?.Name;
-            return recordTypeName && recordTypeName.toLowerCase().includes('prospective');
-        }).length;
+        // Use categorized opportunities array (same logic as sidebar)
+        return this.categorizedOpportunities ? this.categorizedOpportunities.length : 0;
     }
 
     get policiesLabel() {
@@ -295,7 +377,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         // Show for Prospective: Pre-Qualification, Pending, or Quoting
         // Show for Remarket: Renewal Prep or Policy Review
         if (this.isProspective) {
-            return this.status === 'Pre-Qualification' || this.status === 'Quoting';
+            return this.status === 'Pre-Qualification' || this.status === 'Quoting' || this.status === 'Submission to Carrier(s)';
         }
         if (this.isRemarket) {
             return this.status === 'Renewal Prep' || this.status === 'Policy Review';
@@ -410,9 +492,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return this.isWritten;
     }
 
-    get showIssueDocuments() {
-        return this.isWritten;
-    }
+    // Commented out - Issue Documents button disabled
+    // get showIssueDocuments() {
+    //     return this.isWritten;
+    // }
 
     // Primary button logic - the dark blue highlighted button
     get primaryButton() {
@@ -655,11 +738,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         });
     }
 
-    handleIssueDocuments() {
-        // TODO: Issue Documents action
-        console.log('Issue Documents clicked - recordId:', this.recordId);
-        alert('Issue Documents functionality coming soon');
-    }
+    // Commented out - Issue Documents button disabled
+    // handleIssueDocuments() {
+    //     console.log('Issue Documents clicked - recordId:', this.recordId);
+    //     this.isIssueDocumentsModalOpen = true;
+    // }
+
+    // handleCloseIssueDocumentsModal() {
+    //     this.isIssueDocumentsModalOpen = false;
+    // }
 
     // MORE ACTIONS HANDLERS
     handleInsertBilling() {
@@ -744,15 +831,28 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleDelete() {
         this.isDropdownOpen = false;
-        if (confirm('Are you sure you want to delete this policy?')) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: this.recordId,
-                    objectApiName: 'VRNA__Policy__c',
-                    actionName: 'delete'
-                }
-            });
+        if (confirm('Are you sure you want to delete this policy? This action cannot be undone.')) {
+            deleteRecord(this.recordId)
+                .then(() => {
+                    this.dispatchEvent(
+                        new ShowToastEvent({
+                            title: 'Success',
+                            message: 'Policy deleted successfully',
+                            variant: 'success'
+                        })
+                    );
+                    // Refresh the page
+                    window.location.reload();
+                })
+                .catch(error => {
+                    this.dispatchEvent(
+                        new ShowToastEvent({
+                            title: 'Error deleting policy',
+                            message: error.body ? error.body.message : error.message,
+                            variant: 'error'
+                        })
+                    );
+                });
         }
     }
 

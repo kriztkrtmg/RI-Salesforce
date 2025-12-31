@@ -2,6 +2,7 @@ import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { refreshApex } from '@salesforce/apex';
+import getCustomerPortalInviteInfo from '@salesforce/apex/RI_CustomerPortalInviteController.getCustomerPortalInviteInfo';
 
 // Policy fields
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
@@ -21,6 +22,8 @@ export default class RiCustomerPortalInvite extends LightningElement {
     @api recordId; // Policy ID
     accountId;
     accountRecord;
+    emailInviteInfo;
+    wiredEmailInfoResult;
     isLoading = false;
     showFlowModal = false;
     flowInputVariables = [];
@@ -44,6 +47,18 @@ export default class RiCustomerPortalInvite extends LightningElement {
         }
     }
 
+    @wire(getCustomerPortalInviteInfo, { accountId: '$accountId' })
+    wiredEmailInfo(result) {
+        this.wiredEmailInfoResult = result;
+        const { error, data } = result;
+        if (data) {
+            this.emailInviteInfo = data;
+        } else if (error) {
+            console.error('Error fetching email invite info:', error);
+            this.emailInviteInfo = null;
+        }
+    }
+
     updateFlowInputVariables() {
         if (this.accountId) {
             this.flowInputVariables = [
@@ -57,19 +72,28 @@ export default class RiCustomerPortalInvite extends LightningElement {
     }
 
     get inviteStatus() {
-        if (!this.accountRecord) {
+        if (!this.emailInviteInfo || !this.emailInviteInfo.wasSent) {
             return null;
         }
 
-        const linkSent = getFieldValue(this.accountRecord, IS_INSURED_APP_LINK_SENT_FIELD);
-        const appLink = getFieldValue(this.accountRecord, INSURED_APP_LINK_FIELD);
+        const sentDate = this.emailInviteInfo.sentDate ? 
+            this.formatDate(this.emailInviteInfo.sentDate) : '';
+        
+        const openStatus = this.emailInviteInfo.wasOpened ? 'Opened' : 'Not Opened';
+        
+        // Format: "Invited on 12 Dec, 2025 | Not Opened"
+        return sentDate ? `Invited on ${sentDate} | ${openStatus}` : openStatus;
+    }
 
-        if (!linkSent || !appLink) {
-            return null;
-        }
-
-        // Since we don't have date/opened fields, show a generic status
-        return 'Invite link has been sent';
+    formatDate(dateTimeString) {
+        if (!dateTimeString) return '';
+        
+        const date = new Date(dateTimeString);
+        const day = date.getDate();
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const year = date.getFullYear();
+        
+        return `${day} ${month}, ${year}`;
     }
 
     get buttonText() {
@@ -100,8 +124,9 @@ export default class RiCustomerPortalInvite extends LightningElement {
     handleFlowStatusChange(event) {
         if (event.detail.status === 'FINISHED') {
             this.showFlowModal = false;            
-            // Refresh the account data
-            return refreshApex(this.accountRecord);
+            // Refresh both account data and email info
+            refreshApex(this.accountRecord);
+            return refreshApex(this.wiredEmailInfoResult);
         } else if (event.detail.status === 'ERROR') {
             this.showToast('Error', 'Failed to send invite link', 'error');
         }

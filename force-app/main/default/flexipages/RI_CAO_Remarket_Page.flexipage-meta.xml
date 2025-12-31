@@ -101,6 +101,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_PolicyLayoutLeftSidebar</componentName>
+                <identifier>c_ri_PolicyLayoutLeftSidebar</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>accordionSections</name>
                     <value>Facet-2e79b7d3-5dde-4c2c-8379-40b81c3b9550</value>
