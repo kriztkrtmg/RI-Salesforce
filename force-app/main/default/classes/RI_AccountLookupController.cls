@@ -7,10 +7,20 @@
 public with sharing class RI_AccountLookupController {
     private static final Integer MAX_RESULTS = 10;
     private static final Integer MAX_RECENT = 5;
+
+    // Eligible record types for account search (without VRNA__ prefix)
+    private static final Set<String> ELIGIBLE_RECORD_TYPES = new Set<String>{
+        'Individual_Account_Customer',
+        'Individual_Account_Suspect_Prospect',
+        'Business_Account_Customer',
+        'Business_Account_Suspect_Prospect'
+    };
+
     private static final Set<String> BASE_FIELDS = new Set<String>{
         'Id',
         'Name',
         'RecordType.Name',
+        'RecordType.DeveloperName',
         'Phone',
         'VRNA__Email__c',
         'BillingCity',
@@ -31,10 +41,22 @@ public with sharing class RI_AccountLookupController {
     }
 
     /**
+     * @description Builds the record type filter clause for queries
+     * @return String with the IN clause for eligible record types
+     */
+    private static String buildRecordTypeFilter() {
+        List<String> quotedTypes = new List<String>();
+        for (String rt : ELIGIBLE_RECORD_TYPES) {
+            quotedTypes.add('\'' + rt + '\'');
+        }
+        return 'RecordType.DeveloperName IN (' + String.join(quotedTypes, ', ') + ')';
+    }
+
+    /**
      * @description Searches for accounts matching the search term using SOSL
      * @param searchTerm The search term to find accounts
      * @param subtitleField The field to include for subtitle display (optional)
-     * @return List of matching Account records
+     * @return List of matching Account records filtered by eligible record types
      */
     @AuraEnabled(cacheable=true)
     public static List<Account> searchAccounts(String searchTerm, String subtitleField) {
@@ -44,15 +66,18 @@ public with sharing class RI_AccountLookupController {
 
         String sanitizedTerm = String.escapeSingleQuotes(searchTerm.trim());
         String fieldList = buildFieldList(subtitleField);
+        String recordTypeFilter = buildRecordTypeFilter();
 
-        // Build SOSL query
+        // Build SOSL query with record type filter
         String soslQuery =
             'FIND \'' +
             sanitizedTerm +
             '*\' IN NAME FIELDS ' +
             'RETURNING Account(' +
             fieldList +
-            ' WHERE IsDeleted = false ORDER BY Name LIMIT ' +
+            ' WHERE ' +
+            recordTypeFilter +
+            ' AND IsDeleted = false ORDER BY Name LIMIT ' +
             MAX_RESULTS +
             ')';
 
@@ -67,7 +92,9 @@ public with sharing class RI_AccountLookupController {
         String soqlQuery =
             'SELECT ' +
             fieldList +
-            ' FROM Account WHERE Name LIKE :likePattern AND IsDeleted = false ORDER BY Name LIMIT ' +
+            ' FROM Account WHERE Name LIKE :likePattern AND ' +
+            recordTypeFilter +
+            ' AND IsDeleted = false ORDER BY Name LIMIT ' +
             MAX_RESULTS;
 
         return Database.query(soqlQuery);
@@ -76,31 +103,60 @@ public with sharing class RI_AccountLookupController {
     /**
      * @description Gets recently viewed accounts for the current user
      * @param subtitleField The field to include for subtitle display (optional)
-     * @return List of recently viewed Account records
+     * @return List of recently viewed Account records filtered by eligible record types
      */
     @AuraEnabled(cacheable=true)
     public static List<Account> getRecentAccounts(String subtitleField) {
         String fieldList = buildFieldList(subtitleField);
-
-        // Get recently viewed accounts
-        String query =
-            'SELECT ' +
-            fieldList +
-            ' FROM Account WHERE Id IN ' +
-            '(SELECT RecordId FROM RecentlyViewed WHERE Type = \'Account\' ORDER BY LastViewedDate DESC LIMIT ' +
-            MAX_RECENT +
-            ') ' +
-            'ORDER BY Name LIMIT ' +
-            MAX_RECENT;
+        String recordTypeFilter = buildRecordTypeFilter();
 
         try {
+            // Get recently viewed account IDs first
+            List<RecentlyViewed> recentlyViewed = [
+                SELECT Id
+                FROM RecentlyViewed
+                WHERE Type = 'Account'
+                WITH USER_MODE
+                ORDER BY LastViewedDate DESC
+                LIMIT 20
+            ];
+
+            if (recentlyViewed.isEmpty()) {
+                // No recently viewed accounts, return fallback with record type filter
+                String fallbackQuery =
+                    'SELECT ' +
+                    fieldList +
+                    ' FROM Account WHERE ' +
+                    recordTypeFilter +
+                    ' ORDER BY LastModifiedDate DESC LIMIT ' +
+                    MAX_RECENT +
+                    ' WITH USER_MODE';
+                return Database.query(fallbackQuery);
+            }
+
+            // Extract IDs from RecentlyViewed (the Id IS the Account Id)
+            Set<Id> recentAccountIds = new Set<Id>();
+            for (RecentlyViewed rv : recentlyViewed) {
+                recentAccountIds.add(rv.Id);
+            }
+
+            // Get accounts with record type filter
+            String query =
+                'SELECT ' +
+                fieldList +
+                ' FROM Account WHERE Id IN :recentAccountIds AND ' +
+                recordTypeFilter +
+                ' ORDER BY Name LIMIT ' +
+                MAX_RECENT;
             return Database.query(query);
         } catch (Exception e) {
             // Fallback if RecentlyViewed query fails
             String fallbackQuery =
                 'SELECT ' +
                 fieldList +
-                ' FROM Account WHERE IsDeleted = false ORDER BY LastModifiedDate DESC LIMIT ' +
+                ' FROM Account WHERE ' +
+                recordTypeFilter +
+                ' ORDER BY LastModifiedDate DESC LIMIT ' +
                 MAX_RECENT;
             return Database.query(fallbackQuery);
         }
@@ -118,10 +174,10 @@ public with sharing class RI_AccountLookupController {
         }
 
         List<Account> accounts = [
-            SELECT Id, Name, RecordType.Name, BillingCity, BillingState
+            SELECT Id, Name, RecordType.Name, RecordType.DeveloperName, BillingCity, BillingState
             FROM Account
             WHERE Id = :accountId
-            WITH SYSTEM_MODE
+            WITH USER_MODE
             LIMIT 1
         ];
 
