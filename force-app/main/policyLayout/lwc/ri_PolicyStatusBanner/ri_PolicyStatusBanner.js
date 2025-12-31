@@ -198,21 +198,33 @@ export default class RiPolicyStatusBanner extends LightningElement {
             this.iconAssistiveText = expiryText;
             this.textColorClass = expiryColor;
         } else {
-            this.prefixText = '';  // TODO: Add placeholder text
-            this.statusText = '';
-            this.iconName = '';
-            this.iconVariant = '';
-            this.iconAssistiveText = '';
-            this.textColorClass = '';
+            // No alerts - show success message
+            this.prefixText = 'Policy is ';
+            this.statusText = 'On Track';
+            this.iconName = 'utility:success';
+            this.iconVariant = 'success';
+            this.iconAssistiveText = 'On Track';
+            this.textColorClass = ''; // Keep default text color
         }
+    }
+
+    get hasAlert() {
+        // Show alert banner if there's any status text
+        return this.statusText && this.statusText.length > 0;
+    }
+
+    get isOnTrack() {
+        // Check if status is "On Track" (success state)
+        return this.statusText === 'On Track';
+    }
+
+    get alertBannerClass() {
+        // Return different banner class based on status
+        return this.isOnTrack ? 'alert-banner alert-banner-success' : 'alert-banner';
     }
 
     get computedTextClasses() {
         return `slds-text-heading_small slds-truncate ${this.textColorClass || ''}`;
-    }
-
-    get hasAlert() {
-        return this.statusText && this.statusText.length > 0;
     }
 
     get hasHighlightedNotes() {

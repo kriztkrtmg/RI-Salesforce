@@ -117,7 +117,7 @@
         <name>Use_Existing_Account_Assignment</name>
         <label>Use Existing Account Assignment</label>
         <locationX>2500</locationX>
-        <locationY>1106</locationY>
+        <locationY>1214</locationY>
         <assignmentItems>
             <assignToReference>varAccountID</assignToReference>
             <operator>Assign</operator>
@@ -308,7 +308,7 @@
         </defaultConnector>
         <defaultConnectorLabel>No Match - Create New</defaultConnectorLabel>
         <rules>
-            <name>Exact_Match_Found</name>
+            <name>Match_Found</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Check_Existing_Account</leftValueReference>
@@ -318,9 +318,9 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Use_Existing_Account_Assignment</targetReference>
+                <targetReference>Consent_Page</targetReference>
             </connector>
-            <label>Exact Match Found</label>
+            <label>Match Found</label>
         </rules>
     </decisions>
     <decisions>
@@ -1630,7 +1630,7 @@ IF(
             <isGoTo>true</isGoTo>
             <targetReference>QF_Create_Account</targetReference>
         </faultConnector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND (2 OR 3) AND 4</filterLogic>
         <filters>
             <field>Name</field>
             <operator>EqualTo</operator>
@@ -1650,6 +1650,13 @@ IF(
             <operator>EqualTo</operator>
             <value>
                 <elementReference>QF_Email.value</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RecordTypeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varAcctRecordTypeID</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -2109,6 +2116,32 @@ IF(
         <showHeader>true</showHeader>
     </screens>
     <screens>
+        <name>Consent_Page</name>
+        <label>Consent Page</label>
+        <locationX>2500</locationX>
+        <locationY>1106</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <backButtonLabel>Edit Acount Details</backButtonLabel>
+        <connector>
+            <targetReference>Use_Existing_Account_Assignment</targetReference>
+        </connector>
+        <fields>
+            <name>Duplicate_Account_Found</name>
+            <fieldText>&lt;p&gt;&lt;strong style=&quot;color: rgb(225, 125, 25); font-size: 14px;&quot;&gt;Duplicate Account Found!&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Would you like the policy to be associated with this account?&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Account_Display</name>
+            <fieldText>&lt;p&gt;Name: &lt;strong&gt;{!Check_Existing_Account.Name}&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Email: &lt;strong&gt;{!Check_Existing_Account.VRNA__Email__c}&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Phone: &lt;/span&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!Check_Existing_Account.Phone}&lt;/strong&gt;&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <nextOrFinishButtonLabel>Accept &amp; Continue</nextOrFinishButtonLabel>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
         <description>Displays Error occured in the Flow</description>
         <name>Error_Screen</name>
         <label>Error Screen</label>
@@ -2155,7 +2188,7 @@ IF(
             <name>QF_Insured_Name</name>
             <dataType>String</dataType>
             <defaultValue>
-                <elementReference>QF_Insured_Name</elementReference>
+                <elementReference>varPrefillAccountName</elementReference>
             </defaultValue>
             <fieldText>Insured Name</fieldText>
             <fieldType>InputField</fieldType>
@@ -2446,7 +2479,7 @@ IF(
             <name>QF_First_Name</name>
             <dataType>String</dataType>
             <defaultValue>
-                <elementReference>QF_First_Name</elementReference>
+                <elementReference>varPrefillFirstName</elementReference>
             </defaultValue>
             <fieldText>First Name</fieldText>
             <fieldType>InputField</fieldType>
@@ -2467,7 +2500,7 @@ IF(
             <name>QF_Last_Name</name>
             <dataType>String</dataType>
             <defaultValue>
-                <elementReference>QF_Last_Name</elementReference>
+                <elementReference>varPrefillLastName</elementReference>
             </defaultValue>
             <fieldText>Last Name</fieldText>
             <fieldType>InputField</fieldType>
@@ -2824,6 +2857,30 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <isInput>false</isInput>
         <isOutput>false</isOutput>
         <objectType>VRNA__Policy__c</objectType>
+    </variables>
+    <variables>
+        <description>Prefilled account name from QuickCreate search (Title Case)</description>
+        <name>varPrefillAccountName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Prefilled first name from QuickCreate search (Title Case)</description>
+        <name>varPrefillFirstName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Prefilled last name from QuickCreate search (Title Case)</description>
+        <name>varPrefillLastName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
     </variables>
     <variables>
         <name>varProsPLRecordTypeID</name>

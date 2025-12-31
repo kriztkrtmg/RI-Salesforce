@@ -229,6 +229,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>ApexShield</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Bellwether Risk Management, LLC</fullName>
             <default>false</default>
         </values>
@@ -378,6 +382,10 @@
         </values>
         <values>
             <fullName>Trueguard Insurance Services LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>United Insurance Group LLC</fullName>
             <default>false</default>
         </values>
         <values>

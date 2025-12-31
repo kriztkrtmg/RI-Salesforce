@@ -33,6 +33,11 @@
                 <label>All-Star Insurance</label>
             </value>
             <value>
+                <fullName>ApexShield</fullName>
+                <default>false</default>
+                <label>ApexShield</label>
+            </value>
+            <value>
                 <fullName>Bellwether Risk Management, LLC</fullName>
                 <default>false</default>
                 <label>Bellwether Risk Management, LLC</label>
@@ -223,6 +228,11 @@
                 <label>Trueguard Insurance Services LLC</label>
             </value>
             <value>
+                <fullName>United Insurance Group LLC</fullName>
+                <default>false</default>
+                <label>United Insurance Group LLC</label>
+            </value>
+            <value>
                 <fullName>Vest Agency</fullName>
                 <default>false</default>
                 <label>Vest Agency</label>
@@ -318,6 +328,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>ApexShield</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Bellwether Risk Management, LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -395,6 +409,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Trueguard Insurance Services LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>United Insurance Group LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>

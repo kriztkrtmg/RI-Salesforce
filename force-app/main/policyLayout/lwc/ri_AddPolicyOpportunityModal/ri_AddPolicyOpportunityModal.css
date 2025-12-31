@@ -1,0 +1,86 @@
+/* Selection Cards Container */
+.selection-cards {
+    display: flex;
+    gap: 1rem;
+    padding: 0.5rem 0;
+}
+
+/* Individual Selection Card */
+.selection-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem;
+    border: 2px solid #e5e5e5;
+    border-radius: 0.5rem;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    min-height: 140px;
+}
+
+.selection-card:hover {
+    border-color: #0176d3;
+    background-color: #f4f6f9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Selected Card State */
+.selection-card.selected {
+    border-color: #0176d3;
+    background-color: #eef4ff;
+    box-shadow: 0 0 0 1px #0176d3;
+}
+
+/* Card Icon */
+.card-icon {
+    margin-bottom: 0.75rem;
+}
+
+/* Card Content */
+.card-content {
+    text-align: center;
+}
+
+.card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #181818;
+    margin-bottom: 0.5rem;
+}
+
+.card-description {
+    font-size: 0.8125rem;
+    color: #706e6b;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* Check Mark for Selected Card */
+.card-check {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: #0176d3;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Responsive - Stack cards on small screens */
+@media (max-width: 480px) {
+    .selection-cards {
+        flex-direction: column;
+    }
+    
+    .selection-card {
+        min-height: auto;
+        padding: 1rem;
+    }
+}
