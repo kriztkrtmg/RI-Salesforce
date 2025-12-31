@@ -72,6 +72,9 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
+        // First pass: Build superseded chain map
+        const supersededChainMap = this.buildSupersededChainMap(allPolicies);
+
         for (const policy of allPolicies) {
             const recordTypeDevName = policy.RecordType?.DeveloperName || '';
             const originalStatus = policy.VRNA__Status__c || '';
@@ -80,21 +83,36 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             if (originalStatus === 'AOR Prospect') {
                 continue;
             }
+
+            // Skip policies that are superseded by another policy
+            // Exception: If the final policy in chain is Remarket, keep the previous one too
+            if (this.shouldSkipSupersededPolicy(policy, supersededChainMap)) {
+                continue;
+            }
             
             const display = this.createPolicyDisplay(policy);
 
             // Process as policy if it matches criteria
             if (this.isWrittenPolicy(policy, recordTypeDevName)) {
+                // Skip expired policies entirely (don't show them at all)
+                // Exception: Show cancelled/non-renewed policies even if expired
+                const isExpired = this.isPolicyExpired(policy, today);
+                const isSpecialStatus = originalStatus === 'Cancelled' || 
+                                       originalStatus === 'Flat Cancelled' || 
+                                       originalStatus === 'Pending Cancellation' ||
+                                       originalStatus === 'Non-Renewed';
+                
+                if (isExpired && !isSpecialStatus) {
+                    continue; // Skip this expired policy
+                }
+                
                 // Preserve special statuses - don't override them
-                if (originalStatus === 'Cancelled' || 
-                    originalStatus === 'Flat Cancelled' || 
-                    originalStatus === 'Pending Cancellation' ||
-                    originalStatus === 'Non-Renewed') {
+                if (isSpecialStatus) {
                     // Preserve these statuses - don't override them
                     display.status = originalStatus;
                 } else {
                     // Set status based on expiration date for other policies
-                    this.setPolicyStatus(display, policy, today);
+                    this.setPolicyStatus(display, policy, today, recordTypeDevName);
                 }
                 policies.push(display);
             }
@@ -111,6 +129,73 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
         opportunities.sort((o1, o2) => this.compareDatesDesc(o1.effectiveDate, o2.effectiveDate));
 
         return { policies, opportunities, policyInfo: [] };
+    }
+
+    /**
+     * Builds a map of policy chains based on superseded relationships
+     * Returns a map where key is policyId and value is the final policy in the chain
+     */
+    buildSupersededChainMap(allPolicies) {
+        const chainMap = new Map();
+        
+        for (const policy of allPolicies) {
+            if (policy.VRNA__Superseded_By__c) {
+                // Find the final policy in the chain
+                let finalPolicy = this.findFinalPolicyInChain(policy, allPolicies);
+                chainMap.set(policy.Id, finalPolicy);
+            }
+        }
+        
+        return chainMap;
+    }
+
+    /**
+     * Finds the final policy in a superseded chain
+     */
+    findFinalPolicyInChain(startPolicy, allPolicies) {
+        let current = startPolicy;
+        const visited = new Set(); // Prevent infinite loops
+        
+        while (current.VRNA__Superseded_By__c && !visited.has(current.Id)) {
+            visited.add(current.Id);
+            const nextPolicy = allPolicies.find(p => p.Id === current.VRNA__Superseded_By__c);
+            if (!nextPolicy) {
+                break;
+            }
+            current = nextPolicy;
+        }
+        
+        return current;
+    }
+
+    /**
+     * Determines if a superseded policy should be skipped from display
+     * Exception: If the final policy in chain is Remarket, show the previous one too
+     */
+    shouldSkipSupersededPolicy(policy, supersededChainMap) {
+        // If this policy is not superseded by anything, don't skip it
+        if (!policy.VRNA__Superseded_By__c) {
+            return false;
+        }
+        
+        // Get the final policy in the chain
+        const finalPolicy = supersededChainMap.get(policy.Id);
+        if (!finalPolicy) {
+            return false;
+        }
+        
+        // If the final policy is a Remarket record type
+        const finalRecordType = finalPolicy.RecordType?.DeveloperName || '';
+        if (finalRecordType.startsWith('Remarket')) {
+            // Check if this policy is the immediate predecessor to the final remarket policy
+            if (policy.VRNA__Superseded_By__c === finalPolicy.Id) {
+                // This is the policy immediately before the Remarket - show it
+                return false;
+            }
+        }
+        
+        // Skip this superseded policy
+        return true;
     }
 
     /**
@@ -187,8 +272,9 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
 
     /**
      * Sets the status for a policy display (Expired, Expiring, or Active)
+     * Note: Expired Written policies are filtered out before this method is called
      */
-    setPolicyStatus(display, policy, today) {
+    setPolicyStatus(display, policy, today, recordTypeDevName) {
         if (this.isPolicyExpired(policy, today)) {
             display.status = this.STATUS_EXPIRED;
         } else if (this.isPolicyExpiring(policy, today)) {
