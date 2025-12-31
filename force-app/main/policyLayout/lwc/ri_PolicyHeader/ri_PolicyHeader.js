@@ -7,6 +7,7 @@ import { deleteRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import CHANGE_REQUEST_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
+import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
 import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
 import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
@@ -689,13 +690,32 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // Button handlers - WRITTEN
     handleRenewPolicy() {
-        // RI Renew Quick Action (opens rI_RenewRewriteModalLWC)
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: {
-                url: `/lightning/action/quick/VRNA__Policy__c.RI_Renew?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${this.recordId}`
-            }
-        });
+        // Check if renewal policy exists first
+        checkPolicyAndRedirect({ policyId: this.recordId })
+            .then((result) => {
+                // If renewal policy exists, show modal to navigate to existing renewal
+                if (result) {
+                    // Open RI_Renew modal (rI_RenewRewriteModalLWC) to handle navigation to existing renewal
+                    this[NavigationMixin.Navigate]({
+                        type: 'standard__webPage',
+                        attributes: {
+                            url: `/lightning/action/quick/VRNA__Policy__c.RI_Renew?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${this.recordId}`
+                        }
+                    });
+                } else {
+                    // No renewal exists, navigate directly to standard Renew action
+                    this[NavigationMixin.Navigate]({
+                        type: 'standard__webPage',
+                        attributes: {
+                            url: `/lightning/action/quick/VRNA__Policy__c.VRNA__Renew?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${this.recordId}`
+                        }
+                    });
+                }
+            })
+            .catch((error) => {
+                // Log error and do not navigate
+                console.error('Error checking for renewal policy:', error);
+            });
     }
 
     handleRemarket() {
