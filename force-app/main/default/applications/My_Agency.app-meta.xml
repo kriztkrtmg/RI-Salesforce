@@ -259,15 +259,6 @@
     <profileActionOverrides>
         <actionName>View</actionName>
         <content>RI_CAO_Prospective_Page</content>
-        <formFactor>Small</formFactor>
-        <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
-        <recordType>VRNA__Policy__c.VRNA__Prospective_P_C</recordType>
-        <type>Flexipage</type>
-        <profile>RNG Producer</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>RI_CAO_Prospective_Page</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Prospective_P_C</recordType>
@@ -421,15 +412,6 @@
     <profileActionOverrides>
         <actionName>View</actionName>
         <content>RI_CAO_Prospective_Page</content>
-        <formFactor>Small</formFactor>
-        <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
-        <recordType>VRNA__Policy__c.VRNA__Prospective_PL</recordType>
-        <type>Flexipage</type>
-        <profile>RNG Producer</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>RI_CAO_Prospective_Page</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Prospective_PL</recordType>
@@ -619,15 +601,6 @@
     <profileActionOverrides>
         <actionName>View</actionName>
         <content>RI_CAO_Remarket_Page</content>
-        <formFactor>Small</formFactor>
-        <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
-        <recordType>VRNA__Policy__c.VRNA__Remarket_P_C</recordType>
-        <type>Flexipage</type>
-        <profile>RNG Producer</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>RI_CAO_Remarket_Page</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Remarket_P_C</recordType>
@@ -781,15 +754,6 @@
     <profileActionOverrides>
         <actionName>View</actionName>
         <content>RI_CAO_Remarket_Page</content>
-        <formFactor>Small</formFactor>
-        <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
-        <recordType>VRNA__Policy__c.VRNA__Remarket_PL</recordType>
-        <type>Flexipage</type>
-        <profile>RNG Producer</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>RI_CAO_Remarket_Page</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Remarket_PL</recordType>
@@ -903,15 +867,6 @@
         <recordType>VRNA__Policy__c.VRNA__Remarket_PL</recordType>
         <type>Flexipage</type>
         <profile>Veruna Standard User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>RI_CAO_Written_Page</content>
-        <formFactor>Small</formFactor>
-        <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
-        <recordType>VRNA__Policy__c.VRNA__Written_P_and_C</recordType>
-        <type>Flexipage</type>
-        <profile>RNG Producer</profile>
     </profileActionOverrides>
     <profileActionOverrides>
         <actionName>View</actionName>
@@ -919,15 +874,6 @@
         <formFactor>Large</formFactor>
         <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
         <recordType>VRNA__Policy__c.VRNA__Written_P_and_C</recordType>
-        <type>Flexipage</type>
-        <profile>RNG Producer</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>RI_CAO_Written_Page</content>
-        <formFactor>Small</formFactor>
-        <pageOrSobjectType>VRNA__Policy__c</pageOrSobjectType>
-        <recordType>VRNA__Policy__c.VRNA__Written_PL</recordType>
         <type>Flexipage</type>
         <profile>RNG Producer</profile>
     </profileActionOverrides>
