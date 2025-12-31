@@ -57,7 +57,7 @@
                                         class={record.itemClass}
                                         role="option"
                                         data-id={record.Id}
-                                        onclick={handleSelect}
+                                        onmousedown={handleSelectMouseDown}
                                         onmouseenter={handleMouseEnter}
                                     >
                                         <span class="slds-media__figure slds-listbox__option-icon">
@@ -114,9 +114,10 @@
                             <template lwc:if={showCreateNew}>
                                 <li role="presentation" class="slds-listbox__item slds-border_top" style="margin-top: 0.25rem;">
                                     <div
-                                        class="slds-media slds-listbox__option slds-listbox__option_plain slds-media_small create-new-option"
+                                        class={createNewOptionClass}
                                         role="option"
-                                        onclick={handleCreateNew}
+                                        onmousedown={handleCreateNewMouseDown}
+                                        onmouseenter={handleCreateNewMouseEnter}
                                         style="display: flex; align-items: center;"
                                     >
                                         <span class="slds-media__figure slds-listbox__option-icon">

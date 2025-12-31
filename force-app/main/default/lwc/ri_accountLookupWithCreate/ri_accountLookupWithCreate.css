@@ -6,7 +6,8 @@
     transition: background-color 0.1s ease;
 }
 
-.create-new-option:hover {
+.create-new-option:hover,
+.create-new-option.slds-has-focus {
     background-color: var(--slds-g-color-brand-base-95, #eef4ff);
 }
 
@@ -18,30 +19,38 @@
     color: var(--slds-g-color-brand-base-50, #0176d3);
 }
 
-/* Ensure dropdown is above other content */
+/* Ensure dropdown is above other content and positioned correctly */
 .slds-dropdown {
     z-index: 9001;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    transform-origin: top center;
+    max-height: 320px;
+    overflow-y: auto;
 }
 
-/* Smooth transition for dropdown */
+/* Smooth transition for dropdown - animate from top */
 .slds-combobox.slds-is-open .slds-dropdown {
-    animation: fadeIn 0.15s ease-out;
+    animation: dropdownSlideIn 0.15s ease-out forwards;
 }
 
-@keyframes fadeIn {
-    from {
+@keyframes dropdownSlideIn {
+    0% {
         opacity: 0;
-        transform: translateY(-4px);
+        transform: scaleY(0.95) translateY(-8px);
     }
-    to {
+    100% {
         opacity: 1;
-        transform: translateY(0);
+        transform: scaleY(1) translateY(0);
     }
 }
 
 /* Focus state for keyboard navigation */
 .slds-listbox__option.slds-has-focus {
     background-color: var(--slds-g-color-brand-base-95, #eef4ff);
+    outline: none;
 }
 
 /* Border separator for Create New option */
@@ -49,5 +58,29 @@
     border-top: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);
     margin-top: 4px;
     padding-top: 4px;
+}
+
+/* Ensure listbox items are clickable */
+.slds-listbox__item {
+    cursor: pointer;
+}
+
+/* Scrollbar styling for the dropdown */
+.slds-dropdown::-webkit-scrollbar {
+    width: 8px;
+}
+
+.slds-dropdown::-webkit-scrollbar-track {
+    background: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    border-radius: 4px;
+}
+
+.slds-dropdown::-webkit-scrollbar-thumb {
+    background: var(--slds-g-color-neutral-base-70, #999);
+    border-radius: 4px;
+}
+
+.slds-dropdown::-webkit-scrollbar-thumb:hover {
+    background: var(--slds-g-color-neutral-base-50, #666);
 }
 
