@@ -433,12 +433,34 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
 
     getCancellationText(cancellationDate) {
         if (!cancellationDate) return '';
-        return `Cancelled ${this.formatDate(cancellationDate)}`;
+        const cancelDate = new Date(cancellationDate);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        cancelDate.setHours(0, 0, 0, 0);
+        
+        // If cancellation date is in the future, use "Cancelling on"
+        // If cancellation date is in the past, use "Cancelled on"
+        if (cancelDate > today) {
+            return `Cancelling on ${this.formatDate(cancellationDate)}`;
+        } else {
+            return `Cancelled on ${this.formatDate(cancellationDate)}`;
+        }
     }
 
     getPendingCancellationText(cancellationDate) {
         if (!cancellationDate) return '';
-        return `Pending Cancellation ${this.formatDate(cancellationDate)}`;
+        const cancelDate = new Date(cancellationDate);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        cancelDate.setHours(0, 0, 0, 0);
+        
+        // If cancellation date is in the future, use "Cancelling on"
+        // If cancellation date is in the past, use "Cancelled on"
+        if (cancelDate > today) {
+            return `Cancelling on ${this.formatDate(cancellationDate)}`;
+        } else {
+            return `Cancelled on ${this.formatDate(cancellationDate)}`;
+        }
     }
 
     formatDate(dateString) {

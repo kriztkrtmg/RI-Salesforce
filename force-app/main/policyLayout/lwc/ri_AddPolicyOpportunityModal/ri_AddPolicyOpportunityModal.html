@@ -144,18 +144,21 @@
                             </template>
                         </div>
 
-                        <div class="slds-form-element slds-m-bottom_medium">
-                            <lightning-input
-                                type="number"
-                                name="currentPremium"
-                                label="Current Premium"
-                                value={formData.currentPremium}
-                                onchange={handleFieldChange}
-                                formatter="currency"
-                                message-when-value-missing={formErrors.currentPremium}
-                                required>
-                            </lightning-input>
-                        </div>
+                            <div class="slds-form-element slds-m-bottom_medium">
+                                <lightning-input
+                                    type="number"
+                                    name="currentPremium"
+                                    label="Current Premium"
+                                    value={formData.currentPremium}
+                                    onchange={handleFieldChange}
+                                    formatter="currency"
+                                    min="0"
+                                    step="0.01"
+                                    message-when-value-missing={formErrors.currentPremium}
+                                    message-when-range-underflow={formErrors.currentPremium}
+                                    required>
+                                </lightning-input>
+                            </div>
 
                         <div class="slds-form-element slds-m-bottom_medium">
                             <lightning-record-picker
