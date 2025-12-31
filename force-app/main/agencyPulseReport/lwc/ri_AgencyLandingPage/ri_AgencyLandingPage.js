@@ -8,21 +8,27 @@ import { loadScript } from 'lightning/platformResourceLoader';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import CHARTJS from '@salesforce/resourceUrl/chartjs';
 import getAvailableBranches from '@salesforce/apex/RI_AgencyPulseReportController.getAvailableBranches';
-import getAvailableAgencies from '@salesforce/apex/RI_AgencyPulseReportController.getAvailableAgencies';
+import getBranchForUser from '@salesforce/apex/RI_AgencyPulseReportController.getBranchForUser';
 import getLatestSnapshotDate from '@salesforce/apex/RI_AgencyPulseReportController.getLatestSnapshotDate';
 import getBranchMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetrics';
 import getDistributionSnapshots from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionSnapshots';
 import getTrendData from '@salesforce/apex/RI_AgencyPulseReportController.getTrendData';
 import getDistributionByCarrierLOBState from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionByCarrierLOBState';
 
+import { getRecord } from 'lightning/uiRecordApi';
+import USER_ID from '@salesforce/user/Id';
+
+const USER_FIELDS = [
+    'User.Profile.Name',
+]
+
 export default class RiAgencyLandingPage extends LightningElement {
     @track selectedBranch = '';
-    @track selectedAgency = '';
-    @track selectedDate = '';
     @track branches = [];
-    @track agencies = [];
     @track loading = false;
     @track chartLibraryLoaded = false;
+    @track selectedPeriodType = 'Monthly';
+    @track selectedPeriodValue = '';
     
     // Raw data
     @track branchMetrics = null;
@@ -43,48 +49,77 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track distributionTablesData = {};
     @track appendixData = {};
 
-    @wire(getAvailableBranches)
-    wiredBranches({ error, data }) {
+    userId = USER_ID;
+    userProfile = '';
+    profileToGrantFullAccess = ['System Administrator', 'RNG Service User'];
+    @track adminMode = false;
+
+    @wire(getRecord, { recordId: '$userId', fields: USER_FIELDS })
+    wiredUser({ error, data }) {
         if (data) {
-            this.branches = data.map(branch => ({
-                label: branch,
-                value: branch
-            }));
-            if (this.branches.length > 0 && !this.selectedBranch && !this.selectedAgency) {
-                this.selectedBranch = this.branches[0].value;
-                setTimeout(() => {
-                    if (this.selectedBranch || this.selectedAgency) {
-                        this.loadData();
-                    }
-                }, 100);
+            this.userProfile = data.fields.Profile.value.fields.Name.value;
+            this.adminMode = this.profileToGrantFullAccess.includes(this.userProfile);
+            if (this.adminMode) {
+                this.getAllBranches();
+            } else {
+                this.getCorrespondingBranch();
             }
-        } else if (error) {
-            this.showError('Error loading branches', error.body?.message || error.message);
         }
     }
 
-    @wire(getAvailableAgencies, { branchName: '$selectedBranch' })
-    wiredAgencies({ error, data }) {
-        if (data) {
-            this.agencies = data.map(agency => ({
-                label: agency,
-                value: agency
+    getAllBranches() {
+        getAvailableBranches().then(result => {
+            this.branches = result.map(branch => ({
+                label: branch,
+                value: branch
             }));
-            if (this.agencies.length > 0 && !this.selectedAgency && !this.selectedBranch) {
-                this.selectedAgency = this.agencies[0].value;
+            if (this.branches.length > 0 && !this.selectedBranch) {
+                this.selectedBranch = this.branches[0].value;
                 setTimeout(() => {
-                    if (this.selectedBranch || this.selectedAgency) {
-                        this.loadData();
+                    if (this.selectedBranch) {
+                        this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
                     }
                 }, 100);
             }
-        } else if (error) {
-            this.showError('Error loading agencies', error.body?.message || error.message);
-        }
+        }).catch(error => {
+            this.showError('Error loading branches', error.body?.message || error.message);
+        });
+    }
+
+    getCorrespondingBranch() {
+        getBranchForUser({ userId: this.userId }).then(result => {
+            this.branches = result.map(branch => ({
+                label: branch,
+                value: branch
+            }));
+            if (this.branches.length > 0 && !this.selectedBranch) {
+                this.selectedBranch = this.branches[0].value;
+                setTimeout(() => {
+                    if (this.selectedBranch) {
+                        this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
+                    }
+                }, 100);
+            }
+        }).catch(error => {
+            this.showError('Error loading corresponding branch', error.body?.message || error.message);
+        });
     }
 
     connectedCallback() {
         this.loadChartLibrary();
+        this.initializeDefaultPeriod();
+    }
+
+    get selectedTimePeriod() {
+        return this.selectedPeriodType + ' Analytics for : ' + this.selectedPeriodValue;
+    }
+
+
+    initializeDefaultPeriod() {
+        const currentDate = new Date();
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        this.selectedPeriodType = 'Monthly';
+        this.selectedPeriodValue = monthNames[currentDate.getMonth()];
     }
 
     async loadChartLibrary() {
@@ -100,48 +135,29 @@ export default class RiAgencyLandingPage extends LightningElement {
 
     handleBranchChange(event) {
         this.selectedBranch = event.detail.value;
-        this.selectedAgency = ''; // Reset agency when branch changes
-        this.loadData();
+        this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
     }
 
-    handleAgencyChange(event) {
-        this.selectedAgency = event.detail.value;
-        this.loadData();
-    }
-
-    handleDateChange(event) {
-        this.selectedDate = event.target.value || '';
-        if (this.selectedBranch || this.selectedAgency) {
-            this.loadData();
-        }
-    }
-
-    async loadData() {
-        if (!this.selectedBranch && !this.selectedAgency) return;
+    async loadData(periodType, periodValue) {
+        if (!this.selectedBranch) return;
         
         this.loading = true;
         try {
             const branchName = (this.selectedBranch && this.selectedBranch.trim()) || null;
-            const agencyName = (this.selectedAgency && this.selectedAgency.trim()) || null;
             
             let snapshotDate = null;
-            if (this.selectedDate) {
-                snapshotDate = this.selectedDate;
-            } else {
-                snapshotDate = await getLatestSnapshotDate({ 
-                    branchName: branchName, 
-                    agencyName: agencyName 
-                });
-            }
-            
+            snapshotDate = await getLatestSnapshotDate({ 
+                branchName: branchName
+            });
+           
             // Load all data in parallel
             const [metrics, lobSnapshots, carrierSnapshots, stateSnapshots, allSnapshots, trends] = await Promise.all([
-                getBranchMetrics({ branchName, agencyName, snapshotDate }),
-                getDistributionSnapshots({ branchName, agencyName, dimensionType: 'LOB', snapshotDate }),
-                getDistributionSnapshots({ branchName, agencyName, dimensionType: 'Carrier', snapshotDate }),
-                getDistributionSnapshots({ branchName, agencyName, dimensionType: 'State', snapshotDate }),
-                getDistributionByCarrierLOBState({ branchName, agencyName, snapshotDate }),
-                getTrendData({ branchName, agencyName, monthsBack: 12 })
+                getBranchMetrics({ branchName, snapshotDate }),
+                getDistributionSnapshots({ branchName, dimensionType: 'LOB', snapshotDate }),
+                getDistributionSnapshots({ branchName, dimensionType: 'Carrier', snapshotDate }),
+                getDistributionSnapshots({ branchName, dimensionType: 'State', snapshotDate }),
+                getDistributionByCarrierLOBState({ branchName, snapshotDate }),
+                getTrendData({ branchName, monthsBack: 12 })
             ]);
             
             this.branchMetrics = metrics;

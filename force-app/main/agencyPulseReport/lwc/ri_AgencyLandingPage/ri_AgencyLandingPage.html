@@ -1,53 +1,36 @@
 <template>
     <lightning-card title="Agency Pulse Report" icon-name="standard:report">
         <!-- Filters -->
-        <div class="slds-p-around_medium">
-            <div class="slds-grid slds-gutters">
-                <div class="slds-col slds-size_1-of-3">
-                    <lightning-combobox
-                        label="Select Branch"
-                        value={selectedBranch}
-                        options={branches}
-                        onchange={handleBranchChange}
-                        placeholder="Select a branch">
-                    </lightning-combobox>
-                </div>
-                <div class="slds-col slds-size_1-of-3">
-                    <lightning-combobox
-                        label="Select Agency"
-                        value={selectedAgency}
-                        options={agencies}
-                        onchange={handleAgencyChange}
-                        placeholder="Select an agency">
-                    </lightning-combobox>
-                </div>
-                <div class="slds-col slds-size_1-of-3">
-                    <div class="slds-grid slds-grid_vertical-align-end">
-                        <div class="slds-col slds-size_1-of-2">
-                            <c-ri-_-export-pdf
-                                selected-branch={selectedBranch}
-                                selected-agency={selectedAgency}
-                                selected-date={selectedDate}
-                                agency-health-data={agencyHealthData}
-                                peer-benchmarks-data={peerBenchmarksData}
-                                customer-demographics-data={customerDemographicsData}
-                                book-of-business-data={bookOfBusinessData}
-                                trends-data={trendsData}
-                                distribution-tables-data={distributionTablesData}
-                                appendix-data={appendixData}>
-                            </c-ri-_-export-pdf>
-                        </div>
-                        <div class="slds-col slds-size_1-of-2">
-                            <lightning-input
-                                type="date"
-                                label="Snapshot Date"
-                                value={selectedDate}
-                                onchange={handleDateChange}
-                                placeholder="Select a date (optional)">
-                            </lightning-input>
-                        </div>
-                    </div>
-                </div>
+        <div class="header-container">
+            <div class="header-left-container">
+                <lightning-combobox
+                    label="Select Branch"
+                    value={selectedBranch}
+                    options={branches}
+                    onchange={handleBranchChange}
+                    placeholder="Select a branch">
+                </lightning-combobox>
+            </div>
+            <div class="header-right-container">
+                <lightning-button
+                    label={selectedTimePeriod}
+                    icon-name="utility:analytics_reused"
+                    title="Select Time Period"
+                    onclick={handleOpenModal}
+                    class="slds-m-left_x-small">
+                </lightning-button>
+                <c-ri-_-export-pdf
+                    selected-branch={selectedBranch}
+                    selected-agency={selectedAgency}
+                    selected-date={selectedDate}
+                    agency-health-data={agencyHealthData}
+                    peer-benchmarks-data={peerBenchmarksData}
+                    customer-demographics-data={customerDemographicsData}
+                    book-of-business-data={bookOfBusinessData}
+                    trends-data={trendsData}
+                    distribution-tables-data={distributionTablesData}
+                    appendix-data={appendixData}>
+                </c-ri-_-export-pdf>
             </div>
         </div>
 
