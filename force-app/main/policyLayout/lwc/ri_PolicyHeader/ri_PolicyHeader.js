@@ -1063,4 +1063,17 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         };
         return [policyData];
     }
+
+    // Get action row data for PolicyPipelineMarketAccess component
+    get policyActionRow() {
+        if (!this.policyRecord) {
+            return null;
+        }
+        return {
+            Id: this.recordId,
+            VRNA__Department__c: getFieldValue(this.policyRecord, DEPARTMENT_FIELD),
+            VRNA__Policy_Type__c: getFieldValue(this.policyRecord, POLICY_TYPE_FIELD),
+            VRNA__Policy_Issuing_State_picklist__c: getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD)
+        };
+    }
 }

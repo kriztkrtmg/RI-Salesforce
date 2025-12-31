@@ -247,7 +247,7 @@
                         {leadSource}
                     </template>
                     <template if:true={isReferralPartner}>
-                        Referral Partner: <a href={partnerUrl} class="partner-link">{partnerName}</a>
+                        Partner: <a href={partnerUrl} class="partner-link">{partnerName}</a>
                     </template>
                 </div>
             </div>
@@ -286,15 +286,11 @@
     <!-- Explore Markets Modal -->
     <c-popup-modal is-open={isExploreMarketsModalOpen} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
         <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Explore Carrier Options</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Explore Carrier options below that may write this policy</p>
-            </div>
-            <div class="slds-card slds-p-around_large slds-m-top_medium">
-                <c-ri-_-market-access-table record-id={recordId} rater-available=true show-table-by-default=true onclose={handleCloseExploreMarketsModal}></c-ri-_-market-access-table>
-            </div>
-            <c-ri_quoting-tool-side-pane record-id={recordId} hide-get-quote-banner="true"></c-ri_quoting-tool-side-pane>
-            <c-create-quote-rush-lead record-id={recordId}></c-create-quote-rush-lead>
+            <c-ri-_-policy-pipeline-market-access 
+                record-id={recordId} 
+                action-row={policyActionRow}
+                source="policyHeader">
+            </c-ri-_-policy-pipeline-market-access>
         </div>
     </c-popup-modal>
 
