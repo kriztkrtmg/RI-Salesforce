@@ -12,7 +12,7 @@
                         </div>
                     </div>
                 </header>
-                <div class="slds-card__body slds-card__body_inner">
+                <div class={policiesCardBodyClass}>
                     <template if:true={policies.length}>
                         <template for:each={policies} for:item="policy">
                             <div key={policy.id} class="policy-item">
@@ -59,7 +59,7 @@
                         </lightning-button-icon>
                     </div>
                 </header>
-                <div class="slds-card__body slds-card__body_inner">
+                <div class={opportunitiesCardBodyClass}>
                     <template if:true={opportunities.length}>
                         <template for:each={opportunities} for:item="opportunity">
                             <div key={opportunity.id} class="policy-item">

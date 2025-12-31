@@ -153,3 +153,29 @@
     align-items: center;
     margin: 0 !important;
 }
+
+/* Scrollable list when expanded */
+.left-sidebar .scrollable-list {
+    max-height: 400px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Custom scrollbar styling for better UX */
+.left-sidebar .scrollable-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.left-sidebar .scrollable-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.left-sidebar .scrollable-list::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.left-sidebar .scrollable-list::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
