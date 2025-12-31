@@ -34,7 +34,7 @@
                         />
                         <button
                             lwc:if={showClear}
-                            onclick={clearSelection}
+                            onmousedown={handleClearMouseDown}
                             class="slds-button slds-button_icon slds-input__icon slds-input__icon_right"
                             title="Remove selected option"
                             type="button"
@@ -64,10 +64,10 @@
                                             <lightning-icon size="small" icon-name="standard:account"></lightning-icon>
                                         </span>
                                         <span class="slds-media__body">
-                                            <span class="slds-listbox__option-text slds-listbox__option-text_entity">
+                                            <span class="slds-listbox__option-text slds-listbox__option-text_entity" style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem;">
                                                 <strong>{record.Name}</strong>
                                                 <template lwc:if={record.VRNA__Email__c}>
-                                                    <span style="margin-left: 0.25rem;">
+                                                    <span>
                                                         (<span style="display: inline-flex; align-items: center; gap: 0.25rem;">
                                                             <lightning-icon size="xx-small" icon-name="utility:email" class="slds-icon-text-default"></lightning-icon>
                                                             <span>{record.VRNA__Email__c}</span>
@@ -75,7 +75,7 @@
                                                     </span>
                                                 </template>
                                             </span>
-                                            <span lwc:if={record.subtitle} class="slds-listbox__option-meta slds-listbox__option-meta_entity" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem;">
+                                            <span lwc:if={record.subtitle} class="slds-listbox__option-meta slds-listbox__option-meta_entity" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin-top: 0.125rem;">
                                                 <!-- Record Type (LOB) with icon -->
                                                 <template lwc:if={record.recordType}>
                                                     <span style="display: inline-flex; align-items: center; gap: 0.25rem;">

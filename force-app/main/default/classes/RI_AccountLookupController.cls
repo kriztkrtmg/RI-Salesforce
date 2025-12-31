@@ -64,28 +64,9 @@ public with sharing class RI_AccountLookupController {
             return new List<Account>();
         }
 
-        String sanitizedTerm = String.escapeSingleQuotes(searchTerm.trim());
+        String sanitizedTerm = String.escapeSingleQuotes(searchTerm);
         String fieldList = buildFieldList(subtitleField);
         String recordTypeFilter = buildRecordTypeFilter();
-
-        // Build SOSL query with record type filter
-        String soslQuery =
-            'FIND \'' +
-            sanitizedTerm +
-            '*\' IN NAME FIELDS ' +
-            'RETURNING Account(' +
-            fieldList +
-            ' WHERE ' +
-            recordTypeFilter +
-            ' AND IsDeleted = false ORDER BY Name LIMIT ' +
-            MAX_RESULTS +
-            ')';
-
-        List<List<SObject>> searchResults = Search.query(soslQuery);
-
-        if (!searchResults.isEmpty() && !searchResults[0].isEmpty()) {
-            return (List<Account>) searchResults[0];
-        }
 
         // Fallback to SOQL LIKE query if SOSL returns no results
         String likePattern = '%' + sanitizedTerm + '%';

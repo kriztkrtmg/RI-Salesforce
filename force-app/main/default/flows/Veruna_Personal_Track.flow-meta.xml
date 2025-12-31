@@ -1661,12 +1661,26 @@ IF(
             <isGoTo>true</isGoTo>
             <targetReference>QF_Create_Account</targetReference>
         </faultConnector>
-        <filterLogic>1 AND (2 OR 3) AND 4</filterLogic>
+        <filterLogic>(1 OR (2 AND 3)) AND (4 OR 5) AND 6</filterLogic>
         <filters>
             <field>Name</field>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>QF_Insured_Name</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__First_Name__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>QF_First_Name</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Last_Name__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>QF_Last_Name</elementReference>
             </value>
         </filters>
         <filters>
@@ -2154,7 +2168,7 @@ IF(
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
-        <backButtonLabel>Go Back to Update Account Details</backButtonLabel>
+        <backButtonLabel>Go Back</backButtonLabel>
         <connector>
             <targetReference>Use_Existing_Account_Assignment</targetReference>
         </connector>

@@ -51,6 +51,7 @@ export default class ri_accountLookupWithCreate extends LightningElement {
 
     _recordId = '';
     _debounceTimer;
+    _blurTimer;
     _hasSearched = false;
     _isSelecting = false; // Flag to prevent blur from closing dropdown during selection
 
@@ -68,6 +69,9 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         // Clean up any pending timers
         if (this._debounceTimer) {
             clearTimeout(this._debounceTimer);
+        }
+        if (this._blurTimer) {
+            clearTimeout(this._blurTimer);
         }
     }
 
@@ -217,9 +221,13 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         if (this._isSelecting) {
             return;
         }
+        // Clear any existing blur timer
+        if (this._blurTimer) {
+            clearTimeout(this._blurTimer);
+        }
         // Delay to allow click events on dropdown items
         // eslint-disable-next-line @lwc/lwc/no-async-operation
-        setTimeout(() => {
+        this._blurTimer = setTimeout(() => {
             if (!this._isSelecting) {
                 this.isFocused = false;
                 this.activeIndex = -1;
@@ -380,7 +388,22 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         });
     }
 
+    /**
+     * Handle mousedown on clear button - use mousedown instead of click
+     * to prevent the input from losing focus when clearing.
+     */
+    handleClearMouseDown(event) {
+        event.preventDefault(); // Prevent input from losing focus
+        this.clearSelection();
+    }
+
     clearSelection() {
+        // Cancel any pending blur timeout to prevent it from closing the dropdown
+        if (this._blurTimer) {
+            clearTimeout(this._blurTimer);
+            this._blurTimer = null;
+        }
+
         this.selectedRecord = null;
         this.inputValue = '';
         this._recordId = '';
@@ -389,6 +412,7 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         this._hasSearched = false;
         this.activeIndex = -1;
         this.createNewHasFocus = false;
+        this.isFocused = true; // Keep dropdown open after clearing
 
         // Reset outputs
         this.createNewClicked = false;
@@ -406,11 +430,16 @@ export default class ri_accountLookupWithCreate extends LightningElement {
 
         this.loadRecentAccounts();
 
-        // Focus back on input
-        const input = this.template.querySelector('input');
-        if (input) {
-            input.focus();
-        }
+        // Focus the input and clear its DOM value directly
+        // Using setTimeout to ensure LWC has re-rendered (removing readonly attribute)
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => {
+            const input = this.template.querySelector('input');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+        }, 0);
     }
 
     // Helper methods
