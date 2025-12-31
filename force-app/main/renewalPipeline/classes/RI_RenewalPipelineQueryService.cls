@@ -2,8 +2,8 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Kishan
  * @group             :
- * @last modified on  : 07-23-2025
- * @last modified by  : Sumee
+ * @last modified on  : 12-30-2025
+ * @last modified by  : Ranjan Koirala
  **/
 public with sharing class RI_RenewalPipelineQueryService {
     private static final Date TODAY = Date.today();
@@ -481,7 +481,9 @@ public with sharing class RI_RenewalPipelineQueryService {
             Boolean hasNonRenewed = stageFilters != null && stageFilters.contains('Non-Renewed');
             if (hasNonRenewed) {
                 // For Non-Renewed (alone or with other stages), show both superseded and non-superseded
-                conditions.add('(VRNA__Superseded_By__c = null OR VRNA__Status__c = \'Non-Renewed\')');
+                conditions.add(
+                    '(VRNA__Superseded_By__c = null OR (VRNA__Status__c = \'Non-Renewed\' AND VRNA__Superseded_By__c = null))'
+                );
             } else {
                 // For other stages or no stage filters, only show non-superseded policies
                 conditions.add('VRNA__Superseded_By__c = null');
