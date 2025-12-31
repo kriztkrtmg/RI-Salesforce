@@ -462,17 +462,35 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     updateDisplayedItems() {
         // Update displayed policies based on showAllPolicies flag
         if (this.showAllPolicies) {
-            this.policies = this.allPolicies;
+            this.policies = this.allPolicies; // Show all when expanded
         } else {
-            this.policies = this.allPolicies.slice(0, 2);
+            this.policies = this.allPolicies.slice(0, 2); // Show only 2 initially
         }
 
         // Update displayed opportunities based on showAllOpportunities flag
         if (this.showAllOpportunities) {
-            this.opportunities = this.allOpportunities;
+            this.opportunities = this.allOpportunities; // Show all when expanded
         } else {
-            this.opportunities = this.allOpportunities.slice(0, 2);
+            this.opportunities = this.allOpportunities.slice(0, 2); // Show only 2 initially
         }
+    }
+
+    // Dynamic class for policies card body - adds scrollable class when expanded
+    get policiesCardBodyClass() {
+        let classes = 'slds-card__body slds-card__body_inner';
+        if (this.showAllPolicies && this.allPolicies.length > 2) {
+            classes += ' scrollable-list';
+        }
+        return classes;
+    }
+
+    // Dynamic class for opportunities card body - adds scrollable class when expanded
+    get opportunitiesCardBodyClass() {
+        let classes = 'slds-card__body slds-card__body_inner';
+        if (this.showAllOpportunities && this.allOpportunities.length > 2) {
+            classes += ' scrollable-list';
+        }
+        return classes;
     }
 
     getStatusTag(status) {
