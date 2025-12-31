@@ -6,7 +6,7 @@
             <div class="policy-info-section">
                 <!-- Policy Icon -->
                 <div class="policy-icon">
-                    <lightning-icon icon-name="standard:account" size="large"></lightning-icon>
+                    <lightning-icon icon-name={policyIconName} size="large"></lightning-icon>
                 </div>
                 
                 <!-- Policy Details -->
@@ -242,7 +242,14 @@
 
             <div class="detail-item">
                 <div class="detail-label">Lead Source</div>
-                <div class="detail-value">{leadSource}</div>
+                <div class="detail-value">
+                    <template if:false={isReferralPartner}>
+                        {leadSource}
+                    </template>
+                    <template if:true={isReferralPartner}>
+                        Referral Partner: <a href={partnerUrl} class="partner-link">{partnerName}</a>
+                    </template>
+                </div>
             </div>
 
             <div class="detail-item">
