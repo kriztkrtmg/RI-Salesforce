@@ -45,7 +45,8 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Account__r.VRNA__Referral_Source__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__r.Name',
-    'VRNA__Policy__c.RecordType.Name'
+    'VRNA__Policy__c.RecordType.Name',
+    'VRNA__Policy__c.Risk_Address__Street__s'
 ];
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
@@ -181,7 +182,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // Getters for policy fields
     get policyType() {
-        return getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || 'Homeowners';
+        const basePolicyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || 'Homeowners';
+        const riskAddressStreet = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Risk_Address__Street__s');
+        
+        // Format: "PolicyType-Street Address" if street address exists
+        if (riskAddressStreet && riskAddressStreet.trim()) {
+            return `${basePolicyType} - ${riskAddressStreet.trim()}`;
+        }
+        
+        return basePolicyType;
     }
 
     get department() {

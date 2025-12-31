@@ -44,6 +44,7 @@ public with sharing class RI_LinkedPolicySummaryController {
                     Creation_Source__c,
                     VRNA__Superseded_By__c,
                     VRNA__Superseded_By__r.RecordType.DeveloperName,
+                    Risk_Address__Street__s,
                     RecordType.DeveloperName
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :accountId AND CCV_Policy__c = FALSE AND VRNA__Package_Type__c != 'Package LOB'

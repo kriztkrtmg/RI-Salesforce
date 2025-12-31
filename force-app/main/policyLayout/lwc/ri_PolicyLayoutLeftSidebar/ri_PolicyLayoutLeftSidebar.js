@@ -224,7 +224,8 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             claimCount: 0,
             changeRequestCount: 0,
             openTasksCount: 0,
-            crossSell: policy.Cross_Sell__c || false
+            crossSell: policy.Cross_Sell__c || false,
+            riskAddressStreet: policy.Risk_Address__Street__s || null
         };
     }
 
@@ -404,6 +405,21 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
         return parts.length > 1 ? parts[parts.length - 1] : policyType;
     }
 
+    /**
+     * Formats policy type with risk address street if available
+     * Format: "PolicyType-Street Address" (e.g., "Homeowners-788 Harrison Street")
+     * If no street address, returns just the policy type
+     */
+    formatPolicyTypeWithAddress(policyType, riskAddressStreet) {
+        const basePolicyType = this.getBasePolicyType(policyType);
+        
+        if (riskAddressStreet && riskAddressStreet.trim()) {
+            return `${basePolicyType} - ${riskAddressStreet.trim()}`;
+        }
+        
+        return basePolicyType;
+    }
+
     processPolicies(policies) {
         return policies.map(policy => {
             const statusTag = this.getStatusTag(policy.status);
@@ -435,7 +451,7 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             
             return {
                 ...policy,
-                displayPolicyType: this.getBasePolicyType(policy.policyType),
+                displayPolicyType: this.formatPolicyTypeWithAddress(policy.policyType, policy.riskAddressStreet),
                 statusTag: statusTag,
                 statusTagStyle: `background-color: ${statusTag.bgColor}; color: ${statusTag.textColor};`,
                 expirationText: dateText
@@ -449,7 +465,7 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             const crossSellTag = opp.crossSell ? { label: 'Cross-Sell', bgColor: '#FCE4EC', textColor: '#C2185B' } : null;
             return {
                 ...opp,
-                displayPolicyType: this.getBasePolicyType(opp.policyType),
+                displayPolicyType: this.formatPolicyTypeWithAddress(opp.policyType, opp.riskAddressStreet),
                 statusTag: statusTag,
                 statusTagStyle: `background-color: ${statusTag.bgColor}; color: ${statusTag.textColor};`,
                 effectiveText: this.getEffectiveText(opp.effectiveDate),
