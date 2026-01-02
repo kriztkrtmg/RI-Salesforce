@@ -37,8 +37,17 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             const categorized = this.categorizePolicies(result.data || []);
             
             // Store all processed policies and opportunities
-            this.allPolicies = this.processPolicies(categorized.policies || []);
-            this.allOpportunities = this.processOpportunities(categorized.opportunities || []);
+            // Filter out the current policy record from both policies and opportunities (check both id and Id for safety)
+            const filteredPolicies = (categorized.policies || []).filter(policy => {
+                const policyId = policy.id || policy.Id;
+                return policyId !== this.recordId;
+            });
+            const filteredOpportunities = (categorized.opportunities || []).filter(opportunity => {
+                const opportunityId = opportunity.id || opportunity.Id;
+                return opportunityId !== this.recordId;
+            });
+            this.allPolicies = this.processPolicies(filteredPolicies);
+            this.allOpportunities = this.processOpportunities(filteredOpportunities);
             
             // Initially show only first 2 items
             this.showAllPolicies = false;
