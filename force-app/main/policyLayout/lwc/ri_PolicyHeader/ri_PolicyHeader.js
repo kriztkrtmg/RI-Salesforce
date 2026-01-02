@@ -280,7 +280,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     get dateLabel() {
         // For Remarket: show "Expires {date}"
         // For others: show "Effective from {date}"
-        if (this.isRemarket) {
+        if (this.isWritten) {
             if (this.expirationDate) {  
                 return `Expires ${this.expirationDate}`;
             }
