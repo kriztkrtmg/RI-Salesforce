@@ -45,7 +45,8 @@ public with sharing class RI_LinkedPolicySummaryController {
                     VRNA__Superseded_By__c,
                     VRNA__Superseded_By__r.RecordType.DeveloperName,
                     Risk_Address__Street__s,
-                    RecordType.DeveloperName
+                    RecordType.DeveloperName,
+                    VRNA__Department__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :accountId AND CCV_Policy__c = FALSE AND VRNA__Package_Type__c != 'Package LOB'
                 ORDER BY VRNA__Expiration_Date__c DESC NULLS LAST, VRNA__Effective_Date__c DESC NULLS LAST
