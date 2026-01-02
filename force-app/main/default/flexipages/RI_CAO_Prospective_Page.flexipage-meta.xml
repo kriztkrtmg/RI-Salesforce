@@ -4846,12 +4846,6 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_PolicyStatusBanner</componentName>
-                <identifier>c_ri_PolicyStatusBanner</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>hideUpdateButton</name>
                     <value>true</value>
@@ -5086,6 +5080,35 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer3</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>VRNA:AddNameInsureds</componentName>
+                <identifier>VRNA_AddNameInsureds</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND (NOT 2) AND (3 OR 4)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Prospective</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>LOB</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Commercial</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Trucking</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <name>rightsidebar</name>

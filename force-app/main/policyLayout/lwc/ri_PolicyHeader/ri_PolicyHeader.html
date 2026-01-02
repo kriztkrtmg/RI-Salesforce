@@ -13,7 +13,8 @@
                 <div class="policy-details">
                     <div class="policy-title-row">
                         <h1 class="policy-title">{policyType}</h1>
-                        <div class="policy-dropdown">
+                        <!-- Policy Dropdown - Commented out for now, will be picked up later -->
+                        <!-- <div class="policy-dropdown">
                             <lightning-button-icon 
                                 icon-name="utility:down" 
                                 variant="bare" 
@@ -21,7 +22,6 @@
                                 onclick={togglePolicyDropdown}>
                             </lightning-button-icon>
                             
-                            <!-- Policy Dropdown Menu -->
                             <template if:true={isPolicyDropdownOpen}>
                                 <div class="policy-dropdown-menu">
                                     <div class="policy-dropdown-header">Written Policies</div>
@@ -37,7 +37,7 @@
                                     </template>
                                 </div>
                             </template>
-                        </div>
+                        </div> -->
                     </div>
                     <div class="policy-meta">
                         <span class="status-badge" style={statusBadgeStyle}>{status}</span>

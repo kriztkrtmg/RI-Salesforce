@@ -2751,12 +2751,6 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_PolicyStatusBanner</componentName>
-                <identifier>c_ri_PolicyStatusBanner</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>hideUpdateButton</name>
                     <value>true</value>
@@ -2880,16 +2874,6 @@
             <componentInstance>
                 <componentName>ri_CustomerPortalInvite</componentName>
                 <identifier>c_ri_CustomerPortalInvite</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>hideHeader</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentName>force:relatedListQuickLinksContainer</componentName>
-                <identifier>force_relatedListQuickLinksContainer</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
