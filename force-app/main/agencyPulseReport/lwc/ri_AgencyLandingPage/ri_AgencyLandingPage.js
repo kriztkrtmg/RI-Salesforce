@@ -53,45 +53,48 @@ export default class RiAgencyLandingPage extends LightningElement {
     userProfile = '';
     profileToGrantFullAccess = ['System Administrator', 'RNG Service User'];
     @track adminMode = false;
+    @track modals = {
+        timePeriod: false
+    };
 
     @wire(getRecord, { recordId: '$userId', fields: USER_FIELDS })
     wiredUser({ error, data }) {
         if (data) {
             this.userProfile = data.fields.Profile.value.fields.Name.value;
             this.adminMode = this.profileToGrantFullAccess.includes(this.userProfile);
-            if (this.adminMode) {
-                this.getAllBranches();
-            } else {
-                this.getCorrespondingBranch();
-            }
+            this.getAllBranches();
         }
     }
 
     getAllBranches() {
         getAvailableBranches().then(result => {
-            this.branches = result.map(branch => ({
+            const allBranches = result.map(branch => ({
                 label: branch,
                 value: branch
             }));
-            if (this.branches.length > 0 && !this.selectedBranch) {
-                this.selectedBranch = this.branches[0].value;
-                setTimeout(() => {
-                    if (this.selectedBranch) {
-                        this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
-                    }
-                }, 100);
+
+            if (this.adminMode) {
+                this.branches = allBranches;
+                if (this.branches.length > 0 && !this.selectedBranch) {
+                    this.selectedBranch = this.branches[0].value;
+                    setTimeout(() => {
+                        if (this.selectedBranch) {
+                            this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
+                        }
+                    }, 100);
+                }
+            } else {
+                this.getAllBranchesForFiltering(allBranches);
             }
         }).catch(error => {
             this.showError('Error loading branches', error.body?.message || error.message);
         });
     }
 
-    getCorrespondingBranch() {
+    getAllBranchesForFiltering(allBranches) {
         getBranchForUser({ userId: this.userId }).then(result => {
-            this.branches = result.map(branch => ({
-                label: branch,
-                value: branch
-            }));
+            const userBranchNames = result;
+            this.branches = allBranches.filter(branch => userBranchNames.includes(branch.value));
             if (this.branches.length > 0 && !this.selectedBranch) {
                 this.selectedBranch = this.branches[0].value;
                 setTimeout(() => {
@@ -111,7 +114,7 @@ export default class RiAgencyLandingPage extends LightningElement {
     }
 
     get selectedTimePeriod() {
-        return this.selectedPeriodType + ' Analytics for : ' + this.selectedPeriodValue;
+        return this.selectedPeriodType + ' Metrics for : ' + this.selectedPeriodValue;
     }
 
 
@@ -136,6 +139,22 @@ export default class RiAgencyLandingPage extends LightningElement {
     handleBranchChange(event) {
         this.selectedBranch = event.detail.value;
         this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
+    }
+
+    handleOpenTimePeriodModal() {
+        this.modals.timePeriod = true;
+    }
+
+    handleCloseTimePeriodModal() {
+        this.modals.timePeriod = false;
+    }
+
+    handleSelectTimePeriod(event) {
+        const { periodType, periodValue } = event.detail;
+        this.selectedPeriodType = periodType;
+        this.selectedPeriodValue = periodValue;
+        this.modals.timePeriod = false;
+        // this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
     }
 
     async loadData(periodType, periodValue) {

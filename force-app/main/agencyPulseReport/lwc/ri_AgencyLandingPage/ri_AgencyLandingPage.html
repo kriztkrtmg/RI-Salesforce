@@ -16,7 +16,7 @@
                     label={selectedTimePeriod}
                     icon-name="utility:analytics_reused"
                     title="Select Time Period"
-                    onclick={handleOpenModal}
+                    onclick={handleOpenTimePeriodModal}
                     class="slds-m-left_x-small">
                 </lightning-button>
                 <c-ri-_-export-pdf
@@ -39,6 +39,21 @@
             <div class="slds-align_absolute-center slds-p-around_large">
                 <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
             </div>
+        </template>
+
+        <!-- Time Period Modal -->
+        <template if:true={modals.timePeriod}>
+            <c-popup-modal
+                is-open={modals.timePeriod}
+                onclosemodal={handleCloseTimePeriodModal}
+                size="small">
+                <c-ri-_-time-period
+                    selected-period-type={selectedPeriodType}
+                    selected-period-value={selectedPeriodValue}
+                    onclosemodal={handleCloseTimePeriodModal}
+                    onselectperiod={handleSelectTimePeriod}>
+                </c-ri-_-time-period>
+            </c-popup-modal>
         </template>
 
         <!-- Child Components -->
