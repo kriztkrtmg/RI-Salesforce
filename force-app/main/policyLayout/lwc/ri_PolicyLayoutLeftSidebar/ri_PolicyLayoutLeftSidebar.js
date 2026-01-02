@@ -93,7 +93,14 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             const display = this.createPolicyDisplay(policy);
 
             // Process as policy if it matches criteria
-            if (this.isWrittenPolicy(policy, recordTypeDevName)) {
+            if (this.isWrittenPolicy(policy, recordTypeDevName, originalStatus)) {
+                // Filter cancelled policies: only show if cancelled within 20 days
+                if (originalStatus === 'Cancelled' || originalStatus === 'Flat Cancelled') {
+                    if (!this.isCancelledWithinDays(policy, today, 20)) {
+                        continue; // Skip cancelled policies older than 20 days
+                    }
+                }
+                
                 // Skip expired policies entirely (don't show them at all)
                 // Exception: Show cancelled/non-renewed policies even if expired
                 const isExpired = this.isPolicyExpired(policy, today);
@@ -102,13 +109,21 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
                                        originalStatus === 'Pending Cancellation' ||
                                        originalStatus === 'Non-Renewed';
                 
-                if (isExpired && !isSpecialStatus) {
+                // Check if this is a Remarket policy
+                const isRemarketPolicy = recordTypeDevName && recordTypeDevName.startsWith('Remarket');
+                const remarketStatuses = ['Pending', 'Proposal', 'Submission to Carrier(s)', 'Quoting', 'Policy Review', 'Renewal Prep'];
+                const isRemarketStatus = isRemarketPolicy && originalStatus && remarketStatuses.includes(originalStatus);
+                
+                if (isExpired && !isSpecialStatus && !isRemarketStatus) {
                     continue; // Skip this expired policy
                 }
                 
+                // For Remarket policies, always set status to "Remarket" regardless of individual status
+                if (isRemarketPolicy) {
+                    display.status = 'Remarket';
+                }
                 // Preserve special statuses - don't override them
-                if (isSpecialStatus) {
-                    // Preserve these statuses - don't override them
+                else if (isSpecialStatus) {
                     display.status = originalStatus;
                 } else {
                     // Set status based on expiration date for other policies
@@ -225,14 +240,16 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             changeRequestCount: 0,
             openTasksCount: 0,
             crossSell: policy.Cross_Sell__c || false,
-            riskAddressStreet: policy.Risk_Address__Street__s || null
+            riskAddressStreet: policy.Risk_Address__Street__s || null,
+            department: policy.VRNA__Department__c || null,
+            recordTypeDevName: policy.RecordType?.DeveloperName || ''
         };
     }
 
     /**
      * Determines if a policy should be shown in Policies section
      */
-    isWrittenPolicy(policy, recordTypeDevName) {
+    isWrittenPolicy(policy, recordTypeDevName, status) {
         if (!recordTypeDevName) {
             return false;
         }
@@ -242,9 +259,17 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             return true;
         }
         
-        // Check if it's Remarket record type with Written (Sold) status
+        // Check if it's Remarket record type
         if (recordTypeDevName.startsWith('Remarket')) {
-            return this.hasWrittenSoldStatus(policy);
+            // Include Remarket policies with Written (Sold) status
+            if (this.hasWrittenSoldStatus(policy)) {
+                return true;
+            }
+            // Include Remarket policies with specific statuses: Pending, Proposal, Submission to Carrier(s), Quoting, Policy Review, Renewal Prep
+            const remarketStatuses = ['Pending', 'Proposal', 'Submission to Carrier(s)', 'Quoting', 'Policy Review', 'Renewal Prep'];
+            if (status && remarketStatuses.includes(status)) {
+                return true;
+            }
         }
         
         return false;
@@ -298,7 +323,45 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     }
 
     /**
-     * Determines if a policy is expiring within the threshold (30 days)
+     * Determines if a cancelled policy was cancelled within the specified number of days
+     */
+    isCancelledWithinDays(policy, today, days) {
+        if (!policy.VRNA__Cancellation_Date__c) {
+            return false;
+        }
+        const cancelDate = new Date(policy.VRNA__Cancellation_Date__c);
+        cancelDate.setHours(0, 0, 0, 0);
+        const cutoffDate = new Date(today);
+        cutoffDate.setDate(cutoffDate.getDate() - days);
+        cutoffDate.setHours(0, 0, 0, 0);
+        return cancelDate >= cutoffDate;
+    }
+
+    /**
+     * Gets the expiring threshold in days based on policy type and department
+     * Homeowners: 45 days
+     * Other Personal: 30 days
+     * Commercial/Trucking: 60 days
+     */
+    getExpiringThreshold(policyType, department) {
+        const basePolicyType = this.getBasePolicyType(policyType);
+        
+        // Homeowners: 45 days
+        if (basePolicyType === 'Homeowners') {
+            return 45;
+        }
+        
+        // Commercial and Trucking: 60 days
+        if (department === 'Commercial' || department === 'Trucking') {
+            return 60;
+        }
+        
+        // Other Personal: 30 days (default)
+        return 30;
+    }
+
+    /**
+     * Determines if a policy is expiring within the threshold (varies by policy type and department)
      */
     isPolicyExpiring(policy, today) {
         if (!policy.VRNA__Expiration_Date__c) {
@@ -306,35 +369,75 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
         }
         const expDate = new Date(policy.VRNA__Expiration_Date__c);
         expDate.setHours(0, 0, 0, 0);
+        
+        // Get threshold based on policy type and department
+        const policyType = policy.VRNA__Policy_Type__c || '';
+        const packageType = policy.VRNA__Package_Type__c || '';
+        let fullPolicyType = policyType;
+        if (packageType && packageType !== 'MonoLine') {
+            fullPolicyType = `${packageType} - ${policyType}`;
+        }
+        const department = policy.VRNA__Department__c || '';
+        const threshold = this.getExpiringThreshold(fullPolicyType, department);
+        
         const thresholdDate = new Date(today);
-        thresholdDate.setDate(thresholdDate.getDate() + this.EXPIRING_DAYS_THRESHOLD);
+        thresholdDate.setDate(thresholdDate.getDate() + threshold);
         return expDate >= today && expDate <= thresholdDate;
     }
 
     /**
      * Gets status priority for sorting (lower number = higher priority)
+     * Precedence order:
+     * 1. Pending Cancellation
+     * 2. Expiring Soon
+     * 3. Remarket (Pending, Proposal, Submission to Carrier(s), Quoting, Policy Review, Renewal Prep)
+     * 4. Active
+     * 5. Renew
+     * 6. Cancelled (Status = cancelled and Flat Cancelled)
      */
-    getStatusPriority(status) {
-        if (status === this.STATUS_ACTIVE) {
-            return 1; // Active comes first
-        }
-        if (status === this.STATUS_EXPIRING) {
-            return 2; // Expiring comes second
-        }
+    getStatusPriority(status, recordTypeDevName) {
+        // 1. Pending Cancellation (highest priority)
         if (status === 'Pending Cancellation') {
-            return 2.5; // Pending Cancellation comes after Expiring
-        }
-        if (status === 'Non-Renewed') {
-            return 2.6; // Non-Renewed comes after Pending Cancellation
-        }
-        if (status === 'Cancelled' || status === 'Flat Cancelled') {
-            return 3; // Cancelled statuses come after Non-Renewed
-        }
-        if (status === this.STATUS_EXPIRED) {
-            return 3.5; // Expired comes after Cancelled
+            return 1;
         }
         
-        return 4; // Other statuses come last
+        // 2. Expiring Soon
+        if (status === this.STATUS_EXPIRING) {
+            return 2;
+        }
+        
+        // 3. Remarket policies (all Remarket record types show as "Remarket" status)
+        if (status === 'Remarket') {
+            return 3;
+        }
+        
+        // 4. Active (Status = New)
+        if (status === 'New' || status === this.STATUS_ACTIVE) {
+            return 4;
+        }
+        
+        // 5. Renew (Status = renewal)
+        if (status && status.toLowerCase() === 'renewal') {
+            return 5;
+        }
+        
+        // 6. Cancelled (Status = cancelled and Flat Cancelled)
+        if (status === 'Cancelled' || status === 'Flat Cancelled') {
+            return 6;
+        }
+        
+        // Non-Renewed comes after Cancelled
+        if (status === 'Non-Renewed') {
+            return 7;
+        }
+        
+        // Expired comes after Non-Renewed
+        if (status === this.STATUS_EXPIRED) {
+            return 8;
+        }
+        
+        // Other statuses come last
+        return 9;
     }
 
     /**
@@ -372,22 +475,22 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
      */
     comparePoliciesByStatusAndExpiration(p1, p2) {
         // First, compare by status priority
-        const priority1 = this.getStatusPriority(p1.status);
-        const priority2 = this.getStatusPriority(p2.status);
+        const priority1 = this.getStatusPriority(p1.status, p1.recordTypeDevName);
+        const priority2 = this.getStatusPriority(p2.status, p2.recordTypeDevName);
         
         if (priority1 !== priority2) {
             return priority1 < priority2 ? -1 : 1;
         }
         
         // Same status priority - sort by expiration date
-        // For Active (priority 1) and Expiring (priority 2): ASC (soonest to expire first)
-        // For Expired (priority 3): DESC (most recently expired first)
-        if (priority1 === 1 || priority1 === 2) {
-            // Active or Expiring: sort ASC (soonest expiration first)
+        // For Pending Cancellation (priority 1), Expiring (priority 2), Remarket (priority 3), Active (priority 4), Renew (priority 5): ASC (soonest to expire first)
+        // For Cancelled (priority 6) and others: DESC (most recently expired/cancelled first)
+        if (priority1 <= 5) {
+            // Pending Cancellation, Expiring, Remarket, Active, Renew: sort ASC (soonest expiration first)
             return this.compareDatesAsc(p1.expirationDate, p2.expirationDate);
         } else {
-            // Expired: sort DESC (most recently expired first)
-            return this.compareDatesDesc(p1.expirationDate, p2.expirationDate);
+            // Cancelled and others: sort DESC (most recently expired/cancelled first)
+            return this.compareDatesDesc(p1.expirationDate || p1.cancellationDate, p2.expirationDate || p2.cancellationDate);
         }
     }
 
@@ -429,6 +532,8 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
                                policy.status === 'Pending Cancellation';
             // For non-renewed policies, show expiration date
             const isNonRenewed = policy.status === 'Non-Renewed';
+            // For Remarket policies, show effective date
+            const isRemarket = policy.status === 'Remarket';
             let dateText = '';
             if (isCancelled) {
                 // Show cancellation date if available, otherwise show expiration date as fallback
@@ -442,6 +547,9 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
                     // Fallback to expiration date if cancellation date is not available
                     dateText = this.getExpirationText(policy.expirationDate);
                 }
+            } else if (isRemarket) {
+                // For Remarket policies, show effective date
+                dateText = this.getEffectiveText(policy.effectiveDate);
             } else if (isNonRenewed) {
                 // For non-renewed, show expiration date
                 dateText = this.getExpirationText(policy.expirationDate);
@@ -513,6 +621,8 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
         const statusMap = {
             'Active': { label: 'Active', bgColor: '#D4FAD4', textColor: '#0A5E0E' },
             'Expiring': { label: 'Expiring', bgColor: '#F9E4D2', textColor: '#9A0A0D' },
+            'Remarket': { label: 'Remarket', bgColor: '#FCF2CF', textColor: '#914123' },
+            'Renew': { label: 'Renew', bgColor: '#F9E4D2', textColor: '#9A0A0D' },
             'Expired': { label: 'Expired', bgColor: '#E8E8E8', textColor: '#706E6B' },
             'Cancelled': { label: 'Cancelled', bgColor: '#E8E8E8', textColor: '#706E6B' },
             'Flat Cancelled': { label: 'Flat Cancelled', bgColor: '#E8E8E8', textColor: '#706E6B' },
