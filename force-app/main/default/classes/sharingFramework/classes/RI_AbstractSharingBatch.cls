@@ -1,6 +1,6 @@
 /**
  * @description Abstract batch class for sharing operations using template method pattern
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public abstract class RI_AbstractSharingBatch implements Database.Batchable<SObject> {

@@ -1,6 +1,6 @@
 /**
  * @description Helper class for sharing operations - provides static methods for trigger handlers
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public with sharing class RI_SharingHelper {
@@ -9,7 +9,7 @@ public with sharing class RI_SharingHelper {
      * @param accounts The list of Account records
      */
     public static void shareAccountsWithAgencyMembers(List<Account> accounts) {
-        List<SObject> records = accounts != null ? new List<SObject>(accounts) : null;
+        List<SObject> records = accounts != null ? (List<SObject>) accounts : null;
         new AgencyMemberSharingOperation('shareAccountsWithAgencyMembers', 'accounts', records).execute();
     }
 
@@ -18,7 +18,7 @@ public with sharing class RI_SharingHelper {
      * @param policies The list of Policy records
      */
     public static void sharePoliciesWithAgencyMembers(List<VRNA__Policy__c> policies) {
-        List<SObject> records = policies != null ? new List<SObject>(policies) : null;
+        List<SObject> records = policies != null ? (List<SObject>) policies : null;
         new AgencyMemberSharingOperation('sharePoliciesWithAgencyMembers', 'policies', records).execute();
     }
 
@@ -35,7 +35,7 @@ public with sharing class RI_SharingHelper {
      * @param iblfs The list of IBLF records
      */
     public static void shareIBLFWithAgencyMembers(List<Inbound_Lead_Form__c> iblfs) {
-        List<SObject> records = iblfs != null ? new List<SObject>(iblfs) : null;
+        List<SObject> records = iblfs != null ? (List<SObject>) iblfs : null;
         new AgencyMemberSharingOperation('shareIBLFWithAgencyMembers', 'IBLF records', records).execute();
     }
 
@@ -44,7 +44,7 @@ public with sharing class RI_SharingHelper {
      * @param partners The list of Partner records
      */
     public static void sharePartnersWithAgencyMembers(List<Partner__c> partners) {
-        List<SObject> records = partners != null ? new List<SObject>(partners) : null;
+        List<SObject> records = partners != null ? (List<SObject>) partners : null;
         new AgencyMemberSharingOperation('sharePartnersWithAgencyMembers', 'partner records', records).execute();
     }
 
@@ -121,7 +121,7 @@ public with sharing class RI_SharingHelper {
      * @description Inner class to handle policy-account owner sharing operations
      */
     private with sharing class PolicyAccountOwnerSharingOperation {
-        private static final String METHOD_NAME = 'sharePolicyRecordWithAccountOwner';
+        private String methodName = 'sharePolicyRecordWithAccountOwner';
         private List<VRNA__Policy__c> policies;
 
         /**
@@ -157,7 +157,8 @@ public with sharing class RI_SharingHelper {
                 return;
             }
 
-            Map<Id, Id> accountToOwnerMap = AccountOwnerQuery.getOwnerMap(accountIds);
+            AccountOwnerQuery query = new AccountOwnerQuery();
+            Map<Id, Id> accountToOwnerMap = query.getOwnerMap(accountIds);
             List<SObject> shares = buildPolicyShares(accountToOwnerMap);
 
             if (!shares.isEmpty()) {
@@ -202,7 +203,7 @@ public with sharing class RI_SharingHelper {
          */
         private void logEntry() {
             Integer count = policies != null ? policies.size() : 0;
-            Logger.info('RI_SharingHelper.' + METHOD_NAME + '() - Processing ' + count + ' policies');
+            Logger.info('RI_SharingHelper.' + methodName + '() - Processing ' + count + ' policies');
         }
 
         /**
@@ -212,7 +213,7 @@ public with sharing class RI_SharingHelper {
         private void logError(Exception ex) {
             Logger.error(
                 'RI_SharingHelper.' +
-                    METHOD_NAME +
+                    methodName +
                     '() - Error: ' +
                     ex.getMessage() +
                     ', Stack Trace: ' +
@@ -230,7 +231,7 @@ public with sharing class RI_SharingHelper {
          * @param accountIds The set of account IDs to query
          * @return Map<Id, Id> Map of account ID to owner ID
          */
-        public static Map<Id, Id> getOwnerMap(Set<Id> accountIds) {
+        public Map<Id, Id> getOwnerMap(Set<Id> accountIds) {
             Map<Id, Id> accountToOwnerMap = new Map<Id, Id>();
             for (Account account : [
                 SELECT Id, OwnerId

@@ -1,12 +1,27 @@
 /**
  * @description Router class for executing sharing batches
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public with sharing class RI_SharingRouter {
+    /**
+     * @description Batch type constant for Account sharing batch
+     */
     private static final String BATCH_TYPE_ACCOUNT = 'Account';
+
+    /**
+     * @description Batch type constant for Policy sharing batch
+     */
     private static final String BATCH_TYPE_POLICY = 'Policy';
+
+    /**
+     * @description Batch type constant for IBLF sharing batch
+     */
     private static final String BATCH_TYPE_IBLF = 'IBLF';
+
+    /**
+     * @description Batch type constant for Partner sharing batch
+     */
     private static final String BATCH_TYPE_PARTNER = 'Partner';
 
     /**
@@ -56,7 +71,7 @@ public with sharing class RI_SharingRouter {
      * @description Inner class to orchestrate all batch invocations
      */
     private with sharing class BatchOrchestrator {
-        private static final String METHOD_NAME = 'invokeSharingBatch';
+        private String methodName = 'invokeSharingBatch';
         private Id recordId;
 
         /**
@@ -82,6 +97,9 @@ public with sharing class RI_SharingRouter {
             }
         }
 
+        /**
+         * @description Invokes all sharing batches for the agency
+         */
         private void invokeAllBatches() {
             invokeAccountBatch(recordId);
             invokePolicyBatch(recordId);
@@ -89,18 +107,28 @@ public with sharing class RI_SharingRouter {
             invokePartnerBatch(recordId);
         }
 
+        /**
+         * @description Logs entry for batch orchestration
+         */
         private void logEntry() {
-            Logger.info('RI_SharingRouter.' + METHOD_NAME + '() - Starting sharing batches for Agency ID: ' + recordId);
+            Logger.info('RI_SharingRouter.' + methodName + '() - Starting sharing batches for Agency ID: ' + recordId);
         }
 
+        /**
+         * @description Logs success for batch orchestration
+         */
         private void logSuccess() {
-            Logger.info('RI_SharingRouter.' + METHOD_NAME + '() - All sharing batches initiated successfully');
+            Logger.info('RI_SharingRouter.' + methodName + '() - All sharing batches initiated successfully');
         }
 
+        /**
+         * @description Logs error for batch orchestration
+         * @param ex The exception that occurred
+         */
         private void logError(Exception ex) {
             Logger.error(
                 'RI_SharingRouter.' +
-                    METHOD_NAME +
+                    methodName +
                     '() - Failed to invoke sharing batches. Error: ' +
                     ex.getMessage() +
                     ', Stack Trace: ' +
@@ -143,11 +171,19 @@ public with sharing class RI_SharingRouter {
             }
         }
 
+        /**
+         * @description Executes the batch job
+         * @return Id The batch job ID
+         */
         private Id executeBatch() {
             Database.Batchable<SObject> batchInstance = createBatchInstance();
             return Database.executeBatch(batchInstance);
         }
 
+        /**
+         * @description Creates a batch instance using the factory
+         * @return Database.Batchable<SObject> The batch instance
+         */
         private Database.Batchable<SObject> createBatchInstance() {
             BatchFactory factory = new BatchFactory();
             Database.Batchable<SObject> batch = factory.createBatch(batchType, recordId);
@@ -157,6 +193,9 @@ public with sharing class RI_SharingRouter {
             return batch;
         }
 
+        /**
+         * @description Logs entry for batch invocation
+         */
         private void logEntry() {
             Logger.info(
                 'RI_SharingRouter.' +
@@ -168,12 +207,20 @@ public with sharing class RI_SharingRouter {
             );
         }
 
+        /**
+         * @description Logs success for batch invocation
+         * @param jobId The batch job ID
+         */
         private void logSuccess(Id jobId) {
             Logger.info(
                 'RI_SharingRouter.' + methodName + '() - ' + batchType + ' sharing batch started. Job ID: ' + jobId
             );
         }
 
+        /**
+         * @description Logs error for batch invocation
+         * @param ex The exception that occurred
+         */
         private void logError(Exception ex) {
             Logger.error(
                 'RI_SharingRouter.' +

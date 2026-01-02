@@ -1,6 +1,6 @@
 /**
  * @description Result class for sharing operations
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public class RI_SharingResult {

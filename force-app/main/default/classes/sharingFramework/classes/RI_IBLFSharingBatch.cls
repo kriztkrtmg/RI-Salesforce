@@ -1,6 +1,6 @@
 /**
  * @description Batch class to share IBLF records with Agency Members
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public with sharing class RI_IBLFSharingBatch extends RI_AbstractSharingBatch {
@@ -17,8 +17,14 @@ public with sharing class RI_IBLFSharingBatch extends RI_AbstractSharingBatch {
      * @return Database.QueryLocator The query locator for the inbound lead forms to share
      */
     protected override Database.QueryLocator buildQueryLocator() {
-        String query = 'SELECT Id, OwnerId FROM Inbound_Lead_Form__c WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency';
-        return Database.getQueryLocator(query);
+        return Database.getQueryLocator(
+            [
+                SELECT Id, OwnerId
+                FROM Inbound_Lead_Form__c
+                WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency
+                WITH SYSTEM_MODE
+            ]
+        );
     }
 
     /**

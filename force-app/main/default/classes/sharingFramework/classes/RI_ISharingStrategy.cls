@@ -1,6 +1,6 @@
 /**
  * @description Interface for sharing strategies (Retail, Platform/Hive)
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public interface RI_ISharingStrategy {

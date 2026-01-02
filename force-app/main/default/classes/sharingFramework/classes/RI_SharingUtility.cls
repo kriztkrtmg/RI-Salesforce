@@ -1,6 +1,6 @@
 /**
  * @description Utility class for agency member sharing operations
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public with sharing class RI_SharingUtility {

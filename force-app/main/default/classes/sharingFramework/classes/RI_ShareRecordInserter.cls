@@ -1,6 +1,6 @@
 /**
  * @description Handles insertion of share records with proper error handling
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public without sharing class RI_ShareRecordInserter {
@@ -43,6 +43,12 @@ public without sharing class RI_ShareRecordInserter {
         return result;
     }
 
+    /**
+     * @description Processes save results and builds sharing result
+     * @param saveResults The list of save results from database insert
+     * @param totalCount The total count of shares attempted
+     * @return RI_SharingResult The result with success and failure counts
+     */
     private static RI_SharingResult processSaveResults(List<Database.SaveResult> saveResults, Integer totalCount) {
         RI_SharingResult result = new RI_SharingResult();
         result.totalCount = totalCount;

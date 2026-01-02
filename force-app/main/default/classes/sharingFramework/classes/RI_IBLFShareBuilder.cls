@@ -1,6 +1,6 @@
 /**
  * @description Share builder for Inbound Lead Form records
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public class RI_IBLFShareBuilder extends RI_AbstractShareBuilder {

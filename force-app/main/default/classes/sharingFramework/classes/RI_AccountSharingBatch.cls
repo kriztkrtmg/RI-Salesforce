@@ -1,6 +1,6 @@
 /**
  * @description Batch class to share Account records with Agency Members
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public with sharing class RI_AccountSharingBatch extends RI_AbstractSharingBatch {

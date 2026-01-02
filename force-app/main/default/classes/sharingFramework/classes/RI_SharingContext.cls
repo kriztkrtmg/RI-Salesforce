@@ -1,6 +1,6 @@
 /**
  * @description Context class that holds all data needed for sharing operations
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public class RI_SharingContext {

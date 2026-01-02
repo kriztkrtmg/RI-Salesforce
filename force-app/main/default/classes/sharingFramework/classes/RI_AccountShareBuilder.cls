@@ -1,6 +1,6 @@
 /**
  * @description Share builder for Account records
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public class RI_AccountShareBuilder extends RI_AbstractShareBuilder {

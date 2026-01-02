@@ -1,10 +1,10 @@
 /**
  * @description Sharing strategy for Platform and Hive agencies
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
-public class RI_PlatformHiveSharingStrategy implements RI_ISharingStrategy {
+public class RI_PlatformOrHiveSharingStrategy implements RI_ISharingStrategy {
     /**
      * @description Generates share records based on the sharing strategy
      * @param context The sharing context
@@ -67,7 +67,7 @@ public class RI_PlatformHiveSharingStrategy implements RI_ISharingStrategy {
             if (agency == null || !isPlatformOrHiveAgency(agency)) {
                 if (agency == null) {
                     Logger.error(
-                        'RI_PlatformHiveSharingStrategy.processRecordForAgencies() - Agency not found: ' + agencyId
+                        'RI_PlatformOrHiveSharingStrategy.processRecordForAgencies() - Agency not found: ' + agencyId
                     );
                 }
                 continue;
@@ -76,13 +76,13 @@ public class RI_PlatformHiveSharingStrategy implements RI_ISharingStrategy {
             RI_SharingUtility.AMSharingMapsWrapper wrapper = context.agencyWiseWrapper.get(agencyId);
             if (wrapper == null) {
                 Logger.error(
-                    'RI_PlatformHiveSharingStrategy.processRecordForAgencies() - Wrapper not found for agency: ' +
+                    'RI_PlatformOrHiveSharingStrategy.processRecordForAgencies() - Wrapper not found for agency: ' +
                     agencyId
                 );
                 continue;
             }
 
-            shares.addAll(generatePlatformHiveShares(record, ownerId, wrapper, shareBuilder));
+            shares.addAll(generatePlatformOrHiveShares(record, ownerId, wrapper, shareBuilder));
         }
 
         return shares;
@@ -96,7 +96,7 @@ public class RI_PlatformHiveSharingStrategy implements RI_ISharingStrategy {
      * @param shareBuilder The share builder
      * @return List<SObject> List of share records
      */
-    private List<SObject> generatePlatformHiveShares(
+    private List<SObject> generatePlatformOrHiveShares(
         SObject record,
         Id ownerId,
         RI_SharingUtility.AMSharingMapsWrapper wrapper,

@@ -1,6 +1,6 @@
 /**
  * @description Interface for building share records
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public interface RI_IShareBuilder {

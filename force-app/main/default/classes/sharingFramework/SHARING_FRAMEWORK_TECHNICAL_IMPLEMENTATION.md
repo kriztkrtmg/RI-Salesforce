@@ -101,7 +101,7 @@ The Sharing Framework is an object-oriented, enterprise-grade solution for manag
 #### Concrete Implementations
 
 - **Share Builders**: `RI_AccountShareBuilder`, `RI_PolicyShareBuilder`, `RI_IBLFShareBuilder`, `RI_PartnerShareBuilder`
-- **Sharing Strategies**: `RI_RetailSharingStrategy`, `RI_PlatformHiveSharingStrategy`
+- **Sharing Strategies**: `RI_RetailOrFranchiseSharingStrategy`, `RI_PlatformOrHiveSharingStrategy`
 - **Batch Classes**: `RI_AccountSharingBatch`, `RI_PolicySharingBatch`, `RI_IBLFSharingBatch`, `RI_PartnerSharingBatch`
 
 ---
@@ -115,8 +115,8 @@ The Sharing Framework is an object-oriented, enterprise-grade solution for manag
 **Implementation**:
 
 - `RI_ISharingStrategy` interface defines the contract
-- `RI_RetailSharingStrategy`: Shares with all active agency members (except sub-producers)
-- `RI_PlatformHiveSharingStrategy`: Shares with agency managers and producers of sub-producers
+- `RI_RetailOrFranchiseSharingStrategy`: Shares with all active agency members (except sub-producers)
+- `RI_PlatformOrHiveSharingStrategy`: Shares with agency managers and producers of sub-producers
 
 **Usage**:
 
@@ -272,8 +272,8 @@ trigger AccountTrigger on Account (after insert, after update) {
 
 **Supported Agency Types**:
 
-- `Retail` / `Franchise` → `RI_RetailSharingStrategy`
-- `Platform` / `Hive` → `RI_PlatformHiveSharingStrategy`
+- `Retail` / `Franchise` → `RI_RetailOrFranchiseSharingStrategy`
+- `Platform` / `Hive` → `RI_PlatformOrHiveSharingStrategy`
 
 ### RI_SharingUtility
 
@@ -350,7 +350,7 @@ trigger AccountTrigger on Account (after insert, after update) {
 
 ## Sharing Strategies
 
-### RI_RetailSharingStrategy
+### RI_RetailOrFranchiseSharingStrategy
 
 **Purpose**: Implements sharing logic for Retail and Franchise agencies
 
@@ -369,7 +369,7 @@ trigger AccountTrigger on Account (after insert, after update) {
    - Filter active members (excluding sub-producers and owner)
    - Generate shares for each member
 
-### RI_PlatformHiveSharingStrategy
+### RI_PlatformOrHiveSharingStrategy
 
 **Purpose**: Implements sharing logic for Platform and Hive agencies
 
@@ -805,11 +805,11 @@ sfdx force:apex:test:run -n "RI_ShareBuilderTest,RI_SharingFactoryTest,RI_Sharin
 
 **Retail Strategy**:
 
-- Modify `RI_RetailSharingStrategy.generateRetailShares()` method
+- Modify `RI_RetailOrFranchiseSharingStrategy.generateRetailOrFranchiseShares()` method
 
 **Platform/Hive Strategy**:
 
-- Modify `RI_PlatformHiveSharingStrategy.generatePlatformHiveShares()` method
+- Modify `RI_PlatformOrHiveSharingStrategy.generatePlatformOrHiveShares()` method
 
 ### Performance Tuning
 
@@ -873,8 +873,8 @@ sfdx force:apex:test:run -n "RI_ShareBuilderTest,RI_SharingFactoryTest,RI_Sharin
 
 #### Sharing Strategies Section
 
-- `RI_RetailSharingStrategy`
-- `RI_PlatformHiveSharingStrategy`
+- `RI_RetailOrFranchiseSharingStrategy`
+- `RI_PlatformOrHiveSharingStrategy`
 
 #### Batch Classes Section
 

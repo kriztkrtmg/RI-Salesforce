@@ -1,22 +1,57 @@
 /**
  * @description Configuration class for sharing framework
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public class RI_SharingConfig {
+    /**
+     * @description Access level constant for Edit access
+     */
     public static final String ACCESS_LEVEL_EDIT = 'Edit';
+
+    /**
+     * @description Access level constant for Read access
+     */
     public static final String ACCESS_LEVEL_READ = 'Read';
+
+    /**
+     * @description Row cause constant for Manual sharing
+     */
     public static final String ROW_CAUSE_MANUAL = 'Manual';
 
-    // Object type constants
+    /**
+     * @description Object type constant for Account
+     */
     public static final String OBJECT_TYPE_ACCOUNT = 'Account';
+
+    /**
+     * @description Object type constant for Policy
+     */
     public static final String OBJECT_TYPE_POLICY = 'VRNA__Policy__c';
+
+    /**
+     * @description Object type constant for Inbound Lead Form
+     */
     public static final String OBJECT_TYPE_IBLF = 'Inbound_Lead_Form__c';
+
+    /**
+     * @description Object type constant for Partner
+     */
     public static final String OBJECT_TYPE_PARTNER = 'Partner__c';
 
-    // Branch field names
+    /**
+     * @description Branch field name constant for Account
+     */
     public static final String BRANCH_FIELD_ACCOUNT = 'Branch__c';
+
+    /**
+     * @description Branch field name constant for Policy
+     */
     public static final String BRANCH_FIELD_POLICY = 'VRNA__Branch__c';
+
+    /**
+     * @description Branch value constant for Platform branch
+     */
     public static final String BRANCH_VALUE_PLATFORM = 'Platform';
 
     /**

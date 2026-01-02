@@ -1,6 +1,6 @@
 /**
  * @description Factory class for creating share builders and strategies
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public class RI_SharingFactory {
@@ -35,12 +35,12 @@ public class RI_SharingFactory {
             agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
             agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
         ) {
-            return new RI_RetailSharingStrategy(agencyName, branchValue);
+            return new RI_RetailOrFranchiseSharingStrategy(agencyName, branchValue);
         } else if (
             agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM ||
             agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE
         ) {
-            return new RI_PlatformHiveSharingStrategy();
+            return new RI_PlatformOrHiveSharingStrategy();
         } else {
             throw new RI_SharingFrameworkException('Unsupported agency type: ' + agencyType);
         }

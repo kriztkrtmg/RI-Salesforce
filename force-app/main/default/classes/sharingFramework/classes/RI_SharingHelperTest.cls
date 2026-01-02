@@ -1,11 +1,14 @@
 /**
  * @description Test class for RI_SharingHelper
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 @IsTest
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveRunAs')
 private class RI_SharingHelperTest {
+    /**
+     * @description Tests shareAccountsWithAgencyMembers method
+     */
     @IsTest
     static void testShareAccountsWithAgencyMembers() {
         User testUser = RI_SharingFrameworkTest.createTestUser('Standard User');
@@ -35,6 +38,9 @@ private class RI_SharingHelperTest {
         System.assert(true, 'Method should execute without exception');
     }
 
+    /**
+     * @description Tests sharePoliciesWithAgencyMembers method
+     */
     @IsTest
     static void testSharePoliciesWithAgencyMembers() {
         User testUser = RI_SharingFrameworkTest.createTestUser('Standard User');
@@ -53,6 +59,9 @@ private class RI_SharingHelperTest {
         System.assert(true, 'Method should execute without exception');
     }
 
+    /**
+     * @description Tests sharePolicyRecordWithAccountOwner method
+     */
     @IsTest
     static void testSharePolicyRecordWithAccountOwner() {
         User accountOwner = RI_SharingFrameworkTest.createTestUser('Standard User');
@@ -72,6 +81,9 @@ private class RI_SharingHelperTest {
         System.assert(true, 'Method should execute without exception');
     }
 
+    /**
+     * @description Tests shareIBLFWithAgencyMembers method
+     */
     @IsTest
     static void testShareIBLFWithAgencyMembers() {
         User testUser = RI_SharingFrameworkTest.createTestUser('Standard User');
@@ -87,6 +99,9 @@ private class RI_SharingHelperTest {
         System.assert(true, 'Method should execute without exception');
     }
 
+    /**
+     * @description Tests sharePartnersWithAgencyMembers method
+     */
     @IsTest
     static void testSharePartnersWithAgencyMembers() {
         User testUser = RI_SharingFrameworkTest.createTestUser('Standard User');

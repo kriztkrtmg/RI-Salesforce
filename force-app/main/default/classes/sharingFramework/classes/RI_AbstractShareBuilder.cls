@@ -1,10 +1,17 @@
 /**
  * @description Abstract base class for share builders
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public abstract class RI_AbstractShareBuilder implements RI_IShareBuilder {
+    /**
+     * @description The access level
+     */
     protected String accessLevel;
+
+    /**
+     * @description The row cause
+     */
     protected String rowCause;
 
     /**

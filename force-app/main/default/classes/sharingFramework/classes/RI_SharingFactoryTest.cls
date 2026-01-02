@@ -1,11 +1,14 @@
 /**
  * @description Test class for RI_SharingFactory
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 @IsTest
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveRunAs')
 private class RI_SharingFactoryTest {
+    /**
+     * @description Tests createShareBuilder method for different object types
+     */
     @IsTest
     static void testCreateShareBuilder() {
         RI_IShareBuilder accountBuilder = RI_SharingFactory.createShareBuilder(RI_SharingConfig.OBJECT_TYPE_ACCOUNT);
@@ -17,6 +20,9 @@ private class RI_SharingFactoryTest {
         System.assert(policyBuilder instanceof RI_PolicyShareBuilder, 'Should be RI_PolicyShareBuilder');
     }
 
+    /**
+     * @description Tests createShareBuilder method with invalid object type
+     */
     @IsTest
     static void testCreateShareBuilderInvalidType() {
         try {
@@ -27,6 +33,9 @@ private class RI_SharingFactoryTest {
         }
     }
 
+    /**
+     * @description Tests createSharingStrategy method for different agency types
+     */
     @IsTest
     static void testCreateSharingStrategy() {
         RI_ISharingStrategy retailStrategy = RI_SharingFactory.createSharingStrategy(
@@ -35,7 +44,10 @@ private class RI_SharingFactoryTest {
             'Test Branch'
         );
         System.assertNotEquals(null, retailStrategy, 'Retail strategy should not be null');
-        System.assert(retailStrategy instanceof RI_RetailSharingStrategy, 'Should be RI_RetailSharingStrategy');
+        System.assert(
+            retailStrategy instanceof RI_RetailOrFranchiseSharingStrategy,
+            'Should be RI_RetailOrFranchiseSharingStrategy'
+        );
 
         RI_ISharingStrategy platformStrategy = RI_SharingFactory.createSharingStrategy(
             RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM,
@@ -44,11 +56,14 @@ private class RI_SharingFactoryTest {
         );
         System.assertNotEquals(null, platformStrategy, 'Platform strategy should not be null');
         System.assert(
-            platformStrategy instanceof RI_PlatformHiveSharingStrategy,
-            'Should be RI_PlatformHiveSharingStrategy'
+            platformStrategy instanceof RI_PlatformOrHiveSharingStrategy,
+            'Should be RI_PlatformOrHiveSharingStrategy'
         );
     }
 
+    /**
+     * @description Tests createSharingStrategy method with invalid agency type
+     */
     @IsTest
     static void testCreateSharingStrategyInvalidType() {
         try {
@@ -59,6 +74,9 @@ private class RI_SharingFactoryTest {
         }
     }
 
+    /**
+     * @description Tests getObjectType method to get object type from SObject
+     */
     @IsTest
     static void testGetObjectType() {
         Account account = new Account();

@@ -1,11 +1,14 @@
 /**
  * @description Test class for Share Builders
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 @IsTest
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveRunAs')
 private class RI_ShareBuilderTest {
+    /**
+     * @description Tests AccountShareBuilder to build account share records
+     */
     @IsTest
     static void testAccountShareBuilder() {
         Account account = new Account(Name = 'Test Account');
@@ -24,6 +27,9 @@ private class RI_ShareBuilderTest {
         );
     }
 
+    /**
+     * @description Tests PolicyShareBuilder to build policy share records
+     */
     @IsTest
     static void testPolicyShareBuilder() {
         Account account = new Account(Name = 'Test Account');
@@ -40,6 +46,9 @@ private class RI_ShareBuilderTest {
         System.assertEquals(UserInfo.getUserId(), share.get('UserOrGroupId'), 'UserOrGroupId should match');
     }
 
+    /**
+     * @description Tests IBLFShareBuilder to build IBLF share records
+     */
     @IsTest
     static void testIBLFShareBuilder() {
         Inbound_Lead_Form__c iblf = new Inbound_Lead_Form__c();
@@ -52,6 +61,9 @@ private class RI_ShareBuilderTest {
         System.assertEquals(iblf.Id, share.get('ParentId'), 'ParentId should match');
     }
 
+    /**
+     * @description Tests PartnerShareBuilder to build partner share records
+     */
     @IsTest
     static void testPartnerShareBuilder() {
         Partner__c partner = new Partner__c();

@@ -1,6 +1,6 @@
 /**
  * @description Main service class for sharing operations
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')

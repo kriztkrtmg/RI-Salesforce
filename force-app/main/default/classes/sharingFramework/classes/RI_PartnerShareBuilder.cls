@@ -1,6 +1,6 @@
 /**
  * @description Share builder for Partner records
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public class RI_PartnerShareBuilder extends RI_AbstractShareBuilder {

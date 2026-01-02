@@ -1,6 +1,6 @@
 /**
  * @description Batch class to share Policy records with Agency Members
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 public with sharing class RI_PolicySharingBatch extends RI_AbstractSharingBatch {

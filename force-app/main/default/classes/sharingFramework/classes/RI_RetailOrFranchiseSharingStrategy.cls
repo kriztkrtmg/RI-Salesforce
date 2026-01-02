@@ -1,10 +1,10 @@
 /**
  * @description Sharing strategy for Retail and Franchise agencies
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
-public class RI_RetailSharingStrategy implements RI_ISharingStrategy {
+public class RI_RetailOrFranchiseSharingStrategy implements RI_ISharingStrategy {
     /**
      * @description The name of the agency
      */
@@ -20,7 +20,7 @@ public class RI_RetailSharingStrategy implements RI_ISharingStrategy {
      * @param agencyName The name of the agency
      * @param branchValue The value of the branch
      */
-    public RI_RetailSharingStrategy(String agencyName, String branchValue) {
+    public RI_RetailOrFranchiseSharingStrategy(String agencyName, String branchValue) {
         this.agencyName = agencyName;
         this.branchValue = branchValue;
     }
@@ -85,18 +85,20 @@ public class RI_RetailSharingStrategy implements RI_ISharingStrategy {
         for (Id agencyId : context.agencyMemberAgencyMap.get(ownerId)) {
             Agency__c agency = context.agencyInfoMap.get(agencyId);
             if (agency == null) {
-                Logger.error('RI_RetailSharingStrategy.generateShares() - Agency not found: ' + agencyId);
+                Logger.error('RI_RetailOrFranchiseSharingStrategy.generateShares() - Agency not found: ' + agencyId);
                 continue;
             }
 
             RI_SharingUtility.AMSharingMapsWrapper wrapper = context.agencyWiseWrapper.get(agencyId);
             if (wrapper == null) {
-                Logger.error('RI_RetailSharingStrategy.generateShares() - Wrapper not found for agency: ' + agencyId);
+                Logger.error(
+                    'RI_RetailOrFranchiseSharingStrategy.generateShares() - Wrapper not found for agency: ' + agencyId
+                );
                 continue;
             }
 
-            if (isRetailAgency(agency)) {
-                shares.addAll(generateRetailShares(record, ownerId, wrapper, shareBuilder));
+            if (isRetailOrFranchiseAgency(agency)) {
+                shares.addAll(generateRetailOrFranchiseShares(record, ownerId, wrapper, shareBuilder));
             }
         }
 
@@ -111,7 +113,7 @@ public class RI_RetailSharingStrategy implements RI_ISharingStrategy {
      * @param shareBuilder The share builder
      * @return List<SObject> List of share records
      */
-    private List<SObject> generateRetailShares(
+    private List<SObject> generateRetailOrFranchiseShares(
         SObject record,
         Id ownerId,
         RI_SharingUtility.AMSharingMapsWrapper wrapper,
@@ -137,7 +139,7 @@ public class RI_RetailSharingStrategy implements RI_ISharingStrategy {
      * @param agency The agency to check
      * @return Boolean True if the agency is a retail or franchise agency
      */
-    private Boolean isRetailAgency(Agency__c agency) {
+    private Boolean isRetailOrFranchiseAgency(Agency__c agency) {
         return agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
             agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE;
     }

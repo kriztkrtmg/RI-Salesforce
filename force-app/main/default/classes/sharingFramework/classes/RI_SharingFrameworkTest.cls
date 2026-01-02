@@ -1,11 +1,11 @@
 /**
  * @description Test class for Sharing Framework
- * @author Sharing Framework
+ * @author Ranjan Koirala
  * @group Sharing Framework
  */
 @IsTest
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveRunAs')
-private class RI_SharingFrameworkTest {
+public class RI_SharingFrameworkTest {
     /**
      * @description Creates a test user
      * @param profileName The name of the profile
