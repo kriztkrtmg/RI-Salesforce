@@ -16,8 +16,6 @@
             <property name="placeholder" type="String" label="Placeholder" default="Search Accounts..." description="Placeholder text for the search input"/>
             <property name="required" type="Boolean" label="Required" default="false" description="Whether the field is required"/>
             <property name="disabled" type="Boolean" label="Disabled" default="false" description="Whether the field is disabled"/>
-            <property name="showSubtitle" type="Boolean" label="Show Subtitle" default="false" description="Show subtitle (e.g., Billing City) in dropdown"/>
-            <property name="subtitleField" type="String" label="Subtitle Field" default="BillingCity" description="API name of the field to show as subtitle"/>
             <property name="recordId" type="String" label="Selected Record Id" description="The Id of the selected account record"/>
             <property name="createNewClicked" type="Boolean" label="Create New Clicked" role="outputOnly" description="True if user clicked Create New option"/>
             <property name="accountName" type="String" label="Account Name" role="outputOnly" description="Parsed account name from search text (Title Case)"/>
@@ -29,8 +27,6 @@
             <property name="label" type="String" label="Label" default="Select Account"/>
             <property name="placeholder" type="String" label="Placeholder" default="Search Accounts..."/>
             <property name="required" type="Boolean" label="Required" default="false"/>
-            <property name="showSubtitle" type="Boolean" label="Show Subtitle" default="true"/>
-            <property name="subtitleField" type="String" label="Subtitle Field" default="BillingCity"/>
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

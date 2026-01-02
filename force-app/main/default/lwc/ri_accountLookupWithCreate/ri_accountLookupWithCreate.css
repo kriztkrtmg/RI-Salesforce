@@ -1,0 +1,103 @@
+/* Account Lookup with Create - Custom Styles */
+
+.create-new-option {
+    background-color: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+}
+
+.create-new-option:hover,
+.create-new-option.slds-has-focus {
+    background-color: var(--slds-g-color-brand-base-95, #eef4ff);
+}
+
+.create-new-text {
+    color: var(--slds-g-color-neutral-base-30, #444);
+}
+
+.create-new-text strong {
+    color: var(--slds-g-color-brand-base-50, #0176d3);
+}
+
+/* Ensure dropdown is above other content and positioned correctly */
+.slds-dropdown {
+    z-index: 9001;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    transform-origin: top center;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+/* Smooth transition for dropdown - animate from top */
+.slds-combobox.slds-is-open .slds-dropdown {
+    animation: dropdownSlideIn 0.15s ease-out forwards;
+}
+
+@keyframes dropdownSlideIn {
+    0% {
+        opacity: 0;
+        transform: scaleY(0.95) translateY(-8px);
+    }
+    100% {
+        opacity: 1;
+        transform: scaleY(1) translateY(0);
+    }
+}
+
+/* Focus state for keyboard navigation */
+.slds-listbox__option.slds-has-focus {
+    background-color: var(--slds-g-color-brand-base-95, #eef4ff);
+    outline: none;
+}
+
+/* Border separator for Create New option */
+.slds-border_top {
+    border-top: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);
+    margin-top: 4px;
+    padding-top: 4px;
+}
+
+/* Ensure listbox items are clickable */
+.slds-listbox__item {
+    cursor: pointer;
+}
+
+/* Scrollbar styling for the dropdown */
+.slds-dropdown::-webkit-scrollbar {
+    width: 8px;
+}
+
+.slds-dropdown::-webkit-scrollbar-track {
+    background: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    border-radius: 4px;
+}
+
+.slds-dropdown::-webkit-scrollbar-thumb {
+    background: var(--slds-g-color-neutral-base-70, #999);
+    border-radius: 4px;
+}
+
+.slds-dropdown::-webkit-scrollbar-thumb:hover {
+    background: var(--slds-g-color-neutral-base-50, #666);
+}
+
+/* Prevent any truncation - allow all text to wrap naturally */
+.slds-listbox__option-text_entity {
+    white-space: normal;
+    word-wrap: break-word;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+/* Ensure no truncation on account name or email */
+.slds-listbox__option-text_entity > strong,
+.slds-listbox__option-text_entity > span {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    word-wrap: break-word;
+}
+

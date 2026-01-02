@@ -41,7 +41,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         ];
     }
     get hasBetaPermission() {
-        return hasPermission;
+        return true;
     }
 
     get totalSteps() {
