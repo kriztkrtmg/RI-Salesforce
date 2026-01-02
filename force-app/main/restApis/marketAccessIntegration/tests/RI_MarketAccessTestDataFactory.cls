@@ -14,6 +14,34 @@ public class RI_MarketAccessTestDataFactory {
     }
 
     /**
+     * @description Generates a dynamic Salesforce file URL for test data
+     * @param accountId The account ID to use in the URL (optional, can be null)
+     * @return String The dynamically generated file URL
+     */
+    private static String generateFileUrl(String accountId) {
+        String orgDomainUrl = URL.getOrgDomainUrl().toExternalForm();
+        
+        // Extract the instance from the org domain URL
+        // Examples:
+        // - https://renegadeinsurancellc--pandora.sandbox.my.salesforce.com -> renegadeinsurancellc--pandora.sandbox
+        // - https://renegadeinsurancellc--pandora.sandbox.salesforce.com -> renegadeinsurancellc--pandora.sandbox
+        String urlWithoutProtocol = orgDomainUrl.substringAfter('https://');
+        String instance = urlWithoutProtocol.substringBefore('.my.salesforce.com');
+        if (instance == urlWithoutProtocol) {
+            instance = urlWithoutProtocol.substringBefore('.salesforce.com');
+        }
+        if (String.isBlank(instance)) {
+            instance = 'instance';
+        }
+        
+        String fileBaseUrl = 'https://' + instance + '.file.force.com';
+        
+        String eid = String.isNotBlank(accountId) ? accountId : 'test-account-id';
+        
+        return fileBaseUrl + '/servlet/rtaImage?eid=' + eid + '&feoid=00NPY000001UjLl&refid=0EMOv000002Dqqr';
+    }
+
+    /**
      * @description Creates test data for Market Access API tests
      * Creates carrier, carrier attribute, policy, employee account, and market share
      */
@@ -22,20 +50,21 @@ public class RI_MarketAccessTestDataFactory {
         System.runAs(testUser) {
             Account carrier = RI_TestUtility.createCarrierAccount('Lemonade');
             carrier.Agent_Visibility__c = true;
-            carrier.Commission_Percentage__c = '<p><img src="https://renegadeinsurancellc--pandora.sandbox.file.force.com/servlet/rtaImage?eid=001Ov000011vrL5&amp;feoid=00NPY000001UjLl&amp;refid=0EMOv000002Dqqr" alt="ezlynx_applicant.png"></img></p><p><br></p><p>10-20%</p>';
+            
+            String fileUrl = generateFileUrl(null);
+            carrier.Commission_Percentage__c = '<p><img src="' + fileUrl + '" alt="ezlynx_applicant.png"></img></p><p><br></p><p>10-20%</p>';
             carrier.Carrier_Portal_URL__c = 'https://www.lemonade.com/';
             insert carrier;
             
-            Carrier_Attribute__c carrierAttr = new Carrier_Attribute__c(
-                Carrier__c = carrier.Id,
-                Additional_Qualifier_c__c = 'Personal',
-                Appointed_LOBs__c = 'Homeowners',
-                State__c = 'GA',
-                Rating__c = 'Accepting',
-                Rater_Available__c = true,
-                Commission_Percent__c = null,
-                Promotions__c = null
+            Carrier_Attribute__c carrierAttr = RI_TestUtility.createCarrierAttribute(
+                carrier.Id,
+                null,
+                'Homeowners',
+                'GA'
             );
+            carrierAttr.Rating__c = 'Accepting';
+            carrierAttr.Commission_Percent__c = null;
+            carrierAttr.Promotions__c = null;
             insert carrierAttr;
             
             Account testAccount = RI_TestUtility.createAccount('Test Account');
