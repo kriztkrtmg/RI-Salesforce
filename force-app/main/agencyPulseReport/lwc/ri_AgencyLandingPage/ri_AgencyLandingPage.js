@@ -14,6 +14,7 @@ import getBranchMetrics from '@salesforce/apex/RI_AgencyPulseReportController.ge
 import getDistributionSnapshots from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionSnapshots';
 import getTrendData from '@salesforce/apex/RI_AgencyPulseReportController.getTrendData';
 import getDistributionByCarrierLOBState from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionByCarrierLOBState';
+import getBranchMetricRecords from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetricRecords';
 
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_ID from '@salesforce/user/Id';
@@ -79,7 +80,7 @@ export default class RiAgencyLandingPage extends LightningElement {
                     this.selectedBranch = this.branches[0].value;
                     setTimeout(() => {
                         if (this.selectedBranch) {
-                            this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
+                            this.loadData();
                         }
                     }, 100);
                 }
@@ -99,7 +100,7 @@ export default class RiAgencyLandingPage extends LightningElement {
                 this.selectedBranch = this.branches[0].value;
                 setTimeout(() => {
                     if (this.selectedBranch) {
-                        this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
+                        this.loadData();
                     }
                 }, 100);
             }
@@ -138,7 +139,7 @@ export default class RiAgencyLandingPage extends LightningElement {
 
     handleBranchChange(event) {
         this.selectedBranch = event.detail.value;
-        this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
+        this.loadData();
     }
 
     handleOpenTimePeriodModal() {
@@ -154,16 +155,27 @@ export default class RiAgencyLandingPage extends LightningElement {
         this.selectedPeriodType = periodType;
         this.selectedPeriodValue = periodValue;
         this.modals.timePeriod = false;
-        // this.loadData(this.selectedPeriodType, this.selectedPeriodValue);
+        this.loadData();
     }
 
-    async loadData(periodType, periodValue) {
-        if (!this.selectedBranch) return;
-        
+    async loadData() {
+        if (!this.selectedBranch || !this.selectedPeriodType || !this.selectedPeriodValue) return;
         this.loading = true;
         try {
             const branchName = (this.selectedBranch && this.selectedBranch.trim()) || null;
+            const periodType = this.selectedPeriodType;
+            const periodValue = this.selectedPeriodValue;
+            const branchMetricRecords = await getBranchMetricRecords({ branchName, periodType, periodValue });
             
+            if (branchMetricRecords && branchMetricRecords.length > 0) {
+                const sortedRecords = [...branchMetricRecords].sort((a, b) => {
+                    const dateA = new Date(a.Snapshot_Date__c);
+                    const dateB = new Date(b.Snapshot_Date__c);
+                    return dateB - dateA; // descending order (latest first)
+                });
+                this.agencyHealthData = sortedRecords[0];
+            }
+
             let snapshotDate = null;
             snapshotDate = await getLatestSnapshotDate({ 
                 branchName: branchName
@@ -199,7 +211,7 @@ export default class RiAgencyLandingPage extends LightningElement {
     }
 
     processAllSections() {
-        this.processAgencyHealthData();
+        // this.processAgencyHealthData();
         this.processPeerBenchmarksData();
         this.processCustomerDemographicsData();
         this.processBookOfBusinessData();
