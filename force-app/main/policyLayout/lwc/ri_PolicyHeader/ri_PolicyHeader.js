@@ -666,7 +666,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     // Dropdown toggle
-    toggleDropdown() {
+    toggleDropdown(event) {
+        event.stopPropagation();
         this.isDropdownOpen = !this.isDropdownOpen;
     }
 
@@ -676,28 +677,46 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isPolicyDropdownOpen = !this.isPolicyDropdownOpen;
     }
 
-    // Close dropdown when clicking outside
+    // Close dropdown when clicking outside or scrolling
     connectedCallback() {
-        this.template.addEventListener('click', this.handleClickOutside.bind(this));
-        document.addEventListener('click', this.handleDocumentClick.bind(this));
+        // Bind handlers once and store references
+        this._boundHandleOutsideClick = this.handleOutsideClick.bind(this);
+        this._boundHandleScroll = this.handleScroll.bind(this);
+        
+        document.addEventListener('click', this._boundHandleOutsideClick);
+        window.addEventListener('scroll', this._boundHandleScroll, true);
     }
 
     disconnectedCallback() {
-        this.template.removeEventListener('click', this.handleClickOutside.bind(this));
-        document.removeEventListener('click', this.handleDocumentClick.bind(this));
-    }
-
-    handleClickOutside(event) {
-        const dropdown = this.template.querySelector('.more-actions');
-        if (dropdown && !dropdown.contains(event.target)) {
-            this.isDropdownOpen = false;
+        // Remove the stored references
+        if (this._boundHandleOutsideClick) {
+            document.removeEventListener('click', this._boundHandleOutsideClick);
+        }
+        if (this._boundHandleScroll) {
+            window.removeEventListener('scroll', this._boundHandleScroll, true);
         }
     }
 
-    handleDocumentClick(event) {
-        // Close policy dropdown when clicking outside
+    handleScroll() {
+        // Close both dropdowns when scrolling
+        if (this.isDropdownOpen) {
+            this.isDropdownOpen = false;
+        }
+        if (this.isPolicyDropdownOpen) {
+            this.isPolicyDropdownOpen = false;
+        }
+    }
+
+    handleOutsideClick(event) {
+        // Check if click is outside more-actions dropdown
+        const moreActionsDropdown = this.template.querySelector('.more-actions');
+        if (moreActionsDropdown && !moreActionsDropdown.contains(event.target) && this.isDropdownOpen) {
+            this.isDropdownOpen = false;
+        }
+
+        // Check if click is outside policy dropdown
         const policyDropdown = this.template.querySelector('.policy-dropdown');
-        if (policyDropdown && !policyDropdown.contains(event.target)) {
+        if (policyDropdown && !policyDropdown.contains(event.target) && this.isPolicyDropdownOpen) {
             this.isPolicyDropdownOpen = false;
         }
     }
