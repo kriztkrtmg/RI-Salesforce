@@ -3,7 +3,7 @@
     <template if:false={showForm}>
         <lightning-modal-header label="Add Policy / Opportunity"></lightning-modal-header>
         <lightning-modal-body>
-            <p class="slds-text-body_regular slds-m-bottom_medium">Choose the type of policy or opportunity you want to add</p>
+            <p class="slds-text-body_regular slds-m-bottom_medium">Choose the type of opportunity you want to add</p>
             
             <div class="selection-cards">
                 <div class={newPolicyCardClass} onclick={handleSelectNewPolicy} data-value="new">
@@ -12,7 +12,6 @@
                     </div>
                     <div class="card-content">
                         <h3 class="card-title">New Policy</h3>
-                        <p class="card-description">Add a new policy that is not currently insured elsewhere</p>
                     </div>
                     <div class="card-check" if:true={isNewPolicySelected}>
                         <lightning-icon icon-name="utility:check" size="x-small" variant="inverse"></lightning-icon>
@@ -24,8 +23,7 @@
                         <lightning-icon icon-name="standard:opportunity" size="medium"></lightning-icon>
                     </div>
                     <div class="card-content">
-                        <h3 class="card-title">Cross-Sell Opportunity</h3>
-                        <p class="card-description">Add an opportunity for a policy currently insured with another carrier</p>
+                        <h3 class="card-title">Cross-Sell</h3>
                     </div>
                     <div class="card-check" if:true={isCrossSellSelected}>
                         <lightning-icon icon-name="utility:check" size="x-small" variant="inverse"></lightning-icon>

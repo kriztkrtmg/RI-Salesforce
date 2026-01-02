@@ -305,6 +305,7 @@
     <c-popup-modal is-open={isMarkAsLostModalOpen} onclosemodal={handleCloseMarkAsLostModal} size="large">
         <c-ri-_-policy-pipeline-mark-as-lost 
             selected-policies={selectedPolicies}
+            is-loading={isMarkAsLostLoading}
             onmarkaslost={handleMarkAsLost}>
         </c-ri-_-policy-pipeline-mark-as-lost>
     </c-popup-modal>

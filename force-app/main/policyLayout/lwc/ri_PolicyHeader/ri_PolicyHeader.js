@@ -1,5 +1,6 @@
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
 import { NavigationMixin } from 'lightning/navigation';
 import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
@@ -8,6 +9,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import CHANGE_REQUEST_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
+import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
 import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
 import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
@@ -65,6 +67,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isSendProposalModalOpen = false;
     // isIssueDocumentsModalOpen = false; // Commented out - Issue Documents button disabled
     isMarkAsLostModalOpen = false;
+    isMarkAsLostLoading = false; // Loading state for Mark as Lost modal
     isSubmitPolicyModalOpen = false;
     isRenewPolicyModalOpen = false;
     accountId;
@@ -73,8 +76,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         cl: null
     };
 
+    wiredPolicyResult; // Store for refreshApex
+
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
-    wiredPolicy({ error, data }) {
+    wiredPolicy(result) {
+        this.wiredPolicyResult = result; // Store the result for refreshApex
+        const { error, data } = result;
         if (data) {
             this.policyRecord = data;
             this.error = undefined;
@@ -964,13 +971,59 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isMarkAsLostModalOpen = false;
     }
 
-    handleMarkAsLost(event) {
-        // Handle the mark as lost event and reload the page
-        this.isMarkAsLostModalOpen = false;
-        // Show success toast and reload
-        setTimeout(() => {
-            window.location.reload();
-        }, 2000);
+    async handleMarkAsLost(event) {
+        // Get the lost policies data from the event dispatched by the modal
+        const lostPoliciesData = event.detail?.lostPoliciesData;
+        
+        if (!lostPoliciesData || lostPoliciesData.length === 0) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: 'No policy data provided',
+                    variant: 'error'
+                })
+            );
+            this.isMarkAsLostModalOpen = false;
+            return;
+        }
+
+        // Show loading overlay
+        this.isMarkAsLostLoading = true;
+
+        try {
+            // Call the Apex method to update the policy status
+            await markAsLost({ requestDto: lostPoliciesData });
+            
+            // Close the modal
+            this.isMarkAsLostModalOpen = false;
+            
+            // Show success toast
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Success',
+                    message: 'Policy marked as lost successfully',
+                    variant: 'success'
+                })
+            );
+            
+            // Refresh the policy record to show updated status
+            if (this.wiredPolicyResult) {
+                await refreshApex(this.wiredPolicyResult);
+            }
+        } catch (error) {
+            // Show error toast
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: 'Error marking policy as lost: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                    variant: 'error'
+                })
+            );
+            console.error('Error marking policy as lost:', error);
+        } finally {
+            // Hide loading overlay
+            this.isMarkAsLostLoading = false;
+        }
     }
 
     // Modal handler for Submit Policy
