@@ -167,12 +167,16 @@ export default class RiAddPolicyOpportunityModal extends LightningModal {
         this.formData.currentCarrier = '';
         this.formData.followUpDate = '';
         this.formErrors = {};
+        this.errorMessage = ''; // Clear any previous errors
+        this.showForm = true; // Immediately show the form
     }
 
     // Click handler for Cross-Sell card
     handleSelectCrossSell() {
         this.policyType = 'crosssell';
         this.formErrors = {};
+        this.errorMessage = ''; // Clear any previous errors
+        this.showForm = true; // Immediately show the form
     }
 
     get currentlyInsuredOptions() {
@@ -190,9 +194,7 @@ export default class RiAddPolicyOpportunityModal extends LightningModal {
         return this.policyType === 'crosssell' && this.isCurrentlyInsuredValue === 'No';
     }
 
-    get isNextDisabled() {
-        return !this.policyType || this.policyType === '';
-    }
+    // Removed isNextDisabled getter - Next button is no longer needed
 
     get modalHeadingId() {
         return this.showForm ? 'modal-heading-form' : 'modal-heading-selection';
@@ -231,18 +233,13 @@ export default class RiAddPolicyOpportunityModal extends LightningModal {
         this.formErrors = {};
     }
 
-    handleNext() {
-        if (!this.policyType) {
-            return;
-        }
-        this.errorMessage = ''; // Clear any previous errors
-        this.showForm = true;
-    }
+    // Removed handleNext() - cards now open form directly
 
     handleBack() {
         this.showForm = false;
         this.errorMessage = ''; // Clear error message
-        // Clear form data but keep policy type selection
+        this.policyType = ''; // Deselect the card when going back
+        // Clear form data
         this.formData = {
             policyCoverage: '',
             effectiveDate: '',
