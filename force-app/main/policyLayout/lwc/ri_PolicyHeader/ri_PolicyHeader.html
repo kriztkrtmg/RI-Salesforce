@@ -48,42 +48,43 @@
 
             <!-- Right: Action Buttons -->
             <div class="action-buttons">
-                <!-- PROSPECTIVE: Send Intake Form (Primary for Pre-Qual/Pending) -->
-                <template if:true={showSendIntakeForm}>
-                    <button class="btn-primary-dark" onclick={handleSendIntakeForm}>
+                <!-- ========== PROSPECTIVE BUTTONS (in order) ========== -->
+                <!-- 1. Send Intake Form (Pre-Qual only) -->
+                <!-- <template if:true={showSendIntakeForm}>
+                    <button class={sendIntakeFormClass} onclick={handleSendIntakeForm}>
                         Send Intake Form
                     </button>
-                </template>
+                </template> -->
                 
-                <!-- PROSPECTIVE/REMARKET: Send Proposal -->
-                <template if:true={showSendProposal}>
-                    <button class="btn-primary-dark" onclick={handleSendProposal}>
-                        Send Proposal
-                    </button>
-                </template>
-
-                <!-- WRITTEN: Renew Policy (Primary) -->
-                <template if:true={showRenewPolicy}>
-                    <button class="btn-primary-dark" onclick={handleRenewPolicy}>
-                        Renew Policy
-                    </button>
-                </template>
-
-                <!-- WRITTEN: Remarket (Primary for Cancelled statuses) -->
-                <template if:true={showRemarket}>
-                    <button class="btn-primary-dark" onclick={handleRemarket}>
-                        Remarket
-                    </button>
-                </template>
-
-                <!-- PROSPECTIVE/REMARKET: Start Quoting -->
+                <!-- 2. Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s), Proposal) -->
                 <template if:true={showStartQuoting}>
                     <button class={startQuotingClass} onclick={handleStartQuoting}>
                         Start Quoting
                     </button>
                 </template>
 
-                <!-- PROSPECTIVE/REMARKET: Won / Lost Group -->
+                <!-- 3. Send Proposal (Quoting, Submission to Carrier(s), Proposal) -->
+                <template if:true={showSendProposal}>
+                    <button class={sendProposalClass} onclick={handleSendProposal}>
+                        Send Proposal
+                    </button>
+                </template>
+
+                <!-- 4. Insert Billing (Pending only) -->
+                <template if:true={showInsertBillingPrimary}>
+                    <button class="btn-primary" onclick={handleInsertBilling}>
+                        Insert Billing
+                    </button>
+                </template>
+
+                <!-- 5. Set X-Date (Not Written only) -->
+                <template if:true={showSetXDate}>
+                    <button class="btn-primary-dark" onclick={handleSetXDate}>
+                        Set X-Date
+                    </button>
+                </template>
+
+                <!-- 6. Won / Lost Group (Pre-Qual, Quoting, Submission to Carrier(s), Proposal, Pending) -->
                 <template if:true={showWonLostGroup}>
                     <div class="button-group">
                         <template if:true={showWon}>
@@ -100,21 +101,64 @@
                     </div>
                 </template>
 
-                <!-- WRITTEN: Policy Change / Issue Documents Group -->
-                <template if:true={isWritten}>
+                <!-- ========== WRITTEN BUTTONS (in order) ========== -->
+                <!-- 1. Renew Policy (New, Renewal, Expired) -->
+                <template if:true={showRenewPolicy}>
+                    <button class={renewPolicyClass} onclick={handleRenewPolicy}>
+                        Renew Policy
+                    </button>
+                </template>
+
+                <!-- 2. Remarket (Cancelled, Non-Renewed, Pending Cancellation, Flat Cancelled) -->
+                <template if:true={showRemarket}>
+                    <button class={remarketClass} onclick={handleRemarket}>
+                        Remarket
+                    </button>
+                </template>
+
+                <!-- 3. Policy Change (all Written statuses) -->
+                <template if:true={showPolicyChange}>
+                    <button class="btn-secondary-left" onclick={handlePolicyChange}>
+                        Policy Change
+                    </button>
+                </template>
+
+                <!-- ========== REMARKET BUTTONS (in order) ========== -->
+                <!-- 1. Quote Assist (Renewal Prep, Policy Review, Quoting, Submission to Carriers, Proposal) -->
+                <template if:true={showQuoteAssistPrimary}>
+                    <button class={quoteAssistClass} onclick={handleQuoteAssist}>
+                        Quote Assist
+                    </button>
+                </template>
+
+                <!-- 2. Renewal Prep Form (Renewal Prep only) -->
+                <template if:true={showRenewalPrepForm}>
+                    <button class="btn-primary" onclick={handleRenewalPrepForm}>
+                        Renewal Prep Form
+                    </button>
+                </template>
+
+                <!-- 3. Insert Billing (Pending only) -->
+                <template if:true={showInsertBillingRemarket}>
+                    <button class="btn-primary" onclick={handleInsertBilling}>
+                        Insert Billing
+                    </button>
+                </template>
+
+                <!-- 4. Mark as Renewed / Lost Group (Renewal Prep, Policy Review, Quoting, Submission to Carriers, Proposal) -->
+                <template if:true={showRemarketWonLostGroup}>
                     <div class="button-group">
-                        <template if:true={showPolicyChange}>
-                            <button class="btn-secondary-left" onclick={handlePolicyChange}>
-                                Policy Change
+                        <template if:true={showMarkAsRenewed}>
+                            <button class={markAsRenewedButtonClass} onclick={handleMarkAsRenewed}>
+                                Mark as Renewed
                             </button>
                         </template>
                         
-                        <!-- Issue Documents - Commented out -->
-                        <!-- <template if:true={showIssueDocuments}>
-                            <button class="btn-secondary-right" onclick={handleIssueDocuments}>
-                                Issue Documents
+                        <template if:true={showLost}>
+                            <button class={lostButtonClass} onclick={handleLost}>
+                                Lost
                             </button>
-                        </template> -->
+                        </template>
                     </div>
                 </template>
 
@@ -128,32 +172,26 @@
                     <!-- Custom Dropdown Menu -->
                     <template if:true={isDropdownOpen}>
                         <div class="dropdown-menu">
-                            <!-- Prospective Actions -->
-                            <template if:true={showInsertBilling}>
-                                <button class="dropdown-item" onclick={handleInsertBilling}>
-                                    Insert Billings
-                                </button>
-                            </template>
-                            
-                            <!-- <template if:true={showPolicySubmissionRequest}>
-                                <button class="dropdown-item" onclick={handlePolicySubmissionRequest}>
-                                    Policy Submission Request
-                                </button>
-                            </template> -->
-                            
-                            <template if:true={showSendAgentFeeConsent}>
-                                <button class="dropdown-item" onclick={handleSendAgentFeeConsent}>
-                                    Send Agent Fee Consent Form
-                                </button>
-                            </template>
-                            
-                            <template if:true={showQuoteAssist}>
+                            <!-- ========== PROSPECTIVE MORE ACTIONS ========== -->
+                            <template if:true={showQuoteAssistDropdown}>
                                 <button class="dropdown-item" onclick={handleQuoteAssist}>
                                     Quote Assist
                                 </button>
                             </template>
                             
-                            <!-- Written Actions -->
+                            <template if:true={showSendProposalDropdown}>
+                                <button class="dropdown-item" onclick={handleSendProposal}>
+                                    Send Proposal
+                                </button>
+                            </template>
+                            
+                            <!-- ========== WRITTEN MORE ACTIONS ========== -->
+                            <template if:true={showInsertBillingDropdown}>
+                                <button class="dropdown-item" onclick={handleInsertBilling}>
+                                    Insert Billings
+                                </button>
+                            </template>
+                            
                             <template if:true={showCreateComplianceTask}>
                                 <button class="dropdown-item" onclick={handleCreateComplianceTask}>
                                     Create Compliance Task
@@ -166,7 +204,26 @@
                                 </button>
                             </template>
                             
-                            <!-- Common Actions -->
+                            <!-- ========== REMARKET MORE ACTIONS ========== -->
+                            <template if:true={showSendProposalRemarketDropdown}>
+                                <button class="dropdown-item" onclick={handleSendProposal}>
+                                    Send Proposal
+                                </button>
+                            </template>
+                            
+                            <template if:true={showStartQuotingRemarketDropdown}>
+                                <button class="dropdown-item" onclick={handleStartQuoting}>
+                                    Start Quoting
+                                </button>
+                            </template>
+                            
+                            <template if:true={showQuoteAssistRemarketDropdown}>
+                                <button class="dropdown-item" onclick={handleQuoteAssist}>
+                                    Quote Assist
+                                </button>
+                            </template>
+                            
+                            <!-- ========== COMMON ACTIONS ========== -->
                             <template if:true={showAcordApplication}>
                                 <button class="dropdown-item" onclick={handleAcordApplication}>
                                     ACORD Application
@@ -176,24 +233,6 @@
                             <template if:true={showAcordCancellation}>
                                 <button class="dropdown-item" onclick={handleAcordCancellation}>
                                     ACORD Cancellation
-                                </button>
-                            </template>
-                            
-                            <template if:true={showQuoteViaQuoteRush}>
-                                <button class="dropdown-item" onclick={handleQuoteViaQuoteRush}>
-                                    Quote via QuoteRush
-                                </button>
-                            </template>
-                            
-                            <template if:true={showSyncQuoteRush}>
-                                <button class="dropdown-item" onclick={handleSyncQuoteRush}>
-                                    Sync with QuoteRush
-                                </button>
-                            </template>
-                            
-                            <template if:true={showChangeRecordType}>
-                                <button class="dropdown-item" onclick={handleChangeRecordType}>
-                                    Change Record Type
                                 </button>
                             </template>
                             
@@ -346,6 +385,21 @@
                     onpolicyrenewed={handlePolicyRenewed}>
                 </c-ri-_renew-policy>
             </div>
+        </div>
+    </c-popup-modal>
+
+    <!-- Renewal Prep Form Modal (for Remarket record types) -->
+    <c-popup-modal is-open={isRenewalPrepFormModalOpen} onclosemodal={handleCloseRenewalPrepFormModal} size="large">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
+            style="overflow-y: auto; max-height: calc(100vh - 4rem);">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h2 class="slds-text-heading_large slds-text-color_default">Renewal Preparation</h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Complete the renewal preparation form</p>
+            </div>
+            <c-ri_renewal-preparation-form 
+                record-id={recordId}
+                onclose={handleCloseRenewalPrepFormModal}>
+            </c-ri_renewal-preparation-form>
         </div>
     </c-popup-modal>
 
