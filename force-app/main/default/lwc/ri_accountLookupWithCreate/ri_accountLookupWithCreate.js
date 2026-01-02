@@ -1,26 +1,48 @@
+/**
+ * Account Lookup with Create Component
+ * 
+ * Provides a searchable account lookup component with the ability to create new accounts.
+ * Supports keyboard navigation, debounced search, and integration with Salesforce Flows.
+ * 
+ * @module ri_accountLookupWithCreate
+ */
+
 import { LightningElement, api, track } from 'lwc';
 import { FlowAttributeChangeEvent, FlowNavigationNextEvent } from 'lightning/flowSupport';
 import searchAccounts from '@salesforce/apex/RI_AccountLookupController.searchAccounts';
 import getRecentAccounts from '@salesforce/apex/RI_AccountLookupController.getRecentAccounts';
 import getAccountById from '@salesforce/apex/RI_AccountLookupController.getAccountById';
 
+// Keyboard key constants
 const ARROW_UP = 'ArrowUp';
 const ARROW_DOWN = 'ArrowDown';
 const ENTER = 'Enter';
 const ESCAPE = 'Escape';
+
+// Configuration constants
 const DEBOUNCE_DELAY = 300;
 const MIN_SEARCH_LENGTH = 2;
+const BLUR_DELAY = 250;
 
 export default class ri_accountLookupWithCreate extends LightningElement {
-    // Flow input/output properties
+    // ============================================================================
+    // Public API Properties (Flow Inputs)
+    // ============================================================================
+    
     @api label = 'Select Account';
     @api placeholder = 'Search Accounts...';
     @api required = false;
     @api disabled = false;
-    @api showSubtitle = false;
-    @api subtitleField = 'BillingCity'; // Deprecated - now always shows Email and Phone
 
-    // Flow output - selected record Id
+    // ============================================================================
+    // Public API Properties (Flow Outputs)
+    // ============================================================================
+    
+    /**
+     * Gets or sets the selected account record ID.
+     * When set, automatically loads the account details.
+     * @type {string}
+     */
     @api
     get recordId() {
         return this._recordId;
@@ -32,14 +54,16 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         }
     }
 
-    // Flow outputs for Create New functionality
     @api createNewClicked = false;
     @api accountName = '';
     @api firstName = '';
     @api lastName = '';
     @api searchText = '';
 
-    // Internal state
+    // ============================================================================
+    // Internal State Properties
+    // ============================================================================
+    
     @track records = [];
     @track inputValue = '';
     @track selectedRecord = null;
@@ -53,30 +77,35 @@ export default class ri_accountLookupWithCreate extends LightningElement {
     _debounceTimer;
     _blurTimer;
     _hasSearched = false;
-    _isSelecting = false; // Flag to prevent blur from closing dropdown during selection
+    _isSelecting = false; // Prevents blur from closing dropdown during selection
 
+    // ============================================================================
+    // Lifecycle Hooks
+    // ============================================================================
+    
+    /**
+     * Initializes component state when connected to the DOM.
+     * Resets UI state and clears flow outputs to handle navigation scenarios.
+     */
     connectedCallback() {
-        console.log('[AccountLookup] connectedCallback fired');
-        // Reset UI state when component is connected (e.g., navigating back in flow)
         this.resetUIState();
-        
-        // Clear flow outputs immediately and dispatch to flow
         this.clearFlowOutputs();
-        console.log('[AccountLookup] State reset and flow outputs cleared');
-    }
-
-    disconnectedCallback() {
-        // Clean up any pending timers
-        if (this._debounceTimer) {
-            clearTimeout(this._debounceTimer);
-        }
-        if (this._blurTimer) {
-            clearTimeout(this._blurTimer);
-        }
     }
 
     /**
-     * Resets internal UI state only - called when component is connected
+     * Cleans up timers when component is disconnected from the DOM.
+     */
+    disconnectedCallback() {
+        this.clearTimers();
+    }
+
+    // ============================================================================
+    // State Management Methods
+    // ============================================================================
+    
+    /**
+     * Resets all internal UI state to initial values.
+     * Called when component is connected or needs to be reset.
      */
     resetUIState() {
         this.inputValue = '';
@@ -93,18 +122,16 @@ export default class ri_accountLookupWithCreate extends LightningElement {
     }
 
     /**
-     * Clears flow output properties and dispatches events to update flow variables
-     * This ensures previous values are cleared when navigating back
+     * Clears all flow output properties and dispatches events to update flow variables.
+     * Ensures previous values are cleared when navigating back in a flow.
      */
     clearFlowOutputs() {
-        // Reset local output properties
         this.createNewClicked = false;
         this.accountName = '';
         this.firstName = '';
         this.lastName = '';
         this.searchText = '';
 
-        // Dispatch flow events synchronously to clear flow variables
         this.dispatchFlowEvent('recordId', '');
         this.dispatchFlowEvent('createNewClicked', false);
         this.dispatchFlowEvent('accountName', '');
@@ -113,20 +140,57 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         this.dispatchFlowEvent('searchText', '');
     }
 
-    // Computed properties
-    get showListbox() {
-        return this.isFocused && !this.selectedRecord && (this.records.length > 0 || this.showCreateNew || this.isSearching);
+    /**
+     * Clears all pending timers to prevent memory leaks.
+     */
+    clearTimers() {
+        if (this._debounceTimer) {
+            clearTimeout(this._debounceTimer);
+            this._debounceTimer = null;
+        }
+        if (this._blurTimer) {
+            clearTimeout(this._blurTimer);
+            this._blurTimer = null;
+        }
     }
 
+    // ============================================================================
+    // Computed Properties (Getters)
+    // ============================================================================
+    
+    /**
+     * Determines if the dropdown listbox should be displayed.
+     * @returns {boolean} True if dropdown should be visible
+     */
+    get showListbox() {
+        return this.isFocused && 
+               !this.selectedRecord && 
+               (this.records.length > 0 || this.showCreateNew || this.isSearching);
+    }
+
+    /**
+     * Determines if the clear button should be displayed.
+     * @returns {boolean} True if clear button should be visible
+     */
     get showClear() {
         return !this.disabled && (this.selectedRecord || this.inputValue.length > 0);
     }
 
+    /**
+     * Determines if the "Create New" option should be displayed.
+     * @returns {boolean} True if Create New option should be visible
+     */
     get showCreateNew() {
-        // Always show "Create New" option when dropdown is open, user has typed something, and not currently searching
-        return this.isFocused && !this.selectedRecord && !this.isSearching && this.inputValue.length >= MIN_SEARCH_LENGTH;
+        return this.isFocused && 
+               !this.selectedRecord && 
+               !this.isSearching && 
+               this.inputValue.length >= MIN_SEARCH_LENGTH;
     }
 
+    /**
+     * Generates CSS classes for the Create New option based on focus state.
+     * @returns {string} Space-separated CSS class names
+     */
     get createNewOptionClass() {
         const classes = [
             'slds-media',
@@ -141,10 +205,18 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         return classes.join(' ');
     }
 
+    /**
+     * Determines if the input field should be read-only.
+     * @returns {boolean} True if input should be read-only
+     */
     get isReadOnly() {
         return this.disabled || !!this.selectedRecord;
     }
 
+    /**
+     * Generates CSS classes for the container element.
+     * @returns {string} Space-separated CSS class names
+     */
     get containerClasses() {
         const classes = ['slds-combobox_container'];
         if (this.selectedRecord) {
@@ -153,6 +225,10 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         return classes.join(' ');
     }
 
+    /**
+     * Generates CSS classes for the input element.
+     * @returns {string} Space-separated CSS class names
+     */
     get inputClasses() {
         const classes = ['slds-input', 'slds-combobox__input'];
         if (this.selectedRecord) {
@@ -161,6 +237,10 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         return classes.join(' ');
     }
 
+    /**
+     * Generates CSS classes for the combobox element.
+     * @returns {string} Space-separated CSS class names
+     */
     get comboboxClasses() {
         const classes = ['slds-combobox', 'slds-dropdown-trigger', 'slds-dropdown-trigger_click'];
         if (this.showListbox) {
@@ -172,31 +252,32 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         return classes.join(' ');
     }
 
+    /**
+     * Converts input value to title case for display in Create New option.
+     * @returns {string} Title-cased input value
+     */
     get parsedDisplayName() {
         return this.toTitleCase(this.inputValue.trim());
     }
 
-    get createNewKey() {
-        return 'create-new';
-    }
-
-    get loadingKey() {
-        return 'loading';
-    }
-
-    // Event handlers
+    // ============================================================================
+    // Event Handlers
+    // ============================================================================
+    
+    /**
+     * Handles input changes in the search field.
+     * Implements debounced search and manages search state.
+     * @param {Event} event - Input event
+     */
     handleInput(event) {
         this.inputValue = event.target.value;
         this.errorMessage = '';
         this._hasSearched = false;
 
-        if (this._debounceTimer) {
-            clearTimeout(this._debounceTimer);
-        }
+        this.clearDebounceTimer();
 
         if (this.inputValue.length >= MIN_SEARCH_LENGTH) {
             this.isSearching = true;
-            // eslint-disable-next-line @lwc/lwc/no-async-operation
             this._debounceTimer = setTimeout(() => {
                 this.performSearch();
             }, DEBOUNCE_DELAY);
@@ -209,6 +290,10 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         }
     }
 
+    /**
+     * Handles focus events on the input field.
+     * Loads recent accounts if input is empty.
+     */
     handleFocus() {
         this.isFocused = true;
         if (!this.selectedRecord && this.inputValue.length === 0) {
@@ -216,28 +301,35 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         }
     }
 
+    /**
+     * Handles blur events on the input field.
+     * Delays closing the dropdown to allow click events on dropdown items.
+     * This prevents the dropdown from closing before selection is made.
+     */
     handleBlur() {
-        // Only close dropdown if not in the middle of a selection
         if (this._isSelecting) {
             return;
         }
-        // Clear any existing blur timer
-        if (this._blurTimer) {
-            clearTimeout(this._blurTimer);
-        }
-        // Delay to allow click events on dropdown items
-        // eslint-disable-next-line @lwc/lwc/no-async-operation
+
+        this.clearBlurTimer();
         this._blurTimer = setTimeout(() => {
             if (!this._isSelecting) {
                 this.isFocused = false;
                 this.activeIndex = -1;
                 this.createNewHasFocus = false;
             }
-        }, 250);
+        }, BLUR_DELAY);
     }
 
+    /**
+     * Handles keyboard navigation within the dropdown.
+     * Supports arrow keys, Enter, and Escape.
+     * @param {KeyboardEvent} event - Keyboard event
+     */
     handleKeyDown(event) {
-        if (!this.showListbox) return;
+        if (!this.showListbox) {
+            return;
+        }
 
         const totalItems = this.records.length + (this.showCreateNew ? 1 : 0);
 
@@ -273,6 +365,11 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         }
     }
 
+    /**
+     * Handles mouse enter events on record items.
+     * Updates active index and focus state.
+     * @param {Event} event - Mouse enter event
+     */
     handleMouseEnter(event) {
         const recordId = event.currentTarget.dataset.id;
         const index = this.records.findIndex(r => r.Id === recordId);
@@ -283,20 +380,24 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         }
     }
 
+    /**
+     * Handles mouse enter events on the Create New option.
+     * Sets focus state for the Create New option.
+     */
     handleCreateNewMouseEnter() {
-        // Set focus on Create New option when hovered
         this.activeIndex = this.records.length;
         this.createNewHasFocus = true;
         this.updateActiveClasses();
     }
 
     /**
-     * Handle mousedown on list items - use mousedown instead of click
-     * to prevent blur from firing before the selection is made.
-     * This fixes the Windows touchpad single-tap issue.
+     * Handles mousedown events on record items.
+     * Uses mousedown instead of click to prevent blur from firing before selection.
+     * This fixes issues with Windows touchpad single-tap interactions.
+     * @param {Event} event - Mouse down event
      */
     handleSelectMouseDown(event) {
-        event.preventDefault(); // Prevent blur
+        event.preventDefault();
         this._isSelecting = true;
         
         const recordId = event.currentTarget.dataset.id;
@@ -309,140 +410,36 @@ export default class ri_accountLookupWithCreate extends LightningElement {
     }
 
     /**
-     * Handle mousedown on Create New option
+     * Handles mousedown events on the Create New option.
+     * @param {Event} event - Mouse down event
      */
     handleCreateNewMouseDown(event) {
-        event.preventDefault(); // Prevent blur
+        event.preventDefault();
         this._isSelecting = true;
         this.handleCreateNew();
         this._isSelecting = false;
     }
 
-    // Keep handleSelect for backwards compatibility but use mousedown primarily
-    handleSelect(event) {
-        const recordId = event.currentTarget.dataset.id;
-        const record = this.records.find(r => r.Id === recordId);
-        if (record) {
-            this.selectRecord(record);
-        }
-    }
 
     /**
-     * Scrolls the active item into view within the dropdown
-     */
-    scrollActiveItemIntoView() {
-        // eslint-disable-next-line @lwc/lwc/no-async-operation
-        requestAnimationFrame(() => {
-            const listbox = this.template.querySelector('.slds-listbox');
-            if (!listbox) return;
-
-            const items = listbox.querySelectorAll('.slds-listbox__item');
-            if (this.activeIndex >= 0 && this.activeIndex < items.length) {
-                const activeItem = items[this.activeIndex];
-                if (activeItem) {
-                    activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-                }
-            }
-        });
-    }
-
-    handleCreateNew() {
-        const parsed = this.parseSearchText(this.inputValue.trim());
-        
-        console.log('[AccountLookup] handleCreateNew called');
-        console.log('[AccountLookup] Input value:', this.inputValue);
-        console.log('[AccountLookup] Parsed values:', parsed);
-        
-        // Set local properties first
-        this.createNewClicked = true;
-        this.accountName = parsed.accountName;
-        this.firstName = parsed.firstName;
-        this.lastName = parsed.lastName;
-        this.searchText = this.inputValue.trim();
-        this.isFocused = false;
-
-        // Dispatch flow attribute change events to update flow variables
-        console.log('[AccountLookup] Dispatching flow events...');
-        this.dispatchFlowEvent('createNewClicked', true);
-        this.dispatchFlowEvent('accountName', parsed.accountName);
-        this.dispatchFlowEvent('firstName', parsed.firstName);
-        this.dispatchFlowEvent('lastName', parsed.lastName);
-        this.dispatchFlowEvent('searchText', this.inputValue.trim());
-        console.log('[AccountLookup] Flow events dispatched');
-
-        // Dispatch custom event for parent components
-        this.dispatchEvent(new CustomEvent('createnew', {
-            detail: {
-                accountName: parsed.accountName,
-                firstName: parsed.firstName,
-                lastName: parsed.lastName,
-                searchText: this.inputValue.trim()
-            }
-        }));
-
-        // Navigate to the next screen in the flow after a micro-delay to ensure attributes are committed
-        // eslint-disable-next-line @lwc/lwc/no-async-operation
-        Promise.resolve().then(() => {
-            const navigateNextEvent = new FlowNavigationNextEvent();
-            this.dispatchEvent(navigateNextEvent);
-        });
-    }
-
-    /**
-     * Handle mousedown on clear button - use mousedown instead of click
-     * to prevent the input from losing focus when clearing.
+     * Handles mousedown events on the clear button.
+     * Prevents input from losing focus when clearing.
+     * @param {Event} event - Mouse down event
      */
     handleClearMouseDown(event) {
-        event.preventDefault(); // Prevent input from losing focus
+        event.preventDefault();
         this.clearSelection();
     }
 
-    clearSelection() {
-        // Cancel any pending blur timeout to prevent it from closing the dropdown
-        if (this._blurTimer) {
-            clearTimeout(this._blurTimer);
-            this._blurTimer = null;
-        }
-
-        this.selectedRecord = null;
-        this.inputValue = '';
-        this._recordId = '';
-        this.records = [];
-        this.errorMessage = '';
-        this._hasSearched = false;
-        this.activeIndex = -1;
-        this.createNewHasFocus = false;
-        this.isFocused = true; // Keep dropdown open after clearing
-
-        // Reset outputs
-        this.createNewClicked = false;
-        this.accountName = '';
-        this.firstName = '';
-        this.lastName = '';
-        this.searchText = '';
-
-        this.dispatchFlowEvent('recordId', '');
-        this.dispatchFlowEvent('createNewClicked', false);
-        this.dispatchFlowEvent('accountName', '');
-        this.dispatchFlowEvent('firstName', '');
-        this.dispatchFlowEvent('lastName', '');
-        this.dispatchFlowEvent('searchText', '');
-
-        this.loadRecentAccounts();
-
-        // Focus the input and clear its DOM value directly
-        // Using setTimeout to ensure LWC has re-rendered (removing readonly attribute)
-        // eslint-disable-next-line @lwc/lwc/no-async-operation
-        setTimeout(() => {
-            const input = this.template.querySelector('input');
-            if (input) {
-                input.value = '';
-                input.focus();
-            }
-        }, 0);
-    }
-
-    // Helper methods
+    // ============================================================================
+    // Selection and Navigation Methods
+    // ============================================================================
+    
+    /**
+     * Selects a record and updates component state.
+     * Dispatches flow events and custom events for parent components.
+     * @param {Object} record - Account record to select
+     */
     selectRecord(record) {
         this.selectedRecord = record;
         this.inputValue = record.Name;
@@ -463,17 +460,123 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         }));
     }
 
+    /**
+     * Handles the Create New account action.
+     * Parses search text, sets flow outputs, and navigates to next flow screen.
+     */
+    handleCreateNew() {
+        const parsed = this.parseSearchText(this.inputValue.trim());
+        
+        this.createNewClicked = true;
+        this.accountName = parsed.accountName;
+        this.firstName = parsed.firstName;
+        this.lastName = parsed.lastName;
+        this.searchText = this.inputValue.trim();
+        this.isFocused = false;
+
+        this.dispatchFlowEvent('createNewClicked', true);
+        this.dispatchFlowEvent('accountName', parsed.accountName);
+        this.dispatchFlowEvent('firstName', parsed.firstName);
+        this.dispatchFlowEvent('lastName', parsed.lastName);
+        this.dispatchFlowEvent('searchText', this.inputValue.trim());
+
+        this.dispatchEvent(new CustomEvent('createnew', {
+            detail: {
+                accountName: parsed.accountName,
+                firstName: parsed.firstName,
+                lastName: parsed.lastName,
+                searchText: this.inputValue.trim()
+            }
+        }));
+
+        Promise.resolve().then(() => {
+            const navigateNextEvent = new FlowNavigationNextEvent();
+            this.dispatchEvent(navigateNextEvent);
+        });
+    }
+
+    /**
+     * Clears the current selection and resets component state.
+     * Keeps dropdown open and loads recent accounts.
+     */
+    clearSelection() {
+        this.clearBlurTimer();
+
+        this.selectedRecord = null;
+        this.inputValue = '';
+        this._recordId = '';
+        this.records = [];
+        this.errorMessage = '';
+        this._hasSearched = false;
+        this.activeIndex = -1;
+        this.createNewHasFocus = false;
+        this.isFocused = true;
+
+        this.createNewClicked = false;
+        this.accountName = '';
+        this.firstName = '';
+        this.lastName = '';
+        this.searchText = '';
+
+        this.dispatchFlowEvent('recordId', '');
+        this.dispatchFlowEvent('createNewClicked', false);
+        this.dispatchFlowEvent('accountName', '');
+        this.dispatchFlowEvent('firstName', '');
+        this.dispatchFlowEvent('lastName', '');
+        this.dispatchFlowEvent('searchText', '');
+
+        this.loadRecentAccounts();
+
+        setTimeout(() => {
+            const input = this.template.querySelector('input');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+        }, 0);
+    }
+
+    /**
+     * Updates active classes for record items based on current focus state.
+     */
     updateActiveClasses() {
-        // Update record item classes
         this.records = this.records.map((record, index) => ({
             ...record,
             itemClass: this.getItemClass(index === this.activeIndex)
         }));
         
-        // Update Create New focus state
         this.createNewHasFocus = this.showCreateNew && this.activeIndex === this.records.length;
     }
 
+    /**
+     * Scrolls the currently active item into view within the dropdown.
+     */
+    scrollActiveItemIntoView() {
+        requestAnimationFrame(() => {
+            const listbox = this.template.querySelector('.slds-listbox');
+            if (!listbox) {
+                return;
+            }
+
+            const items = listbox.querySelectorAll('.slds-listbox__item');
+            if (this.activeIndex >= 0 && this.activeIndex < items.length) {
+                const activeItem = items[this.activeIndex];
+                if (activeItem) {
+                    activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+            }
+        });
+    }
+
+    // ============================================================================
+    // Utility Methods
+    // ============================================================================
+    
+    /**
+     * Generates CSS classes for a list item based on active state.
+     * @param {boolean} isActive - Whether the item is currently active/focused
+     * @returns {string} Space-separated CSS class names
+     */
     getItemClass(isActive) {
         const classes = [
             'slds-media',
@@ -487,26 +590,25 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         return classes.join(' ');
     }
 
+    /**
+     * Parses search text into account name, first name, and last name.
+     * If text contains a space, splits at first space. Otherwise uses text as both.
+     * @param {string} text - Search text to parse
+     * @returns {Object} Object with accountName, firstName, and lastName properties
+     */
     parseSearchText(text) {
         const trimmedText = text.trim();
         const titleCaseText = this.toTitleCase(trimmedText);
-        
-        // Check if text contains a space
         const spaceIndex = trimmedText.indexOf(' ');
         
         if (spaceIndex > 0) {
-            // Split at first space for first name and last name
-            const firstName = this.toTitleCase(trimmedText.substring(0, spaceIndex));
-            const lastName = this.toTitleCase(trimmedText.substring(spaceIndex + 1));
-            
             return {
                 accountName: titleCaseText,
-                firstName: firstName,
-                lastName: lastName
+                firstName: this.toTitleCase(trimmedText.substring(0, spaceIndex)),
+                lastName: this.toTitleCase(trimmedText.substring(spaceIndex + 1))
             };
         }
         
-        // No space - use text as account name and first name
         return {
             accountName: titleCaseText,
             firstName: titleCaseText,
@@ -514,8 +616,15 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         };
     }
 
+    /**
+     * Converts a string to title case (first letter of each word capitalized).
+     * @param {string} str - String to convert
+     * @returns {string} Title-cased string
+     */
     toTitleCase(str) {
-        if (!str) return '';
+        if (!str) {
+            return '';
+        }
         return str
             .toLowerCase()
             .split(' ')
@@ -523,161 +632,172 @@ export default class ri_accountLookupWithCreate extends LightningElement {
             .join(' ');
     }
 
+    /**
+     * Extracts and formats record type label from account record.
+     * Maps record types to "Personal" or "Commercial".
+     * @param {Object} record - Account record
+     * @returns {string} Record type label or empty string
+     */
     getRecordTypeLabel(record) {
-        // Handle both flattened and nested RecordType.Name
-        const recordTypeName = record.RecordType?.Name || record['RecordType.Name'] || '';
+        const recordTypeName = record.RecordType?.DeveloperName || record['RecordType.DeveloperName'] || '';
         
         if (!recordTypeName) {
             return '';
         }
         
-        // Map record type to Personal or Commercial
         const recordTypeLower = recordTypeName.toLowerCase();
         if (recordTypeLower.includes('individual') || recordTypeLower.includes('personal')) {
             return 'Personal';
-        } else if (recordTypeLower.includes('business') || recordTypeLower.includes('commercial')) {
+        }
+        if (recordTypeLower.includes('business') || recordTypeLower.includes('commercial')) {
             return 'Commercial';
         }
         
         return '';
     }
 
+    /**
+     * Checks if a record is a Commercial account type.
+     * @param {Object} record - Account record
+     * @returns {boolean} True if record is Commercial type
+     */
     isCommercialRecordType(record) {
-        const recordTypeLabel = this.getRecordTypeLabel(record);
-        return recordTypeLabel === 'Commercial';
+        return this.getRecordTypeLabel(record) === 'Commercial';
     }
 
-    formatSubtitle(record) {
-        if (!this.showSubtitle) {
-            return '';
-        }
-        
-        const parts = [];
-        const recordTypeLabel = this.getRecordTypeLabel(record);
-        const city = record.BillingCity;
-        const state = record.BillingStateCode;
-        const phone = record.Phone;
-        
-        // Format: "Personal/Commercial | BillingCity, StateCode | phone number"
-        if (recordTypeLabel) {
-            parts.push(recordTypeLabel);
-        }
-        
-        if (city || state) {
-            const location = [city, state].filter(Boolean).join(', ');
-            parts.push(location);
-        }
-        
-        if (phone) {
-            parts.push(phone);
-        }
-        
-        return parts.length > 0 ? parts.join(' | ') : '';
-    }
-
+    /**
+     * Extracts subtitle field values from account record.
+     * Returns structured data for template rendering with icons.
+     * @param {Object} record - Account record
+     * @returns {Object} Object with recordType, location, phone, and email properties
+     */
     getSubtitleFields(record) {
-        // Return individual field values for display with icons
         const recordTypeLabel = this.getRecordTypeLabel(record);
         const city = record.BillingCity;
         const state = record.BillingStateCode;
-        const phone = record.Phone;
-        const email = record.VRNA__Email__c;
         
         return {
             recordType: recordTypeLabel,
             location: (city || state) ? [city, state].filter(Boolean).join(', ') : null,
-            phone: phone,
-            email: email
+            phone: record.Phone,
+            email: record.VRNA__Email__c
         };
     }
 
+    /**
+     * Transforms a raw account record into a formatted record for template rendering.
+     * Adds computed properties for display, icons, and separators.
+     * @param {Object} record - Raw account record from Apex
+     * @returns {Object} Formatted record with additional display properties
+     */
+    transformRecord(record) {
+        const subtitleFields = this.getSubtitleFields(record);
+        
+        // Determine if subtitle section should be shown (if any subtitle field has a value)
+        const hasSubtitle = !!(subtitleFields.recordType || subtitleFields.location || subtitleFields.phone);
+        
+        return {
+            ...record,
+            subtitle: hasSubtitle, // Used as boolean to show/hide subtitle section in template
+            subtitleFields,
+            recordType: subtitleFields.recordType,
+            location: subtitleFields.location,
+            phone: subtitleFields.phone,
+            email: subtitleFields.email,
+            showSeparatorAfterRecordType: !!(subtitleFields.location || subtitleFields.phone),
+            showSeparatorAfterLocation: !!subtitleFields.phone,
+            isCommercial: this.isCommercialRecordType(record),
+            isPersonal: !this.isCommercialRecordType(record),
+            itemClass: this.getItemClass(false)
+        };
+    }
+
+    /**
+     * Dispatches a Flow attribute change event.
+     * @param {string} attributeName - Name of the flow attribute
+     * @param {*} value - Value to set
+     */
     dispatchFlowEvent(attributeName, value) {
         const attributeChangeEvent = new FlowAttributeChangeEvent(attributeName, value);
         this.dispatchEvent(attributeChangeEvent);
     }
 
-    // Apex calls
+    /**
+     * Clears the debounce timer if it exists.
+     */
+    clearDebounceTimer() {
+        if (this._debounceTimer) {
+            clearTimeout(this._debounceTimer);
+            this._debounceTimer = null;
+        }
+    }
+
+    /**
+     * Clears the blur timer if it exists.
+     */
+    clearBlurTimer() {
+        if (this._blurTimer) {
+            clearTimeout(this._blurTimer);
+            this._blurTimer = null;
+        }
+    }
+
+    // ============================================================================
+    // Apex Method Calls
+    // ============================================================================
+    
+    /**
+     * Performs a search for accounts matching the current input value.
+     * Transforms results for template rendering and handles errors.
+     */
     async performSearch() {
-        console.log('[AccountLookup] performSearch called with:', this.inputValue);
         try {
             const results = await searchAccounts({ 
-                searchTerm: this.inputValue,
-                subtitleField: null // Always fetch Phone and Email, subtitleField is deprecated
+                searchTerm: this.inputValue
             });
             
-            console.log('[AccountLookup] Search results:', results);
-            
-            this.records = results.map((record) => {
-                const subtitleFields = this.getSubtitleFields(record);
-                return {
-                    ...record,
-                    recordTypeLabel: this.getRecordTypeLabel(record),
-                    subtitle: this.formatSubtitle(record),
-                    subtitleFields: subtitleFields,
-                    // Flatten for template access
-                    recordType: subtitleFields.recordType,
-                    location: subtitleFields.location,
-                    phone: subtitleFields.phone,
-                    email: subtitleFields.email,
-                    // Helper properties for separators
-                    showSeparatorAfterRecordType: !!(subtitleFields.location || subtitleFields.phone),
-                    showSeparatorAfterLocation: !!subtitleFields.phone,
-                    // Icon helper
-                    isCommercial: this.isCommercialRecordType(record),
-                    isPersonal: !this.isCommercialRecordType(record),
-                    itemClass: this.getItemClass(false)
-                };
-            });
-            
+            this.records = results.map(record => this.transformRecord(record));
             this.activeIndex = -1;
             this.createNewHasFocus = false;
             this._hasSearched = true;
         } catch (error) {
-            console.error('[AccountLookup] Error searching accounts:', error);
-            console.error('[AccountLookup] Error details:', JSON.stringify(error));
-            this.errorMessage = 'Error searching accounts. Please try again.';
+            // Log error details for debugging
+            const errorMessage = error?.body?.message || error?.message || 'Unknown error';
+            const errorType = error?.body?.errorCode || error?.name || 'Unknown';
+            
+            // Show user-friendly error message
+            this.errorMessage = `Error searching accounts: ${errorMessage}`;
             this.records = [];
+            
+            // Log to console for debugging (remove in production if needed)
+            console.error('Account search error:', {
+                type: errorType,
+                message: errorMessage,
+                body: error?.body,
+                stack: error?.stack
+            });
         } finally {
             this.isSearching = false;
         }
     }
 
+    /**
+     * Loads recently viewed accounts for the current user.
+     * Transforms results for template rendering.
+     */
     async loadRecentAccounts() {
-        console.log('[AccountLookup] loadRecentAccounts called');
         try {
-            const results = await getRecentAccounts({
-                subtitleField: null // Always fetch Phone and Email, subtitleField is deprecated
-            });
-            
-            console.log('[AccountLookup] Recent accounts results:', results);
-            
-            this.records = results.map((record) => {
-                const subtitleFields = this.getSubtitleFields(record);
-                return {
-                    ...record,
-                    recordTypeLabel: this.getRecordTypeLabel(record),
-                    subtitle: this.formatSubtitle(record),
-                    subtitleFields: subtitleFields,
-                    // Flatten for template access
-                    recordType: subtitleFields.recordType,
-                    location: subtitleFields.location,
-                    phone: subtitleFields.phone,
-                    email: subtitleFields.email,
-                    // Helper properties for separators
-                    showSeparatorAfterRecordType: !!(subtitleFields.location || subtitleFields.phone),
-                    showSeparatorAfterLocation: !!subtitleFields.phone,
-                    // Icon helper
-                    isCommercial: this.isCommercialRecordType(record),
-                    isPersonal: !this.isCommercialRecordType(record),
-                    itemClass: this.getItemClass(false)
-                };
-            });
+            const results = await getRecentAccounts();
+            this.records = results.map(record => this.transformRecord(record));
         } catch (error) {
-            console.error('Error loading recent accounts:', error);
             this.records = [];
         }
     }
 
+    /**
+     * Loads an account by ID and sets it as the selected record.
+     * @param {string} accountId - Account ID to load
+     */
     async loadAccountById(accountId) {
         try {
             const record = await getAccountById({ accountId });
@@ -686,11 +806,18 @@ export default class ri_accountLookupWithCreate extends LightningElement {
                 this.inputValue = record.Name;
             }
         } catch (error) {
-            console.error('Error loading account by Id:', error);
+            // Silently handle error - account may not exist or user may not have access
         }
     }
 
-    // Validation for Flow
+    // ============================================================================
+    // Flow Validation
+    // ============================================================================
+    
+    /**
+     * Validates component state for Flow requirements.
+     * @returns {Object} Validation result with isValid and optional errorMessage
+     */
     @api
     validate() {
         if (this.required && !this._recordId && !this.createNewClicked) {
@@ -702,4 +829,3 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         return { isValid: true };
     }
 }
-

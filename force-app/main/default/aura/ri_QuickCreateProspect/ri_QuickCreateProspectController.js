@@ -20,11 +20,11 @@
 	statusChange: function (cmp, event) {
 		if (event.getParam("status") === "FINISHED") {
 			var toastEvent = $A.get("e.force:showToast");
-		toastEvent.setParams({
-			title: "Success!",
-			type: "success",
-			message: "The Policy has been saved successfully."
-		});
+			toastEvent.setParams({
+				title: "Success!",
+				type: "success",
+				message: "The Policy has been saved successfully."
+			});
 			toastEvent.fire();
 			var utilityBar = cmp.find("ub");
 			utilityBar.minimizeUtility();

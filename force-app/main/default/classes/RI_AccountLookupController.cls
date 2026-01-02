@@ -16,10 +16,9 @@ public with sharing class RI_AccountLookupController {
         'Business_Account_Suspect_Prospect'
     };
 
-    private static final Set<String> BASE_FIELDS = new Set<String>{
+    private static final List<String> BASE_FIELDS_LIST = new List<String>{
         'Id',
         'Name',
-        'RecordType.Name',
         'RecordType.DeveloperName',
         'Phone',
         'VRNA__Email__c',
@@ -27,120 +26,99 @@ public with sharing class RI_AccountLookupController {
         'BillingStateCode'
     };
 
-    /**
-     * @description Builds the field list for Account queries
-     * @param subtitleField Optional field to include in the query
-     * @return Comma-separated string of field names
-     */
-    private static String buildFieldList(String subtitleField) {
-        Set<String> fieldSet = new Set<String>(BASE_FIELDS);
-        if (String.isNotBlank(subtitleField)) {
-            fieldSet.add(subtitleField);
-        }
-        return String.join(new List<String>(fieldSet), ', ');
-    }
+    private static final String BASE_FIELDS_STRING = String.join(BASE_FIELDS_LIST, ', ');
+
+    // Pre-built record type filter string for dynamic queries
+    private static final String RECORD_TYPE_FILTER = initRecordTypeFilter();
 
     /**
-     * @description Builds the record type filter clause for queries
+     * @description Initializes the record type filter string once at class initialization
      * @return String with the IN clause for eligible record types
      */
-    private static String buildRecordTypeFilter() {
+    private static String initRecordTypeFilter() {
         List<String> quotedTypes = new List<String>();
         for (String rt : ELIGIBLE_RECORD_TYPES) {
-            quotedTypes.add('\'' + rt + '\'');
+            quotedTypes.add('\'' + String.escapeSingleQuotes(rt) + '\'');
         }
         return 'RecordType.DeveloperName IN (' + String.join(quotedTypes, ', ') + ')';
     }
 
     /**
-     * @description Searches for accounts matching the search term using SOSL
+     * @description Searches for accounts matching the search term using SOQL LIKE
      * @param searchTerm The search term to find accounts
-     * @param subtitleField The field to include for subtitle display (optional)
      * @return List of matching Account records filtered by eligible record types
      */
     @AuraEnabled(cacheable=true)
-    public static List<Account> searchAccounts(String searchTerm, String subtitleField) {
+    public static List<Account> searchAccounts(String searchTerm) {
         if (String.isBlank(searchTerm) || searchTerm.length() < 2) {
             return new List<Account>();
         }
 
-        String sanitizedTerm = String.escapeSingleQuotes(searchTerm);
-        String fieldList = buildFieldList(subtitleField);
-        String recordTypeFilter = buildRecordTypeFilter();
+        try {
+            String sanitizedTerm = String.escapeSingleQuotes(searchTerm);
+            String likePattern = '%' + sanitizedTerm + '%';
 
-        // Fallback to SOQL LIKE query if SOSL returns no results
-        String likePattern = '%' + sanitizedTerm + '%';
-        String soqlQuery =
-            'SELECT ' +
-            fieldList +
-            ' FROM Account WHERE Name LIKE :likePattern AND ' +
-            recordTypeFilter +
-            ' AND IsDeleted = false ORDER BY Name LIMIT ' +
-            MAX_RESULTS;
+            String query =
+                'SELECT ' +
+                BASE_FIELDS_STRING +
+                ' FROM Account WHERE Name LIKE \'' +
+                likePattern +
+                '\'' +
+                ' AND ' +
+                RECORD_TYPE_FILTER +
+                ' WITH USER_MODE ORDER BY Name LIMIT ' +
+                MAX_RESULTS;
 
-        return Database.query(soqlQuery);
+            return Database.query(query);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error searching accounts: ' + e.getMessage());
+        }
     }
 
     /**
      * @description Gets recently viewed accounts for the current user
-     * @param subtitleField The field to include for subtitle display (optional)
      * @return List of recently viewed Account records filtered by eligible record types
      */
     @AuraEnabled(cacheable=true)
-    public static List<Account> getRecentAccounts(String subtitleField) {
-        String fieldList = buildFieldList(subtitleField);
-        String recordTypeFilter = buildRecordTypeFilter();
+    public static List<Account> getRecentAccounts() {
+        // Get recently viewed account IDs first
+        List<RecentlyViewed> recentlyViewed = [
+            SELECT Id
+            FROM RecentlyViewed
+            WHERE Type = 'Account'
+            WITH USER_MODE
+            ORDER BY LastViewedDate DESC
+            LIMIT 20
+        ];
 
-        try {
-            // Get recently viewed account IDs first
-            List<RecentlyViewed> recentlyViewed = [
-                SELECT Id
-                FROM RecentlyViewed
-                WHERE Type = 'Account'
-                WITH USER_MODE
-                ORDER BY LastViewedDate DESC
-                LIMIT 20
-            ];
-
-            if (recentlyViewed.isEmpty()) {
-                // No recently viewed accounts, return fallback with record type filter
-                String fallbackQuery =
-                    'SELECT ' +
-                    fieldList +
-                    ' FROM Account WHERE ' +
-                    recordTypeFilter +
-                    ' ORDER BY LastModifiedDate DESC LIMIT ' +
-                    MAX_RECENT +
-                    ' WITH USER_MODE';
-                return Database.query(fallbackQuery);
-            }
-
-            // Extract IDs from RecentlyViewed (the Id IS the Account Id)
-            Set<Id> recentAccountIds = new Set<Id>();
-            for (RecentlyViewed rv : recentlyViewed) {
-                recentAccountIds.add(rv.Id);
-            }
-
-            // Get accounts with record type filter
-            String query =
-                'SELECT ' +
-                fieldList +
-                ' FROM Account WHERE Id IN :recentAccountIds AND ' +
-                recordTypeFilter +
-                ' ORDER BY Name LIMIT ' +
-                MAX_RECENT;
-            return Database.query(query);
-        } catch (Exception e) {
-            // Fallback if RecentlyViewed query fails
-            String fallbackQuery =
-                'SELECT ' +
-                fieldList +
-                ' FROM Account WHERE ' +
-                recordTypeFilter +
-                ' ORDER BY LastModifiedDate DESC LIMIT ' +
-                MAX_RECENT;
-            return Database.query(fallbackQuery);
+        if (recentlyViewed.isEmpty()) {
+            return new List<Account>();
         }
+
+        // Extract IDs from RecentlyViewed (the Id IS the Account Id)
+        Set<Id> recentAccountIds = new Set<Id>();
+        for (RecentlyViewed rv : recentlyViewed) {
+            recentAccountIds.add(rv.Id);
+        }
+
+        // Build IN clause for account IDs
+        List<String> idStrings = new List<String>();
+        for (Id accId : recentAccountIds) {
+            idStrings.add('\'' + String.valueOf(accId) + '\'');
+        }
+        String idFilter = 'Id IN (' + String.join(idStrings, ', ') + ')';
+
+        // Get accounts with record type filter
+        String query =
+            'SELECT ' +
+            BASE_FIELDS_STRING +
+            ' FROM Account WHERE ' +
+            idFilter +
+            ' AND ' +
+            RECORD_TYPE_FILTER +
+            ' WITH USER_MODE ORDER BY Name LIMIT ' +
+            MAX_RECENT;
+        return Database.query(query);
     }
 
     /**
@@ -155,7 +133,7 @@ public with sharing class RI_AccountLookupController {
         }
 
         List<Account> accounts = [
-            SELECT Id, Name, RecordType.Name, RecordType.DeveloperName, BillingCity, BillingState
+            SELECT Id, Name, RecordType.DeveloperName, Phone, VRNA__Email__c, BillingCity, BillingStateCode
             FROM Account
             WHERE Id = :accountId
             WITH USER_MODE
