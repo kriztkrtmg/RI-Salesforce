@@ -488,7 +488,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
         }
         if (this.isRemarket) {
-            return ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal'].includes(this.status);
+            return ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal', 'Pending'].includes(this.status);
         }
         return false;
     }
@@ -514,6 +514,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return this.primaryButton === 'Quote Assist' ? 'btn-primary-dark' : 'btn-primary';
     }
 
+    get renewalPrepFormClass() {
+        return this.primaryButton === 'Renewal Prep Form' ? 'btn-primary-dark' : 'btn-primary';
+    }
+
     get wonButtonClass() {
         return 'btn-secondary-left';
     }
@@ -534,7 +538,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     
     // Prospective More Actions
     get showQuoteAssistDropdown() {
-        return this.isProspective;
+        if (!this.isProspective) {
+            return false;
+        }
+        // Only show for specific statuses: Pre-Qualification, Quoting, Submission to Carrier(s), Proposal
+        const allowedStatuses = ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal'];
+        return allowedStatuses.includes(this.status);
     }
 
     get showSendProposalDropdown() {
@@ -566,16 +575,23 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // Remarket More Actions
     get showSendProposalRemarketDropdown() {
-        return this.isRemarket;
+        if (!this.isRemarket) {
+            return false;
+        }
+        // Only show for specific statuses: Renewal Prep, Policy Review, Quoting, Submission to Carriers, Proposal
+        const allowedStatuses = ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal'];
+        return allowedStatuses.includes(this.status);
     }
 
     get showStartQuotingRemarketDropdown() {
-        return this.isRemarket;
+        if (!this.isRemarket) {
+            return false;
+        }
+        // Only show for specific statuses: Renewal Prep, Policy Review, Quoting, Submission to Carriers, Proposal
+        const allowedStatuses = ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal'];
+        return allowedStatuses.includes(this.status);
     }
 
-    get showQuoteAssistRemarketDropdown() {
-        return this.isRemarket;
-    }
 
     // Common Actions
     get showAcordApplication() {
@@ -609,7 +625,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showMarkAsRenewed() {
-        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal'].includes(this.status);
+        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal', 'Pending'].includes(this.status);
     }
 
     get showInsertBillingRemarket() {
@@ -630,7 +646,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // Show Won/Lost group for Remarket (specific statuses)
     get showRemarketWonLostGroup() {
-        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal'].includes(this.status);
+        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal', 'Pending'].includes(this.status);
     }
 
     // Primary button logic - the dark blue highlighted button
@@ -651,7 +667,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             }
         } else if (this.isRemarket) {
             if (this.status === 'Renewal Prep') {
-                return 'Quote Assist';
+                return 'Renewal Prep Form';
             } else if (['Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal'].includes(this.status)) {
                 return 'Quote Assist';
             }

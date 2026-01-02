@@ -78,11 +78,11 @@
                 </template>
 
                 <!-- 5. Set X-Date (Not Written only) -->
-                <template if:true={showSetXDate}>
+                <!-- <template if:true={showSetXDate}>
                     <button class="btn-primary-dark" onclick={handleSetXDate}>
                         Set X-Date
                     </button>
-                </template>
+                </template> -->
 
                 <!-- 6. Won / Lost Group (Pre-Qual, Quoting, Submission to Carrier(s), Proposal, Pending) -->
                 <template if:true={showWonLostGroup}>
@@ -133,7 +133,7 @@
 
                 <!-- 2. Renewal Prep Form (Renewal Prep only) -->
                 <template if:true={showRenewalPrepForm}>
-                    <button class="btn-primary" onclick={handleRenewalPrepForm}>
+                    <button class={renewalPrepFormClass} onclick={handleRenewalPrepForm}>
                         Renewal Prep Form
                     </button>
                 </template>
@@ -205,23 +205,21 @@
                             </template>
                             
                             <!-- ========== REMARKET MORE ACTIONS ========== -->
+
+                            <template if:true={showStartQuotingRemarketDropdown}>
+                                <button class="dropdown-item" onclick={handleStartQuoting}>
+                                    Start Quoting
+                                </button>
+                            </template>
+
                             <template if:true={showSendProposalRemarketDropdown}>
                                 <button class="dropdown-item" onclick={handleSendProposal}>
                                     Send Proposal
                                 </button>
                             </template>
                             
-                            <template if:true={showStartQuotingRemarketDropdown}>
-                                <button class="dropdown-item" onclick={handleStartQuoting}>
-                                    Start Quoting
-                                </button>
-                            </template>
                             
-                            <template if:true={showQuoteAssistRemarketDropdown}>
-                                <button class="dropdown-item" onclick={handleQuoteAssist}>
-                                    Quote Assist
-                                </button>
-                            </template>
+
                             
                             <!-- ========== COMMON ACTIONS ========== -->
                             <template if:true={showAcordApplication}>
