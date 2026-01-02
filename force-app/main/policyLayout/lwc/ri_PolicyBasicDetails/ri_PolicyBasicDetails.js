@@ -256,11 +256,21 @@ export default class RiPolicyBasicDetails extends LightningElement {
     }
 
     get getDisplayEffectiveDate() {
-        return this.effectiveDate || this.emptyValue;
+        if (!this.effectiveDate) return this.emptyValue;
+        const date = new Date(this.effectiveDate);
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const day = date.getDate();
+        const year = date.getFullYear();
+        return `${month} ${day}, ${year}`;
     }
 
     get getDisplayExpiry() {
-        return this.expiry || this.emptyValue;
+        if (!this.expiry) return this.emptyValue;
+        const date = new Date(this.expiry);
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const day = date.getDate();
+        const year = date.getFullYear();
+        return `${month} ${day}, ${year}`;
     }
 
     get getDisplayStatus() {

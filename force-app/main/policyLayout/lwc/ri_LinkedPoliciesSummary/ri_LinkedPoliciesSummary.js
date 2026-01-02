@@ -148,12 +148,12 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     formatShortDate(dateString) {
         if (!dateString) return '';
         const date = new Date(dateString);
-        const day = String(date.getDate()).padStart(2, '0');
         const month = date.toLocaleString('en-US', { month: 'short' });
+        const day = date.getDate();
         const year = String(date.getFullYear()).slice(-2);
 
-        // Only show year if it's not the current year
-        return `${day}-${month}-${year}`;
+        // Format as "MMM DD-YY"
+        return `${month} ${day}-${year}`;
     }
 
     processPolicies(policies) {

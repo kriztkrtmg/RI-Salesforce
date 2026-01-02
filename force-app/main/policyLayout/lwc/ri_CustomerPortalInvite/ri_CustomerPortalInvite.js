@@ -81,7 +81,7 @@ export default class RiCustomerPortalInvite extends LightningElement {
         
         const openStatus = this.emailInviteInfo.wasOpened ? 'Opened' : 'Not Opened';
         
-        // Format: "Invited on 12 Dec, 2025 | Not Opened"
+        // Format: "Invited on Dec 12, 2025 | Not Opened"
         return sentDate ? `Invited on ${sentDate} | ${openStatus}` : openStatus;
     }
 
@@ -89,11 +89,11 @@ export default class RiCustomerPortalInvite extends LightningElement {
         if (!dateTimeString) return '';
         
         const date = new Date(dateTimeString);
-        const day = date.getDate();
         const month = date.toLocaleString('en-US', { month: 'short' });
+        const day = date.getDate();
         const year = date.getFullYear();
         
-        return `${day} ${month}, ${year}`;
+        return `${month} ${day}, ${year}`;
     }
 
     get buttonText() {

@@ -256,34 +256,40 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     get effectiveDate() {
         const date = getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
         if (date) {
-            return new Date(date).toLocaleDateString('en-US', { 
-                day: 'numeric', 
-                month: 'long', 
-                year: 'numeric' 
-            });
+            const d = new Date(date);
+            const month = d.toLocaleString('en-US', { month: 'short' });
+            const day = d.getDate();
+            const year = d.getFullYear();
+            return `${month} ${day}, ${year}`;
         }
-        return '-';
+        return '';
     }
 
     get expirationDate() {
         const date = getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD);
         if (date) {
-            return new Date(date).toLocaleDateString('en-US', { 
-                day: 'numeric', 
-                month: 'long', 
-                year: 'numeric' 
-            });
+            const d = new Date(date);
+            const month = d.toLocaleString('en-US', { month: 'short' });
+            const day = d.getDate();
+            const year = d.getFullYear();
+            return `${month} ${day}, ${year}`;
         }
-        return '-';
+        return '';
     }
 
     get dateLabel() {
         // For Remarket: show "Expires {date}"
         // For others: show "Effective from {date}"
         if (this.isRemarket) {
-            return `Expires ${this.expirationDate}`;
+            if (this.expirationDate) {  
+                return `Expires ${this.expirationDate}`;
+            }
+            return '';
         }
-        return `Effective from ${this.effectiveDate}`;
+        if (this.effectiveDate) {
+            return `Effective from ${this.effectiveDate}`;
+        }
+        return '';
     }
 
     get accountName() {
@@ -338,13 +344,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         const dateToUse = firstPolicyDate || createdDate;
         
         if (dateToUse) {
-            return new Date(dateToUse).toLocaleDateString('en-US', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric'
-            });
+            const date = new Date(dateToUse);
+            const month = date.toLocaleString('en-US', { month: 'short' });
+            const day = date.getDate();
+            const year = date.getFullYear();
+            return `${month} ${day}, ${year}`;
         }
-        return '12 Jun, 2019';
+        return '';
     }
 
     get annualizedPremium() {
