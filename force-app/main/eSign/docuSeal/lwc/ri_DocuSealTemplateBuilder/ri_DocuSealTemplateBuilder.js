@@ -130,10 +130,12 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     wiredGenCodes({ error, data }) {
         if (data && data.codes) {
             // Map GenCodes to combobox options (code as value, description as label)
-            this.documentTypeOptions = Object.keys(data.codes).map(code => ({
-                label: data.codes[code],
-                value: code
-            }));
+            this.documentTypeOptions = Object.keys(data.codes)
+                .map(code => ({
+                    label: data.codes[code],
+                    value: code
+                }))
+                .sort((a, b) => a.label.localeCompare(b.label)); // Sort alphabetically by label
 
             // If preselected document type is provided, set it
             if (this.preselectedDocumentType && this.documentTypeOptions.length > 0) {
