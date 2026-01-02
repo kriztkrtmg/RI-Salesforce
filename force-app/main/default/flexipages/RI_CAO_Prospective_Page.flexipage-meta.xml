@@ -5027,45 +5027,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_BrizaActionButton</componentName>
-                <identifier>c_ri_BrizaActionButton</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND (2 OR 3 OR 4 OR 5 OR 6)</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Commercial</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>General Liability</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Worker&apos;s Compensation</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Business Owners</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Miscellaneous Professional Liability</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Commercial Cyber And Privacy Liability</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentName>ri_AgencyCodeInput</componentName>
                 <identifier>c_ri_AgencyCodeInput</identifier>
                 <visibilityRule>
@@ -5125,25 +5086,6 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer3</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>VRNA:AddNameInsureds</componentName>
-                <identifier>AddNameInsureds</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND ( NOT 2)</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>Prospective</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>LOB</rightValue>
-                    </criteria>
-                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <name>rightsidebar</name>
