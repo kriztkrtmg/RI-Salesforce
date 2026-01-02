@@ -28,6 +28,7 @@
     </chart>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Distribution_Snapshot__c.Initial_Premium__c</field>
     </columns>
     <columns>
@@ -56,6 +57,14 @@
             <operator>equals</operator>
             <value>0</value>
         </criteriaItems>
+        <criteriaItems>
+            <column>Distribution_Snapshot__c.Is_User_Branch__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>1</value>
+        </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
@@ -82,7 +91,7 @@
     <showGrandTotal>false</showGrandTotal>
     <showSubTotals>false</showSubTotals>
     <sortColumn>Distribution_Snapshot__c.Initial_Premium__c</sortColumn>
-    <sortOrder>Desc</sortOrder>
+    <sortOrder>Asc</sortOrder>
     <timeFrameFilter>
         <dateColumn>Distribution_Snapshot__c.Snapshot_Date__c</dateColumn>
         <interval>INTERVAL_CUSTOM</interval>

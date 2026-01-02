@@ -26,22 +26,22 @@
         <titleSize>18</titleSize>
     </chart>
     <columns>
-        <field>Branch_Metric__c.Branch_Name__c</field>
-    </columns>
-    <columns>
         <aggregateTypes>Sum</aggregateTypes>
         <field>Branch_Metric__c.New_Policies_Count__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Total_Premium__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Total_Customers__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Total_Active_Policies__c</field>
     </columns>
     <columns>
@@ -62,14 +62,17 @@
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Policies_Per_Customer__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Premium_Per_Policy__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Premium_Per_Customer__c</field>
     </columns>
     <filter>
@@ -80,6 +83,7 @@
             <operator>equals</operator>
             <value>0</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
@@ -90,6 +94,11 @@
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
         <field>Branch_Metric__c.Agency__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Branch_Metric__c.Branch_Name__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Trend Analysis for Agency</name>

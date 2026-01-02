@@ -44,16 +44,14 @@
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Distribution_Snapshot__c.Initial_Premium__c</field>
-    </columns>
-    <columns>
-        <field>Distribution_Snapshot__c.Branch__c</field>
     </columns>
     <filter>
         <criteriaItems>
             <column>Distribution_Snapshot__c.Dimension_Type__c</column>
             <columnToColumn>false</columnToColumn>
-            <isUnlocked>true</isUnlocked>
+            <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
             <value>State</value>
         </criteriaItems>
@@ -65,26 +63,15 @@
             <value>0</value>
         </criteriaItems>
         <criteriaItems>
-            <column>Distribution_Snapshot__c.Snapshot_Date__c</column>
-            <columnToColumn>false</columnToColumn>
-            <isUnlocked>false</isUnlocked>
-            <operator>equals</operator>
-            <value>TODAY</value>
-        </criteriaItems>
-        <criteriaItems>
             <column>Distribution_Snapshot__c.Agency__c</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>Renegade Insurance Franchising LLC</value>
+            <value>Renegade Insurance</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
-    <groupingsDown>
-        <dateGranularity>Day</dateGranularity>
-        <field>Distribution_Snapshot__c.Dimension_Type__c</field>
-        <sortOrder>Asc</sortOrder>
-    </groupingsDown>
     <groupingsDown>
         <aggregateType>Sum</aggregateType>
         <dateGranularity>Day</dateGranularity>
@@ -96,6 +83,11 @@
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
         <field>Distribution_Snapshot__c.Agency__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Distribution_Snapshot__c.Branch__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Risk State for Agency</name>

@@ -14,6 +14,10 @@
         </dashboardFilterOptions>
         <dashboardFilterOptions>
             <operator>equals</operator>
+            <values>LAST_MONTH</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
             <values>LAST_WEEK</values>
         </dashboardFilterOptions>
         <dashboardFilterOptions>
@@ -21,145 +25,6 @@
             <values>TODAY</values>
         </dashboardFilterOptions>
         <name>Reporting Intervals</name>
-    </dashboardFilters>
-    <dashboardFilters>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>AAD Group LLC</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Active Auto Insurance</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>contains</operator>
-            <values>All Coverage Insurance Solutions,Inc.</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>All-Star Insurance</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Bellwether Risk Management</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Blue Anchor Ventures LLC</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Bonham &amp; Associates LLC</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Charleston</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>First Avenue Insurance</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Florida United Insurance</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Galaxy Quote LLC</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Gary L Harrington Insurance</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Golden Insurance</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Harun Ciplak</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Hello Insurance LLC</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>HIG Advisors LLC</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>HIG Insurance</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Insurance Holding Co.</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>JSI &amp; Associates</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>JTB INSURANCE SERVICES LLC</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Lauderdale Lakes</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Lawrence Golden Agency</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Leon Insurance</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Mckenzie Insurance Services LLC</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Morning Star Insurance Agency</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Nic Schwarz</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Peacock Insurance Agency</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Platform</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>RLP Insurance Inc</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Savannah</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>The Ace Group</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Torch Insurance Group</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Vest Agency</values>
-        </dashboardFilterOptions>
-        <dashboardFilterOptions>
-            <operator>equals</operator>
-            <values>Windi Attales</values>
-        </dashboardFilterOptions>
-        <name>Branch Name</name>
     </dashboardFilters>
     <dashboardGridLayout>
         <dashboardGridComponents>
@@ -169,7 +34,7 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>Image</componentType>
                 <dashboardComponentContents>
-                    <additionalInfo>{&quot;contentDocumentId&quot;:&quot;069Ov00000K3VerIAF&quot;,&quot;fileAssetName&quot;:&quot;Renegade_Banner1png1&quot;,&quot;inlineWidgetStyle&quot;:{},&quot;namespacePrefix&quot;:&quot;&quot;}</additionalInfo>
+                    <additionalInfo>{&quot;contentDocumentId&quot;:&quot;069Oy00000LmRxtIAF&quot;,&quot;fileAssetName&quot;:&quot;Renegade_Banner1png1&quot;,&quot;inlineWidgetStyle&quot;:{},&quot;namespacePrefix&quot;:&quot;&quot;}</additionalInfo>
                     <fileName>Renegade Banner-1.png</fileName>
                     <fit>fitwidth</fit>
                     <horizontalAlignment>left</horizontalAlignment>
@@ -179,6 +44,20 @@
             </dashboardComponent>
             <rowIndex>0</rowIndex>
             <rowSpan>4</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>12</colSpan>
+            <columnIndex>0</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
+                <componentType>RichText</componentType>
+                <dashboardComponentContents>
+                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Distribution Metrics\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot; \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;right\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                </dashboardComponentContents>
+                <groupingSortProperties/>
+            </dashboardComponent>
+            <rowIndex>4</rowIndex>
+            <rowSpan>2</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
             <colSpan>4</colSpan>
@@ -194,9 +73,6 @@
                 <componentType>Donut</componentType>
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Snapshot_Date__c</column>
-                </dashboardFilterColumns>
-                <dashboardFilterColumns>
-                    <column>Distribution_Snapshot__c.Branch__c</column>
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
@@ -220,9 +96,10 @@
                 <showTotal>true</showTotal>
                 <showValues>false</showValues>
                 <sortBy>RowLabelAscending</sortBy>
+                <title>Total Records To Date</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>4</rowIndex>
+            <rowIndex>6</rowIndex>
             <rowSpan>11</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -240,9 +117,6 @@
                 <componentType>Donut</componentType>
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Snapshot_Date__c</column>
-                </dashboardFilterColumns>
-                <dashboardFilterColumns>
-                    <column>Distribution_Snapshot__c.Branch__c</column>
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
@@ -266,9 +140,10 @@
                 <showTotal>true</showTotal>
                 <showValues>false</showValues>
                 <sortBy>RowLabelAscending</sortBy>
+                <title>Total Records To Date</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>4</rowIndex>
+            <rowIndex>6</rowIndex>
             <rowSpan>11</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -285,9 +160,6 @@
                 <componentType>Donut</componentType>
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Snapshot_Date__c</column>
-                </dashboardFilterColumns>
-                <dashboardFilterColumns>
-                    <column>Distribution_Snapshot__c.Branch__c</column>
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
@@ -310,9 +182,10 @@
                 <showTotal>true</showTotal>
                 <showValues>false</showValues>
                 <sortBy>RowLabelAscending</sortBy>
+                <title>Total Records To Date</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>4</rowIndex>
+            <rowIndex>6</rowIndex>
             <rowSpan>11</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -323,9 +196,6 @@
                 <componentType>FlexTable</componentType>
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Snapshot_Date__c</column>
-                </dashboardFilterColumns>
-                <dashboardFilterColumns>
-                    <column>Distribution_Snapshot__c.Branch__c</column>
                 </dashboardFilterColumns>
                 <flexComponentProperties>
                     <decimalPrecision>-1</decimalPrecision>
@@ -367,8 +237,9 @@
                 </groupingSortProperties>
                 <header>In Force Policies By Carrier</header>
                 <report>AgencyPulse/Top_5_Carriers_By_Premium_edK</report>
+                <title>Total Records To Date</title>
             </dashboardComponent>
-            <rowIndex>15</rowIndex>
+            <rowIndex>17</rowIndex>
             <rowSpan>10</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -379,9 +250,6 @@
                 <componentType>FlexTable</componentType>
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Snapshot_Date__c</column>
-                </dashboardFilterColumns>
-                <dashboardFilterColumns>
-                    <column>Distribution_Snapshot__c.Branch__c</column>
                 </dashboardFilterColumns>
                 <flexComponentProperties>
                     <decimalPrecision>-1</decimalPrecision>
@@ -423,8 +291,9 @@
                 </groupingSortProperties>
                 <header>In Force Policies By Line of Business</header>
                 <report>AgencyPulse/LOB_R0Z</report>
+                <title>Total Records To Date</title>
             </dashboardComponent>
-            <rowIndex>25</rowIndex>
+            <rowIndex>27</rowIndex>
             <rowSpan>10</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -435,9 +304,6 @@
                 <componentType>FlexTable</componentType>
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Snapshot_Date__c</column>
-                </dashboardFilterColumns>
-                <dashboardFilterColumns>
-                    <column>Distribution_Snapshot__c.Branch__c</column>
                 </dashboardFilterColumns>
                 <flexComponentProperties>
                     <decimalPrecision>-1</decimalPrecision>
@@ -479,8 +345,9 @@
                 </groupingSortProperties>
                 <header>In Force Policies By Risk State</header>
                 <report>AgencyPulse/Distribution_Snapshots_Report_mbA</report>
+                <title>Total Records To Date</title>
             </dashboardComponent>
-            <rowIndex>35</rowIndex>
+            <rowIndex>37</rowIndex>
             <rowSpan>10</rowSpan>
         </dashboardGridComponents>
         <numberOfColumns>12</numberOfColumns>

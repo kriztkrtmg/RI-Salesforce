@@ -34,14 +34,18 @@
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Total_Premium__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Total_Customers__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
+        <aggregateTypes>Unique</aggregateTypes>
         <field>Branch_Metric__c.Total_Active_Policies__c</field>
     </columns>
     <columns>
@@ -62,14 +66,17 @@
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Policies_Per_Customer__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Premium_Per_Policy__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Premium_Per_Customer__c</field>
     </columns>
     <filter>
@@ -80,6 +87,14 @@
             <operator>equals</operator>
             <value>0</value>
         </criteriaItems>
+        <criteriaItems>
+            <column>Branch_Metric__c.Is_User_Branch__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>1</value>
+        </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
@@ -97,6 +112,8 @@
     <showDetails>true</showDetails>
     <showGrandTotal>false</showGrandTotal>
     <showSubTotals>false</showSubTotals>
+    <sortColumn>Branch_Metric__c.Total_Premium__c</sortColumn>
+    <sortOrder>Desc</sortOrder>
     <timeFrameFilter>
         <dateColumn>Branch_Metric__c.Snapshot_Date__c</dateColumn>
         <interval>INTERVAL_CUSTOM</interval>

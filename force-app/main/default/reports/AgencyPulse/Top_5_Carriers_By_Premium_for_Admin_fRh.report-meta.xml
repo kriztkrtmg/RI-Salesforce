@@ -28,6 +28,7 @@
     </chart>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Distribution_Snapshot__c.Initial_Premium__c</field>
     </columns>
     <columns>
@@ -39,7 +40,7 @@
         <field>Distribution_Snapshot__c.Policy_Count__c</field>
     </columns>
     <columns>
-        <field>Distribution_Snapshot__c.Branch__c</field>
+        <field>Distribution_Snapshot__c.Dimension_Type__c</field>
     </columns>
     <filter>
         <criteriaItems>
@@ -56,11 +57,12 @@
             <operator>equals</operator>
             <value>0</value>
         </criteriaItems>
+        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
-        <field>Distribution_Snapshot__c.Dimension_Type__c</field>
+        <field>Distribution_Snapshot__c.Branch__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <groupingsDown>

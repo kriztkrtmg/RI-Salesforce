@@ -37,6 +37,145 @@
         </dashboardFilterOptions>
         <name>Agency</name>
     </dashboardFilters>
+    <dashboardFilters>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>AAD Group LLC</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Active Auto Insurance</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>contains</operator>
+            <values>All Coverage Insurance Solutions</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>All-Star Insurance</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>contains</operator>
+            <values>Bellwether Risk Management</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Blue Anchor Ventures LLC</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Bonham &amp; Associates LLC</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Charleston</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>First Avenue Insurance</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Florida United Insurance</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Galaxy Quote LLC</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Gary L Harrington Insurance</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Golden Insurance</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Harun Ciplak</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Hello Insurance LLC</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>HIG Advisors LLC</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>HIG Insurance</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Insurance Holding Co.</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>contains</operator>
+            <values>JSI &amp; Associates</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>JTB INSURANCE SERVICES LLC</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Lauderdale Lakes</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Lawrence Golden Agency</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Leon Insurance</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Mckenzie Insurance Services LLC</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Morning Star Insurance Agency</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Nic Schwarz</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Peacock Insurance Agency</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Platform</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>RLP Insurance Inc</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Savannah</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>The Ace Group</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Torch Insurance Group</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Vest Agency</values>
+        </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Windi Attales</values>
+        </dashboardFilterOptions>
+        <name>Branch Name</name>
+    </dashboardFilters>
     <dashboardGridLayout>
         <dashboardGridComponents>
             <colSpan>12</colSpan>
@@ -45,7 +184,7 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>Image</componentType>
                 <dashboardComponentContents>
-                    <additionalInfo>{&quot;contentDocumentId&quot;:&quot;069Ov00000K3VerIAF&quot;,&quot;fileAssetName&quot;:&quot;Renegade_Banner1png1&quot;,&quot;inlineWidgetStyle&quot;:{},&quot;namespacePrefix&quot;:&quot;&quot;}</additionalInfo>
+                    <additionalInfo>{&quot;contentDocumentId&quot;:&quot;069Oy00000LmRxtIAF&quot;,&quot;fileAssetName&quot;:&quot;Renegade_Banner1png1&quot;,&quot;inlineWidgetStyle&quot;:{},&quot;namespacePrefix&quot;:&quot;&quot;}</additionalInfo>
                     <fileName>Renegade Banner-1.png</fileName>
                     <fit>fitwidth</fit>
                     <horizontalAlignment>left</horizontalAlignment>
@@ -57,13 +196,27 @@
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
+            <colSpan>12</colSpan>
+            <columnIndex>0</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
+                <componentType>RichText</componentType>
+                <dashboardComponentContents>
+                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Distribution Metrics\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                </dashboardComponentContents>
+                <groupingSortProperties/>
+            </dashboardComponent>
+            <rowIndex>4</rowIndex>
+            <rowSpan>2</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
             <colSpan>4</colSpan>
             <columnIndex>0</columnIndex>
             <dashboardComponent>
                 <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
                 <chartAxisRange>Auto</chartAxisRange>
                 <chartSummary>
-                    <aggregate>Sum</aggregate>
+                    <aggregate>Average</aggregate>
                     <axisBinding>y</axisBinding>
                     <column>Distribution_Snapshot__c.Initial_Premium__c</column>
                 </chartSummary>
@@ -73,6 +226,9 @@
                 </dashboardFilterColumns>
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Agency__c</column>
+                </dashboardFilterColumns>
+                <dashboardFilterColumns>
+                    <column>Distribution_Snapshot__c.Branch__c</column>
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
@@ -84,7 +240,7 @@
                 <groupingSortProperties>
                     <groupingSorts>
                         <groupingLevel>g1</groupingLevel>
-                        <sortColumn>s!Distribution_Snapshot__c.Initial_Premium__c</sortColumn>
+                        <sortColumn>a!Distribution_Snapshot__c.Initial_Premium__c</sortColumn>
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
@@ -96,9 +252,10 @@
                 <showTotal>true</showTotal>
                 <showValues>false</showValues>
                 <sortBy>RowLabelAscending</sortBy>
+                <title>Average Records To Date</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>4</rowIndex>
+            <rowIndex>6</rowIndex>
             <rowSpan>11</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -108,7 +265,7 @@
                 <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
                 <chartAxisRange>Auto</chartAxisRange>
                 <chartSummary>
-                    <aggregate>Sum</aggregate>
+                    <aggregate>Average</aggregate>
                     <axisBinding>y</axisBinding>
                     <column>Distribution_Snapshot__c.Initial_Premium__c</column>
                 </chartSummary>
@@ -120,6 +277,9 @@
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Agency__c</column>
                 </dashboardFilterColumns>
+                <dashboardFilterColumns>
+                    <column>Distribution_Snapshot__c.Branch__c</column>
+                </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
                 <drillEnabled>false</drillEnabled>
@@ -130,7 +290,7 @@
                 <groupingSortProperties>
                     <groupingSorts>
                         <groupingLevel>g1</groupingLevel>
-                        <sortColumn>s!Distribution_Snapshot__c.Initial_Premium__c</sortColumn>
+                        <sortColumn>a!Distribution_Snapshot__c.Initial_Premium__c</sortColumn>
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
@@ -142,9 +302,10 @@
                 <showTotal>true</showTotal>
                 <showValues>false</showValues>
                 <sortBy>RowLabelAscending</sortBy>
+                <title>Average Records To Date</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>4</rowIndex>
+            <rowIndex>6</rowIndex>
             <rowSpan>11</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -154,7 +315,7 @@
                 <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
                 <chartAxisRange>Auto</chartAxisRange>
                 <chartSummary>
-                    <aggregate>Sum</aggregate>
+                    <aggregate>Average</aggregate>
                     <axisBinding>y</axisBinding>
                     <column>Distribution_Snapshot__c.Initial_Premium__c</column>
                 </chartSummary>
@@ -164,6 +325,9 @@
                 </dashboardFilterColumns>
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Agency__c</column>
+                </dashboardFilterColumns>
+                <dashboardFilterColumns>
+                    <column>Distribution_Snapshot__c.Branch__c</column>
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
@@ -175,7 +339,7 @@
                 <groupingSortProperties>
                     <groupingSorts>
                         <groupingLevel>g1</groupingLevel>
-                        <sortColumn>s!Distribution_Snapshot__c.Initial_Premium__c</sortColumn>
+                        <sortColumn>a!Distribution_Snapshot__c.Initial_Premium__c</sortColumn>
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
@@ -187,9 +351,10 @@
                 <showTotal>true</showTotal>
                 <showValues>false</showValues>
                 <sortBy>RowLabelAscending</sortBy>
+                <title>Average Records To Date</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>4</rowIndex>
+            <rowIndex>6</rowIndex>
             <rowSpan>11</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -204,6 +369,9 @@
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Agency__c</column>
                 </dashboardFilterColumns>
+                <dashboardFilterColumns>
+                    <column>Distribution_Snapshot__c.Branch__c</column>
+                </dashboardFilterColumns>
                 <flexComponentProperties>
                     <decimalPrecision>-1</decimalPrecision>
                     <flexTableColumn>
@@ -213,7 +381,7 @@
                         <type>grouping</type>
                     </flexTableColumn>
                     <flexTableColumn>
-                        <reportColumn>s!Distribution_Snapshot__c.Initial_Premium__c</reportColumn>
+                        <reportColumn>a!Distribution_Snapshot__c.Initial_Premium__c</reportColumn>
                         <showSubTotal>false</showSubTotal>
                         <showTotal>false</showTotal>
                         <type>aggregate</type>
@@ -225,7 +393,7 @@
                         <type>aggregate</type>
                     </flexTableColumn>
                     <flexTableColumn>
-                        <reportColumn>s!Distribution_Snapshot__c.Policy_Count__c</reportColumn>
+                        <reportColumn>a!Distribution_Snapshot__c.Policy_Count__c</reportColumn>
                         <showSubTotal>false</showSubTotal>
                         <showTotal>false</showTotal>
                         <type>aggregate</type>
@@ -244,8 +412,9 @@
                 </groupingSortProperties>
                 <header>In Force Policies By Carrier</header>
                 <report>AgencyPulse/Top_5_Carriers_By_Premium_for_Admin_fRh</report>
+                <title>Average Records To Date</title>
             </dashboardComponent>
-            <rowIndex>15</rowIndex>
+            <rowIndex>17</rowIndex>
             <rowSpan>10</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -260,6 +429,9 @@
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Agency__c</column>
                 </dashboardFilterColumns>
+                <dashboardFilterColumns>
+                    <column>Distribution_Snapshot__c.Branch__c</column>
+                </dashboardFilterColumns>
                 <flexComponentProperties>
                     <decimalPrecision>-1</decimalPrecision>
                     <flexTableColumn>
@@ -269,7 +441,7 @@
                         <type>grouping</type>
                     </flexTableColumn>
                     <flexTableColumn>
-                        <reportColumn>s!Distribution_Snapshot__c.Initial_Premium__c</reportColumn>
+                        <reportColumn>a!Distribution_Snapshot__c.Initial_Premium__c</reportColumn>
                         <showSubTotal>false</showSubTotal>
                         <showTotal>false</showTotal>
                         <type>aggregate</type>
@@ -281,7 +453,7 @@
                         <type>aggregate</type>
                     </flexTableColumn>
                     <flexTableColumn>
-                        <reportColumn>s!Distribution_Snapshot__c.Policy_Count__c</reportColumn>
+                        <reportColumn>a!Distribution_Snapshot__c.Policy_Count__c</reportColumn>
                         <showSubTotal>false</showSubTotal>
                         <showTotal>false</showTotal>
                         <type>aggregate</type>
@@ -300,8 +472,9 @@
                 </groupingSortProperties>
                 <header>In Force Policies By Line of Business</header>
                 <report>AgencyPulse/LOB_for_Agency_O1O</report>
+                <title>Average Records To Date</title>
             </dashboardComponent>
-            <rowIndex>25</rowIndex>
+            <rowIndex>27</rowIndex>
             <rowSpan>10</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -316,6 +489,9 @@
                 <dashboardFilterColumns>
                     <column>Distribution_Snapshot__c.Agency__c</column>
                 </dashboardFilterColumns>
+                <dashboardFilterColumns>
+                    <column>Distribution_Snapshot__c.Branch__c</column>
+                </dashboardFilterColumns>
                 <flexComponentProperties>
                     <decimalPrecision>-1</decimalPrecision>
                     <flexTableColumn>
@@ -325,7 +501,7 @@
                         <type>grouping</type>
                     </flexTableColumn>
                     <flexTableColumn>
-                        <reportColumn>s!Distribution_Snapshot__c.Initial_Premium__c</reportColumn>
+                        <reportColumn>a!Distribution_Snapshot__c.Initial_Premium__c</reportColumn>
                         <showSubTotal>false</showSubTotal>
                         <showTotal>false</showTotal>
                         <type>aggregate</type>
@@ -337,7 +513,7 @@
                         <type>aggregate</type>
                     </flexTableColumn>
                     <flexTableColumn>
-                        <reportColumn>s!Distribution_Snapshot__c.Policy_Count__c</reportColumn>
+                        <reportColumn>a!Distribution_Snapshot__c.Policy_Count__c</reportColumn>
                         <showSubTotal>false</showSubTotal>
                         <showTotal>false</showTotal>
                         <type>aggregate</type>
@@ -350,20 +526,22 @@
                 <groupingSortProperties>
                     <groupingSorts>
                         <groupingLevel>g1</groupingLevel>
-                        <sortColumn>s!Distribution_Snapshot__c.Initial_Premium__c</sortColumn>
+                        <sortColumn>a!Distribution_Snapshot__c.Initial_Premium__c</sortColumn>
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
                 <header>Risk State for Agency</header>
                 <report>AgencyPulse/Insured_State_for_Agency_Y6B</report>
+                <title>Average Records To Date</title>
             </dashboardComponent>
-            <rowIndex>35</rowIndex>
+            <rowIndex>37</rowIndex>
             <rowSpan>10</rowSpan>
         </dashboardGridComponents>
         <numberOfColumns>12</numberOfColumns>
         <rowHeight>36</rowHeight>
     </dashboardGridLayout>
     <dashboardType>SpecifiedUser</dashboardType>
+    <description>Admin dashboard showing agency distribution and performance metrics.</description>
     <isGridLayout>true</isGridLayout>
     <owner>renegadesystem@vrna.renegadeinsurance.com</owner>
     <runningUser>renegadesystem@vrna.renegadeinsurance.com</runningUser>
