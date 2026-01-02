@@ -282,7 +282,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         // For others: show "Effective from {date}"
         if (this.isWritten) {
             if (this.expirationDate) {  
-                return `Expires ${this.expirationDate}`;
+                return `Expires on ${this.expirationDate}`;
             }
             return '';
         }
