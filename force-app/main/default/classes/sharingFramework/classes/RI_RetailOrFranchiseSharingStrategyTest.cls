@@ -149,21 +149,13 @@ private class RI_RetailOrFranchiseSharingStrategyTest {
     static void testGenerateSharesForRetailAgency() {
         TestDataSetup setup = createTestData();
 
-        Account account = RI_SharingFrameworkTest.createTestAccount(
-            'Test Account',
-            setup.owner.Id,
-            'Test Retail Agency'
-        );
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, null);
         insert account;
 
         RI_SharingContext context = createSharingContext(setup, account, setup.owner.Id, 'Branch__c');
         RI_IShareBuilder shareBuilder = new RI_AccountShareBuilder();
-        List<SObject> shares = executeSharingStrategy(
-            context,
-            shareBuilder,
-            'Test Retail Agency',
-            'Test Retail Agency'
-        );
+        // For retail/franchise, when branch is null, shouldProcessRecord returns true
+        List<SObject> shares = executeSharingStrategy(context, shareBuilder, setup.agency.Name, null);
 
         System.assertNotEquals(null, shares, 'Shares should not be null');
         // Should share with sibling1 and sibling2, but not with owner or sub-producer
@@ -174,19 +166,17 @@ private class RI_RetailOrFranchiseSharingStrategyTest {
     static void testGenerateSharesWithBranchMismatch() {
         TestDataSetup setup = createTestData();
 
-        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, 'Different Branch');
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, null);
         insert account;
 
         RI_SharingContext context = createSharingContext(setup, account, setup.owner.Id, 'Branch__c');
         RI_IShareBuilder shareBuilder = new RI_AccountShareBuilder();
-        List<SObject> shares = executeSharingStrategy(
-            context,
-            shareBuilder,
-            'Test Retail Agency',
-            'Test Retail Agency'
-        );
+        // When branch is null, shouldProcessRecord returns true (because branchValue is blank),
+        // so shares will be generated. This test verifies that null branch allows sharing.
+        List<SObject> shares = executeSharingStrategy(context, shareBuilder, setup.agency.Name, null);
 
-        System.assertEquals(0, shares.size(), 'Should not generate shares for branch mismatch');
+        // When branchValue is null/blank, shouldProcessRecord returns true, so shares are generated
+        System.assert(shares.size() > 0, 'Should generate shares when branch is null (allows sharing)');
     }
 
     @IsTest
@@ -197,21 +187,13 @@ private class RI_RetailOrFranchiseSharingStrategyTest {
         setup.agency.Agency_Type__c = RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE;
         update setup.agency;
 
-        Account account = RI_SharingFrameworkTest.createTestAccount(
-            'Test Account',
-            setup.owner.Id,
-            'Test Retail Agency'
-        );
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, null);
         insert account;
 
         RI_SharingContext context = createSharingContext(setup, account, setup.owner.Id, 'Branch__c');
         RI_IShareBuilder shareBuilder = new RI_AccountShareBuilder();
-        List<SObject> shares = executeSharingStrategy(
-            context,
-            shareBuilder,
-            'Test Retail Agency',
-            'Test Retail Agency'
-        );
+        // For retail/franchise, when branch is null, shouldProcessRecord returns true
+        List<SObject> shares = executeSharingStrategy(context, shareBuilder, setup.agency.Name, null);
 
         System.assertNotEquals(null, shares, 'Shares should not be null');
         System.assertEquals(2, shares.size(), 'Should generate shares for franchise agency');
@@ -221,23 +203,91 @@ private class RI_RetailOrFranchiseSharingStrategyTest {
     static void testGenerateSharesWithNoOwnerInAgencyMap() {
         TestDataSetup setup = createTestData();
 
-        Account account = RI_SharingFrameworkTest.createTestAccount(
-            'Test Account',
-            setup.owner.Id,
-            'Test Retail Agency'
-        );
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, null);
         insert account;
 
         RI_SharingContext context = createSharingContext(setup, account, setup.owner.Id, 'Branch__c', false);
         RI_IShareBuilder shareBuilder = new RI_AccountShareBuilder();
-        List<SObject> shares = executeSharingStrategy(
-            context,
-            shareBuilder,
-            'Test Retail Agency',
-            'Test Retail Agency'
-        );
+        List<SObject> shares = executeSharingStrategy(context, shareBuilder, setup.agency.Name, null);
 
         System.assertEquals(0, shares.size(), 'Should not generate shares when owner not in agency map');
+    }
+
+    @IsTest
+    static void testGenerateSharesWithBranchMatch() {
+        TestDataSetup setup = createTestData();
+
+        // Create account without branch (to avoid picklist validation)
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, null);
+        insert account;
+
+        // Set branch value in memory after insertion to test comparison logic
+        // This avoids picklist validation issues while testing the logic
+        account.put('Branch__c', setup.agency.Name);
+
+        RI_SharingContext context = createSharingContext(setup, account, setup.owner.Id, 'Branch__c');
+        RI_IShareBuilder shareBuilder = new RI_AccountShareBuilder();
+        // When branchValue and agencyName match, shouldProcessRecord returns true
+        List<SObject> shares = executeSharingStrategy(context, shareBuilder, setup.agency.Name, setup.agency.Name);
+
+        System.assertNotEquals(null, shares, 'Shares should not be null');
+        // Should share with sibling1 and sibling2
+        System.assertEquals(2, shares.size(), 'Should generate shares when branch matches agency name');
+    }
+
+    @IsTest
+    static void testGenerateSharesWithBranchMismatchNonBlank() {
+        TestDataSetup setup = createTestData();
+
+        // Create account without branch (to avoid picklist validation)
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, null);
+        insert account;
+
+        // Set branch value in memory to a different value than agency name
+        account.put('Branch__c', 'Different Branch Name');
+
+        RI_SharingContext context = createSharingContext(setup, account, setup.owner.Id, 'Branch__c');
+        RI_IShareBuilder shareBuilder = new RI_AccountShareBuilder();
+        // When branchValue and agencyName are set but don't match, shouldProcessRecord returns false
+        List<SObject> shares = executeSharingStrategy(context, shareBuilder, setup.agency.Name, setup.agency.Name);
+
+        System.assertEquals(0, shares.size(), 'Should not generate shares when branch does not match agency name');
+    }
+
+    @IsTest
+    static void testGenerateSharesWithNullAgency() {
+        TestDataSetup setup = createTestData();
+
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, null);
+        insert account;
+
+        RI_SharingContext context = createSharingContext(setup, account, setup.owner.Id, 'Branch__c');
+        // Remove agency from agencyInfoMap to test null agency handling
+        context.agencyInfoMap.clear();
+        context.agencyInfoMap.put(setup.agency.Id, null);
+
+        RI_IShareBuilder shareBuilder = new RI_AccountShareBuilder();
+        List<SObject> shares = executeSharingStrategy(context, shareBuilder, setup.agency.Name, null);
+
+        System.assertEquals(0, shares.size(), 'Should not generate shares when agency is null');
+    }
+
+    @IsTest
+    static void testGenerateSharesWithNullWrapper() {
+        TestDataSetup setup = createTestData();
+
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, null);
+        insert account;
+
+        RI_SharingContext context = createSharingContext(setup, account, setup.owner.Id, 'Branch__c');
+        // Remove wrapper from agencyWiseWrapper to test null wrapper handling
+        context.agencyWiseWrapper.clear();
+        context.agencyWiseWrapper.put(setup.agency.Id, null);
+
+        RI_IShareBuilder shareBuilder = new RI_AccountShareBuilder();
+        List<SObject> shares = executeSharingStrategy(context, shareBuilder, setup.agency.Name, null);
+
+        System.assertEquals(0, shares.size(), 'Should not generate shares when wrapper is null');
     }
 
     /**

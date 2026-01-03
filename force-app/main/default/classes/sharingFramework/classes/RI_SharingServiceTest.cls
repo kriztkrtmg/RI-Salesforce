@@ -20,7 +20,7 @@ private class RI_SharingServiceTest {
 
         // Create agency
         setup.agency = RI_SharingFrameworkTest.createTestAgency(
-            'Test Agency',
+            'Test Retail Agency',
             RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
         );
         insert setup.agency;
@@ -74,7 +74,7 @@ private class RI_SharingServiceTest {
     static void testShareRecordsWithAgencyMembersForAccounts() {
         TestDataSetup setup = createTestData();
 
-        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, 'Test Agency');
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, null);
         insert account;
 
         Test.startTest();
@@ -92,10 +92,10 @@ private class RI_SharingServiceTest {
     static void testShareRecordsWithAgencyMembersForPolicies() {
         TestDataSetup setup = createTestData();
 
-        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, 'Test Agency');
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', setup.owner.Id, null);
         insert account;
 
-        VRNA__Policy__c policy = RI_SharingFrameworkTest.createTestPolicy(account.Id, setup.owner.Id, 'Test Agency');
+        VRNA__Policy__c policy = RI_SharingFrameworkTest.createTestPolicy(account.Id, setup.owner.Id, null);
         insert policy;
 
         Test.startTest();
@@ -112,7 +112,7 @@ private class RI_SharingServiceTest {
     static void testShareRecordsWithAgencyMembersForIBLF() {
         TestDataSetup setup = createTestData();
 
-        Inbound_Lead_Form__c iblf = new Inbound_Lead_Form__c(OwnerId = setup.owner.Id);
+        Inbound_Lead_Form__c iblf = RI_SharingFrameworkTest.createTestIBLF(setup.owner.Id);
         insert iblf;
 
         Test.startTest();
@@ -163,7 +163,7 @@ private class RI_SharingServiceTest {
         User owner = RI_SharingFrameworkTest.createTestUser('Standard User');
         insert owner;
 
-        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', owner.Id, 'Test Branch');
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', owner.Id, null);
         insert account;
 
         Test.startTest();
@@ -172,6 +172,53 @@ private class RI_SharingServiceTest {
 
         System.assertNotEquals(null, result, 'Result should not be null');
         System.assertEquals(0, result.totalCount, 'Total count should be 0 when owner not in agency');
+    }
+
+    /**
+     * @description Tests shareRecordsWithAgencyMembers with records that have null owner
+     */
+    @IsTest
+    static void testShareRecordsWithAgencyMembersWithNullOwner() {
+        Account account = new Account(Name = 'Test Account');
+        insert account;
+
+        Test.startTest();
+        RI_SharingResult result = RI_SharingService.shareRecordsWithAgencyMembers(new List<SObject>{ account });
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assertEquals(0, result.totalCount, 'Total count should be 0 when owner is null');
+    }
+
+    /**
+     * @description Tests shareRecordsWithAgencyMembers method exception handling
+     */
+    @IsTest
+    static void testShareRecordsWithAgencyMembersExceptionHandling() {
+        TestDataSetup setup = createTestData();
+
+        // Create a Lead record which is not a supported object type
+        Lead testLead = new Lead(
+            FirstName = 'Test',
+            LastName = 'Lead',
+            Company = 'Test Company',
+            OwnerId = setup.owner.Id
+        );
+        insert testLead;
+
+        Test.startTest();
+        try {
+            RI_SharingService.shareRecordsWithAgencyMembers(new List<SObject>{ testLead });
+            System.assert(false, 'Should have thrown an exception for unsupported object type');
+        } catch (RI_SharingFrameworkException e) {
+            System.assert(
+                e.getMessage().contains('Unsupported object type'),
+                'Should throw RI_SharingFrameworkException with correct message'
+            );
+        } catch (Exception e) {
+            System.assert(false, 'Should have thrown RI_SharingFrameworkException, but got: ' + e.getTypeName());
+        }
+        Test.stopTest();
     }
 
     /**

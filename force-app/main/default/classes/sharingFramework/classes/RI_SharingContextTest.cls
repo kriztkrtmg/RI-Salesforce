@@ -58,12 +58,12 @@ private class RI_SharingContextTest {
         insert testUser;
 
         Agency__c agency = RI_SharingFrameworkTest.createTestAgency(
-            'Test Agency',
+            'Test Retail Agency',
             RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
         );
         insert agency;
 
-        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', testUser.Id, 'Test Branch');
+        Account account = RI_SharingFrameworkTest.createTestAccount('Test Account', testUser.Id, null);
         insert account;
 
         RI_SharingContext original = new RI_SharingContext();
@@ -71,7 +71,7 @@ private class RI_SharingContextTest {
         original.ownerIds.add(testUser.Id);
         original.objectType = 'Account';
         original.branchFieldName = 'Branch__c';
-        original.branchValue = 'Test Branch';
+        original.branchValue = null;
         original.agencyInfoMap.put(agency.Id, agency);
         original.agencyMemberAgencyMap.put(testUser.Id, new Set<Id>{ agency.Id });
 

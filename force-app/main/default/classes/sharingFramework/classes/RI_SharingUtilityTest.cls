@@ -10,6 +10,11 @@ private class RI_SharingUtilityTest {
      * @description Static counter to ensure unique IDs across all fake ID generations
      */
     private static Integer idCounter = 1;
+
+    /**
+     * @description Cache for SObject type key prefixes to avoid eager loading
+     */
+    private static Map<Schema.SObjectType, String> keyPrefixCache = new Map<Schema.SObjectType, String>();
     /**
      * @description Creates test data setup for utility tests
      * @return TestDataSetup The test data setup
@@ -162,10 +167,21 @@ private class RI_SharingUtilityTest {
      * @param sObjectType The type of SObject
      * @return Id The generated fake ID
      */
+    @SuppressWarnings('PMD.EagerlyLoadedDescribeSObjectResult')
     private static Id getFakeId(Schema.SObjectType sObjectType) {
         String result = String.valueOf(idCounter++);
-        String keyPrefix = sObjectType.getDescribe().getKeyPrefix();
-        return Id.valueOf(keyPrefix + '0'.repeat(15 - result.length()) + result);
+        // Cache key prefix to avoid eager loading of DescribeSObjectResult
+        String keyPrefix = keyPrefixCache.get(sObjectType);
+        if (keyPrefix == null) {
+            keyPrefix = sObjectType.getDescribe().getKeyPrefix();
+            keyPrefixCache.put(sObjectType, keyPrefix);
+        }
+        // Key prefix is 3 characters, so we need 12 more to make a 15-character ID
+        // Pad with zeros on the left to get exactly 12 characters
+        while (result.length() < 12) {
+            result = '0' + result;
+        }
+        return Id.valueOf(keyPrefix + result);
     }
 
     /**

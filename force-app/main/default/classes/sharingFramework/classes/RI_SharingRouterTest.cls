@@ -104,4 +104,41 @@ private class RI_SharingRouterTest {
 
         System.assertEquals(String.valueOf(fakeId), recordIdList.recordId, 'Record ID should be set');
     }
+
+    /**
+     * @description Tests invokeSharingBatch with invalid agency ID
+     */
+    @IsTest
+    static void testInvokeSharingBatchWithInvalidAgency() {
+        Id fakeAgencyId = RI_TestUtility.getFakeId(Agency__c.SObjectType);
+
+        RI_SharingRouter.RecordIdList recordIdList = new RI_SharingRouter.RecordIdList();
+        recordIdList.recordId = String.valueOf(fakeAgencyId);
+
+        Test.startTest();
+        try {
+            RI_SharingRouter.invokeSharingBatch(new List<RI_SharingRouter.RecordIdList>{ recordIdList });
+            System.assert(false, 'Should have thrown an exception');
+        } catch (Exception e) {
+            System.assert(true, 'Expected exception for invalid agency');
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @description Tests invokeAccountBatch with invalid agency ID
+     */
+    @IsTest
+    static void testInvokeAccountBatchWithInvalidAgency() {
+        Id fakeAgencyId = RI_TestUtility.getFakeId(Agency__c.SObjectType);
+
+        Test.startTest();
+        try {
+            RI_SharingRouter.invokeAccountBatch(fakeAgencyId);
+            System.assert(false, 'Should have thrown an exception');
+        } catch (Exception e) {
+            System.assert(true, 'Expected exception for invalid agency');
+        }
+        Test.stopTest();
+    }
 }

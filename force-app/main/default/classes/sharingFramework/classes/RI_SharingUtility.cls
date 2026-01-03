@@ -51,49 +51,39 @@ public with sharing class RI_SharingUtility {
      * @return Map<Id, AMSharingMapsWrapper> Map of agency ID to sharing maps wrapper
      */
     public static Map<Id, AMSharingMapsWrapper> getAgencyWiseAMSharingMapsWrapper(Set<Id> agencyIds) {
-        try {
-            Logger.info(
-                'RI_SharingUtility.getAgencyWiseAMSharingMapsWrapper() - Retrieving sharing maps for ' +
-                    agencyIds.size() +
-                    ' agencies'
-            );
+        Logger.info(
+            'RI_SharingUtility.getAgencyWiseAMSharingMapsWrapper() - Retrieving sharing maps for ' +
+                agencyIds.size() +
+                ' agencies'
+        );
 
-            Map<Id, AMSharingMapsWrapper> agencyWiseAMSharingMapsWrapper = new Map<Id, AMSharingMapsWrapper>();
-            Map<Id, List<Agency_Member__c>> agencyAgencyMembersMap = new Map<Id, List<Agency_Member__c>>();
+        Map<Id, AMSharingMapsWrapper> agencyWiseAMSharingMapsWrapper = new Map<Id, AMSharingMapsWrapper>();
+        Map<Id, List<Agency_Member__c>> agencyAgencyMembersMap = new Map<Id, List<Agency_Member__c>>();
 
-            // Query agency members for all agencies
-            for (Agency_Member__c member : [
-                SELECT Agency_Member_Role__c, Primary_Producer__c, User__c, User__r.IsActive, Agency__c
-                FROM Agency_Member__c
-                WHERE Agency__c IN :agencyIds
-                WITH SYSTEM_MODE
-            ]) {
-                if (!agencyAgencyMembersMap.containsKey(member.Agency__c)) {
-                    agencyAgencyMembersMap.put(member.Agency__c, new List<Agency_Member__c>());
-                }
-                agencyAgencyMembersMap.get(member.Agency__c).add(member);
+        // Query agency members for all agencies
+        for (Agency_Member__c member : [
+            SELECT Agency_Member_Role__c, Primary_Producer__c, User__c, User__r.IsActive, Agency__c
+            FROM Agency_Member__c
+            WHERE Agency__c IN :agencyIds
+            WITH SYSTEM_MODE
+        ]) {
+            if (!agencyAgencyMembersMap.containsKey(member.Agency__c)) {
+                agencyAgencyMembersMap.put(member.Agency__c, new List<Agency_Member__c>());
             }
-
-            // Build sharing maps for each agency
-            for (Id agencyId : agencyAgencyMembersMap.keySet()) {
-                agencyWiseAMSharingMapsWrapper.put(agencyId, getSharingMaps(agencyAgencyMembersMap.get(agencyId)));
-            }
-
-            Logger.info(
-                'RI_SharingUtility.getAgencyWiseAMSharingMapsWrapper() - Retrieved sharing maps for ' +
-                    agencyWiseAMSharingMapsWrapper.size() +
-                    ' agencies'
-            );
-            return agencyWiseAMSharingMapsWrapper;
-        } catch (Exception e) {
-            Logger.error(
-                'RI_SharingUtility.getAgencyWiseAMSharingMapsWrapper() - Failed to get agency wise sharing maps. Error: ' +
-                    e.getMessage() +
-                    ', Stack Trace: ' +
-                    e.getStackTraceString()
-            );
-            throw e;
+            agencyAgencyMembersMap.get(member.Agency__c).add(member);
         }
+
+        // Build sharing maps for each agency
+        for (Id agencyId : agencyAgencyMembersMap.keySet()) {
+            agencyWiseAMSharingMapsWrapper.put(agencyId, getSharingMaps(agencyAgencyMembersMap.get(agencyId)));
+        }
+
+        Logger.info(
+            'RI_SharingUtility.getAgencyWiseAMSharingMapsWrapper() - Retrieved sharing maps for ' +
+                agencyWiseAMSharingMapsWrapper.size() +
+                ' agencies'
+        );
+        return agencyWiseAMSharingMapsWrapper;
     }
 
     /**
@@ -136,34 +126,20 @@ public with sharing class RI_SharingUtility {
      * @return List<Agency_Member__c> The list of active agency members
      */
     public static List<Agency_Member__c> getAgencyMembersOfAgency(Id agencyId) {
-        try {
-            List<Agency_Member__c> agencyMembersList = [
-                SELECT Agency_Member_Role__c, Primary_Producer__c, User__c, User__r.IsActive
-                FROM Agency_Member__c
-                WHERE
-                    Agency__c = :agencyId
-                    AND Agency__r.Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
-                WITH SYSTEM_MODE
-            ];
+        List<Agency_Member__c> agencyMembersList = [
+            SELECT Agency_Member_Role__c, Primary_Producer__c, User__c, User__r.IsActive
+            FROM Agency_Member__c
+            WHERE Agency__c = :agencyId AND Agency__r.Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
+            WITH SYSTEM_MODE
+        ];
 
-            Logger.debug(
-                'RI_SharingUtility.getAgencyMembersOfAgency() - Retrieved ' +
-                    agencyMembersList.size() +
-                    ' active agency members for Agency ID: ' +
-                    agencyId
-            );
-            return agencyMembersList;
-        } catch (Exception e) {
-            Logger.error(
-                'RI_SharingUtility.getAgencyMembersOfAgency() - Failed to get agency members. Agency ID: ' +
-                    agencyId +
-                    '. Error: ' +
-                    e.getMessage() +
-                    ', Stack Trace: ' +
-                    e.getStackTraceString()
-            );
-            throw e;
-        }
+        Logger.debug(
+            'RI_SharingUtility.getAgencyMembersOfAgency() - Retrieved ' +
+                agencyMembersList.size() +
+                ' active agency members for Agency ID: ' +
+                agencyId
+        );
+        return agencyMembersList;
     }
 
     /**
@@ -172,48 +148,34 @@ public with sharing class RI_SharingUtility {
      * @return Map<Id, Set<Id>> Map of user ID to set of agency IDs
      */
     public static Map<Id, Set<Id>> getAgencyMemberAgencyMap(Set<Id> ownerIds) {
-        try {
-            Logger.debug(
-                'RI_SharingUtility.getAgencyMemberAgencyMap() - Building agency member map for ' +
-                    ownerIds.size() +
-                    ' owner IDs'
-            );
+        Logger.debug(
+            'RI_SharingUtility.getAgencyMemberAgencyMap() - Building agency member map for ' +
+                ownerIds.size() +
+                ' owner IDs'
+        );
 
-            Map<Id, Set<Id>> agencyMemberAgencyMap = new Map<Id, Set<Id>>();
+        Map<Id, Set<Id>> agencyMemberAgencyMap = new Map<Id, Set<Id>>();
 
-            for (AggregateResult result : [
-                SELECT User__c, Agency__c
-                FROM Agency_Member__c
-                WHERE
-                    User__c IN :ownerIds
-                    AND Agency__r.Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
-                WITH SYSTEM_MODE
-                GROUP BY User__c, Agency__c
-            ]) {
-                Id userId = (Id) result.get('User__c');
-                Id agencyId = (Id) result.get('Agency__c');
+        for (AggregateResult result : [
+            SELECT User__c, Agency__c
+            FROM Agency_Member__c
+            WHERE User__c IN :ownerIds AND Agency__r.Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
+            WITH SYSTEM_MODE
+            GROUP BY User__c, Agency__c
+        ]) {
+            Id userId = (Id) result.get('User__c');
+            Id agencyId = (Id) result.get('Agency__c');
 
-                if (!agencyMemberAgencyMap.containsKey(userId)) {
-                    agencyMemberAgencyMap.put(userId, new Set<Id>());
-                }
-                agencyMemberAgencyMap.get(userId).add(agencyId);
+            if (!agencyMemberAgencyMap.containsKey(userId)) {
+                agencyMemberAgencyMap.put(userId, new Set<Id>());
             }
-
-            Logger.debug(
-                'RI_SharingUtility.getAgencyMemberAgencyMap() - Built map for ' +
-                    agencyMemberAgencyMap.size() +
-                    ' users'
-            );
-            return agencyMemberAgencyMap;
-        } catch (Exception e) {
-            Logger.error(
-                'RI_SharingUtility.getAgencyMemberAgencyMap() - Failed to get agency member agency map. Error: ' +
-                    e.getMessage() +
-                    ', Stack Trace: ' +
-                    e.getStackTraceString()
-            );
-            throw e;
+            agencyMemberAgencyMap.get(userId).add(agencyId);
         }
+
+        Logger.debug(
+            'RI_SharingUtility.getAgencyMemberAgencyMap() - Built map for ' + agencyMemberAgencyMap.size() + ' users'
+        );
+        return agencyMemberAgencyMap;
     }
 
     /**
@@ -235,32 +197,22 @@ public with sharing class RI_SharingUtility {
      * @return Map<Id, Agency__c> Map of agency ID to agency record
      */
     public static Map<Id, Agency__c> getAgencyInfoForAgencies(Set<Id> agencyIds) {
-        try {
-            Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>(
-                [
-                    SELECT Id, Name, Agency_Type__c
-                    FROM Agency__c
-                    WHERE Id IN :agencyIds
-                    WITH SYSTEM_MODE
-                ]
-            );
+        Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>(
+            [
+                SELECT Id, Name, Agency_Type__c
+                FROM Agency__c
+                WHERE Id IN :agencyIds
+                WITH SYSTEM_MODE
+            ]
+        );
 
-            Logger.debug(
-                'RI_SharingUtility.getAgencyInfoForAgencies() - Retrieved info for ' +
-                    agencyMap.size() +
-                    ' agencies out of ' +
-                    agencyIds.size() +
-                    ' requested'
-            );
-            return agencyMap;
-        } catch (Exception e) {
-            Logger.error(
-                'RI_SharingUtility.getAgencyInfoForAgencies() - Failed to get agency info. Error: ' +
-                    e.getMessage() +
-                    ', Stack Trace: ' +
-                    e.getStackTraceString()
-            );
-            throw e;
-        }
+        Logger.debug(
+            'RI_SharingUtility.getAgencyInfoForAgencies() - Retrieved info for ' +
+                agencyMap.size() +
+                ' agencies out of ' +
+                agencyIds.size() +
+                ' requested'
+        );
+        return agencyMap;
     }
 }

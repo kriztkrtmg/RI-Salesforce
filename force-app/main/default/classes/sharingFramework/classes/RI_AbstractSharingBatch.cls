@@ -73,27 +73,16 @@ public abstract class RI_AbstractSharingBatch implements Database.Batchable<SObj
      * @return Database.QueryLocator The query locator
      */
     public Database.QueryLocator start(Database.BatchableContext bc) {
-        try {
-            Logger.info(
-                this.getClassName() +
-                    '.start() - Starting batch. Job ID: ' +
-                    bc.getJobId() +
-                    ', Agency: ' +
-                    agencyName +
-                    ', Type: ' +
-                    agencyType
-            );
-            return buildQueryLocator();
-        } catch (Exception e) {
-            Logger.error(
-                this.getClassName() +
-                    '.start() - Failed to start batch. Error: ' +
-                    e.getMessage() +
-                    ', Stack Trace: ' +
-                    e.getStackTraceString()
-            );
-            throw e;
-        }
+        Logger.info(
+            this.getClassName() +
+                '.start() - Starting batch. Job ID: ' +
+                bc.getJobId() +
+                ', Agency: ' +
+                agencyName +
+                ', Type: ' +
+                agencyType
+        );
+        return buildQueryLocator();
     }
 
     /**
@@ -108,34 +97,22 @@ public abstract class RI_AbstractSharingBatch implements Database.Batchable<SObj
      * @param scope The list of records to process
      */
     public void execute(Database.BatchableContext bc, List<SObject> scope) {
-        try {
-            Logger.info(
-                this.getClassName() +
-                    '.execute() - Processing batch. Job ID: ' +
-                    bc.getJobId() +
-                    ', Records: ' +
-                    scope.size()
-            );
+        Logger.info(
+            this.getClassName() +
+                '.execute() - Processing batch. Job ID: ' +
+                bc.getJobId() +
+                ', Records: ' +
+                scope.size()
+        );
 
-            List<SObject> shares = generateShares(scope);
+        List<SObject> shares = generateShares(scope);
 
-            if (!shares.isEmpty()) {
-                Logger.info(this.getClassName() + '.execute() - Generated ' + shares.size() + ' shares');
-                RI_ShareRecordInserter.insertShares(shares);
-            }
-
-            Logger.saveLog();
-        } catch (Exception e) {
-            Logger.error(
-                this.getClassName() +
-                    '.execute() - Failed to execute batch. Error: ' +
-                    e.getMessage() +
-                    ', Stack Trace: ' +
-                    e.getStackTraceString()
-            );
-            Logger.saveLog();
-            throw e;
+        if (!shares.isEmpty()) {
+            Logger.info(this.getClassName() + '.execute() - Generated ' + shares.size() + ' shares');
+            RI_ShareRecordInserter.insertShares(shares);
         }
+
+        Logger.saveLog();
     }
 
     /**
@@ -156,25 +133,10 @@ public abstract class RI_AbstractSharingBatch implements Database.Batchable<SObj
      * @param bc The batchable context
      */
     public void finish(Database.BatchableContext bc) {
-        try {
-            Logger.info(
-                this.getClassName() +
-                    '.finish() - Batch completed. Job ID: ' +
-                    bc.getJobId() +
-                    ', Agency ID: ' +
-                    agencyId
-            );
-            Logger.saveLog();
-        } catch (Exception e) {
-            Logger.error(
-                this.getClassName() +
-                    '.finish() - Error during finish. Error: ' +
-                    e.getMessage() +
-                    ', Stack Trace: ' +
-                    e.getStackTraceString()
-            );
-            Logger.saveLog();
-        }
+        Logger.info(
+            this.getClassName() + '.finish() - Batch completed. Job ID: ' + bc.getJobId() + ', Agency ID: ' + agencyId
+        );
+        Logger.saveLog();
     }
 
     /**

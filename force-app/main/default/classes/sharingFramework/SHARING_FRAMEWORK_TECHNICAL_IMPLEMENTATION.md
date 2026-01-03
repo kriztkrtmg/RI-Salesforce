@@ -889,6 +889,16 @@ sfdx force:apex:test:run -n "RI_ShareBuilderTest,RI_SharingFactoryTest,RI_Sharin
 - `RI_SharingFactoryTest`
 - `RI_SharingHelperTest`
 - `RI_SharingFrameworkTest`
+- `RI_SharingServiceTest`
+- `RI_SharingUtilityTest`
+- `RI_SharingContextTest`
+- `RI_SharingConfigTest`
+- `RI_SharingResultTest`
+- `RI_ShareRecordInserterTest`
+- `RI_SharingRouterTest`
+- `RI_SharingBatchTest`
+- `RI_RetailOrFranchiseSharingStrategyTest`
+- `RI_PlatformOrHiveSharingStrategyTest`
 
 ### Constants Reference
 
@@ -949,9 +959,9 @@ RI_SharingResult result = RI_ShareRecordInserter.insertShares(shares);
 
 ## Version History
 
-| Version | Date       | Changes                                    |
-|---------|------------|--------------------------------------------|
-| 1.0.0   | 2025-01-02 | Initial implementation                     |
+| Version | Date       | Changes                                                                  |
+|---------|------------|--------------------------------------------------------------------------|
+| 1.0.0   | 2025-01-02 | Initial implementation                                                   |
 
 ---
 

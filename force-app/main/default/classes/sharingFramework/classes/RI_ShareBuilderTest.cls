@@ -51,7 +51,7 @@ private class RI_ShareBuilderTest {
      */
     @IsTest
     static void testIBLFShareBuilder() {
-        Inbound_Lead_Form__c iblf = new Inbound_Lead_Form__c();
+        Inbound_Lead_Form__c iblf = RI_SharingFrameworkTest.createTestIBLF(UserInfo.getUserId());
         insert iblf;
 
         RI_IBLFShareBuilder builder = new RI_IBLFShareBuilder();
