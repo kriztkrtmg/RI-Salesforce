@@ -15,9 +15,29 @@ public class RI_RenewPolicyQueryBuilder {
      * @throws AuraHandledException if user doesn't have access to the Policy object
      */
     public String buildEligiblePoliciesQuery() {
-        validatePolicyAccess();
+        try {
+            Logger.info('RI_RenewPolicyQueryBuilder.buildEligiblePoliciesQuery() - Starting query build');
+            validatePolicyAccess();
+            Logger.info('RI_RenewPolicyQueryBuilder.buildEligiblePoliciesQuery() - Policy access validated');
 
-        return 'SELECT ' + getFieldsList() + ' FROM VRNA__Policy__c ' + ' WHERE ' + buildWhereClause();
+            String fieldsList = getFieldsList();
+            String whereClause = buildWhereClause();
+            String query = 'SELECT ' + fieldsList + ' FROM VRNA__Policy__c WHERE ' + whereClause;
+
+            Logger.info(
+                'RI_RenewPolicyQueryBuilder.buildEligiblePoliciesQuery() - Query built successfully. Fields count: ' +
+                fieldsList.split(',').size()
+            );
+            return query;
+        } catch (Exception e) {
+            Logger.error(
+                'RI_RenewPolicyQueryBuilder.buildEligiblePoliciesQuery() - Failed to build query. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            throw e;
+        }
     }
 
     /**
@@ -26,12 +46,31 @@ public class RI_RenewPolicyQueryBuilder {
      * @return String containing the LOB policies query
      */
     public String buildLOBPoliciesQuery(List<Id> policyIds) {
-        validatePolicyAccess();
+        try {
+            Logger.info(
+                'RI_RenewPolicyQueryBuilder.buildLOBPoliciesQuery() - Building LOB query for ' +
+                    (policyIds != null ? policyIds.size() : 0) +
+                    ' parent policy IDs'
+            );
+            validatePolicyAccess();
 
-        return 'SELECT ' +
-            getFieldsList() +
-            ' FROM VRNA__Policy__c ' +
-            ' WHERE VRNA__LOBs_Parent_Policy__c IN :policyIds';
+            String query =
+                'SELECT ' +
+                getFieldsList() +
+                ' FROM VRNA__Policy__c ' +
+                ' WHERE VRNA__LOBs_Parent_Policy__c IN :policyIds';
+
+            Logger.info('RI_RenewPolicyQueryBuilder.buildLOBPoliciesQuery() - LOB query built successfully');
+            return query;
+        } catch (Exception e) {
+            Logger.error(
+                'RI_RenewPolicyQueryBuilder.buildLOBPoliciesQuery() - Failed to build LOB query. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            throw e;
+        }
     }
 
     /**
@@ -40,7 +79,9 @@ public class RI_RenewPolicyQueryBuilder {
      */
     private void validatePolicyAccess() {
         if (!Schema.SObjectType.VRNA__Policy__c.isAccessible()) {
-            throw new AuraHandledException('Insufficient access to Policy object');
+            String errorMsg = 'Insufficient access to Policy object';
+            Logger.error('RI_RenewPolicyQueryBuilder.validatePolicyAccess() - ' + errorMsg);
+            throw new AuraHandledException(errorMsg);
         }
     }
 
@@ -91,14 +132,34 @@ public class RI_RenewPolicyQueryBuilder {
      * @throws AuraHandledException if user doesn't have access to required fields
      */
     private String getFieldsList() {
-        List<String> fields = getRequiredFields();
-        List<String> accessibleFields = filterAccessibleFields(fields);
+        try {
+            List<String> fields = getRequiredFields();
+            Logger.info('RI_RenewPolicyQueryBuilder.getFieldsList() - Total required fields: ' + fields.size());
 
-        if (accessibleFields.isEmpty()) {
-            throw new AuraHandledException('Insufficient access to required Policy fields');
+            List<String> accessibleFields = filterAccessibleFields(fields);
+            Logger.info('RI_RenewPolicyQueryBuilder.getFieldsList() - Accessible fields: ' + accessibleFields.size());
+
+            if (accessibleFields.isEmpty()) {
+                String errorMsg =
+                    'Insufficient access to required Policy fields. Required: ' +
+                    fields.size() +
+                    ', Accessible: 0';
+                Logger.error('RI_RenewPolicyQueryBuilder.getFieldsList() - ' + errorMsg);
+                throw new AuraHandledException(errorMsg);
+            }
+
+            return String.join(accessibleFields, ', ');
+        } catch (AuraHandledException e) {
+            throw e;
+        } catch (Exception e) {
+            Logger.error(
+                'RI_RenewPolicyQueryBuilder.getFieldsList() - Unexpected error. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            throw e;
         }
-
-        return String.join(accessibleFields, ', ');
     }
 
     /**
