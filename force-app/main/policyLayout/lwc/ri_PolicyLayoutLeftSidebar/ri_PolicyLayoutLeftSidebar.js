@@ -93,6 +93,11 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
                 continue;
             }
 
+            // Hide Non-Renewed policies if they have a superseded Remarket policy
+            if (originalStatus === 'Non-Renewed' && this.hasSupersededRemarketPolicy(policy, allPolicies, supersededChainMap)) {
+                continue;
+            }
+
             // Skip policies that are superseded by another policy
             // Exception: If the final policy in chain is Remarket, keep the previous one too
             if (this.shouldSkipSupersededPolicy(policy, supersededChainMap)) {
@@ -190,6 +195,31 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
         }
         
         return current;
+    }
+
+    /**
+     * Checks if a Non-Renewed policy has a superseded Remarket policy
+     * If it does, the Non-Renewed policy should be hidden
+     */
+    hasSupersededRemarketPolicy(policy, allPolicies, supersededChainMap) {
+        // If this policy doesn't have a superseded policy, return false
+        if (!policy.VRNA__Superseded_By__c) {
+            return false;
+        }
+        
+        // Get the final policy in the chain
+        const finalPolicy = supersededChainMap.get(policy.Id);
+        if (!finalPolicy) {
+            return false;
+        }
+        
+        // Check if the final policy is a Remarket record type
+        const finalRecordType = finalPolicy.RecordType?.DeveloperName || '';
+        if (finalRecordType.startsWith('Remarket')) {
+            return true; // Non-Renewed policy has a superseded Remarket policy
+        }
+        
+        return false;
     }
 
     /**
