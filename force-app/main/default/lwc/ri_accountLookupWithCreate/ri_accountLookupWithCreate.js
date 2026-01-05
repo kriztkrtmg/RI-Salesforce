@@ -23,6 +23,8 @@ const ESCAPE = 'Escape';
 const DEBOUNCE_DELAY = 300;
 const MIN_SEARCH_LENGTH = 2;
 const BLUR_DELAY = 250;
+const PAGE_SIZE = 10;
+const SCROLL_THRESHOLD = 50; // Load more when within 50px of bottom
 
 export default class ri_accountLookupWithCreate extends LightningElement {
     // ============================================================================
@@ -72,12 +74,16 @@ export default class ri_accountLookupWithCreate extends LightningElement {
     @track isFocused = false;
     @track activeIndex = -1;
     @track createNewHasFocus = false;
+    @track isLoadingMore = false;
 
     _recordId = '';
     _debounceTimer;
     _blurTimer;
     _hasSearched = false;
     _isSelecting = false; // Prevents blur from closing dropdown during selection
+    _currentOffset = 0;
+    _hasMoreData = false;
+    _currentSearchTerm = '';
 
     // ============================================================================
     // Lifecycle Hooks
@@ -116,9 +122,13 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         this.isFocused = false;
         this.activeIndex = -1;
         this.createNewHasFocus = false;
+        this.isLoadingMore = false;
         this._hasSearched = false;
         this._isSelecting = false;
         this._recordId = '';
+        this._currentOffset = 0;
+        this._hasMoreData = false;
+        this._currentSearchTerm = '';
     }
 
     /**
@@ -273,6 +283,9 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         this.inputValue = event.target.value;
         this.errorMessage = '';
         this._hasSearched = false;
+        this._currentOffset = 0;
+        this._hasMoreData = false;
+        this._currentSearchTerm = '';
 
         this.clearDebounceTimer();
 
@@ -511,6 +524,9 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         this.activeIndex = -1;
         this.createNewHasFocus = false;
         this.isFocused = true;
+        this._currentOffset = 0;
+        this._hasMoreData = false;
+        this._currentSearchTerm = '';
 
         this.createNewClicked = false;
         this.accountName = '';
@@ -742,6 +758,48 @@ export default class ri_accountLookupWithCreate extends LightningElement {
         }
     }
 
+    /**
+     * Handles scroll events on the dropdown to trigger loading more results.
+     * @param {Event} event - Scroll event
+     */
+    handleScroll(event) {
+        if (!this.showListbox || this.isLoadingMore || !this._hasMoreData || this.isSearching) {
+            return;
+        }
+
+        const dropdown = event.target || event.currentTarget;
+        if (!dropdown) {
+            return;
+        }
+
+        const scrollTop = dropdown.scrollTop;
+        const scrollHeight = dropdown.scrollHeight;
+        const clientHeight = dropdown.clientHeight;
+        const distanceFromBottom = scrollHeight - (scrollTop + clientHeight);
+
+        // Load more when user scrolls within threshold of bottom
+        if (distanceFromBottom <= SCROLL_THRESHOLD) {
+            this.loadMoreResults();
+        }
+    }
+
+    /**
+     * Loads more search results by appending to existing records.
+     */
+    async loadMoreResults() {
+        if (this.isLoadingMore || !this._hasMoreData || !this._currentSearchTerm) {
+            return;
+        }
+
+        // Ensure we're searching with the same term
+        if (this.inputValue !== this._currentSearchTerm) {
+            return;
+        }
+
+        this.isLoadingMore = true;
+        await this.performSearch(true);
+    }
+
     // ============================================================================
     // Apex Method Calls
     // ============================================================================
@@ -749,14 +807,34 @@ export default class ri_accountLookupWithCreate extends LightningElement {
     /**
      * Performs a search for accounts matching the current input value.
      * Transforms results for template rendering and handles errors.
+     * @param {boolean} appendResults - If true, appends results to existing records. If false, replaces them.
      */
-    async performSearch() {
+    async performSearch(appendResults = false) {
         try {
+            const searchTerm = this.inputValue;
+            const offset = appendResults ? this._currentOffset : 0;
+            
             const results = await searchAccounts({ 
-                searchTerm: this.inputValue
+                searchTerm: searchTerm,
+                offset: offset
             });
             
-            this.records = results.map(record => this.transformRecord(record));
+            const transformedResults = results.map(record => this.transformRecord(record));
+            
+            if (appendResults) {
+                this.records = [...this.records, ...transformedResults];
+                // Update offset for next load
+                this._currentOffset += results.length;
+            } else {
+                this.records = transformedResults;
+                this._currentSearchTerm = searchTerm;
+                // Set offset to number of results for next load
+                this._currentOffset = results.length;
+            }
+            
+            // Check if there are more results available
+            this._hasMoreData = results.length === PAGE_SIZE;
+            
             this.activeIndex = -1;
             this.createNewHasFocus = false;
             this._hasSearched = true;
@@ -767,7 +845,9 @@ export default class ri_accountLookupWithCreate extends LightningElement {
             
             // Show user-friendly error message
             this.errorMessage = `Error searching accounts: ${errorMessage}`;
-            this.records = [];
+            if (!appendResults) {
+                this.records = [];
+            }
             
             // Log to console for debugging (remove in production if needed)
             console.error('Account search error:', {
@@ -778,6 +858,7 @@ export default class ri_accountLookupWithCreate extends LightningElement {
             });
         } finally {
             this.isSearching = false;
+            this.isLoadingMore = false;
         }
     }
 

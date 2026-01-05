@@ -14,6 +14,8 @@ import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_V
 import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
 import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
 import hasInsertBillingPermission from '@salesforce/customPermission/RNG_Insert_Billing_Permission';
+import hasEditComplianceTaskPermission from '@salesforce/customPermission/RNG_Edit_Compliance_Task_Permission_Set';
+import hasBypassObjectValidationRules from '@salesforce/customPermission/Bypass_Object_Validation_Rules';
 
 // Policy fields
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
@@ -53,7 +55,10 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.RecordType.Name',
     'VRNA__Policy__c.Risk_Address__Street__s',
     BILLING_TYPE_FIELD,
-    BILLING_FREQUENCY_FIELD
+    BILLING_FREQUENCY_FIELD,
+    'VRNA__Policy__c.Active_Policy__c',
+    'VRNA__Policy__c.Is_Claimable__c',
+    'VRNA__Policy__c.Is_Policy_Claimed__c'
 ];
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
@@ -359,13 +364,27 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get policiesCount() {
-        // Use categorized policies array (same logic as sidebar)
-        return this.categorizedPolicies ? this.categorizedPolicies.length : 0;
+        // Count only Written (active) policies - exclude Remarket policies
+        // Must have Active_Policy__c = true
+        if (!this.accountPolicies?.length) {
+            return 0;
+        }
+
+        return this.accountPolicies.filter(({ RecordType, Active_Policy__c }) =>
+            RecordType?.DeveloperName?.startsWith('Written') && Active_Policy__c === true
+        ).length;
     }
 
     get opportunitiesCount() {
-        // Use categorized opportunities array (same logic as sidebar)
-        return this.categorizedOpportunities ? this.categorizedOpportunities.length : 0;
+        // Count Remarket policies + Prospective policies
+        if (!this.accountPolicies?.length) {
+            return 0;
+        }
+
+        return this.accountPolicies.filter(({ RecordType }) =>
+            RecordType?.DeveloperName?.startsWith('Prospective') ||
+            RecordType?.DeveloperName?.startsWith('Remarket')
+        ).length;
     }
 
     get policiesLabel() {
@@ -566,11 +585,27 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showCreateComplianceTask() {
-        return this.isWritten; // Can add conditional logic if needed
+        // Visibility Rule: Written policies AND
+        // (RNG_Edit_Compliance_Task_Permission_Set = true OR Bypass_Object_Validation_Rules = true)
+        if (!this.isWritten) {
+            return false;
+        }
+        
+        return hasEditComplianceTaskPermission || hasBypassObjectValidationRules;
     }
 
     get showClaimPolicy() {
-        return this.isWritten; // Can add conditional logic if needed
+        // Visibility Rule: RecordType.DeveloperName CONTAINS "Written"
+        // AND Is_Claimable__c = true
+        // AND Is_Policy_Claimed__c = false
+        if (!this.isWritten) {
+            return false;
+        }
+        
+        const isClaimable = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Is_Claimable__c');
+        const isPolicyClaimed = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Is_Policy_Claimed__c');
+        
+        return isClaimable === true && isPolicyClaimed === false;
     }
 
     // Remarket More Actions
@@ -1165,5 +1200,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             VRNA__Policy_Type__c: getFieldValue(this.policyRecord, POLICY_TYPE_FIELD),
             VRNA__Policy_Issuing_State_picklist__c: getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD)
         };
+    }
+
+    // Get pipeline type for Mark as Lost modal - set to 'renewal_pipeline' for Remarket policies
+    get markAsLostPipelineType() {
+        return this.isRemarket ? 'renewal_pipeline' : null;
     }
 }
