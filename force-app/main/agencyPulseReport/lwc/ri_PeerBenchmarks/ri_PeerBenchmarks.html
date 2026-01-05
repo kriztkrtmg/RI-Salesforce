@@ -4,39 +4,35 @@
             <h2 class="slds-text-heading_large">Peer Benchmarks</h2>
         </div>
         <template if:true={peerBenchmarksData}>
-            <div class="slds-grid slds-gutters slds-wrap slds-p-around_medium">
+            <div class="benchmark-grid">
                 <template for:each={peerBenchmarkItems} for:item="benchmark">
-                    <div class="slds-col slds-size_1-of-2" key={benchmark.key}>
-                        <div class="slds-card benchmark-card">
-                            <div class="slds-card__header slds-grid">
-                                <div class="slds-col">
-                                    <h2 class="slds-card__header-title">{benchmark.title}</h2>
+                    <div class="benchmark-card" key={benchmark.key}>
+                        <div class="benchmark-header">
+                            <h3 class="benchmark-title">{benchmark.title}</h3>
+                            <span class={benchmark.statusClass}>{benchmark.status}</span>
+                        </div>
+                        <div class="benchmark-body">
+                            <div class="comparison-container">
+                                <div class="comparison-item current">
+                                    <div class="comparison-value">{benchmark.currentValue}</div>
+                                    <div class="comparison-label">{snapShotMonth}</div>
                                 </div>
-                                <div class="slds-col slds-no-flex">
-                                    <span class={benchmark.statusClass}>{benchmark.status}</span>
-                                </div>
-                            </div>
-                            <div class="slds-card__body slds-card__body_inner">
-                                <div class="slds-grid slds-gutters slds-grid_align-center">
-                                    <div class="slds-col">
-                                        <div class="slds-text-heading_large">{benchmark.currentValue}</div>
-                                        <div class="slds-text-body_small slds-text-color_weak">September</div>
-                                    </div>
-                                    <div class="slds-col slds-no-flex benchmark-arrow">
+                                <div class="comparison-arrow">
+                                    <span class={benchmark.arrowClass}>
                                         <template if:true={benchmark.isAbove}>
-                                            <span class="slds-text-heading_large">&gt;</span>
+                                            &gt;
                                         </template>
                                         <template if:false={benchmark.isAbove}>
-                                            <span class="slds-text-heading_large">&lt;</span>
+                                            &lt;
                                         </template>
-                                    </div>
-                                    <div class="slds-col">
-                                        <div class="slds-text-heading_large">{benchmark.benchmarkValue}</div>
-                                        <div class="slds-text-body_small slds-text-color_weak">Benchmark</div>
-                                    </div>
+                                    </span>
                                 </div>
-                                <div class="slds-text-body_small slds-m-top_small slds-text-color_weak">{benchmark.description}</div>
+                                <div class="comparison-item benchmark">
+                                    <div class="comparison-value">{benchmark.benchmarkValue}</div>
+                                    <div class="comparison-label">Benchmark</div>
+                                </div>
                             </div>
+                            <div class="benchmark-description">{benchmark.description}</div>
                         </div>
                     </div>
                 </template>

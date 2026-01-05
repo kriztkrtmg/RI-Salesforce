@@ -1,81 +1,153 @@
 import { LightningElement, api } from 'lwc';
 
 export default class RiPeerBenchmarks extends LightningElement {
-    @api peerBenchmarksData;
     
-    get peerBenchmarkItems() {
-        if (!this.peerBenchmarksData) return [];
-        
-        const data = this.peerBenchmarksData;
-        const items = [];
-        
-        // Policies Per Customer
-        const policiesPerCust = data.policiesPerCustomer || 0;
-        const policiesBenchmark = data.benchmarkPoliciesPerCustomer || 0;
-        const isPoliciesAbove = policiesPerCust >= policiesBenchmark;
-        items.push({
+    peerBenchmarkItems = [];
+    snapShotMonth = ''; // Store the month String.
+
+    @api
+    set peerBenchmarksData(value) {
+        if (value) {
+            this.snapShotMonth = this.extractMonthFromDate(value.Snapshot_Date__c);
+            // Calculate personal/commercial split percentages properly
+            const personalCommercialSplit = this.calculatePersonalCommercialSplit(value);
+
+            const policiesPerCustomer = value.Policies_Per_Customer__c || 0;
+            const premiumPerCustomer = value.Premium_Per_Customer__c || 0;
+            const customerLongevity = value.Customer_Longevity__c || 0;
+
+            this.peerBenchmarkItems = [
+                this.buildPoliciesPerCustomerItem(policiesPerCustomer),
+                this.buildPremiumPerCustomerItem(premiumPerCustomer),
+                this.buildPersonalCommercialSplitItem(personalCommercialSplit),
+                this.buildCustomerLongevityItem(customerLongevity)
+            ]
+        }
+    }
+
+    get peerBenchmarksData() {
+        return this.peerBenchmarkItems;
+    }
+
+    extractMonthFromDate(dateString) {
+        const date = new Date(dateString);
+        const monthNames = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        return monthNames[date.getMonth()];
+    }
+
+    get snapShotMonth() {
+        return this.snapShotMonth;
+    }
+
+
+    /**
+     * Calculate personal/commercial split based on premium percentages
+     */
+    calculatePersonalCommercialSplit(value) {
+        const totalPremium = value.Total_Premium__c || 0;
+        const personalPremium = value.Personal_Premium__c || 0;
+        const commercialPremium = value.Commercial_Premium__c || 0;
+
+        if (totalPremium === 0) {
+            return '0/0';
+        }
+
+        const personalPremiumPercent = totalPremium > 0 ? (personalPremium / totalPremium) * 100 : 0;
+        const commercialPremiumPercent = totalPremium > 0 ? (commercialPremium / totalPremium) * 100 : 0;
+
+        const personalFormatted = personalPremiumPercent % 1 === 0 ? personalPremiumPercent.toFixed(0) : personalPremiumPercent.toFixed(1);
+        const commercialFormatted = commercialPremiumPercent.toFixed(2);
+
+        return `${personalFormatted}/${commercialFormatted}`;
+    }
+
+    /**
+     * Build Policies Per Customer benchmark item
+     */
+    buildPoliciesPerCustomerItem(value) {
+        const benchMark = 1.64;
+        const isAbove = value >= benchMark;
+        return {
             key: 'policiesPerCustomer',
             title: 'Policies Per Customer',
-            currentValue: policiesPerCust.toFixed(2),
-            benchmarkValue: policiesBenchmark.toFixed(2),
-            status: isPoliciesAbove ? 'ABOVE' : 'BELOW',
-            statusClass: isPoliciesAbove ? 'slds-badge slds-badge_success' : 'slds-badge slds-badge_warning',
-            isAbove: isPoliciesAbove,
+            currentValue: value.toFixed(2),
+            benchmarkValue: benchMark.toFixed(2),
+            status: isAbove ? 'ABOVE' : 'BELOW',
+            statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
+            arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
+            isAbove: isAbove,
             description: 'Average number of policies in force for each customer'
-        });
-        
-        // Premium Per Customer
-        const premiumPerCust = data.premiumPerCustomer || 0;
-        const premiumBenchmark = data.benchmarkPremiumPerCustomer || 0;
-        const isPremiumAbove = premiumPerCust >= premiumBenchmark;
-        items.push({
+        }
+    }
+
+    /**
+     * Build Premium Per Customer benchmark item
+     */
+    buildPremiumPerCustomerItem(value) {
+        const benchmark = 2400;
+        const isAbove = value >= benchmark;
+        return {
             key: 'premiumPerCustomer',
             title: 'Premium Per Customer',
-            currentValue: this.formatCurrency(premiumPerCust),
-            benchmarkValue: this.formatCurrency(premiumBenchmark),
-            status: isPremiumAbove ? 'ABOVE' : 'BELOW',
-            statusClass: isPremiumAbove ? 'slds-badge slds-badge_success' : 'slds-badge slds-badge_warning',
-            isAbove: isPremiumAbove,
-            description: 'Average PIF premium for each customer'
-        });
-        
-        // Personal/Commercial Split
-        const split = data.personalCommercialSplit || '0/0';
-        const splitBenchmark = data.benchmarkPersonalCommercialSplit || '80.9/19.1';
-        const personalPercent = parseFloat(split.split('/')[0]) || 0;
-        const benchmarkPersonal = parseFloat(splitBenchmark.split('/')[0]) || 0;
-        const isSplitAbove = personalPercent >= benchmarkPersonal;
-        items.push({
+            currentValue: this.formatCurrency(value),
+            benchmarkValue: this.formatCurrency(benchmark),
+            status: isAbove ? 'ABOVE' : 'BELOW',
+            statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
+            arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
+            isAbove: isAbove,
+            description: 'Average PIF (Policy In Force) premium for each customer'
+        }
+    }
+
+    /**
+     * Build Personal/Commercial Split benchmark item
+     */
+    buildPersonalCommercialSplitItem(value) {
+        const benchMark = '80.9/19.1';
+        const personalPercent = parseFloat(value.split('/')[0]) || 0;
+        const benchmarkPersonal = parseFloat(benchMark.split('/')[0]) || 0;
+        const isAbove = personalPercent >= benchmarkPersonal;
+        return {
             key: 'personalCommercialSplit',
             title: 'Personal / Commercial Split',
-            currentValue: split,
-            benchmarkValue: splitBenchmark,
-            status: isSplitAbove ? 'ABOVE' : 'BELOW',
-            statusClass: isSplitAbove ? 'slds-badge slds-badge_success' : 'slds-badge slds-badge_warning',
-            isAbove: isSplitAbove,
-            description: 'The ratio of personal and commercial policies based on premium. A ratio of 50/50 indicates a balanced book'
-        });
-        
-        // Customer Longevity
-        const longevity = data.customerLongevity || 0;
-        const longevityBenchmark = data.benchmarkLongevity || 0;
-        const isLongevityAbove = longevity >= longevityBenchmark;
-        items.push({
+            currentValue: value,
+            benchmarkValue: benchMark,
+            status: isAbove ? 'ABOVE' : 'BELOW',
+            statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
+            arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
+            isAbove: isAbove,
+            description: 'The ratio of personal and commercial policies based on premium.'
+        }
+    }
+
+    /**
+     * Build Customer Longevity benchmark item
+     */
+    buildCustomerLongevityItem(value) {
+        const benchMark = 3.10;
+        const isAbove = value >= benchMark;
+        return {
             key: 'customerLongevity',
             title: 'Customer Longevity',
-            currentValue: longevity.toFixed(2),
-            benchmarkValue: longevityBenchmark.toFixed(2),
-            status: isLongevityAbove ? 'ABOVE' : 'BELOW',
-            statusClass: isLongevityAbove ? 'slds-badge slds-badge_success' : 'slds-badge slds-badge_warning',
-            isAbove: isLongevityAbove,
+            currentValue: value.toFixed(2),
+            benchmarkValue: benchMark.toFixed(2),
+            status: isAbove ? 'ABOVE' : 'BELOW',
+            statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
+            arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
+            isAbove: isAbove,
             description: 'Average time (years) that a customer has been with your agency'
-        });
-        
-        return items;
+        }
     }
     
     formatCurrency(value) {
         if (!value) return '$0';
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(value);
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 0
+        }).format(value);
     }
 }

@@ -174,6 +174,7 @@ export default class RiAgencyLandingPage extends LightningElement {
                     return dateB - dateA; // descending order (latest first)
                 });
                 this.agencyHealthData = sortedRecords[0];
+                this.peerBenchmarksData = sortedRecords[0];
             }
 
             let snapshotDate = null;
@@ -211,76 +212,11 @@ export default class RiAgencyLandingPage extends LightningElement {
     }
 
     processAllSections() {
-        // this.processAgencyHealthData();
-        this.processPeerBenchmarksData();
         this.processCustomerDemographicsData();
         this.processBookOfBusinessData();
         this.processTrendsData();
         this.processDistributionTablesData();
         this.processAppendixData();
-    }
-
-    processAgencyHealthData() {
-        const m = this.branchMetrics || {};
-        this.agencyHealthData = {
-            newPolicies: m.New_Policies_Count__c || 0,
-            newPoliciesFormatted: this.formatNumber(m.New_Policies_Count__c || 0),
-            totalPolicies: m.Total_Active_Policies__c || 0,
-            totalPoliciesFormatted: this.formatNumber(m.Total_Active_Policies__c || 0),
-            cancelledPolicies: m.Cancelled_Policies__c || 0,
-            cancelledPoliciesFormatted: this.formatNumber(m.Cancelled_Policies__c || 0),
-            totalCustomers: m.Total_Customers__c || 0,
-            totalCustomersFormatted: this.formatNumber(m.Total_Customers__c || 0),
-            newCustomers: m.New_Customers_Count__c || 0,
-            newCustomersFormatted: this.formatNumber(m.New_Customers_Count__c || 0),
-            lostCustomers: m.Lost_Customers_Count__c || 0,
-            lostCustomersFormatted: this.formatNumber(m.Lost_Customers_Count__c || 0),
-            totalPremium: m.Total_Premium__c || 0,
-            totalPremiumFormatted: this.formatCurrency(m.Total_Premium__c || 0),
-            personalPremium: m.Personal_Premium__c || 0,
-            personalPremiumFormatted: this.formatCurrency(m.Personal_Premium__c || 0),
-            commercialPremium: m.Commercial_Premium__c || 0,
-            commercialPremiumFormatted: this.formatCurrency(m.Commercial_Premium__c || 0),
-            benefitsPremium: m.Benefits_Premium__c || 0,
-            benefitsPremiumFormatted: this.formatCurrency(m.Benefits_Premium__c || 0),
-            truckingPremium: m.Trucking_Premium__c || 0,
-            truckingPremiumFormatted: this.formatCurrency(m.Trucking_Premium__c || 0),
-            personalSplit: m.Personal_Split_Percentage__c || 0,
-            personalSplitFormatted: this.formatPercentage(m.Personal_Split_Percentage__c || 0),
-            commercialSplit: m.Commercial_Split_Percentage__c || 0,
-            commercialSplitFormatted: this.formatPercentage(m.Commercial_Split_Percentage__c || 0),
-            benefitsSplit: m.Benefits_Split_Percentage__c || 0,
-            benefitsSplitFormatted: this.formatPercentage(m.Benefits_Split_Percentage__c || 0),
-            truckingSplit: m.Trucking_Split_Percentage__c || 0,
-            truckingSplitFormatted: this.formatPercentage(m.Trucking_Split_Percentage__c || 0)
-        };
-    }
-
-    processPeerBenchmarksData() {
-        const m = this.branchMetrics || {};
-        
-        const totalPremium = m.Total_Premium__c || 0;
-        const personalPremium = m.Personal_Premium__c || 0;
-        const commercialPremium = m.Commercial_Premium__c || 0;
-        
-        const personalPremiumPercent = totalPremium > 0 ? (personalPremium / totalPremium) * 100 : 0;
-        const commercialPremiumPercent = totalPremium > 0 ? (commercialPremium / totalPremium) * 100 : 0;
-        
-        const personalFormatted = personalPremiumPercent % 1 === 0 
-            ? personalPremiumPercent.toFixed(0) 
-            : personalPremiumPercent.toFixed(1);
-        const commercialFormatted = commercialPremiumPercent.toFixed(2);
-        
-        this.peerBenchmarksData = {
-            policiesPerCustomer: m.Policies_Per_Customer__c || 0,
-            benchmarkPoliciesPerCustomer: 1.64,
-            premiumPerCustomer: m.Premium_Per_Customer__c || 0,
-            benchmarkPremiumPerCustomer: 2401,
-            personalCommercialSplit: `${personalFormatted}/${commercialFormatted}`,
-            benchmarkPersonalCommercialSplit: '80.9/19.1',
-            customerLongevity: m.Customer_Longevity__c || 0,
-            benchmarkLongevity: 3.10
-        };
     }
 
     processCustomerDemographicsData() {
