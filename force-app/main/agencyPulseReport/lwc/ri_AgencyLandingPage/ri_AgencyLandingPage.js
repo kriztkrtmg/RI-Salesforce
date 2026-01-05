@@ -12,7 +12,6 @@ import getBranchForUser from '@salesforce/apex/RI_AgencyPulseReportController.ge
 import getLatestSnapshotDate from '@salesforce/apex/RI_AgencyPulseReportController.getLatestSnapshotDate';
 import getBranchMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetrics';
 import getDistributionSnapshots from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionSnapshots';
-import getTrendData from '@salesforce/apex/RI_AgencyPulseReportController.getTrendData';
 import getDistributionByCarrierLOBState from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionByCarrierLOBState';
 import getBranchMetricRecords from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetricRecords';
 import getBranchDemoGraphics from '@salesforce/apex/RI_AgencyPulseReportController.getBranchDemoGraphics';
@@ -47,7 +46,6 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track peerBenchmarksData = {};
     @track customerDemographicsData = [];
     @track bookOfBusinessData = {};
-    @track trendsData = {};
     @track distributionTablesData = {};
     @track appendixData = {};
 
@@ -191,6 +189,7 @@ export default class RiAgencyLandingPage extends LightningElement {
                 });
                 this.agencyHealthData = sortedRecords[0];
                 this.peerBenchmarksData = sortedRecords[0];
+                this.trendData = sortedRecords;
             }
 
             let snapshotDate = null;
@@ -199,13 +198,12 @@ export default class RiAgencyLandingPage extends LightningElement {
             });
            
             // Load all data in parallel
-            const [metrics, lobSnapshots, carrierSnapshots, stateSnapshots, allSnapshots, trends] = await Promise.all([
+            const [metrics, lobSnapshots, carrierSnapshots, stateSnapshots, allSnapshots] = await Promise.all([
                 getBranchMetrics({ branchName, snapshotDate }),
                 getDistributionSnapshots({ branchName, dimensionType: 'LOB', snapshotDate }),
                 getDistributionSnapshots({ branchName, dimensionType: 'Carrier', snapshotDate }),
                 getDistributionSnapshots({ branchName, dimensionType: 'State', snapshotDate }),
-                getDistributionByCarrierLOBState({ branchName, snapshotDate }),
-                getTrendData({ branchName, monthsBack: 12 })
+                getDistributionByCarrierLOBState({ branchName, snapshotDate })
             ]);
             
             this.branchMetrics = metrics;
@@ -215,7 +213,6 @@ export default class RiAgencyLandingPage extends LightningElement {
                 state: stateSnapshots || [],
                 all: allSnapshots || []
             };
-            this.trendData = trends || [];
             
             // Process data for each section
             this.processAllSections();
@@ -241,7 +238,6 @@ export default class RiAgencyLandingPage extends LightningElement {
 
     processAllSections() {
         this.processBookOfBusinessData();
-        this.processTrendsData();
         this.processDistributionTablesData();
         this.processAppendixData();
     }
@@ -304,47 +300,6 @@ export default class RiAgencyLandingPage extends LightningElement {
                 Rewritten_Policies_Count__c: this.formatNumber(m.Rewritten_Policies_Count__c || 0),
                 Cancelled_Policies__c: this.formatNumber(m.Cancelled_Policies__c || 0)
             }
-        };
-    }
-
-    processTrendsData() {
-        if (!this.trendData || this.trendData.length === 0) {
-            this.trendsData = {
-                trendData: [],
-                labels: [],
-                totalCustomers: [],
-                lostCustomers: [],
-                totalPolicies: [],
-                totalPremium: []
-            };
-            return;
-        }
-        
-        // Filter out entries with invalid dates and map the data
-        const validData = this.trendData.filter(d => d.Snapshot_Date__c);
-        
-        if (validData.length === 0) {
-            this.trendsData = {
-                trendData: [],
-                labels: [],
-                totalCustomers: [],
-                lostCustomers: [],
-                totalPolicies: [],
-                totalPremium: []
-            };
-            return;
-        }
-        
-        this.trendsData = {
-            trendData: validData,
-            labels: validData.map(d => {
-                const date = new Date(d.Snapshot_Date__c);
-                return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-            }),
-            totalCustomers: validData.map(d => d.Total_Customers__c || 0),
-            lostCustomers: validData.map(d => d.Lost_Customers_Count__c || 0),
-            totalPolicies: validData.map(d => d.Total_Active_Policies__c || 0),
-            totalPremium: validData.map(d => d.Total_Annualized_Premium__c || 0)
         };
     }
 
