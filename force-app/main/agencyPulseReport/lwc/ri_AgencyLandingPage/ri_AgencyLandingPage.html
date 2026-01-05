@@ -19,7 +19,7 @@
                     onclick={handleOpenTimePeriodModal}
                     class="slds-m-left_x-small">
                 </lightning-button>
-                <c-ri-_-export-pdf
+                <!-- <c-ri-_-export-pdf
                     selected-branch={selectedBranch}
                     selected-agency={selectedAgency}
                     selected-date={selectedDate}
@@ -30,7 +30,7 @@
                     trends-data={trendsData}
                     distribution-tables-data={distributionTablesData}
                     appendix-data={appendixData}>
-                </c-ri-_-export-pdf>
+                </c-ri-_-export-pdf> -->
             </div>
         </div>
 
@@ -72,6 +72,8 @@
                 <!-- Customer Demographics -->
                 <c-ri-_-customer-demographics
                     customer-demographics-data={customerDemographicsData}
+                    period-type={selectedPeriodType}
+                    period-value={selectedPeriodValue}
                     chart-library-loaded={chartLibraryLoaded}>
                 </c-ri-_-customer-demographics>
 

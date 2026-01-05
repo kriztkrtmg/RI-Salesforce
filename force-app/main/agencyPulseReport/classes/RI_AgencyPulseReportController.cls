@@ -137,6 +137,81 @@ public with sharing class RI_AgencyPulseReportController {
         }
     }
 
+    @AuraEnabled(cacheable=true)
+    public static List<Branch_Metric__c> getBranchDemoGraphics(
+        String branchName,
+        String periodType,
+        String periodValue
+    ) {
+        List<Branch_Metric__c> branchMetricRecords = new List<Branch_Metric__c>();
+        try {
+            // Build the date filter based on period type and value
+            String dateFilter = RI_AgencyPulseReportQueryHelper.buildDemographicDateFilter(periodType, periodValue);
+
+            // Build the main query
+            String query =
+                'SELECT Id, Agency__c, Branch_Name__c, ' +
+                'Benefits_Customer__c, ' +
+                'Benefits_Policies_Count__c, ' +
+                'Benefits_Premium__c, ' +
+                'Benefits_Split_Percentage__c, ' +
+                'Cancelled_Policies__c, ' +
+                'Commercial_Customer__c, ' +
+                'Commercial_Policies_Count__c, ' +
+                'Commercial_Premium__c, ' +
+                'Commercial_Split_Percentage__c, ' +
+                'Customer_Longevity__c, ' +
+                'Customer_Retention_Rate__c, ' +
+                'Customers_With_Email__c, ' +
+                'Daily_Cancelled_Policies__c, ' +
+                'Daily_Lost_Customers__c, ' +
+                'Daily_New_Customers__c, ' +
+                'Daily_New_Policies__c, ' +
+                'Daily_Renewed_Policies__c, ' +
+                'Daily_Retained_Customers__c, ' +
+                'Daily_Rewritten_Policies__c, ' +
+                'Lost_Customers_Count__c, ' +
+                'New_Customers_Count__c, ' +
+                'New_Policies_Count__c, ' +
+                'Personal_Customer__c, ' +
+                'Personal_Policies_Count__c, ' +
+                'Personal_Premium__c, ' +
+                'Personal_Split_Percentage__c, ' +
+                'Policies_Per_Customer__c, ' +
+                'Premium_Per_Customer__c, ' +
+                'Premium_Per_Policy__c, ' +
+                'Renew_Policies_Count__c, ' +
+                'Retained_Customers_Count__c, ' +
+                'Rewritten_Policies_Count__c, ' +
+                'Snapshot_Date__c, ' +
+                'Total_Active_Policies__c, ' +
+                'Total_Annualized_Premium__c, ' +
+                'Total_Customers__c, ' +
+                'Total_Premium__c, ' +
+                'Trucking_Customer__c, ' +
+                'Trucking_Policies_Count__c, ' +
+                'Trucking_Premium__c, ' +
+                'Trucking_Split_Percentage__c ' +
+                'FROM Branch_Metric__c ' +
+                'WHERE Is_TestData__c = false';
+
+            // Add branch filter if provided
+            if (String.isNotBlank(branchName)) {
+                query += ' AND Branch_Name__c = :branchName';
+            }
+
+            // Add date filter
+            if (String.isNotBlank(dateFilter)) {
+                query += ' AND ' + dateFilter;
+            }
+            query += ' ORDER BY Snapshot_Date__c ASC';
+            branchMetricRecords = Database.query(query);
+            return branchMetricRecords;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching branch metric records: ' + e.getMessage());
+        }
+    }
+
     /**
      * @description Get latest snapshot date for a branch and/or agency
      * @param branchName Branch name to get latest snapshot for (optional)

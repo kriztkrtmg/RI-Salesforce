@@ -162,4 +162,132 @@ public with sharing class RI_AgencyPulseReportQueryHelper {
     private static String formatDateForSOQL(Date d) {
         return String.valueOf(d);
     }
+
+    /**
+     * @description Build date filter for demographic comparison - gets 2 records max:
+     * End of previous period and end of current period
+     * @param periodType Type of period (Monthly, Quarterly, Yearly)
+     * @param periodValue Value of the period (month name, quarter range, or year)
+     * @return SOQL date filter string
+     */
+    public static String buildDemographicDateFilter(String periodType, String periodValue) {
+        Date today = Date.today();
+        Integer currentYear = today.year();
+        if (periodType == 'Monthly') {
+            return buildDemographicMonthlyFilter(periodValue, currentYear, today);
+        } else if (periodType == 'Quarterly') {
+            return buildDemographicQuarterlyFilter(periodValue, currentYear, today);
+        } else if (periodType == 'Yearly') {
+            return buildDemographicYearlyFilter(periodValue, today);
+        }
+        return '';
+    }
+
+    private static String buildDemographicMonthlyFilter(String monthName, Integer year, Date today) {
+        Integer month = getMonthNumber(monthName);
+        if (month == null)
+            return '';
+
+        List<Date> targetDates = new List<Date>();
+
+        // Previous month end date
+        Integer prevMonth = month - 1;
+        Integer prevYear = year;
+        if (prevMonth == 0) {
+            prevMonth = 12;
+            prevYear = year - 1;
+        }
+        Date prevMonthEnd = Date.newInstance(prevYear, prevMonth, Date.daysInMonth(prevYear, prevMonth));
+        targetDates.add(prevMonthEnd);
+
+        // Current month end date (or today if month is not complete)
+        Date currentMonthEnd = Date.newInstance(year, month, Date.daysInMonth(year, month));
+        Boolean isCurrentMonth = (month == today.month() && year == today.year());
+        Boolean monthNotComplete = (today < currentMonthEnd);
+
+        if (isCurrentMonth && monthNotComplete) {
+            targetDates.add(today);
+        } else {
+            targetDates.add(currentMonthEnd);
+        }
+
+        // Build IN clause for the 2 dates
+        List<String> dateStrings = new List<String>();
+        for (Date d : targetDates) {
+            dateStrings.add(formatDateForSOQL(d));
+        }
+
+        return 'Snapshot_Date__c IN (' + String.join(dateStrings, ',') + ')';
+    }
+
+    private static String buildDemographicQuarterlyFilter(String quarterValue, Integer year, Date today) {
+        List<Integer> months = getQuarterMonths(quarterValue);
+        if (months == null || months.isEmpty())
+            return '';
+
+        List<Date> targetDates = new List<Date>();
+
+        // Get last month of previous quarter
+        Integer firstMonthOfQuarter = months[0];
+        Integer prevQuarterLastMonth = firstMonthOfQuarter - 1;
+        Integer prevYear = year;
+        if (prevQuarterLastMonth == 0) {
+            prevQuarterLastMonth = 12;
+            prevYear = year - 1;
+        }
+        Date prevQuarterEnd = Date.newInstance(
+            prevYear,
+            prevQuarterLastMonth,
+            Date.daysInMonth(prevYear, prevQuarterLastMonth)
+        );
+        targetDates.add(prevQuarterEnd);
+
+        // Get last month of current quarter
+        Integer lastMonthOfQuarter = months[months.size() - 1];
+        Date currentQuarterEnd = Date.newInstance(year, lastMonthOfQuarter, Date.daysInMonth(year, lastMonthOfQuarter));
+
+        // Check if we're currently IN this quarter and the quarter hasn't ended yet
+        Boolean isCurrentYear = (year == today.year());
+        Boolean isInQuarter = (today.month() >= firstMonthOfQuarter && today.month() <= lastMonthOfQuarter);
+        Boolean quarterNotComplete = (today < currentQuarterEnd);
+
+        if (isCurrentYear && isInQuarter && quarterNotComplete) {
+            targetDates.add(today);
+        } else {
+            targetDates.add(currentQuarterEnd);
+        }
+
+        // Build IN clause for the 2 dates
+        List<String> dateStrings = new List<String>();
+        for (Date d : targetDates) {
+            dateStrings.add(formatDateForSOQL(d));
+        }
+
+        return 'Snapshot_Date__c IN (' + String.join(dateStrings, ',') + ')';
+    }
+
+    private static String buildDemographicYearlyFilter(String yearValue, Date today) {
+        Integer year = Integer.valueOf(yearValue);
+        List<Date> targetDates = new List<Date>();
+
+        // Previous year end date (December 31)
+        Date prevYearEnd = Date.newInstance(year - 1, 12, 31);
+        targetDates.add(prevYearEnd);
+
+        // Current year end date (or today if year is not complete)
+        if (year == today.year()) {
+            targetDates.add(today);
+        } else {
+            Date currentYearEnd = Date.newInstance(year, 12, 31);
+            targetDates.add(currentYearEnd);
+        }
+
+        // Build IN clause for the 2 dates
+        List<String> dateStrings = new List<String>();
+        for (Date d : targetDates) {
+            dateStrings.add(formatDateForSOQL(d));
+        }
+
+        return 'Snapshot_Date__c IN (' + String.join(dateStrings, ',') + ')';
+    }
 }

@@ -11,7 +11,6 @@ export default class RiAgencyHealth extends LightningElement {
     }
 
     set agencyHealthData(value) {
-        console.log('Agency Health Data value', value);
         if (value) {
             this.recordData = {
                 newPolicies: value?.New_Policies_Count__c ?? 0,
@@ -45,7 +44,6 @@ export default class RiAgencyHealth extends LightningElement {
                 truckingSplit: value?.Trucking_Split_Percentage__c ?? 0,
                 truckingSplitFormatted: this.formatPercentage(value?.Trucking_Split_Percentage__c ?? 0),
             }
-            console.log('Agency Health Data recordData', this.recordData);
         }
     }
 

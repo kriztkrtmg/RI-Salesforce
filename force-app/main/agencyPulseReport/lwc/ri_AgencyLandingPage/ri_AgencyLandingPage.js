@@ -15,6 +15,7 @@ import getDistributionSnapshots from '@salesforce/apex/RI_AgencyPulseReportContr
 import getTrendData from '@salesforce/apex/RI_AgencyPulseReportController.getTrendData';
 import getDistributionByCarrierLOBState from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionByCarrierLOBState';
 import getBranchMetricRecords from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetricRecords';
+import getBranchDemoGraphics from '@salesforce/apex/RI_AgencyPulseReportController.getBranchDemoGraphics';
 
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_ID from '@salesforce/user/Id';
@@ -44,7 +45,7 @@ export default class RiAgencyLandingPage extends LightningElement {
     // Processed data for child components
     @track agencyHealthData = {};
     @track peerBenchmarksData = {};
-    @track customerDemographicsData = {};
+    @track customerDemographicsData = [];
     @track bookOfBusinessData = {};
     @track trendsData = {};
     @track distributionTablesData = {};
@@ -161,6 +162,21 @@ export default class RiAgencyLandingPage extends LightningElement {
     async loadData() {
         if (!this.selectedBranch || !this.selectedPeriodType || !this.selectedPeriodValue) return;
         this.loading = true;
+
+        try {
+            await Promise.all([
+                this.loadBranchMetrics(),
+                this.loadDemoGraphics()
+            ]);
+            this.processAllSections();
+        } catch (error) {
+            this.showError('Error loading data', error.body?.message || error.message);
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    async loadBranchMetrics() {
         try {
             const branchName = (this.selectedBranch && this.selectedBranch.trim()) || null;
             const periodType = this.selectedPeriodType;
@@ -211,36 +227,23 @@ export default class RiAgencyLandingPage extends LightningElement {
         }
     }
 
+    async loadDemoGraphics() {
+        try {
+            const branchName = (this.selectedBranch && this.selectedBranch.trim()) || null;
+            const periodType = this.selectedPeriodType;
+            const periodValue = this.selectedPeriodValue;
+            const demoGraphics = await getBranchDemoGraphics({ branchName, periodType, periodValue });
+            this.customerDemographicsData = demoGraphics;
+        } catch (error) {
+            this.showError('Error loading demo graphics', error.body?.message || error.message);
+        }
+    }
+
     processAllSections() {
-        this.processCustomerDemographicsData();
         this.processBookOfBusinessData();
         this.processTrendsData();
         this.processDistributionTablesData();
         this.processAppendixData();
-    }
-
-    processCustomerDemographicsData() {
-        const m = this.branchMetrics || {};
-        this.customerDemographicsData = {
-            added: m.New_Customers_Count__c || 0,
-            lost: m.Lost_Customers_Count__c || 0,
-            retained: m.Retained_Customers_Count__c || 0,
-            retainedFormatted: this.formatNumber(m.Retained_Customers_Count__c || 0),
-            policiesPerCustomer: m.Policies_Per_Customer__c || 0,
-            premiumPerCustomer: m.Premium_Per_Customer__c || 0,
-            premiumPerCustomerFormatted: this.formatCurrency(m.Premium_Per_Customer__c || 0),
-            premiumPerPolicy: m.Premium_Per_Policy__c || 0,
-            premiumPerPolicyFormatted: this.formatCurrency(m.Premium_Per_Policy__c || 0),
-            customerLongevity: m.Customer_Longevity__c || 0,
-            customersWithEmail: m.Customers_With_Email__c || 0,
-            customersWithEmailFormatted: this.formatNumber(m.Customers_With_Email__c || 0),
-            retentionRate: m.Customer_Retention_Rate__c || 0,
-            retentionRateFormatted: this.formatPercentage(m.Customer_Retention_Rate__c || 0),
-            personalCustomers: m.Personal_Customer__c || 0,
-            personalCustomersFormatted: this.formatNumber(m.Personal_Customer__c || 0),
-            commercialCustomers: m.Commercial_Customer__c || 0,
-            commercialCustomersFormatted: this.formatNumber(m.Commercial_Customer__c || 0)
-        };
     }
 
     processBookOfBusinessData() {

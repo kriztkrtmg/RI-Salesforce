@@ -3,71 +3,57 @@
         <div class="section-header">
             <h2 class="slds-text-heading_large">Customer Demographics</h2>
         </div>
-        <template if:true={customerDemographicsData}>
-            <div class="slds-p-around_medium">
+        <template if:true={latestData}>
+            <div class="demographics-content">
                 <!-- Customer Retention Chart -->
-                <div class="slds-card slds-m-bottom_medium">
-                    <div class="slds-card__header">
-                        <h2 class="slds-card__header-title">Customer Retention</h2>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Customer Retention</h2>
                     </div>
-                    <div class="slds-card__body slds-card__body_inner">
+                    <div class="chart-body">
                         <div data-id="customerRetentionChart" class="customer-retention-chart"></div>
                     </div>
                 </div>
 
                 <!-- Customer Metrics Table -->
-                <div class="slds-card">
-                    <div class="slds-card__header">
-                        <h2 class="slds-card__header-title">Customer Metrics</h2>
-                    </div>
-                    <div class="slds-card__body slds-card__body_inner">
-                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
-                            <thead>
-                                <tr class="slds-line-height_reset">
-                                    <th scope="col">Metric</th>
-                                    <th scope="col">Value</th>
+                <div class="metrics-body">
+                    <table class="metrics-table">
+                        <thead>
+                            <tr>
+                                <th class="metric-name-header">Metric</th>
+                                <template if:true={hasComparisonData}>
+                                    <th class="metric-value-header">{previousPeriodLabel}</th>
+                                </template>
+                                <th class="metric-value-header">{currentPeriodLabel}</th>
+                                <template if:true={hasComparisonData}>
+                                    <th class="metric-value-header">Change</th>
+                                </template>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={tableRows} for:item="row">
+                                <tr key={row.label} class="metric-row">
+                                    <td class="metric-name">{row.label}</td>
+                                    <template if:true={hasComparisonData}>
+                                        <td class="metric-value">{row.previousValue}</td>
+                                    </template>
+                                    <td class="metric-value">{row.currentValue}</td>
+                                    <template if:true={hasComparisonData}>
+                                        <td class="metric-change">
+                                            <div class="change-container">
+                                                <span class={row.trendClass}>{row.changeValue}</span>
+                                                <lightning-icon 
+                                                    icon-name={row.trendIcon} 
+                                                    size="xx-small" 
+                                                    class={row.trendClass}>
+                                                </lightning-icon>
+                                            </div>
+                                        </td>
+                                    </template>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Average Policies Per Customer</td>
-                                    <td>{customerDemographicsData.policiesPerCustomer}</td>
-                                </tr>
-                                <tr>
-                                    <td>Average Premium Per Customer</td>
-                                    <td>{customerDemographicsData.premiumPerCustomerFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Average Premium Per Policy</td>
-                                    <td>{customerDemographicsData.premiumPerPolicyFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Customer Longevity (years)</td>
-                                    <td>{customerDemographicsData.customerLongevity}</td>
-                                </tr>
-                                <tr>
-                                    <td>Customers With Email Addresses</td>
-                                    <td>{customerDemographicsData.customersWithEmailFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Retained</td>
-                                    <td>{customerDemographicsData.retainedFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Retention Rate</td>
-                                    <td>{customerDemographicsData.retentionRateFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Customers With Personal Policies</td>
-                                    <td>{customerDemographicsData.personalCustomersFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Customers With Commercial Policies</td>
-                                    <td>{customerDemographicsData.commercialCustomersFormatted}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                            </template>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </template>
