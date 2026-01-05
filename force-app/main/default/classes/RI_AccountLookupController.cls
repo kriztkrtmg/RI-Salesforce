@@ -1,7 +1,7 @@
 /**
  * @description Controller class for Account Lookup with Create LWC component.
  *              Provides search functionality for accounts with SOSL.
- * @author Renegade Insurance
+ * @author Ranjan Koirala
  */
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_AccountLookupController {
@@ -46,10 +46,11 @@ public with sharing class RI_AccountLookupController {
     /**
      * @description Searches for accounts matching the search term using SOQL LIKE
      * @param searchTerm The search term to find accounts
+     * @param offset The number of records to skip (for pagination)
      * @return List of matching Account records filtered by eligible record types
      */
     @AuraEnabled(cacheable=true)
-    public static List<Account> searchAccounts(String searchTerm) {
+    public static List<Account> searchAccounts(String searchTerm, Integer offset) {
         if (String.isBlank(searchTerm) || searchTerm.length() < 2) {
             return new List<Account>();
         }
@@ -57,6 +58,9 @@ public with sharing class RI_AccountLookupController {
         try {
             String sanitizedTerm = String.escapeSingleQuotes(searchTerm);
             String likePattern = '%' + sanitizedTerm + '%';
+
+            // Ensure offset is valid (non-negative)
+            Integer validOffset = (offset != null && offset >= 0) ? offset : 0;
 
             String query =
                 'SELECT ' +
@@ -67,7 +71,9 @@ public with sharing class RI_AccountLookupController {
                 ' AND ' +
                 RECORD_TYPE_FILTER +
                 ' WITH USER_MODE ORDER BY Name LIMIT ' +
-                MAX_RESULTS;
+                MAX_RESULTS +
+                ' OFFSET ' +
+                validOffset;
 
             return Database.query(query);
         } catch (Exception e) {
