@@ -3040,6 +3040,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Carrier_Attribute__c.Additional_Qualifier_c__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Carrier_Attribute__c.Agency_Height_Appointment__c</field>
         <readable>true</readable>
     </fieldPermissions>

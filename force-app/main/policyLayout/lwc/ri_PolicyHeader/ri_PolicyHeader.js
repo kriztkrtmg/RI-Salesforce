@@ -1201,4 +1201,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             VRNA__Policy_Issuing_State_picklist__c: getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD)
         };
     }
+
+    // Get pipeline type for Mark as Lost modal - set to 'renewal_pipeline' for Remarket policies
+    get markAsLostPipelineType() {
+        return this.isRemarket ? 'renewal_pipeline' : null;
+    }
 }
