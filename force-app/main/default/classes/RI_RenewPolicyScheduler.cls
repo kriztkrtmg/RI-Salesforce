@@ -149,10 +149,10 @@ public class RI_RenewPolicyScheduler implements Database.Batchable<sObject>, Dat
     /**
      * @description Tracks policies that failed during cloning due to exceptions
      * @param policies List of policies that failed
-     * @param exception The exception that occurred
+     * @param ex The exception that occurred
      */
-    private void trackCloningExceptionFailures(List<VRNA__Policy__c> policies, Exception exception) {
-        String errorMessage = 'Cloning service error: ' + exception.getMessage();
+    private void trackCloningExceptionFailures(List<VRNA__Policy__c> policies, Exception ex) {
+        String errorMessage = 'Cloning service error: ' + ex.getMessage();
         for (VRNA__Policy__c policy : policies) {
             failedPolicies.add(new PolicyProcessingResult(policy.Id, policy.Name, errorMessage));
         }
@@ -400,64 +400,54 @@ public class RI_RenewPolicyScheduler implements Database.Batchable<sObject>, Dat
             Integer totalCreated,
             List<PolicyProcessingResult> failedPoliciesList
         ) {
-            StringBuilder report = new StringBuilder();
-            report.append('<html><body>');
-            report.append('<h2>Renewal Shell Creation Report</h2>');
-            report.append('<p><strong>Job Summary:</strong></p>');
-            report.append('<ul>');
-            report.append('<li><strong>Total Policies Processed:</strong> ').append(totalExpected).append('</li>');
-            report.append('<li><strong>Renewal Shells Created:</strong> ').append(totalCreated).append('</li>');
-            report.append('<li><strong>Renewal Shells Not Created:</strong> ')
-                .append(failedPoliciesList.size())
-                .append('</li>');
-            report.append('<li><strong>Success Rate:</strong> ')
-                .append(totalExpected > 0 ? String.valueOf((totalCreated * 100) / totalExpected) : '0')
-                .append('%</li>');
-            report.append('</ul>');
+            String report = '<html><body>';
+            report += '<h2>Renewal Shell Creation Report</h2>';
+            report += '<p><strong>Job Summary:</strong></p>';
+            report += '<ul>';
+            report += '<li><strong>Total Policies Processed:</strong> ' + totalExpected + '</li>';
+            report += '<li><strong>Renewal Shells Created:</strong> ' + totalCreated + '</li>';
+            report += '<li><strong>Renewal Shells Not Created:</strong> ' + failedPoliciesList.size() + '</li>';
+            report +=
+                '<li><strong>Success Rate:</strong> ' +
+                (totalExpected > 0 ? String.valueOf((totalCreated * 100) / totalExpected) : '0') +
+                '%</li>';
+            report += '</ul>';
 
             if (!failedPoliciesList.isEmpty()) {
-                appendFailedPoliciesTable(report, failedPoliciesList);
+                report = appendFailedPoliciesTable(report, failedPoliciesList);
             } else {
-                report.append('<p><strong>All renewal shells were created successfully!</strong></p>');
+                report += '<p><strong>All renewal shells were created successfully!</strong></p>';
             }
 
-            report.append('</body></html>');
-            return report.toString();
+            report += '</body></html>';
+            return report;
         }
 
         /**
          * @description Appends the failed policies table to the report
-         * @param report StringBuilder to append to
+         * @param report String to append to
          * @param failedPoliciesList List of failed policies
+         * @return String with table appended
          */
-        private void appendFailedPoliciesTable(StringBuilder report, List<PolicyProcessingResult> failedPoliciesList) {
-            String baseUrl = URL.getSalesforceBaseUrl().toExternalForm();
-            report.append('<h3>Policies Where Renewal Shells Were Not Created:</h3>');
-            report.append('<table border="1" cellpadding="5" cellspacing="0" style="border-collapse: collapse;">');
-            report.append('<tr style="background-color: #f0f0f0;">');
-            report.append('<th>Policy ID</th>');
-            report.append('<th>Policy Name/Number</th>');
-            report.append('<th>Reason</th>');
-            report.append('</tr>');
+        private String appendFailedPoliciesTable(String report, List<PolicyProcessingResult> failedPoliciesList) {
+            String baseUrl = URL.getOrgDomainUrl().toExternalForm();
+            report += '<h3>Policies Where Renewal Shells Were Not Created:</h3>';
+            report += '<table border="1" cellpadding="5" cellspacing="0" style="border-collapse: collapse;">';
+            report += '<tr style="background-color: #f0f0f0;">';
+            report += '<th>Policy ID</th>';
+            report += '<th>Policy Name/Number</th>';
+            report += '<th>Reason</th>';
+            report += '</tr>';
 
             for (PolicyProcessingResult result : failedPoliciesList) {
-                report.append('<tr>');
-                report.append('<td><a href="')
-                    .append(baseUrl)
-                    .append('/')
-                    .append(result.policyId)
-                    .append('">')
-                    .append(result.policyId)
-                    .append('</a></td>');
-                report.append('<td>')
-                    .append(String.isNotBlank(result.policyName) ? result.policyName : 'N/A')
-                    .append('</td>');
-                report.append('<td>')
-                    .append(String.isNotBlank(result.reason) ? result.reason : 'Unknown error')
-                    .append('</td>');
-                report.append('</tr>');
+                report += '<tr>';
+                report += '<td><a href="' + baseUrl + '/' + result.policyId + '">' + result.policyId + '</a></td>';
+                report += '<td>' + (String.isNotBlank(result.policyName) ? result.policyName : 'N/A') + '</td>';
+                report += '<td>' + (String.isNotBlank(result.reason) ? result.reason : 'Unknown error') + '</td>';
+                report += '</tr>';
             }
-            report.append('</table>');
+            report += '</table>';
+            return report;
         }
     }
 
