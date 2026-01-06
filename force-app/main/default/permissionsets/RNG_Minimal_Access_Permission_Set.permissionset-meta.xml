@@ -13529,6 +13529,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Branch_Metric__c.IsLatestDate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Branch_Metric__c.IsLatestLastMonth__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Branch_Metric__c.Lost_Customers_Count__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -13679,6 +13689,21 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Branch_Metric__c.Daily_Total_Active_Policies__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Branch_Metric__c.Daily_Total_Customers__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Branch_Metric__c.Daily_Total_Premium__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Distribution_Snapshot__c.Account_Distribution_Percentage__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -13725,6 +13750,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Distribution_Snapshot__c.Is_TestData__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Distribution_Snapshot__c.IsLatestDate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Distribution_Snapshot__c.IsLatestLastMonth__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
