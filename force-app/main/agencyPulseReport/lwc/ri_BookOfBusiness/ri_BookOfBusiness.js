@@ -353,8 +353,8 @@ export default class RiBookOfBusiness extends LightningElement {
                             boxWidth: 15,
                             padding: 10,
                             font: {
-                                size: 11,
-                                family: 'Arial'
+                                size: 14,
+                                family: 'sans-serif'
                             },
                             generateLabels: (chart) => {
                                 const data = chart.data;

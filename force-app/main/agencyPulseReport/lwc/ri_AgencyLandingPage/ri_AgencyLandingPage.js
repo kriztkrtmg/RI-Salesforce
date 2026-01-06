@@ -9,13 +9,9 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import CHARTJS from '@salesforce/resourceUrl/chartjs';
 import getAvailableBranches from '@salesforce/apex/RI_AgencyPulseReportController.getAvailableBranches';
 import getBranchForUser from '@salesforce/apex/RI_AgencyPulseReportController.getBranchForUser';
-import getLatestSnapshotDate from '@salesforce/apex/RI_AgencyPulseReportController.getLatestSnapshotDate';
-import getBranchMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetrics';
-import getDistributionSnapshots from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionSnapshots';
-import getDistributionByCarrierLOBState from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionByCarrierLOBState';
 import getBranchMetricRecords from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetricRecords';
 import getComparisonMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getComparisonMetrics';
-import getDistributionSnapshotsReady from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionSnapshotsReady';
+import getDistributionSnapshots from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionSnapshots';
 
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_ID from '@salesforce/user/Id';
@@ -33,7 +29,6 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track selectedPeriodValue = '';
     
     // Raw data
-    @track branchMetrics = null;
     @track distributionSnapshots = {};
     @track trendData = [];
     
@@ -41,8 +36,6 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track agencyHealthData = {};
     @track peerBenchmarksData = {};
     @track comparisonData = [];
-    @track bookOfBusinessData = {};
-    @track distributionTablesData = {};
     @track appendixData = {};
 
     userId = USER_ID;
@@ -163,7 +156,6 @@ export default class RiAgencyLandingPage extends LightningElement {
                 this.loadCompareMetrics(),
                 this.loadDistributionSnapshots()
             ]);
-            this.processAllSections();
         } catch (error) {
             this.showError('Error loading data', error.body?.message || error.message);
         } finally {
@@ -189,10 +181,6 @@ export default class RiAgencyLandingPage extends LightningElement {
                 this.appendixData = sortedRecords[0];
                 this.trendData = sortedRecords;
             }
-            
-            // Process data for each section
-            this.processAllSections();
-            
         } catch (error) {
             this.showError('Error loading data', error.body?.message || error.message);
         } finally {
@@ -217,116 +205,11 @@ export default class RiAgencyLandingPage extends LightningElement {
             const branchName = (this.selectedBranch && this.selectedBranch.trim()) || null;
             const periodType = this.selectedPeriodType;
             const periodValue = this.selectedPeriodValue;
-            const dataSet = await getDistributionSnapshotsReady({ branchName, periodType, periodValue });
+            const dataSet = await getDistributionSnapshots({ branchName, periodType, periodValue });
             this.distributionSnapshots = dataSet;
         } catch (error) {
             this.showError('Error loading distribution snapshots', error.body?.message || error.message);
         }
-    }
-
-    processAllSections() {
-        // this.processDistributionTablesData();
-        this.processAppendixData();
-    }
-
-    processDistributionTablesData() {
-        const formatDistributionItem = (item) => ({
-            ...item,
-            Policy_Distribution_Percentage__c_Formatted: this.formatPercentage(item.Policy_Distribution_Percentage__c || 0),
-            Policy_Count__c_Formatted: this.formatNumber(item.Policy_Count__c || 0),
-            Annualized_Premium__c_Formatted: this.formatCurrency(item.Annualized_Premium__c || 0)
-        });
-        
-        const formatCarrierLOBStateItem = (item) => ({
-            ...item,
-            Policy_Distribution_Percentage__c_Formatted: this.formatPercentage(item.Policy_Distribution_Percentage__c || 0),
-            Policy_Count__c_Formatted: this.formatNumber(item.Policy_Count__c || 0),
-            Annualized_Premium__c_Formatted: this.formatCurrency(item.Annualized_Premium__c || 0),
-            LOB_Value: item.Dimension_Type__c === 'LOB' ? item.Dimension_Value__c : '',
-            State_Value: item.Dimension_Type__c === 'State' ? item.Dimension_Value__c : ''
-        });
-        
-        this.distributionTablesData = {
-            byState: (this.distributionSnapshots.state || []).map(formatDistributionItem),
-            byCarrier: (this.distributionSnapshots.carrier || []).map(formatDistributionItem),
-            byLOB: (this.distributionSnapshots.lob || []).map(formatDistributionItem),
-            byCarrierLOBState: (this.distributionSnapshots.all || []).map(formatCarrierLOBStateItem)
-        };
-    }
-
-    processAppendixData() {
-        const m = this.branchMetrics || {};
-        this.appendixData = {
-            summary: {
-                totalCustomers: m.Total_Customers__c || 0,
-                totalCustomersFormatted: this.formatNumber(m.Total_Customers__c || 0),
-                totalPolicies: m.Total_Active_Policies__c || 0,
-                totalPoliciesFormatted: this.formatNumber(m.Total_Active_Policies__c || 0),
-                totalPremium: m.Total_Annualized_Premium__c || 0,
-                totalPremiumFormatted: this.formatCurrency(m.Total_Annualized_Premium__c || 0),
-                personalCommercialSplit: `${(m.Personal_Split_Percentage__c || 0).toFixed(1)}/${(m.Commercial_Split_Percentage__c || 0).toFixed(1)}`
-            },
-            customers: {
-                total: m.Total_Customers__c || 0,
-                totalFormatted: this.formatNumber(m.Total_Customers__c || 0),
-                personal: m.Personal_Customer__c || 0,
-                personalFormatted: this.formatNumber(m.Personal_Customer__c || 0),
-                commercial: m.Commercial_Customer__c || 0,
-                commercialFormatted: this.formatNumber(m.Commercial_Customer__c || 0),
-                retained: m.Retained_Customers_Count__c || 0,
-                retainedFormatted: this.formatNumber(m.Retained_Customers_Count__c || 0),
-                added: m.New_Customers_Count__c || 0,
-                addedFormatted: this.formatNumber(m.New_Customers_Count__c || 0),
-                lost: m.Lost_Customers_Count__c || 0,
-                lostFormatted: this.formatNumber(m.Lost_Customers_Count__c || 0),
-                longevity: m.Customer_Longevity__c || 0,
-                withEmail: m.Customers_With_Email__c || 0,
-                withEmailFormatted: this.formatNumber(m.Customers_With_Email__c || 0)
-            },
-            policies: {
-                totalPremium: m.Total_Annualized_Premium__c || 0,
-                totalPremiumFormatted: this.formatCurrency(m.Total_Annualized_Premium__c || 0),
-                personalPremium: m.Personal_Premium__c || 0,
-                personalPremiumFormatted: this.formatCurrency(m.Personal_Premium__c || 0),
-                commercialPremium: m.Commercial_Premium__c || 0,
-                commercialPremiumFormatted: this.formatCurrency(m.Commercial_Premium__c || 0),
-                totalPolicies: m.Total_Active_Policies__c || 0,
-                totalPoliciesFormatted: this.formatNumber(m.Total_Active_Policies__c || 0),
-                personalPolicies: m.Personal_Policies_Count__c || 0,
-                personalPoliciesFormatted: this.formatNumber(m.Personal_Policies_Count__c || 0),
-                commercialPolicies: m.Commercial_Policies_Count__c || 0,
-                commercialPoliciesFormatted: this.formatNumber(m.Commercial_Policies_Count__c || 0),
-                policiesPerCustomer: m.Policies_Per_Customer__c || 0,
-                premiumPerCustomer: m.Premium_Per_Customer__c || 0,
-                premiumPerCustomerFormatted: this.formatCurrency(m.Premium_Per_Customer__c || 0),
-                premiumPerPolicy: m.Premium_Per_Policy__c || 0,
-                premiumPerPolicyFormatted: this.formatCurrency(m.Premium_Per_Policy__c || 0),
-                renewals: m.Renew_Policies_Count__c || 0,
-                renewalsFormatted: this.formatNumber(m.Renew_Policies_Count__c || 0),
-                newBusiness: m.New_Policies_Count__c || 0,
-                newBusinessFormatted: this.formatNumber(m.New_Policies_Count__c || 0),
-                cancellations: m.Cancelled_Policies__c || 0,
-                cancellationsFormatted: this.formatNumber(m.Cancelled_Policies__c || 0),
-                rewrites: m.Rewritten_Policies_Count__c || 0,
-                rewritesFormatted: this.formatNumber(m.Rewritten_Policies_Count__c || 0)
-            }
-        };
-    }
-
-    // Utility methods
-    formatCurrency(value) {
-        if (!value) return '$0';
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(value);
-    }
-
-    formatNumber(value) {
-        if (!value) return '0';
-        return new Intl.NumberFormat('en-US').format(value);
-    }
-
-    formatPercentage(value) {
-        if (!value) return '0%';
-        return `${value.toFixed(2)}%`;
     }
 
     showError(title, message) {

@@ -19,18 +19,16 @@
                     onclick={handleOpenTimePeriodModal}
                     class="slds-m-left_x-small">
                 </lightning-button>
-                <!-- <c-ri-_-export-pdf
+                <c-ri-_-export-pdf
                     selected-branch={selectedBranch}
-                    selected-agency={selectedAgency}
-                    selected-date={selectedDate}
-                    agency-health-data={agencyHealthData}
-                    peer-benchmarks-data={peerBenchmarksData}
-                    customer-demographics-data={customerDemographicsData}
-                    book-of-business-data={bookOfBusinessData}
-                    trends-data={trendsData}
-                    distribution-tables-data={distributionTablesData}
-                    appendix-data={appendixData}>
-                </c-ri-_-export-pdf> -->
+                    selected-period-type={selectedPeriodType}
+                    selected-period-value={selectedPeriodValue}
+                    branch-metrics={agencyHealthData}
+                    comparison-data={comparisonData}
+                    distribution-snapshots={distributionSnapshots}
+                    trend-data={trendData}
+                    chart-library-loaded={chartLibraryLoaded}>
+                </c-ri-_-export-pdf>
             </div>
         </div>
 
@@ -101,7 +99,7 @@
 
                 <!-- Appendix -->
                 <c-ri-_-appendix
-                    appendix-data={appendixData}>
+                    branch-metric={appendixData}>
                 </c-ri-_-appendix>
             </div>
         </template>

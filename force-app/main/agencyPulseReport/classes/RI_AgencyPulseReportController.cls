@@ -213,7 +213,7 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     @AuraEnabled(cacheable=true)
-    public static Map<String, List<Distribution_Snapshot__c>> getDistributionSnapshotsReady(
+    public static Map<String, List<Distribution_Snapshot__c>> getDistributionSnapshots(
         String branchName,
         String periodType,
         String periodValue
@@ -361,66 +361,6 @@ public with sharing class RI_AgencyPulseReportController {
             return null;
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching branch metrics: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Get Distribution_Snapshot__c records filtered by branch/agency, dimension type, and snapshot date
-     * @param branchName Branch name to filter by (optional)
-     * @param agencyName Agency name to filter by (optional)
-     * @param dimensionType Dimension type (LOB, Carrier, State) - optional
-     * @param snapshotDate Snapshot date in YYYY-MM-DD format (optional, uses latest if null)
-     * @return List of Distribution_Snapshot__c records
-     */
-    @AuraEnabled(cacheable=true)
-    public static List<Distribution_Snapshot__c> getDistributionSnapshots(
-        String branchName,
-        String dimensionType,
-        String snapshotDate
-    ) {
-        try {
-            String query =
-                'SELECT Id, Name, Agency__c, Branch__c, Snapshot_Date__c, ' +
-                'Dimension_Type__c, Dimension_Value__c, ' +
-                'Policy_Count__c, Customer_Count__c, ' +
-                'Initial_Premium__c, Annualized_Premium__c, ' +
-                'Policy_Distribution_Percentage__c, Account_Distribution_Percentage__c ' +
-                'FROM Distribution_Snapshot__c ' +
-                'WHERE Is_TestData__c = false';
-
-            if (String.isNotBlank(branchName)) {
-                query += ' AND Branch__c = :branchName';
-            }
-
-            if (String.isNotBlank(dimensionType)) {
-                query += ' AND Dimension_Type__c = :dimensionType';
-            }
-
-            if (String.isNotBlank(snapshotDate)) {
-                Date snapshot = Date.valueOf(snapshotDate);
-                query += ' AND Snapshot_Date__c = :snapshot';
-            } else {
-                // Get latest snapshot date
-                String latestQuery =
-                    'SELECT Snapshot_Date__c FROM Distribution_Snapshot__c ' +
-                    'WHERE Is_TestData__c = false AND Snapshot_Date__c != null';
-                if (String.isNotBlank(branchName)) {
-                    latestQuery += ' AND Branch__c = :branchName';
-                }
-                latestQuery += ' ORDER BY Snapshot_Date__c DESC LIMIT 1';
-
-                List<Distribution_Snapshot__c> latestSnapshots = Database.query(latestQuery);
-                if (!latestSnapshots.isEmpty() && latestSnapshots[0].Snapshot_Date__c != null) {
-                    Date latestDate = latestSnapshots[0].Snapshot_Date__c;
-                    query += ' AND Snapshot_Date__c = :latestDate';
-                }
-            }
-
-            query += ' ORDER BY Dimension_Type__c, Annualized_Premium__c DESC';
-
-            return Database.query(query);
-        } catch (Exception e) {
-            throw new AuraHandledException('Error fetching distribution snapshots: ' + e.getMessage());
         }
     }
 

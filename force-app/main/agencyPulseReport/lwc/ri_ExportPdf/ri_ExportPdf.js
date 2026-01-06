@@ -9,25 +9,278 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import JSPDF from '@salesforce/resourceUrl/jspdf';
 
 export default class RiExportPdf extends LightningElement {
+    // Input properties - raw data
     @api selectedBranch = '';
-    @api selectedAgency = '';
-    @api selectedDate = '';
-    @api agencyHealthData = {};
-    @api peerBenchmarksData = {};
-    @api customerDemographicsData = {};
-    @api bookOfBusinessData = {};
-    @api trendsData = {};
-    @api distributionTablesData = {};
-    @api appendixData = {};
+    @api selectedPeriodType = '';
+    @api selectedPeriodValue = '';
+    @api chartLibraryLoaded = false;
+    
+    _branchMetrics = null;
+    _comparisonData = [];
+    _distributionSnapshots = null;
+    _trendData = [];
     
     isExporting = false;
     jsPDFLoaded = false;
 
+    // Processed data for PDF generation
+    processedAgencyHealth = null;
+    processedPeerBenchmarks = null;
+    processedCustomerDemographics = null;
+    processedBookOfBusiness = null;
+    processedDistribution = null;
+    processedAppendix = null;
+
+    @api
+    set branchMetrics(value) {
+        this._branchMetrics = value;
+        if (value) {
+            this.processData();
+        }
+    }
+    get branchMetrics() {
+        return this._branchMetrics;
+    }
+
+    @api
+    set comparisonData(value) {
+        this._comparisonData = value || [];
+    }
+    get comparisonData() {
+        return this._comparisonData;
+    }
+
+    @api
+    set distributionSnapshots(value) {
+        this._distributionSnapshots = value;
+        if (value) {
+            this.processDistributionData();
+        }
+    }
+    get distributionSnapshots() {
+        return this._distributionSnapshots;
+    }
+
+    @api
+    set trendData(value) {
+        this._trendData = value || [];
+    }
+    get trendData() {
+        return this._trendData;
+    }
+
+    // Process all data when branchMetrics changes
+    processData() {
+        if (!this._branchMetrics) return;
+
+        const m = this._branchMetrics;
+
+        // Process Agency Health data
+        this.processedAgencyHealth = {
+            newPoliciesFormatted: this.formatNumber(m.New_Policies_Count__c || 0),
+            totalPoliciesFormatted: this.formatNumber(m.Total_Active_Policies__c || 0),
+            cancelledPoliciesFormatted: this.formatNumber(m.Cancelled_Policies__c || 0),
+            newCustomersFormatted: this.formatNumber(m.New_Customers_Count__c || 0),
+            totalCustomersFormatted: this.formatNumber(m.Total_Customers__c || 0),
+            lostCustomersFormatted: this.formatNumber(m.Lost_Customers_Count__c || 0),
+            totalPremiumFormatted: this.formatCurrency(m.Total_Annualized_Premium__c || 0),
+            personalPremiumFormatted: this.formatCurrency(m.Personal_Premium__c || 0),
+            commercialPremiumFormatted: this.formatCurrency(m.Commercial_Premium__c || 0),
+            benefitsPremium: m.Benefits_Premium__c || 0,
+            benefitsPremiumFormatted: this.formatCurrency(m.Benefits_Premium__c || 0),
+            truckingPremium: m.Trucking_Premium__c || 0,
+            truckingPremiumFormatted: this.formatCurrency(m.Trucking_Premium__c || 0),
+            personalSplitFormatted: `${(m.Personal_Split_Percentage__c || 0).toFixed(2)}%`,
+            commercialSplitFormatted: `${(m.Commercial_Split_Percentage__c || 0).toFixed(2)}%`,
+            benefitsSplit: m.Benefits_Split_Percentage__c || 0,
+            benefitsSplitFormatted: `${(m.Benefits_Split_Percentage__c || 0).toFixed(2)}%`,
+            truckingSplit: m.Trucking_Split_Percentage__c || 0,
+            truckingSplitFormatted: `${(m.Trucking_Split_Percentage__c || 0).toFixed(2)}%`
+        };
+
+        // Process Peer Benchmarks data with comparison
+        const snapshotMonth = this.extractMonthFromDate(m.Snapshot_Date__c);
+        
+        this.processedPeerBenchmarks = {
+            snapshotMonth: snapshotMonth,
+            policiesPerCustomer: m.Policies_Per_Customer__c || 0,
+            policiesPerCustomerBenchmark: m.Avg_Policies_Per_Customer__c || 0,
+            policiesPerCustomerStatus: (m.Policies_Per_Customer__c || 0) >= (m.Avg_Policies_Per_Customer__c || 0) ? 'ABOVE' : 'BELOW',
+            premiumPerCustomer: m.Premium_Per_Customer__c || 0,
+            premiumPerCustomerBenchmark: m.Avg_Premium_Per_Customer__c || 0,
+            premiumPerCustomerStatus: (m.Premium_Per_Customer__c || 0) >= (m.Avg_Premium_Per_Customer__c || 0) ? 'ABOVE' : 'BELOW',
+            personalCommercialSplit: `${(m.Personal_Split_Percentage__c || 0).toFixed(1)}/${(m.Commercial_Split_Percentage__c || 0).toFixed(1)}`,
+            personalCommercialSplitBenchmark: `${(m.Avg_Personal_Split_Percentage__c || 0).toFixed(1)}/${(m.Avg_Commercial_Split_Percentage__c || 0).toFixed(1)}`,
+            personalCommercialSplitStatus: (m.Personal_Split_Percentage__c || 0) >= (m.Avg_Personal_Split_Percentage__c || 0) ? 'ABOVE' : 'BELOW',
+            customerLongevity: m.Customer_Longevity__c || 0,
+            customerLongevityBenchmark: m.Avg_Customer_Longevity__c || 0,
+            customerLongevityStatus: (m.Customer_Longevity__c || 0) >= (m.Avg_Customer_Longevity__c || 0) ? 'ABOVE' : 'BELOW'
+        };
+
+        // Process Customer Demographics data with comparison
+        const comparisonMetric = this._comparisonData && this._comparisonData.length > 0 ? this._comparisonData[0] : null;
+        
+        this.processedCustomerDemographics = {
+            hasComparison: !!comparisonMetric,
+            current: {
+                policiesPerCustomer: (m.Policies_Per_Customer__c || 0).toFixed(2),
+                premiumPerCustomer: this.formatCurrency(m.Premium_Per_Customer__c || 0),
+                premiumPerPolicy: this.formatCurrency(m.Premium_Per_Policy__c || 0),
+                customerLongevity: (m.Customer_Longevity__c || 0).toFixed(2),
+                customersWithEmail: this.formatNumber(m.Customers_With_Email__c || 0),
+                retained: this.formatNumber(m.Retained_Customers_Count__c || 0),
+                retentionRate: `${(m.Customer_Retention_Rate__c || 0).toFixed(2)}%`,
+                newCustomers: this.formatNumber(m.New_Customers_Count__c || 0),
+                lostCustomers: this.formatNumber(m.Lost_Customers_Count__c || 0)
+            },
+            previous: comparisonMetric ? {
+                policiesPerCustomer: (comparisonMetric.Policies_Per_Customer__c || 0).toFixed(2),
+                premiumPerCustomer: this.formatCurrency(comparisonMetric.Premium_Per_Customer__c || 0),
+                premiumPerPolicy: this.formatCurrency(comparisonMetric.Premium_Per_Policy__c || 0),
+                customerLongevity: (comparisonMetric.Customer_Longevity__c || 0).toFixed(2),
+                customersWithEmail: this.formatNumber(comparisonMetric.Customers_With_Email__c || 0),
+                retained: this.formatNumber(comparisonMetric.Retained_Customers_Count__c || 0),
+                retentionRate: `${(comparisonMetric.Customer_Retention_Rate__c || 0).toFixed(2)}%`
+            } : null,
+            currentPeriodLabel: this.formatDateLabel(m.Snapshot_Date__c),
+            previousPeriodLabel: comparisonMetric ? this.formatDateLabel(comparisonMetric.Snapshot_Date__c) : ''
+        };
+
+        // Process Book of Business data with comparison
+        this.processedBookOfBusiness = {
+            hasComparison: !!comparisonMetric,
+            current: {
+                totalPolicies: this.formatNumber(m.Total_Active_Policies__c || 0),
+                personalPolicies: this.formatNumber(m.Personal_Policies_Count__c || 0),
+                commercialPolicies: this.formatNumber(m.Commercial_Policies_Count__c || 0),
+                truckingPolicies: this.formatNumber(m.Trucking_Policies_Count__c || 0),
+                benefitsPolicies: this.formatNumber(m.Benefits_Policies_Count__c || 0),
+                totalPremium: this.formatCurrency(m.Total_Annualized_Premium__c || 0),
+                personalPremium: this.formatCurrency(m.Personal_Premium__c || 0),
+                commercialPremium: this.formatCurrency(m.Commercial_Premium__c || 0),
+                newPolicies: this.formatNumber(m.New_Policies_Count__c || 0),
+                renewedPolicies: this.formatNumber(m.Renew_Policies_Count__c || 0),
+                rewrittenPolicies: this.formatNumber(m.Rewritten_Policies_Count__c || 0),
+                cancelledPolicies: this.formatNumber(m.Cancelled_Policies__c || 0)
+            },
+            previous: comparisonMetric ? {
+                totalPolicies: this.formatNumber(comparisonMetric.Total_Active_Policies__c || 0),
+                personalPolicies: this.formatNumber(comparisonMetric.Personal_Policies_Count__c || 0),
+                commercialPolicies: this.formatNumber(comparisonMetric.Commercial_Policies_Count__c || 0),
+                truckingPolicies: this.formatNumber(comparisonMetric.Trucking_Policies_Count__c || 0),
+                benefitsPolicies: this.formatNumber(comparisonMetric.Benefits_Policies_Count__c || 0),
+                totalPremium: this.formatCurrency(comparisonMetric.Total_Annualized_Premium__c || 0),
+                personalPremium: this.formatCurrency(comparisonMetric.Personal_Premium__c || 0),
+                commercialPremium: this.formatCurrency(comparisonMetric.Commercial_Premium__c || 0),
+                newPolicies: this.formatNumber(comparisonMetric.New_Policies_Count__c || 0),
+                renewedPolicies: this.formatNumber(comparisonMetric.Renew_Policies_Count__c || 0),
+                rewrittenPolicies: this.formatNumber(comparisonMetric.Rewritten_Policies_Count__c || 0),
+                cancelledPolicies: this.formatNumber(comparisonMetric.Cancelled_Policies__c || 0)
+            } : null,
+            currentPeriodLabel: this.formatDateLabel(m.Snapshot_Date__c),
+            previousPeriodLabel: comparisonMetric ? this.formatDateLabel(comparisonMetric.Snapshot_Date__c) : ''
+        };
+
+        // Process Appendix data
+        this.processedAppendix = {
+            summary: {
+                totalCustomersFormatted: this.formatNumber(m.Total_Customers__c || 0),
+                totalPoliciesFormatted: this.formatNumber(m.Total_Active_Policies__c || 0),
+                totalPremiumFormatted: this.formatCurrency(m.Total_Annualized_Premium__c || 0),
+                personalCommercialSplit: `${(m.Personal_Split_Percentage__c || 0).toFixed(1)}/${(m.Commercial_Split_Percentage__c || 0).toFixed(1)}`
+            },
+            customers: {
+                totalFormatted: this.formatNumber(m.Total_Customers__c || 0),
+                personalFormatted: this.formatNumber(m.Personal_Customer__c || 0),
+                commercialFormatted: this.formatNumber(m.Commercial_Customer__c || 0),
+                retainedFormatted: this.formatNumber(m.Retained_Customers_Count__c || 0),
+                addedFormatted: this.formatNumber(m.New_Customers_Count__c || 0),
+                lostFormatted: this.formatNumber(m.Lost_Customers_Count__c || 0),
+                longevity: (m.Customer_Longevity__c || 0).toFixed(1),
+                withEmailFormatted: this.formatNumber(m.Customers_With_Email__c || 0)
+            },
+            policies: {
+                totalPremiumFormatted: this.formatCurrency(m.Total_Annualized_Premium__c || 0),
+                personalPremiumFormatted: this.formatCurrency(m.Personal_Premium__c || 0),
+                commercialPremiumFormatted: this.formatCurrency(m.Commercial_Premium__c || 0),
+                totalPoliciesFormatted: this.formatNumber(m.Total_Active_Policies__c || 0),
+                personalPoliciesFormatted: this.formatNumber(m.Personal_Policies_Count__c || 0),
+                commercialPoliciesFormatted: this.formatNumber(m.Commercial_Policies_Count__c || 0),
+                policiesPerCustomer: (m.Policies_Per_Customer__c || 0).toFixed(2),
+                premiumPerCustomerFormatted: this.formatCurrency(m.Premium_Per_Customer__c || 0),
+                premiumPerPolicyFormatted: this.formatCurrency(m.Premium_Per_Policy__c || 0),
+                renewalsFormatted: this.formatNumber(m.Renew_Policies_Count__c || 0),
+                newBusinessFormatted: this.formatNumber(m.New_Policies_Count__c || 0),
+                cancellationsFormatted: this.formatNumber(m.Cancelled_Policies__c || 0),
+                rewritesFormatted: this.formatNumber(m.Rewritten_Policies_Count__c || 0)
+            }
+        };
+    }
+
+    // Process distribution data
+    processDistributionData() {
+        if (!this._distributionSnapshots) return;
+
+        this.processedDistribution = {
+            byState: this.formatDistributionRecords(this._distributionSnapshots.State || []),
+            byCarrier: this.formatDistributionRecords(this._distributionSnapshots.Carrier || []),
+            byLOB: this.formatDistributionRecords(this._distributionSnapshots.LOB || [])
+        };
+    }
+
+    formatDistributionRecords(records) {
+        return records.map(record => ({
+            ...record,
+            Policy_Distribution_Percentage__c_Formatted: this.formatPercentage(record.Policy_Distribution_Percentage__c),
+            Policy_Count__c_Formatted: this.formatNumber(record.Policy_Count__c),
+            Annualized_Premium__c_Formatted: this.formatCurrency(record.Annualized_Premium__c)
+        }));
+    }
+
+    // Formatting helpers
+    formatNumber(value) {
+        if (value == null) return '0';
+        return new Intl.NumberFormat('en-US').format(value);
+    }
+
+    formatCurrency(value) {
+        if (value == null) return '$0.00';
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(value);
+    }
+
+    formatPercentage(value) {
+        if (value == null) return '0.00%';
+        return value.toFixed(2) + '%';
+    }
+
+    extractMonthFromDate(dateString) {
+        if (!dateString) return '';
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'long' });
+        } catch (e) {
+            return '';
+        }
+    }
+
+    formatDateLabel(dateString) {
+        if (!dateString) return '';
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        } catch (e) {
+            return '';
+        }
+    }
+
     // Helper to get canvas image from a selector
     getCanvasImage(selector) {
         try {
-            // Try multiple approaches to find canvas elements
-            // Approach 1: Direct document query (works if canvas is in light DOM)
             let container = document.querySelector(selector);
             if (container) {
                 const canvas = container.querySelector('canvas');
@@ -36,11 +289,9 @@ export default class RiExportPdf extends LightningElement {
                 }
             }
             
-            // Approach 2: Try querying all canvases and match by parent container
             const allCanvases = document.querySelectorAll('canvas');
             for (const canvas of allCanvases) {
                 if (canvas.width > 0 && canvas.height > 0) {
-                    // Check if this canvas is in a container matching our selector
                     let parent = canvas.parentElement;
                     let depth = 0;
                     while (parent && depth < 10) {
@@ -50,7 +301,7 @@ export default class RiExportPdf extends LightningElement {
                                 return canvas.toDataURL('image/png');
                             }
                         }
-                        parent = parent.parentElement || parent.host; // host for shadow DOM
+                        parent = parent.parentElement || parent.host;
                         depth++;
                     }
                 }
@@ -65,15 +316,14 @@ export default class RiExportPdf extends LightningElement {
     async getAllChartImages() {
         const chartImages = {};
         
-        // Wait a bit for charts to be fully rendered
         await new Promise(resolve => setTimeout(resolve, 800));
         
-        // Try to get chart images - if canvas elements are accessible
         const chartSelectors = [
             { key: 'customerRetention', selector: '[data-id="customerRetentionChart"]' },
             { key: 'lobPie', selector: '[data-id="lobPieChart"]' },
             { key: 'carrierPie', selector: '[data-id="carrierPieChart"]' },
-            { key: 'policiesByMonth', selector: '[data-id="policiesByMonthChart"]' },
+            { key: 'policyChartCurrent', selector: '[data-id="policyChartCurrent"]' },
+            { key: 'policyChartPrevious', selector: '[data-id="policyChartPrevious"]' },
             { key: 'totalCustomers', selector: '[data-id="totalCustomersChart"]' },
             { key: 'lostCustomers', selector: '[data-id="lostCustomersChart"]' },
             { key: 'totalPolicies', selector: '[data-id="totalPoliciesChart"]' },
@@ -96,7 +346,6 @@ export default class RiExportPdf extends LightningElement {
 
     async loadLibraries() {
         try {
-            // Load jsPDF only - no html2canvas needed
             if (!this.jsPDFLoaded) {
                 await loadScript(this, JSPDF);
                 this.jsPDFLoaded = true;
@@ -115,7 +364,6 @@ export default class RiExportPdf extends LightningElement {
         this.isExporting = true;
 
         try {
-            // Ensure library is loaded
             await this.loadLibraries();
 
             if (!window.jspdf) {
@@ -124,7 +372,6 @@ export default class RiExportPdf extends LightningElement {
 
             this.showToast('Exporting', 'Generating PDF, please wait...', 'info');
 
-            // Build PDF from data
             await this.buildPDFFromData();
 
         } catch (error) {
@@ -139,15 +386,13 @@ export default class RiExportPdf extends LightningElement {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF('p', 'mm', 'a4');
         
-        let yPosition = 20; // Start position
-        const pageWidth = 210; // A4 width in mm
-        const pageHeight = 297; // A4 height in mm
+        let yPosition = 20;
+        const pageWidth = 210;
+        const pageHeight = 297;
         const margin = 20;
         const lineHeight = 7;
         const sectionSpacing = 10;
-        const chartHeight = 60; // Height for charts in mm
 
-        // Helper function to add new page if needed
         const checkNewPage = (requiredSpace) => {
             if (yPosition + requiredSpace > pageHeight - margin) {
                 doc.addPage();
@@ -157,25 +402,16 @@ export default class RiExportPdf extends LightningElement {
             return false;
         };
 
-        // Helper function to add text with word wrap
-        const addText = (text, x, y, maxWidth, fontSize = 10) => {
-            doc.setFontSize(fontSize);
-            const lines = doc.splitTextToSize(text, maxWidth);
-            doc.text(lines, x, y);
-            return lines.length * (fontSize * 0.4);
-        };
-
-        // Helper function to add image to PDF
         const addImage = (imageData, title, width = pageWidth - 2 * margin) => {
             if (!imageData) return false;
             try {
-                checkNewPage(chartHeight + 15);
+                checkNewPage(65);
                 if (title) {
                     doc.setFontSize(12);
                     doc.text(title, margin, yPosition);
                     yPosition += lineHeight + 2;
                 }
-                const aspectRatio = 0.75; // Approximate aspect ratio for charts
+                const aspectRatio = 0.75;
                 const imgHeight = width * aspectRatio;
                 doc.addImage(imageData, 'PNG', margin, yPosition, width, imgHeight);
                 yPosition += imgHeight + sectionSpacing;
@@ -186,7 +422,6 @@ export default class RiExportPdf extends LightningElement {
             }
         };
 
-        // Get all chart images
         const chartImages = await this.getAllChartImages();
 
         // Header
@@ -199,8 +434,7 @@ export default class RiExportPdf extends LightningElement {
         doc.setFontSize(10);
         doc.setTextColor(100, 100, 100);
         const branchName = this.selectedBranch || 'All Branches';
-        const agencyName = this.selectedAgency || 'All Agencies';
-        const snapshotDate = this.selectedDate || 'Latest';
+        const periodInfo = `${this.selectedPeriodType || 'Monthly'} - ${this.selectedPeriodValue || 'Latest'}`;
         const generatedDate = new Date().toLocaleDateString('en-US', { 
             year: 'numeric', 
             month: 'long', 
@@ -209,9 +443,7 @@ export default class RiExportPdf extends LightningElement {
 
         doc.text(`Branch: ${String(branchName)}`, margin, yPosition);
         yPosition += lineHeight;
-        doc.text(`Agency: ${String(agencyName)}`, margin, yPosition);
-        yPosition += lineHeight;
-        doc.text(`Snapshot Date: ${String(snapshotDate)}`, margin, yPosition);
+        doc.text(`Period: ${String(periodInfo)}`, margin, yPosition);
         yPosition += lineHeight;
         doc.text(`Generated: ${String(generatedDate)}`, margin, yPosition);
         yPosition += sectionSpacing;
@@ -223,79 +455,92 @@ export default class RiExportPdf extends LightningElement {
         yPosition += sectionSpacing;
 
         // Agency Health Section
-        if (this.agencyHealthData) {
-            checkNewPage(30);
+        if (this.processedAgencyHealth) {
+            checkNewPage(50);
             doc.setFontSize(16);
             doc.setTextColor(0, 0, 0);
             doc.text('Agency Health', margin, yPosition);
-            yPosition += lineHeight + 2;
+            yPosition += lineHeight + 3;
 
+            const healthData = this.processedAgencyHealth;
+            
+            // Policies Overview
+            doc.setFontSize(12);
+            doc.setTextColor(60, 60, 60);
+            doc.text('Policies Overview', margin, yPosition);
+            yPosition += lineHeight + 2;
+            
             doc.setFontSize(10);
             doc.setTextColor(0, 0, 0);
+            doc.text(`New Policies: ${String(healthData.newPoliciesFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.text(`Total Policies: ${String(healthData.totalPoliciesFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.text(`Cancelled Policies: ${String(healthData.cancelledPoliciesFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight + 3;
             
-            const healthData = this.agencyHealthData;
-            if (healthData.newPoliciesFormatted) {
-                doc.text(`New Policies: ${String(healthData.newPoliciesFormatted)}`, margin, yPosition);
+            // Customers Overview
+            checkNewPage(25);
+            doc.setFontSize(12);
+            doc.setTextColor(60, 60, 60);
+            doc.text('Customers Overview', margin, yPosition);
+            yPosition += lineHeight + 2;
+            
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`New Customers: ${String(healthData.newCustomersFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.text(`Total Customers: ${String(healthData.totalCustomersFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.text(`Lost Customers: ${String(healthData.lostCustomersFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight + 3;
+            
+            // Premium Overview
+            checkNewPage(30);
+            doc.setFontSize(12);
+            doc.setTextColor(60, 60, 60);
+            doc.text('Premium Overview', margin, yPosition);
+            yPosition += lineHeight + 2;
+            
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Total Premium: ${String(healthData.totalPremiumFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.text(`Personal Premium: ${String(healthData.personalPremiumFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.text(`Commercial Premium: ${String(healthData.commercialPremiumFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            
+            if (healthData.truckingPremium && healthData.truckingPremium > 0) {
+                doc.text(`Trucking Premium: ${String(healthData.truckingPremiumFormatted)}`, margin + 5, yPosition);
                 yPosition += lineHeight;
             }
-            if (healthData.totalPoliciesFormatted) {
-                doc.text(`Total Policies: ${String(healthData.totalPoliciesFormatted)}`, margin, yPosition);
+            if (healthData.benefitsPremium && healthData.benefitsPremium > 0) {
+                doc.text(`Benefits Premium: ${String(healthData.benefitsPremiumFormatted)}`, margin + 5, yPosition);
                 yPosition += lineHeight;
             }
-            if (healthData.cancelledPoliciesFormatted) {
-                doc.text(`Cancelled Policies: ${String(healthData.cancelledPoliciesFormatted)}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            if (healthData.totalCustomersFormatted) {
-                doc.text(`Total Customers: ${String(healthData.totalCustomersFormatted)}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            if (healthData.totalPremiumFormatted) {
-                doc.text(`Total Premium: ${String(healthData.totalPremiumFormatted)}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            if (healthData.personalPremiumFormatted) {
-                doc.text(`Personal Premium: ${String(healthData.personalPremiumFormatted)}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            if (healthData.commercialPremiumFormatted) {
-                doc.text(`Commercial Premium: ${String(healthData.commercialPremiumFormatted)}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            // Show Benefits Premium only if it has a value
-            if (healthData.benefitsPremium && healthData.benefitsPremium > 0 && healthData.benefitsPremiumFormatted) {
-                doc.text(`Benefits Premium: ${String(healthData.benefitsPremiumFormatted)}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            // Show Trucking Premium only if it has a value
-            if (healthData.truckingPremium && healthData.truckingPremium > 0 && healthData.truckingPremiumFormatted) {
-                doc.text(`Trucking Premium: ${String(healthData.truckingPremiumFormatted)}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
+            yPosition += 3;
             
             // Line of Business Distribution
-            yPosition += lineHeight;
+            checkNewPage(25);
             doc.setFontSize(12);
+            doc.setTextColor(60, 60, 60);
             doc.text('Line of Business Distribution', margin, yPosition);
-            yPosition += lineHeight;
-            doc.setFontSize(10);
+            yPosition += lineHeight + 2;
             
-            if (healthData.personalSplitFormatted) {
-                doc.text(`Personal Lines: ${String(healthData.personalSplitFormatted)}`, margin, yPosition);
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Personal Lines: ${String(healthData.personalSplitFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.text(`Commercial Lines: ${String(healthData.commercialSplitFormatted)}`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            
+            if (healthData.truckingSplit && healthData.truckingSplit > 0) {
+                doc.text(`Trucking Lines: ${String(healthData.truckingSplitFormatted)}`, margin + 5, yPosition);
                 yPosition += lineHeight;
             }
-            if (healthData.commercialSplitFormatted) {
-                doc.text(`Commercial Lines: ${String(healthData.commercialSplitFormatted)}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            // Show Benefits Lines percentage only if it has a value
-            if (healthData.benefitsSplit && healthData.benefitsSplit > 0 && healthData.benefitsSplitFormatted) {
-                doc.text(`Benefits Lines: ${String(healthData.benefitsSplitFormatted)}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            // Show Trucking Lines percentage only if it has a value
-            if (healthData.truckingSplit && healthData.truckingSplit > 0 && healthData.truckingSplitFormatted) {
-                doc.text(`Trucking Lines: ${String(healthData.truckingSplitFormatted)}`, margin, yPosition);
+            if (healthData.benefitsSplit && healthData.benefitsSplit > 0) {
+                doc.text(`Benefits Lines: ${String(healthData.benefitsSplitFormatted)}`, margin + 5, yPosition);
                 yPosition += lineHeight;
             }
             
@@ -303,69 +548,183 @@ export default class RiExportPdf extends LightningElement {
         }
 
         // Peer Benchmarks Section
-        if (this.peerBenchmarksData) {
-            checkNewPage(30);
+        if (this.processedPeerBenchmarks) {
+            checkNewPage(50);
             doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
             doc.text('Peer Benchmarks', margin, yPosition);
+            yPosition += lineHeight + 3;
+            
+            const benchmarks = this.processedPeerBenchmarks;
+            const monthLabel = benchmarks.snapshotMonth || 'Current';
+            
+            // Policies Per Customer
+            checkNewPage(20);
+            doc.setFontSize(12);
+            doc.setTextColor(60, 60, 60);
+            doc.text('Policies Per Customer', margin, yPosition);
+            doc.setFontSize(9);
+            doc.setTextColor(255, 255, 255);
+            const policiesStatusColor = benchmarks.policiesPerCustomerStatus === 'ABOVE' ? [34, 139, 34] : [255, 69, 0];
+            doc.setFillColor(policiesStatusColor[0], policiesStatusColor[1], policiesStatusColor[2]);
+            doc.rect(margin + 80, yPosition - 4, 15, 5, 'F');
+            doc.text(benchmarks.policiesPerCustomerStatus, margin + 81, yPosition);
             yPosition += lineHeight + 2;
-
+            
             doc.setFontSize(10);
-            const benchmarks = this.peerBenchmarksData;
-            if (benchmarks.policiesPerCustomer !== undefined) {
-                doc.text(`Policies Per Customer: ${String(Number(benchmarks.policiesPerCustomer).toFixed(2))}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            if (benchmarks.premiumPerCustomer !== undefined) {
-                doc.text(`Premium Per Customer: $${String(Number(benchmarks.premiumPerCustomer).toFixed(2))}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            if (benchmarks.personalCommercialSplit) {
-                doc.text(`Personal/Commercial Split: ${String(benchmarks.personalCommercialSplit)}`, margin, yPosition);
-                yPosition += lineHeight;
-            }
-            if (benchmarks.customerLongevity !== undefined) {
-                doc.text(`Customer Longevity: ${String(Number(benchmarks.customerLongevity).toFixed(2))} years`, margin, yPosition);
-                yPosition += lineHeight;
-            }
+            doc.setTextColor(0, 0, 0);
+            doc.text(`${String(Number(benchmarks.policiesPerCustomer).toFixed(2))} (${monthLabel})  <  ${String(Number(benchmarks.policiesPerCustomerBenchmark).toFixed(2))} (Benchmark)`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.setFontSize(9);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Average number of policies in force for each customer', margin + 5, yPosition);
+            yPosition += lineHeight + 3;
+            
+            // Premium Per Customer
+            checkNewPage(20);
+            doc.setFontSize(12);
+            doc.setTextColor(60, 60, 60);
+            doc.text('Premium Per Customer', margin, yPosition);
+            doc.setFontSize(9);
+            doc.setTextColor(255, 255, 255);
+            const premiumStatusColor = benchmarks.premiumPerCustomerStatus === 'ABOVE' ? [34, 139, 34] : [255, 69, 0];
+            doc.setFillColor(premiumStatusColor[0], premiumStatusColor[1], premiumStatusColor[2]);
+            doc.rect(margin + 80, yPosition - 4, 15, 5, 'F');
+            doc.text(benchmarks.premiumPerCustomerStatus, margin + 81, yPosition);
+            yPosition += lineHeight + 2;
+            
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            const premiumCurrent = '$' + Number(benchmarks.premiumPerCustomer).toFixed(2);
+            const premiumBench = '$' + Number(benchmarks.premiumPerCustomerBenchmark).toFixed(2);
+            const premiumComparison = benchmarks.premiumPerCustomerStatus === 'ABOVE' ? '>' : '<';
+            doc.text(`${String(premiumCurrent)} (${monthLabel})  ${premiumComparison}  ${String(premiumBench)} (Benchmark)`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.setFontSize(9);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Average PIF (Policy In Force) premium for each customer', margin + 5, yPosition);
+            yPosition += lineHeight + 3;
+            
+            // Personal/Commercial Split
+            checkNewPage(20);
+            doc.setFontSize(12);
+            doc.setTextColor(60, 60, 60);
+            doc.text('Personal / Commercial Split', margin, yPosition);
+            doc.setFontSize(9);
+            doc.setTextColor(255, 255, 255);
+            const splitStatusColor = benchmarks.personalCommercialSplitStatus === 'ABOVE' ? [34, 139, 34] : [255, 69, 0];
+            doc.setFillColor(splitStatusColor[0], splitStatusColor[1], splitStatusColor[2]);
+            doc.rect(margin + 80, yPosition - 4, 15, 5, 'F');
+            doc.text(benchmarks.personalCommercialSplitStatus, margin + 81, yPosition);
+            yPosition += lineHeight + 2;
+            
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            const splitComparison = benchmarks.personalCommercialSplitStatus === 'ABOVE' ? '>' : '<';
+            doc.text(`${String(benchmarks.personalCommercialSplit)} (${monthLabel})  ${splitComparison}  ${String(benchmarks.personalCommercialSplitBenchmark)} (Benchmark)`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.setFontSize(9);
+            doc.setTextColor(100, 100, 100);
+            doc.text('The ratio of personal and commercial policies based on premium.', margin + 5, yPosition);
+            yPosition += lineHeight + 3;
+            
+            // Customer Longevity
+            checkNewPage(20);
+            doc.setFontSize(12);
+            doc.setTextColor(60, 60, 60);
+            doc.text('Customer Longevity', margin, yPosition);
+            doc.setFontSize(9);
+            doc.setTextColor(255, 255, 255);
+            const longevityStatusColor = benchmarks.customerLongevityStatus === 'ABOVE' ? [34, 139, 34] : [255, 69, 0];
+            doc.setFillColor(longevityStatusColor[0], longevityStatusColor[1], longevityStatusColor[2]);
+            doc.rect(margin + 80, yPosition - 4, 15, 5, 'F');
+            doc.text(benchmarks.customerLongevityStatus, margin + 81, yPosition);
+            yPosition += lineHeight + 2;
+            
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            const longevityCurrent = Number(benchmarks.customerLongevity).toFixed(2);
+            const longevityBench = Number(benchmarks.customerLongevityBenchmark).toFixed(2);
+            const longevityComparison = benchmarks.customerLongevityStatus === 'ABOVE' ? '>' : '<';
+            doc.text(`${String(longevityCurrent)} (${monthLabel})  ${longevityComparison}  ${String(longevityBench)} (Benchmark)`, margin + 5, yPosition);
+            yPosition += lineHeight;
+            doc.setFontSize(9);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Average time (years) that a customer has been with your agency', margin + 5, yPosition);
+            yPosition += lineHeight;
+            
             yPosition += sectionSpacing;
         }
 
         // Customer Demographics Section
-        if (this.customerDemographicsData) {
+        if (this.processedCustomerDemographics) {
             checkNewPage(30);
             doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
             doc.text('Customer Demographics', margin, yPosition);
             yPosition += lineHeight + 2;
 
-            // Add Customer Retention Chart
             if (chartImages.customerRetention) {
                 addImage(chartImages.customerRetention, 'Customer Retention');
             }
 
+            const demographics = this.processedCustomerDemographics;
+            
             // Customer Metrics Table
-            doc.setFontSize(12);
-            doc.text('Customer Metrics', margin, yPosition);
-            yPosition += lineHeight + 2;
+            checkNewPage(40);
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
             
+            // Table headers
             doc.setFontSize(9);
-            const demographics = this.customerDemographicsData;
+            doc.setTextColor(60, 60, 60);
+            doc.setFont(undefined, 'bold');
+            doc.text('Metric', margin, yPosition);
             
-            const customerMetrics = [
-                ['Average Policies Per Customer', demographics.policiesPerCustomer !== undefined && demographics.policiesPerCustomer !== null ? String(Number(demographics.policiesPerCustomer).toFixed(2)) : 'N/A'],
-                ['Average Premium Per Customer', demographics.premiumPerCustomerFormatted ? String(demographics.premiumPerCustomerFormatted) : 'N/A'],
-                ['Average Premium Per Policy', demographics.premiumPerPolicyFormatted ? String(demographics.premiumPerPolicyFormatted) : 'N/A'],
-                ['Customer Longevity (years)', demographics.customerLongevity !== undefined && demographics.customerLongevity !== null ? String(Number(demographics.customerLongevity).toFixed(2)) : 'N/A'],
-                ['Customers With Email Addresses', demographics.customersWithEmailFormatted ? String(demographics.customersWithEmailFormatted) : 'N/A'],
-                ['Retained', demographics.retainedFormatted ? String(demographics.retainedFormatted) : 'N/A'],
-                ['Retention Rate', demographics.retentionRateFormatted ? String(demographics.retentionRateFormatted) : 'N/A'],
-                ['Customers With Personal Policies', demographics.personalCustomersFormatted ? String(demographics.personalCustomersFormatted) : 'N/A'],
-                ['Customers With Commercial Policies', demographics.commercialCustomersFormatted ? String(demographics.commercialCustomersFormatted) : 'N/A']
+            if (demographics.hasComparison) {
+                doc.text(String(demographics.previousPeriodLabel), margin + 70, yPosition);
+                doc.text(String(demographics.currentPeriodLabel), margin + 120, yPosition);
+                doc.text('Change', margin + 160, yPosition);
+            } else {
+                doc.text(String(demographics.currentPeriodLabel), margin + 120, yPosition);
+            }
+            yPosition += lineHeight;
+            
+            doc.setLineWidth(0.3);
+            doc.setDrawColor(200, 200, 200);
+            doc.line(margin, yPosition, pageWidth - margin, yPosition);
+            yPosition += 3;
+            
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(0, 0, 0);
+            
+            // Define metrics to display
+            const metricsToDisplay = [
+                { label: 'Average Policies Per Customer', currentKey: 'policiesPerCustomer', previousKey: 'policiesPerCustomer' },
+                { label: 'Average Premium Per Customer', currentKey: 'premiumPerCustomer', previousKey: 'premiumPerCustomer' },
+                { label: 'Average Premium Per Policy', currentKey: 'premiumPerPolicy', previousKey: 'premiumPerPolicy' },
+                { label: 'Customer Longevity (years)', currentKey: 'customerLongevity', previousKey: 'customerLongevity' },
+                { label: 'Customers With Email Addresses', currentKey: 'customersWithEmail', previousKey: 'customersWithEmail' },
+                { label: 'Retained', currentKey: 'retained', previousKey: 'retained' },
+                { label: 'Retention Rate', currentKey: 'retentionRate', previousKey: 'retentionRate' }
             ];
             
-            customerMetrics.forEach(([label, value]) => {
+            metricsToDisplay.forEach(metric => {
                 checkNewPage(lineHeight);
-                doc.text(String(label), margin, yPosition);
-                doc.text(String(value), margin + 100, yPosition);
+                const currentValue = demographics.current[metric.currentKey] || 'N/A';
+                
+                doc.text(String(metric.label), margin, yPosition);
+                
+                if (demographics.hasComparison && demographics.previous) {
+                    const previousValue = demographics.previous[metric.previousKey] || 'N/A';
+                    doc.text(String(previousValue), margin + 70, yPosition);
+                    doc.text(String(currentValue), margin + 120, yPosition);
+                    
+                    // Calculate change (simplified - you can enhance this)
+                    doc.text('-', margin + 160, yPosition);
+                } else {
+                    doc.text(String(currentValue), margin + 120, yPosition);
+                }
                 yPosition += lineHeight;
             });
             
@@ -373,85 +732,126 @@ export default class RiExportPdf extends LightningElement {
         }
 
         // Book of Business Section
-        if (this.bookOfBusinessData) {
+        if (this.processedBookOfBusiness) {
             checkNewPage(40);
             doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
             doc.text('Book of Business', margin, yPosition);
             yPosition += lineHeight + 2;
 
-            // Add Charts
             if (chartImages.lobPie) {
                 addImage(chartImages.lobPie, 'Top 5 Lines of Business By Premium');
             }
             if (chartImages.carrierPie) {
                 addImage(chartImages.carrierPie, 'Top 5 Carriers By Premium');
             }
-            if (chartImages.policiesByMonth) {
-                addImage(chartImages.policiesByMonth, 'Policies Per Month By Type');
+            if (chartImages.policyChartPrevious) {
+                addImage(chartImages.policyChartPrevious, `Policies (${this.processedBookOfBusiness.previousPeriodLabel})`);
+            }
+            if (chartImages.policyChartCurrent) {
+                addImage(chartImages.policyChartCurrent, `Policies (${this.processedBookOfBusiness.currentPeriodLabel})`);
             }
 
+            const bookData = this.processedBookOfBusiness;
+            
             // Detailed Policy Metrics Table
-            if (this.bookOfBusinessData.formattedMetrics) {
-                doc.setFontSize(12);
-                doc.text('Detailed Policy Metrics', margin, yPosition);
-                yPosition += lineHeight + 2;
-                
-                doc.setFontSize(9);
-                const metrics = this.bookOfBusinessData.formattedMetrics;
-                const metricLabels = {
-                    'Total_Active_Policies__c': 'Total Policies In Force',
-                    'Personal_Policies_Count__c': 'Personal Policies',
-                    'Commercial_Policies_Count__c': 'Commercial Policies',
-                    'Total_Annualized_Premium__c': 'Total Annualized Premium',
-                    'Personal_Premium__c': 'Personal Annualized Premium',
-                    'Commercial_Premium__c': 'Commercial Annualized Premium',
-                    'New_Policies_Count__c': 'New Policies',
-                    'Renew_Policies_Count__c': 'Renewed Policies',
-                    'Rewritten_Policies_Count__c': 'Rewritten Policies',
-                    'Cancelled_Policies__c': 'Cancelled Policies'
-                };
-                
-                Object.keys(metrics).forEach(key => {
-                    const label = metricLabels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                    checkNewPage(lineHeight);
-                    doc.text(String(label), margin, yPosition);
-                    doc.text(String(metrics[key] || 'N/A'), margin + 100, yPosition);
-                    yPosition += lineHeight;
-                });
+            checkNewPage(50);
+            doc.setFontSize(12);
+            doc.text('Detailed Policy Metrics', margin, yPosition);
+            yPosition += lineHeight + 2;
+            
+            // Table headers
+            doc.setFontSize(9);
+            doc.setTextColor(60, 60, 60);
+            doc.setFont(undefined, 'bold');
+            doc.text('Metric', margin, yPosition);
+            
+            if (bookData.hasComparison) {
+                doc.text(String(bookData.previousPeriodLabel), margin + 70, yPosition);
+                doc.text(String(bookData.currentPeriodLabel), margin + 120, yPosition);
+                doc.text('Change', margin + 160, yPosition);
+            } else {
+                doc.text(String(bookData.currentPeriodLabel), margin + 120, yPosition);
             }
+            yPosition += lineHeight;
+            
+            doc.setLineWidth(0.3);
+            doc.setDrawColor(200, 200, 200);
+            doc.line(margin, yPosition, pageWidth - margin, yPosition);
+            yPosition += 3;
+            
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(0, 0, 0);
+            
+            // Define metrics to display
+            const bookMetrics = [
+                { label: 'Total Policies In Force', currentKey: 'totalPolicies', previousKey: 'totalPolicies' },
+                { label: 'Personal Policies', currentKey: 'personalPolicies', previousKey: 'personalPolicies' },
+                { label: 'Commercial Policies', currentKey: 'commercialPolicies', previousKey: 'commercialPolicies' },
+                { label: 'Trucking Policies', currentKey: 'truckingPolicies', previousKey: 'truckingPolicies' },
+                { label: 'Benefits Policies', currentKey: 'benefitsPolicies', previousKey: 'benefitsPolicies' },
+                { label: 'Total Annualized Premium', currentKey: 'totalPremium', previousKey: 'totalPremium' },
+                { label: 'Personal Premium', currentKey: 'personalPremium', previousKey: 'personalPremium' },
+                { label: 'Commercial Premium', currentKey: 'commercialPremium', previousKey: 'commercialPremium' },
+                { label: 'New Policies', currentKey: 'newPolicies', previousKey: 'newPolicies' },
+                { label: 'Renewed Policies', currentKey: 'renewedPolicies', previousKey: 'renewedPolicies' },
+                { label: 'Rewritten Policies', currentKey: 'rewrittenPolicies', previousKey: 'rewrittenPolicies' },
+                { label: 'Cancelled Policies', currentKey: 'cancelledPolicies', previousKey: 'cancelledPolicies' }
+            ];
+            
+            bookMetrics.forEach(metric => {
+                checkNewPage(lineHeight);
+                const currentValue = bookData.current[metric.currentKey] || 'N/A';
+                
+                doc.text(String(metric.label), margin, yPosition);
+                
+                if (bookData.hasComparison && bookData.previous) {
+                    const previousValue = bookData.previous[metric.previousKey] || 'N/A';
+                    doc.text(String(previousValue), margin + 70, yPosition);
+                    doc.text(String(currentValue), margin + 120, yPosition);
+                    
+                    // Calculate change (simplified)
+                    doc.text('-', margin + 160, yPosition);
+                } else {
+                    doc.text(String(currentValue), margin + 120, yPosition);
+                }
+                yPosition += lineHeight;
+            });
+            
             yPosition += sectionSpacing;
         }
 
         // Trends Section
-        if (this.trendsData && this.trendsData.labels && this.trendsData.labels.length > 0) {
+        if (this._trendData && this._trendData.length > 0) {
             checkNewPage(30);
             doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
             doc.text('Trends', margin, yPosition);
             yPosition += lineHeight + 2;
 
-            // Add Trend Charts
             if (chartImages.totalCustomers) {
-                addImage(chartImages.totalCustomers, 'Total Customers Trend');
+                addImage(chartImages.totalCustomers, 'Total Customers');
             }
             if (chartImages.lostCustomers) {
-                addImage(chartImages.lostCustomers, 'Lost Customers Trend');
+                addImage(chartImages.lostCustomers, 'Lost Customers');
             }
             if (chartImages.totalPolicies) {
-                addImage(chartImages.totalPolicies, 'Total Policies In Force Trend');
+                addImage(chartImages.totalPolicies, 'Total Policies');
             }
             if (chartImages.totalPremium) {
-                addImage(chartImages.totalPremium, 'Total Annualized Premium Trend');
+                addImage(chartImages.totalPremium, 'Total Premium');
             }
             
             yPosition += sectionSpacing;
         }
 
         // Distribution Tables Section
-        if (this.distributionTablesData) {
-            const distData = this.distributionTablesData;
+        if (this.processedDistribution) {
+            const distData = this.processedDistribution;
             
             checkNewPage(30);
             doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
             doc.text('Distribution Tables', margin, yPosition);
             yPosition += lineHeight + 2;
             
@@ -459,7 +859,7 @@ export default class RiExportPdf extends LightningElement {
             if (distData.byState && distData.byState.length > 0) {
                 checkNewPage(40);
                 doc.setFontSize(14);
-                doc.text('In Force Policies By Insured State', margin, yPosition);
+                doc.text('In Force Policies By State', margin, yPosition);
                 yPosition += lineHeight + 2;
                 
                 doc.setFontSize(9);
@@ -496,7 +896,7 @@ export default class RiExportPdf extends LightningElement {
                 yPosition += lineHeight + 2;
                 
                 doc.setFontSize(9);
-                doc.text('Carrier Name', margin, yPosition);
+                doc.text('Carrier', margin, yPosition);
                 doc.text('Distribution', margin + 50, yPosition);
                 doc.text('Policies', margin + 90, yPosition);
                 doc.text('Annual Premium', margin + 130, yPosition);
@@ -553,62 +953,26 @@ export default class RiExportPdf extends LightningElement {
                 });
                 yPosition += sectionSpacing;
             }
-
-            // By Carrier/LOB/State
-            if (distData.byCarrierLOBState && distData.byCarrierLOBState.length > 0) {
-                checkNewPage(40);
-                doc.setFontSize(14);
-                doc.text('In Force Policies By Carrier / LOB / State', margin, yPosition);
-                yPosition += lineHeight + 2;
-                
-                doc.setFontSize(8);
-                doc.text('Carrier', margin, yPosition);
-                doc.text('LOB', margin + 35, yPosition);
-                doc.text('State', margin + 60, yPosition);
-                doc.text('Dist.', margin + 80, yPosition);
-                doc.text('Policies', margin + 100, yPosition);
-                doc.text('Premium', margin + 140, yPosition);
-                yPosition += lineHeight;
-                
-                doc.setLineWidth(0.3);
-                doc.line(margin, yPosition, pageWidth - margin, yPosition);
-                yPosition += 3;
-                
-                distData.byCarrierLOBState.slice(0, 20).forEach(item => {
-                    checkNewPage(lineHeight);
-                    const carrier = String(item.Dimension_Value__c || 'N/A').substring(0, 12);
-                    const lob = String(item.LOB_Value || 'N/A').substring(0, 10);
-                    const state = String(item.State_Value || 'N/A').substring(0, 8);
-                    const distribution = String(item.Policy_Distribution_Percentage__c_Formatted || 'N/A');
-                    const policies = String(item.Policy_Count__c_Formatted || '0');
-                    const premium = String(item.Annualized_Premium__c_Formatted || '$0');
-                    doc.text(carrier, margin, yPosition);
-                    doc.text(lob, margin + 35, yPosition);
-                    doc.text(state, margin + 60, yPosition);
-                    doc.text(distribution, margin + 80, yPosition);
-                    doc.text(policies, margin + 100, yPosition);
-                    doc.text(premium, margin + 140, yPosition);
-                    yPosition += lineHeight;
-                });
-                yPosition += sectionSpacing;
-            }
         }
 
         // Appendix Section
-        if (this.appendixData) {
+        if (this.processedAppendix) {
             checkNewPage(30);
             doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
             doc.text('Appendix', margin, yPosition);
             yPosition += lineHeight + 2;
 
             // Summary
-            if (this.appendixData.summary) {
+            if (this.processedAppendix.summary) {
                 doc.setFontSize(12);
+                doc.setTextColor(60, 60, 60);
                 doc.text('Summary', margin, yPosition);
                 yPosition += lineHeight + 2;
                 
                 doc.setFontSize(9);
-                const summary = this.appendixData.summary;
+                doc.setTextColor(0, 0, 0);
+                const summary = this.processedAppendix.summary;
                 const summaryData = [
                     ['Total Customers', String(summary.totalCustomersFormatted || 'N/A')],
                     ['Total Policies In Force', String(summary.totalPoliciesFormatted || 'N/A')],
@@ -626,14 +990,16 @@ export default class RiExportPdf extends LightningElement {
             }
 
             // Customers
-            if (this.appendixData.customers) {
+            if (this.processedAppendix.customers) {
                 checkNewPage(30);
                 doc.setFontSize(12);
+                doc.setTextColor(60, 60, 60);
                 doc.text('Customers', margin, yPosition);
                 yPosition += lineHeight + 2;
                 
                 doc.setFontSize(9);
-                const customers = this.appendixData.customers;
+                doc.setTextColor(0, 0, 0);
+                const customers = this.processedAppendix.customers;
                 const customerData = [
                     ['Total Customers', String(customers.totalFormatted || 'N/A')],
                     ['Customers With Personal Policies', String(customers.personalFormatted || 'N/A')],
@@ -655,14 +1021,16 @@ export default class RiExportPdf extends LightningElement {
             }
 
             // Policies
-            if (this.appendixData.policies) {
+            if (this.processedAppendix.policies) {
                 checkNewPage(30);
                 doc.setFontSize(12);
+                doc.setTextColor(60, 60, 60);
                 doc.text('Policies', margin, yPosition);
                 yPosition += lineHeight + 2;
                 
                 doc.setFontSize(9);
-                const policies = this.appendixData.policies;
+                doc.setTextColor(0, 0, 0);
+                const policies = this.processedAppendix.policies;
                 const policyData = [
                     ['Total Annualized Premium', String(policies.totalPremiumFormatted || 'N/A')],
                     ['Personal Annualized Premium', String(policies.personalPremiumFormatted || 'N/A')],
@@ -691,18 +1059,15 @@ export default class RiExportPdf extends LightningElement {
         // Generate filename
         const timestamp = new Date().getTime();
         const sanitizedBranch = branchName.replace(/[^a-zA-Z0-9]/g, '_');
-        const sanitizedAgency = agencyName.replace(/[^a-zA-Z0-9]/g, '_');
-        const fileName = `Agency_Pulse_Report_${sanitizedBranch}_${sanitizedAgency}_${timestamp}.pdf`;
+        const fileName = `Agency_Pulse_Report_${sanitizedBranch}_${timestamp}.pdf`;
 
-        // Save PDF - LWS-compliant approach using window.open with blob URL
+        // Save PDF
         const pdfBlob = doc.output('blob');
         const blobUrl = URL.createObjectURL(pdfBlob);
         
-        // Use window.open with the blob URL - this is LWS-compliant
         const newWindow = window.open(blobUrl, '_blank');
         
         if (!newWindow) {
-            // If popup blocked, try alternative: create data URL and open
             const pdfDataUrl = doc.output('dataurlstring');
             const dataWindow = window.open();
             if (dataWindow) {
@@ -720,7 +1085,6 @@ export default class RiExportPdf extends LightningElement {
             }
         }
         
-        // Clean up blob URL after a delay
         setTimeout(() => {
             URL.revokeObjectURL(blobUrl);
         }, 1000);

@@ -1,7 +1,7 @@
 <template>
     <div id="agencyHealth" class="section-container">
         <div class="section-header">
-            <h2 class="slds-text-heading_large">Agency Health</h2>
+            <h2 class="section-title">Agency Health</h2>
         </div>
         <template if:true={recordData}>
             <!-- 2x2 Grid Container -->
@@ -35,12 +35,12 @@
                     </div>
                     <div class="card-content">
                         <div class="metric-item">
-                            <div class="metric-value">{recordData.totalCustomersFormatted}</div>
-                            <div class="metric-label">Total Customers</div>
-                        </div>
-                        <div class="metric-item">
                             <div class="metric-value">{recordData.newCustomersFormatted}</div>
                             <div class="metric-label">New Customers</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{recordData.totalCustomersFormatted}</div>
+                            <div class="metric-label">Total Customers</div>
                         </div>
                         <div class="metric-item">
                             <div class="metric-value">{recordData.lostCustomersFormatted}</div>

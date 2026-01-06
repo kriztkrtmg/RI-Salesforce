@@ -1,144 +1,62 @@
 <template>
     <div id="appendix" class="section-container">
         <div class="section-header">
-            <h2 class="slds-text-heading_large">Appendix</h2>
+            <h2 class="section-title">Appendix</h2>
         </div>
         <template if:true={hasAppendixData}>
-            <div class="slds-p-around_medium">
+            <div class="tables-wrapper">
                 <!-- Summary Section -->
-                <div class="slds-card slds-m-bottom_medium">
-                    <div class="slds-card__header">
-                        <h2 class="slds-card__header-title">Summary</h2>
+                <div class="table-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Summary</h3>
                     </div>
-                    <div class="slds-card__body slds-card__body_inner">
-                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                    <div class="card-body">
+                        <table class="custom-table">
                             <tbody>
-                                <tr>
-                                    <td><strong>Total Customers</strong></td>
-                                    <td>{summary.totalCustomersFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Total Policies In Force</strong></td>
-                                    <td>{summary.totalPoliciesFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Total Annualized Premium</strong></td>
-                                    <td>{summary.totalPremiumFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Personal/Commercial Premium Split</strong></td>
-                                    <td>{summary.personalCommercialSplit}</td>
-                                </tr>
+                                <template for:each={appendixData.summary} for:item="row">
+                                    <tr key={row.label}>
+                                        <td class="label-cell">{row.label}</td>
+                                        <td class="value-cell">{row.value}</td>
+                                    </tr>
+                                </template>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
                 <!-- Customers Section -->
-                <div class="slds-card slds-m-bottom_medium">
-                    <div class="slds-card__header">
-                        <h2 class="slds-card__header-title">Customers</h2>
+                <div class="table-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Customers</h3>
                     </div>
-                    <div class="slds-card__body slds-card__body_inner">
-                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                    <div class="card-body">
+                        <table class="custom-table">
                             <tbody>
-                                <tr>
-                                    <td>Total Customers</td>
-                                    <td>{customers.totalFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Customers With Personal Policies</td>
-                                    <td>{customers.personalFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Customers With Commercial Policies</td>
-                                    <td>{customers.commercialFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Retained</td>
-                                    <td>{customers.retainedFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Added</td>
-                                    <td>{customers.addedFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Lost</td>
-                                    <td>{customers.lostFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Longevity (years)</td>
-                                    <td>{customers.longevity}</td>
-                                </tr>
-                                <tr>
-                                    <td>Customers With Email Addresses</td>
-                                    <td>{customers.withEmailFormatted}</td>
-                                </tr>
+                                <template for:each={appendixData.customers} for:item="row">
+                                    <tr key={row.label}>
+                                        <td class="label-cell">{row.label}</td>
+                                        <td class="value-cell">{row.value}</td>
+                                    </tr>
+                                </template>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
                 <!-- Policies Section -->
-                <div class="slds-card">
-                    <div class="slds-card__header">
-                        <h2 class="slds-card__header-title">Policies</h2>
+                <div class="table-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Policies</h3>
                     </div>
-                    <div class="slds-card__body slds-card__body_inner">
-                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                    <div class="card-body">
+                        <table class="custom-table">
                             <tbody>
-                                <tr>
-                                    <td>Total Annualized Premium</td>
-                                    <td>{policies.totalPremiumFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Personal Annualized Premium</td>
-                                    <td>{policies.personalPremiumFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Commercial Annualized Premium</td>
-                                    <td>{policies.commercialPremiumFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Total Policies In Force</td>
-                                    <td>{policies.totalPoliciesFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Personal Policies</td>
-                                    <td>{policies.personalPoliciesFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Commercial Policies</td>
-                                    <td>{policies.commercialPoliciesFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Average Policies Per Customer</td>
-                                    <td>{policies.policiesPerCustomer}</td>
-                                </tr>
-                                <tr>
-                                    <td>Average Premium Per Customer</td>
-                                    <td>{policies.premiumPerCustomerFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Average Premium Per Policy</td>
-                                    <td>{policies.premiumPerPolicyFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Renewals</td>
-                                    <td>{policies.renewalsFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>New Business</td>
-                                    <td>{policies.newBusinessFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Cancellations</td>
-                                    <td>{policies.cancellationsFormatted}</td>
-                                </tr>
-                                <tr>
-                                    <td>Rewrites</td>
-                                    <td>{policies.rewritesFormatted}</td>
-                                </tr>
+                                <template for:each={appendixData.policies} for:item="row">
+                                    <tr key={row.label}>
+                                        <td class="label-cell">{row.label}</td>
+                                        <td class="value-cell">{row.value}</td>
+                                    </tr>
+                                </template>
                             </tbody>
                         </table>
                     </div>
