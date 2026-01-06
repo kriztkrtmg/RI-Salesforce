@@ -113,6 +113,7 @@ export default class RiCustomerPortalInvite extends LightningElement {
             return;
         }
 
+        this.isLoading = true;
         this.showFlowModal = true;
     }
 
@@ -122,12 +123,18 @@ export default class RiCustomerPortalInvite extends LightningElement {
     }
 
     handleFlowStatusChange(event) {
-        if (event.detail.status === 'FINISHED') {
-            this.showFlowModal = false;            
-            // Refresh both account data and email info
+        
+        if (event.detail.status === 'STARTED') {
+            this.isLoading = false;
+        } else if (event.detail.status === 'FINISHED' || event.detail.status === 'FINISHED_SCREEN') {
+            this.isLoading = true;
+            this.showFlowModal = false;
+            this.isLoading = false;
             refreshApex(this.accountRecord);
-            return refreshApex(this.wiredEmailInfoResult);
+            refreshApex(this.wiredEmailInfoResult);
+            this.showToast('Success', 'Invite link sent successfully', 'success');
         } else if (event.detail.status === 'ERROR') {
+            this.isLoading = false;
             this.showToast('Error', 'Failed to send invite link', 'error');
         }
     }
