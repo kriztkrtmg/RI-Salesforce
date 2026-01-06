@@ -1,59 +1,61 @@
 <template>
-    <div id="customerDemographics" class="section-container">
+    <div class="demographics-container">
         <div class="section-header">
-            <h2 class="slds-text-heading_large">Customer Demographics</h2>
+            <h2 class="section-title">Customer Demographics</h2>
         </div>
         <template if:true={latestData}>
             <div class="demographics-content">
                 <!-- Customer Retention Chart -->
                 <div class="chart-card">
-                    <div class="chart-header">
-                        <h2 class="chart-title">Customer Retention</h2>
+                    <div class="card-header">
+                        <h3 class="card-title">Customer Retention</h3>
                     </div>
-                    <div class="chart-body">
-                        <div data-id="customerRetentionChart" class="customer-retention-chart"></div>
+                    <div class="card-body">
+                        <div data-id="customerRetentionChart" class="chart-container"></div>
                     </div>
                 </div>
 
                 <!-- Customer Metrics Table -->
-                <div class="metrics-body">
-                    <table class="metrics-table">
-                        <thead>
-                            <tr>
-                                <th class="metric-name-header">Metric</th>
-                                <template if:true={hasComparisonData}>
-                                    <th class="metric-value-header">{previousPeriodLabel}</th>
-                                </template>
-                                <th class="metric-value-header">{currentPeriodLabel}</th>
-                                <template if:true={hasComparisonData}>
-                                    <th class="metric-value-header">Change</th>
-                                </template>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template for:each={tableRows} for:item="row">
-                                <tr key={row.label} class="metric-row">
-                                    <td class="metric-name">{row.label}</td>
+                <div class="table-card">
+                    <div class="card-body">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
                                     <template if:true={hasComparisonData}>
-                                        <td class="metric-value">{row.previousValue}</td>
+                                        <th>{previousPeriodLabel}</th>
                                     </template>
-                                    <td class="metric-value">{row.currentValue}</td>
+                                    <th>{currentPeriodLabel}</th>
                                     <template if:true={hasComparisonData}>
-                                        <td class="metric-change">
-                                            <div class="change-container">
-                                                <span class={row.trendClass}>{row.changeValue}</span>
-                                                <lightning-icon 
-                                                    icon-name={row.trendIcon} 
-                                                    size="xx-small" 
-                                                    class={row.trendClass}>
-                                                </lightning-icon>
-                                            </div>
-                                        </td>
+                                        <th>Change</th>
                                     </template>
                                 </tr>
-                            </template>
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                <template for:each={tableRows} for:item="row">
+                                    <tr key={row.label}>
+                                        <td>{row.label}</td>
+                                        <template if:true={hasComparisonData}>
+                                            <td>{row.previousValue}</td>
+                                        </template>
+                                        <td>{row.currentValue}</td>
+                                        <template if:true={hasComparisonData}>
+                                            <td>
+                                                <div class="change-wrapper">
+                                                    <span class={row.trendClass}>{row.changeValue}</span>
+                                                    <lightning-icon 
+                                                        icon-name={row.trendIcon} 
+                                                        size="xx-small" 
+                                                        class={row.trendClass}>
+                                                    </lightning-icon>
+                                                </div>
+                                            </td>
+                                        </template>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </template>

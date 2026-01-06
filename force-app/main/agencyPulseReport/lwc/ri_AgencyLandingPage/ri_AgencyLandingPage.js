@@ -186,6 +186,7 @@ export default class RiAgencyLandingPage extends LightningElement {
                 });
                 this.agencyHealthData = sortedRecords[0];
                 this.peerBenchmarksData = sortedRecords[0];
+                this.appendixData = sortedRecords[0];
                 this.trendData = sortedRecords;
             }
             

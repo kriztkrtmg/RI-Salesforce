@@ -1,17 +1,17 @@
 <template>
-    <div id="distributionTables" class="section-container">
+    <div class="distribution-container">
         <div class="section-header">
             <h2 class="slds-text-heading_large">Distribution Tables</h2>
         </div>
-        <template if:true={distributionTablesData}>
-            <div class="slds-p-around_medium">
+        <template if:true={distributionDataSet}>
+            <div class="tables-wrapper">
                 <!-- By State -->
-                <div class="slds-card slds-m-bottom_medium">
-                    <div class="slds-card__header">
-                        <h2 class="slds-card__header-title">In Force Policies By Insured State</h2>
+                <div class="table-card">
+                    <div class="card-header">
+                        <h3 class="card-title">In Force Policies By State</h3>
                     </div>
-                    <div class="slds-card__body slds-card__body_inner">
-                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                    <div class="card-body">
+                        <table class="custom-table">
                             <thead>
                                 <tr>
                                     <th>State</th>
@@ -21,7 +21,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <template for:each={distributionTablesData.byState} for:item="state">
+                                <template for:each={distributionDataSet.byState} for:item="state">
                                     <tr key={state.Id}>
                                         <td>{state.Dimension_Value__c}</td>
                                         <td>{state.Policy_Distribution_Percentage__c_Formatted}</td>
@@ -35,22 +35,22 @@
                 </div>
 
                 <!-- By Carrier -->
-                <div class="slds-card slds-m-bottom_medium">
-                    <div class="slds-card__header">
-                        <h2 class="slds-card__header-title">In Force Policies By Carrier</h2>
+                <div class="table-card">
+                    <div class="card-header">
+                        <h3 class="card-title">In Force Policies By Carrier</h3>
                     </div>
-                    <div class="slds-card__body slds-card__body_inner">
-                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                    <div class="card-body">
+                        <table class="custom-table">
                             <thead>
                                 <tr>
-                                    <th>Carrier Name</th>
+                                    <th>Carrier</th>
                                     <th>Distribution</th>
                                     <th>Policies</th>
                                     <th>Annual Premium</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <template for:each={distributionTablesData.byCarrier} for:item="carrier">
+                                <template for:each={distributionDataSet.byCarrier} for:item="carrier">
                                     <tr key={carrier.Id}>
                                         <td>{carrier.Dimension_Value__c}</td>
                                         <td>{carrier.Policy_Distribution_Percentage__c_Formatted}</td>
@@ -64,12 +64,12 @@
                 </div>
 
                 <!-- By LOB -->
-                <div class="slds-card slds-m-bottom_medium">
-                    <div class="slds-card__header">
-                        <h2 class="slds-card__header-title">In Force Policies By Line of Business</h2>
+                <div class="table-card">
+                    <div class="card-header">
+                        <h3 class="card-title">In Force Policies By Line of Business</h3>
                     </div>
-                    <div class="slds-card__body slds-card__body_inner">
-                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                    <div class="card-body">
+                        <table class="custom-table">
                             <thead>
                                 <tr>
                                     <th>Line of Business</th>
@@ -79,45 +79,12 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <template for:each={distributionTablesData.byLOB} for:item="lob">
+                                <template for:each={distributionDataSet.byLOB} for:item="lob">
                                     <tr key={lob.Id}>
                                         <td>{lob.Dimension_Value__c}</td>
                                         <td>{lob.Policy_Distribution_Percentage__c_Formatted}</td>
                                         <td>{lob.Policy_Count__c_Formatted}</td>
                                         <td>{lob.Annualized_Premium__c_Formatted}</td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- By Carrier/LOB/State -->
-                <div class="slds-card">
-                    <div class="slds-card__header">
-                        <h2 class="slds-card__header-title">In Force Policies By Carrier / LOB / State</h2>
-                    </div>
-                    <div class="slds-card__body slds-card__body_inner">
-                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
-                            <thead>
-                                <tr>
-                                    <th>Carrier / LOB / State</th>
-                                    <th>LOB</th>
-                                    <th>State</th>
-                                    <th>Distribution</th>
-                                    <th>Policies</th>
-                                    <th>Annual Premium</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <template for:each={distributionTablesData.byCarrierLOBState} for:item="item">
-                                    <tr key={item.Id}>
-                                        <td>{item.Dimension_Value__c}</td>
-                                        <td>{item.LOB_Value}</td>
-                                        <td>{item.State_Value}</td>
-                                        <td>{item.Policy_Distribution_Percentage__c_Formatted}</td>
-                                        <td>{item.Policy_Count__c_Formatted}</td>
-                                        <td>{item.Annualized_Premium__c_Formatted}</td>
                                     </tr>
                                 </template>
                             </tbody>

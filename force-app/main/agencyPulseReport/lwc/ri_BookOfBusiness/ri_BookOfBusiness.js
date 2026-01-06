@@ -348,7 +348,7 @@ export default class RiBookOfBusiness extends LightningElement {
                     legend: {
                         display: true,
                         position: 'left',
-                        align: 'start',
+                        align: 'center',
                         labels: {
                             boxWidth: 15,
                             padding: 10,

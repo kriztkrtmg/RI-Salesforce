@@ -1,18 +1,13 @@
-/* Section Container */
-.section-container {
+.demographics-container {
     margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 2px solid #e5e5e5;
+    padding-bottom: 1rem;
 }
 
-/* Section Header */
 .section-header {
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid #d8dde6;
+    margin-bottom: 1rem;
 }
 
-.section-header h2 {
+.section-title {
     text-align: center;
     color: #080707;
     font-weight: 700;
@@ -21,129 +16,112 @@
     margin: 0;
 }
 
-/* Content Wrapper */
 .demographics-content {
-    padding: 0rem;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
 /* Chart Card */
-.chart-card {
+.chart-card,
+.table-card {
     background: #ffffff;
     border: 1px solid #d8dde6;
-    border-radius: 6px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-    margin-bottom: 0.5rem;
+    border-radius: 4px;
     overflow: hidden;
 }
 
-.chart-header {
-    padding: 1rem;
-    background-color: #f3f2f2;
+.card-header {
+    background: #f3f4f6;
+    padding: 16px 20px;
     border-bottom: 1px solid #d8dde6;
 }
 
-.chart-title {
+.card-title {
     text-align: center;
-    font-size: 1rem;
+    font-size: 1.125rem;
     font-weight: 600;
-    margin: 0;
     color: #080707;
+    margin: 0;
 }
 
-.chart-body {
-    padding: 1rem;
+.card-body {
+    padding: 20px;
 }
 
-.customer-retention-chart {
+.chart-container {
     height: 250px;
-    max-height: 250px;
     width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.customer-retention-chart canvas {
+.chart-container canvas {
     margin: 0 auto;
 }
 
-.metrics-header {
-    padding: 1rem;
-    background-color: #f3f2f2;
-    border-bottom: 1px solid #d8dde6;
-}
-
-.metrics-title {
-    font-size: 1rem;
-    font-weight: 600;
-    margin: 0;
-    color: #080707;
-}
-
-.metrics-body {
+/* Table Card */
+.table-card .card-body {
     padding: 0;
+    overflow-x: auto;
 }
 
-/* Metrics Table */
-.metrics-table {
+/* Table Styles */
+.custom-table {
     width: 100%;
-    table-layout: fixed;
     border-collapse: collapse;
+    font-size: 0.875rem;
+    table-layout: fixed;
 }
 
-.metrics-table thead th {
-    background-color: #f3f2f2;
-    font-weight: 600;
-    padding: 0.75rem;
-    text-align: left;
+.custom-table thead {
+    background: #fafafa;
     border-bottom: 2px solid #d8dde6;
-    white-space: nowrap;
 }
 
-.metric-name-header {
-    width: 35%;
-    text-align: left !important;
+.custom-table thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #d8dde6;
 }
 
-.metric-value-header {
-    width: 21.67%;
-    text-align: right !important;
+/* Column widths - adjust based on number of columns */
+.custom-table thead th:first-child,
+.custom-table tbody td:first-child {
+    width: 40%;
 }
 
-.metrics-table tbody tr {
-    border-bottom: 1px solid #e5e5e5;
+.custom-table thead th:not(:first-child),
+.custom-table tbody td:not(:first-child) {
+    width: 20%;
 }
 
-.metric-row:hover {
-    background-color: #f9f9f9;
-    transition: background-color 0.2s ease;
+.custom-table tbody tr {
+    border-bottom: 1px solid #e5e7eb;
 }
 
-.metric-name {
-    padding: 0.75rem;
-    font-weight: 500;
-    color: #080707;
-    white-space: normal;
+.custom-table tbody tr:last-child {
+    border-bottom: none;
 }
 
-.metric-value {
-    padding: 0.75rem;
-    text-align: right;
-    color: #3e3e3c;
-    white-space: nowrap;
+.custom-table tbody tr:hover {
+    background: #f9fafb;
 }
 
-.metric-change {
-    padding: 0.75rem;
-    text-align: right;
+.custom-table tbody td {
+    padding: 12px 16px;
+    text-align: left;
+    color: #555;
 }
 
-/* Change Container */
-.change-container {
+/* Change Indicator */
+.change-wrapper {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 0.25rem;
+    gap: 6px;
 }
 
 /* Trend Indicators */
@@ -164,19 +142,29 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
+    .demographics-container {
+        padding: 12px;
+    }
+    
     .demographics-content {
-        padding: 0.5rem;
+        gap: 16px;
     }
     
-    .metrics-table thead th,
-    .metric-name,
-    .metric-value,
-    .metric-change {
-        padding: 0.5rem;
-        font-size: 0.875rem;
+    .card-header {
+        padding: 12px 16px;
     }
     
-    .customer-retention-chart {
-        height: 150px;
+    .card-body {
+        padding: 16px;
+    }
+    
+    .custom-table thead th,
+    .custom-table tbody td {
+        padding: 10px 12px;
+        font-size: 0.8125rem;
+    }
+    
+    .chart-container {
+        height: 200px;
     }
 }

@@ -1,105 +1,103 @@
 <template>
-    <div id="bookOfBusiness" class="section-container">
+    <div class="book-container">
         <div class="section-header">
-            <h2 class="slds-text-heading_large">Book of Business</h2>
+            <h2 class="section-title">Book of Business</h2>
         </div>
         <template if:true={bookOfBusinessData}>
-            <div class="slds-grid slds-gutters slds-p-around_medium">
+            <!-- Charts Section -->
+            <div class="charts-grid">
                 <!-- Top 5 LOB Pie Chart -->
-                <div class="slds-col slds-size_1-of-2">
-                    <div class="slds-card">
-                        <div class="slds-card__header">
-                            <h2 class="slds-card__header-title">Top 5 Lines of Business By Premium</h2>
-                        </div>
-                        <div class="slds-card__body slds-card__body_inner">
-                            <div data-id="lobPieChart"></div>
-                        </div>
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Top 5 Lines of Business By Premium</h3>
+                    </div>
+                    <div class="card-body">
+                        <div data-id="lobPieChart"></div>
                     </div>
                 </div>
 
                 <!-- Top 5 Carriers Pie Chart -->
-                <div class="slds-col slds-size_1-of-2">
-                    <div class="slds-card">
-                        <div class="slds-card__header">
-                            <h2 class="slds-card__header-title">Top 5 Carriers By Premium</h2>
-                        </div>
-                        <div class="slds-card__body slds-card__body_inner">
-                            <div data-id="carrierPieChart"></div>
-                        </div>
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Top 5 Carriers By Premium</h3>
+                    </div>
+                    <div class="card-body">
+                        <div data-id="carrierPieChart"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Policies Per Month Chart -->
-            <div class="slds-p-around_medium">
-                <div class="slds-grid slds-gutters">
+            <!-- Policy Metrics Charts -->
+            <div class="policy-charts-wrapper">
+                <div class="policy-charts-grid">
                     <!-- Previous Period Chart (only if comparison data exists) -->
                     <template if:true={hasComparisonData}>
-                        <div class="slds-col slds-size_1-of-2">
-                            <div class="slds-card">
-                                <div class="slds-card__header">
-                                    <h2 class="slds-card__header-title">Policy Metrics ({previousPeriodLabel})</h2>
-                                </div>
-                                <div class="slds-card__body slds-card__body_inner">
-                                    <div data-id="policyChartPrevious" class="chart-container-left"></div>
-                                </div>
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Policy Metrics ({previousPeriodLabel})</h3>
+                            </div>
+                            <div class="card-body">
+                                <div data-id="policyChartPrevious" class="chart-container"></div>
                             </div>
                         </div>
                     </template>
                     
                     <!-- Current Period Chart -->
-                    <div class={chartColumnClass}>
-                        <div class="slds-card">
-                            <div class="slds-card__header">
-                                <h2 class="slds-card__header-title">Policies ({currentPeriodLabel})</h2>
-                            </div>
-                            <div class="slds-card__body slds-card__body_inner">
-                                <div data-id="policyChartCurrent" class="chart-container-left"></div>
-                            </div>
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Policies ({currentPeriodLabel})</h3>
+                        </div>
+                        <div class="card-body">
+                            <div data-id="policyChartCurrent" class="chart-container"></div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Detailed Policy Metrics Table -->
-            <div class="metrics-body">
-                <table class="metrics-table">
-                    <thead>
-                        <tr>
-                            <th class="metric-name-header">Metric</th>
-                            <template if:true={hasComparisonData}>
-                                <th class="metric-value-header">{previousPeriodLabel}</th>
-                            </template>
-                            <th class="metric-value-header">{currentPeriodLabel}</th>
-                            <template if:true={hasComparisonData}>
-                                <th class="metric-value-header">Change</th>
-                            </template>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <template for:each={tableRows} for:item="row">
-                            <tr key={row.label} class="metric-row">
-                                <td class="metric-name">{row.label}</td>
+            <div class="table-card">
+                <div class="card-header">
+                    <h3 class="card-title">Detailed Policy Metrics</h3>
+                </div>
+                <div class="card-body">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
                                 <template if:true={hasComparisonData}>
-                                    <td class="metric-value">{row.previousValue}</td>
+                                    <th>{previousPeriodLabel}</th>
                                 </template>
-                                <td class="metric-value">{row.currentValue}</td>
+                                <th>{currentPeriodLabel}</th>
                                 <template if:true={hasComparisonData}>
-                                    <td class="metric-change">
-                                        <div class="change-container">
-                                            <span class={row.trendClass}>{row.changeValue}</span>
-                                            <lightning-icon 
-                                                icon-name={row.trendIcon} 
-                                                size="xx-small" 
-                                                class={row.trendClass}>
-                                            </lightning-icon>
-                                        </div>
-                                    </td>
+                                    <th>Change</th>
                                 </template>
                             </tr>
-                        </template>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <template for:each={tableRows} for:item="row">
+                                <tr key={row.label}>
+                                    <td>{row.label}</td>
+                                    <template if:true={hasComparisonData}>
+                                        <td>{row.previousValue}</td>
+                                    </template>
+                                    <td>{row.currentValue}</td>
+                                    <template if:true={hasComparisonData}>
+                                        <td>
+                                            <div class="change-wrapper">
+                                                <span class={row.trendClass}>{row.changeValue}</span>
+                                                <lightning-icon 
+                                                    icon-name={row.trendIcon} 
+                                                    size="xx-small" 
+                                                    class={row.trendClass}>
+                                                </lightning-icon>
+                                            </div>
+                                        </td>
+                                    </template>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </template>
     </div>
