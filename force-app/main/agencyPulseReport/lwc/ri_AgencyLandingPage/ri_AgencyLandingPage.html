@@ -71,7 +71,7 @@
 
                 <!-- Customer Demographics -->
                 <c-ri-_-customer-demographics
-                    customer-demographics-data={customerDemographicsData}
+                    customer-demographics-data={comparisonData}
                     period-type={selectedPeriodType}
                     period-value={selectedPeriodValue}
                     chart-library-loaded={chartLibraryLoaded}>
@@ -80,7 +80,9 @@
                 <!-- Book of Business -->
                 <c-ri-_-book-of-business
                     book-of-business-data={bookOfBusinessData}
-                    branch-metrics={branchMetrics}
+                    branch-metrics={comparisonData}
+                    period-type={selectedPeriodType}
+                    period-value={selectedPeriodValue}
                     chart-library-loaded={chartLibraryLoaded}>
                 </c-ri-_-book-of-business>
 

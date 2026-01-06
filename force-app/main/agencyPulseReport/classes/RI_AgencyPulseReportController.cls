@@ -138,7 +138,7 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     @AuraEnabled(cacheable=true)
-    public static List<Branch_Metric__c> getBranchDemoGraphics(
+    public static List<Branch_Metric__c> getComparisonMetrics(
         String branchName,
         String periodType,
         String periodValue

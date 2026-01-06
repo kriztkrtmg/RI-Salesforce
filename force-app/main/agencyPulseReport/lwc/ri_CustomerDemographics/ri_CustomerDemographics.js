@@ -54,40 +54,17 @@ export default class RiCustomerDemographics extends LightningElement {
             added: record.New_Customers_Count__c || 0,
             lost: record.Lost_Customers_Count__c || 0,
             retained: record.Retained_Customers_Count__c || 0,
-            retainedFormatted: this.formatValue(record.Retained_Customers_Count__c || 0, 'number'),
             policiesPerCustomer: record.Policies_Per_Customer__c || 0,
             premiumPerCustomer: record.Premium_Per_Customer__c || 0,
-            premiumPerCustomerFormatted: this.formatValue(record.Premium_Per_Customer__c || 0, 'currency'),
             premiumPerPolicy: record.Premium_Per_Policy__c || 0,
-            premiumPerPolicyFormatted: this.formatValue(record.Premium_Per_Policy__c || 0, 'currency'),
             customerLongevity: record.Customer_Longevity__c || 0,
             customersWithEmail: record.Customers_With_Email__c || 0,
             retentionRate: record.Customer_Retention_Rate__c || 0,
-            retentionRateFormatted: this.formatValue(record.Customer_Retention_Rate__c || 0, 'percent'),
             personalCustomers: record.Personal_Customer__c || 0,
-            personalCustomersFormatted: this.formatValue(record.Personal_Customer__c || 0, 'number'),
             commercialCustomers: record.Commercial_Customer__c || 0,
-            commercialCustomersFormatted: this.formatValue(record.Commercial_Customer__c || 0, 'number'),
             truckingCustomers: record.Trucking_Customer__c || 0,
-            truckingCustomersFormatted: this.formatValue(record.Trucking_Customer__c || 0, 'number'),
-            benefitsCustomers: record.Benefits_Customer__c || 0,
-            benefitsCustomersFormatted: this.formatValue(record.Benefits_Customer__c || 0, 'number'),
+            benefitsCustomers: record.Benefits_Customer__c || 0
         }
-    }
-
-    formatNumber(value) {
-        if (!value) return '0';
-        return new Intl.NumberFormat('en-US').format(value);
-    }
-
-    formatCurrency(value) {
-        if (!value) return '$0';
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(value);
-    }
-
-    formatPercentage(value) {
-        if (!value) return '0%';
-        return `${value.toFixed(2)}%`;
     }
 
     renderChartWhenReady() {
@@ -322,7 +299,6 @@ export default class RiCustomerDemographics extends LightningElement {
             this.createTableRow('Customers With Trucking Policies', latest.truckingCustomers, previous?.truckingCustomers, 'number', hasPrevious),
             this.createTableRow('Customers With Benefits Policies', latest.benefitsCustomers, previous?.benefitsCustomers, 'number', hasPrevious)
         ];
-        console.log('tableRows', this.tableRows);
     }
 
     createTableRow(label, currentValue, previousValue, formatType, hasPrevious) {

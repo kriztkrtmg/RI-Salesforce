@@ -14,7 +14,7 @@ import getBranchMetrics from '@salesforce/apex/RI_AgencyPulseReportController.ge
 import getDistributionSnapshots from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionSnapshots';
 import getDistributionByCarrierLOBState from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionByCarrierLOBState';
 import getBranchMetricRecords from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetricRecords';
-import getBranchDemoGraphics from '@salesforce/apex/RI_AgencyPulseReportController.getBranchDemoGraphics';
+import getComparisonMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getComparisonMetrics';
 
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_ID from '@salesforce/user/Id';
@@ -44,7 +44,7 @@ export default class RiAgencyLandingPage extends LightningElement {
     // Processed data for child components
     @track agencyHealthData = {};
     @track peerBenchmarksData = {};
-    @track customerDemographicsData = [];
+    @track comparisonData = [];
     @track bookOfBusinessData = {};
     @track distributionTablesData = {};
     @track appendixData = {};
@@ -164,7 +164,7 @@ export default class RiAgencyLandingPage extends LightningElement {
         try {
             await Promise.all([
                 this.loadBranchMetrics(),
-                this.loadDemoGraphics()
+                this.loadCompareMetrics()
             ]);
             this.processAllSections();
         } catch (error) {
@@ -224,13 +224,13 @@ export default class RiAgencyLandingPage extends LightningElement {
         }
     }
 
-    async loadDemoGraphics() {
+    async loadCompareMetrics() {
         try {
             const branchName = (this.selectedBranch && this.selectedBranch.trim()) || null;
             const periodType = this.selectedPeriodType;
             const periodValue = this.selectedPeriodValue;
-            const demoGraphics = await getBranchDemoGraphics({ branchName, periodType, periodValue });
-            this.customerDemographicsData = demoGraphics;
+            const comparisonMetrics = await getComparisonMetrics({ branchName, periodType, periodValue });
+            this.comparisonData = comparisonMetrics;
         } catch (error) {
             this.showError('Error loading demo graphics', error.body?.message || error.message);
         }

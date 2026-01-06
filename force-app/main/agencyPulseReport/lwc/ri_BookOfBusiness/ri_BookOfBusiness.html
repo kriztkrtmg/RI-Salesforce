@@ -33,13 +33,28 @@
             <!-- Policies Per Month Chart -->
             <div class="slds-p-around_medium">
                 <div class="slds-grid slds-gutters">
-                    <div class="slds-col slds-size_1-of-2">
+                    <!-- Previous Period Chart (only if comparison data exists) -->
+                    <template if:true={hasComparisonData}>
+                        <div class="slds-col slds-size_1-of-2">
+                            <div class="slds-card">
+                                <div class="slds-card__header">
+                                    <h2 class="slds-card__header-title">Policy Metrics ({previousPeriodLabel})</h2>
+                                </div>
+                                <div class="slds-card__body slds-card__body_inner">
+                                    <div data-id="policyChartPrevious" class="chart-container-left"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <!-- Current Period Chart -->
+                    <div class={chartColumnClass}>
                         <div class="slds-card">
                             <div class="slds-card__header">
-                                <h2 class="slds-card__header-title">Policies Per Month By Type</h2>
+                                <h2 class="slds-card__header-title">Policies ({currentPeriodLabel})</h2>
                             </div>
                             <div class="slds-card__body slds-card__body_inner">
-                                <div data-id="policiesByMonthChart" class="chart-container-left"></div>
+                                <div data-id="policyChartCurrent" class="chart-container-left"></div>
                             </div>
                         </div>
                     </div>
@@ -47,67 +62,45 @@
             </div>
 
             <!-- Detailed Policy Metrics Table -->
-            <template if:true={hasFormattedMetrics}>
-                <div class="slds-p-around_medium">
-                    <div class="slds-card">
-                        <div class="slds-card__header">
-                            <h2 class="slds-card__header-title">Detailed Policy Metrics</h2>
-                        </div>
-                        <div class="slds-card__body slds-card__body_inner">
-                            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
-                                <thead>
-                                    <tr class="slds-line-height_reset">
-                                        <th scope="col">Metric</th>
-                                        <th scope="col">Value</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Total Policies In Force</td>
-                                        <td>{formattedMetrics.Total_Active_Policies__c}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Personal Policies</td>
-                                        <td>{formattedMetrics.Personal_Policies_Count__c}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Commercial Policies</td>
-                                        <td>{formattedMetrics.Commercial_Policies_Count__c}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Total Annualized Premium</td>
-                                        <td>{formattedMetrics.Total_Annualized_Premium__c}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Personal Annualized Premium</td>
-                                        <td>{formattedMetrics.Personal_Premium__c}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Commercial Annualized Premium</td>
-                                        <td>{formattedMetrics.Commercial_Premium__c}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>New Policies</td>
-                                        <td>{formattedMetrics.New_Policies_Count__c}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Renewed Policies</td>
-                                        <td>{formattedMetrics.Renew_Policies_Count__c}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Rewritten Policies</td>
-                                        <td>{formattedMetrics.Rewritten_Policies_Count__c}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Cancelled Policies</td>
-                                        <td>{formattedMetrics.Cancelled_Policies__c}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </template>
+            <div class="metrics-body">
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th class="metric-name-header">Metric</th>
+                            <template if:true={hasComparisonData}>
+                                <th class="metric-value-header">{previousPeriodLabel}</th>
+                            </template>
+                            <th class="metric-value-header">{currentPeriodLabel}</th>
+                            <template if:true={hasComparisonData}>
+                                <th class="metric-value-header">Change</th>
+                            </template>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={tableRows} for:item="row">
+                            <tr key={row.label} class="metric-row">
+                                <td class="metric-name">{row.label}</td>
+                                <template if:true={hasComparisonData}>
+                                    <td class="metric-value">{row.previousValue}</td>
+                                </template>
+                                <td class="metric-value">{row.currentValue}</td>
+                                <template if:true={hasComparisonData}>
+                                    <td class="metric-change">
+                                        <div class="change-container">
+                                            <span class={row.trendClass}>{row.changeValue}</span>
+                                            <lightning-icon 
+                                                icon-name={row.trendIcon} 
+                                                size="xx-small" 
+                                                class={row.trendClass}>
+                                            </lightning-icon>
+                                        </div>
+                                    </td>
+                                </template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
         </template>
     </div>
 </template>
