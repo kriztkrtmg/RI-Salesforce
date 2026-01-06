@@ -2286,23 +2286,20 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.messageTimeoutId = null;
 			}
 			
-			if (variant === 'success') {
-				this.successMessage = message;
-				this.errorMessage = null;
-				// Clear success message after 3 seconds
-				this.messageTimeoutId = setTimeout(() => {
-					this.successMessage = null;
-					this.messageTimeoutId = null;
-				}, 3000);
-			} else if (variant === 'error') {
-				this.errorMessage = message;
+		if (variant === 'success') {
+			this.successMessage = message;
+			this.errorMessage = null;
+			// Clear success message after 3 seconds
+			this.messageTimeoutId = setTimeout(() => {
 				this.successMessage = null;
-				// Clear error message after 5 seconds
-				this.messageTimeoutId = setTimeout(() => {
-					this.errorMessage = null;
-					this.messageTimeoutId = null;
-				}, 5000);
-			}
+				this.messageTimeoutId = null;
+			}, 3000);
+		} else if (variant === 'error') {
+			this.errorMessage = message;
+			this.successMessage = null;
+			// Error messages are sticky - they don't auto-clear
+			// User must manually clear them
+		}
 		} else {
 			// Use toast for other contexts
 			const event = new ShowToastEvent({
