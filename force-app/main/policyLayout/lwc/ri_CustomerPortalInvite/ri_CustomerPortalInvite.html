@@ -25,7 +25,12 @@
     </div>
 
     <!-- Flow Modal -->
-    <c-popup-modal is-open={showFlowModal} onclosemodal={handleCloseModal} size="extra-small">
+    <c-popup-modal 
+        is-open={showFlowModal} 
+        onclosemodal={handleCloseModal} 
+        size="extra-small"
+        is-loading={isLoading}
+        loading-message="Please wait while we process your customer portal link request...">
         <div slot="title">Send Customer Portal Link</div>
         <div class="modal-content-wrapper">
             <lightning-flow
