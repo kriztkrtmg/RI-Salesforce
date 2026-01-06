@@ -182,16 +182,6 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Send_Document_Request</value>
-                            <visibilityRule>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Package_Type__c}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Package LOB</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
                         </valueListItems>
                         <valueListItems>
@@ -333,22 +323,6 @@
                                     <leftValue>{!Record.VRNA__Status__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>Flat Cancelled</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>VRNA__Policy__c.Submit_to_Underwriters_Smart</value>
-                            <visibilityRule>
-                                <booleanFilter>1 AND 2</booleanFilter>
-                                <criteria>
-                                    <leftValue>{!Record.RecordType.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>Remarket CL</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Department__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Trucking</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -6145,35 +6119,6 @@
                 </componentInstanceProperties>
                 <componentName>ri_documentManager</componentName>
                 <identifier>c_ri_documentManager2</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 OR 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.RNG_Beta_User_Visibility}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.View_Admin_Debug_Fields}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_DocumentsDetailPage</componentName>
-                <identifier>c_ri_DocumentsDetailPage2</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>folderName</name>
-                    <value>OneTime</value>
-                </componentInstanceProperties>
-                <componentName>ri_DocuSealTemplateBuilder</componentName>
-                <identifier>c_ri_DocuSealTemplateBuilder2</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -7552,12 +7497,6 @@
                         <rightValue>Package Parent</rightValue>
                     </criteria>
                 </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_DocumentUploadPage</componentName>
-                <identifier>c_ri_DocumentUploadPage</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
