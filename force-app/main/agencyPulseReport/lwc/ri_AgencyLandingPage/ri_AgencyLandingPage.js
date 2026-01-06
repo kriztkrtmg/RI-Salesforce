@@ -15,6 +15,7 @@ import getDistributionSnapshots from '@salesforce/apex/RI_AgencyPulseReportContr
 import getDistributionByCarrierLOBState from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionByCarrierLOBState';
 import getBranchMetricRecords from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetricRecords';
 import getComparisonMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getComparisonMetrics';
+import getDistributionSnapshotsReady from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionSnapshotsReady';
 
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_ID from '@salesforce/user/Id';
@@ -33,12 +34,7 @@ export default class RiAgencyLandingPage extends LightningElement {
     
     // Raw data
     @track branchMetrics = null;
-    @track distributionSnapshots = {
-        lob: [],
-        carrier: [],
-        state: [],
-        all: []
-    };
+    @track distributionSnapshots = {};
     @track trendData = [];
     
     // Processed data for child components
@@ -164,7 +160,8 @@ export default class RiAgencyLandingPage extends LightningElement {
         try {
             await Promise.all([
                 this.loadBranchMetrics(),
-                this.loadCompareMetrics()
+                this.loadCompareMetrics(),
+                this.loadDistributionSnapshots()
             ]);
             this.processAllSections();
         } catch (error) {
@@ -191,28 +188,6 @@ export default class RiAgencyLandingPage extends LightningElement {
                 this.peerBenchmarksData = sortedRecords[0];
                 this.trendData = sortedRecords;
             }
-
-            let snapshotDate = null;
-            snapshotDate = await getLatestSnapshotDate({ 
-                branchName: branchName
-            });
-           
-            // Load all data in parallel
-            const [metrics, lobSnapshots, carrierSnapshots, stateSnapshots, allSnapshots] = await Promise.all([
-                getBranchMetrics({ branchName, snapshotDate }),
-                getDistributionSnapshots({ branchName, dimensionType: 'LOB', snapshotDate }),
-                getDistributionSnapshots({ branchName, dimensionType: 'Carrier', snapshotDate }),
-                getDistributionSnapshots({ branchName, dimensionType: 'State', snapshotDate }),
-                getDistributionByCarrierLOBState({ branchName, snapshotDate })
-            ]);
-            
-            this.branchMetrics = metrics;
-            this.distributionSnapshots = {
-                lob: lobSnapshots || [],
-                carrier: carrierSnapshots || [],
-                state: stateSnapshots || [],
-                all: allSnapshots || []
-            };
             
             // Process data for each section
             this.processAllSections();
@@ -236,71 +211,21 @@ export default class RiAgencyLandingPage extends LightningElement {
         }
     }
 
-    processAllSections() {
-        this.processBookOfBusinessData();
-        this.processDistributionTablesData();
-        this.processAppendixData();
+    async loadDistributionSnapshots() {
+        try {
+            const branchName = (this.selectedBranch && this.selectedBranch.trim()) || null;
+            const periodType = this.selectedPeriodType;
+            const periodValue = this.selectedPeriodValue;
+            const dataSet = await getDistributionSnapshotsReady({ branchName, periodType, periodValue });
+            this.distributionSnapshots = dataSet;
+        } catch (error) {
+            this.showError('Error loading distribution snapshots', error.body?.message || error.message);
+        }
     }
 
-    processBookOfBusinessData() {
-        const processDistributionData = (items) => {
-            if (!items || items.length === 0) return [];
-            
-            const sorted = [...items].sort((a, b) => {
-                const premiumA = a.Annualized_Premium__c || 0;
-                const premiumB = b.Annualized_Premium__c || 0;
-                return premiumB - premiumA;
-            });
-            
-            const totalPremium = sorted.reduce((sum, item) => sum + (item.Annualized_Premium__c || 0), 0);
-            if (totalPremium === 0) return [];
-            
-            const top5 = sorted.slice(0, 5).map(item => {
-                const premium = item.Annualized_Premium__c || 0;
-                const percentage = (premium / totalPremium) * 100;
-                return {
-                    name: item.Dimension_Value__c || 'Unknown',
-                    value: premium,
-                    percentage: percentage,
-                    label: `${item.Dimension_Value__c || 'Unknown'}: ${percentage.toFixed(2)}%`
-                };
-            });
-            
-            const othersPremium = sorted.slice(5).reduce((sum, item) => sum + (item.Annualized_Premium__c || 0), 0);
-            if (othersPremium > 0) {
-                const othersPercentage = (othersPremium / totalPremium) * 100;
-                top5.push({
-                    name: 'Others',
-                    value: othersPremium,
-                    percentage: othersPercentage,
-                    label: `Others: ${othersPercentage.toFixed(2)}%`
-                });
-            }
-            
-            return top5;
-        };
-        
-        const top5LOB = processDistributionData(this.distributionSnapshots.lob || []);
-        const top5Carriers = processDistributionData(this.distributionSnapshots.carrier || []);
-        
-        const m = this.branchMetrics || {};
-        this.bookOfBusinessData = {
-            top5LOB,
-            top5Carriers,
-            branchMetrics: this.branchMetrics,
-            formattedMetrics: {
-                Total_Active_Policies__c: this.formatNumber(m.Total_Active_Policies__c || 0),
-                Personal_Policies_Count__c: this.formatNumber(m.Personal_Policies_Count__c || 0),
-                Commercial_Policies_Count__c: this.formatNumber(m.Commercial_Policies_Count__c || 0),
-                Total_Annualized_Premium__c: this.formatCurrency(m.Total_Annualized_Premium__c || 0),
-                Personal_Premium__c: this.formatCurrency(m.Personal_Premium__c || 0),
-                Commercial_Premium__c: this.formatCurrency(m.Commercial_Premium__c || 0),
-                New_Policies_Count__c: this.formatNumber(m.New_Policies_Count__c || 0),
-                Renew_Policies_Count__c: this.formatNumber(m.Renew_Policies_Count__c || 0),
-                Rewritten_Policies_Count__c: this.formatNumber(m.Rewritten_Policies_Count__c || 0),
-                Cancelled_Policies__c: this.formatNumber(m.Cancelled_Policies__c || 0)
-            }
-        };
+    processAllSections() {
+        // this.processDistributionTablesData();
+        this.processAppendixData();
     }
 
     processDistributionTablesData() {

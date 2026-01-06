@@ -3,7 +3,6 @@ import { LightningElement, api, track } from 'lwc';
 export default class RiBookOfBusiness extends LightningElement {
     
     @api chartLibraryLoaded;
-    @api bookOfBusinessData;
     @api periodType = 'Monthly';
     @api periodValue = '';
 
@@ -11,6 +10,77 @@ export default class RiBookOfBusiness extends LightningElement {
     @track previousData = null;
     @track latestData = null;
     @track tableRows = [];
+
+    @track bookOfBusinessData = {
+        LOB: [],
+        Carrier: [],
+        State: []
+    };
+    @track topCarrierData = [];
+    @track topLobData = [];
+
+    @api
+    set distributionSnapshots(value) {
+        console.log('distributionSnapshots', value);
+        if (value) {
+            this.bookOfBusinessData = {
+                State : value.State || [],
+                Carrier : value.Carrier || [],
+                LOB : value.LOB || []
+            };
+            this.processBookOfBusinessData();
+        }
+    }
+
+    get distributionSnapshots() {
+        return this.bookOfBusinessData;
+    }
+
+    processBookOfBusinessData() {
+        this.topLobData = this.processTopDistribution(this.bookOfBusinessData.LOB, 'LOB');
+        this.topCarrierData = this.processTopDistribution(this.bookOfBusinessData.Carrier, 'Carrier');
+        if (this.chartLibraryLoaded) {
+            this.renderCharts();
+        }
+    }
+
+    processTopDistribution(records, category) {
+        if (!records || records.length === 0) {
+            console.log(`No ${category} records to process`);
+            return [];
+        }
+
+        // Sort by Policy_Distribution_Percentage__c descending
+        const sorted = [...records].sort((a, b) => {
+            const percentA = a.Policy_Distribution_Percentage__c || 0;
+            const percentB = b.Policy_Distribution_Percentage__c || 0;
+            return percentB - percentA;
+        });
+
+        // Get top 5
+        const top5 = sorted.slice(0, 5);
+
+        // Calculate sum of top 5 percentages
+        const top5Sum = top5.reduce((sum, record) => sum + (record.Policy_Distribution_Percentage__c || 0), 0);
+
+        // Build result array with formatted data
+        const result = top5.map(record => ({
+            name: record.Dimension_Value__c,
+            percentage: record.Policy_Distribution_Percentage__c || 0,
+            label: `${record.Dimension_Value__c}: ${(record.Policy_Distribution_Percentage__c || 0).toFixed(2)}%`
+        }));
+
+        // Add "Others" if there are more than 5 records
+        if (sorted.length > 5) {
+            const othersPercentage = 100 - top5Sum;
+            result.push({
+                name: 'Others',
+                percentage: othersPercentage,
+                label: `Others: ${othersPercentage.toFixed(2)}%`
+            });
+        }
+        return result;
+    }
 
     @api
     set branchMetrics(value) {
@@ -203,10 +273,12 @@ export default class RiBookOfBusiness extends LightningElement {
     }
     
     renderedCallback() {
-        if (this.chartLibraryLoaded && this.bookOfBusinessData && window.Chart) {
-            setTimeout(() => {
-                this.renderCharts();
-            }, 100);
+        if (this.chartLibraryLoaded && window.Chart) {
+            if(this.topLobData.length > 0 && this.topCarrierData.length > 0) {
+                setTimeout(() => {
+                    this.renderCharts();
+                }, 100);
+            }
         }
     }
     
@@ -227,26 +299,26 @@ export default class RiBookOfBusiness extends LightningElement {
     }
     
     renderCharts() {
-        this.renderLOBPieChart();
-        this.renderCarrierPieChart();
+        this.renderPieChart('lobPieChart', this.topLobData);
+        this.renderPieChart('carrierPieChart', this.topCarrierData);
         this.renderPoliciesChart();
     }
     
-    renderLOBPieChart() {
-        const chartContainer = this.template.querySelector('[data-id="lobPieChart"]');
+    renderPieChart(containerId, dataSet) {
+        const chartContainer = this.template.querySelector(`[data-id="${containerId}"]`);
         if (!chartContainer) return;
         
-        if (this.chartInstances.lobPie) {
+        if (this.chartInstances[containerId]) {
             try {
-                this.chartInstances.lobPie.destroy();
+                this.chartInstances[containerId].destroy();
             } catch (e) {
-                console.error('Error destroying LOB pie chart:', e);
+                console.error(`Error destroying ${containerId} pie chart:`, e);
             }
         }
         
         if (!window.Chart) return;
         
-        const data = this.bookOfBusinessData.top5LOB || [];
+        const data = dataSet || [];
         if (data.length === 0) return;
         
         let canvas = chartContainer.querySelector('canvas');
@@ -256,218 +328,55 @@ export default class RiBookOfBusiness extends LightningElement {
         }
         
         const ctx = canvas.getContext('2d');
-        const colors = ['#7B68EE', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#DDA0DD'];
+        const colors = ['#7B68EE', '#FF6F61', '#6EC6C4', '#FFB74D', '#81C784', '#BA68C8'];
         
-        this.chartInstances.lobPie = new Chart(ctx, {
+        this.chartInstances[containerId] = new Chart(ctx, {
             type: 'pie',
             data: {
                 labels: data.map(d => d.label),
                 datasets: [{
-                    data: data.map(d => d.value),
-                    backgroundColor: colors.slice(0, data.length)
+                    data: data.map(d => d.percentage),
+                    backgroundColor: colors.slice(0, data.length),
+                    borderWidth: 2,
+                    borderColor: '#fff'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                layout: {
-                    padding: { top: 60, bottom: 60, left: 120, right: 120 }
-                },
                 plugins: {
-                    legend: { display: false },
-                    tooltip: { enabled: true }
-                }
-            },
-            plugins: [{
-                id: 'datalabels',
-                afterDraw: (chart) => {
-                    this.drawPieChartLabels(chart, data);
-                }
-            }]
-        });
-    }
-    
-    renderCarrierPieChart() {
-        const chartContainer = this.template.querySelector('[data-id="carrierPieChart"]');
-        if (!chartContainer) return;
-        
-        if (this.chartInstances.carrierPie) {
-            try {
-                this.chartInstances.carrierPie.destroy();
-            } catch (e) {
-                console.error('Error destroying carrier pie chart:', e);
-            }
-        }
-        
-        if (!window.Chart) return;
-        
-        const data = this.bookOfBusinessData.top5Carriers || [];
-        if (data.length === 0) return;
-        
-        let canvas = chartContainer.querySelector('canvas');
-        if (!canvas) {
-            canvas = document.createElement('canvas');
-            chartContainer.appendChild(canvas);
-        }
-        
-        const ctx = canvas.getContext('2d');
-        const colors = ['#7B68EE', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#DDA0DD'];
-        
-        this.chartInstances.carrierPie = new Chart(ctx, {
-            type: 'pie',
-            data: {
-                labels: data.map(d => d.label),
-                datasets: [{
-                    data: data.map(d => d.value),
-                    backgroundColor: colors.slice(0, data.length)
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                layout: {
-                    padding: { top: 60, bottom: 60, left: 150, right: 150 }
-                },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { enabled: true }
-                }
-            },
-            plugins: [{
-                id: 'datalabels',
-                afterDraw: (chart) => {
-                    this.drawPieChartLabels(chart, data);
-                }
-            }]
-        });
-    }
-    
-    drawPieChartLabels(chart, data) {
-        const ctx = chart.ctx;
-        ctx.save();
-        const centerX = chart.chartArea.left + (chart.chartArea.right - chart.chartArea.left) / 2;
-        const centerY = chart.chartArea.top + (chart.chartArea.bottom - chart.chartArea.top) / 2;
-        const radius = Math.min(chart.chartArea.right - chart.chartArea.left, chart.chartArea.bottom - chart.chartArea.top) / 2 - 20;
-        
-        ctx.font = '12px Arial';
-        const fontSize = 12;
-        const lineHeight = fontSize * 1.2;
-        const labelPositions = [];
-        const minPercentageToShow = 0.5;
-        
-        chart.data.datasets.forEach((dataset, datasetIndex) => {
-            const meta = chart.getDatasetMeta(datasetIndex);
-            meta.data.forEach((element, index) => {
-                const item = data[index];
-                if (!item || item.percentage < minPercentageToShow) return;
-                
-                const label = item.label || `${item.name || 'Unknown'}: ${item.percentage.toFixed(2)}%`;
-                if (!label) return;
-                
-                const angle = (element.startAngle + element.endAngle) / 2;
-                const sliceEdgeX = centerX + Math.cos(angle) * radius;
-                const sliceEdgeY = centerY + Math.sin(angle) * radius;
-                const textMetrics = ctx.measureText(label);
-                const textWidth = textMetrics.width;
-                const baseDistance = radius + 60;
-                let labelX = centerX + Math.cos(angle) * baseDistance;
-                let labelY = centerY + Math.sin(angle) * baseDistance;
-                
-                labelPositions.push({
-                    index: index,
-                    item: item,
-                    angle: angle,
-                    sliceEdgeX: sliceEdgeX,
-                    sliceEdgeY: sliceEdgeY,
-                    label: label,
-                    textWidth: textWidth,
-                    labelX: labelX,
-                    labelY: labelY,
-                    isRightSide: Math.cos(angle) > 0
-                });
-            });
-        });
-        
-        const leftLabels = labelPositions.filter(lp => !lp.isRightSide);
-        const rightLabels = labelPositions.filter(lp => lp.isRightSide);
-        leftLabels.sort((a, b) => a.labelY - b.labelY);
-        rightLabels.sort((a, b) => a.labelY - b.labelY);
-        
-        const minLabelSpacing = lineHeight + 8;
-        const canvasWidth = chart.width;
-        const canvasHeight = chart.height;
-        const padding = 15;
-        
-        const adjustLabelPositions = (labels) => {
-            let maxIterations = 10;
-            let hasCollisions = true;
-            
-            while (hasCollisions && maxIterations > 0) {
-                hasCollisions = false;
-                
-                for (let i = 0; i < labels.length; i++) {
-                    const current = labels[i];
-                    
-                    for (let j = 0; j < labels.length; j++) {
-                        if (i === j) continue;
-                        const other = labels[j];
-                        const verticalDistance = Math.abs(current.labelY - other.labelY);
-                        
-                        if (verticalDistance < minLabelSpacing) {
-                            hasCollisions = true;
-                            if (current.labelY >= other.labelY) {
-                                current.labelY = other.labelY + minLabelSpacing;
-                            } else {
-                                current.labelY = other.labelY - minLabelSpacing;
+                    legend: {
+                        display: true,
+                        position: 'left',
+                        align: 'start',
+                        labels: {
+                            boxWidth: 15,
+                            padding: 10,
+                            font: {
+                                size: 11,
+                                family: 'Arial'
+                            },
+                            generateLabels: (chart) => {
+                                const data = chart.data;
+                                return data.labels.map((label, i) => ({
+                                    text: label,
+                                    fillStyle: data.datasets[0].backgroundColor[i],
+                                    hidden: false,
+                                    index: i
+                                }));
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => {
+                                return `${context.label}`;
                             }
                         }
                     }
-                    
-                    if (current.labelY - lineHeight / 2 < padding) {
-                        current.labelY = padding + lineHeight / 2;
-                    } else if (current.labelY + lineHeight / 2 > canvasHeight - padding) {
-                        current.labelY = canvasHeight - padding - lineHeight / 2;
-                    }
-                    
-                    if (current.isRightSide) {
-                        if (current.labelX + current.textWidth + padding > canvasWidth) {
-                            current.labelX = canvasWidth - current.textWidth - padding;
-                        }
-                    } else {
-                        if (current.labelX - current.textWidth - padding < 0) {
-                            current.labelX = current.textWidth + padding;
-                        }
-                    }
                 }
-                
-                maxIterations--;
             }
-        };
-        
-        adjustLabelPositions(leftLabels);
-        adjustLabelPositions(rightLabels);
-        labelPositions.sort((a, b) => a.index - b.index);
-        
-        labelPositions.forEach((labelPos) => {
-            ctx.fillStyle = '#000';
-            ctx.strokeStyle = '#000';
-            ctx.lineWidth = 1;
-            
-            ctx.beginPath();
-            ctx.moveTo(labelPos.sliceEdgeX, labelPos.sliceEdgeY);
-            ctx.lineTo(labelPos.labelX, labelPos.labelY);
-            ctx.stroke();
-            
-            if (labelPos.isRightSide) {
-                ctx.textAlign = 'left';
-            } else {
-                ctx.textAlign = 'right';
-            }
-            ctx.textBaseline = 'middle';
-            ctx.fillText(labelPos.label, labelPos.labelX, labelPos.labelY);
         });
-        
-        ctx.restore();
     }
     
     renderPoliciesChart() {

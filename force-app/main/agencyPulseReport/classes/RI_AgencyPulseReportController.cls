@@ -212,6 +212,68 @@ public with sharing class RI_AgencyPulseReportController {
         }
     }
 
+    @AuraEnabled(cacheable=true)
+    public static Map<String, List<Distribution_Snapshot__c>> getDistributionSnapshotsReady(
+        String branchName,
+        String periodType,
+        String periodValue
+    ) {
+        Map<String, List<Distribution_Snapshot__c>> result = new Map<String, List<Distribution_Snapshot__c>>();
+        try {
+            String dateFilter = RI_AgencyPulseReportQueryHelper.buildDistributionSnapshotDateFilter(
+                periodType,
+                periodValue
+            );
+
+            // Build the main query
+            String query =
+                'SELECT Id, Agency__c, Branch__c, Snapshot_Date__c, ' +
+                'Dimension_Type__c, Dimension_Value__c, ' +
+                'Policy_Count__c, Customer_Count__c, ' +
+                'Initial_Premium__c, Annualized_Premium__c, ' +
+                'Policy_Distribution_Percentage__c, Account_Distribution_Percentage__c ' +
+                'FROM Distribution_Snapshot__c ' +
+                'WHERE Is_TestData__c = false AND Dimension_Type__c IN (\'LOB\', \'Carrier\', \'State\')';
+
+            if (String.isNotBlank(branchName)) {
+                query += ' AND Branch__c = :branchName';
+            }
+            if (String.isNotBlank(dateFilter)) {
+                query += ' AND ' + dateFilter;
+            }
+            List<Distribution_Snapshot__c> snapshots = Database.query(query);
+            return groupSnapshotsByDimensionType(snapshots);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching distribution snapshots ready: ' + e.getMessage());
+        }
+    }
+
+    private static Map<String, List<Distribution_Snapshot__c>> groupSnapshotsByDimensionType(
+        List<Distribution_Snapshot__c> snapshots
+    ) {
+        List<Distribution_Snapshot__c> lobSnapshots = new List<Distribution_Snapshot__c>();
+        List<Distribution_Snapshot__c> carrierSnapshots = new List<Distribution_Snapshot__c>();
+        List<Distribution_Snapshot__c> stateSnapshots = new List<Distribution_Snapshot__c>();
+
+        for (Distribution_Snapshot__c snapshot : snapshots) {
+            String dimensionType = snapshot.Dimension_Type__c;
+            if (dimensionType != null) {
+                if (dimensionType.equalsIgnoreCase('LOB')) {
+                    lobSnapshots.add(snapshot);
+                } else if (dimensionType.equalsIgnoreCase('Carrier')) {
+                    carrierSnapshots.add(snapshot);
+                } else if (dimensionType.equalsIgnoreCase('State')) {
+                    stateSnapshots.add(snapshot);
+                }
+            }
+        }
+        return new Map<String, List<Distribution_Snapshot__c>>{
+            'LOB' => lobSnapshots,
+            'Carrier' => carrierSnapshots,
+            'State' => stateSnapshots
+        };
+    }
+
     /**
      * @description Get latest snapshot date for a branch and/or agency
      * @param branchName Branch name to get latest snapshot for (optional)

@@ -40,7 +40,6 @@ export default class RiTrends extends LightningElement {
 
         this._rawTrendData = value;
         this.processTrendData();
-        console.log('Processed Trend Data:', this.trendDataSet);
     }
 
     get trendData() {
@@ -107,9 +106,6 @@ export default class RiTrends extends LightningElement {
             totalPolicies,
             totalPremium
         };
-
-        console.log('Processed Trend Data:', this.trendDataSet);
-
     }
     
     get hasTrendsData() {

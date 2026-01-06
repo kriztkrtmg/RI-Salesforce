@@ -290,4 +290,62 @@ public with sharing class RI_AgencyPulseReportQueryHelper {
 
         return 'Snapshot_Date__c IN (' + String.join(dateStrings, ',') + ')';
     }
+
+    public static String buildDistributionSnapshotDateFilter(String periodType, String periodValue) {
+        Date today = Date.today();
+        Integer currentYear = today.year();
+        if (periodType == 'Monthly') {
+            return buildDistributionSnapshotMonthlyFilter(periodValue, currentYear, today);
+        } else if (periodType == 'Quarterly') {
+            return buildDistributionSnapshotQuarterlyFilter(periodValue, currentYear, today);
+        } else if (periodType == 'Yearly') {
+            return buildDistributionSnapshotYearlyFilter(periodValue, today);
+        }
+        return '';
+    }
+
+    private static String buildDistributionSnapshotMonthlyFilter(String monthName, Integer year, Date today) {
+        Integer month = getMonthNumber(monthName);
+        if (month == null)
+            return '';
+
+        Date monthEndDate = Date.newInstance(year, month, Date.daysInMonth(year, month));
+
+        // If it's the current month and not complete, use today as end date
+        if (year == today.year() && month == today.month()) {
+            monthEndDate = today;
+        }
+
+        return 'Snapshot_Date__c = ' + formatDateForSOQL(monthEndDate);
+    }
+
+    private static String buildDistributionSnapshotQuarterlyFilter(String quarterValue, Integer year, Date today) {
+        List<Integer> months = getQuarterMonths(quarterValue);
+        if (months == null || months.isEmpty())
+            return '';
+
+        Date quarterEnd = today;
+
+        for (Integer month : months) {
+            Date monthEnd = Date.newInstance(year, month, Date.daysInMonth(year, month));
+            // If it's current month and not complete, use today
+            if (year == today.year() && month == today.month() && today < monthEnd) {
+                quarterEnd = today;
+                break;
+            } else {
+                quarterEnd = monthEnd;
+            }
+        }
+        return 'Snapshot_Date__c = ' + formatDateForSOQL(quarterEnd);
+    }
+
+    private static String buildDistributionSnapshotYearlyFilter(String yearValue, Date today) {
+        Integer year = Integer.valueOf(yearValue);
+        Date yearEnd = Date.newInstance(year, 12, 31);
+
+        if (year == today.year()) {
+            yearEnd = today;
+        }
+        return 'Snapshot_Date__c = ' + formatDateForSOQL(yearEnd);
+    }
 }
