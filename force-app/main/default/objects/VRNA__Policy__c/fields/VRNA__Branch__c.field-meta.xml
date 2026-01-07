@@ -78,6 +78,11 @@
                 <label>Florida United Insurance</label>
             </value>
             <value>
+                <fullName>Friendly Global Insurance Corp</fullName>
+                <default>false</default>
+                <label>Friendly Global Insurance Corp</label>
+            </value>
+            <value>
                 <fullName>Galaxy Quote LLC</fullName>
                 <default>false</default>
                 <label>Galaxy Quote LLC</label>
@@ -345,6 +350,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Chowdhury Coverage Services LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Friendly Global Insurance Corp</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>

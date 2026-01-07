@@ -37,15 +37,22 @@
 							</div>
 						</template>
 						
-						<!-- Error Message Display for New Business Flow -->
-						<template if:true={errorMessage}>
-							<div class="submission-error">
-								<div class="error-container">
-									<lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small error-icon"></lightning-icon>
-									<span class="error-message">{errorMessage}</span>
-								</div>
+					<!-- Error Message Display for New Business Flow -->
+					<template if:true={errorMessage}>
+						<div class="submission-error">
+							<div class="error-container">
+								<lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small error-icon"></lightning-icon>
+								<span class="error-message">{errorMessage}</span>
+								<lightning-button-icon 
+									icon-name="utility:close" 
+									variant="bare" 
+									alternative-text="Dismiss error"
+									onclick={clearMessages}
+									class="slds-m-left_small">
+								</lightning-button-icon>
 							</div>
-						</template>
+						</div>
+					</template>
 					</template>
 
 					<template if:false={isOpenedInRecord}>

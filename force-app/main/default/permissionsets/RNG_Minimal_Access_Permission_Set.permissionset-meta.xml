@@ -14461,6 +14461,14 @@
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
+        <recordType>VRNA__Change_Request_Endorsement__c.VRNA__CL_Change_Request_Endorsement_Billing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <recordType>VRNA__Change_Request_Endorsement__c.VRNA__PL_Change_Request_Endorsement_Billing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
         <recordType>VRNA__Claims__c.VRNA__Commercial_Claims</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>

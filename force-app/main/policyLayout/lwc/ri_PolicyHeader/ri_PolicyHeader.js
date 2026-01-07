@@ -47,11 +47,11 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Account__r.Name',
     'VRNA__Policy__c.VRNA__Account__r.Owner.Name',
     'VRNA__Policy__c.VRNA__Account__r.VRNA__Date_First_Policy_Written__c',
-    'VRNA__Policy__c.VRNA__Account__r.CreatedDate',
     'VRNA__Policy__c.VRNA__Account__r.Customer_Tier__c',
     'VRNA__Policy__c.VRNA__Account__r.VRNA__Referral_Source__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__r.Name',
+    'VRNA__Policy__c.VRNA__Account__r.RecordType.Name',
     'VRNA__Policy__c.RecordType.Name',
     'VRNA__Policy__c.Risk_Address__Street__s',
     BILLING_TYPE_FIELD,
@@ -342,14 +342,26 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get customerSince() {
-        // Use VRNA__Date_First_Policy_Written__c if available, otherwise use CreatedDate
+        // Check if account is in Suspect/Prospect status
+        // These record types should have blank "Customer Since" field:
+        // - Individual Account - Suspect / Prospect
+        // - Business Account - Suspect / Prospect
+        const accountRecordTypeName = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.RecordType?.value?.fields?.Name?.value || '';
+        const isSuspectOrProspect = accountRecordTypeName && (
+            accountRecordTypeName === 'Individual Account - Suspect / Prospect' ||
+            accountRecordTypeName === 'Business Account - Suspect / Prospect'
+        );
+        
+        // If account is Suspect/Prospect, return empty string
+        if (isSuspectOrProspect) {
+            return '';
+        }
+        
+        // Only use VRNA__Date_First_Policy_Written__c (effective date from first written policy)
         const firstPolicyDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.VRNA__Date_First_Policy_Written__c?.value;
-        const createdDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.CreatedDate?.value;
         
-        const dateToUse = firstPolicyDate || createdDate;
-        
-        if (dateToUse) {
-            const date = new Date(dateToUse);
+        if (firstPolicyDate) {
+            const date = new Date(firstPolicyDate);
             const month = date.toLocaleString('en-US', { month: 'short' });
             const day = date.getDate();
             const year = date.getFullYear();

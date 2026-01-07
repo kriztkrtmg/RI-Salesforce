@@ -2,6 +2,16 @@ import { LightningElement, api, track } from 'lwc';
 
 export default class PopupModal extends LightningElement {
     @api isOpen = false;
+    @api 
+    get isLoading() {
+        return this._isLoading;
+    }
+    set isLoading(value) {
+        this._isLoading = value;
+    }
+    _isLoading = false;
+    
+    @api loadingMessage = 'Loading...';
     
     // Size variants: 'extra-small', 'small', 'medium', 'large', 'xlarge', 'auto'
     @api 
