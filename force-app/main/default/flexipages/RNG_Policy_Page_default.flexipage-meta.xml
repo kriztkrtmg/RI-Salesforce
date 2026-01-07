@@ -5275,12 +5275,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_DocumentUploadPage</componentName>
-                <identifier>c_ri_DocumentUploadPage</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentName>ri_SendEmail</componentName>
                 <identifier>c_ri_SendEmail</identifier>
             </componentInstance>
