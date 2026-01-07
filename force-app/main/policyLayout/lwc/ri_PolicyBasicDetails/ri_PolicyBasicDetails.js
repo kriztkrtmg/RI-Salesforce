@@ -13,7 +13,6 @@ import ACCOUNT_MANAGER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Acco
 import ACCOUNT_MANAGER_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account_Manager__c';
 import PRIMARY_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Primary_Producer__r.Name';
 import PRIMARY_PRODUCER_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Primary_Producer__c';
-import OLD_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.Old_Producer__c';
 import CSR_FIELD from '@salesforce/schema/VRNA__Policy__c.Customer_Service_Representative__r.Name';
 import CSR_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.Customer_Service_Representative__c';
 import BRANCH_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Branch__c';
@@ -51,7 +50,6 @@ export default class RiPolicyBasicDetails extends LightningElement {
     agency;
     primaryProducer;
     primaryProducerId;
-    oldProducer;
     policyNumber;
     riskState;
     priorPolicyId;
@@ -81,7 +79,6 @@ export default class RiPolicyBasicDetails extends LightningElement {
         ACCOUNT_MANAGER_ID_FIELD,
         PRIMARY_PRODUCER_FIELD,
         PRIMARY_PRODUCER_ID_FIELD,
-        OLD_PRODUCER_FIELD,
         CSR_FIELD,
         CSR_ID_FIELD,
         BRANCH_FIELD,
@@ -117,7 +114,6 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.accountManagerId = getFieldValue(data, ACCOUNT_MANAGER_ID_FIELD);
             this.primaryProducer = getFieldValue(data, PRIMARY_PRODUCER_FIELD);
             this.primaryProducerId = getFieldValue(data, PRIMARY_PRODUCER_ID_FIELD);
-            this.oldProducer = getFieldValue(data, OLD_PRODUCER_FIELD);
             this.csr = getFieldValue(data, CSR_FIELD);
             this.csrId = getFieldValue(data, CSR_ID_FIELD);
             this.branch = getFieldValue(data, BRANCH_FIELD);
@@ -201,12 +197,6 @@ export default class RiPolicyBasicDetails extends LightningElement {
     get billingCompanyUrl() {
         return this.billingCompanyId ? `/lightning/r/Account/${this.billingCompanyId}/view` : null;
     }
-    get showOldProducer(){
-        return this.recordType
-            && this.recordType.startsWith('Renewal')
-            && this.oldProducer !== null
-            && this.oldProducer !== '';
-        }
 
     get getDisplayPrimaryProducer() {
         return this.primaryProducer || this.emptyValue;
@@ -232,9 +222,6 @@ export default class RiPolicyBasicDetails extends LightningElement {
         return this.branch || this.emptyValue;
     }
 
-    get getDisplayOldProducer() {
-        return this.oldProducer || this.emptyValue;
-    }
 
     get getDisplayPolicyNumberTruncated() {
         if (!this.policyNumber || this.policyNumber === this.emptyValue) {

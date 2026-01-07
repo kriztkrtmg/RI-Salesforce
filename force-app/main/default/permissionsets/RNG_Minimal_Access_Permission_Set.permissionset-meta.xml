@@ -13679,6 +13679,31 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Branch_Metric__c.Daily_Total_Active_Policies__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Branch_Metric__c.Daily_Total_Customers__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Branch_Metric__c.Daily_Total_Premium__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Branch_Metric__c.IsLatestDate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Branch_Metric__c.IsLatestLastMonth__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Distribution_Snapshot__c.Account_Distribution_Percentage__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -13740,6 +13765,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Distribution_Snapshot__c.Snapshot_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Distribution_Snapshot__c.IsLatestDate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Distribution_Snapshot__c.IsLatestLastMonth__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
@@ -14458,6 +14493,14 @@
     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <recordType>Task.Welcome_Insured_Task</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <recordType>VRNA__Change_Request_Endorsement__c.VRNA__CL_Change_Request_Endorsement_Billing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <recordType>VRNA__Change_Request_Endorsement__c.VRNA__PL_Change_Request_Endorsement_Billing</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
