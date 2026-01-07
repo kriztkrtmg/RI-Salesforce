@@ -49,12 +49,19 @@
             <!-- Right: Action Buttons -->
             <div class="action-buttons">
                 <!-- ========== PROSPECTIVE BUTTONS (in order) ========== -->
-                <!-- 1. Send Intake Form (Pre-Qual only) -->
-                <!-- <template if:true={showSendIntakeForm}>
+                <!-- Pre-Qual: Send Intake Form (Auto, Home, Trucking), Start Quoting, Won, Lost -->
+                <!-- Quoting: Start Quoting, Send Proposal, Won, Lost -->
+                <!-- Submission to Carrier(s): Start Quoting, Send Proposal, Won, Lost -->
+                <!-- Proposal: Send Proposal, Start Quoting, Won, Lost -->
+                <!-- Pending: Insert Billing (Conditional), Won, Lost -->
+                <!-- Not Written (Not Sold): Set X-Date -->
+                
+                <!-- 1. Send Intake Form (Pre-Qual only, Auto/Home/Trucking) -->
+                <template if:true={showSendIntakeForm}>
                     <button class={sendIntakeFormClass} onclick={handleSendIntakeForm}>
                         Send Intake Form
                     </button>
-                </template> -->
+                </template>
                 
                 <!-- 2. Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s), Proposal) -->
                 <template if:true={showStartQuoting}>
@@ -70,19 +77,19 @@
                     </button>
                 </template>
 
-                <!-- 4. Insert Billing (Pending only) -->
+                <!-- 4. Insert Billing (Pending only, conditional on Billing Type = Agency) -->
                 <template if:true={showInsertBillingPrimary}>
-                    <button class="btn-primary" onclick={handleInsertBilling}>
+                    <button class={insertBillingClass} onclick={handleInsertBilling}>
                         Insert Billing
                     </button>
                 </template>
 
-                <!-- 5. Set X-Date (Not Written only) -->
-                <!-- <template if:true={showSetXDate}>
-                    <button class="btn-primary-dark" onclick={handleSetXDate}>
-                        Set X-Date
+                <!-- 5. Set X-Date (Not Written (Not Sold) only) -->
+                <template if:true={showSetXDate}>
+                    <button class={setXDateClass} onclick={handleSetXDate}>
+                        Set X - Date
                     </button>
-                </template> -->
+                </template>
 
                 <!-- 6. Won / Lost Group (Pre-Qual, Quoting, Submission to Carrier(s), Proposal, Pending) -->
                 <template if:true={showWonLostGroup}>
@@ -231,12 +238,6 @@
                             <template if:true={showAcordCancellation}>
                                 <button class="dropdown-item" onclick={handleAcordCancellation}>
                                     ACORD Cancellation
-                                </button>
-                            </template>
-                            
-                            <template if:true={showDelete}>
-                                <button class="dropdown-item" onclick={handleDelete}>
-                                    Delete
                                 </button>
                             </template>
                         </div>

@@ -466,12 +466,27 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     // ==================== PROSPECTIVE BUTTONS ====================
+    // Helper to check if policy type is Auto, Home, or Trucking
+    get isEligibleForIntakeForm() {
+        const policyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || '';
+        const department = getFieldValue(this.policyRecord, DEPARTMENT_FIELD) || '';
+        
+        // Check for Auto (Personal Auto), Home (Homeowners), or Trucking (department = Trucking)
+        return policyType === 'Personal Auto' || 
+               policyType === 'Homeowners' || 
+               department === 'Trucking';
+    }
+
     get showSendIntakeForm() {
-        return this.isProspective && this.status === 'Pre-Qualification';
+        // Show only for Pre-Qualification status and eligible policy types (Auto, Home, Trucking)
+        return this.isProspective && 
+               this.status === 'Pre-Qualification' && 
+               this.isEligibleForIntakeForm;
     }
 
     get showStartQuoting() {
         if (this.isProspective) {
+            // Show for: Pre-Qualification, Quoting, Submission to Carrier(s), Proposal
             return ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status);
         }
         return false;
@@ -479,6 +494,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get showSendProposal() {
         if (this.isProspective) {
+            // Show for: Quoting, Submission to Carrier(s), Proposal
             return ['Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status);
         }
         return false;
@@ -504,11 +520,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showSetXDate() {
+        // Show for Not Written (Not Sold) status
         return this.isProspective && this.status === 'Not Written (Not Sold)';
     }
 
     get showWon() {
         if (this.isProspective) {
+            // Show for: Pre-Qualification, Quoting, Submission to Carrier(s), Proposal, Pending
             return ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
         }
         return false;
@@ -516,6 +534,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get showLost() {
         if (this.isProspective) {
+            // Show for: Pre-Qualification, Quoting, Submission to Carrier(s), Proposal, Pending
             return ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
         }
         if (this.isRemarket) {
@@ -572,12 +591,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.isProspective) {
             return false;
         }
-        // Only show for specific statuses: Pre-Qualification, Quoting, Submission to Carrier(s), Proposal
+        // Quote Assist (Till proposal) - show until Proposal status
         const allowedStatuses = ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal'];
         return allowedStatuses.includes(this.status);
     }
 
     get showSendProposalDropdown() {
+        // Send Proposal (Only on Pre-Qualification) for the More Actions
         return this.isProspective && this.status === 'Pre-Qualification';
     }
 
@@ -697,14 +717,29 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     // Primary button logic - the dark blue highlighted button
+    // Based on requirements: Primary button is the first action button in the list
     get primaryButton() {
         if (this.isProspective) {
             if (this.status === 'Pre-Qualification') {
-                return 'Send Intake Form';
+                // Primary: Send Intake Form (if eligible), otherwise Start Quoting
+                if (this.showSendIntakeForm) {
+                    return 'Send Intake Form';
+                }
+                return 'Start Quoting';
+            } else if (this.status === 'Quoting') {
+                return 'Start Quoting';
+            } else if (this.status === 'Submission to Carrier(s)') {
+                return 'Start Quoting';
             } else if (this.status === 'Proposal') {
                 return 'Send Proposal';
-            } else if (this.status === 'Quoting' || this.status === 'Submission to Carrier(s)' || this.status === 'Proposal') {
-                return 'Start Quoting';
+            } else if (this.status === 'Pending') {
+                // Primary: Insert Billing (if available), otherwise Won
+                if (this.showInsertBillingPrimary) {
+                    return 'Insert Billing';
+                }
+                return 'Won';
+            } else if (this.status === 'Not Written (Not Sold)') {
+                return 'Set X-Date';
             }
         } else if (this.isWritten) {
             if (this.showRemarket) {
@@ -729,6 +764,14 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get sendProposalClass() {
         return this.primaryButton === 'Send Proposal' ? 'btn-primary-dark' : 'btn-primary';
+    }
+
+    get insertBillingClass() {
+        return this.primaryButton === 'Insert Billing' ? 'btn-primary-dark' : 'btn-primary';
+    }
+
+    get setXDateClass() {
+        return this.primaryButton === 'Set X-Date' ? 'btn-primary-dark' : 'btn-primary';
     }
 
     get renewPolicyClass() {
