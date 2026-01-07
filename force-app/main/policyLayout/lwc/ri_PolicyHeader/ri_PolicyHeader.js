@@ -81,6 +81,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isSubmitPolicyModalOpen = false;
     isRenewPolicyModalOpen = false;
     isRenewalPrepFormModalOpen = false;
+    isOutreachModalOpen = false;
     accountId;
     changeRequestRecordTypeIds = {
         pl: null,
@@ -817,15 +818,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // Button handlers - PROSPECTIVE
     handleSendIntakeForm() {
-        // Navigate to Account's Send Outreach Quick Action
-        if (this.accountId) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__webPage',
-                attributes: {
-                    url: `/lightning/action/quick/Account.Send_Outreach?objectApiName=Account&context=RECORD_DETAIL&recordId=${this.accountId}`
-                }
-            });
-        }
+        // Open Outreach modal
+        this.isOutreachModalOpen = true;
     }
 
     handleSendProposal() {
@@ -1096,6 +1090,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     // Modal handler for Send Proposal
     handleCloseSendProposalModal() {
         this.isSendProposalModalOpen = false;
+    }
+
+    handleCloseOutreachModal() {
+        this.isOutreachModalOpen = false;
     }
 
     // Modal handler for Mark as Lost

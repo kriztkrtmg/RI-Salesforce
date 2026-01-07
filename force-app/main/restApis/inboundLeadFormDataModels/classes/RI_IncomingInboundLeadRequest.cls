@@ -70,6 +70,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
     private Boolean populateAssignedToForLeadBank = false;
     private Boolean forLeadBankIdentifier = false;
+    private String objectName;
+    private Id policyId;
 
     public class NaicsCodeInfo {
         public String code, description, title;
@@ -111,8 +113,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
             if (sObjectType.equals(Schema.Account.SObjectType)) {
                 account = RI_AccountHelper.getAccountByAccountId(leadId);
+                objectName = 'Account';
             } else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
                 account = RI_AccountHelper.getAccountByPolicyId(leadId);
+                objectName = 'VRNA__Policy__c';
+                policyId = leadId;
             } else {
                 throw new InboundLeadRequestException(
                     'Unsupported record type for leadId: ' + sObjectType.getDescribe().getName()
@@ -386,7 +391,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 Boolean hasAssets = false;
                 if (String.isNotBlank(opportunityDetail.productType)) {
                     productTypesDesc.add(RI_LOBHelper.getLOB(opportunityDetail.productType));
-
+                    account.Type = 'Prospect';
+                    account.Has_Assets__c = true;
+                    policyId = mapAndSavePolicy(account, opportunityDetail);
                     switch on (opportunityDetail.productType) {
                         when 'AUTO' {
                             if (
@@ -453,12 +460,6 @@ public without sharing class RI_IncomingInboundLeadRequest {
                             }
                         }
                     }
-
-                    if (hasAssets) {
-                        account.Type = 'Prospect';
-                        account.Has_Assets__c = true;
-                        mapAndSavePolicy(account, opportunityDetail);
-                    }
                 }
             }
             if (!objectsToInsert.isEmpty()) {
@@ -475,6 +476,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
         Driver__c driver = new Driver__c();
         if (String.isNotBlank(autoDriver.dob)) {
             driver.Date_of_Birth__c = RI_Utils.convertEpochStringToDateWithTimeReset(autoDriver.dob);
+        }
+        if (policyId != null) {
+            driver.Policy__c = policyId;
         }
         driver.Driver_Id_IBLF__c = autoDriver.driverId;
         driver.Driver_License__c = String.isNotBlank(autoDriver.drivingLicenseNumber)
@@ -504,6 +508,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
     private Vehicle__c mapVehicle(RI_Vehicle autoVehicle) {
         Vehicle__c vehicle = new Vehicle__c();
+        if (policyId != null) {
+            vehicle.Policy__c = policyId;
+        }
         vehicle.Vehicle_Id_IBLF__c = autoVehicle.vehicleId;
         vehicle.Primary_Driver_IBLF__c = autoVehicle.primaryDriverId;
         vehicle.Make__c = String.isNotBlank(autoVehicle.make) ? autoVehicle.make : '';
@@ -576,7 +583,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         return vehicle;
     }
 
-    private void mapAndSavePolicy(Account account, RI_OpportunityDetail opportunityDetail) {
+    private Id mapAndSavePolicy(Account account, RI_OpportunityDetail opportunityDetail) {
         try {
             VRNA__Policy__c policy = new VRNA__Policy__c(
                 RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType)
@@ -628,11 +635,21 @@ public without sharing class RI_IncomingInboundLeadRequest {
             policy.OwnerId = account.OwnerId;
             policy.Is_Lead_Bank__c = this.forLeadBankIdentifier != null ? this.forLeadBankIdentifier : false;
 
-            insert policy;
+            switch on objectName {
+                when 'Account' {
+                    insert policy;
+                }
+                when 'VRNA__Policy__c' {
+                    policy.Id = leadId;
+                    update policy;
+                }
+            }
+            return policy.Id;
         } catch (Exception ex) {
             Logger.error(ex.getMessage(), ex);
             Logger.saveLog();
         }
+        return null;
     }
 
     private Property__c mapProperty(RI_HomeOpportunity home) {
@@ -640,6 +657,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
         Property__c property = new Property__c();
         if (home.purchaseAmount != null) {
             property.Purchase_Amount__c = home.purchaseAmount;
+        }
+        if (policyId != null) {
+            property.Policy__c = policyId;
         }
         property.Purchase_Year__c = String.isNotBlank(home.purchaseYear) ? home.purchaseYear : '';
         property.Trampoline_on_Premises__c = home.trampolineOnPremisesIndicator != null

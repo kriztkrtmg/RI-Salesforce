@@ -1,5 +1,4 @@
 public with sharing class RI_LOBHelper {
-   
     private String description;
 
     static Map<String, String> lobMap = new Map<String, String>();
@@ -31,12 +30,21 @@ public with sharing class RI_LOBHelper {
         }
         return 'Personal Package';
     }
-    
+
     public static List<String> getLOBs(List<String> products) {
         List<String> lobs = new List<String>();
-        for(String product: products){
+        for (String product : products) {
             lobs.add(getLOB(product));
         }
         return lobs;
+    }
+
+    public static String getProductType(String lob) {
+        for (String key : lobMap.keySet()) {
+            if (lobMap.get(key) == lob) {
+                return key;
+            }
+        }
+        return 'HOME'; // Default to HOME if not found
     }
 }

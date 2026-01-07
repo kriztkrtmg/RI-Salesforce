@@ -1,0 +1,65 @@
+<template>
+        <!-- Header with Icon -->
+        <div class="outreach-header">
+            <lightning-icon icon-name="utility:send" size="x-small" class="outreach-icon"></lightning-icon>
+            <h3 class="outreach-title">Invite user to intake form</h3>
+        </div>
+
+        <!-- Description -->
+        <div class="outreach-description">
+            Invite customer to review, collaborate and provide self-servicing options for your customer.
+        </div>
+
+        <!-- Divider Line -->
+        <div class="divider-line"></div>
+
+        <!-- Content -->
+        <div class="outreach-content">
+            <!-- Outreach History -->
+            <template if:true={hasOutreaches}>
+                <div class="outreach-history">
+                    <h4 class="history-title">Invites</h4>
+                    <div class="outreach-list">
+                        <template for:each={outreaches} for:item="outreach">
+                            <div key={outreach.id} class="outreach-item">
+                                <div class="outreach-avatar">
+                                    <lightning-icon icon-name="utility:user" size="xx-small"></lightning-icon>
+                                </div>
+                                <div class="outreach-details">
+                                    <div class="outreach-info-row">
+                                        <div class="outreach-info-left">
+                                            <div class="outreach-contact">{outreach.contactEmail}</div>
+                                            <div class="outreach-date">Invited {outreach.formattedDate} | {outreach.status}</div>
+                                        </div>
+                                        <template if:true={outreach.outreachUrl}>
+                                            <div class="outreach-url-container">
+                                                <input 
+                                                    type="text" 
+                                                    class="outreach-url-input" 
+                                                    value={outreach.outreachUrl} 
+                                                    readonly
+                                                />
+                                                <template if:false={outreach.isCompleted}>
+                                                    <button class="copy-btn-small" onclick={handleCopyUrl} data-url={outreach.outreachUrl} title="Copy URL">
+                                                        <lightning-icon icon-name="utility:copy" size="xx-small"></lightning-icon>
+                                                        Copy
+                                                    </button>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Send New Outreach Button -->
+            <button class="send-link-btn" onclick={handleSendNewOutreach} disabled={isLoading}>
+                <span class="btn-text">{buttonText}</span>
+                <lightning-icon icon-name="utility:forward" size="xx-small" class="btn-icon"></lightning-icon>
+            </button>
+        </div>
+</template>
+

@@ -50,11 +50,11 @@
             <div class="action-buttons">
                 <!-- ========== PROSPECTIVE BUTTONS (in order) ========== -->
                 <!-- 1. Send Intake Form (Pre-Qual only) -->
-                <!-- <template if:true={showSendIntakeForm}>
+                <template if:true={showSendIntakeForm}>
                     <button class={sendIntakeFormClass} onclick={handleSendIntakeForm}>
                         Send Intake Form
                     </button>
-                </template> -->
+                </template>
                 
                 <!-- 2. Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s), Proposal) -->
                 <template if:true={showStartQuoting}>
@@ -335,6 +335,13 @@
     <c-popup-modal is-open={isSendProposalModalOpen} onclosemodal={handleCloseSendProposalModal} size="xlarge">
         <div class="slds-p-around_medium">
             <c-ri_quick-proposal record-id={recordId} is-new-business-flow="true"></c-ri_quick-proposal>
+        </div>
+    </c-popup-modal>
+
+    <!-- Outreach Modal -->
+    <c-popup-modal is-open={isOutreachModalOpen} onclosemodal={handleCloseOutreachModal} size="medium">
+        <div class="slds-p-around_medium">
+            <c-ri_-outreach-invite record-id={recordId}></c-ri_-outreach-invite>
         </div>
     </c-popup-modal>
 
