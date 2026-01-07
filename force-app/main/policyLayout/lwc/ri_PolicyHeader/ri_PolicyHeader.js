@@ -58,12 +58,13 @@ const POLICY_FIELDS = [
     BILLING_FREQUENCY_FIELD,
     'VRNA__Policy__c.Active_Policy__c',
     'VRNA__Policy__c.Is_Claimable__c',
-    'VRNA__Policy__c.Is_Policy_Claimed__c'
+    'VRNA__Policy__c.Is_Policy_Claimed__c',
+    'VRNA__Policy__c.VRNA__Superseded_By__c'
 ];
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     @api recordId;
-    
+
     policyRecord;
     error;
     accountPolicies = [];
@@ -124,16 +125,16 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     categorizePolicies(allPolicies) {
         const policies = [];
         const opportunities = [];
-        
+
         for (const policy of allPolicies) {
             const recordTypeDevName = policy.RecordType?.DeveloperName || '';
             const originalStatus = policy.VRNA__Status__c || '';
-            
+
             // Filter out AOR Prospect status
             if (originalStatus === 'AOR Prospect') {
                 continue;
             }
-            
+
             // Process as policy if it's Written or Remarket with Written status
             if (this.isWrittenPolicy(policy, recordTypeDevName)) {
                 policies.push(policy);
@@ -143,7 +144,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                 opportunities.push(policy);
             }
         }
-        
+
         return { policies, opportunities };
     }
 
@@ -151,17 +152,17 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!recordTypeDevName) {
             return false;
         }
-        
+
         // Check if it's a Written record type
         if (recordTypeDevName.startsWith('Written')) {
             return true;
         }
-        
+
         // Check if it's Remarket record type with Written (Sold) status
         if (recordTypeDevName.startsWith('Remarket')) {
             return this.hasWrittenSoldStatus(policy);
         }
-        
+
         return false;
     }
 
@@ -170,10 +171,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return false;
         }
         const status = policy.VRNA__Status__c;
-        return status.includes('Written') || 
-               status === 'Active' || 
-               status === 'In Effect' ||
-               status === 'New';
+        return status.includes('Written') ||
+            status === 'Active' ||
+            status === 'In Effect' ||
+            status === 'New';
     }
 
     isProspectiveOpportunity(recordTypeDevName) {
@@ -202,12 +203,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     get policyType() {
         const basePolicyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || 'Homeowners';
         const riskAddressStreet = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Risk_Address__Street__s');
-        
+
         // Format: "PolicyType-Street Address" if street address exists
         if (riskAddressStreet && riskAddressStreet.trim()) {
             return `${basePolicyType} - ${riskAddressStreet.trim()}`;
         }
-        
+
         return basePolicyType;
     }
 
@@ -217,7 +218,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get policyIconName() {
         const dept = this.department;
-        
+
         if (dept === 'Personal') {
             return 'standard:person_account';
         } else if (dept === 'Commercial') {
@@ -225,7 +226,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         } else if (dept === 'Trucking') {
             return 'custom:custom98';
         }
-        
+
         // Default/General Policy
         return 'standard:custom';
     }
@@ -286,7 +287,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         // For Remarket: show "Expires {date}"
         // For others: show "Effective from {date}"
         if (this.isWritten) {
-            if (this.expirationDate) {  
+            if (this.expirationDate) {
                 return `Expires on ${this.expirationDate}`;
             }
             return '';
@@ -351,15 +352,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             accountRecordTypeName === 'Individual Account - Suspect / Prospect' ||
             accountRecordTypeName === 'Business Account - Suspect / Prospect'
         );
-        
+
         // If account is Suspect/Prospect, return empty string
         if (isSuspectOrProspect) {
             return '';
         }
-        
+
         // Only use VRNA__Date_First_Policy_Written__c (effective date from first written policy)
         const firstPolicyDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.VRNA__Date_First_Policy_Written__c?.value;
-        
+
         if (firstPolicyDate) {
             const date = new Date(firstPolicyDate);
             const month = date.toLocaleString('en-US', { month: 'short' });
@@ -404,7 +405,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         // If there are written/remarket policies, show "Policies"
         const hasProspective = this.opportunitiesCount > 0;
         const hasWritten = this.policiesCount > 0;
-        
+
         if (hasProspective && hasWritten) {
             return 'Policies | Opportunities';
         } else if (hasProspective) {
@@ -417,7 +418,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     get policiesDisplayValue() {
         const hasProspective = this.opportunitiesCount > 0;
         const hasWritten = this.policiesCount > 0;
-        
+
         if (hasProspective && hasWritten) {
             return `${this.policiesCount} | ${this.opportunitiesCount}`;
         } else if (hasProspective) {
@@ -492,15 +493,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.isProspective) {
             return false;
         }
-        
+
         const statusMatch = this.status === 'Pending' || this.status === 'Written (Sold)';
         const billingType = getFieldValue(this.policyRecord, BILLING_TYPE_FIELD);
         const billingFrequency = getFieldValue(this.policyRecord, BILLING_FREQUENCY_FIELD);
-        
-        return statusMatch && 
-               billingType === 'Agency' && 
-               hasInsertBillingPermission && 
-               billingFrequency === 'Annual';
+
+        return statusMatch &&
+            billingType === 'Agency' &&
+            hasInsertBillingPermission &&
+            billingFrequency === 'Annual';
     }
 
     get showSetXDate() {
@@ -566,7 +567,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     // ==================== MORE ACTIONS DROPDOWN VISIBILITY ====================
-    
+
     // Prospective More Actions
     get showQuoteAssistDropdown() {
         if (!this.isProspective) {
@@ -587,13 +588,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.isWritten) {
             return false;
         }
-        
+
         const billingType = getFieldValue(this.policyRecord, BILLING_TYPE_FIELD);
         const billingFrequency = getFieldValue(this.policyRecord, BILLING_FREQUENCY_FIELD);
-        
-        return billingType === 'Agency' && 
-               hasInsertBillingPermission && 
-               billingFrequency === 'Annual';
+
+        return billingType === 'Agency' &&
+            hasInsertBillingPermission &&
+            billingFrequency === 'Annual';
     }
 
     get showCreateComplianceTask() {
@@ -602,7 +603,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.isWritten) {
             return false;
         }
-        
+
         return hasEditComplianceTaskPermission || hasBypassObjectValidationRules;
     }
 
@@ -613,10 +614,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.isWritten) {
             return false;
         }
-        
+
         const isClaimable = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Is_Claimable__c');
         const isPolicyClaimed = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Is_Policy_Claimed__c');
-        
+
         return isClaimable === true && isPolicyClaimed === false;
     }
 
@@ -651,15 +652,193 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== WRITTEN BUTTONS ====================
     get showRenewPolicy() {
-        return this.isWritten && ['New', 'Renewal', 'Expired'].includes(this.status);
+        return this.isWritten && ['New', 'Renewal', 'Expired'].includes(this.status) && !this.hasSupersededPolicy;
     }
 
     get showRemarket() {
-        return this.isWritten && ['Cancelled', 'Non-Renewed', 'Pending Cancellation', 'Flat Cancelled'].includes(this.status);
+        return this.isWritten && ['Cancelled', 'Non-Renewed', 'Pending Cancellation', 'Flat Cancelled'].includes(this.status) && !this.hasSupersededPolicy;
+    }
+
+    get showCancel() {
+        return this.isWritten && ['New', 'Renewal'].includes(this.status);
+    }
+
+    get showReinstate() {
+        return this.isWritten && ['Cancelled', 'Pending Cancellation'].includes(this.status);
     }
 
     get showPolicyChange() {
         return this.isWritten;
+    }
+
+    get hasSupersededPolicy() {
+        if (!this.policyRecord) {
+            return false;
+        }
+        const supersededBy = getFieldValue(this.policyRecord, 'VRNA__Policy__c.VRNA__Superseded_By__c');
+        return supersededBy !== null && supersededBy !== undefined;
+    }
+
+    // ==================== WRITTEN BUTTON PRIMARY/SECONDARY LOGIC ====================
+    // Get primary button for Written policies based on status
+    get writtenPrimaryButton() {
+        if (!this.isWritten) {
+            return null;
+        }
+
+        const status = this.status;
+
+        // New: Renew Policy (primary)
+        if (status === 'New') {
+            return this.showRenewPolicy ? 'Renew Policy' : null;
+        }
+
+        // Renewal: Renew Policy (primary)
+        if (status === 'Renewal') {
+            return this.showRenewPolicy ? 'Renew Policy' : null;
+        }
+
+        // Cancelled: Reinstate (primary)
+        if (status === 'Cancelled') {
+            return this.showReinstate ? 'Reinstate' : null;
+        }
+
+        // Non-Renewed: Remarket (primary)
+        if (status === 'Non-Renewed') {
+            return this.showRemarket ? 'Remarket' : null;
+        }
+
+        // Expired: Renew Policy (primary)
+        if (status === 'Expired') {
+            return this.showRenewPolicy ? 'Renew Policy' : null;
+        }
+
+        // Pending Cancellation: Reinstate (primary)
+        if (status === 'Pending Cancellation') {
+            return this.showReinstate ? 'Reinstate' : null;
+        }
+
+        // Flat Cancelled: Remarket (primary)
+        if (status === 'Flat Cancelled') {
+            return this.showRemarket ? 'Remarket' : null;
+        }
+
+        return null;
+    }
+
+    // Get secondary buttons for Written policies based on status
+    get writtenSecondaryButtons() {
+        if (!this.isWritten) {
+            return [];
+        }
+
+        const status = this.status;
+        const primaryBtn = this.writtenPrimaryButton;
+        const secondaryButtons = [];
+
+        // New: Cancel, Policy Change (Renew Policy is primary)
+        if (status === 'New') {
+            if (this.showCancel && primaryBtn !== 'Cancel') {
+                secondaryButtons.push('Cancel');
+            }
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Renewal: Cancel, Policy Change (Renew Policy is primary)
+        else if (status === 'Renewal') {
+            if (this.showCancel && primaryBtn !== 'Cancel') {
+                secondaryButtons.push('Cancel');
+            }
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Cancelled: Remarket, Policy Change (Reinstate is primary)
+        else if (status === 'Cancelled') {
+            if (this.showRemarket && primaryBtn !== 'Remarket') {
+                secondaryButtons.push('Remarket');
+            }
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Non-Renewed: Policy Change (Remarket is primary)
+        else if (status === 'Non-Renewed') {
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Expired: Policy Change (Renew Policy is primary)
+        else if (status === 'Expired') {
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Pending Cancellation: Remarket, Policy Change (Reinstate is primary)
+        else if (status === 'Pending Cancellation') {
+            if (this.showRemarket && primaryBtn !== 'Remarket') {
+                secondaryButtons.push('Remarket');
+            }
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Flat Cancelled: Policy Change (Remarket is primary)
+        else if (status === 'Flat Cancelled') {
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        return secondaryButtons;
+    }
+
+    // Check if we should show primary button (even if it might be hidden by conditions)
+    get shouldShowWrittenPrimaryButton() {
+        return this.writtenPrimaryButton !== null;
+    }
+
+    // Check if we have multiple secondary buttons (for grouping)
+    get hasMultipleSecondaryButtons() {
+        return this.writtenSecondaryButtons.length > 1;
+    }
+
+    // Getters to check if specific buttons are in secondary buttons array
+    get showCancelAsSecondary() {
+        return this.writtenSecondaryButtons.includes('Cancel');
+    }
+
+    get showRemarketAsSecondary() {
+        return this.writtenSecondaryButtons.includes('Remarket');
+    }
+
+    get showPolicyChangeAsSecondary() {
+        return this.writtenSecondaryButtons.includes('Policy Change');
+    }
+
+    // Getters to check if specific buttons are primary
+    get isRenewPolicyPrimary() {
+        return this.primaryButton === 'Renew Policy';
+    }
+
+    get isReinstatePrimary() {
+        return this.primaryButton === 'Reinstate';
+    }
+
+    get isRemarketPrimary() {
+        return this.primaryButton === 'Remarket';
+    }
+
+    // Button class getters for Written buttons
+    get reinstateButtonClass() {
+        return this.writtenPrimaryButton === 'Reinstate' ? 'btn-primary-dark' : 'btn-primary';
     }
 
     // ==================== REMARKET BUTTONS ====================
@@ -680,15 +859,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.isRemarket) {
             return false;
         }
-        
+
         const statusMatch = this.status === 'Pending' || this.status === 'Written (Sold)';
         const billingType = getFieldValue(this.policyRecord, BILLING_TYPE_FIELD);
         const billingFrequency = getFieldValue(this.policyRecord, BILLING_FREQUENCY_FIELD);
-        
-        return statusMatch && 
-               billingType === 'Agency' && 
-               hasInsertBillingPermission && 
-               billingFrequency === 'Annual';
+
+        return statusMatch &&
+            billingType === 'Agency' &&
+            hasInsertBillingPermission &&
+            billingFrequency === 'Annual';
     }
 
     // Show Won/Lost group for Remarket (specific statuses)
@@ -707,11 +886,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                 return 'Start Quoting';
             }
         } else if (this.isWritten) {
-            if (this.showRemarket) {
-                return 'Remarket';
-            } else if (this.showRenewPolicy) {
-                return 'Renew Policy';
-            }
+            // Use the writtenPrimaryButton getter for Written policies
+            return this.writtenPrimaryButton;
         } else if (this.isRemarket) {
             if (this.status === 'Renewal Prep') {
                 return 'Renewal Prep Form';
@@ -737,6 +913,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get remarketClass() {
         return this.primaryButton === 'Remarket' ? 'btn-primary-dark' : 'btn-primary';
+    }
+
+    get reinstateClass() {
+        return this.reinstateButtonClass;
     }
 
     get issueDocumentsClass() {
@@ -776,7 +956,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         // Bind handlers once and store references
         this._boundHandleOutsideClick = this.handleOutsideClick.bind(this);
         this._boundHandleScroll = this.handleScroll.bind(this);
-        
+
         document.addEventListener('click', this._boundHandleOutsideClick);
         window.addEventListener('scroll', this._boundHandleScroll, true);
     }
@@ -932,6 +1112,70 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
         const defaultValues = encodeDefaultFieldValues({
             VRNA__Policy__c: this.recordId
+        });
+
+        // Navigate to new Change Request Endorsement page
+        this[NavigationMixin.Navigate]({
+            type: 'standard__objectPage',
+            attributes: {
+                objectApiName: 'VRNA__Change_Request_Endorsement__c',
+                actionName: 'new'
+            },
+            state: {
+                defaultFieldValues: defaultValues,
+                recordTypeId: recordTypeId
+            }
+        });
+    }
+
+    handleCancel() {
+        // Determine record type based on department
+        const department = getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
+        const recordTypeId = department === 'Personal'
+            ? this.changeRequestRecordTypeIds.pl
+            : this.changeRequestRecordTypeIds.cl;
+
+        if (!recordTypeId) {
+            console.error('Unable to determine record type for Cancel');
+            return;
+        }
+
+        const defaultValues = encodeDefaultFieldValues({
+            VRNA__Policy__c: this.recordId,
+            VRNA__Type__c: 'Cancellation',
+            VRNA__Status__c: 'Finished'
+        });
+
+        // Navigate to new Change Request Endorsement page
+        this[NavigationMixin.Navigate]({
+            type: 'standard__objectPage',
+            attributes: {
+                objectApiName: 'VRNA__Change_Request_Endorsement__c',
+                actionName: 'new'
+            },
+            state: {
+                defaultFieldValues: defaultValues,
+                recordTypeId: recordTypeId
+            }
+        });
+    }
+
+    handleReinstate() {
+        // Determine record type based on department
+        const department = getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
+        const recordTypeId = department === 'Personal'
+            ? this.changeRequestRecordTypeIds.pl
+            : this.changeRequestRecordTypeIds.cl;
+
+        if (!recordTypeId) {
+            console.error('Unable to determine record type for Reinstate');
+            return;
+        }
+
+        const defaultValues = encodeDefaultFieldValues({
+            VRNA__Policy__c: this.recordId,
+            VRNA__Type__c: 'Reinstatement',
+            VRNA__Status__c: 'Finished'
         });
 
         // Navigate to new Change Request Endorsement page
@@ -1106,7 +1350,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     async handleMarkAsLost(event) {
         // Get the lost policies data from the event dispatched by the modal
         const lostPoliciesData = event.detail?.lostPoliciesData;
-        
+
         if (!lostPoliciesData || lostPoliciesData.length === 0) {
             this.dispatchEvent(
                 new ShowToastEvent({
@@ -1125,10 +1369,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         try {
             // Call the Apex method to update the policy status
             await markAsLost({ requestDto: lostPoliciesData });
-            
+
             // Close the modal
             this.isMarkAsLostModalOpen = false;
-            
+
             // Show success toast
             this.dispatchEvent(
                 new ShowToastEvent({
@@ -1137,7 +1381,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                     variant: 'success'
                 })
             );
-            
+
             // Refresh the policy record to show updated status
             if (this.wiredPolicyResult) {
                 await refreshApex(this.wiredPolicyResult);
