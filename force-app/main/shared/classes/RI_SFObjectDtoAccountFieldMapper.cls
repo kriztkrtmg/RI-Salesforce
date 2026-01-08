@@ -9,9 +9,14 @@ public class RI_SFObjectDtoAccountFieldMapper {
      * Maps RI_SFObjectDTO.AccountDTO field names to their corresponding Salesforce field API names.
      */
     private static final Map<String, String> FIELD_MAP = new Map<String, String>{
-        'dateOfBirth' => 'VRNA__Birthdate__c',
+        'firstName' => 'VRNA__First_Name__c',
+        'lastName' => 'VRNA__Last_Name__c',
         'gender' => 'VRNA__Gender__c',
-        'cellPhone' => 'VRNA__Cell_Phone__c'
+        'dateOfBirth' => 'VRNA__Birthdate__c',
+        'cellPhone' => 'VRNA__Cell_Phone__c',
+        'agencyName' => 'Agency__c',
+        'branchName' => 'Branch__c',
+        'legacyAccountId' => 'Legacy_AccountId__c'
     };
 
     /**
@@ -46,14 +51,29 @@ public class RI_SFObjectDtoAccountFieldMapper {
      */
     private static Object getFieldValue(RI_SFObjectDTO.AccountDTO data, String fieldKey) {
         switch on fieldKey {
-            when 'dateOfBirth' {
-                return data.dateOfBirth;
+            when 'firstName' {
+                return data.firstName;
+            }
+            when 'lastName' {
+                return data.lastName;
             }
             when 'gender' {
                 return data.gender;
             }
+            when 'dateOfBirth' {
+                return data.dateOfBirth;
+            }
             when 'cellPhone' {
                 return data.cellPhone;
+            }
+            when 'agencyName' {
+                return data.agencyName;
+            }
+            when 'branchName' {
+                return data.branchName;
+            }
+            when 'legacyAccountId' {
+                return data.legacyAccountId;
             }
             when else {
                 return null;

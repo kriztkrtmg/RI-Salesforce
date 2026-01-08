@@ -9,8 +9,30 @@ public class RI_SFObjectDtoPolicyFieldMapper {
      *              Maps RI_SFObjectDTO.PolicyDTO field names to their corresponding Salesforce field API names.
      */
     private static final Map<String, String> FIELD_MAP = new Map<String, String>{
+        'legacyPolicyId' => 'Legacy_PolicyId__c',
         'effectiveDate' => 'VRNA__Effective_Date__c',
-        'expirationDate' => 'VRNA__Expiration_Date__c'
+        'expirationDate' => 'VRNA__Expiration_Date__c',
+        'policyNumber' => 'VRNA__Policy_Number__c',
+        'policyType' => 'VRNA__Policy_Type__c',
+        'policyDepartment' => 'VRNA__Department__c',
+        'policyTerm' => 'Policy_Term__c',
+        'policyRiskState' => 'VRNA__Policy_Issuing_State_picklist__c',
+        'initialPremium' => 'VRNA__Initial_Premium_Amount__c',
+        'status' => 'VRNA__Status__c',
+        'issuingCarrier' => 'VRNA__Issuing_Carrier__c',
+        'billingCompany' => 'VRNA__Billing_Company__c',
+        'dateSold' => 'VRNA__Date_Sold__c',
+        'paymentMethod' => 'Payment_Type__c',
+        'payMode' => 'Pay_Mode__c',
+        'billingType' => 'VRNA__Billing_Type__c',
+        'billingFrequency' => 'VRNA__Billing_Frequency__c',
+        'riskAddressStreet' => 'Risk_Address__Street__s',
+        'riskAddressStateCode' => 'Risk_Address__StateCode__s',
+        'riskAddressCity' => 'Risk_Address__City__s',
+        'riskAddressPostalCode' => 'Risk_Address__PostalCode__s',
+        'riskAddressCountryCode' => 'Risk_Address__CountryCode__s',
+        'agencyName' => 'VRNA__Agency__c',
+        'branchName' => 'VRNA__Branch__c'
     };
 
     /**
@@ -45,11 +67,77 @@ public class RI_SFObjectDtoPolicyFieldMapper {
      */
     private static Object getFieldValue(RI_SFObjectDTO.PolicyDTO data, String fieldKey) {
         switch on fieldKey {
+            when 'legacyPolicyId' {
+                return data.legacyPolicyId;
+            }
             when 'effectiveDate' {
                 return data.effectiveDate;
             }
             when 'expirationDate' {
                 return data.expirationDate;
+            }
+            when 'policyNumber' {
+                return data.policyNumber;
+            }
+            when 'policyType' {
+                return data.policyType;
+            }
+            when 'policyDepartment' {
+                return data.policyDepartment;
+            }
+            when 'policyTerm' {
+                return data.policyTerm;
+            }
+            when 'policyRiskState' {
+                return data.policyRiskState;
+            }
+            when 'initialPremium' {
+                return data.initialPremium;
+            }
+            when 'status' {
+                return data.status;
+            }
+            when 'issuingCarrier' {
+                return data.issuingCarrier;
+            }
+            when 'billingCompany' {
+                return data.billingCompany;
+            }
+            when 'dateSold' {
+                return data.dateSold;
+            }
+            when 'paymentMethod' {
+                return data.paymentMethod;
+            }
+            when 'payMode' {
+                return data.payMode;
+            }
+            when 'billingType' {
+                return data.billingType;
+            }
+            when 'billingFrequency' {
+                return data.billingFrequency;
+            }
+            when 'riskAddressStreet' {
+                return data.riskAddressStreet;
+            }
+            when 'riskAddressStateCode' {
+                return data.riskAddressStateCode;
+            }
+            when 'riskAddressCity' {
+                return data.riskAddressCity;
+            }
+            when 'riskAddressPostalCode' {
+                return data.riskAddressPostalCode;
+            }
+            when 'riskAddressCountryCode' {
+                return data.riskAddressCountryCode;
+            }
+            when 'agencyName' {
+                return data.agencyName;
+            }
+            when 'branchName' {
+                return data.branchName;
             }
             when else {
                 return null;

@@ -88,6 +88,10 @@ public without sharing class RI_WholesaleService {
         }
     }
 
+    public static Map<String, Object> createPersonalSubmission(RI_WholesaleDTO.PersonalDTO personalDTO) {
+        return RI_WholesalePersonalSubmissionService.createSubmission(personalDTO);
+    }
+
     /**
      * @description Resolves the account from the commercial DTO
      * @param commercialDTO The commercial submission DTO

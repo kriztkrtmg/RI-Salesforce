@@ -17,12 +17,15 @@ public class RI_SFObjectDtoPropertyFieldMapper {
         'buildingQualityCode' => 'Building_Quality__c',
         'businessOnPremises' => 'Business_On_Premises__c',
         'constructionStyle' => 'Construction_Style__c',
+        'distanceToFireStation' => 'Distance_To_Fire_Station__c',
+        'distanceToFireHydrant' => 'Distance_To_Fire_Hydrant__c',
         'dwellingUsage' => 'Dwell_Use__c',
         'electricalUpdate' => 'Electrical_System_Updated__c',
         'electricalUpdateType' => 'Electrical_Update__c',
         'electricalUpdateYear' => 'Electrical_Update_Year__c',
         'exteriorWallMaterial' => 'Exterior_Wall_Material_Type__c',
         'fireExtinguisher' => 'Fire_Extinguishers__c',
+        'fireProtectionClass' => 'Fire_Protection_Class_Code__c',
         'floodZone' => 'Flood_Zone__c',
         'foundationType' => 'Foundation_Type__c',
         'fullBathCount' => 'Number_of_Full_Baths__c',
@@ -48,6 +51,7 @@ public class RI_SFObjectDtoPropertyFieldMapper {
         'roofUpdate' => 'Roofing_Updated__c',
         'roofUpdateType' => 'Roofing_Update__c',
         'roofUpdateYear' => 'Roofing_Update_Year__c',
+        'secondaryHeatSourceCode' => 'Secondary_Heat_Source_Code__c',
         'sprinklerProtectionDevice' => 'Sprinkler_Protection_Device__c',
         'squareFeet' => 'Square_Footage__c',
         'stories' => 'Number_of_Stories__c',
@@ -120,6 +124,12 @@ public class RI_SFObjectDtoPropertyFieldMapper {
         switch on fieldKey {
             when 'dwellingUsage' {
                 return data.dwellingUsage;
+            }
+            when 'distanceToFireStation' {
+                return data.distanceToFireStation;
+            }
+            when 'distanceToFireHydrant' {
+                return data.distanceToFireHydrant;
             }
             when 'gatedCommunityCode' {
                 return data.gatedCommunityCode;
@@ -195,6 +205,9 @@ public class RI_SFObjectDtoPropertyFieldMapper {
             when 'primaryHeatSource' {
                 return data.primaryHeatSource;
             }
+            when 'secondaryHeatSourceCode' {
+                return data.secondaryHeatSourceCode;
+            }
             when 'roofMaterial' {
                 return data.roofMaterial;
             }
@@ -226,6 +239,9 @@ public class RI_SFObjectDtoPropertyFieldMapper {
             }
             when 'fireExtinguisher' {
                 return data.fireExtinguisher;
+            }
+            when 'fireProtectionClass' {
+                return data.fireProtectionClass;
             }
             when 'floodZone' {
                 return data.floodZone;

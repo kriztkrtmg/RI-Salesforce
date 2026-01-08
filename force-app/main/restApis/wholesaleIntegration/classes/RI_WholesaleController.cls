@@ -26,7 +26,9 @@ global with sharing class RI_WholesaleController {
             Logger.info('Creating commercial submission');
             createCommercialSubmission();
         } else if (path.equalsIgnoreCase(PERSONAL_PATH)) {
-            sendError(RI_ResponseCode.BAD_REQUEST, 'Personal submission not supported yet');
+            Logger.info('Creating personal submission');
+            createPersonalSubmission();
+            // sendError(RI_ResponseCode.BAD_REQUEST, 'Personal submission not supported yet');
         } else {
             sendError(RI_ResponseCode.NOT_FOUND, 'Path not found');
         }
@@ -58,6 +60,38 @@ global with sharing class RI_WholesaleController {
             sendSuccess(RI_ResponseCode.CREATED, 'Commercial submission created successfully', data);
         } catch (Exception e) {
             Logger.error('Error creating commercial submission: ' + e.getMessage());
+            sendError(e);
+        } finally {
+            Logger.saveLog();
+        }
+    }
+
+    private static void createPersonalSubmission() {
+        try {
+            Logger.info('Received personal submission with payload: ' + request.requestBody.toString());
+            RI_WholesaleDTO.PersonalDTO personalDTO;
+            try {
+                personalDTO = (RI_WholesaleDTO.PersonalDTO) JSON.deserialize(
+                    request.requestBody.toString(),
+                    RI_WholesaleDTO.PersonalDTO.class
+                );
+                if (personalDTO == null) {
+                    sendError(
+                        RI_ResponseCode.BAD_REQUEST,
+                        'Invalid request payload: ' + request.requestBody.toString()
+                    );
+                    return;
+                }
+            } catch (Exception e) {
+                Logger.error('JSON deserialization error: ' + e.getMessage());
+                sendError(RI_ResponseCode.BAD_REQUEST, 'Invalid JSON format: ' + e.getMessage());
+                return;
+            }
+
+            Map<String, Object> data = RI_WholesaleService.createPersonalSubmission(personalDTO);
+            sendSuccess(RI_ResponseCode.CREATED, 'Personal submission created successfully', data);
+        } catch (Exception e) {
+            Logger.error('Error creating personal submission: ' + e.getMessage());
             sendError(e);
         } finally {
             Logger.saveLog();

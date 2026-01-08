@@ -49,6 +49,11 @@ public class RI_SFObjectDtoFieldMapper {
             salesforceRecords.put('Quote_Response__c', quoteResponseRecords);
         }
 
+        if (data.policies != null) {
+            List<VRNA__Policy__c> policyRecords = populatePolicy(data.policies);
+            salesforceRecords.put('VRNA__Policy__c', policyRecords);
+        }
+
         return salesforceRecords;
     }
 
@@ -64,5 +69,19 @@ public class RI_SFObjectDtoFieldMapper {
             quoteResponseRecords.add(quoteResponseRecord);
         }
         return quoteResponseRecords;
+    }
+
+    /**
+     * @description Populates VRNA__Policy__c records from a list of PolicyDTO objects.
+     * @param policies The list of PolicyDTO objects to populate from
+     * @return List<VRNA__Policy__c> A list of VRNA__Policy__c records
+     */
+    private static List<VRNA__Policy__c> populatePolicy(List<RI_SFObjectDTO.PolicyDTO> policies) {
+        List<VRNA__Policy__c> policyRecords = new List<VRNA__Policy__c>();
+        for (RI_SFObjectDTO.PolicyDTO policy : policies) {
+            VRNA__Policy__c policyRecord = RI_SFObjectDtoPolicyFieldMapper.doMap(policy);
+            policyRecords.add(policyRecord);
+        }
+        return policyRecords;
     }
 }

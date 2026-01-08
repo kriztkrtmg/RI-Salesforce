@@ -13,23 +13,55 @@ public class RI_SFObjectDTO {
         public PropertyDTO property;
         public List<ProposedCarrierDTO> proposedCarriers;
         public List<QuoteResponseDTO> quoteResponses;
+
+        public List<PolicyDTO> policies;
+        public List<ContactDTO> contacts;
+        public List<DriverDTO> drivers;
+        public List<VehicleDTO> vehicles;
     }
 
     /**
      * @description Policy data transfer object containing policy-specific information
      */
     public class PolicyDTO {
+        public String legacyPolicyId;
         public Date effectiveDate;
         public Date expirationDate;
+        public String policyNumber;
+        public String policyType;
+        public String policyDepartment;
+        public String policyTerm;
+        public String policyRiskState;
+        public Decimal initialPremium;
+        public String status;
+        public String issuingCarrier;
+        public String billingCompany;
+        public Date dateSold;
+        public String paymentMethod;
+        public String payMode;
+        public String billingType;
+        public String billingFrequency;
+        public String riskAddressStreet;
+        public String riskAddressStateCode;
+        public String riskAddressCity;
+        public String riskAddressPostalCode;
+        public String riskAddressCountryCode;
+        public String agencyName;
+        public String branchName;
     }
 
     /**
      * @description Account data transfer object containing account-specific information
      */
     public class AccountDTO {
-        public Date dateOfBirth;
+        public String firstName;
+        public String lastName;
         public String gender;
+        public Date dateOfBirth;
         public String cellPhone;
+        public String agencyName;
+        public String branchName;
+        public String legacyAccountId;
     }
 
     /**
@@ -62,12 +94,15 @@ public class RI_SFObjectDTO {
         public String buildingQualityCode;
         public Boolean businessOnPremises;
         public String constructionStyle;
+        public Integer distanceToFireStation;
+        public Integer distanceToFireHydrant;
         public String dwellingUsage;
         public Boolean electricalUpdate;
         public String electricalUpdateType;
         public String electricalUpdateYear;
         public String exteriorWallMaterial;
         public Boolean fireExtinguisher;
+        public String fireProtectionClass;
         public String floodZone;
         public String foundationType;
         public Integer fullBathCount;
@@ -88,6 +123,7 @@ public class RI_SFObjectDTO {
         public Boolean roofUpdate;
         public String roofUpdateType;
         public String roofUpdateYear;
+        public String secondaryHeatSourceCode;
         public Boolean sprinklerProtectionDevice;
         public Integer squareFeet;
         public String stories;
