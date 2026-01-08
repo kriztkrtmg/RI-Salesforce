@@ -58,7 +58,10 @@ const POLICY_FIELDS = [
     BILLING_FREQUENCY_FIELD,
     'VRNA__Policy__c.Active_Policy__c',
     'VRNA__Policy__c.Is_Claimable__c',
-    'VRNA__Policy__c.Is_Policy_Claimed__c'
+    'VRNA__Policy__c.Is_Policy_Claimed__c',
+    'VRNA__Policy__c.VRNA__Billing_Company__c',
+    'VRNA__Policy__c.VRNA__Billing_Company__r.Name',
+    'VRNA__Policy__c.VRNA__Billing_Company__r.Carrier_Portal_URL__c'
 ];
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
@@ -81,6 +84,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isSubmitPolicyModalOpen = false;
     isRenewPolicyModalOpen = false;
     isRenewalPrepFormModalOpen = false;
+    isReviewRenewalMode = false; // Track if Review Renewal mode
+    isRequestDocumentModalOpen = false;
     accountId;
     changeRequestRecordTypeIds = {
         pl: null,
@@ -538,7 +543,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
         }
         if (this.isRemarket) {
-            return ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal', 'Pending'].includes(this.status);
+            return ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
         }
         return false;
     }
@@ -566,6 +571,14 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get renewalPrepFormClass() {
         return this.primaryButton === 'Renewal Prep Form' ? 'btn-primary-dark' : 'btn-primary';
+    }
+
+    get carrierLoginClass() {
+        return 'btn-primary';
+    }
+
+    get reviewRenewalClass() {
+        return 'btn-primary';
     }
 
     get wonButtonClass() {
@@ -640,13 +653,14 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return isClaimable === true && isPolicyClaimed === false;
     }
 
-    // Remarket More Actions
-    get showSendProposalRemarketDropdown() {
+    // Remarket Primary Buttons
+    get showSendProposalRemarketPrimary() {
+        // Send Proposal as primary button only for Quoting, Submission to Carrier(s), Proposal
+        // NOT in More Actions, and NOT for Renewal Prep or Policy Review
         if (!this.isRemarket) {
             return false;
         }
-        // Only show for specific statuses: Renewal Prep, Policy Review, Quoting, Submission to Carriers, Proposal
-        const allowedStatuses = ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal'];
+        const allowedStatuses = ['Quoting', 'Submission to Carrier(s)', 'Proposal'];
         return allowedStatuses.includes(this.status);
     }
 
@@ -654,8 +668,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.isRemarket) {
             return false;
         }
-        // Only show for specific statuses: Renewal Prep, Policy Review, Quoting, Submission to Carriers, Proposal
-        const allowedStatuses = ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal'];
+        // Only show for specific statuses: Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal
+        const allowedStatuses = ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal'];
         return allowedStatuses.includes(this.status);
     }
 
@@ -684,15 +698,66 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== REMARKET BUTTONS ====================
     get showQuoteAssistPrimary() {
-        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal'].includes(this.status);
+        // Quote Assist is available until Proposal status, not in Pending
+        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status);
+    }
+
+    get showCarrierLogin() {
+        // Show Carrier Login for Renewal Prep status only
+        // Only show if Billing Company exists and carrier portal URL is available
+        if (!this.isRemarket || this.status !== 'Renewal Prep') {
+            return false;
+        }
+        
+        const billingCompany = getFieldValue(this.policyRecord, 'VRNA__Policy__c.VRNA__Billing_Company__c');
+        const billingCompanyPortalUrl = this.policyRecord?.fields?.VRNA__Billing_Company__r?.value?.fields?.Carrier_Portal_URL__c?.value;
+        
+        return billingCompany && billingCompanyPortalUrl;
+    }
+
+    get carrierPortalUrl() {
+        // Get carrier portal URL from Billing Company only
+        const billingCompanyPortalUrl = this.policyRecord?.fields?.VRNA__Billing_Company__r?.value?.fields?.Carrier_Portal_URL__c?.value;
+        
+        return billingCompanyPortalUrl || '';
+    }
+
+    get formattedCarrierPortalUrl() {
+        // Format carrier portal URL - append https:// if missing http/https
+        const portalUrl = this.carrierPortalUrl;
+        if (!portalUrl) return '';
+        const trimmedUrl = portalUrl.trim();
+        if (!trimmedUrl) return '';
+        return trimmedUrl.startsWith('http') ? trimmedUrl : `https://${trimmedUrl}`;
+    }
+
+    get showReviewRenewal() {
+        // Show Review Renewal for Policy Review status
+        return this.isRemarket && this.status === 'Policy Review';
+    }
+
+    get showAddQuote() {
+        // Show Add Quote for Quoting, Submission to Carrier(s), and Proposal statuses
+        return this.isRemarket && ['Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status);
     }
 
     get showRenewalPrepForm() {
+        // Renewal Prep Form moved to More Actions, so not shown as primary button
+        return false;
+    }
+
+    get showRenewalPrepFormDropdown() {
+        // Show Renewal Prep Form in More Actions for Renewal Prep status
         return this.isRemarket && this.status === 'Renewal Prep';
     }
 
     get showMarkAsRenewed() {
-        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal', 'Pending'].includes(this.status);
+        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
+    }
+
+    get showRequestDocument() {
+        // Show Request Document only for Remarket policies in Pending status
+        return this.isRemarket && this.status === 'Pending';
     }
 
     get showInsertBillingRemarket() {
@@ -713,7 +778,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // Show Won/Lost group for Remarket (specific statuses)
     get showRemarketWonLostGroup() {
-        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal', 'Pending'].includes(this.status);
+        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
     }
 
     // Primary button logic - the dark blue highlighted button
@@ -748,10 +813,17 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                 return 'Renew Policy';
             }
         } else if (this.isRemarket) {
-            if (this.status === 'Renewal Prep') {
-                return 'Renewal Prep Form';
-            } else if (['Policy Review', 'Quoting', 'Submission to Carriers', 'Proposal'].includes(this.status)) {
+            // For Remarket, Quote Assist is primary until Proposal status (not in Pending)
+            if (['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status)) {
                 return 'Quote Assist';
+            } else if (this.status === 'Pending') {
+                // Primary: Request Document (first), then Insert Billing (if available), otherwise Mark as Renewed
+                if (this.showRequestDocument) {
+                    return 'Request Document';
+                } else if (this.showInsertBillingRemarket) {
+                    return 'Insert Billing';
+                }
+                return 'Mark as Renewed';
             }
         }
         return null;
@@ -768,6 +840,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get insertBillingClass() {
         return this.primaryButton === 'Insert Billing' ? 'btn-primary-dark' : 'btn-primary';
+    }
+
+    get requestDocumentClass() {
+        return this.primaryButton === 'Request Document' ? 'btn-primary-dark' : 'btn-primary';
     }
 
     get setXDateClass() {
@@ -905,7 +981,45 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleRenewalPrepForm() {
         // Open Renewal Prep Form modal for Remarket policies
+        this.isReviewRenewalMode = false;
         this.isRenewalPrepFormModalOpen = true;
+    }
+
+    handleReviewRenewal() {
+        // Review Renewal opens the same Renewal Prep Form but with review summary
+        // The modal title will be "Review Renewal" instead of "Renewal Preparation"
+        this.isReviewRenewalMode = true;
+        this.isRenewalPrepFormModalOpen = true;
+    }
+
+    handleCarrierLogin() {
+        // Navigate to carrier portal URL using formatted URL (same logic as ri_carrierLink)
+        const formattedUrl = this.formattedCarrierPortalUrl;
+        if (formattedUrl) {
+            window.open(formattedUrl, '_blank', 'noopener,noreferrer');
+        }
+    }
+
+    handleAddQuote() {
+        // Add Quote functionality - open Explore Markets modal
+        this.isExploreMarketsModalOpen = true;
+    }
+
+    handleRequestDocument() {
+        // Open Request Document modal for Remarket policies in Pending status
+        this.isRequestDocumentModalOpen = true;
+    }
+
+    handleCloseRequestDocumentModal() {
+        this.isRequestDocumentModalOpen = false;
+    }
+
+    handleRequestDocumentCreated() {
+        // Refresh the policy record after document request is created
+        if (this.wiredPolicyResult) {
+            refreshApex(this.wiredPolicyResult);
+        }
+        this.isRequestDocumentModalOpen = false;
     }
 
     handleMarkAsRenewed() {
@@ -1232,6 +1346,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     // Modal handler for Renewal Prep Form
     handleCloseRenewalPrepFormModal() {
         this.isRenewalPrepFormModalOpen = false;
+        this.isReviewRenewalMode = false;
     }
 
     // Get selected policies for Mark as Lost component
