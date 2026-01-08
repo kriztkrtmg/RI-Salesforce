@@ -25,7 +25,16 @@
         <field>Branch_Metric__c.Daily_Rewritten_Policies__c</field>
     </columns>
     <columns>
-        <field>Branch_Metric__c.Snapshot_Date__c</field>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Branch_Metric__c.Daily_Total_Active_Policies__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Branch_Metric__c.Daily_Total_Customers__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Branch_Metric__c.Daily_Total_Premium__c</field>
     </columns>
     <filter>
         <criteriaItems>
@@ -36,24 +45,28 @@
             <value>1</value>
         </criteriaItems>
         <criteriaItems>
-            <column>Branch_Metric__c.Snapshot_Date__c</column>
-            <columnToColumn>false</columnToColumn>
-            <isUnlocked>false</isUnlocked>
-            <operator>equals</operator>
-            <value>TODAY</value>
-        </criteriaItems>
-        <criteriaItems>
             <column>Branch_Metric__c.Is_TestData__c</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
             <value>0</value>
         </criteriaItems>
+        <criteriaItems>
+            <column>Branch_Metric__c.Snapshot_Date__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>THIS_MONTH</value>
+        </criteriaItems>
     </filter>
     <format>Summary</format>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
         <field>Branch_Metric__c.Branch_Name__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <groupingsDown>
+        <field>Branch_Metric__c.Snapshot_Date__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>DailyReports</name>
