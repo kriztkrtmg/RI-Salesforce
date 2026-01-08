@@ -45,7 +45,7 @@ public interface TF_TriggerHandlerInterface {
      * @description Handles operations after records have been deleted.
      * @param oldRecords List of records that were deleted.
      */
-    // void afterDelete(List<SObject> oldRecords);
+    void afterDelete(List<SObject> oldRecords);
 
     /**
      * @description Handles operations after records have been undeleted.

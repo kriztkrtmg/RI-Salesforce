@@ -15,8 +15,8 @@ public class TF_TriggerHandlerFactory {
         'BEFORE_UPDATE' => new BeforeUpdateHandler(),
         // 'BEFORE_DELETE' => new BeforeDeleteHandler(),
         'AFTER_INSERT' => new AfterInsertHandler(),
-        'AFTER_UPDATE' => new AfterUpdateHandler()
-        // 'AFTER_DELETE' => new AfterDeleteHandler()
+        'AFTER_UPDATE' => new AfterUpdateHandler(),
+        'AFTER_DELETE' => new AfterDeleteHandler()
         // 'AFTER_UNDELETE' => new AfterUndeleteHandler()
     };
 
@@ -104,11 +104,11 @@ public class TF_TriggerHandlerFactory {
     /**
      * @description Concrete handler implementations for after delete
      */
-    // private class AfterDeleteHandler extends TriggerHandler {
-    //     override void execute(TF_TriggerHandlerInterface handler) {
-    //         handler.afterDelete(Trigger.old);
-    //     }
-    // }
+    private class AfterDeleteHandler extends TriggerHandler {
+        override void execute(TF_TriggerHandlerInterface handler) {
+            handler.afterDelete(Trigger.old);
+        }
+    }
 
     /**
      * @description Concrete handler implementations for after undelete

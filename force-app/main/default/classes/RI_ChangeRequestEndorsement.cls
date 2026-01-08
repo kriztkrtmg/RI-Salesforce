@@ -1,191 +1,137 @@
 /**
  * @description
- * RI_ChangeRequestEndorsement is a trigger handler framework for the VRNA__Change_Request_Endorsement__c object.
- * It supports AFTER_INSERT, AFTER_UPDATE, and AFTER_DELETE trigger events.
- *
- * The class follows a modular, maintainable design using an interface-based strategy pattern for each trigger context.
+ * RI_ChangeRequestEndorsement provides business logic for handling Change Request Endorsement trigger events.
+ * This class is called by TF_ChangeRequestEndorsementTriggerHandler which uses the factory pattern.
  *
  * Key features include:
- * - Updating the Latest_Cancellation_Reason__c field on related Policy records
- * - Handling cancellation-type Change Request Endorsements
+ * - Updating the Latest_Cancellation_Reason__c, Latest_PCH_Type__c, and Ever_Cancelled__c fields on related Policy records
+ * - Handling application updates for Change Request Endorsements
  *
  * @date
  * 2025-07-23
  */
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_ChangeRequestEndorsement {
     // Test mode flag to disable DML operations for unit testing
     @TestVisible
     private static Boolean testMode = false;
 
-    /**
-     * @description Interface for defining trigger logic handlers for different trigger contexts.
-     */
-    interface HandleTrigger {
-        /**
-         * @description Handles the trigger logic for the given trigger context.
-         *
-         * @param history List of old records (only applicable in update triggers)
-         * @param current List of new/current records
-         */
-        void handle(VRNA__Change_Request_Endorsement__c[] history, VRNA__Change_Request_Endorsement__c[] current);
-    }
+    // Constant for cancellation type
+    private static final String TYPE_CANCELLATION = 'Cancellation';
 
     /**
-     * @description Maps trigger context (e.g., 'AFTER_INSERT') to the appropriate handler class.
+     * @description Handles AFTER INSERT trigger logic.
+     * @param newRecords List of newly inserted Change Request Endorsement records
      */
-    static Map<String, Type> handlerMap = new Map<String, Type>{
-        'AFTER_INSERT' => AfterInsert.class,
-        'AFTER_UPDATE' => AfterUpdate.class,
-        'AFTER_DELETE' => AfterDelete.class
-    };
-
-    /**
-     * @description Entrypoint method to route execution to the correct trigger handler based on Trigger context.
-     *
-     * @param history List of old records (only applicable in update triggers)
-     * @param current List of new/current records
-     */
-    public static void execute(
-        VRNA__Change_Request_Endorsement__c[] history,
-        VRNA__Change_Request_Endorsement__c[] current
-    ) {
-        String key = buildTriggerKey();
-
-        if (handlerMap.containsKey(key)) {
-            ((HandleTrigger) (handlerMap.get(key).newInstance())).handle(history, current);
-        }
-    }
-
-    /**
-     * @description Builds the trigger context key based on current trigger state.
-     * @return String The trigger context key
-     */
-    private static String buildTriggerKey() {
-        String triggerType = Trigger.isBefore ? 'BEFORE_' : 'AFTER_';
-        String operation = Trigger.isInsert
-            ? 'INSERT'
-            : Trigger.isUpdate ? 'UPDATE' : Trigger.isDelete ? 'DELETE' : 'UNDELETE';
-        return triggerType + operation;
-    }
-
-    /**
-     * @description AFTER INSERT handler for VRNA__Change_Request_Endorsement__c.
-     * Updates Latest_Cancellation_Reason__c on related Policy records when cancellation-type
-     * Change Request Endorsements are created.
-     */
-    public with sharing class AfterInsert implements HandleTrigger {
-        /**
-         * @description Handles the AFTER INSERT trigger for VRNA__Change_Request_Endorsement__c.
-         *
-         * @param history List of old records (not used in insert triggers)
-         * @param current List of new records
-         */
-        public void handle(
-            VRNA__Change_Request_Endorsement__c[] history,
-            VRNA__Change_Request_Endorsement__c[] current
-        ) {
-            updatePolicyLatestCancellationReason(current, null);
-        }
-    }
-
-    /**
-     * @description AFTER UPDATE handler for VRNA__Change_Request_Endorsement__c.
-     * Updates Latest_Cancellation_Reason__c on related Policy records when cancellation-type
-     * Change Request Endorsements are updated.
-     */
-    public with sharing class AfterUpdate implements HandleTrigger {
-        /**
-         * @description Handles the AFTER UPDATE trigger for VRNA__Change_Request_Endorsement__c.
-         *
-         * @param history List of old records
-         * @param current List of updated records
-         */
-        public void handle(
-            VRNA__Change_Request_Endorsement__c[] history,
-            VRNA__Change_Request_Endorsement__c[] current
-        ) {
-            updatePolicyLatestCancellationReason(current, history);
-        }
-    }
-
-    /**
-     * @description AFTER DELETE handler for VRNA__Change_Request_Endorsement__c.
-     * Updates Latest_Cancellation_Reason__c on related Policy records when cancellation-type
-     * Change Request Endorsements are deleted.
-     */
-    public with sharing class AfterDelete implements HandleTrigger {
-        /**
-         * @description Handles the AFTER DELETE trigger for VRNA__Change_Request_Endorsement__c.
-         *
-         * @param history List of deleted records
-         * @param current List of new records (not used in delete triggers)
-         */
-        public void handle(
-            VRNA__Change_Request_Endorsement__c[] history,
-            VRNA__Change_Request_Endorsement__c[] current
-        ) {
-            updatePolicyLatestCancellationReason(null, history);
-        }
-    }
-
-    /**
-     * @description Updates the Latest_Cancellation_Reason__c, Latest_PCH_Type__c, and Ever_Cancelled__c fields
-     * on related Policy records based on Change Request Endorsements.
-     * - Latest_Cancellation_Reason__c: Populated with the reason from the most recent Cancellation-type record
-     * - Latest_PCH_Type__c: Populated with the type of the most recent Change Request Endorsement overall
-     * - Ever_Cancelled__c: Boolean indicating if any Cancellation-type Change Request Endorsement exists
-     *
-     * @param newRecords List of new Change Request Endorsement records
-     * @param oldRecords List of old Change Request Endorsement records (for updates/deletes)
-     */
-    @TestVisible
-    private static void updatePolicyLatestCancellationReason(
-        VRNA__Change_Request_Endorsement__c[] newRecords,
-        VRNA__Change_Request_Endorsement__c[] oldRecords
-    ) {
-        Set<Id> affectedPolicyIds = collectAffectedPolicyIds(newRecords, oldRecords);
-
-        if (affectedPolicyIds.isEmpty()) {
+    public static void handleAfterInsert(List<VRNA__Change_Request_Endorsement__c> newRecords) {
+        if (newRecords == null || newRecords.isEmpty()) {
             return;
         }
 
-        PolicyUpdateData updateData = buildPolicyUpdateData(affectedPolicyIds);
-
-        if (!testMode) {
-            updatePolicyRecords(updateData);
+        new PolicyUpdater().updatePolicies(newRecords, null);
+        if (newRecords.size() == 1) {
+            updateApplicationForChangeRequest(newRecords[0], null);
         }
     }
 
     /**
-     * @description Collects all affected Policy IDs from both new and old records.
-     * @param newRecords List of new Change Request Endorsement records
-     * @param oldRecords List of old Change Request Endorsement records
-     * @return Set<Id> Set of affected Policy IDs
+     * @description Handles AFTER UPDATE trigger logic.
+     * @param newRecords List of updated Change Request Endorsement records
+     * @param oldRecordsMap Map of old Change Request Endorsement records by ID
      */
-    @TestVisible
-    private static Set<Id> collectAffectedPolicyIds(
-        VRNA__Change_Request_Endorsement__c[] newRecords,
-        VRNA__Change_Request_Endorsement__c[] oldRecords
+    public static void handleAfterUpdate(
+        List<VRNA__Change_Request_Endorsement__c> newRecords,
+        Map<Id, VRNA__Change_Request_Endorsement__c> oldRecordsMap
     ) {
-        Set<Id> affectedPolicyIds = new Set<Id>();
-
-        if (newRecords != null) {
-            for (VRNA__Change_Request_Endorsement__c cre : newRecords) {
-                if (cre.VRNA__Policy__c != null) {
-                    affectedPolicyIds.add(cre.VRNA__Policy__c);
-                }
-            }
+        if (newRecords == null || newRecords.isEmpty()) {
+            return;
         }
 
-        if (oldRecords != null) {
-            for (VRNA__Change_Request_Endorsement__c cre : oldRecords) {
-                if (cre.VRNA__Policy__c != null) {
-                    affectedPolicyIds.add(cre.VRNA__Policy__c);
-                }
-            }
+        List<VRNA__Change_Request_Endorsement__c> oldRecords = oldRecordsMap != null ? oldRecordsMap.values() : null;
+        new PolicyUpdater().updatePolicies(newRecords, oldRecords);
+        if (newRecords.size() == 1 && oldRecordsMap != null && oldRecordsMap.size() == 1) {
+            updateApplicationForChangeRequest(newRecords[0], oldRecordsMap.values()[0]);
+        }
+    }
+
+    /**
+     * @description Handles AFTER DELETE trigger logic.
+     * @param oldRecords List of deleted Change Request Endorsement records
+     */
+    public static void handleAfterDelete(List<VRNA__Change_Request_Endorsement__c> oldRecords) {
+        if (oldRecords == null || oldRecords.isEmpty()) {
+            return;
         }
 
-        return affectedPolicyIds;
+        new PolicyUpdater().updatePolicies(null, oldRecords);
+    }
+
+    /**
+     * @description Updates application for a single change request endorsement.
+     * Processes the record if it meets the criteria for updating the application.
+     *
+     * @param current Current Change Request Endorsement record
+     * @param history Old Change Request Endorsement record (can be null for inserts)
+     */
+    private static void updateApplicationForChangeRequest(
+        VRNA__Change_Request_Endorsement__c current,
+        VRNA__Change_Request_Endorsement__c history
+    ) {
+        try {
+            // Determine if update should occur
+            Boolean shouldUpdate = shouldUpdateApplication(current, history);
+
+            if (shouldUpdate) {
+                VRNA.PushToUpdateApp.premisesToSchedule(current.Id, current.VRNA__Policy__c);
+                Logger.info(
+                    'Successfully updated application for Change Request Endorsement ' +
+                        current.Id +
+                        ' | Policy: ' +
+                        current.VRNA__Policy__c
+                );
+            }
+        } catch (Exception e) {
+            Logger.error(
+                'Error updating application for change request ' +
+                    current.Id +
+                    ': ' +
+                    e.getMessage() +
+                    ' | Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+        } finally {
+            Logger.saveLog();
+        }
+    }
+
+    /**
+     * @description Determines if the application should be updated for a Change Request Endorsement.
+     *
+     * @param current Current Change Request Endorsement record
+     * @param history Old Change Request Endorsement record (null for inserts)
+     * @return Boolean True if the application should be updated
+     */
+    private static Boolean shouldUpdateApplication(
+        VRNA__Change_Request_Endorsement__c current,
+        VRNA__Change_Request_Endorsement__c history
+    ) {
+        // Base conditions that must be met
+        if (
+            current.VRNA__Is_Pushed__c == true ||
+            current.Should_Update_App__c != true ||
+            current.VRNA__Policy__c == null ||
+            current.VRNA__Status__c != 'Finished'
+        ) {
+            return false;
+        }
+
+        // For inserts, always update if base conditions are met
+        if (history == null) {
+            return true;
+        }
+
+        // For updates, only update if Should_Update_App__c changed from false to true
+        return history.Should_Update_App__c == false;
     }
 
     /**
@@ -217,133 +163,382 @@ public with sharing class RI_ChangeRequestEndorsement {
     }
 
     /**
-     * @description Builds the policy update data by querying and processing Change Request Endorsements.
-     * @param affectedPolicyIds Set of affected Policy IDs
-     * @return PolicyUpdateData Data structure containing update information
+     * @description Inner class responsible for updating Policy records based on Change Request Endorsements.
+     * Handles all logic for calculating and updating Latest_Cancellation_Reason__c, Latest_PCH_Type__c, and Ever_Cancelled__c.
      */
     @TestVisible
-    private static PolicyUpdateData buildPolicyUpdateData(Set<Id> affectedPolicyIds) {
-        PolicyUpdateData updateData = new PolicyUpdateData(affectedPolicyIds);
+    @SuppressWarnings('PMD.CyclomaticComplexity')
+    private with sharing class PolicyUpdater {
+        /**
+         * @description Updates the Latest_Cancellation_Reason__c, Latest_PCH_Type__c, and Ever_Cancelled__c fields
+         * on related Policy records based on Change Request Endorsements.
+         * - Latest_Cancellation_Reason__c: Populated with the reason from the most recent Cancellation-type record
+         * - Latest_PCH_Type__c: Populated with the type of the most recent Change Request Endorsement overall
+         * - Ever_Cancelled__c: Boolean indicating if any Cancellation-type Change Request Endorsement exists
+         *
+         * @param newRecords List of new Change Request Endorsement records
+         * @param oldRecords List of old Change Request Endorsement records (for updates/deletes)
+         */
+        @TestVisible
+        void updatePolicies(
+            VRNA__Change_Request_Endorsement__c[] newRecords,
+            VRNA__Change_Request_Endorsement__c[] oldRecords
+        ) {
+            try {
+                Set<Id> affectedPolicyIds = collectAffectedPolicyIds(newRecords, oldRecords);
 
-        List<VRNA__Change_Request_Endorsement__c> latestRecords = queryLatestChangeRequestEndorsements(
-            affectedPolicyIds
-        );
-        processChangeRequestEndorsements(latestRecords, updateData);
+                if (affectedPolicyIds.isEmpty()) {
+                    return;
+                }
 
-        return updateData;
-    }
+                PolicyUpdateData updateData = buildPolicyUpdateData(affectedPolicyIds);
 
-    /**
-     * @description Queries for the latest Change Request Endorsements for affected policies.
-     * @param affectedPolicyIds Set of affected Policy IDs
-     * @return List<VRNA__Change_Request_Endorsement__c> List of latest Change Request Endorsements
-     */
-    @TestVisible
-    private static List<VRNA__Change_Request_Endorsement__c> queryLatestChangeRequestEndorsements(
-        Set<Id> affectedPolicyIds
-    ) {
-        // Validate CRUD permissions before SOQL query
-        if (!Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
-            throw new SecurityException('Insufficient permissions to query VRNA__Change_Request_Endorsement__c');
-        }
-
-        return [
-            SELECT Id, VRNA__Policy__c, VRNA__Type__c, VRNA__Cancellation_Reason__c, CreatedDate
-            FROM VRNA__Change_Request_Endorsement__c
-            WHERE VRNA__Policy__c IN :affectedPolicyIds AND VRNA__Is_Pushed__c = TRUE
-            ORDER BY VRNA__Policy__c, CreatedDate DESC
-        ];
-    }
-
-    /**
-     * @description Processes Change Request Endorsements to build update data.
-     * @param latestRecords List of latest Change Request Endorsements
-     * @param updateData PolicyUpdateData to populate
-     */
-    @TestVisible
-    private static void processChangeRequestEndorsements(
-        List<VRNA__Change_Request_Endorsement__c> latestRecords,
-        PolicyUpdateData updateData
-    ) {
-        for (VRNA__Change_Request_Endorsement__c cre : latestRecords) {
-            processLatestPCHType(cre, updateData);
-            processCancellationData(cre, updateData);
-        }
-    }
-
-    /**
-     * @description Processes the latest PCH type for a Change Request Endorsement.
-     * @param cre Change Request Endorsement record
-     * @param updateData PolicyUpdateData to update
-     */
-    @TestVisible
-    private static void processLatestPCHType(VRNA__Change_Request_Endorsement__c cre, PolicyUpdateData updateData) {
-        if (!updateData.policyToLatestPCHType.containsKey(cre.VRNA__Policy__c)) {
-            updateData.policyToLatestPCHType.put(cre.VRNA__Policy__c, cre.VRNA__Type__c);
-        }
-    }
-
-    /**
-     * @description Processes cancellation-related data for a Change Request Endorsement.
-     * @param cre Change Request Endorsement record
-     * @param updateData PolicyUpdateData to update
-     */
-    @TestVisible
-    private static void processCancellationData(VRNA__Change_Request_Endorsement__c cre, PolicyUpdateData updateData) {
-        if (cre.VRNA__Type__c == 'Cancellation') {
-            updateData.policyToEverCancelled.put(cre.VRNA__Policy__c, true);
-
-            if (!updateData.policyToLatestCancellationReason.containsKey(cre.VRNA__Policy__c)) {
-                updateData.policyToLatestCancellationReason.put(cre.VRNA__Policy__c, cre.VRNA__Cancellation_Reason__c);
+                if (!testMode) {
+                    executeUpdate(updateData);
+                }
+            } catch (Exception e) {
+                Logger.error(
+                    'Error in PolicyUpdater.updatePolicies: ' +
+                        e.getMessage() +
+                        ' | Stack Trace: ' +
+                        e.getStackTraceString()
+                );
+                Logger.saveLog();
+                throw e;
             }
         }
-    }
 
-    /**
-     * @description Updates Policy records with the calculated values.
-     * @param updateData PolicyUpdateData containing update information
-     */
-    @TestVisible
-    private static void updatePolicyRecords(PolicyUpdateData updateData) {
-        List<VRNA__Policy__c> policiesToUpdate = buildPolicyUpdateList(updateData);
+        /**
+         * @description Collects all affected Policy IDs from both new and old records.
+         * @param newRecords List of new Change Request Endorsement records
+         * @param oldRecords List of old Change Request Endorsement records
+         * @return Set<Id> Set of affected Policy IDs
+         */
+        @TestVisible
+        private Set<Id> collectAffectedPolicyIds(
+            VRNA__Change_Request_Endorsement__c[] newRecords,
+            VRNA__Change_Request_Endorsement__c[] oldRecords
+        ) {
+            Set<Id> affectedPolicyIds = new Set<Id>();
 
-        if (!policiesToUpdate.isEmpty()) {
-            // Validate CRUD permissions before DML operation
-            if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-                throw new SecurityException('Insufficient permissions to update VRNA__Policy__c records');
+            if (newRecords != null) {
+                for (VRNA__Change_Request_Endorsement__c cre : newRecords) {
+                    if (cre != null && cre.VRNA__Policy__c != null) {
+                        affectedPolicyIds.add(cre.VRNA__Policy__c);
+                    }
+                }
+            }
+
+            if (oldRecords != null) {
+                for (VRNA__Change_Request_Endorsement__c cre : oldRecords) {
+                    if (cre != null && cre.VRNA__Policy__c != null) {
+                        affectedPolicyIds.add(cre.VRNA__Policy__c);
+                    }
+                }
+            }
+
+            return affectedPolicyIds;
+        }
+
+        /**
+         * @description Builds the policy update data by querying and processing Change Request Endorsements.
+         * @param affectedPolicyIds Set of affected Policy IDs
+         * @return PolicyUpdateData Data structure containing update information
+         */
+        @TestVisible
+        private PolicyUpdateData buildPolicyUpdateData(Set<Id> affectedPolicyIds) {
+            PolicyUpdateData updateData = new PolicyUpdateData(affectedPolicyIds);
+
+            List<VRNA__Change_Request_Endorsement__c> latestRecords = queryLatestChangeRequestEndorsements(
+                affectedPolicyIds
+            );
+            processChangeRequestEndorsements(latestRecords, updateData);
+
+            return updateData;
+        }
+
+        /**
+         * @description Queries for the latest Change Request Endorsements for affected policies.
+         * Optimized to fetch only the most recent record per policy.
+         * @param affectedPolicyIds Set of affected Policy IDs
+         * @return List<VRNA__Change_Request_Endorsement__c> List of latest Change Request Endorsements
+         */
+        @TestVisible
+        private List<VRNA__Change_Request_Endorsement__c> queryLatestChangeRequestEndorsements(
+            Set<Id> affectedPolicyIds
+        ) {
+            // Validate CRUD permissions before SOQL query
+            if (!Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
+                throw new SecurityException('Insufficient permissions to query VRNA__Change_Request_Endorsement__c');
             }
 
             try {
-                Database.update(policiesToUpdate, false);
+                // Query all pushed records, then process to get latest per policy
+                // This approach is more efficient than subqueries for large datasets
+                List<VRNA__Change_Request_Endorsement__c> allRecords = [
+                    SELECT Id, VRNA__Policy__c, VRNA__Type__c, VRNA__Cancellation_Reason__c, CreatedDate
+                    FROM VRNA__Change_Request_Endorsement__c
+                    WHERE VRNA__Policy__c IN :affectedPolicyIds AND VRNA__Is_Pushed__c = TRUE
+                    ORDER BY VRNA__Policy__c, CreatedDate DESC
+                ];
+
+                // Process to get only the latest record per policy
+                Map<Id, VRNA__Change_Request_Endorsement__c> latestByPolicy = new Map<Id, VRNA__Change_Request_Endorsement__c>();
+                for (VRNA__Change_Request_Endorsement__c cre : allRecords) {
+                    if (!latestByPolicy.containsKey(cre.VRNA__Policy__c)) {
+                        latestByPolicy.put(cre.VRNA__Policy__c, cre);
+                    }
+                }
+
+                return latestByPolicy.values();
+            } catch (QueryException e) {
+                Logger.error(
+                    'QueryException in queryLatestChangeRequestEndorsements: ' +
+                        e.getMessage() +
+                        ' | Affected Policy IDs: ' +
+                        affectedPolicyIds.size()
+                );
+                Logger.saveLog();
+                throw e;
             } catch (Exception e) {
                 Logger.error(
-                    'Error updating Policy Latest_Cancellation_Reason__c, Latest_PCH_Type__c, and Ever_Cancelled__c: ' +
-                    e.getMessage()
+                    'Unexpected error in queryLatestChangeRequestEndorsements: ' +
+                        e.getMessage() +
+                        ' | Stack Trace: ' +
+                        e.getStackTraceString()
                 );
+                Logger.saveLog();
+                throw e;
+            }
+        }
+
+        /**
+         * @description Processes Change Request Endorsements to build update data.
+         * @param latestRecords List of latest Change Request Endorsements
+         * @param updateData PolicyUpdateData to populate
+         */
+        @TestVisible
+        private void processChangeRequestEndorsements(
+            List<VRNA__Change_Request_Endorsement__c> latestRecords,
+            PolicyUpdateData updateData
+        ) {
+            for (VRNA__Change_Request_Endorsement__c cre : latestRecords) {
+                processLatestPCHType(cre, updateData);
+                processCancellationData(cre, updateData);
+            }
+        }
+
+        /**
+         * @description Processes the latest PCH type for a Change Request Endorsement.
+         * @param cre Change Request Endorsement record
+         * @param updateData PolicyUpdateData to update
+         */
+        @TestVisible
+        private void processLatestPCHType(VRNA__Change_Request_Endorsement__c cre, PolicyUpdateData updateData) {
+            if (!updateData.policyToLatestPCHType.containsKey(cre.VRNA__Policy__c)) {
+                updateData.policyToLatestPCHType.put(cre.VRNA__Policy__c, cre.VRNA__Type__c);
+            }
+        }
+
+        /**
+         * @description Processes cancellation-related data for a Change Request Endorsement.
+         * @param cre Change Request Endorsement record
+         * @param updateData PolicyUpdateData to update
+         */
+        @TestVisible
+        private void processCancellationData(VRNA__Change_Request_Endorsement__c cre, PolicyUpdateData updateData) {
+            if (cre.VRNA__Type__c == TYPE_CANCELLATION) {
+                updateData.policyToEverCancelled.put(cre.VRNA__Policy__c, true);
+
+                if (!updateData.policyToLatestCancellationReason.containsKey(cre.VRNA__Policy__c)) {
+                    updateData.policyToLatestCancellationReason.put(
+                        cre.VRNA__Policy__c,
+                        cre.VRNA__Cancellation_Reason__c
+                    );
+                }
+            }
+        }
+
+        /**
+         * @description Executes the Policy record updates.
+         * @param updateData PolicyUpdateData containing update information
+         */
+        @TestVisible
+        private void executeUpdate(PolicyUpdateData updateData) {
+            if (updateData.affectedPolicyIds.isEmpty()) {
+                return;
+            }
+
+            List<VRNA__Policy__c> policiesToUpdate = buildPolicyUpdateList(updateData);
+
+            if (policiesToUpdate.isEmpty()) {
+                return;
+            }
+
+            validateUpdatePermissions();
+
+            try {
+                Database.SaveResult[] results = Database.update(policiesToUpdate, false);
+                processUpdateResults(results, policiesToUpdate);
+            } catch (DmlException e) {
+                logDmlException(e);
+                throw e;
+            } catch (Exception e) {
+                logUnexpectedException(e);
+                throw e;
+            } finally {
                 Logger.saveLog();
             }
         }
-    }
 
-    /**
-     * @description Builds the list of Policy records to update.
-     * @param updateData PolicyUpdateData containing update information
-     * @return List<VRNA__Policy__c> List of Policy records to update
-     */
-    @TestVisible
-    private static List<VRNA__Policy__c> buildPolicyUpdateList(PolicyUpdateData updateData) {
-        List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
-
-        for (Id policyId : updateData.affectedPolicyIds) {
-            VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(
-                Id = policyId,
-                Latest_Cancellation_Reason__c = updateData.policyToLatestCancellationReason.get(policyId),
-                Latest_PCH_Type__c = updateData.policyToLatestPCHType.get(policyId),
-                Ever_Cancelled__c = updateData.policyToEverCancelled.get(policyId)
-            );
-            policiesToUpdate.add(policyToUpdate);
+        /**
+         * @description Validates CRUD permissions before DML operation.
+         */
+        @TestVisible
+        private void validateUpdatePermissions() {
+            if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+                throw new SecurityException('Insufficient permissions to update VRNA__Policy__c records');
+            }
         }
 
-        return policiesToUpdate;
+        /**
+         * @description Processes DML update results and logs errors or success.
+         * @param results Database.SaveResult array from the update operation
+         * @param policiesToUpdate List of policies that were updated
+         */
+        @TestVisible
+        private void processUpdateResults(Database.SaveResult[] results, List<VRNA__Policy__c> policiesToUpdate) {
+            List<String> errorMessages = collectErrorMessages(results, policiesToUpdate);
+
+            if (!errorMessages.isEmpty()) {
+                logUpdateErrors(errorMessages, policiesToUpdate.size());
+            } else {
+                logUpdateSuccess(policiesToUpdate.size());
+            }
+        }
+
+        /**
+         * @description Collects error messages from DML results.
+         * @param results Database.SaveResult array
+         * @param policiesToUpdate List of policies that were updated
+         * @return List<String> List of error messages
+         */
+        @TestVisible
+        private List<String> collectErrorMessages(
+            Database.SaveResult[] results,
+            List<VRNA__Policy__c> policiesToUpdate
+        ) {
+            List<String> errorMessages = new List<String>();
+
+            for (Integer i = 0; i < results.size(); i++) {
+                Database.SaveResult result = results[i];
+                if (!result.isSuccess()) {
+                    VRNA__Policy__c policy = policiesToUpdate[i];
+                    String policyId = String.valueOf(policy.Id);
+                    for (Database.Error err : result.getErrors()) {
+                        errorMessages.add(
+                            'Policy ' +
+                                policyId +
+                                ': ' +
+                                err.getMessage() +
+                                ' (Fields: ' +
+                                String.join(err.getFields(), ', ') +
+                                ')'
+                        );
+                    }
+                }
+            }
+
+            return errorMessages;
+        }
+
+        /**
+         * @description Logs update errors.
+         * @param errorMessages List of error messages
+         * @param totalCount Total number of policies attempted
+         */
+        @TestVisible
+        private void logUpdateErrors(List<String> errorMessages, Integer totalCount) {
+            Logger.error(
+                'Error updating Policy records. Failed ' +
+                    errorMessages.size() +
+                    ' of ' +
+                    totalCount +
+                    ' records:\n' +
+                    String.join(errorMessages, '\n')
+            );
+        }
+
+        /**
+         * @description Logs successful update.
+         * @param count Number of policies successfully updated
+         */
+        @TestVisible
+        private void logUpdateSuccess(Integer count) {
+            Logger.info(
+                'Successfully updated ' +
+                    count +
+                    ' Policy record(s) with Latest_Cancellation_Reason__c, Latest_PCH_Type__c, and Ever_Cancelled__c'
+            );
+        }
+
+        /**
+         * @description Logs DML exception.
+         * @param e DmlException to log
+         */
+        @TestVisible
+        private void logDmlException(DmlException e) {
+            Logger.error(
+                'DML Exception updating Policy records: ' +
+                    e.getMessage() +
+                    ' | Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+        }
+
+        /**
+         * @description Logs unexpected exception.
+         * @param e Exception to log
+         */
+        @TestVisible
+        private void logUnexpectedException(Exception e) {
+            Logger.error(
+                'Unexpected error updating Policy records: ' +
+                    e.getMessage() +
+                    ' | Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+        }
+
+        /**
+         * @description Builds the list of Policy records to update.
+         * Only includes policies where at least one field value is not null.
+         * @param updateData PolicyUpdateData containing update information
+         * @return List<VRNA__Policy__c> List of Policy records to update
+         */
+        @TestVisible
+        private List<VRNA__Policy__c> buildPolicyUpdateList(PolicyUpdateData updateData) {
+            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+
+            for (Id policyId : updateData.affectedPolicyIds) {
+                String cancellationReason = updateData.policyToLatestCancellationReason.get(policyId);
+                String pchType = updateData.policyToLatestPCHType.get(policyId);
+                Boolean everCancelled = updateData.policyToEverCancelled.get(policyId);
+
+                // Only create update record if at least one field has a value
+                // This prevents unnecessary DML operations
+                if (cancellationReason != null || pchType != null || everCancelled != null) {
+                    VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(
+                        Id = policyId,
+                        Latest_Cancellation_Reason__c = cancellationReason,
+                        Latest_PCH_Type__c = pchType,
+                        Ever_Cancelled__c = everCancelled != null ? everCancelled : false
+                    );
+                    policiesToUpdate.add(policyToUpdate);
+                }
+            }
+
+            return policiesToUpdate;
+        }
     }
 }
