@@ -82,15 +82,6 @@ public class RI_WholesaleDTO {
     }
 
     /**
-     * @description DTO for Personal wholesale submissions
-     * TODO: Implement when Personal submission is supported
-     */
-    public class PersonalDTO {
-        public String submissionId;
-        // TODO: Add Personal-specific fields
-    }
-
-    /**
      * @description Commercial Contact DTO
      */
     public class Contact {

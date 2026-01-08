@@ -15,9 +15,9 @@ public class RI_SFObjectDTO {
         public List<QuoteResponseDTO> quoteResponses;
 
         public List<PolicyDTO> policies;
-        public List<ContactDTO> contacts;
-        public List<DriverDTO> drivers;
-        public List<VehicleDTO> vehicles;
+        // public List<ContactDTO> contacts;
+        // public List<DriverDTO> drivers;
+        // public List<VehicleDTO> vehicles;
     }
 
     /**
