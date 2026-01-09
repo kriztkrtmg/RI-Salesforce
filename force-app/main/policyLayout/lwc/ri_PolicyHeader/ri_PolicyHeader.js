@@ -977,8 +977,14 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                 return 'Start Quoting';
             } else if (this.status === 'Proposal') {
                 return 'Send Proposal';
-            } else if (this.status === 'Quoting' || this.status === 'Submission to Carrier(s)' || this.status === 'Proposal') {
-                return 'Start Quoting';
+            } else if (this.status === 'Pending') {
+                // Primary: Insert Billing (if available), otherwise Won
+                if (this.showInsertBillingPrimary) {
+                    return 'Insert Billing';
+                }
+                return 'Won';
+            } else if (this.status === 'Not Written (Not Sold)') {
+                return 'Set X-Date';
             }
         } else if (this.isWritten) {
             // Use the writtenPrimaryButton getter for Written policies
