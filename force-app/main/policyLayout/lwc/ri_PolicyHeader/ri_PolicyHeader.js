@@ -1,5 +1,5 @@
 import { LightningElement, api, wire } from 'lwc';
-import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { getRecord, getFieldValue, updateRecord } from 'lightning/uiRecordApi';
 import { refreshApex } from '@salesforce/apex';
 import { NavigationMixin } from 'lightning/navigation';
 import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
@@ -29,6 +29,7 @@ import NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.Name';
 import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
 import BILLING_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Type__c';
 import BILLING_FREQUENCY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Frequency__c';
+import NEXT_X_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Next_X_Date__c';
 
 // Account fields
 import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
@@ -61,7 +62,8 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.Is_Policy_Claimed__c',
     'VRNA__Policy__c.VRNA__Billing_Company__c',
     'VRNA__Policy__c.VRNA__Billing_Company__r.Name',
-    'VRNA__Policy__c.VRNA__Billing_Company__r.Carrier_Portal_URL__c'
+    'VRNA__Policy__c.VRNA__Billing_Company__r.Carrier_Portal_URL__c',
+    NEXT_X_DATE_FIELD
 ];
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
@@ -86,6 +88,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isRenewalPrepFormModalOpen = false;
     isReviewRenewalMode = false; // Track if Review Renewal mode
     isRequestDocumentModalOpen = false;
+    isSetXDateModalOpen = false;
+    nextXDateValue = null;
     accountId;
     changeRequestRecordTypeIds = {
         pl: null,
@@ -971,9 +975,34 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handleSetXDate() {
-        // Set X-Date for Not Written (Not Sold) policies
         this.isDropdownOpen = false;
-        this.invokeQuickAction('Set_X_Date');
+        this.nextXDateValue = getFieldValue(this.policyRecord, NEXT_X_DATE_FIELD);
+        this.isSetXDateModalOpen = true;
+    }
+
+    handleCloseSetXDateModal() {
+        this.isSetXDateModalOpen = false;
+    }
+
+    handleXDateChange(event) {
+        this.nextXDateValue = event.target.value;
+    }
+
+    async handleSaveXDate() {
+        try {
+            await updateRecord({
+                fields: {
+                    Id: this.recordId,
+                    [NEXT_X_DATE_FIELD.fieldApiName]: this.nextXDateValue
+                }
+            });
+
+            this.isSetXDateModalOpen = false;
+            this.dispatchEvent(new ShowToastEvent({ title: 'Success', message: 'Next X-Date updated successfully', variant: 'success' }));
+            refreshApex(this.wiredPolicyResult);
+        } catch (error) {
+            this.dispatchEvent(new ShowToastEvent({ title: 'Error', message: error.body?.message || 'Failed to update Next X-Date', variant: 'error' }));
+        }
     }
 
     handleRenewalPrepForm() {

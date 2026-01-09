@@ -439,6 +439,40 @@
         </div>
     </c-popup-modal>
 
+    <!-- Set X-Date Modal (for Not Written (Not Sold) status) -->
+    <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small">
+        <div class="slds-p-around_medium">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h2 class="slds-text-heading_large slds-text-color_default">Set X-Date</h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                    Set the Next X-Date for this policy.
+                </p>
+            </div>
+            <div class="slds-form-element slds-m-top_medium">
+                <lightning-input
+                    type="date"
+                    label="Next X-Date"
+                    value={nextXDateValue}
+                    onchange={handleXDateChange}
+                    required>
+                </lightning-input>
+            </div>
+            <div class="slds-m-top_large slds-text-align_right">
+                <lightning-button
+                    variant="neutral"
+                    label="Cancel"
+                    onclick={handleCloseSetXDateModal}
+                    class="slds-m-right_small">
+                </lightning-button>
+                <lightning-button
+                    variant="brand"
+                    label="Save"
+                    onclick={handleSaveXDate}>
+                </lightning-button>
+            </div>
+        </div>
+    </c-popup-modal>
+
     <!-- Issue Documents Modal - Commented out -->
     <!-- <c-popup-modal is-open={isIssueDocumentsModalOpen} onclosemodal={handleCloseIssueDocumentsModal} size="xlarge">
         <div class="slds-modal__content slds-p-around_medium" style="overflow-y: auto; max-height: calc(100vh - 4rem);">
