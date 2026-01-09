@@ -2,7 +2,9 @@
 .pipeline-container {
     display: flex;
     width: 100%;
-    min-height: 100vh;
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
     background-color: #fafafa;
 }
 
@@ -22,10 +24,21 @@
 /* Main Content Area */
 .main-content {
     flex-grow: 1;
-    padding-left: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    padding-left: 12px;
     box-sizing: border-box;
     max-width: calc(100vw - 339px);
-    overflow-x: hidden;
+    height: 100vh;
+    overflow: hidden;
+    transition: max-width 0.3s ease;
+}
+
+/* Main Content when sidebar is hidden */
+.main-content-full {
+    max-width: 100vw;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
 }
 
 /* Header Container */
@@ -37,6 +50,15 @@
     box-sizing: border-box;
     flex-direction: column;
     gap: 10px;
+    flex-shrink: 0;
+}
+
+/* Table Container Wrapper */
+.table-container-wrapper {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
 }
 

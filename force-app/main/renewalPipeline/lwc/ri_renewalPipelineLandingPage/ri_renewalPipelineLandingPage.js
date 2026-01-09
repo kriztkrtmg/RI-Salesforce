@@ -56,6 +56,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	isModalOpen = false;
 	picklistLabelMap = {};
 	@track isSidebarVisible = true;
+	
+	get mainContentClass() {
+		return this.isSidebarVisible ? 'main-content' : 'main-content main-content-full';
+	}
+	
 	riskFlagFields = [
 		'Carrier_Related_Risk__c',
 		'Claims_Related_Risk__c',

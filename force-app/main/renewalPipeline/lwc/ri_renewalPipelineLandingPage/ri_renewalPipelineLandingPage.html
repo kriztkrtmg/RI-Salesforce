@@ -18,7 +18,7 @@
         </template>
 
         <!-- Main Content Area -->
-        <div class="main-content">
+        <div class={mainContentClass}>
             <!-- Header Section Container -->
             <div class="header-container">
                 <div class="filter-container">
@@ -51,16 +51,18 @@
             </div>
 
             <!-- Custom Renewal Table -->
-            <c-ri-_custom-renewal-table
-                policies={allPolicies}
-                loading={loading}
-                total-count={totalPolicyCount}
-                page-size={pageSize}
-                page-number={pageNumber}
-                onpagenavigate={handlePageNavigate}
-                onrowselection={handleRowSelection}
-                onactionclick={handleActionClick}>
-            </c-ri-_custom-renewal-table>
+            <div class="table-container-wrapper">
+                <c-ri-_custom-renewal-table
+                    policies={allPolicies}
+                    loading={loading}
+                    total-count={totalPolicyCount}
+                    page-size={pageSize}
+                    page-number={pageNumber}
+                    onpagenavigate={handlePageNavigate}
+                    onrowselection={handleRowSelection}
+                    onactionclick={handleActionClick}>
+                </c-ri-_custom-renewal-table>
+            </div>
 
             <!-- Error Handling -->
             <template if:true={error}>

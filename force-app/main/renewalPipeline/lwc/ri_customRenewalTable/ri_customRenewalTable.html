@@ -46,9 +46,11 @@
                         </div>
                     </div>
 
-                    <!-- Table Body -->
-                    <template for:each={formattedPolicies} for:item="policy">
-                        <div class="table-data-row" key={policy.Id}>
+                    <!-- Scrollable Table Body Container -->
+                    <div class="table-body-container">
+                        <!-- Table Body -->
+                        <template for:each={formattedPolicies} for:item="policy">
+                            <div class="table-data-row" key={policy.Id}>
                             <!-- Checkbox + Policy Type + Account Name -->
                             <div class="data-cell checkbox-cell">
                                 <input 
@@ -138,25 +140,26 @@
                     </template>
                 </div>
 
-                <!-- Pagination -->
-                <div class="pagination-container">
-                    <div class="pagination-left">
-                        <span class="showing-text">Showing {startRecord} to {endRecord} of {totalCount}</span>
-                    </div>
-                    <div class="pagination-right">
-                        <button 
-                            class="pagination-button"
-                            onclick={handlePreviousPage}
-                            disabled={disablePrevious}>
-                            Previous
-                        </button>
-                        <span class="page-info">Page {pageNumber} of {totalPages}</span>
-                        <button 
-                            class="pagination-button"
-                            onclick={handleNextPage}
-                            disabled={disableNext}>
-                            Next
-                        </button>
+                    <!-- Pagination -->
+                    <div class="pagination-container">
+                        <div class="pagination-left">
+                            <span class="showing-text">Showing {startRecord} to {endRecord} of {totalCount}</span>
+                        </div>
+                        <div class="pagination-right">
+                            <button 
+                                class="pagination-button"
+                                onclick={handlePreviousPage}
+                                disabled={disablePrevious}>
+                                Previous
+                            </button>
+                            <span class="page-info">Page {pageNumber} of {totalPages}</span>
+                            <button 
+                                class="pagination-button"
+                                onclick={handleNextPage}
+                                disabled={disableNext}>
+                                Next
+                            </button>
+                        </div>
                     </div>
                 </div>
             </template>
