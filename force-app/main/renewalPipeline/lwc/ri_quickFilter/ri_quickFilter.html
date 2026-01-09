@@ -6,6 +6,15 @@
             <div class="section-heading">
                 <lightning-icon icon-name="utility:filter" size="x-small" class="heading-icon"></lightning-icon>
                 <span class="heading-text">QUICK FILTERS</span>
+                <!-- Action Buttons -->
+                <div class="filter-actions">
+                    <button class="filter-action-button reset-button" onclick={handleResetFilters}>
+                        Reset
+                    </button>
+                    <button class="filter-action-button apply-button" onclick={handleApplyFilters}>
+                        Apply Filters
+                    </button>
+                </div>
             </div>
 
             <!-- Filters Content -->
@@ -117,27 +126,13 @@
                         </select>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- Horizontal Divider -->
-        <div class="horizontal-divider"></div>
-
-        <!-- More Filters Section -->
-        <div class="filter-section">
-            <!-- Heading with Toggle -->
-            <div class="section-heading section-heading-toggle" onclick={handleMoreFiltersToggle}>
+                <!-- More Filters Content (merged into Quick Filters) -->
                 <div class="heading-left">
                     <lightning-icon icon-name="utility:settings" size="x-small" class="heading-icon"></lightning-icon>
                     <span class="heading-text">MORE FILTERS</span>
                 </div>
-                <lightning-icon icon-name={moreFiltersExpanded} size="x-small" class="toggle-icon"></lightning-icon>
-            </div>
-
-            <!-- More Filters Content -->
-            <template if:true={moreFiltersExpanded}>
-                <div class="filters-content">
-                    <!-- Downloadable Carrier -->
+                <!-- Downloadable Carrier -->
                     <div class="filter-group">
                         <label class="filter-label">Downloadable Carrier</label>
                         <div class="button-group">
@@ -246,7 +241,6 @@
                         </div>
                     </div>
                 </div>
-            </template>
-        </div>
+            </div>
     </div>
 </template>

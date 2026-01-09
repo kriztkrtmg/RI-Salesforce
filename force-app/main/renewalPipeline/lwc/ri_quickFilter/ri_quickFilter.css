@@ -3,12 +3,12 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 32px;
-    overflow-y: auto;
-    overflow-x: hidden;
+    gap: 0;
+    overflow: hidden;
     background: #FFFFFF;
     border-radius: 12px;
     width: 100%;
+    height: 100%;
     box-sizing: border-box;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     border: 1px solid #e0e0e0;
@@ -21,27 +21,55 @@
     flex-direction: column;
     align-items: flex-start;
     padding: 0px;
-    gap: 16px;
+    gap: 0;
     width: 299px;
-    flex: none;
+    flex: 1;
     order: 0;
     align-self: stretch;
-    flex-grow: 0;
+    min-height: 0;
+    overflow: hidden;
 }
 
 /* Section Heading */
 .section-heading {
     display: flex;
+    flex-wrap: wrap;
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
     padding: 0px;
     gap: 8px;
     width: 299px;
-    height: 28px;
     flex: none;
     order: 0;
     align-self: stretch;
     flex-grow: 0;
+    background: #FFFFFF;
+    z-index: 10;
+    padding-bottom: 8px;
+    margin-bottom: 0;
+}
+
+/* Header icon and text on same line */
+.section-heading > lightning-icon.heading-icon {
+    flex: 0 0 auto;
+    height: 28px;
+    display: flex;
+    align-items: center;
+}
+
+.section-heading > .heading-text {
+    flex: 0 0 auto;
+    height: 28px;
+    display: flex;
+    align-items: center;
+}
+
+/* Force buttons to new line */
+.section-heading > .filter-actions {
+    flex-basis: 100%;
+    width: 100%;
+    margin-top: 0;
+    order: 1;
 }
 
 .section-heading-toggle {
@@ -81,6 +109,76 @@
     color: #5A5F70;
 }
 
+/* Header Icon and Text Wrapper */
+.section-heading > lightning-icon {
+    margin-right: 8px;
+}
+
+.section-heading > .heading-text {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 0;
+}
+
+/* Filter Actions */
+.filter-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    height: 72px;
+    flex: none;
+    order: 1;
+    align-self: stretch;
+    flex-grow: 0;
+    background: #FFFFFF;
+    box-shadow: 0px -4px 8px rgba(194, 194, 194, 0.25);
+    box-sizing: border-box;
+    margin-top: 0;
+}
+
+.filter-action-button {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    gap: 8px;
+    height: 40px;
+    border-radius: 8px;
+    font-family: 'SF Pro', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    flex: 1;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.reset-button {
+    background: #E6E9F0;
+    color: #232A40;
+}
+
+.reset-button:hover {
+    background: #D1D6E5;
+}
+
+.apply-button {
+    background: #232A40;
+    color: #FFFFFF;
+}
+
+.apply-button:hover {
+    background: #191919;
+}
+
 /* Filters Content */
 .filters-content {
     display: flex;
@@ -89,10 +187,12 @@
     padding: 0px;
     gap: 24px;
     width: 299px;
-    flex: none;
-    order: 1;
+    flex: 1;
+    order: 2;
     align-self: stretch;
-    flex-grow: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 /* Filter Group */
