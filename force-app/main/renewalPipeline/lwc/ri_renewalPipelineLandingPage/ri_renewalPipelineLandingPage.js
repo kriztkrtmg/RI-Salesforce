@@ -43,10 +43,15 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	futureDue = [];
 	overDue = [];
 	renewedData = [];
+	@track allPolicies = [];
 	error;
 	loading = true;
 	pageSize = DEFAULT_PAGE_SIZE;
 	pageNumber = 1;
+	totalDueTodayCount = 0;
+	totalFutureDueCount = 0;
+	totalOverDueCount = 0;
+	totalRenewedCount = 0;
 	stayTunedImageUrl = imageUrl;
 	isModalOpen = false;
 	picklistLabelMap = {};
@@ -84,9 +89,25 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		return this.checkHasActiveFilters();
 	}
 
+	get totalPolicyCount() {
+		return this.totalDueTodayCount + this.totalFutureDueCount + this.totalOverDueCount + this.totalRenewedCount;
+	}
+
 	handleToggleFilters() {
 		// Toggle sidebar visibility
 		this.isSidebarVisible = !this.isSidebarVisible;
+	}
+
+	handleRowSelection(event) {
+		// Handle row selection from table
+		console.log('Selected rows:', event.detail.selectedRows);
+	}
+
+	handleActionClick(event) {
+		// Handle actions button click
+		const policyId = event.detail.policyId;
+		console.log('Action clicked for policy:', policyId);
+		// You can open a modal or navigate to a different page here
 	}
 
 	/**
@@ -369,28 +390,13 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async loadData(category) {
 		try {
 			const params = this.buildQueryParams();
-			if (category === 'dueToday') {
-				const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
-				this.dueToday = this.transformPolicyData(dueTodayData);
-			} else if (category === 'futureDue') {
-				const futureDueData = await getRenewalPipelineData({ params: params, category: 'futureDue' });
-				this.futureDue = this.transformPolicyData(futureDueData);
-			} else if (category === 'overDue') {
-				const overDueData = await getRenewalPipelineData({ params: params, category: 'overDue' });
-				this.overDue = this.transformPolicyData(overDueData);
-			} else if (category === 'renewed') {
-				const renewedData = await getRenewalPipelineData({ params: params, category: 'renewed' });
-				this.renewedData = this.transformPolicyData(renewedData);
-			} else {
-				const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
-				const futureDueData = await getRenewalPipelineData({ params: params, category: 'futureDue' });
-				const overDueData = await getRenewalPipelineData({ params: params, category: 'overDue' });
-				const renewedData = await getRenewalPipelineData({ params: params, category: 'renewed' });
-				this.dueToday = this.transformPolicyData(dueTodayData);
-				this.futureDue = this.transformPolicyData(futureDueData);
-				this.overDue = this.transformPolicyData(overDueData);
-				this.renewedData = this.transformPolicyData(renewedData);
-			}
+			
+			// Combine all policies for the table view
+			const rawPolicies = await getRenewalPipelineData({ params: params, category: '' });
+			
+			// Transform the data to include all necessary fields
+			this.allPolicies = this.transformPolicyData(rawPolicies);
+
 		} catch (err) {
 			console.error("Error loading data:", err);
 			throw err;
@@ -492,20 +498,24 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			// Only show 'Person Account - Personal Auto' (no expiration date)
 			const name = `${policy?.VRNA__Account__r?.Name || ''} - ${policy?.VRNA__Policy_Type__c || ''}`;
 
-			// Carrier display logic
-			const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
-			const policyNumber = policy?.VRNA__Policy_Number__c || '';
-			const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
-			let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
+		// Carrier display logic
+		const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
+		const policyNumber = policy?.VRNA__Policy_Number__c || '';
+		const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
+		let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
 
-			return {
-				...policy,
-				email,
-				phone,
-				name,
-				accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
-				accountName: policy?.VRNA__Account__r?.Name || '',
-				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
+		return {
+			...policy,
+			email,
+			phone,
+			name,
+			accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
+			accountName: policy?.VRNA__Account__r?.Name || '',
+			policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
+			policyType: policy?.VRNA__Policy_Type__c || '',
+			policyStatus: policy?.VRNA__Status__c || '',
+			carrierName: billingCompanyName,
+			carrierLink: carrierPortalUrl,
 				priorExpiredPolicyExpirationDate: policy?.VRNA__Status__c === 'Non-Renewed' 
 					? this.formatDate(policy?.VRNA__Expiration_Date__c)
 					: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
@@ -524,12 +534,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				priorRiskFlags,
 				riskCategory: policy?.VRNA__Prior_Expired_Policy__r?.Risk_Category__c || "",
 				tagValue,
-				primaryProducer: policy?.VRNA__Status__c === 'Non-Renewed' 
-					? (policy?.VRNA__Primary_Producer__r?.Name || "")
-					: (policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || ""),
-				accountManager: policy?.VRNA__Status__c === 'Non-Renewed' 
-					? (policy?.VRNA__Account_Manager__r?.Name || "")
-					: (policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Account_Manager__r?.Name || ""),
+			primaryProducer: policy?.VRNA__Primary_Producer__r?.Name 
+				|| policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name 
+				|| "",
+			accountManager: policy?.VRNA__Account_Manager__r?.Name 
+				|| policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Account_Manager__r?.Name 
+				|| "",
 				policySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
 				comparisonSummary: policy?.Comparison_Summary__c || "",
 				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,
@@ -570,10 +580,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handlePageNavigate(event) {
 		try {
-			const { category, pageNumber } = event.detail;
+			const { pageNumber } = event.detail;
 			await this.executeWithLoading(async () => {
 				this.pageNumber = pageNumber;
-				await this.loadData(category);
+				await this.loadData('all');
 			});
 		} catch (error) {
 			console.error('Error in handlePageNavigate:', error);

@@ -7,10 +7,12 @@
     padding: 12px 12px;
     gap: 16px;
     width: 100%;
+    max-width: 100%;
     background: #FFFFFF;
     border: 1px solid #E6E9F0;
     border-radius: 8px;
     margin-bottom: 16px;
+    overflow: hidden;
 }
 
 /* Counter Card */

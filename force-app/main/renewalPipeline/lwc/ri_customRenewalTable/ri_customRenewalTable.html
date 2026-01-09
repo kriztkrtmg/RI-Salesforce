@@ -1,0 +1,172 @@
+<!--
+  @description Custom Renewal Table Component
+  @author Renegade
+  @group Renewal Pipeline
+-->
+<template>
+    <div class="custom-table-container">
+        <!-- Loading Spinner -->
+        <template if:true={loading}>
+            <div class="loading-container">
+                <lightning-spinner alternative-text="Loading policies" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Custom Table -->
+        <template if:false={loading}>
+            <template if:true={hasPolicies}>
+                <div class="table-wrapper">
+                    <!-- Table Header -->
+                    <div class="table-header-row">
+                        <div class="header-cell checkbox-cell">
+                            <input 
+                                type="checkbox" 
+                                class="custom-checkbox"
+                                checked={isAllSelected}
+                                onchange={handleSelectAll} />
+                            <span class="header-label">Policy/Account Name</span>
+                        </div>
+                        <div class="header-cell policy-number-cell">
+                            <span class="header-label">Policy Number/Carrier</span>
+                        </div>
+                        <div class="header-cell stage-cell">
+                            <span class="header-label">Stage</span>
+                        </div>
+                        <div class="header-cell premium-cell">
+                            <span class="header-label">Renewal Premium</span>
+                        </div>
+                        <div class="header-cell followup-cell">
+                            <span class="header-label">Follow-up Date / Reason</span>
+                        </div>
+                        <div class="header-cell producer-cell">
+                            <span class="header-label">Producer/AM</span>
+                        </div>
+                        <div class="header-cell actions-cell">
+                            <span class="header-label">Quick Actions</span>
+                        </div>
+                    </div>
+
+                    <!-- Table Body -->
+                    <template for:each={formattedPolicies} for:item="policy">
+                        <div class="table-data-row" key={policy.Id}>
+                            <!-- Checkbox + Policy Type + Account Name -->
+                            <div class="data-cell checkbox-cell">
+                                <input 
+                                    type="checkbox" 
+                                    class="custom-checkbox"
+                                    data-id={policy.Id}
+                                    checked={policy.selected}
+                                    onchange={handleRowSelect} />
+                                <div class="account-info">
+                                    <div class="account-name">{policy.displayPolicyType}</div>
+                                    <div class="account-company">{policy.displayAccountName}</div>
+                                </div>
+                            </div>
+
+                            <!-- Policy Number + Carrier -->
+                            <div class="data-cell policy-number-cell">
+                                <div class="policy-info">
+                                    <div class="policy-number-row">
+                                        <span class="policy-number">{policy.displayPolicyNumber}</span>
+                                        <lightning-icon 
+                                            icon-name="utility:copy" 
+                                            size="x-small"
+                                            class="copy-icon"
+                                            data-policy={policy.displayPolicyNumber}
+                                            onclick={handleCopyPolicyNumber}
+                                            title="Copy policy number">
+                                        </lightning-icon>
+                                    </div>
+                                    <a href={policy.displayCarrierLink} class="carrier-link">{policy.displayCarrierName}</a>
+                                </div>
+                            </div>
+
+                            <!-- Stage Badge -->
+                            <div class="data-cell stage-cell">
+                                <div class="stage-wrapper">
+                                    <div class="stage-badge" data-status={policy.displayStatus}>
+                                        <span class="stage-label" data-status={policy.displayStatus}>{policy.displayStatus}</span>
+                                    </div>
+                                    <div class="stage-date">{policy.displayExpirationDate}</div>
+                                </div>
+                            </div>
+
+                            <!-- Renewal Premium -->
+                            <div class="data-cell premium-cell">
+                                <span class="premium-amount">{policy.formattedPremium}</span>
+                                <template if:true={policy.showPremiumIncrease}>
+                                    <lightning-icon 
+                                        icon-name="utility:trending_up" 
+                                        size="x-small"
+                                        class="trending-up">
+                                    </lightning-icon>
+                                    <span class="percentage-up">{policy.formattedPremiumIncrease}</span>
+                                </template>
+                            </div>
+
+                            <!-- Follow-up Date/Reason -->
+                            <div class="data-cell followup-cell">
+                                <div class="followup-info">
+                                    <div class="followup-date">{policy.displayFollowUpDate}</div>
+                                    <div class="followup-reason">{policy.displayFollowUpReason}</div>
+                                </div>
+                            </div>
+
+                            <!-- Producer/AM -->
+                            <div class="data-cell producer-cell">
+                                <div class="producer-info">
+                                    <div class="producer-name">{policy.displayPrimaryProducer}</div>
+                                    <div class="am-name">{policy.displayAccountManager}</div>
+                                </div>
+                            </div>
+
+                            <!-- Actions Button -->
+                            <div class="data-cell actions-cell">
+                                <button 
+                                    class="actions-button"
+                                    data-id={policy.Id}
+                                    onclick={handleActions}>
+                                    <lightning-icon 
+                                        icon-name="utility:task" 
+                                        size="x-small"
+                                        class="action-icon">
+                                    </lightning-icon>
+                                    <span>Actions</span>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination-container">
+                    <div class="pagination-left">
+                        <span class="showing-text">Showing {startRecord} to {endRecord} of {totalCount}</span>
+                    </div>
+                    <div class="pagination-right">
+                        <button 
+                            class="pagination-button"
+                            onclick={handlePreviousPage}
+                            disabled={disablePrevious}>
+                            Previous
+                        </button>
+                        <span class="page-info">Page {pageNumber} of {totalPages}</span>
+                        <button 
+                            class="pagination-button"
+                            onclick={handleNextPage}
+                            disabled={disableNext}>
+                            Next
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- No Data Message -->
+            <template if:false={hasPolicies}>
+                <div class="no-data-message">
+                    <p>No policies found matching the current filters.</p>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

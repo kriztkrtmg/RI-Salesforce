@@ -50,22 +50,17 @@
                 <c-ri-_counter-banner counter-data={counterData}></c-ri-_counter-banner>
             </div>
 
-            <!-- Accordion Table -->
-            <c-ri-_-renewal-accordion
+            <!-- Custom Renewal Table -->
+            <c-ri-_custom-renewal-table
+                policies={allPolicies}
                 loading={loading}
-                due-today={dueToday}
-                future-due={futureDue}
-                over-due={overDue}
-                renewed-data={renewedData}
-                total-due-today-count={totalDueTodayCount}
-                total-future-due-count={totalFutureDueCount}
-                total-over-due-count={totalOverDueCount}
-                total-renewed-count={totalRenewedCount}
+                total-count={totalPolicyCount}
                 page-size={pageSize}
+                page-number={pageNumber}
                 onpagenavigate={handlePageNavigate}
-                onrefreshdata={handleRefreshData}
-                onsortchange={handleSortChange}>
-            </c-ri-_-renewal-accordion>
+                onrowselection={handleRowSelection}
+                onactionclick={handleActionClick}>
+            </c-ri-_custom-renewal-table>
 
             <!-- Error Handling -->
             <template if:true={error}>
