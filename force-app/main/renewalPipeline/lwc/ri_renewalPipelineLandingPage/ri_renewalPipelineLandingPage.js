@@ -50,6 +50,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	stayTunedImageUrl = imageUrl;
 	isModalOpen = false;
 	picklistLabelMap = {};
+	@track isSidebarVisible = true;
 	riskFlagFields = [
 		'Carrier_Related_Risk__c',
 		'Claims_Related_Risk__c',
@@ -79,6 +80,15 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		return this.hasFiltersFromMoreFilters ? 'filter-button active' : 'filter-button';
 	}
 
+	get hasActiveFilters() {
+		return this.checkHasActiveFilters();
+	}
+
+	handleToggleFilters() {
+		// Toggle sidebar visibility
+		this.isSidebarVisible = !this.isSidebarVisible;
+	}
+
 	/**
 	 * @description Loads and merges filters from multiple sources (URL, Platform Cache, localStorage, defaults)
 	 * Priority: URL > Platform Cache > localStorage > defaults
@@ -94,7 +104,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			this.filters = this.cacheUtils.mergeFilters(DEFAULT_FILTERS, crossBrowserFilters);
 			
 			// Update active filter sections if we have filters
-			if (this.hasActiveFilters()) {
+			if (this.checkHasActiveFilters()) {
 				this.activeFilterSections = this.getActiveFilterSections();
 				this.hasFiltersFromMoreFilters = this.activeFilterSections.length > 0;
 			}
@@ -110,7 +120,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @description Checks if there are any active filters
 	 * @returns {boolean} True if any filters are active
 	 */
-	hasActiveFilters() {
+	checkHasActiveFilters() {
 		const { quickFilters, ...otherFilters } = this.filters;
 		
 		// Check quick filters

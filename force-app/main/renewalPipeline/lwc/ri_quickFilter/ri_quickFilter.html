@@ -1,0 +1,252 @@
+<template>
+    <div class="filters-container">
+        <!-- Quick Filters Section -->
+        <div class="filter-section">
+            <!-- Heading -->
+            <div class="section-heading">
+                <lightning-icon icon-name="utility:filter" size="x-small" class="heading-icon"></lightning-icon>
+                <span class="heading-text">QUICK FILTERS</span>
+            </div>
+
+            <!-- Filters Content -->
+            <div class="filters-content">
+                <!-- Stage Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Stage</label>
+                    <div class="dropdown-container">
+                        <select 
+                            name="stageFilter"
+                            onchange={handleStageChange}
+                            class="custom-select">
+                            <option value="">All Stages</option>
+                            <template for:each={stageOptions} for:item="option">
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            </template>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Risk Flag Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Risk Flag</label>
+                    <div class="dropdown-container">
+                        <select 
+                            name="riskFlagFilter"
+                            onchange={handleRiskFlagChange}
+                            class="custom-select">
+                            <option value="">All</option>
+                            <template for:each={riskFlagOptions} for:item="option">
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            </template>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Due Bucket -->
+                <div class="filter-group">
+                    <label class="filter-label">Due Bucket</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="checkbox-input" checked={isDueTodayChecked} onchange={handleDueTodayChange} />
+                            <span class="checkbox-text">Due Today</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="checkbox-input" checked={isOverdueChecked} onchange={handleOverdueChange} />
+                            <span class="checkbox-text">Overdue</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="checkbox-input" checked={isFutureDueChecked} onchange={handleFutureDueChange} />
+                            <span class="checkbox-text">Future Due</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Renewal Quote Available -->
+                <div class="filter-group">
+                    <label class="filter-label">Renewal Quote Available</label>
+                    <div class="button-group">
+                        <button class={isRenewalQuoteAll} data-value="All" onclick={handleRenewalQuoteChange}>All</button>
+                        <button class={isRenewalQuoteYes} data-value="Yes" onclick={handleRenewalQuoteChange}>Yes</button>
+                        <button class={isRenewalQuoteNo} data-value="No" onclick={handleRenewalQuoteChange}>No</button>
+                    </div>
+                </div>
+
+                <!-- Payment Mode -->
+                <div class="filter-group">
+                    <label class="filter-label">Payment Mode</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="paymentMode" class="radio-input" checked={isAutopaySelected} data-value="Autopay" onchange={handlePaymentModeChange} />
+                            <span class="radio-text">Autopay</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="paymentMode" class="radio-input" checked={isManualPaySelected} data-value="Manual" onchange={handlePaymentModeChange} />
+                            <span class="radio-text">Manual Pay</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Billing Type -->
+                <div class="filter-group">
+                    <label class="filter-label">Billing Type</label>
+                    <div class="dropdown-container">
+                        <select 
+                            name="billingTypeFilter"
+                            onchange={handleBillingTypeChange}
+                            class="custom-select">
+                            <option value="">Direct</option>
+                            <template for:each={billingTypeOptions} for:item="option">
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            </template>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Customer Tier -->
+                <div class="filter-group">
+                    <label class="filter-label">Customer Tier</label>
+                    <div class="dropdown-container">
+                        <select 
+                            name="customerTierFilter"
+                            onchange={handleCustomerTierChange}
+                            class="custom-select">
+                            <option value="">All Tiers</option>
+                            <template for:each={customerTierOptions} for:item="option">
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            </template>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Horizontal Divider -->
+        <div class="horizontal-divider"></div>
+
+        <!-- More Filters Section -->
+        <div class="filter-section">
+            <!-- Heading with Toggle -->
+            <div class="section-heading section-heading-toggle" onclick={handleMoreFiltersToggle}>
+                <div class="heading-left">
+                    <lightning-icon icon-name="utility:settings" size="x-small" class="heading-icon"></lightning-icon>
+                    <span class="heading-text">MORE FILTERS</span>
+                </div>
+                <lightning-icon icon-name={moreFiltersExpanded} size="x-small" class="toggle-icon"></lightning-icon>
+            </div>
+
+            <!-- More Filters Content -->
+            <template if:true={moreFiltersExpanded}>
+                <div class="filters-content">
+                    <!-- Downloadable Carrier -->
+                    <div class="filter-group">
+                        <label class="filter-label">Downloadable Carrier</label>
+                        <div class="button-group">
+                            <button class={isDownloadableCarrierAll} data-value="All" onclick={handleDownloadableCarrierChange}>All</button>
+                            <button class={isDownloadableCarrierYes} data-value="Yes" onclick={handleDownloadableCarrierChange}>Yes</button>
+                            <button class={isDownloadableCarrierNo} data-value="No" onclick={handleDownloadableCarrierChange}>No</button>
+                        </div>
+                    </div>
+
+                    <!-- Date Filters -->
+                    <div class="date-filters-group">
+                        <!-- Expiration Date -->
+                        <div class="filter-group">
+                            <label class="filter-label">Expiration Date</label>
+                            <input
+                                type="date"
+                                name="expirationDateFilter"
+                                value={localFilters.expirationDateFilter}
+                                onchange={handleExpirationDateChange}
+                                class="date-input" />
+                        </div>
+
+                        <!-- Follow-Up Date -->
+                        <div class="filter-group">
+                            <label class="filter-label">Follow-Up Date</label>
+                            <input
+                                type="date"
+                                name="followUpDateFilter"
+                                value={localFilters.followUpDateFilter}
+                                onchange={handleFollowUpDateChange}
+                                class="date-input" />
+                        </div>
+                    </div>
+
+                    <!-- Lookup Fields -->
+                    <div class="lookup-fields-group">
+                        <!-- Billing Company -->
+                        <div class="lookup-field">
+                            <div class="lookup-input-container">
+                                <lightning-icon icon-name="utility:search" size="x-small" class="lookup-icon"></lightning-icon>
+                                <span class="lookup-label">Billing Company</span>
+                            </div>
+                        </div>
+
+                        <!-- Branch -->
+                        <div class="lookup-field">
+                            <div class="lookup-input-container">
+                                <lightning-icon icon-name="utility:table" size="x-small" class="lookup-icon"></lightning-icon>
+                                <span class="lookup-label">Branch</span>
+                            </div>
+                        </div>
+
+                        <!-- Department -->
+                        <div class="filter-group">
+                            <label class="filter-label">Department</label>
+                            <select 
+                                name="departmentFilter"
+                                onchange={handleDepartmentChange}
+                                class="custom-select">
+                                <option value="">Select Department</option>
+                                <template for:each={departmentOptions} for:item="option">
+                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                </template>
+                            </select>
+                        </div>
+
+                        <!-- Line of Business -->
+                        <div class="filter-group">
+                            <label class="filter-label">Line of Business</label>
+                            <select 
+                                name="lobFilter"
+                                onchange={handleLobChange}
+                                class="custom-select">
+                                <option value="">Select Line of Business</option>
+                                <template for:each={lobOptions} for:item="option">
+                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- User Lookup Fields -->
+                    <div class="lookup-fields-group">
+                        <!-- Primary Producer -->
+                        <div class="lookup-field">
+                            <div class="lookup-input-container">
+                                <lightning-icon icon-name="utility:user" size="x-small" class="lookup-icon"></lightning-icon>
+                                <span class="lookup-label">Primary Producer</span>
+                            </div>
+                        </div>
+
+                        <!-- Account Manager -->
+                        <div class="lookup-field">
+                            <div class="lookup-input-container">
+                                <lightning-icon icon-name="utility:user" size="x-small" class="lookup-icon"></lightning-icon>
+                                <span class="lookup-label">Account Manager</span>
+                            </div>
+                        </div>
+
+                        <!-- Customer Service Rep -->
+                        <div class="lookup-field">
+                            <div class="lookup-input-container">
+                                <lightning-icon icon-name="utility:groups" size="x-small" class="lookup-icon"></lightning-icon>
+                                <span class="lookup-label">Customer Service Rep</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>
