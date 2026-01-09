@@ -3,11 +3,10 @@
     <fullName>Retained_Customers_Count__c</fullName>
     <description>Number of customers who were retained during the reporting period</description>
     <externalId>false</externalId>
-    <label>Retained Customers Count</label>
+    <label>Retained Customers</label>
     <precision>18</precision>
     <required>false</required>
     <scale>0</scale>
-    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Number</type>
     <unique>false</unique>

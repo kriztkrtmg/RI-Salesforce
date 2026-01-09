@@ -3,11 +3,10 @@
     <fullName>Personal_Policies_Count__c</fullName>
     <description>Total number of Personal line of business policies</description>
     <externalId>false</externalId>
-    <label>Personal Policies Count</label>
+    <label>Personal Policies</label>
     <precision>18</precision>
     <required>false</required>
     <scale>0</scale>
-    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Number</type>
     <unique>false</unique>
