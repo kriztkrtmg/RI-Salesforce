@@ -54,6 +54,11 @@
                 <label>Bonham &amp; Associates LLC</label>
             </value>
             <value>
+                <fullName>Bound Insurance Agency, INC.</fullName>
+                <default>false</default>
+                <label>Bound Insurance Agency, INC.</label>
+            </value>
+            <value>
                 <fullName>Charleston</fullName>
                 <default>false</default>
                 <label>Charleston</label>
@@ -134,6 +139,11 @@
                 <label>Janus Insurance Group</label>
             </value>
             <value>
+                <fullName>JMH Enterprise LLC</fullName>
+                <default>false</default>
+                <label>JMH Enterprise LLC</label>
+            </value>
+            <value>
                 <fullName>JSI &amp; Associates, LLC</fullName>
                 <default>false</default>
                 <label>JSI &amp; Associates, LLC</label>
@@ -167,6 +177,11 @@
                 <fullName>Mckenzie Insurance Services LLC</fullName>
                 <default>false</default>
                 <label>Mckenzie Insurance Services LLC</label>
+            </value>
+            <value>
+                <fullName>Moarefdoust Insurance Agency LLC</fullName>
+                <default>false</default>
+                <label>Moarefdoust Insurance Agency LLC</label>
             </value>
             <value>
                 <fullName>Morning Star Insurance Agency</fullName>
@@ -346,6 +361,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Bound Insurance Agency, INC.</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Chowdhury Coverage Services LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -378,6 +397,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>JMH Enterprise LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>JTB INSURANCE SERVICES LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -387,6 +410,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Maximum Value Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Moarefdoust Insurance Agency LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
