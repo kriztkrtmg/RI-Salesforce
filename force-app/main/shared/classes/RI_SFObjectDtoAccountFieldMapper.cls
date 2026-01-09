@@ -14,9 +14,23 @@ public class RI_SFObjectDtoAccountFieldMapper {
         'gender' => 'VRNA__Gender__c',
         'dateOfBirth' => 'VRNA__Birthdate__c',
         'cellPhone' => 'VRNA__Cell_Phone__c',
+        'email' => 'VRNA__Email__c',
+        'phone' => 'Phone',
+        'industry' => 'Industry',
+        'occupation' => 'VRNA__Occupation__c',
+        'referralSource' => 'VRNA__Referral_Source__c',
+        'billingStreet' => 'BillingStreet',
+        'billingCity' => 'BillingCity',
+        'billingStateCode' => 'BillingStateCode',
+        'billingPostalCode' => 'BillingPostalCode',
+        'shippingStreet' => 'ShippingStreet',
+        'shippingCity' => 'ShippingCity',
+        'shippingStateCode' => 'ShippingStateCode',
+        'shippingPostalCode' => 'ShippingPostalCode',
         'agencyName' => 'Agency__c',
         'branchName' => 'Branch__c',
-        'legacyAccountId' => 'Legacy_AccountId__c'
+        'legacyAccountId' => 'Legacy_AccountId__c',
+        'recordTypeId' => 'RecordTypeId'
     };
 
     /**
@@ -66,6 +80,45 @@ public class RI_SFObjectDtoAccountFieldMapper {
             when 'cellPhone' {
                 return data.cellPhone;
             }
+            when 'email' {
+                return data.email;
+            }
+            when 'phone' {
+                return data.phone;
+            }
+            when 'industry' {
+                return data.industry;
+            }
+            when 'occupation' {
+                return data.occupation;
+            }
+            when 'referralSource' {
+                return data.referralSource;
+            }
+            when 'billingStreet' {
+                return data.billingStreet;
+            }
+            when 'billingCity' {
+                return data.billingCity;
+            }
+            when 'billingStateCode' {
+                return data.billingStateCode;
+            }
+            when 'billingPostalCode' {
+                return data.billingPostalCode;
+            }
+            when 'shippingStreet' {
+                return data.shippingStreet;
+            }
+            when 'shippingCity' {
+                return data.shippingCity;
+            }
+            when 'shippingStateCode' {
+                return data.shippingStateCode;
+            }
+            when 'shippingPostalCode' {
+                return data.shippingPostalCode;
+            }
             when 'agencyName' {
                 return data.agencyName;
             }
@@ -74,6 +127,9 @@ public class RI_SFObjectDtoAccountFieldMapper {
             }
             when 'legacyAccountId' {
                 return data.legacyAccountId;
+            }
+            when 'recordTypeId' {
+                return data.recordTypeId;
             }
             when else {
                 return null;

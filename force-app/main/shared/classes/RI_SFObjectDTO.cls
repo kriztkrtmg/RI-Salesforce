@@ -62,6 +62,7 @@ public class RI_SFObjectDTO {
         public String agencyName;
         public String branchName;
         public String legacyAccountId;
+        public String email;
     }
 
     /**
