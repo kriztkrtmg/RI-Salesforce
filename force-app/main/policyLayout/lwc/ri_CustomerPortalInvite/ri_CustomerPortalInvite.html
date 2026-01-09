@@ -1,43 +1,83 @@
 <template>
-    <div class="invite-container">
-        <!-- Header with Icon -->
-        <div class="invite-header">
-            <lightning-icon icon-name="utility:adduser" size="x-small" class="invite-icon"></lightning-icon>
-            <h3 class="invite-title">Invite to Customer Portal!</h3>
-        </div>
-
-        <!-- Content -->
-        <div class="invite-content">
-            <!-- Status Text -->
-            <template if:true={inviteStatus}>
-                <p class="invite-status">{inviteStatus}</p>
-            </template>
-            <template if:false={inviteStatus}>
+    <!-- Invite Button (shown when no portal link exists) -->
+    <template if:true={showInviteButton}>
+        <div class="invite-container">
+            <div class="invite-header">
+                <lightning-icon icon-name="utility:adduser" size="x-small" class="invite-icon"></lightning-icon>
+                <h3 class="invite-title">Invite to Customer Portal!</h3>
+            </div>
+            <div class="invite-content">
                 <p class="invite-status">Not yet invited</p>
-            </template>
-
-            <!-- Send Link Button -->
-            <button class="send-link-btn" onclick={handleSendLink} disabled={isLoading}>
-                <span class="btn-text">{buttonText}</span>
-                <lightning-icon icon-name="utility:forward" size="xx-small" class="btn-icon"></lightning-icon>
-            </button>
+                <button class="send-link-btn" onclick={handleSendLink} disabled={isLoading}>
+                    <span class="btn-text">{buttonText}</span>
+                    <lightning-icon icon-name="utility:forward" size="xx-small" class="btn-icon"></lightning-icon>
+                </button>
+            </div>
         </div>
-    </div>
+    </template>
 
-    <!-- Flow Modal -->
-    <c-popup-modal 
-        is-open={showFlowModal} 
-        onclosemodal={handleCloseModal} 
-        size="extra-small"
-        is-loading={isLoading}
-        loading-message="Please wait while we process your customer portal link request...">
-        <div slot="title">Send Customer Portal Link</div>
-        <div class="modal-content-wrapper">
-            <lightning-flow
-                flow-api-name="Insured_Send_App_Login_Details"
-                flow-input-variables={flowInputVariables}
-                onstatuschange={handleFlowStatusChange}>
-            </lightning-flow>
+    <!-- View Invite Button (shown when portal link exists) -->
+    <template if:false={showInviteButton}>
+        <div class="invite-container">
+            <div class="invite-header">
+                <lightning-icon icon-name="utility:adduser" size="x-small" class="invite-icon"></lightning-icon>
+                <h3 class="invite-title">Customer Portal Invite</h3>
+            </div>
+            <div class="invite-content">
+                <template if:true={inviteStatusText}>
+                    <p class="invite-status">{inviteStatusText}</p>
+                </template>
+                <template if:false={inviteStatusText}>
+                    <p class="invite-status">Link generated</p>
+                </template>
+                <button class="send-link-btn" onclick={handleOpenModal}>
+                    <span class="btn-text">View Invite Details</span>
+                    <lightning-icon icon-name="utility:forward" size="xx-small" class="btn-icon"></lightning-icon>
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Modal -->
+    <c-popup-modal is-open={showModal} onclosemodal={handleCloseModal} size="auto">
+        <div slot="title">Invite user to customer portal</div>
+        <div class="modal-content">
+            <p class="modal-description">
+                Invite customer to review, collaborate and provide self-servicing options for your customer.
+            </p>
+
+            <!-- Copy Link Section -->
+            <div class="copy-link-section">
+                <h4 class="section-title">Copy Link</h4>
+                <div class="link-input-container">
+                    <input 
+                        type="text" 
+                        class="portal-link-input" 
+                        value={portalLink} 
+                        readonly
+                    />
+                    <button class="copy-btn" onclick={handleCopyLink}>Copy</button>
+                </div>
+            </div>
+
+            <!-- Invites Section -->
+            <div class="invites-section">
+                <h4 class="section-title">Invites</h4>
+                <template if:true={primaryContact}>
+                    <div class="invite-item">
+                        <div class="invite-user">
+                            <div class="user-avatar">{contactInitials}</div>
+                            <div class="user-info">
+                                <div class="user-email">{contactEmail}</div>
+                                <div class="user-status">{inviteStatusText}</div>
+                            </div>
+                        </div>
+                        <button class="send-again-btn" onclick={handleSendLink} disabled={isLoading}>
+                            {buttonText}
+                        </button>
+                    </div>
+                </template>
+            </div>
         </div>
     </c-popup-modal>
 </template>
