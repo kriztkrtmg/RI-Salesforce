@@ -49,13 +49,20 @@
             <!-- Right: Action Buttons -->
             <div class="action-buttons">
                 <!-- ========== PROSPECTIVE BUTTONS (in order) ========== -->
-                <!-- 1. Send Intake Form (Pre-Qual only) -->
-                <!-- <template if:true={showSendIntakeForm}>
+                <!-- Pre-Qual: Send Intake Form (Auto, Home, Trucking), Start Quoting, Won, Lost -->
+                <!-- Quoting: Start Quoting, Send Proposal, Won, Lost -->
+                <!-- Submission to Carrier(s): Start Quoting, Send Proposal, Won, Lost -->
+                <!-- Proposal: Send Proposal, Start Quoting, Won, Lost -->
+                <!-- Pending: Insert Billing (Conditional), Won, Lost -->
+                <!-- Not Written (Not Sold): Set X-Date -->
+                
+                <!-- 1. Send Intake Form (Pre-Qual only, Auto/Home/Trucking) -->
+                <template if:true={showSendIntakeForm}>
                     <button class={sendIntakeFormClass} onclick={handleSendIntakeForm}>
                         Send Intake Form
                     </button>
-                </template> -->
-
+                </template>
+                
                 <!-- 2. Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s), Proposal) -->
                 <template if:true={showStartQuoting}>
                     <button class={startQuotingClass} onclick={handleStartQuoting}>
@@ -70,19 +77,19 @@
                     </button>
                 </template>
 
-                <!-- 4. Insert Billing (Pending only) -->
+                <!-- 4. Insert Billing (Pending only, conditional on Billing Type = Agency) -->
                 <template if:true={showInsertBillingPrimary}>
-                    <button class="btn-primary" onclick={handleInsertBilling}>
+                    <button class={insertBillingClass} onclick={handleInsertBilling}>
                         Insert Billing
                     </button>
                 </template>
 
-                <!-- 5. Set X-Date (Not Written only) -->
-                <!-- <template if:true={showSetXDate}>
-                    <button class="btn-primary-dark" onclick={handleSetXDate}>
-                        Set X-Date
+                <!-- 5. Set X-Date (Not Written (Not Sold) only) -->
+                <template if:true={showSetXDate}>
+                    <button class={setXDateClass} onclick={handleSetXDate}>
+                        Set X - Date
                     </button>
-                </template> -->
+                </template>
 
                 <!-- 6. Won / Lost Group (Pre-Qual, Quoting, Submission to Carrier(s), Proposal, Pending) -->
                 <template if:true={showWonLostGroup}>
@@ -173,28 +180,56 @@
                 </template>
 
                 <!-- ========== REMARKET BUTTONS (in order) ========== -->
-                <!-- 1. Quote Assist (Renewal Prep, Policy Review, Quoting, Submission to Carriers, Proposal) -->
+                <!-- Renewal Prep: Quote Assist, Carrier Login, Mark as Renewed, Lost -->
+                <!-- Policy Review: Quote Assist, Review Renewal, Mark as Renewed, Lost -->
+                <!-- Quoting: Quote Assist, Send Proposal, Mark as Renewed, Lost -->
+                <!-- Submission to Carrier(s): Quote Assist, Send Proposal, Mark as Renewed, Lost -->
+                <!-- Proposal: Quote Assist, Send Proposal, Mark as Renewed, Lost -->
+                <!-- Pending: Request Document, Insert Billing, Mark as Renewed, Lost -->
+                
+                <!-- 1. Quote Assist (Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal) -->
                 <template if:true={showQuoteAssistPrimary}>
                     <button class={quoteAssistClass} onclick={handleQuoteAssist}>
                         Quote Assist
                     </button>
                 </template>
 
-                <!-- 2. Renewal Prep Form (Renewal Prep only) -->
-                <template if:true={showRenewalPrepForm}>
-                    <button class={renewalPrepFormClass} onclick={handleRenewalPrepForm}>
-                        Renewal Prep Form
+                <!-- 2. Carrier Login (Renewal Prep only, if carrier and portal URL exist) -->
+                <template if:true={showCarrierLogin}>
+                    <button class={carrierLoginClass} onclick={handleCarrierLogin}>
+                        Carrier Login
                     </button>
                 </template>
 
-                <!-- 3. Insert Billing (Pending only) -->
+                <!-- 3. Review Renewal (Policy Review only) -->
+                <template if:true={showReviewRenewal}>
+                    <button class={reviewRenewalClass} onclick={handleReviewRenewal}>
+                        Review Renewal
+                    </button>
+                </template>
+
+                <!-- 4. Send Proposal (Quoting, Submission to Carrier(s), Proposal) -->
+                <template if:true={showSendProposalRemarketPrimary}>
+                    <button class={sendProposalClass} onclick={handleSendProposal}>
+                        Send Proposal
+                    </button>
+                </template>
+
+                <!-- 5. Request Document (Pending only for Remarket) -->
+                <template if:true={showRequestDocument}>
+                    <button class={requestDocumentClass} onclick={handleRequestDocument}>
+                        Request Document
+                    </button>
+                </template>
+
+                <!-- 6. Insert Billing (Pending only) -->
                 <template if:true={showInsertBillingRemarket}>
-                    <button class="btn-primary" onclick={handleInsertBilling}>
+                    <button class={insertBillingClass} onclick={handleInsertBilling}>
                         Insert Billing
                     </button>
                 </template>
 
-                <!-- 4. Mark as Renewed / Lost Group (Renewal Prep, Policy Review, Quoting, Submission to Carriers, Proposal) -->
+                <!-- 7. Mark as Renewed / Lost Group (Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal, Pending) -->
                 <template if:true={showRemarketWonLostGroup}>
                     <div class="button-group">
                         <template if:true={showMarkAsRenewed}>
@@ -254,22 +289,12 @@
                             </template>
 
                             <!-- ========== REMARKET MORE ACTIONS ========== -->
-
-                            <template if:true={showStartQuotingRemarketDropdown}>
-                                <button class="dropdown-item" onclick={handleStartQuoting}>
-                                    Start Quoting
+                            <template if:true={showRenewalPrepFormDropdown}>
+                                <button class="dropdown-item" onclick={handleRenewalPrepForm}>
+                                    Renewal Prep Form
                                 </button>
                             </template>
-
-                            <template if:true={showSendProposalRemarketDropdown}>
-                                <button class="dropdown-item" onclick={handleSendProposal}>
-                                    Send Proposal
-                                </button>
-                            </template>
-
-
-
-
+                            
                             <!-- ========== COMMON ACTIONS ========== -->
                             <template if:true={showAcordApplication}>
                                 <button class="dropdown-item" onclick={handleAcordApplication}>
@@ -280,12 +305,6 @@
                             <template if:true={showAcordCancellation}>
                                 <button class="dropdown-item" onclick={handleAcordCancellation}>
                                     ACORD Cancellation
-                                </button>
-                            </template>
-
-                            <template if:true={showDelete}>
-                                <button class="dropdown-item" onclick={handleDelete}>
-                                    Delete
                                 </button>
                             </template>
                         </div>
@@ -434,12 +453,63 @@
         <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
             style="overflow-y: auto; max-height: calc(100vh - 4rem);">
             <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Renewal Preparation</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Complete the renewal
-                    preparation form</p>
+                <h2 class="slds-text-heading_large slds-text-color_default">
+                    <template if:true={isReviewRenewalMode}>Review Renewal</template>
+                    <template if:false={isReviewRenewalMode}>Renewal Preparation</template>
+                </h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                    <template if:true={isReviewRenewalMode}>Review the renewal preparation form</template>
+                    <template if:false={isReviewRenewalMode}>Complete the renewal preparation form</template>
+                </p>
             </div>
             <c-ri_renewal-preparation-form record-id={recordId} onclose={handleCloseRenewalPrepFormModal}>
             </c-ri_renewal-preparation-form>
+        </div>
+    </c-popup-modal>
+
+    <!-- Request Document Modal (for Remarket Pending status) -->
+    <c-popup-modal is-open={isRequestDocumentModalOpen} onclosemodal={handleCloseRequestDocumentModal} size="large">
+        <div class="slds-p-around_medium">
+            <c-ri_document-request-page 
+                record-id={recordId}
+                parent-type="Policy"
+                onrequestcreated={handleRequestDocumentCreated}
+                onclose={handleCloseRequestDocumentModal}>
+            </c-ri_document-request-page>
+        </div>
+    </c-popup-modal>
+
+    <!-- Set X-Date Modal (for Not Written (Not Sold) status) -->
+    <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small">
+        <div class="slds-p-around_medium">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h2 class="slds-text-heading_large slds-text-color_default">Set X-Date</h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                    Set the Next X-Date for this policy.
+                </p>
+            </div>
+            <div class="slds-form-element slds-m-top_medium">
+                <lightning-input
+                    type="date"
+                    label="Next X-Date"
+                    value={nextXDateValue}
+                    onchange={handleXDateChange}
+                    required>
+                </lightning-input>
+            </div>
+            <div class="slds-m-top_large slds-text-align_right">
+                <lightning-button
+                    variant="neutral"
+                    label="Cancel"
+                    onclick={handleCloseSetXDateModal}
+                    class="slds-m-right_small">
+                </lightning-button>
+                <lightning-button
+                    variant="brand"
+                    label="Save"
+                    onclick={handleSaveXDate}>
+                </lightning-button>
+            </div>
         </div>
     </c-popup-modal>
 
