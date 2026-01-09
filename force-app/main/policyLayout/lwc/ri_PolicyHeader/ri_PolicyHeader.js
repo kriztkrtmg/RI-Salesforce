@@ -1035,10 +1035,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return this.primaryButton === 'Remarket' ? 'btn-primary-dark' : 'btn-primary';
     }
 
-    get reinstateClass() {
-        return this.reinstateButtonClass;
-    }
-
     get issueDocumentsClass() {
         return this.showPolicyChange ? 'btn-secondary-right' : 'btn-secondary-left';
     }
