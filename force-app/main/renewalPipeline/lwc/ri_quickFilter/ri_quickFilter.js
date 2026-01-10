@@ -27,18 +27,12 @@ export default class Ri_quickFilter extends LightningElement {
         return this._filters;
     }
     set filters(value) {
-        const oldFilters = JSON.stringify(this._filters);
         this._filters = value || {};
-        const newFilters = JSON.stringify(value);
-        console.log('🔵 [FILTER DEBUG] QuickFilter filters setter called - Old:', oldFilters);
-        console.log('🔵 [FILTER DEBUG] QuickFilter filters setter called - New:', newFilters);
         // When filters prop changes, update localFilters
         if (value && Object.keys(value).length > 0) {
-            console.log('🔵 [FILTER DEBUG] QuickFilter filters setter - Calling resetLocalFilters');
             this.resetLocalFilters();
             // Capture initial state after reset
             this.captureInitialState();
-            console.log('🔵 [FILTER DEBUG] QuickFilter filters setter - localFilters after reset:', JSON.stringify(this.localFilters, null, 2));
         }
     }
     @track stageOptions = [];
@@ -269,9 +263,7 @@ export default class Ri_quickFilter extends LightningElement {
 
     resetLocalFilters() {
         if (this._filters) {
-            console.log('🟡 [FILTER DEBUG] QuickFilter resetLocalFilters - this._filters:', JSON.stringify(this._filters, null, 2));
             const quickFilters = this._filters.quickFilters || {};
-            console.log('🟡 [FILTER DEBUG] QuickFilter resetLocalFilters - quickFilters:', JSON.stringify(quickFilters, null, 2));
             
             // Map from quickFilters structure to localFilters structure
             // Stage filter
@@ -381,8 +373,6 @@ export default class Ri_quickFilter extends LightningElement {
                 csrFilter: this._filters.csrFilter || []
             };
             
-            console.log('🟡 [FILTER DEBUG] QuickFilter resetLocalFilters - localFilters set:', JSON.stringify(this.localFilters, null, 2));
-            
             // Initialize selected arrays from cached filters for display in UI
             if (this._filters.billingCompanyFilter && Array.isArray(this._filters.billingCompanyFilter)) {
                 this.selectedBillingCompanies = this._filters.billingCompanyFilter.map(company => ({
@@ -423,12 +413,6 @@ export default class Ri_quickFilter extends LightningElement {
                     this.localFilters.branchFilter = [...this._filters.branchFilter];
                 }
             }
-            
-            console.log('🟡 [FILTER DEBUG] QuickFilter resetLocalFilters - Selected arrays populated:');
-            console.log('  - selectedBillingCompanies:', this.selectedBillingCompanies);
-            console.log('  - selectedProducers:', this.selectedProducers);
-            console.log('  - selectedAccountManagers:', this.selectedAccountManagers);
-            console.log('  - selectedCSRs:', this.selectedCSRs);
         } else {
             // If no filters, initialize with defaults
             this.localFilters = {
@@ -465,7 +449,6 @@ export default class Ri_quickFilter extends LightningElement {
             selectedAccountManagers: JSON.parse(JSON.stringify(this.selectedAccountManagers)),
             selectedCSRs: JSON.parse(JSON.stringify(this.selectedCSRs))
         };
-        console.log('🟢 [FILTER DEBUG] Captured initial state:', JSON.stringify(this._initialFilterState, null, 2));
     }
 
     // Check if filters have changed from initial state
@@ -500,7 +483,6 @@ export default class Ri_quickFilter extends LightningElement {
             currentSelected.accountManagers !== initialSelected.accountManagers ||
             currentSelected.csrs !== initialSelected.csrs;
 
-        console.log('🟡 [FILTER DEBUG] hasFilterChanges:', hasChanges);
         return hasChanges;
     }
 
@@ -856,7 +838,6 @@ export default class Ri_quickFilter extends LightningElement {
         }
         const value = event.currentTarget.dataset.value;
         this.localFilters = { ...this.localFilters, downloadableCarrier: value };
-        console.log('🟣 [FILTER DEBUG] Downloadable Carrier changed to:', value);
     }
 
     handleExpirationDateChange(event) {
@@ -993,10 +974,8 @@ export default class Ri_quickFilter extends LightningElement {
                         recordPicker.clearSelection();
                     }
                 } catch (error) {
-                    console.warn(`Could not clear lookup field input for ${dataId}:`, error);
+                    // Silently handle clearing errors
                 }
-            } else {
-                console.warn(`Could not find lookup field with data-id: ${dataId}`);
             }
         }, 300);
     }
@@ -1082,8 +1061,6 @@ export default class Ri_quickFilter extends LightningElement {
     }
 
     handleApplyFilters() {
-        console.log('🟠 [FILTER DEBUG] QuickFilter handleApplyFilters - localFilters:', JSON.stringify(this.localFilters, null, 2));
-        
         // Build quickFilters object from localFilters
         const quickFilters = {};
         
@@ -1143,8 +1120,6 @@ export default class Ri_quickFilter extends LightningElement {
             quickFilters['Downloadable Carrier'] = [this.localFilters.downloadableCarrier];
         }
         
-        console.log('🟠 [FILTER DEBUG] QuickFilter handleApplyFilters - quickFilters built:', JSON.stringify(quickFilters, null, 2));
-        
         // LOB filter should be a string array (List<String> in Apex)
         let lobFilter = this.localFilters.lobFilter || [];
         if (!Array.isArray(lobFilter)) {
@@ -1188,10 +1163,6 @@ export default class Ri_quickFilter extends LightningElement {
             return { value: strValue, label: strValue };
         });
         
-        console.log('🟠 [FILTER DEBUG] QuickFilter handleApplyFilters - Department filter:', JSON.stringify(departmentFilter, null, 2));
-        console.log('🟠 [FILTER DEBUG] QuickFilter handleApplyFilters - LOB filter:', JSON.stringify(lobFilter, null, 2));
-        console.log('🟠 [FILTER DEBUG] QuickFilter handleApplyFilters - Branch filter:', JSON.stringify(branchFilter, null, 2));
-        
         // Ensure lookup filters use selected arrays (they're kept in sync, but use selected arrays as source of truth)
         const billingCompanyFilter = this.selectedBillingCompanies.length > 0
             ? this.selectedBillingCompanies.map(company => ({ id: company.name, name: company.label }))
@@ -1225,8 +1196,6 @@ export default class Ri_quickFilter extends LightningElement {
             departmentFilter: departmentFilter,
             csrFilter: csrFilter
         };
-        
-        console.log('🟠 [FILTER DEBUG] QuickFilter handleApplyFilters - Dispatching filters:', JSON.stringify(filters, null, 2));
         
         // Dispatch the filterchange event with properly formatted filters
         this.dispatchEvent(new CustomEvent('filterchange', {

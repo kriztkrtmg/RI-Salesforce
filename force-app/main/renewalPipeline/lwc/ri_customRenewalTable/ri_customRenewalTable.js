@@ -54,11 +54,8 @@ export default class Ri_customRenewalTable extends LightningElement {
 
     getStageClass(status) {
         if (!status) {
-            console.log('No status provided');
             return 'stage-badge stage-default';
         }
-        
-        console.log('Status value:', status);
         
         const statusMap = {
             'Renewal Prep': 'stage-badge stage-renewal-prep',
@@ -75,9 +72,7 @@ export default class Ri_customRenewalTable extends LightningElement {
             'Flat Cancelled': 'stage-badge stage-flat-cancelled'
         };
         
-        const result = statusMap[status] || 'stage-badge stage-default';
-        console.log('Mapped class:', result);
-        return result;
+        return statusMap[status] || 'stage-badge stage-default';
     }
 
     getPremiumIncreaseClass(premiumIncrease) {

@@ -23,9 +23,7 @@ const DEFAULT_FILTERS = {
 	limitSize: null,
 	offsetSize: null,
 	searchTerm: "",
-	quickFilters: {
-		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending", "Submission to Carrier(s)"]
-	},
+	quickFilters: {},
 	sortBy: 'Policy_Follow_Up_Date__c',
 	sortDirection: 'ASC'
 };
@@ -110,13 +108,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 	handleRowSelection(event) {
 		// Handle row selection from table
-		console.log('Selected rows:', event.detail.selectedRows);
 	}
 
 	handleActionClick(event) {
 		// Handle actions button click
 		const policyId = event.detail.policyId;
-		console.log('Action clicked for policy:', policyId);
 		// You can open a modal or navigate to a different page here
 	}
 
@@ -149,28 +145,67 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 	/**
 	 * @description Checks if there are any active filters
-	 * @returns {boolean} True if any filters are active
+	 * @returns {boolean} True if any filters are active (different from defaults)
 	 */
 	checkHasActiveFilters() {
-		const { quickFilters, ...otherFilters } = this.filters;
+		if (!this.filters) {
+			return false;
+		}
 		
-		// Check quick filters
-		if (quickFilters && Object.keys(quickFilters).length > 0) {
-			for (const [, value] of Object.entries(quickFilters)) {
-				if (Array.isArray(value) && value.length > 0) {
-					return true;
+		const filters = this.filters;
+		
+		// Check searchTerm
+		if (filters.searchTerm && typeof filters.searchTerm === 'string' && filters.searchTerm.trim() !== '') {
+			return true;
+		}
+		
+		// Check quickFilters - must have at least one key with non-empty array
+		if (filters.quickFilters && typeof filters.quickFilters === 'object' && !Array.isArray(filters.quickFilters)) {
+			const quickFilterEntries = Object.entries(filters.quickFilters);
+			if (quickFilterEntries.length > 0) {
+				for (const [, value] of quickFilterEntries) {
+					if (Array.isArray(value) && value.length > 0) {
+						return true;
+					}
 				}
 			}
 		}
 		
-		// Check other filters
-		for (const [, value] of Object.entries(otherFilters)) {
-			if (value !== null && value !== undefined && value !== '' && value !== false) {
-				if (Array.isArray(value) && value.length > 0) {
-					return true;
-				} else if (!Array.isArray(value)) {
-					return true;
-				}
+		// Check all array filters - only return true if array has items
+		const arrayFilters = [
+			'billingCompanyFilter',
+			'primaryProducerFilter',
+			'accountManagerFilter',
+			'csrFilter',
+			'lobFilter',
+			'branchFilter',
+			'departmentFilter'
+		];
+		
+		for (const filterKey of arrayFilters) {
+			const value = filters[filterKey];
+			if (Array.isArray(value) && value.length > 0) {
+				return true;
+			}
+		}
+		
+		// Check boolean filters - only return true if boolean is true
+		if (filters.houseFilter === true) {
+			return true;
+		}
+		
+		// Check date filters - only return true if non-empty
+		const dateFilters = [
+			'expirationDateFromFilter',
+			'expirationDateToFilter',
+			'followUpDateFromFilter',
+			'followUpDateToFilter'
+		];
+		
+		for (const filterKey of dateFilters) {
+			const value = filters[filterKey];
+			if (value && typeof value === 'string' && value.trim() !== '') {
+				return true;
 			}
 		}
 		
@@ -260,14 +295,15 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleFilterChange(event) {
 		const filterChanges = event.detail;
-		console.log('🔵 [FILTER DEBUG] handleFilterChange - Received filter changes:', JSON.stringify(filterChanges, null, 2));
 
 		// Create a new filters object to trigger reactivity
+		// Merge with existing filters but ensure quickFilters is properly set
 		this.filters = {
 			...this.filters,
-			...filterChanges
+			...filterChanges,
+			// Ensure quickFilters is properly set (can be empty object)
+			quickFilters: filterChanges.quickFilters !== undefined ? filterChanges.quickFilters : (this.filters.quickFilters || {})
 		};
-		console.log('🔵 [FILTER DEBUG] handleFilterChange - Updated this.filters:', JSON.stringify(this.filters, null, 2));
 
 		// Check if there are any active filters from More Filters section
 		this.hasFiltersFromMoreFilters = this.getActiveFilterSections().length > 0;
@@ -349,44 +385,18 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async fetchTotalCount() {
 		try {
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Starting count fetch with filters:', JSON.stringify(this.filters, null, 2));
 			const countParams = this.buildApexParams(this.filters);
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Built count params:', JSON.stringify(countParams, null, 2));
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - quickFilters in params:', JSON.stringify(countParams.quickFilters, null, 2));
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Stage filter:', countParams.quickFilters?.Stage || 'NONE');
 			
 			// Get individual category counts for display purposes
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Fetching dueToday count with quickFilters:', JSON.stringify(countParams.quickFilters, null, 2));
 			const dueTodayCount = await getRenewalPipelineCount({ params: countParams , category: 'dueToday'});
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - dueToday count result:', dueTodayCount, 'Type:', typeof dueTodayCount);
-			
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Fetching futureDue count with quickFilters:', JSON.stringify(countParams.quickFilters, null, 2));
 			const futureDueCount = await getRenewalPipelineCount({ params: countParams , category: 'futureDue'});
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - futureDue count result:', futureDueCount, 'Type:', typeof futureDueCount);
-			
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Fetching overDue count with quickFilters:', JSON.stringify(countParams.quickFilters, null, 2));
 			const overDueCount = await getRenewalPipelineCount({ params: countParams , category: 'overDue'});
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - overDue count result:', overDueCount, 'Type:', typeof overDueCount);
-			
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Fetching renewed count with quickFilters:', JSON.stringify(countParams.quickFilters, null, 2));
-			console.log('⚠️ [FILTER DEBUG] NOTE: Renewed category may override stage filter in Apex (hardcoded to show only Renewed stage)');
 			const renewedCount = await getRenewalPipelineCount({ params: countParams , category: 'renewed'});
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - renewed count result:', renewedCount, 'Type:', typeof renewedCount);
 			
 			// Get total count using same category as data query ('') to ensure accuracy
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Fetching total count with category: "" (all) to match data query');
 			const totalCount = await getRenewalPipelineCount({ params: countParams , category: ''});
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Total count (matching data query):', totalCount, 'Type:', typeof totalCount);
 			
 			const sumOfCategories = (dueTodayCount || 0) + (futureDueCount || 0) + (overDueCount || 0) + (renewedCount || 0);
-			console.log('🔴 [FILTER DEBUG] fetchTotalCount - FINAL COUNT RESULTS:');
-			console.log('   - Due Today:', dueTodayCount);
-			console.log('   - Future Due:', futureDueCount);
-			console.log('   - Over Due:', overDueCount);
-			console.log('   - Renewed:', renewedCount, '(⚠️ May not respect stage filter)');
-			console.log('   - Sum of Categories:', sumOfCategories);
-			console.log('   - Total Count (from single query):', totalCount);
-			console.log('   - Using totalCount for pagination to match data query');
 			
 			this.totalDueTodayCount = dueTodayCount;
 			this.totalFutureDueCount = futureDueCount;
@@ -497,12 +507,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			sortDirection: filters?.sortDirection || 'ASC'
 		};
 		
-		console.log('🟢 [FILTER DEBUG] buildApexParams - Built params:', JSON.stringify(params, null, 2));
-		console.log('🟢 [FILTER DEBUG] buildApexParams - departmentFilter type:', Array.isArray(params.departmentFilter) ? 'array' : typeof params.departmentFilter);
-		console.log('🟢 [FILTER DEBUG] buildApexParams - departmentFilter length:', params.departmentFilter?.length);
-		console.log('🟢 [FILTER DEBUG] buildApexParams - departmentFilter items:', params.departmentFilter?.map(d => ({ hasValue: !!d.value, hasLabel: !!d.label, value: d.value, label: d.label })));
-		console.log('🟢 [FILTER DEBUG] buildApexParams - lobFilter:', JSON.stringify(params.lobFilter, null, 2));
-		console.log('🟢 [FILTER DEBUG] buildApexParams - branchFilter:', JSON.stringify(params.branchFilter, null, 2));
 		return params;
 	}
 
@@ -511,17 +515,13 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async loadData(category) {
 		try {
-			console.log('🟣 [FILTER DEBUG] loadData - Starting data load with filters:', JSON.stringify(this.filters, null, 2));
 			const params = this.buildQueryParams();
-			console.log('🟣 [FILTER DEBUG] loadData - Calling getRenewalPipelineData with params:', JSON.stringify(params, null, 2));
 			
 			// Combine all policies for the table view
 			const rawPolicies = await getRenewalPipelineData({ params: params, category: '' });
-			console.log('🟣 [FILTER DEBUG] loadData - Received raw policies count:', rawPolicies?.length || 0);
 			
 			// Transform the data to include all necessary fields
 			this.allPolicies = this.transformPolicyData(rawPolicies);
-			console.log('🟣 [FILTER DEBUG] loadData - Transformed policies count:', this.allPolicies?.length || 0);
 
 		} catch (err) {
 			console.error("Error loading data:", err);
@@ -566,7 +566,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			limitSize: this.pageSize,
 			offsetSize: offset
 		});
-		console.log('🟡 [FILTER DEBUG] buildQueryParams - Built params for data query:', JSON.stringify(params, null, 2));
 		return params;
 	}
 
