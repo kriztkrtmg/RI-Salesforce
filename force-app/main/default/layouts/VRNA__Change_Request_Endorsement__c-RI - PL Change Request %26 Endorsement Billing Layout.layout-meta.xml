@@ -59,6 +59,10 @@
                 <behavior>Edit</behavior>
                 <field>VRNA__Cancellation_Reason__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Should_Update_App__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>
