@@ -410,12 +410,8 @@
             ISPICKVAL({!$Record.VRNA__Department__c},&apos;Commercial&apos;),
             ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;)
         ),
-        {!$Record.VRNA__Effective_Date__c} - 90,
-        IF(
-            ISPICKVAL({!$Record.VRNA__Policy_Type__c},&apos;Homeowners&apos;),
-            {!$Record.VRNA__Effective_Date__c} - 45,
-            {!$Record.VRNA__Effective_Date__c} - 30
-        )
+        {!$Record.VRNA__Effective_Date__c} - 60,
+        {!$Record.VRNA__Effective_Date__c} - 25
     )   
 )</expression>
     </formulas>
