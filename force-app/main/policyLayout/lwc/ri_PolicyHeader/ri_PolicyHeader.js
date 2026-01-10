@@ -60,6 +60,7 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.Active_Policy__c',
     'VRNA__Policy__c.Is_Claimable__c',
     'VRNA__Policy__c.Is_Policy_Claimed__c',
+    'VRNA__Policy__c.VRNA__Superseded_By__c',
     'VRNA__Policy__c.VRNA__Billing_Company__c',
     'VRNA__Policy__c.VRNA__Billing_Company__r.Name',
     'VRNA__Policy__c.VRNA__Billing_Company__r.Carrier_Portal_URL__c',
@@ -686,15 +687,193 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== WRITTEN BUTTONS ====================
     get showRenewPolicy() {
-        return this.isWritten && ['New', 'Renewal', 'Expired'].includes(this.status);
+        return this.isWritten && ['New', 'Renewal', 'Expired'].includes(this.status) && !this.hasSupersededPolicy;
     }
 
     get showRemarket() {
-        return this.isWritten && ['Cancelled', 'Non-Renewed', 'Pending Cancellation', 'Flat Cancelled'].includes(this.status);
+        return this.isWritten && ['Cancelled', 'Non-Renewed', 'Pending Cancellation', 'Flat Cancelled'].includes(this.status) && !this.hasSupersededPolicy;
+    }
+
+    get showCancel() {
+        return this.isWritten && ['New', 'Renewal'].includes(this.status);
+    }
+
+    get showReinstate() {
+        return this.isWritten && ['Cancelled', 'Pending Cancellation'].includes(this.status);
     }
 
     get showPolicyChange() {
         return this.isWritten;
+    }
+
+    get hasSupersededPolicy() {
+        if (!this.policyRecord) {
+            return false;
+        }
+        const supersededBy = getFieldValue(this.policyRecord, 'VRNA__Policy__c.VRNA__Superseded_By__c');
+        return supersededBy !== null && supersededBy !== undefined;
+    }
+
+    // ==================== WRITTEN BUTTON PRIMARY/SECONDARY LOGIC ====================
+    // Get primary button for Written policies based on status
+    get writtenPrimaryButton() {
+        if (!this.isWritten) {
+            return null;
+        }
+
+        const status = this.status;
+
+        // New: Renew Policy (primary)
+        if (status === 'New') {
+            return this.showRenewPolicy ? 'Renew Policy' : null;
+        }
+
+        // Renewal: Renew Policy (primary)
+        if (status === 'Renewal') {
+            return this.showRenewPolicy ? 'Renew Policy' : null;
+        }
+
+        // Cancelled: Reinstate (primary)
+        if (status === 'Cancelled') {
+            return this.showReinstate ? 'Reinstate' : null;
+        }
+
+        // Non-Renewed: Remarket (primary)
+        if (status === 'Non-Renewed') {
+            return this.showRemarket ? 'Remarket' : null;
+        }
+
+        // Expired: Renew Policy (primary)
+        if (status === 'Expired') {
+            return this.showRenewPolicy ? 'Renew Policy' : null;
+        }
+
+        // Pending Cancellation: Reinstate (primary)
+        if (status === 'Pending Cancellation') {
+            return this.showReinstate ? 'Reinstate' : null;
+        }
+
+        // Flat Cancelled: Remarket (primary)
+        if (status === 'Flat Cancelled') {
+            return this.showRemarket ? 'Remarket' : null;
+        }
+
+        return null;
+    }
+
+    // Get secondary buttons for Written policies based on status
+    get writtenSecondaryButtons() {
+        if (!this.isWritten) {
+            return [];
+        }
+
+        const status = this.status;
+        const primaryBtn = this.writtenPrimaryButton;
+        const secondaryButtons = [];
+
+        // New: Cancel, Policy Change (Renew Policy is primary)
+        if (status === 'New') {
+            if (this.showCancel && primaryBtn !== 'Cancel') {
+                secondaryButtons.push('Cancel');
+            }
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Renewal: Cancel, Policy Change (Renew Policy is primary)
+        else if (status === 'Renewal') {
+            if (this.showCancel && primaryBtn !== 'Cancel') {
+                secondaryButtons.push('Cancel');
+            }
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Cancelled: Remarket, Policy Change (Reinstate is primary)
+        else if (status === 'Cancelled') {
+            if (this.showRemarket && primaryBtn !== 'Remarket') {
+                secondaryButtons.push('Remarket');
+            }
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Non-Renewed: Policy Change (Remarket is primary)
+        else if (status === 'Non-Renewed') {
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Expired: Policy Change (Renew Policy is primary)
+        else if (status === 'Expired') {
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Pending Cancellation: Remarket, Policy Change (Reinstate is primary)
+        else if (status === 'Pending Cancellation') {
+            if (this.showRemarket && primaryBtn !== 'Remarket') {
+                secondaryButtons.push('Remarket');
+            }
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        // Flat Cancelled: Policy Change (Remarket is primary)
+        else if (status === 'Flat Cancelled') {
+            if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
+                secondaryButtons.push('Policy Change');
+            }
+        }
+
+        return secondaryButtons;
+    }
+
+    // Check if we should show primary button (even if it might be hidden by conditions)
+    get shouldShowWrittenPrimaryButton() {
+        return this.writtenPrimaryButton !== null;
+    }
+
+    // Check if we have multiple secondary buttons (for grouping)
+    get hasMultipleSecondaryButtons() {
+        return this.writtenSecondaryButtons.length > 1;
+    }
+
+    // Getters to check if specific buttons are in secondary buttons array
+    get showCancelAsSecondary() {
+        return this.writtenSecondaryButtons.includes('Cancel');
+    }
+
+    get showRemarketAsSecondary() {
+        return this.writtenSecondaryButtons.includes('Remarket');
+    }
+
+    get showPolicyChangeAsSecondary() {
+        return this.writtenSecondaryButtons.includes('Policy Change');
+    }
+
+    // Getters to check if specific buttons are primary
+    get isRenewPolicyPrimary() {
+        return this.primaryButton === 'Renew Policy';
+    }
+
+    get isReinstatePrimary() {
+        return this.primaryButton === 'Reinstate';
+    }
+
+    get isRemarketPrimary() {
+        return this.primaryButton === 'Remarket';
+    }
+
+    // Button class getters for Written buttons
+    get reinstateButtonClass() {
+        return this.writtenPrimaryButton === 'Reinstate' ? 'btn-primary-dark' : 'btn-primary';
     }
 
     // ==================== REMARKET BUTTONS ====================
@@ -808,11 +987,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                 return 'Set X-Date';
             }
         } else if (this.isWritten) {
-            if (this.showRemarket) {
-                return 'Remarket';
-            } else if (this.showRenewPolicy) {
-                return 'Renew Policy';
-            }
+            // Use the writtenPrimaryButton getter for Written policies
+            return this.writtenPrimaryButton;
         } else if (this.isRemarket) {
             // For Remarket, Quote Assist is primary until Proposal status (not in Pending)
             if (['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status)) {
@@ -1115,6 +1291,70 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
         const defaultValues = encodeDefaultFieldValues({
             VRNA__Policy__c: this.recordId
+        });
+
+        // Navigate to new Change Request Endorsement page
+        this[NavigationMixin.Navigate]({
+            type: 'standard__objectPage',
+            attributes: {
+                objectApiName: 'VRNA__Change_Request_Endorsement__c',
+                actionName: 'new'
+            },
+            state: {
+                defaultFieldValues: defaultValues,
+                recordTypeId: recordTypeId
+            }
+        });
+    }
+
+    handleCancel() {
+        // Determine record type based on department
+        const department = getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
+        const recordTypeId = department === 'Personal'
+            ? this.changeRequestRecordTypeIds.pl
+            : this.changeRequestRecordTypeIds.cl;
+
+        if (!recordTypeId) {
+            console.error('Unable to determine record type for Cancel');
+            return;
+        }
+
+        const defaultValues = encodeDefaultFieldValues({
+            VRNA__Policy__c: this.recordId,
+            VRNA__Type__c: 'Cancellation',
+            VRNA__Status__c: 'Finished'
+        });
+
+        // Navigate to new Change Request Endorsement page
+        this[NavigationMixin.Navigate]({
+            type: 'standard__objectPage',
+            attributes: {
+                objectApiName: 'VRNA__Change_Request_Endorsement__c',
+                actionName: 'new'
+            },
+            state: {
+                defaultFieldValues: defaultValues,
+                recordTypeId: recordTypeId
+            }
+        });
+    }
+
+    handleReinstate() {
+        // Determine record type based on department
+        const department = getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
+        const recordTypeId = department === 'Personal'
+            ? this.changeRequestRecordTypeIds.pl
+            : this.changeRequestRecordTypeIds.cl;
+
+        if (!recordTypeId) {
+            console.error('Unable to determine record type for Reinstate');
+            return;
+        }
+
+        const defaultValues = encodeDefaultFieldValues({
+            VRNA__Policy__c: this.recordId,
+            VRNA__Type__c: 'Reinstatement',
+            VRNA__Status__c: 'Finished'
         });
 
         // Navigate to new Change Request Endorsement page
