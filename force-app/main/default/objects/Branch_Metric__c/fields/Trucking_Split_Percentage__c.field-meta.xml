@@ -3,11 +3,10 @@
     <fullName>Trucking_Split_Percentage__c</fullName>
     <description>Percentage split of Trucking line of business in total premium</description>
     <externalId>false</externalId>
-    <label>Trucking Split Percentage</label>
+    <label>Trucking</label>
     <precision>5</precision>
     <required>false</required>
     <scale>2</scale>
-    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Percent</type>
 </CustomField>
