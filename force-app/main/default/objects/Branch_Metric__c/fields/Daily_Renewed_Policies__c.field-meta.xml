@@ -3,11 +3,10 @@
     <fullName>Daily_Renewed_Policies__c</fullName>
     <description>Daily count of policies that were renewed during the reporting period. This field stores numeric data including decimal values.</description>
     <externalId>false</externalId>
-    <label>Daily Renewed Policies</label>
+    <label>Renewed Policy</label>
     <precision>18</precision>
     <required>false</required>
     <scale>2</scale>
-    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Number</type>
     <unique>false</unique>
