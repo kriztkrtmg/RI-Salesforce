@@ -206,6 +206,7 @@
     flex: none;
     align-self: stretch;
     flex-grow: 0;
+    margin-bottom: 8px;
 }
 
 /* Filter Label */
@@ -338,6 +339,8 @@
     background: #FAFAFA;
     border: 1px solid #D1D6E5;
     border-radius: 8px;
+    position: relative;
+    pointer-events: auto;
 }
 
 .button-group button {
@@ -359,15 +362,41 @@
     background: transparent;
     border: none;
     cursor: pointer;
+    pointer-events: auto;
+    position: relative;
+    z-index: 1;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
+/* Active button state - should match the design with white background, border, and shadow */
+.button-group button.button-active {
+    box-sizing: border-box;
+    background: #FFFFFF !important;
+    border: 1px solid #D1D6E5 !important;
+    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05) !important;
+    font-weight: 600 !important;
+    color: #232A40 !important;
+}
+
+/* Default state for first button (when no active class) */
 .button-group button:first-child {
     box-sizing: border-box;
-    background: #FFFFFF;
-    border: 1px solid #D1D6E5;
-    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05);
-    font-weight: 600;
-    color: #232A40;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    font-weight: 500;
+    color: #5A5F70;
+}
+
+/* When first button is active, apply active styles */
+.button-group button:first-child.button-active {
+    box-sizing: border-box;
+    background: #FFFFFF !important;
+    border: 1px solid #D1D6E5 !important;
+    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05) !important;
+    font-weight: 600 !important;
+    color: #232A40 !important;
 }
 
 /* Radio Group */
@@ -530,51 +559,76 @@
     width: 299px;
 }
 
-.lookup-field {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 0px;
-    isolation: isolate;
-    width: 299px;
-    height: 42px;
+/* Pills container styling - show below each field */
+.filter-group lightning-pill-container {
+    width: 100%;
+    margin-top: 8px;
+    display: block;
+    order: 2;
 }
 
-.lookup-input-container {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 10px;
-    gap: 8px;
-    width: 299px;
-    height: 42px;
-    background: #FAFAFA;
-    border: 1px solid #D1D6E5;
-    border-radius: 8px;
-    position: relative;
+.filter-group .slds-m-top_x-small {
+    width: 100%;
+    margin-top: 8px;
+    display: block;
+    order: 2;
 }
 
-.lookup-icon {
-    width: 18px;
-    height: 22px;
-    color: #5A5F70;
+/* Ensure pills appear after the dropdown container */
+.filter-group .dropdown-container {
+    order: 1;
 }
 
-.lookup-label {
-    font-family: 'Archivo', Arial, sans-serif;
-    font-style: normal;
-    font-weight: 400;
-    font-size: 12px;
-    line-height: 16px;
-    display: flex;
-    align-items: center;
-    color: #5A5F70;
-    position: absolute;
-    left: 12px;
-    top: -8px;
-    padding: 0px 4px;
-    background: #FFFFFF;
+.filter-group .custom-select {
+    order: 1;
+}
+
+/* Style lightning-record-picker fields to match custom select design */
+.filter-group lightning-record-picker {
+    width: 100%;
+    display: block;
+}
+
+/* Hide the default label of lightning-record-picker since we have our own filter-label above */
+.filter-group lightning-record-picker .slds-form-element__label {
+    display: none !important;
+}
+
+/* Style the form element wrapper to match custom select container */
+.filter-group .slds-form-element {
+    width: 100%;
+    display: block;
+}
+
+/* Ensure the combobox container takes full width */
+.filter-group lightning-record-picker .slds-combobox {
+    width: 100% !important;
+}
+
+/* Style the input field inside lightning-record-picker (may not work due to shadow DOM, but trying) */
+.filter-group lightning-record-picker .slds-combobox__input {
+    width: 299px !important;
+    height: 42px !important;
+    background: #FAFAFA !important;
+    border: 1px solid #D1D6E5 !important;
+    border-radius: 8px !important;
+    font-family: 'Archivo', Arial, sans-serif !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    color: #191919 !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+}
+
+.filter-group lightning-record-picker .slds-combobox__input:focus {
+    outline: none !important;
+    border-color: #D1D6E5 !important;
+    box-shadow: none !important;
+}
+
+.filter-group lightning-record-picker .slds-combobox__input::placeholder {
+    color: #636363 !important;
+    font-size: 14px !important;
 }
 
 /* Responsive adjustments */

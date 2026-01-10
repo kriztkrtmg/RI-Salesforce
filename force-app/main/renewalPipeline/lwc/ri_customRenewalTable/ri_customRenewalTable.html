@@ -98,11 +98,11 @@
                                 <span class="premium-amount">{policy.formattedPremium}</span>
                                 <template if:true={policy.showPremiumIncrease}>
                                     <lightning-icon 
-                                        icon-name="utility:trending_up" 
+                                        icon-name={policy.trendingIconName} 
                                         size="x-small"
-                                        class="trending-up">
+                                        class={policy.trendingIconClass}>
                                     </lightning-icon>
-                                    <span class="percentage-up">{policy.formattedPremiumIncrease}</span>
+                                    <span class={policy.premiumIncreaseClass}>{policy.formattedPremiumIncrease}</span>
                                 </template>
                             </div>
 

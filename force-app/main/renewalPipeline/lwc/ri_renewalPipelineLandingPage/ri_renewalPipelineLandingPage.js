@@ -52,6 +52,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	totalFutureDueCount = 0;
 	totalOverDueCount = 0;
 	totalRenewedCount = 0;
+	_totalPolicyCount = undefined;
 	stayTunedImageUrl = imageUrl;
 	isModalOpen = false;
 	picklistLabelMap = {};
@@ -95,7 +96,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	get totalPolicyCount() {
-		return this.totalDueTodayCount + this.totalFutureDueCount + this.totalOverDueCount + this.totalRenewedCount;
+		// Use the accurate total count from single query (matches data query) if available
+		// Otherwise fall back to sum of individual category counts
+		return this._totalPolicyCount !== undefined 
+			? this._totalPolicyCount 
+			: (this.totalDueTodayCount + this.totalFutureDueCount + this.totalOverDueCount + this.totalRenewedCount);
 	}
 
 	handleToggleFilters() {
@@ -255,12 +260,14 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleFilterChange(event) {
 		const filterChanges = event.detail;
+		console.log('🔵 [FILTER DEBUG] handleFilterChange - Received filter changes:', JSON.stringify(filterChanges, null, 2));
 
 		// Create a new filters object to trigger reactivity
 		this.filters = {
 			...this.filters,
 			...filterChanges
 		};
+		console.log('🔵 [FILTER DEBUG] handleFilterChange - Updated this.filters:', JSON.stringify(this.filters, null, 2));
 
 		// Check if there are any active filters from More Filters section
 		this.hasFiltersFromMoreFilters = this.getActiveFilterSections().length > 0;
@@ -342,15 +349,52 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async fetchTotalCount() {
 		try {
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Starting count fetch with filters:', JSON.stringify(this.filters, null, 2));
 			const countParams = this.buildApexParams(this.filters);
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Built count params:', JSON.stringify(countParams, null, 2));
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - quickFilters in params:', JSON.stringify(countParams.quickFilters, null, 2));
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Stage filter:', countParams.quickFilters?.Stage || 'NONE');
+			
+			// Get individual category counts for display purposes
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Fetching dueToday count with quickFilters:', JSON.stringify(countParams.quickFilters, null, 2));
 			const dueTodayCount = await getRenewalPipelineCount({ params: countParams , category: 'dueToday'});
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - dueToday count result:', dueTodayCount, 'Type:', typeof dueTodayCount);
+			
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Fetching futureDue count with quickFilters:', JSON.stringify(countParams.quickFilters, null, 2));
 			const futureDueCount = await getRenewalPipelineCount({ params: countParams , category: 'futureDue'});
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - futureDue count result:', futureDueCount, 'Type:', typeof futureDueCount);
+			
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Fetching overDue count with quickFilters:', JSON.stringify(countParams.quickFilters, null, 2));
 			const overDueCount = await getRenewalPipelineCount({ params: countParams , category: 'overDue'});
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - overDue count result:', overDueCount, 'Type:', typeof overDueCount);
+			
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Fetching renewed count with quickFilters:', JSON.stringify(countParams.quickFilters, null, 2));
+			console.log('⚠️ [FILTER DEBUG] NOTE: Renewed category may override stage filter in Apex (hardcoded to show only Renewed stage)');
 			const renewedCount = await getRenewalPipelineCount({ params: countParams , category: 'renewed'});
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - renewed count result:', renewedCount, 'Type:', typeof renewedCount);
+			
+			// Get total count using same category as data query ('') to ensure accuracy
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Fetching total count with category: "" (all) to match data query');
+			const totalCount = await getRenewalPipelineCount({ params: countParams , category: ''});
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - Total count (matching data query):', totalCount, 'Type:', typeof totalCount);
+			
+			const sumOfCategories = (dueTodayCount || 0) + (futureDueCount || 0) + (overDueCount || 0) + (renewedCount || 0);
+			console.log('🔴 [FILTER DEBUG] fetchTotalCount - FINAL COUNT RESULTS:');
+			console.log('   - Due Today:', dueTodayCount);
+			console.log('   - Future Due:', futureDueCount);
+			console.log('   - Over Due:', overDueCount);
+			console.log('   - Renewed:', renewedCount, '(⚠️ May not respect stage filter)');
+			console.log('   - Sum of Categories:', sumOfCategories);
+			console.log('   - Total Count (from single query):', totalCount);
+			console.log('   - Using totalCount for pagination to match data query');
+			
 			this.totalDueTodayCount = dueTodayCount;
 			this.totalFutureDueCount = futureDueCount;
 			this.totalOverDueCount = overDueCount;
 			this.totalRenewedCount = renewedCount;
+			
+			// Store the accurate total count that matches the data query
+			this._totalPolicyCount = totalCount;
 		} catch (err) {
 			const errorMessage = this.extractErrorMessage(err);
 			console.error("Error fetching count:", errorMessage);
@@ -365,28 +409,101 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @returns {Object} Properly formatted parameters object
 	 */
 	buildApexParams(filters = {}, additionalParams = {}) {
-		return {
-			limitSize: filters?.limitSize || null,
-			offsetSize: filters?.offsetSize || null,
-			searchTerm: filters?.searchTerm || '',
-			quickFilters: filters?.quickFilters || {},
-			billingCompanyFilter: filters?.billingCompanyFilter || [],
-			primaryProducerFilter: filters?.primaryProducerFilter || [],
-			accountManagerFilter: filters?.accountManagerFilter || [],
-			houseFilter: filters?.houseFilter || false,
-			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
-			expirationDateToFilter: filters?.expirationDateToFilter || '',
-			followUpDateFromFilter: filters?.followUpDateFromFilter || '',
-			followUpDateToFilter: filters?.followUpDateToFilter || '',
-			lobFilter: filters?.lobFilter || [],
-			branchFilter: filters?.branchFilter || [],
-			departmentFilter: filters?.departmentFilter || [],
-			csrFilter: filters?.csrFilter || [],
-			// Add sorting parameters
-			sortBy: filters?.sortBy || 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
-			sortDirection: filters?.sortDirection || 'ASC',
-			...additionalParams
+		// Ensure filters is an object
+		if (!filters || typeof filters !== 'object') {
+			filters = {};
+		}
+		
+		// Transform branchFilter and departmentFilter arrays to objects if needed
+		// Apex expects List<BranchFilter> and List<DepartmentFilter> where each item has {value, label}
+		let branchFilter = filters?.branchFilter || [];
+		if (Array.isArray(branchFilter) && branchFilter.length > 0) {
+			// If it's a string array, convert to object array
+			if (typeof branchFilter[0] === 'string') {
+				branchFilter = branchFilter.map(value => ({ value, label: value }));
+			} else if (typeof branchFilter[0] === 'object') {
+				// If it's already an object array, ensure it has value and label properties
+				branchFilter = branchFilter.map(item => {
+					if (item.value) {
+						return { value: String(item.value), label: item.label || String(item.value) };
+					} else if (typeof item === 'string') {
+						return { value: String(item), label: String(item) };
+					}
+					return item;
+				}).filter(item => item && item.value); // Filter out invalid items
+			}
+		} else if (!Array.isArray(branchFilter)) {
+			branchFilter = [];
+		}
+		
+		let departmentFilter = filters?.departmentFilter || [];
+		if (Array.isArray(departmentFilter) && departmentFilter.length > 0) {
+			// If it's a string array, convert to object array
+			if (typeof departmentFilter[0] === 'string') {
+				departmentFilter = departmentFilter.map(value => ({ value, label: value }));
+			} else if (typeof departmentFilter[0] === 'object') {
+				// If it's already an object array, ensure it has value and label properties
+				departmentFilter = departmentFilter.map(item => {
+					if (item.value) {
+						return { value: String(item.value), label: item.label || String(item.value) };
+					} else if (typeof item === 'string') {
+						return { value: String(item), label: String(item) };
+					}
+					return item;
+				}).filter(item => item && item.value); // Filter out invalid items
+			}
+		} else if (!Array.isArray(departmentFilter)) {
+			departmentFilter = [];
+		}
+		
+		// Ensure lobFilter is an array
+		let lobFilter = filters?.lobFilter || [];
+		if (!Array.isArray(lobFilter)) {
+			lobFilter = [];
+		}
+		
+		// Ensure quickFilters is an object (Map)
+		let quickFilters = filters?.quickFilters;
+		if (!quickFilters || typeof quickFilters !== 'object' || Array.isArray(quickFilters)) {
+			quickFilters = {};
+		}
+		
+		// Ensure all filter arrays are properly initialized
+		const billingCompanyFilter = Array.isArray(filters?.billingCompanyFilter) ? filters.billingCompanyFilter : [];
+		const primaryProducerFilter = Array.isArray(filters?.primaryProducerFilter) ? filters.primaryProducerFilter : [];
+		const accountManagerFilter = Array.isArray(filters?.accountManagerFilter) ? filters.accountManagerFilter : [];
+		const csrFilter = Array.isArray(filters?.csrFilter) ? filters.csrFilter : [];
+		
+		// Build params object with only DTO-compatible properties
+		// Match exact DTO property names and types - all properties must be present
+		const params = {
+			limitSize: additionalParams?.limitSize !== undefined ? additionalParams.limitSize : (filters?.limitSize !== undefined && filters.limitSize !== null ? filters.limitSize : null),
+			offsetSize: additionalParams?.offsetSize !== undefined ? additionalParams.offsetSize : (filters?.offsetSize !== undefined && filters.offsetSize !== null ? filters.offsetSize : null),
+			searchTerm: filters?.searchTerm !== undefined ? (filters.searchTerm || '') : '',
+			quickFilters: quickFilters || {},
+			billingCompanyFilter: billingCompanyFilter || [],
+			primaryProducerFilter: primaryProducerFilter || [],
+			accountManagerFilter: accountManagerFilter || [],
+			houseFilter: filters?.houseFilter === true ? true : false,
+			expirationDateFromFilter: filters?.expirationDateFromFilter !== undefined ? (filters.expirationDateFromFilter || '') : '',
+			expirationDateToFilter: filters?.expirationDateToFilter !== undefined ? (filters.expirationDateToFilter || '') : '',
+			followUpDateFromFilter: filters?.followUpDateFromFilter !== undefined ? (filters.followUpDateFromFilter || '') : '',
+			followUpDateToFilter: filters?.followUpDateToFilter !== undefined ? (filters.followUpDateToFilter || '') : '',
+			lobFilter: lobFilter || [],
+			branchFilter: branchFilter || [],
+			departmentFilter: departmentFilter || [],
+			csrFilter: csrFilter || [],
+			sortBy: filters?.sortBy || 'Policy_Follow_Up_Date__c',
+			sortDirection: filters?.sortDirection || 'ASC'
 		};
+		
+		console.log('🟢 [FILTER DEBUG] buildApexParams - Built params:', JSON.stringify(params, null, 2));
+		console.log('🟢 [FILTER DEBUG] buildApexParams - departmentFilter type:', Array.isArray(params.departmentFilter) ? 'array' : typeof params.departmentFilter);
+		console.log('🟢 [FILTER DEBUG] buildApexParams - departmentFilter length:', params.departmentFilter?.length);
+		console.log('🟢 [FILTER DEBUG] buildApexParams - departmentFilter items:', params.departmentFilter?.map(d => ({ hasValue: !!d.value, hasLabel: !!d.label, value: d.value, label: d.label })));
+		console.log('🟢 [FILTER DEBUG] buildApexParams - lobFilter:', JSON.stringify(params.lobFilter, null, 2));
+		console.log('🟢 [FILTER DEBUG] buildApexParams - branchFilter:', JSON.stringify(params.branchFilter, null, 2));
+		return params;
 	}
 
 	/**
@@ -394,13 +511,17 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async loadData(category) {
 		try {
+			console.log('🟣 [FILTER DEBUG] loadData - Starting data load with filters:', JSON.stringify(this.filters, null, 2));
 			const params = this.buildQueryParams();
+			console.log('🟣 [FILTER DEBUG] loadData - Calling getRenewalPipelineData with params:', JSON.stringify(params, null, 2));
 			
 			// Combine all policies for the table view
 			const rawPolicies = await getRenewalPipelineData({ params: params, category: '' });
+			console.log('🟣 [FILTER DEBUG] loadData - Received raw policies count:', rawPolicies?.length || 0);
 			
 			// Transform the data to include all necessary fields
 			this.allPolicies = this.transformPolicyData(rawPolicies);
+			console.log('🟣 [FILTER DEBUG] loadData - Transformed policies count:', this.allPolicies?.length || 0);
 
 		} catch (err) {
 			console.error("Error loading data:", err);
@@ -440,11 +561,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	buildQueryParams() {
 		const offset = (this.pageNumber - 1) * this.pageSize;
-		const params = {
-			...this.filters,
+		// Use buildApexParams to ensure only DTO-compatible properties are sent
+		const params = this.buildApexParams(this.filters, {
 			limitSize: this.pageSize,
 			offsetSize: offset
-		};
+		});
+		console.log('🟡 [FILTER DEBUG] buildQueryParams - Built params for data query:', JSON.stringify(params, null, 2));
 		return params;
 	}
 
@@ -642,9 +764,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @returns {string} The extracted error message
 	 */
 	extractErrorMessage(err) {
-		return (err && err.body && err.body.message) ||
-			(err && err.message) ||
-			"An error occurred while loading data";
+		if (!err) return "An unknown error occurred";
+		if (err.body && err.body.message) return err.body.message;
+		if (err.body && typeof err.body === 'string') return err.body;
+		if (err.message) return err.message;
+		if (typeof err === 'string') return err;
+		return JSON.stringify(err) || "An error occurred while loading data";
 	}
 
 	/**

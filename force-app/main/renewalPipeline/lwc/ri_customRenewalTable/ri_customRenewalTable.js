@@ -44,6 +44,9 @@ export default class Ri_customRenewalTable extends LightningElement {
                 formattedPremium: this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c),
                 showPremiumIncrease: policy.premiumIncrease && parseFloat(policy.premiumIncrease) !== 0,
                 formattedPremiumIncrease: policy.premiumIncrease ? `${policy.premiumIncrease}%` : '',
+                premiumIncreaseClass: this.getPremiumIncreaseClass(policy.premiumIncrease),
+                trendingIconName: this.getTrendingIconName(policy.premiumIncrease),
+                trendingIconClass: this.getTrendingIconClass(policy.premiumIncrease),
                 stageClass: this.getStageClass(status)
             };
         });
@@ -65,12 +68,37 @@ export default class Ri_customRenewalTable extends LightningElement {
             'Proposal': 'stage-badge stage-proposal',
             'Pending': 'stage-badge stage-pending',
             'Lost': 'stage-badge stage-lost',
-            'Non-Renewed': 'stage-badge stage-non-renewed'
+            'Non-Renewed': 'stage-badge stage-non-renewed',
+            'Renewal': 'stage-badge stage-renewal',
+            'Written (Sold)': 'stage-badge stage-written-sold',
+            'Not Written (Not Sold)': 'stage-badge stage-not-written',
+            'Flat Cancelled': 'stage-badge stage-flat-cancelled'
         };
         
         const result = statusMap[status] || 'stage-badge stage-default';
         console.log('Mapped class:', result);
         return result;
+    }
+
+    getPremiumIncreaseClass(premiumIncrease) {
+        if (!premiumIncrease) return '';
+        const value = parseFloat(premiumIncrease);
+        // Positive values use 'percentage-up' (will be green), negative use 'percentage-down' (will be red)
+        return value >= 0 ? 'percentage-up' : 'percentage-down';
+    }
+
+    getTrendingIconName(premiumIncrease) {
+        if (!premiumIncrease) return 'utility:trending_up';
+        const value = parseFloat(premiumIncrease);
+        // Positive values use trending_up (red), negative use trending_down (green)
+        return value >= 0 ? 'utility:trending_up' : 'utility:trending_down';
+    }
+
+    getTrendingIconClass(premiumIncrease) {
+        if (!premiumIncrease) return 'trending-up';
+        const value = parseFloat(premiumIncrease);
+        // Positive values use trending-up (red), negative use trending-down (green)
+        return value >= 0 ? 'trending-up' : 'trending-down';
     }
 
     formatCurrency(value) {

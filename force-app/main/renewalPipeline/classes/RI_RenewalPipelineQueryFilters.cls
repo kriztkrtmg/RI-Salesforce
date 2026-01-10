@@ -187,6 +187,68 @@ public class RI_RenewalPipelineQueryFilters {
     }
 
     /**
+     * @description Adds due bucket filter conditions to the SOQL query conditions list
+     * Maps Due Today, Overdue, Future Due to Follow-Up Date conditions, and Renewed to Renewal Stage
+     * @param dueBucketFilters List of selected due bucket filter values ('Due Today', 'Overdue', 'Future Due', 'Renewed')
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addDueBucketFilters(List<String> dueBucketFilters, List<String> conditions) {
+        if (isEmpty(dueBucketFilters)) {
+            return;
+        }
+
+        List<String> dateConditions = new List<String>();
+
+        // Map Due Today, Overdue, Future Due to Follow-Up Date conditions
+        if (dueBucketFilters.contains('Due Today')) {
+            dateConditions.add('Policy_Follow_Up_Date__c = TODAY');
+        }
+        if (dueBucketFilters.contains('Overdue')) {
+            dateConditions.add('Policy_Follow_Up_Date__c < TODAY');
+        }
+        if (dueBucketFilters.contains('Future Due')) {
+            dateConditions.add('Policy_Follow_Up_Date__c > TODAY');
+        }
+
+        // Add date conditions with OR logic if multiple are selected
+        if (!dateConditions.isEmpty()) {
+            if (dateConditions.size() == 1) {
+                conditions.add(dateConditions[0]);
+            } else {
+                conditions.add('(' + String.join(dateConditions, ' OR ') + ')');
+            }
+        }
+
+        // Map Renewed to Renewal Stage = 'Renewed' (or Status = 'Renewal')
+        if (dueBucketFilters.contains('Renewed')) {
+            // Check if Renewal_Stage__c field exists, otherwise use Status
+            conditions.add('VRNA__Status__c = \'Renewal\'');
+        }
+    }
+
+    /**
+     * @description Adds downloadable carrier filter conditions to the SOQL query conditions list
+     * Filters by policies where the Prior Expired Policy's Issuing Carrier has Download_Enabled__c = true/false
+     * @param downloadableCarrierFilters List of selected downloadable carrier filter values ('Yes', 'No')
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addDownloadableCarrierFilters(List<String> downloadableCarrierFilters, List<String> conditions) {
+        if (isEmpty(downloadableCarrierFilters)) {
+            return;
+        }
+
+        // Check if 'Yes' is selected - carrier has Download_Enabled__c = true
+        if (downloadableCarrierFilters.contains('Yes')) {
+            conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__r.Download_Enabled__c = true');
+        } else if (downloadableCarrierFilters.contains('No')) {
+            // Filter for carriers where Download_Enabled__c = false or null
+            conditions.add(
+                '(VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__r.Download_Enabled__c = false OR VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__r.Download_Enabled__c = null)'
+            );
+        }
+    }
+
+    /**
      * @description Helper method to check if a list is null or empty
      * @param values List to check
      * @return Boolean true if list is null or empty

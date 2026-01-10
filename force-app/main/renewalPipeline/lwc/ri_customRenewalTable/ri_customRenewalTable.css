@@ -206,6 +206,7 @@
     gap: 4px;
     order: 3;
     align-self: stretch;
+    position: relative;
 }
 
 .data-cell.followup-cell {
@@ -443,6 +444,38 @@
     color: #191919 !important;
 }
 
+/* Renewal */
+.stage-badge[data-status="Renewal"] {
+    background: #C8F4E8 !important;
+}
+.stage-label[data-status="Renewal"] {
+    color: #006B54 !important;
+}
+
+/* Written (Sold) */
+.stage-badge[data-status="Written (Sold)"] {
+    background: #D4FAD4 !important;
+}
+.stage-label[data-status="Written (Sold)"] {
+    color: #0A5E0E !important;
+}
+
+/* Not Written (Not Sold) */
+.stage-badge[data-status="Not Written (Not Sold)"] {
+    background: #FFE5E5 !important;
+}
+.stage-label[data-status="Not Written (Not Sold)"] {
+    color: #B91C1C !important;
+}
+
+/* Flat Cancelled */
+.stage-badge[data-status="Flat Cancelled"] {
+    background: #F3F4F6 !important;
+}
+.stage-label[data-status="Flat Cancelled"] {
+    color: #6B7280 !important;
+}
+
 /* Premium */
 .premium-amount {
     font-family: 'Archivo', Arial, sans-serif;
@@ -454,10 +487,22 @@
 }
 
 .trending-up {
+    position: absolute;
+    left: 4.17%;
+    right: 4.17%;
+    top: 25%;
+    bottom: 25%;
+    border: 1.5px solid #D1412A;
     color: #D1412A;
 }
 
 .trending-down {
+    position: absolute;
+    left: 4.17%;
+    right: 4.17%;
+    top: 25%;
+    bottom: 25%;
+    border: 1.5px solid #58C070;
     color: #58C070;
 }
 
@@ -467,7 +512,7 @@
     font-weight: 500;
     font-size: 11px;
     line-height: 16px;
-    color: #D1412A;
+    color: #0A5E0E; /* Green for positive values */
 }
 
 .percentage-down {
@@ -476,7 +521,7 @@
     font-weight: 500;
     font-size: 11px;
     line-height: 16px;
-    color: #0A5E0E;
+    color: #D1412A; /* Red for negative values */
 }
 
 /* Follow-up Info */

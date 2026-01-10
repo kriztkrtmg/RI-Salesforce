@@ -26,13 +26,21 @@
                         <select 
                             name="stageFilter"
                             onchange={handleStageChange}
+                            value=""
                             class="custom-select">
-                            <option value="">All Stages</option>
+                            <option value="">Select Stage</option>
                             <template for:each={stageOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
                     </div>
+                    <template if:true={selectedStagePills.length}>
+                        <lightning-pill-container
+                            items={selectedStagePills}
+                            onitemremove={handleRemoveStage}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
                 </div>
 
                 <!-- Risk Flag Filter -->
@@ -42,13 +50,21 @@
                         <select 
                             name="riskFlagFilter"
                             onchange={handleRiskFlagChange}
+                            value=""
                             class="custom-select">
-                            <option value="">All</option>
+                            <option value="">Select Risk Flag</option>
                             <template for:each={riskFlagOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
                     </div>
+                    <template if:true={selectedRiskFlagPills.length}>
+                        <lightning-pill-container
+                            items={selectedRiskFlagPills}
+                            onitemremove={handleRemoveRiskFlag}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
                 </div>
 
                 <!-- Due Bucket -->
@@ -67,16 +83,10 @@
                             <input type="checkbox" class="checkbox-input" checked={isFutureDueChecked} onchange={handleFutureDueChange} />
                             <span class="checkbox-text">Future Due</span>
                         </label>
-                    </div>
-                </div>
-
-                <!-- Renewal Quote Available -->
-                <div class="filter-group">
-                    <label class="filter-label">Renewal Quote Available</label>
-                    <div class="button-group">
-                        <button class={isRenewalQuoteAll} data-value="All" onclick={handleRenewalQuoteChange}>All</button>
-                        <button class={isRenewalQuoteYes} data-value="Yes" onclick={handleRenewalQuoteChange}>Yes</button>
-                        <button class={isRenewalQuoteNo} data-value="No" onclick={handleRenewalQuoteChange}>No</button>
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="checkbox-input" checked={isRenewedChecked} onchange={handleRenewedChange} />
+                            <span class="checkbox-text">Renewed</span>
+                        </label>
                     </div>
                 </div>
 
@@ -102,13 +112,21 @@
                         <select 
                             name="billingTypeFilter"
                             onchange={handleBillingTypeChange}
+                            value=""
                             class="custom-select">
-                            <option value="">Direct</option>
+                            <option value="">Select Billing Type</option>
                             <template for:each={billingTypeOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
                     </div>
+                    <template if:true={selectedBillingTypePills.length}>
+                        <lightning-pill-container
+                            items={selectedBillingTypePills}
+                            onitemremove={handleRemoveBillingType}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
                 </div>
 
                 <!-- Customer Tier -->
@@ -118,13 +136,21 @@
                         <select 
                             name="customerTierFilter"
                             onchange={handleCustomerTierChange}
+                            value=""
                             class="custom-select">
-                            <option value="">All Tiers</option>
+                            <option value="">Select Customer Tier</option>
                             <template for:each={customerTierOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
                     </div>
+                    <template if:true={selectedCustomerTierPills.length}>
+                        <lightning-pill-container
+                            items={selectedCustomerTierPills}
+                            onitemremove={handleRemoveCustomerTier}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
                 </div>
 
                 <!-- More Filters Content (merged into Quick Filters) -->
@@ -133,14 +159,25 @@
                     <span class="heading-text">MORE FILTERS</span>
                 </div>
                 <!-- Downloadable Carrier -->
-                    <div class="filter-group">
-                        <label class="filter-label">Downloadable Carrier</label>
-                        <div class="button-group">
-                            <button class={isDownloadableCarrierAll} data-value="All" onclick={handleDownloadableCarrierChange}>All</button>
-                            <button class={isDownloadableCarrierYes} data-value="Yes" onclick={handleDownloadableCarrierChange}>Yes</button>
-                            <button class={isDownloadableCarrierNo} data-value="No" onclick={handleDownloadableCarrierChange}>No</button>
-                        </div>
+                <div class="filter-group">
+                    <label class="filter-label">Downloadable Carrier</label>
+                    <div class="button-group">
+                        <button type="button" class={downloadableCarrierButtonClassAll} data-value="All" onclick={handleDownloadableCarrierChange}>All</button>
+                        <button type="button" class={downloadableCarrierButtonClassYes} data-value="Yes" onclick={handleDownloadableCarrierChange}>Yes</button>
+                        <button type="button" class={downloadableCarrierButtonClassNo} data-value="No" onclick={handleDownloadableCarrierChange}>No</button>
                     </div>
+                </div>
+
+                <!-- House Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">House</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="checkbox-input" checked={isHouseChecked} onchange={handleHouseChange} />
+                            <span class="checkbox-text">House</span>
+                        </label>
+                    </div>
+                </div>
 
                     <!-- Date Filters -->
                     <div class="date-filters-group">
@@ -170,19 +207,46 @@
                     <!-- Lookup Fields -->
                     <div class="lookup-fields-group">
                         <!-- Billing Company -->
-                        <div class="lookup-field">
-                            <div class="lookup-input-container">
-                                <lightning-icon icon-name="utility:search" size="x-small" class="lookup-icon"></lightning-icon>
-                                <span class="lookup-label">Billing Company</span>
-                            </div>
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="billingCompanyPicker"
+                                name="billingCompanyFilter"
+                                label="Billing Company"
+                                placeholder="Search Billing Companies..."
+                                object-api-name="Account"
+                                onchange={handleBillingCompanyChange}
+                                filter={billingCompanyFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedBillingCompanies.length}>
+                                <lightning-pill-container
+                                    items={selectedBillingCompanies}
+                                    onitemremove={handleRemoveBillingCompany}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
                         </div>
 
                         <!-- Branch -->
-                        <div class="lookup-field">
-                            <div class="lookup-input-container">
-                                <lightning-icon icon-name="utility:table" size="x-small" class="lookup-icon"></lightning-icon>
-                                <span class="lookup-label">Branch</span>
-                            </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Branch</label>
+                            <select 
+                                name="branchFilter"
+                                onchange={handleBranchChange}
+                                value=""
+                                class="custom-select">
+                                <option value="">Select Branch</option>
+                                <template for:each={branchOptions} for:item="option">
+                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                </template>
+                            </select>
+                            <template if:true={selectedBranchPills.length}>
+                                <lightning-pill-container
+                                    items={selectedBranchPills}
+                                    onitemremove={handleRemoveBranch}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
                         </div>
 
                         <!-- Department -->
@@ -191,12 +255,20 @@
                             <select 
                                 name="departmentFilter"
                                 onchange={handleDepartmentChange}
+                                value=""
                                 class="custom-select">
                                 <option value="">Select Department</option>
                                 <template for:each={departmentOptions} for:item="option">
                                     <option key={option.value} value={option.value}>{option.label}</option>
                                 </template>
                             </select>
+                            <template if:true={selectedDepartmentPills.length}>
+                                <lightning-pill-container
+                                    items={selectedDepartmentPills}
+                                    onitemremove={handleRemoveDepartment}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
                         </div>
 
                         <!-- Line of Business -->
@@ -205,39 +277,86 @@
                             <select 
                                 name="lobFilter"
                                 onchange={handleLobChange}
+                                value=""
                                 class="custom-select">
                                 <option value="">Select Line of Business</option>
                                 <template for:each={lobOptions} for:item="option">
                                     <option key={option.value} value={option.value}>{option.label}</option>
                                 </template>
                             </select>
+                            <template if:true={selectedLobPills.length}>
+                                <lightning-pill-container
+                                    items={selectedLobPills}
+                                    onitemremove={handleRemoveLob}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
                         </div>
                     </div>
 
                     <!-- User Lookup Fields -->
                     <div class="lookup-fields-group">
                         <!-- Primary Producer -->
-                        <div class="lookup-field">
-                            <div class="lookup-input-container">
-                                <lightning-icon icon-name="utility:user" size="x-small" class="lookup-icon"></lightning-icon>
-                                <span class="lookup-label">Primary Producer</span>
-                            </div>
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="primaryProducerPicker"
+                                name="primaryProducerFilter"
+                                label="Primary Producer"
+                                placeholder="Search Primary Producers..."
+                                object-api-name="User"
+                                onchange={handlePrimaryProducerChange}
+                                filter={primaryProducerFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedProducers.length}>
+                                <lightning-pill-container
+                                    items={selectedProducers}
+                                    onitemremove={handleRemoveProducer}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
                         </div>
 
                         <!-- Account Manager -->
-                        <div class="lookup-field">
-                            <div class="lookup-input-container">
-                                <lightning-icon icon-name="utility:user" size="x-small" class="lookup-icon"></lightning-icon>
-                                <span class="lookup-label">Account Manager</span>
-                            </div>
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="accountManagerPicker"
+                                name="accountManagerFilter"
+                                label="Account Manager"
+                                placeholder="Search Account Managers..."
+                                object-api-name="User"
+                                onchange={handleAccountManagerChange}
+                                filter={accountManagerFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedAccountManagers.length}>
+                                <lightning-pill-container
+                                    items={selectedAccountManagers}
+                                    onitemremove={handleRemoveAccountManager}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
                         </div>
 
                         <!-- Customer Service Rep -->
-                        <div class="lookup-field">
-                            <div class="lookup-input-container">
-                                <lightning-icon icon-name="utility:groups" size="x-small" class="lookup-icon"></lightning-icon>
-                                <span class="lookup-label">Customer Service Rep</span>
-                            </div>
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="csrPicker"
+                                name="csrFilter"
+                                label="Customer Service Rep"
+                                placeholder="Search CSRs..."
+                                object-api-name="User"
+                                onchange={handleCSRChange}
+                                filter={csrFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedCSRs.length}>
+                                <lightning-pill-container
+                                    items={selectedCSRs}
+                                    onitemremove={handleRemoveCSR}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
                         </div>
                     </div>
                 </div>
