@@ -45,8 +45,8 @@ export default class Ri_customRenewalTable extends LightningElement {
                 showPremiumIncrease: policy.premiumIncrease && parseFloat(policy.premiumIncrease) !== 0,
                 formattedPremiumIncrease: policy.premiumIncrease ? `${policy.premiumIncrease}%` : '',
                 premiumIncreaseClass: this.getPremiumIncreaseClass(policy.premiumIncrease),
-                trendingIconName: this.getTrendingIconName(policy.premiumIncrease),
                 trendingIconClass: this.getTrendingIconClass(policy.premiumIncrease),
+                isTrendingUp: this.getIsTrendingUp(policy.premiumIncrease),
                 stageClass: this.getStageClass(status)
             };
         });
@@ -87,18 +87,18 @@ export default class Ri_customRenewalTable extends LightningElement {
         return value >= 0 ? 'percentage-up' : 'percentage-down';
     }
 
-    getTrendingIconName(premiumIncrease) {
-        if (!premiumIncrease) return 'utility:trending_up';
-        const value = parseFloat(premiumIncrease);
-        // Positive values use trending_up (red), negative use trending_down (green)
-        return value >= 0 ? 'utility:trending_up' : 'utility:trending_down';
-    }
-
     getTrendingIconClass(premiumIncrease) {
-        if (!premiumIncrease) return 'trending-up';
+        if (!premiumIncrease) return 'trending-icon trending-up';
         const value = parseFloat(premiumIncrease);
         // Positive values use trending-up (red), negative use trending-down (green)
-        return value >= 0 ? 'trending-up' : 'trending-down';
+        return value >= 0 ? 'trending-icon trending-up' : 'trending-icon trending-down';
+    }
+
+    getIsTrendingUp(premiumIncrease) {
+        if (!premiumIncrease) return true;
+        const value = parseFloat(premiumIncrease);
+        // Positive values show up arrow, negative show down arrow
+        return value >= 0;
     }
 
     formatCurrency(value) {

@@ -20,6 +20,7 @@ export default class Ri_quickFilter extends LightningElement {
     @track localFilters = {};
     
     _filters = {};
+    _initialFilterState = null; // Store initial state to compare changes
     
     @api 
     get filters() {
@@ -35,6 +36,8 @@ export default class Ri_quickFilter extends LightningElement {
         if (value && Object.keys(value).length > 0) {
             console.log('🔵 [FILTER DEBUG] QuickFilter filters setter - Calling resetLocalFilters');
             this.resetLocalFilters();
+            // Capture initial state after reset
+            this.captureInitialState();
             console.log('🔵 [FILTER DEBUG] QuickFilter filters setter - localFilters after reset:', JSON.stringify(this.localFilters, null, 2));
         }
     }
@@ -67,6 +70,11 @@ export default class Ri_quickFilter extends LightningElement {
         // Only reset localFilters if filters are already available (setter will handle updates)
         if (this._filters && Object.keys(this._filters).length > 0) {
         this.resetLocalFilters();
+            // Capture initial state after reset
+            this.captureInitialState();
+        } else {
+            // If no filters provided, capture initial empty state
+            this.captureInitialState();
         }
     }
 
@@ -446,6 +454,59 @@ export default class Ri_quickFilter extends LightningElement {
                 csrFilter: []
             };
         }
+    }
+
+    // Capture initial filter state for comparison
+    captureInitialState() {
+        this._initialFilterState = {
+            localFilters: JSON.parse(JSON.stringify(this.localFilters)),
+            selectedBillingCompanies: JSON.parse(JSON.stringify(this.selectedBillingCompanies)),
+            selectedProducers: JSON.parse(JSON.stringify(this.selectedProducers)),
+            selectedAccountManagers: JSON.parse(JSON.stringify(this.selectedAccountManagers)),
+            selectedCSRs: JSON.parse(JSON.stringify(this.selectedCSRs))
+        };
+        console.log('🟢 [FILTER DEBUG] Captured initial state:', JSON.stringify(this._initialFilterState, null, 2));
+    }
+
+    // Check if filters have changed from initial state
+    get hasFilterChanges() {
+        if (!this._initialFilterState) {
+            // If no initial state captured yet, disable apply (filters are being loaded)
+            return false;
+        }
+
+        // Compare localFilters
+        const currentLocalFilters = JSON.stringify(this.localFilters);
+        const initialLocalFilters = JSON.stringify(this._initialFilterState.localFilters);
+        
+        // Compare selected arrays for lookup fields
+        const currentSelected = {
+            billingCompanies: JSON.stringify(this.selectedBillingCompanies),
+            producers: JSON.stringify(this.selectedProducers),
+            accountManagers: JSON.stringify(this.selectedAccountManagers),
+            csrs: JSON.stringify(this.selectedCSRs)
+        };
+        
+        const initialSelected = {
+            billingCompanies: JSON.stringify(this._initialFilterState.selectedBillingCompanies),
+            producers: JSON.stringify(this._initialFilterState.selectedProducers),
+            accountManagers: JSON.stringify(this._initialFilterState.selectedAccountManagers),
+            csrs: JSON.stringify(this._initialFilterState.selectedCSRs)
+        };
+
+        const hasChanges = currentLocalFilters !== initialLocalFilters ||
+            currentSelected.billingCompanies !== initialSelected.billingCompanies ||
+            currentSelected.producers !== initialSelected.producers ||
+            currentSelected.accountManagers !== initialSelected.accountManagers ||
+            currentSelected.csrs !== initialSelected.csrs;
+
+        console.log('🟡 [FILTER DEBUG] hasFilterChanges:', hasChanges);
+        return hasChanges;
+    }
+
+    // Getter for Apply button disabled state
+    get isApplyButtonDisabled() {
+        return !this.hasFilterChanges;
     }
 
     // Getters for selected values (for display)
@@ -1171,6 +1232,12 @@ export default class Ri_quickFilter extends LightningElement {
         this.dispatchEvent(new CustomEvent('filterchange', {
             detail: filters
         }));
+        
+        // After applying filters, capture the new state as initial state
+        // This ensures the Apply button is disabled until new changes are made
+        setTimeout(() => {
+            this.captureInitialState();
+        }, 100);
     }
 
     handleResetFilters() {

@@ -10,11 +10,7 @@
         <template for:each={counterCards} for:item="card">
             <div class="counter-card" key={card.type}>
                 <div class="icon-wrapper" style={card.iconStyle}>
-                    <lightning-icon 
-                        icon-name={card.icon} 
-                        size="small"
-                        class="card-icon">
-                    </lightning-icon>
+                    <div class="card-icon"></div>
                 </div>
                 <div class="card-content">
                     <div class="card-label">{card.label}</div>

@@ -47,6 +47,23 @@
     flex: none;
 }
 
+/* Card Icon */
+.card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+}
+
+.card-icon svg {
+    width: auto;
+    height: auto;
+    max-width: 23px;
+    max-height: 23px;
+    display: block;
+}
+
 /* Icon colors based on card position */
 .counter-card:nth-child(1) .icon-wrapper {
     background: #FCF2CF; /* Gold Crayola/100 */
