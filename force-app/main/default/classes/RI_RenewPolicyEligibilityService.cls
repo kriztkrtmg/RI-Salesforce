@@ -15,26 +15,11 @@ public class RI_RenewPolicyEligibilityService {
      * @return Boolean true if the policy is eligible for renewal, false otherwise
      */
     public Boolean isEligibleForRenewal(VRNA__Policy__c policy) {
-        try {
-            Integer daysUntilExpired = getDaysUntilExpired(policy);
-            String department = policy.VRNA__Department__c;
+        Integer daysUntilExpired = getDaysUntilExpired(policy);
+        String department = policy.VRNA__Department__c;
 
-            Boolean isPersonalBenefits = isPersonalBenefitsEligible(department, daysUntilExpired);
-            Boolean isCommercialTrucking = isCommercialTruckingEligible(department, daysUntilExpired);
-            Boolean isEligible = isPersonalBenefits || isCommercialTrucking;
-
-            return isEligible;
-        } catch (Exception e) {
-            Logger.error(
-                'RI_RenewPolicyEligibilityService.isEligibleForRenewal() - Failed to check eligibility for policy ' +
-                    policy.Id +
-                    '. Error: ' +
-                    e.getMessage() +
-                    ', Stack Trace: ' +
-                    e.getStackTraceString()
-            );
-            return false;
-        }
+        return isPersonalBenefitsEligible(department, daysUntilExpired) ||
+            isCommercialTruckingEligible(department, daysUntilExpired);
     }
 
     /**
