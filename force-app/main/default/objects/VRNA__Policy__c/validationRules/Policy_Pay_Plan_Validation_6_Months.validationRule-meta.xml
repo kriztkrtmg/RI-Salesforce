@@ -5,6 +5,7 @@
     <description
     >If the Policy tenure (Effective date – Expiration date) is 6 months and the user tries to save with a Pay Plan other than Full Payment, 2 Pay, 3 Pay, 4 Pay, 5 Pay, Monthly Pay show the validation</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     OR(
        CONTAINS(RecordType.Name, &quot;Prospective&quot;),
        CONTAINS(RecordType.Name, &quot;Written&quot;)

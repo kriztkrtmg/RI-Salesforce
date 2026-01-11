@@ -4,6 +4,7 @@
     <active>true</active>
     <description>Make Pay Plan default to  Full Payment  if Amount Collected  = Initial Premium Amount</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     OR(
        CONTAINS(RecordType.Name, &quot;Prospective&quot;),
        CONTAINS(RecordType.Name, &quot;Written&quot;)

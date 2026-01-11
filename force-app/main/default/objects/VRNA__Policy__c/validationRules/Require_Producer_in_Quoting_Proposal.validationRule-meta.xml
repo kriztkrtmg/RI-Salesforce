@@ -6,8 +6,7 @@
     >This validation rule requires primary producer on the Prospective/Remarket policy for quoting and proposal status.</description>
     <errorConditionFormula>AND(
     OR(
-        ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;)
     ),
     ISBLANK(VRNA__Primary_Producer__c),
