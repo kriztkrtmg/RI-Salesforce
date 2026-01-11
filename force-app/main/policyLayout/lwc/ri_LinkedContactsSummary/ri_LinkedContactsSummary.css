@@ -1,0 +1,38 @@
+/* Contacts Container */
+.contacts-container {
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* Contacts Body */
+.contacts-body {
+    padding: 16px 15px 0px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Contact Item */
+.contacts-body .slds-box {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 12px;
+    background: #FFFFFF;
+}
+
+/* Empty State */
+.contacts-body .slds-text-color_weak {
+    color: #6B7280;
+    font-size: 14px;
+    padding: 16px 0;
+}
+
+/* Error State */
+.contacts-body .slds-text-color_error {
+    color: #C23934;
+    font-size: 14px;
+    padding: 16px 0;
+}
+
