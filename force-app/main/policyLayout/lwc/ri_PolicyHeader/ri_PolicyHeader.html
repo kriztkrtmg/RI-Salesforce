@@ -327,7 +327,7 @@
             </div>
 
             <div class="detail-item">
-                <div class="detail-label">Tier</div>
+                <div class="detail-label">Account Tier</div>
                 <div class="detail-value">
                     <lightning-icon icon-name="utility:fallback" size="x-small"></lightning-icon>
                     <span class="tier-value">{tier}</span>
@@ -335,7 +335,7 @@
             </div>
 
             <div class="detail-item">
-                <div class="detail-label">Type</div>
+                <div class="detail-label">Policy Type</div>
                 <div class="detail-value">{recordType}</div>
             </div>
 
@@ -350,20 +350,105 @@
                 </div>
             </div>
 
-            <div class="detail-item">
-                <div class="detail-label">Customer Since</div>
-                <div class="detail-value">{customerSince}</div>
-            </div>
+            <!-- Prospective Record Type Fields -->
+            <template if:true={isProspective}>
+                <!-- Account Creation Date (if no effective date) -->
+                <template if:true={showAccountCreationDate}>
+                    <div class="detail-item">
+                        <div class="detail-label">Account Creation Date</div>
+                        <div class="detail-value">{accountCreationDate}</div>
+                    </div>
+                </template>
 
-            <div class="detail-item">
-                <div class="detail-label">Initial Premium</div>
-                <div class="detail-value premium-value">{annualizedPremium}</div>
-            </div>
+                <!-- Days to Effective (if effective date exists) -->
+                <template if:true={showDaysToEffective}>
+                    <div class="detail-item">
+                        <div class="detail-label">Days to Effective</div>
+                        <div class="detail-value">{formattedDaysToEffective}</div>
+                    </div>
+                </template>
 
-            <div class="detail-item">
-                <div class="detail-label">{policiesLabel}</div>
-                <div class="detail-value">{policiesDisplayValue}</div>
-            </div>
+                <!-- Days to Next Follow-Up (if status is Not Written (Not Sold)) -->
+                <template if:true={showDaysToNextFollowUp}>
+                    <div class="detail-item">
+                        <div class="detail-label">Days to Next Follow-Up</div>
+                        <div class="detail-value">{formattedDaysToNextFollowUp}</div>
+                    </div>
+                </template>
+
+                <!-- Target Premium / Account Value -->
+                <div class="detail-item">
+                    <div class="detail-label">Target Premium | Acc. Value</div>
+                    <div class="detail-value premium-value">{targetPremiumDisplay}</div>
+                </div>
+
+            </template>
+
+            <!-- Remarket Record Type Fields -->
+            <template if:true={isRemarket}>
+                <!-- Customer Since -->
+                <template if:true={showCustomerSinceRemarket}>
+                    <div class="detail-item">
+                        <div class="detail-label">Customer Since</div>
+                        <div class="detail-value">{customerSinceRemarket}</div>
+                    </div>
+                </template>
+
+                <!-- Days to Expire (based on prior expired policy) -->
+                <template if:true={showDaysToExpireRemarket}>
+                    <div class="detail-item">
+                        <div class="detail-label">Days to Expire</div>
+                        <div class="detail-value">{formattedDaysToExpireRemarket}</div>
+                    </div>
+                </template>
+
+                <!-- Target Premium | Account Value -->
+                <div class="detail-item">
+                    <div class="detail-label">Target Premium | Acc. Value</div>
+                    <div class="detail-value premium-value">{targetPremiumDisplay}</div>
+                </div>
+            </template>
+
+            <!-- Written Record Type Fields -->
+            <template if:true={isWritten}>
+                <!-- Customer Since -->
+                <template if:true={customerSince}>
+                    <div class="detail-item">
+                        <div class="detail-label">Customer Since</div>
+                        <div class="detail-value">{customerSince}</div>
+                    </div>
+                </template>
+
+                <!-- Days to Expire (if status not in cancellation statuses) -->
+                <template if:true={showDaysToExpireWritten}>
+                    <div class="detail-item">
+                        <div class="detail-label">Days to Expire</div>
+                        <div class="detail-value">{formattedDaysToExpireWritten}</div>
+                    </div>
+                </template>
+
+                <!-- Days to Cancel (if status is Pending Cancellation) -->
+                <template if:true={showDaysToCancel}>
+                    <div class="detail-item">
+                        <div class="detail-label">Days to Cancel</div>
+                        <div class="detail-value">{formattedDaysToCancel}</div>
+                    </div>
+                </template>
+
+                <!-- Days Since Cancellation (if status is Cancelled or Flat Cancelled) -->
+                <template if:true={showDaysSinceCancellation}>
+                    <div class="detail-item">
+                        <div class="detail-label">Days Since Cancellation</div>
+                        <div class="detail-value">{formattedDaysSinceCancellation}</div>
+                    </div>
+                </template>
+
+                <!-- Initial Premium Amount / Account Value -->
+                <div class="detail-item">
+                    <div class="detail-label">Initial Premium Amount | Acc. Value</div>
+                    <div class="detail-value premium-value">{initialPremiumDisplay}</div>
+                </div>
+            </template>
         </div>
     </div>
 

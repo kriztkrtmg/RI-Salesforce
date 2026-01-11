@@ -30,6 +30,8 @@ import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expi
 import BILLING_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Type__c';
 import BILLING_FREQUENCY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Frequency__c';
 import NEXT_X_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Next_X_Date__c';
+import TARGET_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Target_Premium__c';
+import CANCELLATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Cancellation_Date__c';
 
 // Account fields
 import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
@@ -53,6 +55,7 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Account__r.Partner__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__r.Name',
     'VRNA__Policy__c.VRNA__Account__r.RecordType.Name',
+    'VRNA__Policy__c.VRNA__Account__r.CreatedDate',
     'VRNA__Policy__c.RecordType.Name',
     'VRNA__Policy__c.Risk_Address__Street__s',
     BILLING_TYPE_FIELD,
@@ -64,7 +67,13 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Billing_Company__c',
     'VRNA__Policy__c.VRNA__Billing_Company__r.Name',
     'VRNA__Policy__c.VRNA__Billing_Company__r.Carrier_Portal_URL__c',
-    NEXT_X_DATE_FIELD
+    NEXT_X_DATE_FIELD,
+    TARGET_PREMIUM_FIELD,
+    CANCELLATION_DATE_FIELD,
+    'VRNA__Policy__c.Policy_Follow_Up_Date__c',
+    'VRNA__Policy__c.VRNA__Annualized_Premium__c',
+    'VRNA__Policy__c.VRNA__Prior_Expired_Policy__c',
+    'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c'
 ];
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
@@ -349,6 +358,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get customerSince() {
+        // Only show for Written record type
+        if (!this.isWritten) {
+            return '';
+        }
+
         // Check if account is in Suspect/Prospect status
         // These record types should have blank "Customer Since" field:
         // - Individual Account - Suspect / Prospect
@@ -377,9 +391,288 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return '';
     }
 
+    // Helper method to calculate days between two dates
+    calculateDaysBetween(date1, date2) {
+        if (!date1 || !date2) {
+            return null;
+        }
+        const d1 = new Date(date1);
+        const d2 = new Date(date2);
+        // Set time to midnight for accurate day calculation
+        d1.setHours(0, 0, 0, 0);
+        d2.setHours(0, 0, 0, 0);
+        const diffTime = d2 - d1;
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        return diffDays;
+    }
+
+    // Helper method to format days with "Overdue" suffix if negative
+    formatDaysWithOverdue(days) {
+        if (days === null || days === undefined) {
+            return '';
+        }
+        const absDays = Math.abs(days);
+        if (days < 0) {
+            return `${absDays} Days Overdue`;
+        }
+        return `${absDays} Days`;
+    }
+
+    // Helper method to calculate account value (total written premium)
+    getAccountValue() {
+        if (!this.accountPolicies?.length) {
+            return 0;
+        }
+
+        let totalPremium = 0;
+        for (const policy of this.accountPolicies) {
+            // Only count active policies
+            if (policy.Active_Policy__c === true) {
+                const initialPremium = policy.VRNA__Initial_Premium_Amount__c || 0;
+                totalPremium += initialPremium;
+            }
+        }
+        return totalPremium;
+    }
+
     get annualizedPremium() {
         const initialPremium = getFieldValue(this.policyRecord, INITIAL_PREMIUM_FIELD);
         return initialPremium ? `$${initialPremium.toLocaleString()}` : '$0';
+    }
+
+    // ==================== PROSPECTIVE RECORD TYPE GETTERS ====================
+    get accountCreationDate() {
+        if (!this.isProspective) {
+            return '';
+        }
+        const createdDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.CreatedDate?.value;
+        if (createdDate) {
+            const date = new Date(createdDate);
+            const month = date.toLocaleString('en-US', { month: 'short' });
+            const day = date.getDate();
+            const year = date.getFullYear();
+            return `${month} ${day}, ${year}`;
+        }
+        return '';
+    }
+
+    get daysToEffective() {
+        if (!this.isProspective) {
+            return null;
+        }
+        const effectiveDate = getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        if (effectiveDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return this.calculateDaysBetween(today, effectiveDate);
+        }
+        return null;
+    }
+
+    get showAccountCreationDate() {
+        return this.isProspective && !getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+    }
+
+    get showDaysToEffective() {
+        return this.isProspective && !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+    }
+
+    get targetPremium() {
+        if (!this.isProspective && !this.isRemarket) {
+            return null;
+        }
+        return getFieldValue(this.policyRecord, TARGET_PREMIUM_FIELD);
+    }
+
+    get accountValue() {
+        const totalPremium = this.getAccountValue();
+        return totalPremium;
+    }
+
+    get targetPremiumDisplay() {
+        if (!this.isProspective && !this.isRemarket) {
+            return '';
+        }
+        const target = this.targetPremium || 0;
+        const accountVal = this.accountValue || 0;
+        return `$${target.toLocaleString()} | $${accountVal.toLocaleString()}`;
+    }
+
+    get daysToNextFollowUp() {
+        if (!this.isProspective || this.status !== 'Not Written (Not Sold)') {
+            return null;
+        }
+        const followUpDate = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Policy_Follow_Up_Date__c');
+        if (followUpDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return this.calculateDaysBetween(today, followUpDate);
+        }
+        return null;
+    }
+
+    get showDaysToNextFollowUp() {
+        return this.isProspective && this.status === 'Not Written (Not Sold)' && 
+               !!getFieldValue(this.policyRecord, 'VRNA__Policy__c.Policy_Follow_Up_Date__c');
+    }
+
+    get formattedDaysToEffective() {
+        const days = this.daysToEffective;
+        return days !== null && days !== undefined ? this.formatDaysWithOverdue(days) : '';
+    }
+
+    get formattedDaysToNextFollowUp() {
+        const days = this.daysToNextFollowUp;
+        return days !== null && days !== undefined ? this.formatDaysWithOverdue(days) : '';
+    }
+
+    // ==================== REMARKET RECORD TYPE GETTERS ====================
+    get customerSinceRemarket() {
+        if (!this.isRemarket) {
+            return '';
+        }
+        // Use account's first policy written date (same as Written record type)
+        const accountRecordTypeName = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.RecordType?.value?.fields?.Name?.value || '';
+        const isSuspectOrProspect = accountRecordTypeName && (
+            accountRecordTypeName === 'Individual Account - Suspect / Prospect' ||
+            accountRecordTypeName === 'Business Account - Suspect / Prospect'
+        );
+
+        if (isSuspectOrProspect) {
+            return '';
+        }
+
+        const firstPolicyDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.VRNA__Date_First_Policy_Written__c?.value;
+        if (firstPolicyDate) {
+            const date = new Date(firstPolicyDate);
+            const month = date.toLocaleString('en-US', { month: 'short' });
+            const day = date.getDate();
+            const year = date.getFullYear();
+            return `${month} ${day}, ${year}`;
+        }
+        return '';
+    }
+
+    get showCustomerSinceRemarket() {
+        return this.isRemarket && !!this.customerSinceRemarket;
+    }
+
+    get daysToExpireRemarket() {
+        if (!this.isRemarket) {
+            return null;
+        }
+        // Use prior expired policy's expiration date
+        const priorExpiredPolicyExpirationDate = this.policyRecord?.fields?.VRNA__Prior_Expired_Policy__r?.value?.fields?.VRNA__Expiration_Date__c?.value;
+        if (priorExpiredPolicyExpirationDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return this.calculateDaysBetween(today, priorExpiredPolicyExpirationDate);
+        }
+        return null;
+    }
+
+    get showDaysToExpireRemarket() {
+        return this.isRemarket && !!this.policyRecord?.fields?.VRNA__Prior_Expired_Policy__r?.value?.fields?.VRNA__Expiration_Date__c?.value;
+    }
+
+    get formattedDaysToExpireRemarket() {
+        const days = this.daysToExpireRemarket;
+        return days !== null && days !== undefined ? this.formatDaysWithOverdue(days) : '';
+    }
+
+    // ==================== WRITTEN RECORD TYPE GETTERS ====================
+    get daysToExpireWritten() {
+        if (!this.isWritten) {
+            return null;
+        }
+        const expirationDate = getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD);
+        if (expirationDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return this.calculateDaysBetween(today, expirationDate);
+        }
+        return null;
+    }
+
+    get showDaysToExpireWritten() {
+        if (!this.isWritten) {
+            return false;
+        }
+        const status = this.status;
+        const cancellationStatuses = ['Pending Cancellation', 'Flat Cancelled', 'Cancelled'];
+        return !cancellationStatuses.includes(status) && !!getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD);
+    }
+
+    get daysToCancel() {
+        if (!this.isWritten || this.status !== 'Pending Cancellation') {
+            return null;
+        }
+        const cancellationDate = getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
+        if (cancellationDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return this.calculateDaysBetween(today, cancellationDate);
+        }
+        return null;
+    }
+
+    get showDaysToCancel() {
+        return this.isWritten && this.status === 'Pending Cancellation' && 
+               !!getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
+    }
+
+    get daysSinceCancellation() {
+        if (!this.isWritten) {
+            return null;
+        }
+        const status = this.status;
+        if (status !== 'Cancelled' && status !== 'Flat Cancelled') {
+            return null;
+        }
+        const cancellationDate = getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
+        if (cancellationDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return this.calculateDaysBetween(cancellationDate, today);
+        }
+        return null;
+    }
+
+    get showDaysSinceCancellation() {
+        if (!this.isWritten) {
+            return false;
+        }
+        const status = this.status;
+        return (status === 'Cancelled' || status === 'Flat Cancelled') && 
+               !!getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
+    }
+
+    get initialPremiumAmount() {
+        return getFieldValue(this.policyRecord, INITIAL_PREMIUM_FIELD);
+    }
+
+    get initialPremiumDisplay() {
+        if (!this.isWritten) {
+            return this.annualizedPremium;
+        }
+        const initialPremium = this.initialPremiumAmount || 0;
+        const accountVal = this.accountValue || 0;
+        return `$${initialPremium.toLocaleString()} / $${accountVal.toLocaleString()}`;
+    }
+
+    get formattedDaysToExpireWritten() {
+        const days = this.daysToExpireWritten;
+        return days !== null && days !== undefined ? this.formatDaysWithOverdue(days) : '';
+    }
+
+    get formattedDaysToCancel() {
+        const days = this.daysToCancel;
+        return days !== null && days !== undefined ? this.formatDaysWithOverdue(days) : '';
+    }
+
+    get formattedDaysSinceCancellation() {
+        const days = this.daysSinceCancellation;
+        return days !== null && days !== undefined ? this.formatDaysWithOverdue(days) : '';
     }
 
     get policiesCount() {
@@ -407,31 +700,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get policiesLabel() {
-        // If there are any prospective policies, show "Opportunities"
-        // If there are written/remarket policies, show "Policies"
-        const hasProspective = this.opportunitiesCount > 0;
-        const hasWritten = this.policiesCount > 0;
-
-        if (hasProspective && hasWritten) {
-            return 'Policies | Opportunities';
-        } else if (hasProspective) {
-            return 'Opportunities';
-        } else {
-            return 'Policies';
-        }
+        // Removed from CAO Top Banner per requirements
+        return '';
     }
 
     get policiesDisplayValue() {
-        const hasProspective = this.opportunitiesCount > 0;
-        const hasWritten = this.policiesCount > 0;
-
-        if (hasProspective && hasWritten) {
-            return `${this.policiesCount} | ${this.opportunitiesCount}`;
-        } else if (hasProspective) {
-            return this.opportunitiesCount;
-        } else {
-            return this.policiesCount;
-        }
+        // Removed from CAO Top Banner per requirements
+        return '';
     }
 
     get accountUrl() {
