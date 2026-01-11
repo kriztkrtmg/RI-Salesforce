@@ -52,6 +52,12 @@ public class RI_RenewalPipelineFilterBuilder {
      * @param billingCompanies List of selected billing companies
      * @param conditions List to add the condition to
      */
+    /**
+     * @description Adds billing company filter condition
+     * Filters by the Expiring Policy's Billing Company (Prior_Expired_Policy)
+     * @param billingCompanies List of selected billing companies
+     * @param conditions List to add the condition to
+     */
     private static void addBillingCompanyCondition(
         List<RI_RenewalPipelineExtractorDto.BillingCompanyFilter> billingCompanies,
         List<String> conditions
@@ -61,7 +67,9 @@ public class RI_RenewalPipelineFilterBuilder {
             for (RI_RenewalPipelineExtractorDto.BillingCompanyFilter company : billingCompanies) {
                 companyIds.add('\'' + company.id + '\'');
             }
-            conditions.add('VRNA__Billing_Company__c IN (' + String.join(companyIds, ',') + ')');
+            conditions.add(
+                'VRNA__Prior_Expired_Policy__r.VRNA__Billing_Company__c IN (' + String.join(companyIds, ',') + ')'
+            );
         }
     }
 
@@ -107,12 +115,13 @@ public class RI_RenewalPipelineFilterBuilder {
 
     /**
      * @description Adds house filter condition
+     * Filters by the Expiring Policy's House field (Prior_Expired_Policy)
      * @param isHouse Boolean indicating if house filter is active
      * @param conditions List to add the condition to
      */
     private static void addHouseCondition(Boolean isHouse, List<String> conditions) {
         if (isHouse != null && isHouse) {
-            conditions.add('VRNA__House__c = true');
+            conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__House__c = true');
         }
     }
 
@@ -148,6 +157,7 @@ public class RI_RenewalPipelineFilterBuilder {
 
     /**
      * @description Adds LOB filter condition
+     * Filters by the Expiring Policy's Policy Type (Prior_Expired_Policy)
      * @param lobs List of selected lines of business
      * @param conditions List to add the condition to
      */
@@ -159,12 +169,15 @@ public class RI_RenewalPipelineFilterBuilder {
                 String escapedLob = lob.replace('\'', '\\\'');
                 quotedLobs.add('\'' + escapedLob + '\'');
             }
-            conditions.add('VRNA__Policy_Type__c IN (' + String.join(quotedLobs, ',') + ')');
+            conditions.add(
+                'VRNA__Prior_Expired_Policy__r.VRNA__Policy_Type__c IN (' + String.join(quotedLobs, ',') + ')'
+            );
         }
     }
 
     /**
      * @description Adds branch filter condition
+     * Filters by the Expiring Policy's Branch (Prior_Expired_Policy)
      * @param branches List of selected branches
      * @param conditions List to add the condition to
      */
@@ -178,12 +191,15 @@ public class RI_RenewalPipelineFilterBuilder {
                 String escapedBranch = branch.value.replace('\'', '\\\'');
                 quotedBranches.add('\'' + escapedBranch + '\'');
             }
-            conditions.add('VRNA__Branch__c IN (' + String.join(quotedBranches, ',') + ')');
+            conditions.add(
+                'VRNA__Prior_Expired_Policy__r.VRNA__Branch__c IN (' + String.join(quotedBranches, ',') + ')'
+            );
         }
     }
 
     /**
      * @description Adds department filter condition
+     * Filters by the Expiring Policy's Department (Prior_Expired_Policy)
      * @param departments List of selected departments
      * @param conditions List to add the condition to
      */
@@ -197,12 +213,15 @@ public class RI_RenewalPipelineFilterBuilder {
                 String escapedDepartment = department.value.replace('\'', '\\\'');
                 quotedDepartments.add('\'' + escapedDepartment + '\'');
             }
-            conditions.add('VRNA__Department__c IN (' + String.join(quotedDepartments, ',') + ')');
+            conditions.add(
+                'VRNA__Prior_Expired_Policy__r.VRNA__Department__c IN (' + String.join(quotedDepartments, ',') + ')'
+            );
         }
     }
 
     /**
      * @description Adds CSR filter condition
+     * Filters by the Expiring Policy's Customer Service Representative (Prior_Expired_Policy)
      * @param csrs List of selected CSRs
      * @param conditions List to add the condition to
      */
@@ -212,7 +231,11 @@ public class RI_RenewalPipelineFilterBuilder {
             for (RI_RenewalPipelineExtractorDto.CSRFilter csr : csrs) {
                 quotedIds.add('\'' + csr.id + '\'');
             }
-            conditions.add('Customer_Service_Representative__c IN (' + String.join(quotedIds, ',') + ')');
+            conditions.add(
+                'VRNA__Prior_Expired_Policy__r.Customer_Service_Representative__c IN (' +
+                    String.join(quotedIds, ',') +
+                    ')'
+            );
         }
     }
 }

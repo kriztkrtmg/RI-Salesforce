@@ -115,19 +115,23 @@ public class RI_RenewalPipelineQueryFilters {
             orConditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
         }
 
-        if (riskFilterSet.contains(BILLING_TYPE_DIRECT)) {
-            orConditions.add('VRNA__Billing_Type__c = \'Direct\'');
-        }
-        if (riskFilterSet.contains(BILLING_TYPE_AGENCY_BILL)) {
-            orConditions.add('VRNA__Billing_Type__c = \'Agency\'');
-        }
-        if (riskFilterSet.contains(BILLING_TYPE_BROKER)) {
-            orConditions.add('VRNA__Billing_Type__c = \'Broker\'');
-        }
-
         if (!orConditions.isEmpty()) {
             conditions.add('(' + String.join(orConditions, ' OR ') + ')');
         }
+    }
+
+    /**
+     * @description Adds billing type filter conditions to the SOQL query conditions list
+     * Filters by the Expiring Policy's Billing Type (Prior_Expired_Policy)
+     * @param billingTypeFilters List of selected billing type filter values ('Direct', 'Agency', 'Broker')
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addBillingTypeFilters(List<String> billingTypeFilters, List<String> conditions) {
+        if (isEmpty(billingTypeFilters)) {
+            return;
+        }
+
+        addConditionIfNotEmpty(conditions, 'VRNA__Prior_Expired_Policy__r.VRNA__Billing_Type__c', billingTypeFilters);
     }
 
     /**
@@ -175,6 +179,7 @@ public class RI_RenewalPipelineQueryFilters {
 
     /**
      * @description Adds paymode filter conditions to the SOQL query conditions list
+     * Filters by the Expiring Policy's Payment Mode (Prior_Expired_Policy)
      * @param paymodeFilters List of selected paymode filter values
      * @param conditions List of SOQL conditions to append to
      */
@@ -183,7 +188,7 @@ public class RI_RenewalPipelineQueryFilters {
             return;
         }
 
-        addConditionIfNotEmpty(conditions, 'Pay_Mode__c', paymodeFilters);
+        addConditionIfNotEmpty(conditions, 'VRNA__Prior_Expired_Policy__r.Pay_Mode__c', paymodeFilters);
     }
 
     /**

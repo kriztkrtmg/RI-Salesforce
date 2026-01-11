@@ -44,6 +44,15 @@ public class RI_RenewalPipelineConstants {
         'Remarket_Basic_Benefits'
     };
 
+    public static final List<String> VALID_RECORD_TYPES_FOR_EXPIRING_COUNT = new List<String>{
+        'Remarket_PL',
+        'Remarket_P_C',
+        'Remarket_Basic_Benefits',
+        'Written_PL',
+        'Written_P_and_C',
+        'Written_Basic_Benefits'
+    };
+
     /**
      * @description List of valid LOBs for renewal pipeline
      */
@@ -109,14 +118,28 @@ public class RI_RenewalPipelineConstants {
         'Proposal' => VALID_RECORD_TYPES,
         'Pending' => VALID_RECORD_TYPES,
         'Renewed' => new List<String>{ 'Written_PL', 'Written_P_and_C', 'Written_Basic_Benefits' },
-        'Lost' => new List<String>{
-            'Written_PL',
-            'Written_P_and_C',
-            'Written_Basic_Benefits',
-            'Remarket_PL',
-            'Remarket_P_C',
-            'Remarket_Basic_Benefits'
-        },
+        'Lost' => new List<String>{ 'Remarket_PL', 'Remarket_P_C', 'Remarket_Basic_Benefits' },
         'Non-Renewed' => new List<String>{ 'Written_PL', 'Written_P_and_C' }
+    };
+
+    /**
+     * @description Mapping from Status to Banner Category for counter banner
+     * Pending: Renewal Prep, Pending, Proposal, Quoting, Submission to Carrier(s), Renewal Quote, Policy Review, No Renewal Shell
+     * Renewed: Renewal, New, Pending Cancellation, Rewritten, Non-Renewed
+     * Lost: Not Written (Not Sold), Cancelled, Flat Cancelled, Expired
+     */
+    public static final Map<String, List<String>> BANNER_STATUS_MAP = new Map<String, List<String>>{
+        'Pending' => new List<String>{
+            'Renewal Prep',
+            'Pending',
+            'Proposal',
+            'Quoting',
+            'Submission to Carrier(s)',
+            'Renewal Quote',
+            'Policy Review',
+            'No Renewal Shell'
+        },
+        'Renewed' => new List<String>{ 'Renewal', 'New', 'Pending Cancellation', 'Rewritten', 'Non-Renewed' },
+        'Lost' => new List<String>{ 'Not Written (Not Sold)', 'Cancelled', 'Flat Cancelled', 'Expired' }
     };
 }

@@ -26,10 +26,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             .addSearchFilter(params.searchTerm)
             .addCategoryFilter(category, params.quickFilters);
 
-        // Add quick filters if present
-        if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
-            queryBuilder.addQuickFilters(params.quickFilters, category);
-        }
+        queryBuilder.addQuickFilters(params.quickFilters, category);
 
         // Add new filters
         queryBuilder.addAllFilters(params);
@@ -65,10 +62,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             .addSearchFilter(params.searchTerm)
             .addCategoryFilter(category, params.quickFilters);
 
-        // Add quick filters if present
-        if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
-            queryBuilder.addQuickFilters(params.quickFilters, category);
-        }
+        queryBuilder.addQuickFilters(params.quickFilters, category);
 
         // Add new filters
         queryBuilder.addAllFilters(params);
@@ -104,7 +98,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             // Get stage-based counts
             // Map<String, Integer> stageCounts = getStageCounts(params, hasCustomExpirationDateFilter);
 
-            // Get static counts (not affected by quick filters)
+            // Get static counts (based on status mappings for banner)
             Map<String, Integer> staticCounts = getStaticCounts(params, hasCustomExpirationDateFilter);
 
             // Build final counter data
@@ -113,10 +107,9 @@ public with sharing class RI_RenewalPipelineQueryService {
             counterData.put('renewedPolicies', renewedPolicies);
             counterData.put('expiringLobs', expiringData.get('expiringLobs'));
             counterData.put('expiringPremium', expiringData.get('expiringPremium'));
-            // counterData.put('needsAttention', stageCounts.get('needsAttention'));
-            // counterData.put('late', stageCounts.get('late'));
-            counterData.put('renewed', staticCounts.get('renewed'));
-            counterData.put('lost', staticCounts.get('lost'));
+            counterData.put('needsAttention', staticCounts.get('pending')); // Pending count based on status mapping
+            counterData.put('renewed', staticCounts.get('renewed')); // Renewed count based on status mapping
+            counterData.put('lost', staticCounts.get('lost')); // Lost count based on status mapping
         } catch (Exception e) {
             // Return default values on error
             counterData = getDefaultCounterData();
@@ -139,12 +132,11 @@ public with sharing class RI_RenewalPipelineQueryService {
         totalQueryBuilder.selectCount()
             .fromObject('VRNA__Policy__c')
             .addBaseConditions()
-            .addCategoryFilter('all', null);
+            .addSearchFilter(params != null ? params.searchTerm : null)
+            .addCategoryFilter('all', params != null ? params.quickFilters : null);
 
-        // Add stage filter using constants for record type calculations
-        Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
-        hardcodedQuickFilters.put('Stage', RI_RenewalPipelineConstants.VALID_STATUSES);
-        totalQueryBuilder.addQuickFilters(hardcodedQuickFilters, 'all');
+        // Always call addQuickFilters to ensure superseded condition and record types are applied
+        totalQueryBuilder.addQuickFilters(params != null ? params.quickFilters : null, 'all');
 
         if (params != null) {
             totalQueryBuilder.addAllFilters(params);
@@ -197,26 +189,165 @@ public with sharing class RI_RenewalPipelineQueryService {
     ) {
         Map<String, Object> expiringData = new Map<String, Object>();
 
-        // Get expiring LOBs count - same as total policies count
-        // Integer expiringLobs = getTotalPoliciesCount(params, hasCustomExpirationDateFilter);
-        Integer expiringLobs = totalPoliciesCount;
+        // Get expiring LOBs count - based on expired policy status (from Prior_Expired_Policy)
+        // Expiring count should check status on the expired policy shell, not the superseding policy
+        // IMPORTANT: Expiring count does NOT include the superseded condition
+        List<String> expiringStatuses = new List<String>{ 'Renewed', 'Expired', 'New', 'Rewritten', 'Non-Renewed' };
 
-        // Get expiring premium - sum of premium from total policies
+        QueryBuilder expiringLobsQueryBuilder = new QueryBuilder();
+        expiringLobsQueryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addSearchFilter(params != null ? params.searchTerm : null)
+            .addCategoryFilter('all', params != null ? params.quickFilters : null);
+
+        // Manually apply quick filters (but NOT superseded condition for expiring count)
+        Map<String, List<String>> quickFilters = params != null ? params.quickFilters : null;
+        List<String> tempQuickFilterConditions = new List<String>();
+        Boolean stageFiltersApplied = false;
+
+        if (quickFilters != null && !quickFilters.isEmpty()) {
+            // Apply stage filters if provided
+            List<String> stageFilters = quickFilters.get('Stage');
+            if (stageFilters != null && !stageFilters.isEmpty()) {
+                RI_RenewalPipelineQueryFilters.addStageFilters(stageFilters, tempQuickFilterConditions);
+                stageFiltersApplied = true;
+            }
+
+            // Apply other quick filters
+            RI_RenewalPipelineQueryFilters.addTagFilters(quickFilters.get('Tag'), tempQuickFilterConditions);
+            RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), tempQuickFilterConditions);
+            RI_RenewalPipelineQueryFilters.addRiskFlagFilters(quickFilters.get('Risk Flag'), tempQuickFilterConditions);
+            RI_RenewalPipelineQueryFilters.addDueBucketFilters(
+                quickFilters.get('Due Bucket'),
+                tempQuickFilterConditions
+            );
+            RI_RenewalPipelineQueryFilters.addExpirationDateFilters(
+                quickFilters.get('Expiration Date'),
+                tempQuickFilterConditions
+            );
+            RI_RenewalPipelineQueryFilters.addPaymodeFilters(quickFilters.get('Pay Mode'), tempQuickFilterConditions);
+            RI_RenewalPipelineQueryFilters.addBillingTypeFilters(
+                quickFilters.get('Billing Type'),
+                tempQuickFilterConditions
+            );
+            RI_RenewalPipelineQueryFilters.addDownloadableCarrierFilters(
+                quickFilters.get('Downloadable Carrier'),
+                tempQuickFilterConditions
+            );
+
+            // Add all quick filter conditions to query builder
+            for (String condition : tempQuickFilterConditions) {
+                expiringLobsQueryBuilder.addCustomCondition(condition);
+            }
+        }
+
+        // Add record types only if stage filters were not applied
+        if (!stageFiltersApplied) {
+            expiringLobsQueryBuilder.addCustomCondition(
+                'RecordType.DeveloperName IN (\'' +
+                    String.join(RI_RenewalPipelineConstants.VALID_RECORD_TYPES_FOR_EXPIRING_COUNT, '\',\'') +
+                    '\')'
+            );
+        }
+
+        if (params != null) {
+            expiringLobsQueryBuilder.addAllFilters(params);
+        }
+
+        // Add status filter on expired policy (Prior_Expired_Policy status)
+        if (expiringStatuses != null && !expiringStatuses.isEmpty()) {
+            List<String> quotedStatuses = new List<String>();
+            for (String status : expiringStatuses) {
+                quotedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            expiringLobsQueryBuilder.addCustomCondition(
+                'VRNA__Prior_Expired_Policy__r.VRNA__Status__c IN (' + String.join(quotedStatuses, ',') + ')'
+            );
+        }
+        String expiringLobsQuery = expiringLobsQueryBuilder.build();
+        Integer expiringLobs = Database.countQuery(expiringLobsQuery);
+
+        // Get expiring premium - sum of premium from expired policies
+        // Expiring premium should also check status on the expired policy shell
+        // IMPORTANT: Expiring premium does NOT include the superseded condition
         QueryBuilder expiringPremiumQueryBuilder = new QueryBuilder();
         expiringPremiumQueryBuilder.selectFields(
                 'SUM(VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) totalPremium'
             )
             .fromObject('VRNA__Policy__c')
             .addBaseConditions()
-            .addCategoryFilter('all', null);
+            .addSearchFilter(params != null ? params.searchTerm : null)
+            .addCategoryFilter('all', params != null ? params.quickFilters : null);
 
-        // Add stage filter using constants for record type calculations
-        Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
-        hardcodedQuickFilters.put('Stage', RI_RenewalPipelineConstants.VALID_STATUSES);
-        expiringPremiumQueryBuilder.addQuickFilters(hardcodedQuickFilters, 'all');
+        // Manually apply quick filters (but NOT superseded condition for expiring premium)
+        List<String> tempPremiumQuickFilterConditions = new List<String>();
+        Boolean premiumStageFiltersApplied = false;
+
+        if (quickFilters != null && !quickFilters.isEmpty()) {
+            // Apply stage filters if provided
+            List<String> stageFilters = quickFilters.get('Stage');
+            if (stageFilters != null && !stageFilters.isEmpty()) {
+                RI_RenewalPipelineQueryFilters.addStageFilters(stageFilters, tempPremiumQuickFilterConditions);
+                premiumStageFiltersApplied = true;
+            }
+
+            // Apply other quick filters
+            RI_RenewalPipelineQueryFilters.addTagFilters(quickFilters.get('Tag'), tempPremiumQuickFilterConditions);
+            RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), tempPremiumQuickFilterConditions);
+            RI_RenewalPipelineQueryFilters.addRiskFlagFilters(
+                quickFilters.get('Risk Flag'),
+                tempPremiumQuickFilterConditions
+            );
+            RI_RenewalPipelineQueryFilters.addDueBucketFilters(
+                quickFilters.get('Due Bucket'),
+                tempPremiumQuickFilterConditions
+            );
+            RI_RenewalPipelineQueryFilters.addExpirationDateFilters(
+                quickFilters.get('Expiration Date'),
+                tempPremiumQuickFilterConditions
+            );
+            RI_RenewalPipelineQueryFilters.addPaymodeFilters(
+                quickFilters.get('Pay Mode'),
+                tempPremiumQuickFilterConditions
+            );
+            RI_RenewalPipelineQueryFilters.addBillingTypeFilters(
+                quickFilters.get('Billing Type'),
+                tempPremiumQuickFilterConditions
+            );
+            RI_RenewalPipelineQueryFilters.addDownloadableCarrierFilters(
+                quickFilters.get('Downloadable Carrier'),
+                tempPremiumQuickFilterConditions
+            );
+
+            // Add all quick filter conditions to query builder
+            for (String condition : tempPremiumQuickFilterConditions) {
+                expiringPremiumQueryBuilder.addCustomCondition(condition);
+            }
+        }
+
+        // Add record types only if stage filters were not applied
+        if (!premiumStageFiltersApplied) {
+            expiringPremiumQueryBuilder.addCustomCondition(
+                'RecordType.DeveloperName IN (\'' +
+                    String.join(RI_RenewalPipelineConstants.VALID_RECORD_TYPES_FOR_EXPIRING_COUNT, '\',\'') +
+                    '\')'
+            );
+        }
 
         if (params != null) {
             expiringPremiumQueryBuilder.addAllFilters(params);
+        }
+
+        // Add status filter on expired policy (Prior_Expired_Policy status)
+        if (expiringStatuses != null && !expiringStatuses.isEmpty()) {
+            List<String> quotedStatuses = new List<String>();
+            for (String status : expiringStatuses) {
+                quotedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            expiringPremiumQueryBuilder.addCustomCondition(
+                'VRNA__Prior_Expired_Policy__r.VRNA__Status__c IN (' + String.join(quotedStatuses, ',') + ')'
+            );
         }
 
         String expiringPremiumQuery = expiringPremiumQueryBuilder.build();
@@ -292,48 +423,97 @@ public with sharing class RI_RenewalPipelineQueryService {
         Boolean hasCustomExpirationDateFilter
     ) {
         Map<String, Integer> staticCounts = new Map<String, Integer>();
-        Map<String, List<String>> renewedStageQuickFilters = new Map<String, List<String>>{
-            'Stage' => new List<String>{ 'Renewed' }
-        };
-        Map<String, List<String>> lostStageQuickFilters = new Map<String, List<String>>{
-            'Stage' => new List<String>{ 'Lost' }
-        };
 
-        // Get static Renewed count
+        // Get status lists from banner mapping
+        List<String> renewedStatuses = RI_RenewalPipelineConstants.BANNER_STATUS_MAP.get('Renewed');
+        List<String> lostStatuses = RI_RenewalPipelineConstants.BANNER_STATUS_MAP.get('Lost');
+        List<String> pendingStatuses = RI_RenewalPipelineConstants.BANNER_STATUS_MAP.get('Pending');
+
+        // Get Renewed count - based on status mapping
         QueryBuilder staticRenewedQueryBuilder = new QueryBuilder();
         staticRenewedQueryBuilder.selectCount()
             .fromObject('VRNA__Policy__c')
             .addBaseConditions()
-            .addQuickFilters(renewedStageQuickFilters, 'all')
-            .addCategoryFilter('all', null); // Ensure superseded condition is added
+            .addSearchFilter(params != null ? params.searchTerm : null)
+            .addCategoryFilter('all', params != null ? params.quickFilters : null);
+
+        // Always call addQuickFilters to ensure superseded condition and record types are applied
+        staticRenewedQueryBuilder.addQuickFilters(params != null ? params.quickFilters : null, 'all');
 
         if (params != null) {
             staticRenewedQueryBuilder.addAllFilters(params);
         }
 
-        staticRenewedQueryBuilder.addCustomCondition('VRNA__Status__c = \'Renewal\'');
+        // Add status filter for Renewed category
+        if (renewedStatuses != null && !renewedStatuses.isEmpty()) {
+            List<String> quotedStatuses = new List<String>();
+            for (String status : renewedStatuses) {
+                quotedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            staticRenewedQueryBuilder.addCustomCondition(
+                'VRNA__Status__c IN (' + String.join(quotedStatuses, ',') + ')'
+            );
+        }
         String staticRenewedQuery = staticRenewedQueryBuilder.build();
         Integer staticRenewed = Database.countQuery(staticRenewedQuery);
 
-        // Get static Lost count
+        // Get Lost count - based on status mapping
         QueryBuilder staticLostQueryBuilder = new QueryBuilder();
         staticLostQueryBuilder.selectCount()
             .fromObject('VRNA__Policy__c')
             .addBaseConditions()
-            .addQuickFilters(lostStageQuickFilters, 'all'); // Ensure superseded condition is added
+            .addSearchFilter(params != null ? params.searchTerm : null)
+            .addCategoryFilter('all', params != null ? params.quickFilters : null);
+
+        // Always call addQuickFilters to ensure superseded condition and record types are applied
+        staticLostQueryBuilder.addQuickFilters(params != null ? params.quickFilters : null, 'all');
 
         if (params != null) {
             staticLostQueryBuilder.addAllFilters(params);
         }
 
-        staticLostQueryBuilder.addCustomCondition(
-            '(VRNA__Status__c = \'Not Written (Not Sold)\' OR VRNA__Status__c = \'Flat Cancelled\')'
-        );
+        // Add status filter for Lost category
+        if (lostStatuses != null && !lostStatuses.isEmpty()) {
+            List<String> quotedStatuses = new List<String>();
+            for (String status : lostStatuses) {
+                quotedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            staticLostQueryBuilder.addCustomCondition('VRNA__Status__c IN (' + String.join(quotedStatuses, ',') + ')');
+        }
         String staticLostQuery = staticLostQueryBuilder.build();
         Integer staticLost = Database.countQuery(staticLostQuery);
 
+        // Get Pending count - based on status mapping
+        QueryBuilder staticPendingQueryBuilder = new QueryBuilder();
+        staticPendingQueryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addSearchFilter(params != null ? params.searchTerm : null)
+            .addCategoryFilter('all', params != null ? params.quickFilters : null);
+
+        // Always call addQuickFilters to ensure superseded condition and record types are applied
+        staticPendingQueryBuilder.addQuickFilters(params != null ? params.quickFilters : null, 'all');
+
+        if (params != null) {
+            staticPendingQueryBuilder.addAllFilters(params);
+        }
+
+        // Add status filter for Pending category
+        if (pendingStatuses != null && !pendingStatuses.isEmpty()) {
+            List<String> quotedStatuses = new List<String>();
+            for (String status : pendingStatuses) {
+                quotedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            staticPendingQueryBuilder.addCustomCondition(
+                'VRNA__Status__c IN (' + String.join(quotedStatuses, ',') + ')'
+            );
+        }
+        String staticPendingQuery = staticPendingQueryBuilder.build();
+        Integer staticPending = Database.countQuery(staticPendingQuery);
+
         staticCounts.put('renewed', staticRenewed);
         staticCounts.put('lost', staticLost);
+        staticCounts.put('pending', staticPending);
 
         return staticCounts;
     }
@@ -459,10 +639,13 @@ public with sharing class RI_RenewalPipelineQueryService {
             List<String> stageFilters = quickFilters != null ? quickFilters.get('Stage') : null;
             // If the category is 'renewed' and no stage filters are provided, use default 'Renewed' stage
             // Otherwise, respect the user's stage filter selection
-            if (category == 'renewed' && (stageFilters == null || stageFilters.isEmpty())) {
+            Boolean isRenewedCategory = (category == 'renewed' && (stageFilters == null || stageFilters.isEmpty()));
+            if (isRenewedCategory) {
                 stageFilters = new List<String>{ 'Renewed' };
             }
             addSupersededCondition(stageFilters);
+
+            Boolean stageFiltersApplied = false;
 
             // Add other filter conditions if quickFilters are provided
             if (quickFilters != null && !quickFilters.isEmpty()) {
@@ -470,6 +653,7 @@ public with sharing class RI_RenewalPipelineQueryService {
                 // This ensures user's stage filter selection is respected
                 if (stageFilters != null && !stageFilters.isEmpty()) {
                     RI_RenewalPipelineQueryFilters.addStageFilters(stageFilters, conditions);
+                    stageFiltersApplied = true;
                 }
                 RI_RenewalPipelineQueryFilters.addTagFilters(quickFilters.get('Tag'), conditions);
                 RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), conditions);
@@ -480,9 +664,18 @@ public with sharing class RI_RenewalPipelineQueryService {
                     conditions
                 );
                 RI_RenewalPipelineQueryFilters.addPaymodeFilters(quickFilters.get('Pay Mode'), conditions);
+                RI_RenewalPipelineQueryFilters.addBillingTypeFilters(quickFilters.get('Billing Type'), conditions);
                 RI_RenewalPipelineQueryFilters.addDownloadableCarrierFilters(
                     quickFilters.get('Downloadable Carrier'),
                     conditions
+                );
+            }
+
+            if (!stageFiltersApplied) {
+                conditions.add(
+                    'RecordType.DeveloperName IN (\'' +
+                        String.join(RI_RenewalPipelineConstants.VALID_RECORD_TYPES, '\',\'') +
+                        '\')'
                 );
             }
             return this;
