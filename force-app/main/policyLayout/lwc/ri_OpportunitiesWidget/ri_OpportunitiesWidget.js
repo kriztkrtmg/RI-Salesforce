@@ -54,16 +54,13 @@ export default class RiOpportunitiesWidget extends LightningElement {
      */
     enrichOpportunityDisplay(opportunity) {
         const statusTag = getStatusTag(opportunity.status);
-        const crossSellTag = opportunity.crossSell ? { label: 'Cross-Sell', bgColor: '#FCE4EC', textColor: '#C2185B' } : null;
         
         return {
             ...opportunity,
             displayPolicyType: formatPolicyTypeWithAddress(opportunity.policyType, opportunity.riskAddressStreet),
             statusTag: statusTag,
             statusTagStyle: `background-color: ${statusTag.bgColor}; color: ${statusTag.textColor};`,
-            effectiveText: getEffectiveText(opportunity.effectiveDate),
-            crossSellTag: crossSellTag,
-            crossSellTagStyle: crossSellTag ? `background-color: ${crossSellTag.bgColor}; color: ${crossSellTag.textColor};` : null
+            effectiveText: getEffectiveText(opportunity.effectiveDate)
         };
     }
 
@@ -188,12 +185,5 @@ export default class RiOpportunitiesWidget extends LightningElement {
         }
     }
 
-    /**
-     * Handle add opportunity click
-     */
-    handleAddOpportunityClick() {
-        // Dispatch event to parent component
-        this.dispatchEvent(new CustomEvent('addopportunity'));
-    }
 }
 

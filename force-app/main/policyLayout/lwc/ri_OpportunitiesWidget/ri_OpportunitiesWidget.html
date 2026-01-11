@@ -23,11 +23,6 @@
                             <span class="status-tag" style={opportunity.statusTagStyle}>
                                 <span class="status-tag-text">{opportunity.statusTag.label}</span>
                             </span>
-                            <template if:true={opportunity.crossSellTag}>
-                                <span class="status-tag" style={opportunity.crossSellTagStyle}>
-                                    <span class="status-tag-text">{opportunity.crossSellTag.label}</span>
-                                </span>
-                            </template>
                             <span class="date-text">{opportunity.effectiveText}</span>
                         </div>
                     </div>

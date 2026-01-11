@@ -356,18 +356,17 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     }
 
     /**
-     * Handles add policy/opportunity click
+     * Handles add policy click
      */
     async handleAddOpportunity() {
         const result = await RiAddPolicyOpportunityModal.open({
-            label: 'Add Policy/Opportunity',
+            label: 'Add Policy',
             size: 'medium',
             accountId: this.accountId,
             recordId: this.recordId
         });
         
         if (result && result.saved) {
-            // Refresh data after policy is saved
             this.refreshData();
         }
     }
