@@ -582,8 +582,13 @@ public with sharing class RI_RenewalPipelineQueryService {
          * @return QueryBuilder for chaining
          */
         public QueryBuilder addBaseConditions() {
-            conditions.add('CCV_Policy__c = false');
+            conditions.add('VRNA__Package_Type__c != NULL');
+            conditions.add('CCV_Policy__c = FALSE');
             conditions.add('Policy_Follow_Up_Date__c != null');
+            conditions.add('CreatedBy.Is_Test_User__c = FALSE');
+            conditions.add('VRNA__Primary_Producer__r.Is_Test_User__c = FALSE');
+            conditions.add('VRNA__Account_Manager__r.Is_Test_User__c = FALSE');
+            conditions.add('Customer_Service_Representative__r.Is_Test_User__c = FALSE');
             //conditions.add('VRNA__Prior_Expired_Policy__c != null');
             return this;
         }

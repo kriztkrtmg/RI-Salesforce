@@ -19,13 +19,42 @@ import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheS
 
 // Constants
 const DEFAULT_PAGE_SIZE = 25;
+
+// Helper function to format date as YYYY-MM-DD
+function formatDate(date) {
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, '0');
+	const day = String(date.getDate()).padStart(2, '0');
+	return `${year}-${month}-${day}`;
+}
+
+// Calculate default expiration date range: Last 60 Days to Today, Today to Next 90 Days
+// This means: from 60 days ago to 90 days from today
+function getDefaultExpirationDateRange() {
+	const today = new Date();
+	const fromDate = new Date(today);
+	fromDate.setDate(fromDate.getDate() - 60);
+	
+	const toDate = new Date(today);
+	toDate.setDate(toDate.getDate() + 90);
+	
+	return {
+		expirationDateFromFilter: formatDate(fromDate),
+		expirationDateToFilter: formatDate(toDate)
+	};
+}
+
+const defaultExpirationDates = getDefaultExpirationDateRange();
+
 const DEFAULT_FILTERS = {
 	limitSize: null,
 	offsetSize: null,
 	searchTerm: "",
 	quickFilters: {},
 	sortBy: 'Policy_Follow_Up_Date__c',
-	sortDirection: 'ASC'
+	sortDirection: 'ASC',
+	expirationDateFromFilter: defaultExpirationDates.expirationDateFromFilter,
+	expirationDateToFilter: defaultExpirationDates.expirationDateToFilter
 };
 
 export default class RI_RenewalPipelineLandingPage extends LightningElement {
@@ -164,11 +193,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const quickFilterEntries = Object.entries(filters.quickFilters);
 			if (quickFilterEntries.length > 0) {
 				for (const [, value] of quickFilterEntries) {
-					if (Array.isArray(value) && value.length > 0) {
-						return true;
-					}
+				if (Array.isArray(value) && value.length > 0) {
+					return true;
 				}
 			}
+		}
 		}
 		
 		// Check all array filters - only return true if array has items
@@ -184,8 +213,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		
 		for (const filterKey of arrayFilters) {
 			const value = filters[filterKey];
-			if (Array.isArray(value) && value.length > 0) {
-				return true;
+				if (Array.isArray(value) && value.length > 0) {
+					return true;
 			}
 		}
 		
@@ -194,19 +223,22 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			return true;
 		}
 		
-		// Check date filters - only return true if non-empty
-		const dateFilters = [
-			'expirationDateFromFilter',
-			'expirationDateToFilter',
-			'followUpDateFromFilter',
-			'followUpDateToFilter'
-		];
+		// Check expiration date filters - only return true if different from defaults
+		if (filters.expirationDateFromFilter && 
+			filters.expirationDateFromFilter !== DEFAULT_FILTERS.expirationDateFromFilter) {
+			return true;
+		}
+		if (filters.expirationDateToFilter && 
+			filters.expirationDateToFilter !== DEFAULT_FILTERS.expirationDateToFilter) {
+			return true;
+		}
 		
-		for (const filterKey of dateFilters) {
-			const value = filters[filterKey];
-			if (value && typeof value === 'string' && value.trim() !== '') {
-				return true;
-			}
+		// Check follow-up date filters - only return true if non-empty
+		if (filters.followUpDateFromFilter && typeof filters.followUpDateFromFilter === 'string' && filters.followUpDateFromFilter.trim() !== '') {
+			return true;
+		}
+		if (filters.followUpDateToFilter && typeof filters.followUpDateToFilter === 'string' && filters.followUpDateToFilter.trim() !== '') {
+			return true;
 		}
 		
 		return false;
@@ -624,20 +656,20 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			// Only show 'Person Account - Personal Auto' (no expiration date)
 			const name = `${policy?.VRNA__Account__r?.Name || ''} - ${policy?.VRNA__Policy_Type__c || ''}`;
 
-		// Carrier display logic
-		const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
-		const policyNumber = policy?.VRNA__Policy_Number__c || '';
-		const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
-		let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
+			// Carrier display logic
+			const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
+			const policyNumber = policy?.VRNA__Policy_Number__c || '';
+			const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
+			let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
 
-		return {
-			...policy,
-			email,
-			phone,
-			name,
-			accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
-			accountName: policy?.VRNA__Account__r?.Name || '',
-			policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
+			return {
+				...policy,
+				email,
+				phone,
+				name,
+				accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
+				accountName: policy?.VRNA__Account__r?.Name || '',
+				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
 			policyType: policy?.VRNA__Policy_Type__c || '',
 			policyStatus: policy?.VRNA__Status__c || '',
 			carrierName: billingCompanyName,
