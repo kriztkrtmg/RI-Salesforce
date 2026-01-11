@@ -38,7 +38,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Update_the_renewal_policy</targetReference>
+            <targetReference>Created_Due_to_Non_Renewal_PCH</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -220,6 +220,22 @@
         </connector>
     </assignments>
     <assignments>
+        <name>Update_Status_to_Quoting</name>
+        <label>Update Status to Quoting</label>
+        <locationX>204</locationX>
+        <locationY>1392</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Quoting</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_the_renewal_policy</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Update_Target_Premium_to_Prior_Policy_s_Initial_Premium</name>
         <label>Update Target Premium to Prior Policy&apos;s Initial Premium</label>
         <locationX>424</locationX>
@@ -238,8 +254,11 @@
     <decisions>
         <name>Created_Due_to_Non_Renewal_PCH</name>
         <label>Created Due to Non Renewal PCH?</label>
-        <locationX>1348</locationX>
-        <locationY>276</locationY>
+        <locationX>336</locationX>
+        <locationY>1284</locationY>
+        <defaultConnector>
+            <targetReference>Update_the_renewal_policy</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Yes_created_due_to_renewal</name>
@@ -325,7 +344,7 @@
         <locationX>336</locationX>
         <locationY>684</locationY>
         <defaultConnector>
-            <targetReference>Update_the_renewal_policy</targetReference>
+            <targetReference>Created_Due_to_Non_Renewal_PCH</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -378,7 +397,7 @@
         <locationX>182</locationX>
         <locationY>900</locationY>
         <defaultConnector>
-            <targetReference>Update_the_renewal_policy</targetReference>
+            <targetReference>Created_Due_to_Non_Renewal_PCH</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -440,7 +459,7 @@
         <name>Update_prior_policy_s_superseded_by_field</name>
         <label>Update prior policy&apos;s superseded by field</label>
         <locationX>336</locationX>
-        <locationY>1392</locationY>
+        <locationY>1692</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -465,45 +484,17 @@
         <object>VRNA__Policy__c</object>
     </recordUpdates>
     <recordUpdates>
-        <name>Update_Status_to_Quoting</name>
-        <label>Update Status to Quoting</label>
-        <locationX>1216</locationX>
-        <locationY>384</locationY>
-        <filterLogic>or</filterLogic>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Renewal Prep</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Policy Review</stringValue>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>VRNA__Status__c</field>
-            <value>
-                <stringValue>Quoting</stringValue>
-            </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
-    <recordUpdates>
         <name>Update_the_renewal_policy</name>
         <label>Update the renewal policy</label>
         <locationX>336</locationX>
-        <locationY>1284</locationY>
+        <locationY>1584</locationY>
         <connector>
             <targetReference>Update_prior_policy_s_superseded_by_field</targetReference>
         </connector>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>726</locationX>
+        <locationX>650</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Field_Updates_on_Renewal_Policy_Shell</targetReference>
@@ -547,9 +538,6 @@
         </scheduledPaths>
         <scheduledPaths>
             <name>Update_Status_if_applicable</name>
-            <connector>
-                <targetReference>Created_Due_to_Non_Renewal_PCH</targetReference>
-            </connector>
             <label>Update Status if applicable</label>
             <maxBatchSize>1</maxBatchSize>
             <offsetNumber>1</offsetNumber>

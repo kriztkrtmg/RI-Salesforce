@@ -4,12 +4,12 @@
         <name>Renew_Policy</name>
         <label>Renew Policy</label>
         <locationX>1106</locationX>
-        <locationY>384</locationY>
+        <locationY>492</locationY>
         <actionName>RI_RenewPolicy</actionName>
         <actionType>apex</actionType>
-        <connector>
-            <targetReference>Update_Renewal_Log_for_the_Prior_Policy</targetReference>
-        </connector>
+        <faultConnector>
+            <targetReference>Empty_Renewal_Log_for_the_Prior_Policy</targetReference>
+        </faultConnector>
         <flowTransactionModel>Automatic</flowTransactionModel>
         <inputParameters>
             <name>recordId</name>
@@ -135,7 +135,7 @@
         <locationX>974</locationX>
         <locationY>276</locationY>
         <defaultConnector>
-            <targetReference>Renew_Policy</targetReference>
+            <targetReference>Update_Renewal_Log_for_the_Prior_Policy</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No, create renewal shell</defaultConnectorLabel>
         <rules>
@@ -336,10 +336,31 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
+        <name>Empty_Renewal_Log_for_the_Prior_Policy</name>
+        <label>Empty Renewal Log for the Prior Policy</label>
+        <locationX>1370</locationX>
+        <locationY>600</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Policy__c</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Renewal_Log__c</field>
+        </inputAssignments>
+        <object>VRNA__Policy__c</object>
+    </recordUpdates>
+    <recordUpdates>
         <name>Update_Renewal_Log_for_the_Prior_Policy</name>
         <label>Update Renewal Log for the Prior Policy</label>
         <locationX>1106</locationX>
-        <locationY>492</locationY>
+        <locationY>384</locationY>
+        <connector>
+            <targetReference>Renew_Policy</targetReference>
+        </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
