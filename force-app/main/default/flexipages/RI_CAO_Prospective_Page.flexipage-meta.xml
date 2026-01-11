@@ -4815,6 +4815,19 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_PolicyAgencyBilledToast</componentName>
+                <identifier>c_ri_PolicyAgencyBilledToast</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>hideUpdateButton</name>
                     <value>true</value>
