@@ -112,7 +112,7 @@ public class RI_RenewPolicyScheduler_TEST {
         policy.RecordTypeId = recordTypeId;
         policy.VRNA__Status__c = 'Pre-Qualification';
         policy.VRNA__Effective_Date__c = Date.today();
-        policy.VRNA__Expiration_Date__c = Date.today().addDays(90);
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(25);
         policy.Policy_Term__c = 'Other';
         policy.VRNA__Billing_Frequency__c = 'Full Payment';
         policy.VRNA__Policy_Type__c = policyType;
