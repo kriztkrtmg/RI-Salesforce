@@ -86,6 +86,23 @@
     align-items: center;
 }
 
+/* Bottom Navigation Message Styling */
+.selected-policy-message-bottom {
+    position: absolute;
+    left: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #E65100;
+    font-size: 14px;
+    font-weight: 500;
+    max-width: 60%;
+}
+
+.selected-policy-message-bottom .info-icon {
+    --slds-c-icon-color-foreground-default: #E65100;
+}
+
 .back-button {
     background-color: #f8f9fa;
     color: #222;
