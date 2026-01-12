@@ -53,7 +53,7 @@
                 <!-- Quoting: Start Quoting, Send Proposal, Won, Lost -->
                 <!-- Submission to Carrier(s): Start Quoting, Send Proposal, Won, Lost -->
                 <!-- Proposal: Send Proposal, Start Quoting, Won, Lost -->
-                <!-- Pending: Insert Billing (Conditional), Won, Lost -->
+                <!-- Pending: Request Document, Insert Billing (Conditional), Won, Lost -->
                 <!-- Not Written (Not Sold): Set X-Date -->
 
                 <!-- 1. Send Intake Form (Pre-Qual only, Auto/Home/Trucking) -->
@@ -63,33 +63,64 @@
                     </button>
                 </template>
 
-                <!-- 2. Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s), Proposal) -->
+                <!-- 2. Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s)) - Primary in Quoting and Submission stages -->
                 <template if:true={showStartQuoting}>
-                    <button class={startQuotingClass} onclick={handleStartQuoting}>
-                        Start Quoting
-                    </button>
+                    <template if:false={isProposalStage}>
+                        <button class={startQuotingClass} onclick={handleStartQuoting}>
+                            Start Quoting
+                        </button>
+                    </template>
                 </template>
 
-                <!-- 3. Send Proposal (Quoting, Submission to Carrier(s), Proposal) -->
+                <!-- 3. Send Proposal (Quoting, Submission to Carrier(s)) - Secondary in Quoting and Submission stages -->
                 <template if:true={showSendProposal}>
-                    <button class={sendProposalClass} onclick={handleSendProposal}>
-                        Send Proposal
-                    </button>
+                    <template if:false={isProposalStage}>
+                        <button class={sendProposalClass} onclick={handleSendProposal}>
+                            Send Proposal
+                        </button>
+                    </template>
                 </template>
 
-                <!-- 4. Insert Billing (Pending only, conditional on Billing Type = Agency) -->
+                <!-- 4. Send Proposal (Proposal stage) - Primary in Proposal stage -->
+                <template if:true={showSendProposal}>
+                    <template if:true={isProposalStage}>
+                        <button class={sendProposalClass} onclick={handleSendProposal}>
+                            Send Proposal
+                        </button>
+                    </template>
+                </template>
+
+                <!-- 5. Start Quoting (Proposal stage) - Secondary in Proposal stage -->
+                <template if:true={showStartQuoting}>
+                    <template if:true={isProposalStage}>
+                        <button class={startQuotingClass} onclick={handleStartQuoting}>
+                            Start Quoting
+                        </button>
+                    </template>
+                </template>
+
+                <!-- 6. Request Document (Pending only for Prospective) -->
+                <template if:true={showRequestDocument}>
+                    <template if:true={isProspective}>
+                        <button class={requestDocumentClass} onclick={handleRequestDocument}>
+                            Request Document
+                        </button>
+                    </template>
+                </template>
+
+                <!-- 7. Insert Billing (Pending only, conditional on Billing Type = Agency) -->
                 <template if:true={showInsertBillingPrimary}>
                     <button class={insertBillingClass} onclick={handleInsertBilling}>
                         Insert Billing
                     </button>
                 </template>
 
-                <!-- 5. Set X-Date (Not Written (Not Sold) only) -->
+                <!-- 8. Set X-Date (Not Written (Not Sold) only) -->
                 <template if:true={showSetXDate}>
                     <button class={setXDateClass} onclick={handleSetXDate}>Set X - Date</button>
                 </template>
 
-                <!-- 6. Won / Lost Group (Pre-Qual, Quoting, Submission to Carrier(s), Proposal, Pending) -->
+                <!-- 9. Won / Lost Group (Pre-Qual, Quoting, Submission to Carrier(s), Proposal, Pending) -->
                 <template if:true={showWonLostGroup}>
                     <div class="button-group">
                         <template if:true={showWon}>
@@ -211,9 +242,11 @@
 
                 <!-- 5. Request Document (Pending only for Remarket) -->
                 <template if:true={showRequestDocument}>
-                    <button class={requestDocumentClass} onclick={handleRequestDocument}>
-                        Request Document
-                    </button>
+                    <template if:true={isRemarket}>
+                        <button class={requestDocumentClass} onclick={handleRequestDocument}>
+                            Request Document
+                        </button>
+                    </template>
                 </template>
 
                 <!-- 6. Insert Billing (Pending only) -->
@@ -545,7 +578,7 @@
         </div>
     </c-popup-modal>
 
-    <!-- Request Document Modal (for Remarket Pending status) -->
+    <!-- Request Document Modal (for Prospective and Remarket Pending status) -->
     <c-popup-modal is-open={isRequestDocumentModalOpen} onclosemodal={handleCloseRequestDocumentModal} size="large">
         <div class="slds-p-around_medium">
             <c-ri_document-request-page record-id={recordId} parent-type="Policy"

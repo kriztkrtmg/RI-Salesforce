@@ -782,6 +782,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return false;
     }
 
+    get isProposalStage() {
+        // Check if we're in Proposal stage for conditional button ordering
+        return this.isProspective && this.status === 'Proposal';
+    }
+
     get showInsertBillingPrimary() {
         // Visibility Rule: (Status = Pending OR Status = Written (Sold))
         // AND Billing Type = Agency
@@ -1214,8 +1219,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showRequestDocument() {
-        // Show Request Document only for Remarket policies in Pending status
-        return this.isRemarket && this.status === 'Pending';
+        // Show Request Document for both Prospective and Remarket policies in Pending status
+        return (this.isProspective || this.isRemarket) && this.status === 'Pending';
     }
 
     get showInsertBillingRemarket() {
@@ -1256,8 +1261,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             } else if (this.status === 'Proposal') {
                 return 'Send Proposal';
             } else if (this.status === 'Pending') {
-                // Primary: Insert Billing (if available), otherwise Won
-                if (this.showInsertBillingPrimary) {
+                // Primary: Request Document (first), then Insert Billing (if available), otherwise Won
+                if (this.showRequestDocument) {
+                    return 'Request Document';
+                } else if (this.showInsertBillingPrimary) {
                     return 'Insert Billing';
                 }
                 return 'Won';
