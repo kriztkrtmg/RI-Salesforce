@@ -25,7 +25,21 @@ export default class Ri_customRenewalTable extends LightningElement {
         }
         
         return this.policies.map(policy => {
-            const status = policy.policyStatus || policy.VRNA__Status__c || '';
+            // Use superseding status first, then fall back to current policy status
+            // Priority: Superseding Renewal_Stage__c > Superseding Status > Current Renewal_Stage__c > Current Status
+            // Normalize status values to match CSS selectors
+            let status = policy.policyStatus || '';
+            
+            // Normalize status values to match CSS data-status selectors
+            if (status === 'Submission to Carrier(s)') {
+                status = 'Submission To Carrier';
+            }
+            
+            // Ensure status is always set - default to "No Renewal Shell" if empty
+            // This ensures the CSS data-status selector always matches
+            if (!status || status.trim() === '') {
+                status = 'No Renewal Shell';
+            }
             
             return {
                 ...policy,
@@ -38,12 +52,12 @@ export default class Ri_customRenewalTable extends LightningElement {
                 displayStatus: status,
                 displayPrimaryProducer: policy.primaryProducer || '',
                 displayAccountManager: policy.accountManager || '',
-                displayExpirationDate: policy.priorExpiredPolicyExpirationDate || '',
+                displayExpirationDate: policy.expirationDate || '',
                 displayFollowUpDate: policy.followUpDate || '',
                 displayFollowUpReason: policy.followUpReason || '',
                 formattedPremium: this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c),
                 showPremiumIncrease: policy.premiumIncrease && parseFloat(policy.premiumIncrease) !== 0,
-                formattedPremiumIncrease: policy.premiumIncrease ? `${policy.premiumIncrease}%` : '',
+                formattedPremiumIncrease: policy.premiumIncrease ? `${Math.abs(parseFloat(policy.premiumIncrease)).toFixed(2)}%` : '',
                 premiumIncreaseClass: this.getPremiumIncreaseClass(policy.premiumIncrease),
                 trendingIconClass: this.getTrendingIconClass(policy.premiumIncrease),
                 isTrendingUp: this.getIsTrendingUp(policy.premiumIncrease),
@@ -69,7 +83,8 @@ export default class Ri_customRenewalTable extends LightningElement {
             'Renewal': 'stage-badge stage-renewal',
             'Written (Sold)': 'stage-badge stage-written-sold',
             'Not Written (Not Sold)': 'stage-badge stage-not-written',
-            'Flat Cancelled': 'stage-badge stage-flat-cancelled'
+            'Flat Cancelled': 'stage-badge stage-flat-cancelled',
+            'No Renewal Shell': 'stage-badge stage-no-renewal-shell',
         };
         
         return statusMap[status] || 'stage-badge stage-default';

@@ -91,17 +91,18 @@
                 </div>
 
                 <!-- Payment Mode -->
-                <div class="filter-group">
-                    <label class="filter-label">Payment Mode</label>
-                    <div class="radio-group">
-                        <label class="radio-label">
-                            <input type="radio" name="paymentMode" class="radio-input" checked={isAutopaySelected} data-value="Autopay" onchange={handlePaymentModeChange} />
-                            <span class="radio-text">Autopay</span>
-                        </label>
-                        <label class="radio-label">
-                            <input type="radio" name="paymentMode" class="radio-input" checked={isManualPaySelected} data-value="Manual" onchange={handlePaymentModeChange} />
-                            <span class="radio-text">Manual Pay</span>
-                        </label>
+                <div class="filter-group payment-mode-group">
+                    <label class="filter-label">Pay Mode</label>
+                    <div class="payment-mode-container">
+                        <button type="button" class={allPayModeButtonClass} data-value="All" onclick={handlePaymentModeChange}>
+                            <span class="payment-mode-text">All</span>
+                        </button>
+                        <button type="button" class={autopayButtonClass} data-value="Autopay" onclick={handlePaymentModeChange}>
+                            <span class="payment-mode-text">Auto</span>
+                        </button>
+                        <button type="button" class={manualPayButtonClass} data-value="Manual" onclick={handlePaymentModeChange}>
+                            <span class="payment-mode-text">Manual</span>
+                        </button>
                     </div>
                 </div>
 

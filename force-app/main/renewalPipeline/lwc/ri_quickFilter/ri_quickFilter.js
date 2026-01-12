@@ -297,7 +297,7 @@ export default class Ri_quickFilter extends LightningElement {
             // Payment Mode - check both 'Payment Mode' (old) and 'Pay Mode' (Apex key)
             const paymentMode = (quickFilters['Pay Mode'] && quickFilters['Pay Mode'][0])
                 || (quickFilters['Payment Mode'] && quickFilters['Payment Mode'][0])
-                || this._filters.paymentMode || 'Autopay';
+                || this._filters.paymentMode || 'All';
             
             // Billing Type filter
             const billingTypeFilter = quickFilters['Billing Type'] || this._filters.billingTypeFilter || [];
@@ -423,7 +423,7 @@ export default class Ri_quickFilter extends LightningElement {
                 futureDueFilter: false,
                 renewedFilter: false,
                 houseFilter: false,
-                paymentMode: 'Autopay',
+                paymentMode: 'All',
                 billingTypeFilter: [],
                 customerTierFilter: [],
                 downloadableCarrier: 'All',
@@ -715,6 +715,25 @@ export default class Ri_quickFilter extends LightningElement {
 
     get isManualPaySelected() {
         return this.localFilters.paymentMode === 'Manual';
+    }
+
+    get isAllPayModeSelected() {
+        return !this.localFilters.paymentMode || this.localFilters.paymentMode === 'All';
+    }
+
+    get allPayModeButtonClass() {
+        const baseClass = 'payment-mode-button';
+        return this.isAllPayModeSelected ? baseClass + ' selected' : baseClass;
+    }
+
+    get autopayButtonClass() {
+        const baseClass = 'payment-mode-button';
+        return this.isAutopaySelected ? baseClass + ' selected' : baseClass;
+    }
+
+    get manualPayButtonClass() {
+        const baseClass = 'payment-mode-button';
+        return this.isManualPaySelected ? baseClass + ' selected' : baseClass;
     }
 
     // Button group getters
@@ -1097,7 +1116,8 @@ export default class Ri_quickFilter extends LightningElement {
         }
         
         // Map Payment Mode - Apex expects 'Pay Mode' not 'Payment Mode'
-        if (this.localFilters.paymentMode && this.localFilters.paymentMode !== 'Autopay') {
+        // Only add filter if a specific mode is selected (not 'All' default)
+        if (this.localFilters.paymentMode && this.localFilters.paymentMode !== 'All') {
             quickFilters['Pay Mode'] = [this.localFilters.paymentMode];
         }
         
@@ -1218,7 +1238,7 @@ export default class Ri_quickFilter extends LightningElement {
             futureDueFilter: false,
             renewedFilter: false,
             houseFilter: false,
-            paymentMode: 'Autopay',
+            paymentMode: 'All',
             billingTypeFilter: [],
             customerTierFilter: [],
             downloadableCarrier: 'All',

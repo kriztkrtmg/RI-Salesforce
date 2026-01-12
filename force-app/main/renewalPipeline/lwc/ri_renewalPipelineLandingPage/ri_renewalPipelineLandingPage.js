@@ -616,25 +616,71 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
+	 * @description Formats effective date with "Effective In X days" or "Overdue" logic
+	 * @param {string} dateString - The date string to format
+	 * @param {string} status - The status to determine date display logic
+	 * @returns {string} Formatted date string
+	 */
+	formatStatusDate(dateString, status) {
+		if (!dateString) return "";
+		
+		const date = new Date(dateString + 'T00:00:00');
+		const today = new Date();
+		today.setHours(0, 0, 0, 0);
+		date.setHours(0, 0, 0, 0);
+		
+		const diffTime = date - today;
+		const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+		
+		const formattedDate = this.formatDate(dateString);
+		
+		// For Lost status: show date if available
+		if (status === 'Lost' || status === 'Not Written (Not Sold)' || status === 'Cancelled' || status === 'Flat Cancelled' || status === 'Expired') {
+			return formattedDate;
+		}
+		
+		// For renewed, new and other written policy: only show effective date
+		if (status === 'Renewal' || status === 'New' || status === 'Rewritten' || status === 'Non-Renewed' || status === 'Pending Cancellation') {
+			return formattedDate;
+		}
+		
+		// For other statuses: show date with "Effective In X days" or "Overdue"
+		if (diffDays > 0) {
+			return `${formattedDate} | Effective In ${diffDays} D`;
+		} else if (diffDays < 0) {
+			return `${formattedDate} | Overdue`;
+		} else {
+			return `${formattedDate} | Today`;
+		}
+	}
+
+	/**
 	 * @description Transforms raw policy data into component-friendly format
+	 * Field Mapping:
+	 * - Policy/Account Name: From Expiring Policy (current policy record - Name, VRNA__Account__r.Name)
+	 * - Policy Number/Carrier: From Expiring Policy (current policy record - VRNA__Policy_Number__c, VRNA__Billing_Company__r.Name)
+	 * - Renewal Status/Date: Status from Superseding Policy (VRNA__Superseded_By__r) if available, otherwise from current policy (Renewal_Stage__c or VRNA__Status__c), Date from VRNA__Effective_Date__c
+	 * - Renewal Premium: From Superseding Policy (VRNA__Initial_Premium_Amount__c on current policy)
+	 * - Payment Mode: From Expiring Policy (Pay_Mode__c on current policy record)
+	 * - Producer/AM: From Expiring Policy (VRNA__Primary_Producer__r.Name, VRNA__Account_Manager__r.Name on current policy record)
+	 * - Follow-Up Date/Reason: From Superseding Policy (Policy_Follow_Up_Date__c, Policy_Follow_Up_Reason__c on current policy)
 	 * @param {Array} data - Raw policy data from Apex
 	 * @returns {Array} Transformed policy data
 	 */
 	transformPolicyData(data) {
 		return data.map(policy => {
-			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Current_Annual_Premium__c || 0;
-			const renewalPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
+		// Use current policy for expiring premium (going from current to superseded)
+		const expiringPremium = policy?.VRNA__Current_Annual_Premium__c || policy?.VRNA__Initial_Premium_Amount__c || 0;
+		const renewalPremium = policy?.VRNA__Superseded_By__r?.VRNA__Initial_Premium_Amount__c || 0;
 
-			// Calculate percentage increase using formula: (RP-EP)/EP * 100
-			let premiumIncrease = 0;
-			if (expiringPremium > 0) {
-				premiumIncrease = ((renewalPremium - expiringPremium) / expiringPremium);
-			}
+		// Calculate percentage increase using formula: (RP-EP)/EP * 100
+		let premiumIncrease = 0;
+		if (expiringPremium > 0) {
+			premiumIncrease = ((renewalPremium - expiringPremium) / expiringPremium) * 100;
+		}
 
-			// Collect all risk flag fields from prior expired policy or current policy and map API values to labels
-			const prior = policy?.VRNA__Status__c === 'Non-Renewed' 
-				? policy 
-				: (policy?.VRNA__Prior_Expired_Policy__r || {});
+		// Collect all risk flag fields from current policy and map API values to labels
+		const prior = policy || {};
 			let allFlags = [];
 			this.riskFlagFields.forEach(field => {
 				if (prior[field]) {
@@ -653,58 +699,74 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const email = policy?.VRNA__Account__r?.VRNA__Email__c || "";
 			const phone = policy?.VRNA__Account__r?.Phone || "";
 
-			// Only show 'Person Account - Personal Auto' (no expiration date)
-			const name = `${policy?.VRNA__Account__r?.Name || ''} - ${policy?.VRNA__Policy_Type__c || ''}`;
+			// Renewal Status: First check Superseding Policy, then fall back to current policy
+			const displayStatus = policy?.VRNA__Superseded_By__r?.VRNA__Status__c 
+				|| 'No Renewal Shell';
+			
+			// Date: Superseding Effective Date (VRNA__Effective_Date__c) with "Effective In" logic
+			const effectiveDate = policy?.VRNA__Effective_Date__c;
+			const displayDate = effectiveDate 
+				? this.formatStatusDate(effectiveDate, displayStatus)
+				: '';
+				const expirationDate = policy?.VRNA__Expiration_Date__c;
+			const displayExpirationDate = expirationDate 
+				? this.formatStatusDate(expirationDate, displayStatus)
+				: '';
 
-			// Carrier display logic
-			const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
-			const policyNumber = policy?.VRNA__Policy_Number__c || '';
+			// Policy/Account Name: From Expiring Policy details (current policy record)
+			const expiringPolicyName = policy?.Name || '';
+			const expiringAccountName = policy?.VRNA__Account__r?.Name || '';
+			
+			// Policy Number/Carrier: From Expiring Policy details (current policy record)
+			const expiringPolicyNumber = policy?.VRNA__Policy_Number__c || '';
+			const expiringBillingCarrierName = policy?.VRNA__Billing_Company__r?.Name || '';
 			const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
-			let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
+
+			// Payment Mode: From Expiring Policy details (current policy record)
+			const expiringPayMode = policy?.Pay_Mode__c || '-';
+
+			// Producer/Account Manager: From Expiring Policy details (current policy record)
+			const expiringProducer = policy?.VRNA__Primary_Producer__r?.Name || '';
+			const expiringAccountManager = policy?.VRNA__Account_Manager__r?.Name || '';
+
+			// Follow-Up Date/Reason: From Superseding Policy (current policy)
+			const followUpDate = this.formatDate(policy?.Policy_Follow_Up_Date__c);
+			const followUpReason = policy?.Policy_Follow_Up_Reason__c || '';
 
 			return {
 				...policy,
 				email,
 				phone,
-				name,
-				accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
-				accountName: policy?.VRNA__Account__r?.Name || '',
+				name: `${expiringPolicyName} - ${expiringAccountName}`,
+				accountLink: policy?.VRNA__Account__c 
+					? `/lightning/r/Account/${policy.VRNA__Account__c}/view` 
+					: '',
+				accountName: expiringAccountName,
 				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
-			policyType: policy?.VRNA__Policy_Type__c || '',
-			policyStatus: policy?.VRNA__Status__c || '',
-			carrierName: billingCompanyName,
-			carrierLink: carrierPortalUrl,
-				priorExpiredPolicyExpirationDate: policy?.VRNA__Status__c === 'Non-Renewed' 
-					? this.formatDate(policy?.VRNA__Expiration_Date__c)
-					: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
-				
-				followUpDate: (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
-					? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c
-						? this.formatDate(policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c) : "")
-					: (policy?.Policy_Follow_Up_Date__c ? this.formatDate(policy?.Policy_Follow_Up_Date__c) : ""),
-					
-				followUpReason: (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
-					? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Reason__c || "")
-					: (policy?.Policy_Follow_Up_Reason__c || ""),
-				
-				priorExpiredPolicyPremium: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c,
-				premiumIncrease: premiumIncrease.toFixed(2),
-				priorRiskFlags,
-				riskCategory: policy?.VRNA__Prior_Expired_Policy__r?.Risk_Category__c || "",
-				tagValue,
-			primaryProducer: policy?.VRNA__Primary_Producer__r?.Name 
-				|| policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name 
-				|| "",
-			accountManager: policy?.VRNA__Account_Manager__r?.Name 
-				|| policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Account_Manager__r?.Name 
-				|| "",
-				policySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
+				policyType: expiringPolicyName,
+				policyStatus: displayStatus,
+				carrierName: expiringBillingCarrierName,
+				carrierLink: carrierPortalUrl,
+				priorExpiredPolicyExpirationDate: displayDate,
+				expirationDate: displayExpirationDate,
+				followUpDate: followUpDate,
+				followUpReason: followUpReason,
+			priorExpiredPolicyPremium: policy?.VRNA__Initial_Premium_Amount__c || policy?.VRNA__Current_Annual_Premium__c,
+			premiumIncrease: premiumIncrease.toFixed(2),
+			priorRiskFlags,
+			riskCategory: policy?.Risk_Category__c || "",
+			tagValue,
+			primaryProducer: expiringProducer,
+			accountManager: expiringAccountManager,
+			policySummary: policy?.Policy_Summary__c || "",
 				comparisonSummary: policy?.Comparison_Summary__c || "",
 				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,
-				carrierDisplay,
+				carrierDisplay: expiringBillingCarrierName && expiringPolicyNumber 
+					? `${expiringBillingCarrierName} - ${expiringPolicyNumber}` 
+					: '',
 				carrierPortalUrl,
-				policyNumber,
-				payMode: policy?.Pay_Mode__c || ""
+				policyNumber: expiringPolicyNumber,
+				payMode: expiringPayMode
 			};
 		});
 	}
