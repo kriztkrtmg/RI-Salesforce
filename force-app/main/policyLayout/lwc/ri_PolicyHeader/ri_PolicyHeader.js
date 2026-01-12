@@ -974,7 +974,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showReinstate() {
-        return this.isWritten && ['Cancelled', 'Pending Cancellation'].includes(this.status);
+        return this.isWritten && ['Cancelled', 'Pending Cancellation', 'Flat Cancelled'].includes(this.status);
     }
 
     get showPolicyChange() {
@@ -1028,9 +1028,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return this.showReinstate ? 'Reinstate' : null;
         }
 
-        // Flat Cancelled: Remarket (primary)
+        // Flat Cancelled: Reinstate (primary)
         if (status === 'Flat Cancelled') {
-            return this.showRemarket ? 'Remarket' : null;
+            return this.showReinstate ? 'Reinstate' : null;
         }
 
         return null;
@@ -1102,6 +1102,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
         // Flat Cancelled: Policy Change (Remarket is primary)
         else if (status === 'Flat Cancelled') {
+            if (this.showRemarket && primaryBtn !== 'Remarket') {
+                secondaryButtons.push('Remarket');
+            }
             if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
                 secondaryButtons.push('Policy Change');
             }

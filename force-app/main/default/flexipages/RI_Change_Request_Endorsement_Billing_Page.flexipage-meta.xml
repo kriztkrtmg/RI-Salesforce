@@ -96,15 +96,20 @@
                 <fieldItem>Record.VRNA__Policy_Types_Affected__c</fieldItem>
                 <identifier>RecordVRNA_Policy_Types_Affected_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>NOT((1 AND 2) OR 3)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Cancellation</rightValue>
                     </criteria>
                     <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>PL</rightValue>
+                    </criteria>
+                    <criteria>
                         <leftValue>{!Record.VRNA__Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Reinstatement</rightValue>
                     </criteria>
                 </visibilityRule>
@@ -129,15 +134,20 @@
                 <fieldItem>Record.VRNA__State_Municipal_Tax__c</fieldItem>
                 <identifier>RecordVRNA_State_Municipal_Tax_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>NOT((1 AND 2) OR 3)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Cancellation</rightValue>
                     </criteria>
                     <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>PL</rightValue>
+                    </criteria>
+                    <criteria>
                         <leftValue>{!Record.VRNA__Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Reinstatement</rightValue>
                     </criteria>
                 </visibilityRule>
@@ -152,15 +162,20 @@
                 <fieldItem>Record.VRNA__State_Municipal_Tax_Payee__c</fieldItem>
                 <identifier>RecordVRNA_State_Municipal_Tax_Payee_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>NOT((1 AND 2) OR 3)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Cancellation</rightValue>
                     </criteria>
                     <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>PL</rightValue>
+                    </criteria>
+                    <criteria>
                         <leftValue>{!Record.VRNA__Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Reinstatement</rightValue>
                     </criteria>
                 </visibilityRule>
@@ -493,15 +508,20 @@
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>NOT((1 AND 2) OR 3)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Cancellation</rightValue>
                     </criteria>
                     <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>PL</rightValue>
+                    </criteria>
+                    <criteria>
                         <leftValue>{!Record.VRNA__Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Reinstatement</rightValue>
                     </criteria>
                 </visibilityRule>
@@ -524,15 +544,20 @@
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection3</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>NOT((1 AND 2) OR 3)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Cancellation</rightValue>
                     </criteria>
                     <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>PL</rightValue>
+                    </criteria>
+                    <criteria>
                         <leftValue>{!Record.VRNA__Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Reinstatement</rightValue>
                     </criteria>
                 </visibilityRule>
