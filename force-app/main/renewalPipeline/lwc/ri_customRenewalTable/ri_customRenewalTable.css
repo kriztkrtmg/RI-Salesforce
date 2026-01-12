@@ -287,6 +287,14 @@
     white-space: nowrap;
 }
 
+.account-name .policy-link {
+    text-decoration: none;
+}
+
+.account-name .policy-link:hover {
+    text-decoration: underline;
+}
+
 .account-company {
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
@@ -298,6 +306,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.account-company .account-link {
+    text-decoration: none;
+}
+
+.account-company .account-link:hover {
+    text-decoration: underline;
 }
 
 /* Policy Info */
@@ -353,12 +369,28 @@
     white-space: nowrap;
 }
 
+.carrier-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Stage Badge */
 .stage-wrapper {
     display: flex;
     flex-direction: column;
     padding: 0px;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .stage-badge {
@@ -368,12 +400,14 @@
     align-items: center;
     padding: 4px 16px;
     gap: 10px;
+    max-width: 100%;
     width: auto;
-    min-width: fit-content;
     height: 20px;
     border-radius: 38px;
     flex: none;
     box-sizing: border-box;
+    overflow: hidden;
+    position: relative;
 }
 
 .stage-label {
@@ -385,6 +419,9 @@
     text-align: center;
     text-transform: capitalize;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
 }
 
 .stage-date {
@@ -632,6 +669,14 @@
     white-space: nowrap;
 }
 
+.producer-name .producer-link {
+    text-decoration: none;
+}
+
+.producer-name .producer-link:hover {
+    text-decoration: underline;
+}
+
 .am-name {
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
@@ -643,6 +688,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.am-name .am-link {
+    text-decoration: none;
+}
+
+.am-name .am-link:hover {
+    text-decoration: underline;
 }
 
 /* Actions Button */

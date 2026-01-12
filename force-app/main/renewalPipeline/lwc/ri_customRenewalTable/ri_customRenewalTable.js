@@ -41,27 +41,46 @@ export default class Ri_customRenewalTable extends LightningElement {
                 status = 'No Renewal Shell';
             }
             
+            // Build links for policy, account, producer, and account manager
+            const policyLink = policy.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '';
+            const accountLink = policy.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '';
+            const producerLink = policy.VRNA__Primary_Producer__c ? `/lightning/r/User/${policy.VRNA__Primary_Producer__c}/view` : '';
+            const accountManagerLink = policy.VRNA__Account_Manager__c ? `/lightning/r/User/${policy.VRNA__Account_Manager__c}/view` : '';
+            
+            // Helper function to return "-" if value is empty
+            const getDisplayValue = (value) => {
+                return (value && value.trim() !== '') ? value : '-';
+            };
+            
             return {
                 ...policy,
                 // Use the already transformed data from landing page
-                displayPolicyType: policy.policyType || policy.VRNA__Policy_Type__c || '',
-                displayAccountName: policy.accountName || '',
-                displayCarrierName: policy.carrierName || '',
+                displayPolicyType: getDisplayValue(policy.policyType || policy.VRNA__Policy_Type__c || ''),
+                displayAccountName: getDisplayValue(policy.accountName || ''),
+                displayCarrierName: getDisplayValue(policy.carrierName || ''),
                 displayCarrierLink: policy.carrierLink || '',
-                displayPolicyNumber: policy.policyNumber || '',
+                displayPolicyNumber: getDisplayValue(policy.policyNumber || ''),
+                hasPolicyNumber: !!(policy.policyNumber && policy.policyNumber.trim() !== ''),
                 displayStatus: status,
-                displayPrimaryProducer: policy.primaryProducer || '',
-                displayAccountManager: policy.accountManager || '',
-                displayExpirationDate: policy.expirationDate || '',
-                displayFollowUpDate: policy.followUpDate || '',
-                displayFollowUpReason: policy.followUpReason || '',
-                formattedPremium: this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c),
+                displayPrimaryProducer: getDisplayValue(policy.primaryProducer || ''),
+                displayAccountManager: getDisplayValue(policy.accountManager || ''),
+                displayExpirationDate: getDisplayValue(policy.expirationDate || ''),
+                displayFollowUpDate: getDisplayValue(policy.followUpDate || ''),
+                displayFollowUpReason: getDisplayValue(policy.followUpReason || ''),
+                formattedPremium: policy.VRNA__Initial_Premium_Amount__c != null ? this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c) : '-',
                 showPremiumIncrease: policy.premiumIncrease && parseFloat(policy.premiumIncrease) !== 0,
                 formattedPremiumIncrease: policy.premiumIncrease ? `${Math.abs(parseFloat(policy.premiumIncrease)).toFixed(2)}%` : '',
+                premiumIncreaseTooltip: policy.premiumIncrease ? `${Math.abs(parseFloat(policy.premiumIncrease)).toFixed(2)}% premium change` : '',
                 premiumIncreaseClass: this.getPremiumIncreaseClass(policy.premiumIncrease),
                 trendingIconClass: this.getTrendingIconClass(policy.premiumIncrease),
                 isTrendingUp: this.getIsTrendingUp(policy.premiumIncrease),
-                stageClass: this.getStageClass(status)
+                stageClass: this.getStageClass(status),
+                payMode: getDisplayValue(policy.payMode || ''),
+                // Links
+                policyLink: policyLink,
+                accountLink: accountLink || policy.accountLink || '',
+                producerLink: producerLink,
+                accountManagerLink: accountManagerLink
             };
         });
     }
@@ -112,7 +131,7 @@ export default class Ri_customRenewalTable extends LightningElement {
     }
 
     formatCurrency(value) {
-        if (!value && value !== 0) return '';
+        if (!value && value !== 0) return '-';
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: 'USD',
