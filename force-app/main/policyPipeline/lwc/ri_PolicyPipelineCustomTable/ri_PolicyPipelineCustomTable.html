@@ -1,0 +1,176 @@
+<!--
+  @description Custom Policy Table Component for Prospect Pipeline
+  @author Renegade
+  @group Policy Pipeline
+-->
+<template>
+    <div class="custom-table-container">
+        <!-- Loading Spinner -->
+        <template if:true={loading}>
+            <div class="loading-container">
+                <lightning-spinner alternative-text="Loading policies" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Custom Table -->
+        <template if:false={loading}>
+            <template if:true={hasPolicies}>
+                <div class="table-wrapper">
+                    <!-- Table Header -->
+                    <div class="table-header-row">
+                        <div class="header-cell checkbox-cell">
+                            <input 
+                                type="checkbox" 
+                                class="custom-checkbox"
+                                checked={isAllSelected}
+                                onchange={handleSelectAll} />
+                            <span class="header-label">Policy/Account Name</span>
+                        </div>
+                        <div class="header-cell status-cell">
+                            <span class="header-label">Status</span>
+                        </div>
+                        <div class="header-cell added-date-source-cell">
+                            <span class="header-label">Added Date / Source</span>
+                        </div>
+                        <div class="header-cell premium-cell">
+                            <span class="header-label">Target Premium</span>
+                        </div>
+                        <div class="header-cell effective-date-cell">
+                            <span class="header-label">Effective Date</span>
+                        </div>
+                        <div class="header-cell producer-cell">
+                            <span class="header-label">Producer/AM</span>
+                        </div>
+                        <div class="header-cell actions-cell">
+                            <span class="header-label">Quick Actions</span>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Table Body Container -->
+                    <div class="table-body-container">
+                        <!-- Table Body -->
+                        <template for:each={formattedPolicies} for:item="policy">
+                            <div class="table-data-row" key={policy.Id}>
+                            <!-- Checkbox + Policy/Account Name -->
+                            <div class="data-cell checkbox-cell">
+                                <input 
+                                    type="checkbox" 
+                                    class="custom-checkbox"
+                                    data-id={policy.Id}
+                                    checked={policy.selected}
+                                    onchange={handleRowSelect} />
+                                <div class="policy-account-info">
+                                    <a href={policy.policyLink} class="policy-link" target="_self">{policy.displayPolicyName}</a>
+                                    <a href={policy.accountLink} class="account-link" target="_self">{policy.displayAccountName}</a>
+                                </div>
+                            </div>
+
+                            <!-- Status Badge with "Since X days" -->
+                            <div class="data-cell status-cell">
+                                <div class="status-wrapper">
+                                    <div class="status-badge" style={policy.statusStyle}>
+                                        {policy.displayStatus}
+                                    </div>
+                                    <template if:true={policy.statusDaysText}>
+                                        <div class="status-days">{policy.statusDaysText}</div>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- Added Date / Source (Combined) -->
+                            <div class="data-cell added-date-source-cell">
+                                <div class="date-source-info">
+                                    <div class="date-text">{policy.displayAddedDate}</div>
+                                    <div class="source-text">{policy.displaySource}</div>
+                                </div>
+                            </div>
+
+                            <!-- Target Premium -->
+                            <div class="data-cell premium-cell">
+                                <span class="premium-amount">{policy.formattedPremium}</span>
+                            </div>
+
+                            <!-- Effective Date -->
+                            <div class="data-cell effective-date-cell">
+                                <span class="date-text">{policy.displayEffectiveDate}</span>
+                            </div>
+
+                            <!-- Producer/AM (Combined) -->
+                            <div class="data-cell producer-cell">
+                                <div class="producer-info">
+                                    <div class="producer-name">{policy.displayPrimaryProducer}</div>
+                                    <div class="am-name">{policy.displayAccountManager}</div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="data-cell actions-cell">
+                                <button 
+                                    class="actions-button"
+                                    data-id={policy.Id}
+                                    onclick={handleActions}>
+                                    <lightning-icon 
+                                        icon-name="utility:list" 
+                                        size="x-small"
+                                        class="action-icon">
+                                    </lightning-icon>
+                                    <span>{policy.displayActionLabel}</span>
+                                </button>
+                                <template if:true={policy.hasDropDownActions}>
+                                    <lightning-button-menu 
+                                        alternative-text="Show menu" 
+                                        onselect={handleMenuSelect} 
+                                        menu-alignment="right" 
+                                        variant="bare"
+                                        data-id={policy.Id}>
+                                        <template for:each={policy.dropDownActions} for:item="action">
+                                            <lightning-menu-item 
+                                                key={action.label} 
+                                                value={action.label} 
+                                                label={action.label}>
+                                            </lightning-menu-item>
+                                        </template>
+                                    </lightning-button-menu>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container">
+                        <div class="pagination-left">
+                            <span class="showing-text">Showing {startRecord} to {endRecord} of {totalCount}</span>
+                        </div>
+                        <div class="pagination-right">
+                            <button 
+                                class="pagination-button pagination-button-previous"
+                                onclick={handlePreviousPage}
+                                disabled={disablePrevious}>
+                                <span class="pagination-label">Previous</span>
+                            </button>
+                            <button 
+                                class="pagination-button pagination-button-info"
+                                disabled>
+                                <span class="pagination-label">{pageNumber} of {totalPages}</span>
+                            </button>
+                            <button 
+                                class="pagination-button pagination-button-next"
+                                onclick={handleNextPage}
+                                disabled={disableNext}>
+                                <span class="pagination-label">Next</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- No Data Message -->
+            <template if:false={hasPolicies}>
+                <div class="no-data-message">
+                    <p>No policies found matching the current filters.</p>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

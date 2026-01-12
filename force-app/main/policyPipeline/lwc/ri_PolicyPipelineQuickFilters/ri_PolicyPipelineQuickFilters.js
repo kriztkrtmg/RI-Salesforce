@@ -1,190 +1,642 @@
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
+import { getRecord } from 'lightning/uiRecordApi';
+import USER_NAME_FIELD from '@salesforce/schema/User.Name';
+import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import BRANCH_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Branch__c';
+import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import { tagColors, statusColors } from 'c/ri_PolicyPipelineUtils';
-import toolTip from '@salesforce/resourceUrl/RI_ToolTip';
 
 export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
-    @api 
-    get selectedQuickFilter() {
-        return this._selectedFilters;
-    }
-    set selectedQuickFilter(value) {
-        // Handle both array and single string values for backward compatibility
-        this._selectedFilters = Array.isArray(value) ? value : (value ? [value] : []);
-    }
+    @api totalOpportunities = {};
+    @api activeFilterSections = [];
+    
+    @track localFilters = {};
+    @track _initialFilterState = null;
+    
+    @track selectedProducers = [];
+    @track selectedAccountManagers = [];
+    @track selectedCSRs = [];
+    @track pendingUserRecordId = null;
+    @track pendingUserType = null;
+    @track pendingUserQueue = [];
+    
+    @track branchOptions = [];
+    @track departmentOptions = [];
+    @track lobOptions = [];
+    allBranchOptions = [];
+    allDepartmentOptions = [];
+    allLobOptions = [];
+    
+    @track selectedBranchPills = [];
+    @track selectedDepartmentPills = [];
+    @track selectedLobPills = [];
+    
+    @track isMoreFiltersOpen = true;
+    
+    static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
 
-    toolTip = toolTip;
-    @track _selectedFilters = [];
-    @api totalOpportunities;
-    @api isCollapsed;
+    _filters = {};
+
+    // Watch for filters prop changes
+    @api
+    get filters() {
+        return this._filters || {};
+    }
+    set filters(value) {
+        this._filters = value || {};
+        if (value && Object.keys(value).length > 0) {
+            this.resetLocalFilters();
+            this.captureInitialState();
+        }
+    }
 
     connectedCallback() {
-        console.log('totalOpportunities', JSON.stringify(this.totalOpportunities));
-        console.table('totalOpportunities', this.totalOpportunities);
+        this.resetLocalFilters();
+        this.captureInitialState();
     }
 
-    get selectedFiltersDetails() {
-        return this.filters.filter(f => this._selectedFilters.includes(f.value));
-    }
-      
-    get hasNoSelectedFilters() {
-        return this._selectedFilters.length === 0;
-    }
-
-    get selectedFiltersWithStyles() {
-        return this.selectedFiltersDetails.map(filter => ({
-            ...filter,
-            label: filter.count > 0 ? `${filter.label} | ${filter.count}` : filter.label,
-            chipStyle: `background-color: ${filter.color.bg}; color: ${filter.color.text};`
-        }));
+    @wire(getPicklistValues, { recordTypeId: Ri_PolicyPipelineQuickFilters.MASTER_RECORD_TYPE_ID, fieldApiName: BRANCH_FIELD })
+    wiredBranchPicklistValues({ error, data }) {
+        if (data) {
+            this.allBranchOptions = this.branchOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Branch__c:', error);
+        }
     }
 
-    get formattedTotalPremium() {
-        const premium = this.totalOpportunities?.totalPremium || 0;
-        return premium.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    @wire(getPicklistValues, { recordTypeId: Ri_PolicyPipelineQuickFilters.MASTER_RECORD_TYPE_ID, fieldApiName: DEPARTMENT_FIELD })
+    wiredDepartmentPicklistValues({ error, data }) {
+        if (data) {
+            this.allDepartmentOptions = this.departmentOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Department__c:', error);
+        }
     }
-    
-    get filters() {
+
+    @wire(getPicklistValues, { recordTypeId: Ri_PolicyPipelineQuickFilters.MASTER_RECORD_TYPE_ID, fieldApiName: POLICY_TYPE_FIELD })
+    wiredLobPicklistValues({ error, data }) {
+        if (data) {
+            this.allLobOptions = this.lobOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Policy_Type__c:', error);
+        }
+    }
+
+    // Filter for primary producers
+    get primaryProducerFilter() {
+        return {
+            criteria: [{ fieldPath: 'VRNA__Producer__c', operator: 'eq', value: true }]
+        };
+    }
+
+    // Filter for account managers
+    get accountManagerFilter() {
+        return {
+            criteria: [{ fieldPath: 'VRNA__Account_Manager__c', operator: 'eq', value: true }]
+        };
+    }
+
+    // Filter for CSRs
+    get csrFilter() {
+        return {
+            criteria: [{ fieldPath: 'CSR__c', operator: 'eq', value: true }]
+        };
+    }
+
+    @wire(getRecord, { recordId: '$pendingUserRecordId', fields: [USER_NAME_FIELD] })
+    wiredUser({ error, data }) {
+        if (data) {
+            const recordId = this.pendingUserRecordId;
+            const userName = data.fields.Name.value;
+
+            if (this.pendingUserType === 'producer') {
+                const isAlreadySelected = this.selectedProducers.some(producer => producer.name === recordId);
+                if (!isAlreadySelected) {
+                    this.selectedProducers = [...this.selectedProducers, { label: userName, name: recordId }];
+                    this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
+                        id: producer.name,
+                        name: producer.label
+                    }));
+                }
+            } else if (this.pendingUserType === 'accountManager') {
+                const isAlreadySelected = this.selectedAccountManagers.some(manager => manager.name === recordId);
+                if (!isAlreadySelected) {
+                    this.selectedAccountManagers = [...this.selectedAccountManagers, { label: userName, name: recordId }];
+                    this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => ({
+                        id: manager.name,
+                        name: manager.label
+                    }));
+                }
+            } else if (this.pendingUserType === 'csr') {
+                const isAlreadySelected = this.selectedCSRs.some(csr => csr.name === recordId);
+                if (!isAlreadySelected) {
+                    this.selectedCSRs = [...this.selectedCSRs, { label: userName, name: recordId }];
+                    this.localFilters.csrFilter = this.selectedCSRs.map(csr => ({
+                        id: csr.name,
+                        name: csr.label
+                    }));
+                }
+            }
+            this.processNextUserInQueue();
+        } else if (error) {
+            console.error('Error fetching user:', error);
+            this.processNextUserInQueue();
+        }
+    }
+
+    processNextUserInQueue() {
+        if (this.pendingUserQueue.length > 0) {
+            const nextUser = this.pendingUserQueue.shift();
+            this.pendingUserRecordId = nextUser.recordId;
+            this.pendingUserType = nextUser.type;
+        } else {
+            this.pendingUserRecordId = null;
+            this.pendingUserType = null;
+        }
+    }
+
+    addToUserQueue(recordId, type) {
+        this.pendingUserQueue.push({ recordId, type });
+        if (!this.pendingUserRecordId) {
+            this.processNextUserInQueue();
+        }
+    }
+
+    // Tag Filters
+    get tagFilters() {
         const tagCounts = this.totalOpportunities?.tagCounts || {};
+        const selectedTags = this.localFilters.tagFilter || [];
         
         return [
-            // Tag Filters
-            {
-                label: 'Fresh',
-                value: 'Fresh',
-                category: 'Tag',
-                color: tagColors['Fresh'],
-                count: tagCounts['Fresh'] || 0
-            },
-            {
-                label: 'Cross-sell',
-                value: 'Cross-sell',
-                category: 'Tag',
-                color: tagColors['Cross-sell'],
-                count: tagCounts['Cross-sell'] || 0
-            },
-            {
-                label: 'Follow-up',
-                value: 'Follow-up',
-                category: 'Tag',
-                color: tagColors['Follow-up'],
-                count: tagCounts['Follow-up'] || 0
-            },
-            {
-                label: 'Win-back',
-                value: 'Win-back',
-                category: 'Tag',
-                color: tagColors['Win-back'],
-                count: tagCounts['Win-back'] || 0
-            },
-            {
-                label: 'Late',
-                value: 'Late',
-                category: 'Tag',
-                color: tagColors['Late'],
-                count: tagCounts['Late'] || 0
-            },
-            {
-                label: 'Recently Sold',
-                value: 'Recently Sold',
-                category: 'Tag',
-                color: tagColors['Recently Sold'],
-                count: tagCounts['Recently Sold'] || 0
-            },
-            // Status Filters
-            {
-                label: 'Pre-Qualification',
-                value: 'Pre-Qualification',
-                category: 'Status',
-                color: statusColors['Pre-Qualification'],
-                count: 0 // Status counts would need to be added to the Apex method
-            },
-            {
-                label: 'Quoting',
-                value: 'Quoting',
-                category: 'Status',
-                color: statusColors['Quoting'],
-                count: 0
-            },
-            {
-                label: 'Submission to Carrier(s)',
-                value: 'Submission to Carrier(s)',
-                category: 'Status',
-                color: statusColors['Submission to Carrier(s)'],
-                count: 0
-            },
-            {
-                label: 'Proposal',
-                value: 'Proposal',
-                category: 'Status',
-                color: statusColors['Proposal'],
-                count: 0
-            },
-            {
-                label: 'Pending',
-                value: 'Pending',
-                category: 'Status',
-                color: statusColors['Pending'],
-                count: 0
-            },
-        ];
-    }
-
-    get groupedFilters() {
-        const groups = {};
-        this.filters.forEach(filter => {
-            if (!groups[filter.category]) {
-                groups[filter.category] = [];
-            }
-            groups[filter.category].push({
-                ...filter,
-                displayLabel: filter.count > 0 ? `${filter.label} (${filter.count})` : filter.label,
-                style: this._selectedFilters.includes(filter.value) 
-                    ? `background-color: ${filter.color.bg}; color: ${filter.color.text};` 
-                    : ''
-            });
-        });
-        return Object.entries(groups).map(([key, value]) => ({
-            key,
-            value
+            { label: 'Fresh', value: 'Fresh', color: tagColors['Fresh'], count: tagCounts['Fresh'] || 0 },
+            { label: 'Cross-sell', value: 'Cross-sell', color: tagColors['Cross-sell'], count: tagCounts['Cross-sell'] || 0 },
+            { label: 'Follow-up', value: 'Follow-up', color: tagColors['Follow-up'], count: tagCounts['Follow-up'] || 0 },
+            { label: 'Win-back', value: 'Win-back', color: tagColors['Win-back'], count: tagCounts['Win-back'] || 0 },
+            { label: 'Late', value: 'Late', color: tagColors['Late'], count: tagCounts['Late'] || 0 },
+            { label: 'Recently Sold', value: 'Recently Sold', color: tagColors['Recently Sold'], count: tagCounts['Recently Sold'] || 0 }
+        ].map(filter => ({
+            ...filter,
+            buttonStyle: selectedTags.includes(filter.value)
+                ? `background-color: ${filter.color.bg}; color: ${filter.color.text};`
+                : ''
         }));
     }
 
-    /**
-     * @description Handles filter button click events
-     * @param {Event} event - Click event from filter button
-     * Toggles filter on/off and dispatches quickfilterchange event with new filter values
-     */
-    handleFilterClick(event) {
-        const selectedValue = event.currentTarget.dataset.value;
-        let newFilters = [...this._selectedFilters];
+    // Status Filters
+    get statusFilters() {
+        const selectedStatuses = this.localFilters.statusFilter || [];
         
-        if (newFilters.includes(selectedValue)) {
-            // Remove filter if already selected
-            newFilters = newFilters.filter(filter => filter !== selectedValue);
-        } else {
-            // Add filter if not already selected
-            newFilters.push(selectedValue);
-        }
-        
-        this._selectedFilters = newFilters;
-        
-        // Separate tag and status filters
-        const tagFilters = this.filters
-            .filter(filter => filter.category === 'Tag' && newFilters.includes(filter.value))
-            .map(filter => filter.value);
-        
-        const statusFilters = this.filters
-            .filter(filter => filter.category === 'Status' && newFilters.includes(filter.value))
-            .map(filter => filter.value);
-        
-        const quickFilterEvent = new CustomEvent('quickfilterchange', {
-            detail: { 
-                tagFilter: tagFilters,
-                statusFilter: statusFilters
-            }
-        });
-        this.dispatchEvent(quickFilterEvent);
+        return [
+            { label: 'Pre-Qualification', value: 'Pre-Qualification', color: statusColors['Pre-Qualification'] },
+            { label: 'Quoting', value: 'Quoting', color: statusColors['Quoting'] },
+            { label: 'Submission to Carriers', value: 'Submission to Carrier(s)', color: statusColors['Submission to Carrier(s)'] },
+            { label: 'Proposal', value: 'Proposal', color: statusColors['Proposal'] },
+            { label: 'Pending', value: 'Pending', color: statusColors['Pending'] },
+            { label: 'Recently Sold', value: 'Recently Sold', color: statusColors['Recently Sold'] }
+        ].map(filter => ({
+            ...filter,
+            isChecked: selectedStatuses.includes(filter.value)
+        }));
     }
 
+    get isHouseChecked() {
+        return this.localFilters.houseFilter === true;
+    }
 
+    get moreFiltersIconName() {
+        return this.isMoreFiltersOpen ? 'utility:chevrondown' : 'utility:chevronright';
+    }
+
+    get houseAllButtonClass() {
+        const isSelected = this.localFilters.houseFilter === null || this.localFilters.houseFilter === undefined || this.localFilters.houseFilter === '';
+        return isSelected ? 'house-segment-button house-segment-active' : 'house-segment-button';
+    }
+
+    get houseYesButtonClass() {
+        return this.localFilters.houseFilter === true ? 'house-segment-button house-segment-active' : 'house-segment-button';
+    }
+
+    get houseNoButtonClass() {
+        return this.localFilters.houseFilter === false ? 'house-segment-button house-segment-active' : 'house-segment-button';
+    }
+
+    get isApplyButtonDisabled() {
+        // Compare current state with initial state
+        return JSON.stringify(this.localFilters) === JSON.stringify(this._initialFilterState);
+    }
+
+    resetLocalFilters() {
+        const filters = this._filters || {};
+        this.localFilters = {
+            tagFilter: [...(filters.tagFilter || [])],
+            statusFilter: [...(filters.statusFilter || [])],
+            addedDateFromFilter: filters.addedDateFromFilter || '',
+            addedDateToFilter: filters.addedDateToFilter || '',
+            expirationDateFromFilter: filters.expirationDateFromFilter || '',
+            expirationDateToFilter: filters.expirationDateToFilter || '',
+            effectiveDateFromFilter: filters.effectiveDateFromFilter || '',
+            effectiveDateToFilter: filters.effectiveDateToFilter || '',
+            initialPremiumMinimumFilter: filters.initialPremiumMinimumFilter || '',
+            initialPremiumMaximumFilter: filters.initialPremiumMaximumFilter || '',
+            primaryProducerFilter: filters.primaryProducerFilter || [],
+            accountManagerFilter: filters.accountManagerFilter || [],
+            csrFilter: filters.csrFilter || [],
+            houseFilter: filters.houseFilter !== undefined && filters.houseFilter !== null ? filters.houseFilter : null,
+            branchFilter: filters.branchFilter || [],
+            departmentFilter: filters.departmentFilter || [],
+            lobFilter: filters.lobFilter || []
+        };
+
+        // Initialize selected arrays
+        if (filters.primaryProducerFilter) {
+            this.selectedProducers = filters.primaryProducerFilter.map(producer =>
+                typeof producer === 'object'
+                    ? { label: producer.name, name: producer.id }
+                    : { label: producer, name: producer }
+            );
+        }
+
+        if (filters.accountManagerFilter) {
+            this.selectedAccountManagers = filters.accountManagerFilter.map(manager =>
+                typeof manager === 'object'
+                    ? { label: manager.name, name: manager.id }
+                    : { label: manager, name: manager }
+            );
+        }
+
+        if (filters.csrFilter) {
+            this.selectedCSRs = filters.csrFilter.map(csr =>
+                typeof csr === 'object'
+                    ? { label: csr.name, name: csr.id }
+                    : { label: csr, name: csr }
+            );
+        }
+
+        // Initialize branch, department, lob pills
+        this.updateBranchPills();
+        this.updateDepartmentPills();
+        this.updateLobPills();
+    }
+
+    captureInitialState() {
+        this._initialFilterState = JSON.parse(JSON.stringify(this.localFilters));
+    }
+
+    updateBranchPills() {
+        const branchFilter = this.localFilters.branchFilter || [];
+        this.selectedBranchPills = branchFilter.map(value => {
+            const option = this.branchOptions.find(opt => opt.value === value);
+            return { label: option ? option.label : value, name: value };
+        });
+    }
+
+    updateDepartmentPills() {
+        const departmentFilter = this.localFilters.departmentFilter || [];
+        this.selectedDepartmentPills = departmentFilter.map(value => {
+            const option = this.departmentOptions.find(opt => opt.value === value);
+            return { label: option ? option.label : value, name: value };
+        });
+    }
+
+    updateLobPills() {
+        const lobFilter = this.localFilters.lobFilter || [];
+        this.selectedLobPills = lobFilter.map(value => {
+            const option = this.lobOptions.find(opt => opt.value === value);
+            return { label: option ? option.label : value, name: value };
+        });
+    }
+
+    // Tag Filter Handlers
+    handleTagFilterClick(event) {
+        const selectedValue = event.currentTarget.dataset.value;
+        let tagFilters = [...(this.localFilters.tagFilter || [])];
+        
+        if (tagFilters.includes(selectedValue)) {
+            tagFilters = tagFilters.filter(tag => tag !== selectedValue);
+        } else {
+            tagFilters.push(selectedValue);
+        }
+        
+        this.localFilters.tagFilter = tagFilters;
+    }
+
+    // Status Filter Handlers
+    handleStatusCheckboxChange(event) {
+        const selectedValue = event.currentTarget.dataset.value;
+        const isChecked = event.target.checked;
+        let statusFilters = [...(this.localFilters.statusFilter || [])];
+        
+        if (isChecked) {
+            if (!statusFilters.includes(selectedValue)) {
+                statusFilters.push(selectedValue);
+            }
+        } else {
+            statusFilters = statusFilters.filter(status => status !== selectedValue);
+        }
+        
+        this.localFilters.statusFilter = statusFilters;
+    }
+
+    // Date Input Handlers
+    handleAddedDateFromChange(event) {
+        this.localFilters.addedDateFromFilter = event.target.value;
+    }
+
+    handleAddedDateToChange(event) {
+        this.localFilters.addedDateToFilter = event.target.value;
+    }
+
+    handleExpirationDateFromChange(event) {
+        this.localFilters.expirationDateFromFilter = event.target.value;
+    }
+
+    handleExpirationDateToChange(event) {
+        this.localFilters.expirationDateToFilter = event.target.value;
+    }
+
+    handleEffectiveDateFromChange(event) {
+        this.localFilters.effectiveDateFromFilter = event.target.value;
+    }
+
+    handleEffectiveDateToChange(event) {
+        this.localFilters.effectiveDateToFilter = event.target.value;
+    }
+
+    // Premium Handlers
+    handlePremiumMinChange(event) {
+        this.localFilters.initialPremiumMinimumFilter = event.target.value;
+    }
+
+    handlePremiumMaxChange(event) {
+        this.localFilters.initialPremiumMaximumFilter = event.target.value;
+    }
+
+    // Branch Handlers
+    handleBranchChange(event) {
+        const selectedValue = event.target.value;
+        if (selectedValue) {
+            let branchFilter = [...(this.localFilters.branchFilter || [])];
+            if (!branchFilter.includes(selectedValue)) {
+                branchFilter.push(selectedValue);
+                this.localFilters.branchFilter = branchFilter;
+                this.updateBranchPills();
+            }
+            event.target.value = '';
+        }
+    }
+
+    handleRemoveBranch(event) {
+        const removedValue = event.detail.item.name;
+        this.localFilters.branchFilter = (this.localFilters.branchFilter || []).filter(value => value !== removedValue);
+        this.updateBranchPills();
+    }
+
+    // Department Handlers
+    handleDepartmentChange(event) {
+        const selectedValue = event.target.value;
+        if (selectedValue) {
+            let departmentFilter = [...(this.localFilters.departmentFilter || [])];
+            if (!departmentFilter.includes(selectedValue)) {
+                departmentFilter.push(selectedValue);
+                this.localFilters.departmentFilter = departmentFilter;
+                this.updateDepartmentPills();
+            }
+            event.target.value = '';
+        }
+    }
+
+    handleRemoveDepartment(event) {
+        const removedValue = event.detail.item.name;
+        this.localFilters.departmentFilter = (this.localFilters.departmentFilter || []).filter(value => value !== removedValue);
+        this.updateDepartmentPills();
+    }
+
+    // LOB Handlers
+    handleLobChange(event) {
+        const selectedValue = event.target.value;
+        if (selectedValue) {
+            let lobFilter = [...(this.localFilters.lobFilter || [])];
+            if (!lobFilter.includes(selectedValue)) {
+                lobFilter.push(selectedValue);
+                this.localFilters.lobFilter = lobFilter;
+                this.updateLobPills();
+            }
+            event.target.value = '';
+        }
+    }
+
+    handleRemoveLob(event) {
+        const removedValue = event.detail.item.name;
+        this.localFilters.lobFilter = (this.localFilters.lobFilter || []).filter(value => value !== removedValue);
+        this.updateLobPills();
+    }
+
+    // User Lookup Handlers
+    handlePrimaryProducerChange(event) {
+        const recordId = event.detail.recordId;
+        if (recordId) {
+            const isAlreadySelected = this.selectedProducers.some(producer => producer.name === recordId);
+            if (!isAlreadySelected) {
+                this.addToUserQueue(recordId, 'producer');
+            }
+        }
+        const recordPicker = this.template.querySelector('[data-id="primaryProducerPicker"]');
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
+    }
+
+    handleRemoveProducer(event) {
+        const producerId = event.detail.item.name;
+        this.selectedProducers = this.selectedProducers.filter(producer => producer.name !== producerId);
+        this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
+            id: producer.name,
+            name: producer.label
+        }));
+    }
+
+    handleAccountManagerChange(event) {
+        const recordId = event.detail.recordId;
+        if (recordId) {
+            const isAlreadySelected = this.selectedAccountManagers.some(manager => manager.name === recordId);
+            if (!isAlreadySelected) {
+                this.addToUserQueue(recordId, 'accountManager');
+            }
+        }
+        const recordPicker = this.template.querySelector('[data-id="accountManagerPicker"]');
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
+    }
+
+    handleRemoveAccountManager(event) {
+        const managerId = event.detail.item.name;
+        this.selectedAccountManagers = this.selectedAccountManagers.filter(manager => manager.name !== managerId);
+        this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => ({
+            id: manager.name,
+            name: manager.label
+        }));
+    }
+
+    handleCSRChange(event) {
+        const recordId = event.detail.recordId;
+        if (recordId) {
+            const isAlreadySelected = this.selectedCSRs.some(csr => csr.name === recordId);
+            if (!isAlreadySelected) {
+                this.addToUserQueue(recordId, 'csr');
+            }
+        }
+        const recordPicker = this.template.querySelector('[data-id="csrPicker"]');
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
+    }
+
+    handleRemoveCSR(event) {
+        const removedCSR = event.detail.item;
+        this.selectedCSRs = this.selectedCSRs.filter(csr => csr.name !== removedCSR.name);
+        this.localFilters.csrFilter = this.selectedCSRs.map(csr => ({
+            id: csr.name,
+            name: csr.label
+        }));
+    }
+
+    // House Filter Handler
+    handleToggleMoreFilters() {
+        this.isMoreFiltersOpen = !this.isMoreFiltersOpen;
+    }
+
+    handleHouseChange(event) {
+        const value = event.currentTarget.dataset.value;
+        if (value === 'all') {
+            this.localFilters.houseFilter = null;
+        } else if (value === 'yes') {
+            this.localFilters.houseFilter = true;
+        } else if (value === 'no') {
+            this.localFilters.houseFilter = false;
+        }
+    }
+
+    // Apply and Reset Handlers
+    handleApplyFilters() {
+        // Validate date ranges
+        if (this.localFilters.addedDateFromFilter && this.localFilters.addedDateToFilter) {
+            const fromDate = new Date(this.localFilters.addedDateFromFilter);
+            const toDate = new Date(this.localFilters.addedDateToFilter);
+            if (fromDate > toDate) {
+                this.dispatchEvent(new CustomEvent('error', {
+                    detail: { message: 'From date cannot be greater than To date' }
+                }));
+                return;
+            }
+        }
+
+        if (this.localFilters.expirationDateFromFilter && this.localFilters.expirationDateToFilter) {
+            const fromDate = new Date(this.localFilters.expirationDateFromFilter);
+            const toDate = new Date(this.localFilters.expirationDateToFilter);
+            if (fromDate > toDate) {
+                this.dispatchEvent(new CustomEvent('error', {
+                    detail: { message: 'Expiration From date cannot be greater than To date' }
+                }));
+                return;
+            }
+        }
+
+        if (this.localFilters.effectiveDateFromFilter && this.localFilters.effectiveDateToFilter) {
+            const fromDate = new Date(this.localFilters.effectiveDateFromFilter);
+            const toDate = new Date(this.localFilters.effectiveDateToFilter);
+            if (fromDate > toDate) {
+                this.dispatchEvent(new CustomEvent('error', {
+                    detail: { message: 'Effective From date cannot be greater than To date' }
+                }));
+                return;
+            }
+        }
+
+        // Ensure correct structure for all user filters
+        this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
+            id: producer.name,
+            name: producer.label
+        }));
+        this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => ({
+            id: manager.name,
+            name: manager.label
+        }));
+        this.localFilters.csrFilter = this.selectedCSRs.map(csr => ({
+            id: csr.name,
+            name: csr.label
+        }));
+
+        // Convert branch and department filters to objects if needed
+        if (this.localFilters.branchFilter && Array.isArray(this.localFilters.branchFilter)) {
+            if (this.localFilters.branchFilter.length > 0 && typeof this.localFilters.branchFilter[0] === 'string') {
+                this.localFilters.branchFilter = this.localFilters.branchFilter.map(branchValue => ({
+                    value: branchValue,
+                    label: branchValue
+                }));
+            }
+        }
+
+        if (this.localFilters.departmentFilter && Array.isArray(this.localFilters.departmentFilter)) {
+            if (this.localFilters.departmentFilter.length > 0 && typeof this.localFilters.departmentFilter[0] === 'string') {
+                this.localFilters.departmentFilter = this.localFilters.departmentFilter.map(deptValue => ({
+                    value: deptValue,
+                    label: deptValue
+                }));
+            }
+        }
+
+        // Dispatch quickfilterchange for tag/status filters
+        this.dispatchEvent(new CustomEvent('quickfilterchange', {
+            detail: {
+                tagFilter: this.localFilters.tagFilter || [],
+                statusFilter: this.localFilters.statusFilter || []
+            }
+        }));
+
+        // Dispatch filterchange for all other filters
+        const { tagFilter, statusFilter, ...otherFilters } = this.localFilters;
+        
+        this.dispatchEvent(new CustomEvent('filterchange', {
+            detail: otherFilters
+        }));
+
+        this.captureInitialState();
+    }
+
+    handleResetFilters() {
+        this.localFilters = {
+            tagFilter: [],
+            statusFilter: [],
+            addedDateFromFilter: '',
+            addedDateToFilter: '',
+            expirationDateFromFilter: '',
+            expirationDateToFilter: '',
+            effectiveDateFromFilter: '',
+            effectiveDateToFilter: '',
+            initialPremiumMinimumFilter: '',
+            initialPremiumMaximumFilter: '',
+            primaryProducerFilter: [],
+            accountManagerFilter: [],
+            csrFilter: [],
+            houseFilter: null,
+            branchFilter: [],
+            departmentFilter: [],
+            lobFilter: []
+        };
+        this.selectedProducers = [];
+        this.selectedAccountManagers = [];
+        this.selectedCSRs = [];
+        this.selectedBranchPills = [];
+        this.selectedDepartmentPills = [];
+        this.selectedLobPills = [];
+        this.handleApplyFilters();
+    }
 }

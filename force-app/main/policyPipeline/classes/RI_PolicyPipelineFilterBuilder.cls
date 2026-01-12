@@ -76,13 +76,20 @@ public class RI_PolicyPipelineFilterBuilder {
 
     /**
      * @description Adds house filter condition
-     * @param houseFilter Boolean flag for house filter
+     * @param houseFilter Boolean flag for house filter (null = all, true = house only, false = non-house)
      * @param conditions List to add the condition to
      */
     private static void addHouseCondition(Boolean houseFilter, List<String> conditions) {
-        if (houseFilter != null && houseFilter) {
-            conditions.add('VRNA__House__c = true');
+        if (houseFilter != null) {
+            if (houseFilter) {
+                // Filter for house policies only
+                conditions.add('VRNA__House__c = true');
+            } else {
+                // Filter for non-house policies
+                conditions.add('VRNA__House__c = false');
+            }
         }
+        // If houseFilter is null, no condition is added (show all records)
     }
 
     /**

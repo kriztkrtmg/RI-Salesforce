@@ -1,7 +1,9 @@
 /* Search container styles */
 .search-container {
-    width: 400px;
+    width: 344px;
+    height: 40px;
     margin: 0;
+    position: relative;
 }
 
 /* Input wrapper styles */
@@ -9,25 +11,29 @@
     position: relative;
     display: flex;
     align-items: center;
-    border: 1px solid #616060;
-    border-radius: 4px;
-    background-color: white;
-    padding: 0 8px;
-    height: 32px;
+    box-sizing: border-box;
+    width: 344px;
+    height: 40px;
+    background: #FFFFFF;
+    border: 1px solid #D1D6E5;
+    border-radius: 8px;
+    padding: 0 20px;
 }
 
 .search-input-wrapper:focus-within {
-    border-color: #1589ee;
-    box-shadow: 0 0 3px #0070d2;
+    border-color: #D1D6E5;
+    box-shadow: none;
 }
 
-/* Search icon styles */
+/* Search icon styles - positioned on the right */
 .search-icon {
     position: absolute;
-    left: 8px;
+    right: 20px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 1;
+    width: 15px;
+    height: 19.35px;
 }
 
 /* Input field styles */
@@ -35,20 +41,36 @@
     flex: 1;
     border: none;
     outline: none;
-    padding: 0 8px 0 30px;
+    padding: 0 40px 0 0;
     height: 100%;
-    font-size: 14px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
     background: transparent;
     width: 100%;
-    color: #16325c;
+    color: #191919;
+}
+
+.search-input::placeholder {
+    color: #636363;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    display: flex;
+    align-items: center;
 }
 
 /* Clear button styles */
 .clear-button-wrapper {
     position: absolute;
-    right: 8px;
+    right: 45px;
     top: 50%;
     transform: translateY(-50%);
+    z-index: 2;
 }
 
 .clear-button {
@@ -59,9 +81,3 @@
     width: 24px;
     height: 24px;
 }
-
-/* Make the search box focus style more prominent */
-.slds-input:focus {
-    border-color: #1589ee;
-    box-shadow: 0 0 3px #0070d2;
-} 
