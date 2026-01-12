@@ -304,6 +304,12 @@
         </div>
 
         <div class={bottomNavigationClass}>
+            <template if:true={shouldShowAgencyBilledMessage}>
+                <div class="selected-policy-message-bottom">
+                    <lightning-icon icon-name="utility:info" size="x-small" class="info-icon"></lightning-icon>
+                    <span>{agencyBilledMessage}</span>
+                </div>
+            </template>
             <div class="navigation-buttons">
                 <button
                     type="button"

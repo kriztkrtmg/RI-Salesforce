@@ -6,7 +6,8 @@ public class RI_RenewPolicyQueryBuilder {
         'Not Written (Not Sold)',
         'Non-Renewed',
         'Cancelled',
-        'Flat Cancelled'
+        'Flat Cancelled',
+        'Pending Cancellation'
     };
 
     /**
@@ -80,8 +81,8 @@ public class RI_RenewPolicyQueryBuilder {
      */
     private String buildDepartmentCondition() {
         return '(' +
-            '(VRNA__Department__c IN (\'Personal\', \'Benefits\') AND VRNA__Days_Until_Expired__c <= 90) ' +
-            'OR (VRNA__Department__c IN (\'Commercial\', \'Trucking\') AND VRNA__Days_Until_Expired__c <= 120)' +
+            '(VRNA__Department__c IN (\'Personal\', \'Benefits\') AND VRNA__Days_Until_Expired__c <= 25) ' +
+            'OR (VRNA__Department__c IN (\'Commercial\', \'Trucking\') AND VRNA__Days_Until_Expired__c <= 60)' +
             ')';
     }
 

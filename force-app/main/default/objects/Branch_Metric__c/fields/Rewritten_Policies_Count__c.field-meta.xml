@@ -3,11 +3,10 @@
     <fullName>Rewritten_Policies_Count__c</fullName>
     <description>Count of policies that were rewritten during the period</description>
     <externalId>false</externalId>
-    <label>Rewritten Policies Count</label>
+    <label>Rewritten Policies</label>
     <precision>18</precision>
     <required>false</required>
     <scale>0</scale>
-    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Number</type>
     <unique>false</unique>

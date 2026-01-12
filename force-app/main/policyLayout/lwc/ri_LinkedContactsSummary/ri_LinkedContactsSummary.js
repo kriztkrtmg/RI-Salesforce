@@ -107,6 +107,11 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
         this.showEditModal = true;
     }
 
+    @api
+    openNewContactModal() {
+        this.handleNewContactClick();
+    }
+
     get contactModalLabel() {
         return this.editContactId ? 'Edit Contact' : 'New Contact';
     }

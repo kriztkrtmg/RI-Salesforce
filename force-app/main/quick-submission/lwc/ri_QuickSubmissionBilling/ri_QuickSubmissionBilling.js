@@ -29,7 +29,9 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
     @api policy;
     @api isInModal = false;
-    
+
+    agencyBilledMessage = 'This policy has Agency billing and an Annual billing frequency. Make sure to use the Insert Billing option later to complete the submission.';
+
     get bottomNavigationClass() {
         return this.isInModal ? 'bottom-navigation in-modal' : 'bottom-navigation';
     }
@@ -143,6 +145,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 issuingCarrierId: this.policy.VRNA__Issuing_Carrier__c || '',
                 moreDetail: this.policy.Please_provide_more_detail__c || ''
             };
+
         }
     }
 
@@ -169,6 +172,10 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
 
     get policyStatus() {
         return this.policy?.VRNA__Status__c || '';
+    }
+
+    get shouldShowAgencyBilledMessage() {
+        return this.localFormData.billingType === 'Agency' && this.localFormData.billingFrequency === 'Annual';
     }
 
     @track localFormData = {};

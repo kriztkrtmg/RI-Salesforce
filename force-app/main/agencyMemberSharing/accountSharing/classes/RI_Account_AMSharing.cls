@@ -16,12 +16,35 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
      * @param agencyId The ID of the agency to share accounts for
      */
     public RI_Account_AMSharing(Id agencyId) {
-        this.agencyId = agencyId;
-        this.sharingMaps = RI_AMSharing_Utility.getSharingMaps(RI_AMSharing_Utility.getAgencyMembersOfAgency(agencyId));
+        try {
+            Logger.info('RI_Account_AMSharing() - Initializing batch for Agency ID: ' + agencyId);
+            this.agencyId = agencyId;
+            this.sharingMaps = RI_AMSharing_Utility.getSharingMaps(
+                RI_AMSharing_Utility.getAgencyMembersOfAgency(agencyId)
+            );
 
-        Agency__c agency = [SELECT Name, Agency_Type__c FROM Agency__c WHERE Id = :agencyId][0];
-        this.agencyType = agency.Agency_Type__c;
-        this.agencyName = agency.Name;
+            Agency__c agency = [SELECT Name, Agency_Type__c FROM Agency__c WHERE Id = :agencyId][0];
+            this.agencyType = agency.Agency_Type__c;
+            this.agencyName = agency.Name;
+            Logger.info(
+                'RI_Account_AMSharing() - Initialized. Agency: ' +
+                    this.agencyName +
+                    ', Type: ' +
+                    this.agencyType +
+                    ', Agency Members: ' +
+                    this.sharingMaps.agencyMembersOfAgency.size()
+            );
+        } catch (Exception e) {
+            Logger.error(
+                'RI_Account_AMSharing() - Failed to initialize. Agency ID: ' +
+                    agencyId +
+                    '. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            throw e;
+        }
     }
 
     /**
@@ -30,25 +53,45 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
      * @return Database.QueryLocator The query locator for the accounts to share
      */
     public Database.QueryLocator start(Database.BatchableContext bc) {
-        if (
-            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
-            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
-        ) {
-            return Database.getQueryLocator(
-                [
-                    SELECT Id, OwnerId
-                    FROM Account
-                    WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND Branch__c = :agencyName
-                ]
+        try {
+            Logger.info(
+                'RI_Account_AMSharing.start() - Starting batch. Job ID: ' +
+                    bc.getJobId() +
+                    ', Agency: ' +
+                    agencyName +
+                    ', Type: ' +
+                    agencyType
             );
-        } else {
-            return Database.getQueryLocator(
-                [
-                    SELECT Id, OwnerId
-                    FROM Account
-                    WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND Branch__c = 'Platform'
-                ]
+            Database.QueryLocator locator;
+            if (
+                agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+                agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
+            ) {
+                locator = Database.getQueryLocator(
+                    [
+                        SELECT Id, OwnerId
+                        FROM Account
+                        WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND Branch__c = :agencyName
+                    ]
+                );
+            } else {
+                locator = Database.getQueryLocator(
+                    [
+                        SELECT Id, OwnerId
+                        FROM Account
+                        WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND Branch__c = 'Platform'
+                    ]
+                );
+            }
+            return locator;
+        } catch (Exception e) {
+            Logger.error(
+                'RI_Account_AMSharing.start() - Failed to start batch. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
             );
+            throw e;
         }
     }
 
@@ -58,20 +101,46 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
      * @param scope The list of accounts to share
      */
     public void execute(Database.BatchableContext bc, List<Account> scope) {
-        if (
-            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM ||
-            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE
-        ) {
-            List<AccountShare> accountShares = generateAccountSharesForPlatformOrHive(scope);
-            insertAccountShares(accountShares);
-        } else if (
-            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
-            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
-        ) {
-            List<AccountShare> accountShares = generateAccountSharesForRetail(scope);
-            insertAccountShares(accountShares);
-        } else {
-            Logger.error('Invalid Agency Type - Id : ' + agencyId);
+        try {
+            Logger.info(
+                'RI_Account_AMSharing.execute() - Processing batch. Job ID: ' +
+                    bc.getJobId() +
+                    ', Accounts: ' +
+                    scope.size()
+            );
+            if (
+                agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM ||
+                agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE
+            ) {
+                List<AccountShare> accountShares = generateAccountSharesForPlatformOrHive(scope);
+                Logger.info(
+                    'RI_Account_AMSharing.execute() - Generated ' + accountShares.size() + ' shares for Platform/Hive'
+                );
+                insertAccountShares(accountShares);
+            } else if (
+                agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+                agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
+            ) {
+                List<AccountShare> accountShares = generateAccountSharesForRetail(scope);
+                Logger.info(
+                    'RI_Account_AMSharing.execute() - Generated ' +
+                        accountShares.size() +
+                        ' shares for Retail/Franchise'
+                );
+                insertAccountShares(accountShares);
+            } else {
+                Logger.error(
+                    'RI_Account_AMSharing.execute() - Invalid Agency Type: ' + agencyType + ', Agency ID: ' + agencyId
+                );
+            }
+        } catch (Exception e) {
+            Logger.error(
+                'RI_Account_AMSharing.execute() - Failed to execute batch. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            throw e;
         }
     }
 
@@ -167,10 +236,41 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
      * @param results The list of save results
      */
     private void logSaveResults(List<Database.SaveResult> results) {
-        for (Database.SaveResult result : results) {
-            if (!result.isSuccess()) {
-                Logger.error('Failed to save record. Errors: ' + result.getErrors());
+        Integer successCount = 0;
+        Integer failureCount = 0;
+        for (Integer i = 0; i < results.size(); i++) {
+            Database.SaveResult result = results[i];
+            if (result.isSuccess()) {
+                successCount++;
+            } else {
+                failureCount++;
+                List<String> errorDetails = new List<String>();
+                for (Database.Error err : result.getErrors()) {
+                    errorDetails.add(
+                        '[' +
+                            err.getStatusCode() +
+                            '] ' +
+                            err.getMessage() +
+                            ' (Fields: ' +
+                            String.join(err.getFields(), ', ') +
+                            ')'
+                    );
+                }
+                Logger.error(
+                    'RI_Account_AMSharing.logSaveResults() - Failed to insert share at index ' +
+                        i +
+                        '. Errors: ' +
+                        String.join(errorDetails, '; ')
+                );
             }
+        }
+        if (failureCount > 0) {
+            Logger.warn(
+                'RI_Account_AMSharing.logSaveResults() - Insert results. Success: ' +
+                    successCount +
+                    ', Failed: ' +
+                    failureCount
+            );
         }
     }
 
@@ -179,7 +279,19 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
      * @param bc The batchable context
      */
     public void finish(Database.BatchableContext bc) {
-        Logger.info('RI_Account_AMSharing Batch Completed');
-        Logger.saveLog();
+        try {
+            Logger.info(
+                'RI_Account_AMSharing.finish() - Batch completed. Job ID: ' + bc.getJobId() + ', Agency ID: ' + agencyId
+            );
+            Logger.saveLog();
+        } catch (Exception e) {
+            Logger.error(
+                'RI_Account_AMSharing.finish() - Error during finish. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+        }
     }
 }

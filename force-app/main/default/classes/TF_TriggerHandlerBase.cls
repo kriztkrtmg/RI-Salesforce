@@ -66,8 +66,8 @@ public abstract class TF_TriggerHandlerBase implements TF_TriggerHandlerInterfac
      * @description Default no-op implementation for afterDelete.
      * @param oldRecords List of deleted records.
      */
-    // public virtual void afterDelete(List<SObject> oldRecords) {
-    // }
+    public virtual void afterDelete(List<SObject> oldRecords) {
+    }
 
     /**
      * @description Default no-op implementation for afterUndelete.

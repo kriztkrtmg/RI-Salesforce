@@ -84,4 +84,19 @@ public class RI_RenewPolicyCloningContext {
     public Map<VRNA__Policy__c, VRNA__Policy__c> getLOBOriginalVsCloned() {
         return lobOriginalVsCloned;
     }
+
+    /**
+     * @description Gets all original policy IDs that were processed (both standard and LOB)
+     * @return Set<Id> all original policy IDs
+     */
+    public Set<Id> getAllOriginalPolicyIds() {
+        Set<Id> allIds = new Set<Id>();
+        for (VRNA__Policy__c policy : standardOriginalVsCloned.keySet()) {
+            allIds.add(policy.Id);
+        }
+        for (VRNA__Policy__c policy : lobOriginalVsCloned.keySet()) {
+            allIds.add(policy.Id);
+        }
+        return allIds;
+    }
 }

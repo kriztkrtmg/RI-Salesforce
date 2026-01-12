@@ -8464,6 +8464,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Change_Request_Endorsement__c.Should_Update_App__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Change_Request_Endorsement__c.VRNA__Cancellation_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -9930,6 +9935,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Renewal_Flag__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Renewal_Log__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -13485,6 +13495,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Branch_Metric__c.Cancelled_Policies__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Branch_Metric__c.Cancelled_Policies_This_Month__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

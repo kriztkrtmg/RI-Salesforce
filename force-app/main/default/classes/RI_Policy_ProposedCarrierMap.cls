@@ -121,9 +121,10 @@ public with sharing class RI_Policy_ProposedCarrierMap {
             if (wonCarrier != null) {
                 policy.VRNA__Issuing_Carrier__c = wonCarrier.Carrier_Name__c;
                 policy.VRNA__Initial_Premium_Amount__c = wonCarrier.Premium__c;
-            } else {
-                policy.addError(markWonProposedCarrier);
             }
+            // } else {
+            //     policy.addError(markWonProposedCarrier);
+            // }
         }
     }
 }

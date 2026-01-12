@@ -6,16 +6,39 @@ public with sharing class RI_AccountShare_Helper {
     private static final String ROW_CAUSE = 'Manual';
 
     /**
+     * @description Wrapper class to hold agency sharing context data
+     */
+    private class AgencySharingContext {
+        /**
+         * @description The map of agency IDs and their info
+         */
+        Map<Id, Agency__c> agencyInfoMap;
+
+        /**
+         * @description The map of agency IDs and their sharing maps
+         */
+        Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper;
+
+        /**
+         * @description Constructor to initialize the context
+         * @param agencyInfoMap The map of agency IDs and their info
+         * @param agencyWiseWrapper The map of agency IDs and their sharing maps
+         */
+        AgencySharingContext(
+            Map<Id, Agency__c> agencyInfoMap,
+            Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper
+        ) {
+            this.agencyInfoMap = agencyInfoMap;
+            this.agencyWiseWrapper = agencyWiseWrapper;
+        }
+    }
+
+    /**
      * @description Method to share Account records with Agency Members
      * @param accounts The list of accounts to share
      */
     public static void shareAccountsWithAgencyMembers(Account[] accounts) {
-        // Listing out all the account's owner Ids
-        Set<Id> accountOwnerIdsSet = new Set<Id>();
-        for (Account account : accounts) {
-            accountOwnerIdsSet.add(account.OwnerId);
-        }
-
+        Set<Id> accountOwnerIdsSet = collectAccountOwnerIds(accounts);
         Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(accountOwnerIdsSet);
         Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
         Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
@@ -23,28 +46,138 @@ public with sharing class RI_AccountShare_Helper {
             allAgencyIds
         );
 
-        List<AccountShare> accountShares = new List<AccountShare>();
-
-        for (Account account : accounts) {
-            if (agencyMemberAgencyMap.containsKey(account.OwnerId)) {
-                for (Id agencyId : agencyMemberAgencyMap.get(account.OwnerId)) {
-                    Agency__c agency = agencyInfoMap.get(agencyId);
-                    RI_AMSharing_Utility.AMSharingMapsWrapper wrapper = agencyWiseWrapper.get(agencyId);
-
-                    if (isRetailAgency(agency, account)) {
-                        accountShares.addAll(generateAccountSharesForRetail(account, wrapper));
-                    } else if (isPlatformOrHiveAgency(agency, account)) {
-                        accountShares.addAll(generateAccountSharesForPlatformOrHive(account, wrapper));
-                    } else {
-                        Logger.error('Invalid Agency Type for Agency: ' + agencyId);
-                    }
-                }
-            }
-        }
+        AgencySharingContext context = new AgencySharingContext(agencyInfoMap, agencyWiseWrapper);
+        List<AccountShare> accountShares = processAccountsForAgencySharing(accounts, agencyMemberAgencyMap, context);
 
         if (!accountShares.isEmpty()) {
             new RI_Without_Sharing_Account().insertAccountShares(accountShares);
         }
+    }
+
+    /**
+     * @description Collect all account owner IDs
+     * @param accounts The list of Account records
+     * @return Set<Id> Set of owner IDs
+     */
+    private static Set<Id> collectAccountOwnerIds(Account[] accounts) {
+        Set<Id> accountOwnerIdsSet = new Set<Id>();
+        for (Account account : accounts) {
+            accountOwnerIdsSet.add(account.OwnerId);
+        }
+        return accountOwnerIdsSet;
+    }
+
+    /**
+     * @description Process accounts and generate shares for agency members
+     * @param accounts The list of Account records
+     * @param agencyMemberAgencyMap Map of owner IDs to agency IDs
+     * @param context The agency sharing context
+     * @return List<AccountShare> List of account shares to create
+     */
+    private static List<AccountShare> processAccountsForAgencySharing(
+        Account[] accounts,
+        Map<Id, Set<Id>> agencyMemberAgencyMap,
+        AgencySharingContext context
+    ) {
+        List<AccountShare> accountShares = new List<AccountShare>();
+
+        for (Account account : accounts) {
+            if (agencyMemberAgencyMap.containsKey(account.OwnerId)) {
+                accountShares.addAll(
+                    processAgenciesForAccount(account, agencyMemberAgencyMap.get(account.OwnerId), context)
+                );
+            }
+        }
+
+        return accountShares;
+    }
+
+    /**
+     * @description Process all agencies for a single account
+     * @param account The Account record
+     * @param agencyIds Set of agency IDs for the account owner
+     * @param context The agency sharing context
+     * @return List<AccountShare> List of account shares generated
+     */
+    private static List<AccountShare> processAgenciesForAccount(
+        Account account,
+        Set<Id> agencyIds,
+        AgencySharingContext context
+    ) {
+        List<AccountShare> accountShares = new List<AccountShare>();
+
+        for (Id agencyId : agencyIds) {
+            List<AccountShare> shares = processAgencyForAccount(account, agencyId, context);
+            if (shares != null) {
+                accountShares.addAll(shares);
+            }
+        }
+
+        return accountShares;
+    }
+
+    /**
+     * @description Process a single agency for an account and generate shares
+     * @param account The Account record
+     * @param agencyId The agency ID to process
+     * @param context The agency sharing context
+     * @return List<AccountShare> List of account shares generated, or null if validation failed
+     */
+    private static List<AccountShare> processAgencyForAccount(
+        Account account,
+        Id agencyId,
+        AgencySharingContext context
+    ) {
+        Agency__c agency = context.agencyInfoMap.get(agencyId);
+        if (agency == null) {
+            Logger.error('Agency not found for Agency ID: ' + agencyId + ', Account ID: ' + account.Id);
+            return null;
+        }
+
+        RI_AMSharing_Utility.AMSharingMapsWrapper wrapper = context.agencyWiseWrapper.get(agencyId);
+        if (wrapper == null) {
+            Logger.error('Agency sharing wrapper not found for Agency ID: ' + agencyId + ', Account ID: ' + account.Id);
+            return null;
+        }
+
+        return generateSharesForAgencyType(account, agency, agencyId, wrapper);
+    }
+
+    /**
+     * @description Generate shares based on agency type
+     * @param account The Account record
+     * @param agency The Agency record
+     * @param agencyId The agency ID
+     * @param wrapper The sharing maps wrapper
+     * @return List<AccountShare> List of account shares generated
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    private static List<AccountShare> generateSharesForAgencyType(
+        Account account,
+        Agency__c agency,
+        Id agencyId,
+        RI_AMSharing_Utility.AMSharingMapsWrapper wrapper
+    ) {
+        if (isRetailAgency(agency, account)) {
+            return generateAccountSharesForRetail(account, wrapper);
+        }
+        if (isPlatformOrHiveAgency(agency, account)) {
+            return generateAccountSharesForPlatformOrHive(account, wrapper);
+        }
+
+        Logger.error(
+            'Invalid Agency Type for Agency: ' +
+                agencyId +
+                ', Agency Name: ' +
+                agency.Name +
+                ', Agency Type: ' +
+                agency.Agency_Type__c +
+                ', Account Branch: ' +
+                account.Branch__c +
+                ', Account ID: ' +
+                account.Id
+        );
+        return new List<AccountShare>();
     }
 
     /**
