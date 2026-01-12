@@ -6,7 +6,8 @@ public class RI_RenewPolicyQueryBuilder {
         'Not Written (Not Sold)',
         'Non-Renewed',
         'Cancelled',
-        'Flat Cancelled'
+        'Flat Cancelled',
+        'Pending Cancellation'
     };
 
     /**
