@@ -13499,6 +13499,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Branch_Metric__c.Cancelled_Policies_This_Month__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Branch_Metric__c.Commercial_Customer__c</field>
         <readable>true</readable>
     </fieldPermissions>
