@@ -1,10 +1,10 @@
 @isTest
 public class RI_Policy_WrittenRestriction_TEST {
-    @TestSetup
-    static void setupTestData() {
-        String billingMessage = RI_Policy_WrittenRestriction.billingMessage;
-        String taskMessage = RI_Policy_WrittenRestriction.taskMessage;
-    }
+    // @TestSetup
+    // static void setupTestData() {
+    // String billingMessage = RI_Policy_WrittenRestriction.billingMessage;
+    // String taskMessage = RI_Policy_WrittenRestriction.taskMessage;
+    // }
 
     @isTest
     public static void testPolicyWrittenRestriction() {
@@ -49,18 +49,26 @@ public class RI_Policy_WrittenRestriction_TEST {
         RI_Policy_WrittenRestriction.handlePolicy(policiesToTest, oldPolicyMap);
 
         // Check if the error was added
-        Boolean hasBillingError = false;
-        for (VRNA__Policy__c p : policiesToTest) {
-            if (p.hasErrors()) {
-                for (Database.Error error : p.getErrors()) {
-                    if (error.getMessage().contains(RI_Policy_WrittenRestriction.billingMessage)) {
-                        hasBillingError = true;
-                        break;
-                    }
-                }
-            }
-        }
-        System.assert(hasBillingError, 'Expected billing validation error was not found.');
+        // Boolean hasBillingError = false;
+        // for (VRNA__Policy__c p : policiesToTest) {
+        //     if (p.hasErrors()) {
+        //         for (Database.Error error : p.getErrors()) {
+        //             if (error.getMessage().contains(RI_Policy_WrittenRestriction.billingMessage)) {
+        //                 hasBillingError = true;
+        //                 break;
+        //             }
+        //         }
+        //     }
+        // }
+
+        // System.assert(hasBillingError, 'Expected billing validation error was not found.');
+
+        // Check if the status was changed to Pending (instead of error)
+        System.assertEquals(
+            'Pending',
+            policiesToTest[0].VRNA__Status__c,
+            'Policy status should be changed to Pending when billing is missing.'
+        );
     }
 
     @isTest
@@ -109,18 +117,25 @@ public class RI_Policy_WrittenRestriction_TEST {
         RI_Policy_WrittenRestriction.handlePolicy(policiesToTest, oldPolicyMap);
 
         // Check if the task error was added
-        Boolean hasTaskError = false;
-        for (VRNA__Policy__c p : policiesToTest) {
-            if (p.hasErrors()) {
-                for (Database.Error error : p.getErrors()) {
-                    if (error.getMessage().contains(RI_Policy_WrittenRestriction.taskMessage)) {
-                        hasTaskError = true;
-                        break;
-                    }
-                }
-            }
-        }
-        System.assert(hasTaskError, 'Expected task validation error was not found.');
+        // Boolean hasTaskError = false;
+        // for (VRNA__Policy__c p : policiesToTest) {
+        //     if (p.hasErrors()) {
+        //         for (Database.Error error : p.getErrors()) {
+        //             if (error.getMessage().contains(RI_Policy_WrittenRestriction.taskMessage)) {
+        //                 hasTaskError = true;
+        //                 break;
+        //             }
+        //         }
+        //     }
+        // }
+        // System.assert(hasTaskError, 'Expected task validation error was not found.');
+
+        // Check if the status was changed to Pending (instead of error)
+        System.assertEquals(
+            'Pending',
+            policiesToTest[0].VRNA__Status__c,
+            'Policy status should be changed to Pending when task is missing.'
+        );
     }
 
     @isTest
@@ -173,18 +188,25 @@ public class RI_Policy_WrittenRestriction_TEST {
         RI_Policy_WrittenRestriction.handlePolicy(policiesToTest, oldPolicyMap);
 
         // Check if the task error was added (task exists but not completed)
-        Boolean hasIncompleteTaskError = false;
-        for (VRNA__Policy__c p : policiesToTest) {
-            if (p.hasErrors()) {
-                for (Database.Error error : p.getErrors()) {
-                    if (error.getMessage().contains(RI_Policy_WrittenRestriction.taskMessage)) {
-                        hasIncompleteTaskError = true;
-                        break;
-                    }
-                }
-            }
-        }
-        System.assert(hasIncompleteTaskError, 'Expected incomplete task validation error was not found.');
+        // Boolean hasIncompleteTaskError = false;
+        // for (VRNA__Policy__c p : policiesToTest) {
+        //     if (p.hasErrors()) {
+        //         for (Database.Error error : p.getErrors()) {
+        //             if (error.getMessage().contains(RI_Policy_WrittenRestriction.taskMessage)) {
+        //                 hasIncompleteTaskError = true;
+        //                 break;
+        //             }
+        //         }
+        //     }
+        // }
+        // System.assert(hasIncompleteTaskError, 'Expected incomplete task validation error was not found.');
+
+        // Check if the status was changed to Pending (task exists but not completed)
+        System.assertEquals(
+            'Pending',
+            policiesToTest[0].VRNA__Status__c,
+            'Policy status should be changed to Pending when task is incomplete.'
+        );
     }
 
     @isTest
@@ -222,6 +244,9 @@ public class RI_Policy_WrittenRestriction_TEST {
 
         // Create and complete Payment_Collection_Pending task
         Task pcpTask = RI_TestUtility.createPCPTask(policy.Id);
+        pcpTask.Payment_Method__c = 'Cash';
+        pcpTask.Pay_Mode__c = 'Manual';
+        pcpTask.Initial_Amount_Collected__c = 100;
         insert pcpTask;
         pcpTask.Status = 'Completed';
         update pcpTask;
