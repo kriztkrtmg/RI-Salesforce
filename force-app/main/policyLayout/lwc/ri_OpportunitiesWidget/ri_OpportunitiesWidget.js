@@ -135,6 +135,17 @@ export default class RiOpportunitiesWidget extends LightningElement {
     }
 
     /**
+     *Empty state message based on active tab
+     */
+    get emptyStateMessage() {
+        if (this.activeTab === 'remarket') {
+            return 'No Remarket Opportunities Found';
+        } else {
+            return 'No Prospective Opportunities Found';
+        }
+    }
+
+    /**
      * Computed property for card body class
      */
     get cardBodyClass() {

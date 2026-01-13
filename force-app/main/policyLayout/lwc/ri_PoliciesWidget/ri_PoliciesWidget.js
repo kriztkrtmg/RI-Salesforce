@@ -158,6 +158,17 @@ export default class RiPoliciesWidget extends LightningElement {
     }
 
     /**
+     * Empty state message based on active tab
+     */
+    get emptyStateMessage() {
+        if (this.activeTab === 'active') {
+            return 'No Active Policies Found';
+        } else {
+            return 'No Cancelled Policies Found';
+        }
+    }
+
+    /**
      * Computed property for card body class
      */
     get cardBodyClass() {
