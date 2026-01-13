@@ -90,6 +90,7 @@
     border-radius: 0px 0px 8px 8px;
     box-sizing: border-box;
     overflow: visible;
+    margin-bottom: 100px;
 }
 
 /* Details Tab Content */
@@ -109,6 +110,7 @@
 .tabs-content c-ri-_document-manager {
     display: block;
     width: 100%;
+    margin-bottom: 150px;
 }
 
 .tab-placeholder {

@@ -246,9 +246,6 @@ public class RI_RenewalPipelineQueryFilters {
             return;
         }
 
-        // Ensure Superseding Policy exists
-        conditions.add('VRNA__Superseded_By__c != null');
-
         List<String> dateConditions = new List<String>();
 
         // Map Due Today, Overdue, Future Due to Follow-Up Date conditions on Superseding Policy
@@ -260,15 +257,6 @@ public class RI_RenewalPipelineQueryFilters {
         }
         if (dueBucketFilters.contains('Future Due')) {
             dateConditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c > TODAY');
-        }
-
-        // Add date conditions with OR logic if multiple are selected
-        if (!dateConditions.isEmpty()) {
-            if (dateConditions.size() == 1) {
-                conditions.add(dateConditions[0]);
-            } else {
-                conditions.add('(' + String.join(dateConditions, ' OR ') + ')');
-            }
         }
 
         // Map Renewed, Pending, and Lost to Status conditions on Superseding Policy
@@ -307,8 +295,11 @@ public class RI_RenewalPipelineQueryFilters {
             for (String status : pendingStatusList) {
                 quotedPendingStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
             }
+            // Include policies with these statuses OR policies without a superseded policy OR superseded policy with no status
             statusConditions.add(
-                'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedPendingStatuses, ',') + ')'
+                '(VRNA__Superseded_By__r.VRNA__Status__c IN (' +
+                    String.join(quotedPendingStatuses, ',') +
+                    ') OR VRNA__Superseded_By__c = null)'
             );
         }
 
@@ -328,12 +319,16 @@ public class RI_RenewalPipelineQueryFilters {
             );
         }
 
-        // Add status conditions with OR logic if any are selected
-        if (!statusConditions.isEmpty()) {
-            if (statusConditions.size() == 1) {
-                conditions.add(statusConditions[0]);
+        // Combine all Due Bucket conditions (date + status) with OR logic
+        List<String> allDueBucketConditions = new List<String>();
+        allDueBucketConditions.addAll(dateConditions);
+        allDueBucketConditions.addAll(statusConditions);
+
+        if (!allDueBucketConditions.isEmpty()) {
+            if (allDueBucketConditions.size() == 1) {
+                conditions.add(allDueBucketConditions[0]);
             } else {
-                conditions.add('(' + String.join(statusConditions, ' OR ') + ')');
+                conditions.add('(' + String.join(allDueBucketConditions, ' OR ') + ')');
             }
         }
     }
@@ -352,10 +347,10 @@ public class RI_RenewalPipelineQueryFilters {
 
         // Check if 'Yes' is selected - TBD Download Enable is true on Expiring Policy (current policy)
         if (downloadableCarrierFilters.contains('Yes')) {
-            conditions.add('TBD_Download_Enable__c = true');
+            conditions.add('VRNA__Issuing_Carrier__r.Download_Enabled__c = true');
         } else if (downloadableCarrierFilters.contains('No')) {
             // Filter for policies where TBD Download Enable is false
-            conditions.add('TBD_Download_Enable__c = false');
+            conditions.add('VRNA__Issuing_Carrier__r.Download_Enabled__c = false');
         }
     }
 

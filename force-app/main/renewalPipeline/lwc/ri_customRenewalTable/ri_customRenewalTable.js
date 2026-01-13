@@ -120,6 +120,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             'Flat Cancelled': 'stage-badge stage-flat-cancelled',
             'No Renewal Shell': 'stage-badge stage-no-renewal-shell',
             'Expired': 'stage-badge stage-expired',
+            'Cancelled': 'stage-badge stage-cancelled',
         };
         
         return statusMap[status] || 'stage-badge stage-default';

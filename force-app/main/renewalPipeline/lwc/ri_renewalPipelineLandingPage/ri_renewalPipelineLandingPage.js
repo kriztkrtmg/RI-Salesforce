@@ -721,7 +721,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				: '';
 
 			// Policy/Account Name: From Expiring Policy details (current policy record)
-			const expiringPolicyName = policy?.Name || '';
+			const expiringPolicyName = policy?.VRNA__Policy_Type__c || '';
 			const expiringAccountName = policy?.VRNA__Account__r?.Name || '';
 			
 			// Policy Number/Carrier: From Expiring Policy details (current policy record)
@@ -736,16 +736,16 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const expiringProducer = policy?.VRNA__Primary_Producer__r?.Name || '';
 			const expiringAccountManager = policy?.VRNA__Account_Manager__r?.Name || '';
 
-			// Follow-Up Date/Reason: From Superseded Policy if exists, otherwise from current policy
-			const hasSupersededPolicy = !!(policy?.VRNA__Superseded_By__c);
-			const followUpDate = this.formatDate(
-				hasSupersededPolicy 
-					? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c || policy?.Policy_Follow_Up_Date__c)
-					: policy?.Policy_Follow_Up_Date__c
-			);
-			const followUpReason = hasSupersededPolicy
-				? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Reason__c || policy?.Policy_Follow_Up_Reason__c || '')
-				: (policy?.Policy_Follow_Up_Reason__c || '');
+			// Follow-Up Date/Reason: Only from Superseded Policy if exists AND is not CCV
+			// Do NOT show follow-up from current policy if no valid superseded policy exists
+			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
+			const hasValidSupersededPolicy = !!(policy?.VRNA__Superseded_By__c) && !isCCV;
+			const followUpDate = hasValidSupersededPolicy 
+				? this.formatDate(policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c)
+				: '';
+			const followUpReason = hasValidSupersededPolicy
+				? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Reason__c || '')
+				: '';
 
 			return {
 				...policy,
