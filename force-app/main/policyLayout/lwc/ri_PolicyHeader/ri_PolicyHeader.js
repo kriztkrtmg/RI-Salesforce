@@ -78,6 +78,7 @@ const POLICY_FIELDS = [
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     @api recordId;
+    @api isDashboardView = false; // Flag to indicate if rendered in dashboard/drawer
 
     policyRecord;
     error;
@@ -685,6 +686,27 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return this.accountPolicies.filter(({ RecordType, Active_Policy__c }) =>
             RecordType?.DeveloperName?.startsWith('Written') && Active_Policy__c === true
         ).length;
+    }
+
+    // Dashboard View Getters
+    get issuingCarrier() {
+        return this.policyRecord?.fields?.VRNA__Billing_Company__r?.value?.fields?.Name?.value || '';
+    }
+
+    get riskState() {
+        return getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD) || '';
+    }
+
+    get formattedEffectiveFrom() {
+        const effectiveDate = getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        if (!effectiveDate) {
+            return '';
+        }
+        const date = new Date(effectiveDate);
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const day = date.getDate();
+        const year = date.getFullYear();
+        return `${month} ${day}, ${year}`;
     }
 
     get opportunitiesCount() {

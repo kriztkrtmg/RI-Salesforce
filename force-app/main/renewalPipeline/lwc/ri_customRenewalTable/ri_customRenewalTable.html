@@ -19,11 +19,6 @@
                     <!-- Table Header -->
                     <div class="table-header-row">
                         <div class="header-cell checkbox-cell">
-                            <input 
-                                type="checkbox" 
-                                class="custom-checkbox"
-                                checked={isAllSelected}
-                                onchange={handleSelectAll} />
                             <span class="header-label">Policy/Account Name</span>
                         </div>
                         <div class="header-cell policy-number-cell">
@@ -54,14 +49,8 @@
                         <!-- Table Body -->
                         <template for:each={formattedPolicies} for:item="policy">
                             <div class="table-data-row" key={policy.Id}>
-                            <!-- Checkbox + Policy Type + Account Name -->
+                            <!-- Policy Type + Account Name -->
                             <div class="data-cell checkbox-cell">
-                                <input 
-                                    type="checkbox" 
-                                    class="custom-checkbox"
-                                    data-id={policy.Id}
-                                    checked={policy.selected}
-                                    onchange={handleRowSelect} />
                                 <div class="account-info">
                                     <div class="account-name" title={policy.displayPolicyType}>
                                         <template if:true={policy.policyLink}>

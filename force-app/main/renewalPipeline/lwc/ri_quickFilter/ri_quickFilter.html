@@ -183,17 +183,6 @@
                     </div>
                 </div>
 
-                <!-- House Filter -->
-                <div class="filter-group">
-                    <label class="filter-label">House</label>
-                    <div class="checkbox-group">
-                        <label class="checkbox-label">
-                            <input type="checkbox" class="checkbox-input" checked={isHouseChecked} onchange={handleHouseChange} />
-                            <span class="checkbox-text">House</span>
-                        </label>
-                    </div>
-                </div>
-
                     <!-- Date Filters -->
                     <div class="date-filters-group">
                         <!-- Expiration Date -->
@@ -221,26 +210,6 @@
 
                     <!-- Lookup Fields -->
                     <div class="lookup-fields-group">
-                        <!-- Billing Company -->
-                        <div class="filter-group">
-                            <lightning-record-picker
-                                data-id="billingCompanyPicker"
-                                name="billingCompanyFilter"
-                                label="Billing Company"
-                                placeholder="Search Billing Companies..."
-                                object-api-name="Account"
-                                onchange={handleBillingCompanyChange}
-                                filter={billingCompanyFilter}
-                                multiple>
-                            </lightning-record-picker>
-                            <template if:true={selectedBillingCompanies.length}>
-                                <lightning-pill-container
-                                    items={selectedBillingCompanies}
-                                    onitemremove={handleRemoveBillingCompany}
-                                    class="slds-m-top_x-small">
-                                </lightning-pill-container>
-                            </template>
-                        </div>
 
                         <!-- Branch -->
                         <div class="filter-group">
@@ -318,6 +287,38 @@
 
                     <!-- User Lookup Fields -->
                     <div class="lookup-fields-group">
+                        <!-- Billing Company -->
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="billingCompanyPicker"
+                                name="billingCompanyFilter"
+                                label="Billing Company"
+                                placeholder="Search Billing Companies..."
+                                object-api-name="Account"
+                                onchange={handleBillingCompanyChange}
+                                filter={billingCompanyFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedBillingCompanies.length}>
+                                <lightning-pill-container
+                                    items={selectedBillingCompanies}
+                                    onitemremove={handleRemoveBillingCompany}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- House Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">House</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" class="checkbox-input" checked={isHouseChecked} onchange={handleHouseChange} />
+                                    <span class="checkbox-text">House</span>
+                                </label>
+                            </div>
+                        </div>
+
                         <!-- Primary Producer -->
                         <div class="filter-group">
                             <lightning-record-picker

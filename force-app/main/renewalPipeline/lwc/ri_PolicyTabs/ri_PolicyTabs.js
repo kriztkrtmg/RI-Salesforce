@@ -14,7 +14,7 @@ const POLICY_FIELDS = [RECORD_TYPE_NAME_FIELD, DEPARTMENT_FIELD, POLICY_TYPE_FIE
 
 export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
     @api recordId;
-    @track activeTab = 'details';
+    @track activeTab = 'activities';
     @track recordTypeName;
     @track department;
     @track policyType;

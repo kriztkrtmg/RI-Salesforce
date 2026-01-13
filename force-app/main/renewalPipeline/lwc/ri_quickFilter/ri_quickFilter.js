@@ -1144,6 +1144,20 @@ export default class Ri_quickFilter extends LightningElement {
 
     handleMoreFiltersToggle() {
         this.moreFiltersExpanded = !this.moreFiltersExpanded;
+        
+        // Auto-scroll to More Filters section when expanded
+        if (this.moreFiltersExpanded) {
+            // Use setTimeout to ensure DOM has updated after expansion
+            setTimeout(() => {
+                const moreFiltersHeading = this.template.querySelector('.more-filters-heading');
+                if (moreFiltersHeading) {
+                    moreFiltersHeading.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'start' 
+                    });
+                }
+            }, 100);
+        }
     }
 
     handleApplyFilters() {
