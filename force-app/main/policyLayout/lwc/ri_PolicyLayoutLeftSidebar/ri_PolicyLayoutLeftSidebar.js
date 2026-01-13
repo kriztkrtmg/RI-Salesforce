@@ -7,13 +7,13 @@ import RiAddPolicyOpportunityModal from 'c/ri_AddPolicyOpportunityModal';
 import {
     isPolicyExpired,
     isPolicyExpiring,
-    isCancelledWithinDays,
     setPolicyStatus,
     hasWrittenSoldStatus,
     STATUS_EXPIRING,
     STATUS_ACTIVE,
     STATUS_EXPIRED
 } from 'c/policyUtils';
+import { getActivePolicies, getCancelledPolicies } from 'c/policyUtils';
 
 /**
  * Main Left Sidebar Component
@@ -125,15 +125,8 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             
             // Process as policy if it matches criteria
             if (this.isWrittenPolicy(policy, recordTypeDevName, originalStatus)) {
-                // Filter cancelled policies: only show if cancelled within 20 days
-                if (originalStatus === 'Cancelled' || originalStatus === 'Flat Cancelled') {
-                    if (!isCancelledWithinDays(policy, today, 20)) {
-                        continue; // Skip cancelled policies older than 20 days
-                    }
-                }
-                
                 // Skip expired policies entirely (don't show them at all)
-                // Exception: Show cancelled/non-renewed policies even if expired
+                // Exception: Show cancelled/non-renewed policies even if expired (for cancelled tab)
                 const isExpired = isPolicyExpired(policy, today);
                 const isSpecialStatus = originalStatus === 'Cancelled' || 
                                        originalStatus === 'Flat Cancelled' || 
@@ -276,6 +269,7 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             name: policy.Name,
             policyType: policyType,
             status: policy.VRNA__Status__c || '',
+            originalStatus: policy.VRNA__Status__c || '', // Store original status for filtering
             effectiveDate: policy.VRNA__Effective_Date__c || null,
             expirationDate: policy.VRNA__Expiration_Date__c || null,
             cancellationDate: policy.VRNA__Cancellation_Date__c || null,
@@ -291,7 +285,7 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
             crossSell: policy.Cross_Sell__c || false,
             riskAddressStreet: policy.Risk_Address__Street__s || null,
             department: policy.VRNA__Department__c || null,
-            recordTypeDevName: policy.RecordType?.DeveloperName || ''
+            recordTypeDevName: policy.RecordType?.DeveloperName || '',
         };
     }
 
@@ -401,9 +395,17 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
 
     /**
      * Get total policies count
+     * This should match the sum of Active + Cancelled counts shown in the widget tabs
+     * Uses the same filtering logic as the widget to ensure consistency
      */
     get policiesCount() {
-        return this.policies.length;
+        if (!this.policies || this.policies.length === 0) {
+            return 0;
+        }
+        // Use the same filtering logic as the widget to calculate counts
+        const activePolicies = getActivePolicies(this.policies);
+        const cancelledPolicies = getCancelledPolicies(this.policies);
+        return activePolicies.length + cancelledPolicies.length;
     }
 
     /**

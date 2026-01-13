@@ -332,6 +332,12 @@
                                     ACORD Cancellation
                                 </button>
                             </template>
+
+                            <template if:true={showDelete}>
+                                <button class="dropdown-item" onclick={handleDelete}>
+                                    Delete
+                                </button>
+                            </template>
                         </div>
                     </template>
                 </div>
@@ -493,7 +499,7 @@
     </c-popup-modal>
 
     <!-- Email Modal -->
-    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="large">
+    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="medium">
         <div class="slds-p-around_medium">
             <c-ri_-send-email record-id={accountId} embedded-mode="true"></c-ri_-send-email>
         </div>
