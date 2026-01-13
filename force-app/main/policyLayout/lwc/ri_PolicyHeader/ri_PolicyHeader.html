@@ -12,7 +12,9 @@
                 <!-- Policy Details -->
                 <div class="policy-details">
                     <div class="policy-title-row">
-                        <h1 class="policy-title">{policyType}</h1>
+                        <h1 class="policy-title">
+                            <a href={policyUrl} target="_blank" rel="noopener noreferrer" class="policy-title-link">{policyType}</a>
+                        </h1>
                         <!-- Policy Dropdown - Commented out for now, will be picked up later -->
                         <!-- <div class="policy-dropdown">
                             <lightning-button-icon 
@@ -332,6 +334,12 @@
                                     ACORD Cancellation
                                 </button>
                             </template>
+
+                            <template if:true={showDelete}>
+                                <button class="dropdown-item" onclick={handleDelete}>
+                                    Delete
+                                </button>
+                            </template>
                         </div>
                     </template>
                 </div>
@@ -340,51 +348,93 @@
 
         <!-- Bottom Row: Account Details -->
         <div class="detail-row">
-            <div class="detail-item">
-                <div class="detail-label">Account Name</div>
-                <div class="detail-value">
-                    <lightning-icon icon-name="utility:call" size="x-small" onclick={handleCallClick}
-                        class="clickable-icon"></lightning-icon>
-                    <lightning-icon icon-name="utility:email" size="x-small" onclick={handleEmailClick}
-                        class="clickable-icon"></lightning-icon>
-                    <a href={accountUrl}>{accountName}</a>
+            <!-- Dashboard View: Show Account Name, Owner, Issuing Carrier, Risk State, Days to Active -->
+            <template if:true={isDashboardView}>
+                <div class="detail-item">
+                    <div class="detail-label">Account Name</div>
+                    <div class="detail-value">
+                        <lightning-icon icon-name="utility:call" size="x-small" onclick={handleCallClick}
+                            class="clickable-icon"></lightning-icon>
+                        <lightning-icon icon-name="utility:email" size="x-small" onclick={handleEmailClick}
+                            class="clickable-icon"></lightning-icon>
+                        <a href={accountUrl}>{accountName}</a>
+                    </div>
                 </div>
-            </div>
 
-            <div class="detail-item">
-                <div class="detail-label">Account Owner</div>
-                <div class="detail-value">
-                    <lightning-avatar size="small" initials={ownerInitials}></lightning-avatar>
-                    <span>{accountOwner}</span>
+                <div class="detail-item">
+                    <div class="detail-label">Account Owner</div>
+                    <div class="detail-value">
+                        <lightning-avatar size="small" initials={ownerInitials}></lightning-avatar>
+                        <span>{accountOwner}</span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="detail-item">
-                <div class="detail-label">Account Tier</div>
-                <div class="detail-value">
-                    <lightning-icon icon-name="utility:fallback" size="x-small"></lightning-icon>
-                    <span class="tier-value">{tier}</span>
+                <div class="detail-item">
+                    <div class="detail-label">Issuing Carrier</div>
+                    <div class="detail-value">{issuingCarrier}</div>
                 </div>
-            </div>
 
-            <div class="detail-item">
-                <div class="detail-label">Policy Type</div>
-                <div class="detail-value">{recordType}</div>
-            </div>
-
-            <div class="detail-item">
-                <div class="detail-label">Lead Source</div>
-                <div class="detail-value">
-                    <template if:false={isReferralPartner}>{leadSource}</template>
-                    <template if:true={isReferralPartner}>
-                        Partner:
-                        <a href={partnerUrl} class="partner-link">{partnerName}</a>
-                    </template>
+                <div class="detail-item">
+                    <div class="detail-label">Risk State</div>
+                    <div class="detail-value">{riskState}</div>
                 </div>
-            </div>
 
-            <!-- Prospective Record Type Fields -->
-            <template if:true={isProspective}>
+                <div class="detail-item">
+                    <div class="detail-label">Effective From</div>
+                    <div class="detail-value">{formattedEffectiveFrom}</div>
+                </div>
+            </template>
+
+            <!-- Normal View: Show default fields -->
+            <template if:false={isDashboardView}>
+                <div class="detail-item">
+                    <div class="detail-label">Account Name</div>
+                    <div class="detail-value">
+                        <lightning-icon icon-name="utility:call" size="x-small" onclick={handleCallClick}
+                            class="clickable-icon"></lightning-icon>
+                        <lightning-icon icon-name="utility:email" size="x-small" onclick={handleEmailClick}
+                            class="clickable-icon"></lightning-icon>
+                        <a href={accountUrl}>{accountName}</a>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Account Owner</div>
+                    <div class="detail-value">
+                        <lightning-avatar size="small" initials={ownerInitials}></lightning-avatar>
+                        <span>{accountOwner}</span>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Account Tier</div>
+                    <div class="detail-value">
+                        <lightning-icon icon-name="utility:fallback" size="x-small"></lightning-icon>
+                        <span class="tier-value">{tier}</span>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Policy Type</div>
+                    <div class="detail-value">{recordType}</div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Lead Source</div>
+                    <div class="detail-value">
+                        <template if:false={isReferralPartner}>{leadSource}</template>
+                        <template if:true={isReferralPartner}>
+                            Partner:
+                            <a href={partnerUrl} class="partner-link">{partnerName}</a>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Additional fields only shown in normal view (not dashboard) -->
+            <template if:false={isDashboardView}>
+                <!-- Prospective Record Type Fields -->
+                <template if:true={isProspective}>
                 <!-- Account Creation Date (if no effective date) -->
                 <template if:true={showAccountCreationDate}>
                     <div class="detail-item">
@@ -482,6 +532,7 @@
                     <div class="detail-value premium-value">{initialPremiumDisplay}</div>
                 </div>
             </template>
+            </template>
         </div>
     </div>
 
@@ -493,7 +544,7 @@
     </c-popup-modal>
 
     <!-- Email Modal -->
-    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="large">
+    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="medium">
         <div class="slds-p-around_medium">
             <c-ri_-send-email record-id={accountId} embedded-mode="true"></c-ri_-send-email>
         </div>
@@ -588,8 +639,13 @@
     </c-popup-modal>
 
     <!-- Set X-Date Modal (for Not Written (Not Sold) status) -->
-    <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small">
-        <div class="slds-p-around_medium">
+    <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small" disable-close={isSetXDateLoading}>
+        <div class="slds-p-around_medium set-x-date-modal-container">
+            <template if:true={isSetXDateLoading}>
+                <div class="loading-overlay">
+                    <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+                </div>
+            </template>
             <div class="slds-text-align_center slds-m-bottom_medium">
                 <h2 class="slds-text-heading_large slds-text-color_default">Set X-Date</h2>
                 <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
@@ -598,12 +654,12 @@
             </div>
             <div class="slds-form-element slds-m-top_medium">
                 <lightning-input type="date" label="Next X-Date" value={nextXDateValue} onchange={handleXDateChange}
-                    required></lightning-input>
+                    required disabled={isSetXDateLoading}></lightning-input>
             </div>
             <div class="slds-m-top_large slds-text-align_right">
                 <lightning-button variant="neutral" label="Cancel" onclick={handleCloseSetXDateModal}
-                    class="slds-m-right_small"></lightning-button>
-                <lightning-button variant="brand" label="Save" onclick={handleSaveXDate}></lightning-button>
+                    class="slds-m-right_small" disabled={isSetXDateLoading}></lightning-button>
+                <lightning-button variant="brand" label="Save" onclick={handleSaveXDate} disabled={isSetXDateLoading}></lightning-button>
             </div>
         </div>
     </c-popup-modal>

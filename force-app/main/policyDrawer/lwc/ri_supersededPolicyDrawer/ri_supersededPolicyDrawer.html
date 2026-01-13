@@ -1,0 +1,42 @@
+<template>
+    <template if:true={isOpen}>
+        <div class="drawer-backdrop" onclick={handleBackdropClick}></div>
+        <div class="drawer-container">
+            <div class="drawer-header">
+                <!-- Policy Header -->
+                <div class="drawer-header-section">
+                    <c-ri-_-policy-header record-id={policyId} is-dashboard-view="true"></c-ri-_-policy-header>
+                </div>                
+            </div>
+            <div class="drawer-content">
+                <template if:true={policyId}>
+                    <!-- Main Content Area with Sidebar -->
+                    <div class="drawer-body">
+                        <!-- Left Column: Main Content -->
+                        <div class="drawer-main-column">
+                            <!-- Stage Continuity Path -->
+                            <div class="drawer-section">
+                                <c-ri-_-stage-continuity-path policy-id={policyId}></c-ri-_-stage-continuity-path>
+                            </div>
+
+                            <!-- Tabbed Content -->
+                            <div class="drawer-section">
+                                <c-ri-_-policy-tabs record-id={policyId}></c-ri-_-policy-tabs>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Sidebar -->
+                        <div class="drawer-sidebar-column">
+                            <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
+                        </div>
+                    </div>
+                </template>
+                <template if:false={policyId}>
+                    <div class="drawer-empty-state">
+                        <p>No superseded policy available</p>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </template>
+</template>

@@ -86,7 +86,7 @@ public class RI_RenewalPipelineExtractorDto {
     public List<String> lobFilter { get; set; }
 
     /**
-     * @description Field to sort by (e.g., 'Name', 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c')
+     * @description Field to sort by (e.g., 'Name', 'VRNA__Expiration_Date__c')
      */
     @AuraEnabled
     public String sortBy { get; set; }
@@ -229,7 +229,7 @@ public class RI_RenewalPipelineExtractorDto {
         this.branchFilter = new List<BranchFilter>();
         this.departmentFilter = new List<DepartmentFilter>();
         this.csrFilter = new List<CSRFilter>();
-        this.sortBy = 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c'; // Default sort field
+        this.sortBy = 'VRNA__Expiration_Date__c'; // Default sort field (current policy)
         this.sortDirection = 'ASC'; // Default sort direction
     }
 }

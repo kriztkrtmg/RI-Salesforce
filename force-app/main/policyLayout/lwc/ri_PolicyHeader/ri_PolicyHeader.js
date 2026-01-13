@@ -16,6 +16,7 @@ import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_B
 import hasInsertBillingPermission from '@salesforce/customPermission/RNG_Insert_Billing_Permission';
 import hasEditComplianceTaskPermission from '@salesforce/customPermission/RNG_Edit_Compliance_Task_Permission_Set';
 import hasBypassObjectValidationRules from '@salesforce/customPermission/Bypass_Object_Validation_Rules';
+import { getCancellationText } from 'c/policyUtils';
 
 // Policy fields
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
@@ -78,6 +79,7 @@ const POLICY_FIELDS = [
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     @api recordId;
+    @api isDashboardView = false; // Flag to indicate if rendered in dashboard/drawer
 
     policyRecord;
     error;
@@ -99,6 +101,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isReviewRenewalMode = false; // Track if Review Renewal mode
     isRequestDocumentModalOpen = false;
     isSetXDateModalOpen = false;
+    isSetXDateLoading = false; // Loading state for Set X-Date modal
     nextXDateValue = null;
     accountId;
     changeRequestRecordTypeIds = {
@@ -194,6 +197,43 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     isProspectiveOpportunity(recordTypeDevName) {
         return recordTypeDevName && recordTypeDevName.startsWith('Prospective');
+    }
+
+    /**
+     * Checks if a policy is currently active using real-time logic
+     * A policy is active when:
+     *   - Effective Date <= today AND Expiration Date >= today
+     *   - Status is one of: 'New', 'Renewal', 'Pending Cancellation', 'Non-Renewed'
+     *   - (CCV policies are already filtered out in controller query)
+     * @param {Object} policy - Raw policy record
+     * @returns {boolean} True if policy is currently active
+     */
+    isPolicyActiveRealTime(policy) {
+        const VALID_ACTIVE_STATUSES = new Set(['New', 'Renewal', 'Pending Cancellation', 'Non-Renewed']);
+        
+        const status = policy.VRNA__Status__c;
+        const effectiveDate = policy.VRNA__Effective_Date__c;
+        const expirationDate = policy.VRNA__Expiration_Date__c;
+        
+        // Check if status is valid for active policies
+        if (!VALID_ACTIVE_STATUSES.has(status)) {
+            return false;
+        }
+        
+        // Check if policy is currently effective
+        if (!effectiveDate || !expirationDate) {
+            return false;
+        }
+        
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        const effDate = new Date(effectiveDate);
+        const expDate = new Date(expirationDate);
+        effDate.setHours(0, 0, 0, 0);
+        expDate.setHours(0, 0, 0, 0);
+        
+        return effDate <= today && expDate >= today;
     }
 
     @wire(getObjectInfo, { objectApiName: CHANGE_REQUEST_OBJECT })
@@ -298,7 +338,33 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return '';
     }
 
+    get cancellationDate() {
+        const date = getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
+        if (date) {
+            const d = new Date(date);
+            const month = d.toLocaleString('en-US', { month: 'short' });
+            const day = d.getDate();
+            const year = d.getFullYear();
+            return `${month} ${day}, ${year}`;
+        }
+        return '';
+    }
+
     get dateLabel() {
+        const status = this.status;
+        const cancellationStatuses = ['Cancelled', 'Flat Cancelled', 'Pending Cancellation'];
+        
+        // For cancelled policies, show cancellation date instead of expiration date
+        if (this.isWritten && cancellationStatuses.includes(status)) {
+            const cancellationDateValue = getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
+            if (cancellationDateValue) {
+                // Use utility function to get proper cancellation text (handles past/future dates)
+                return getCancellationText(cancellationDateValue);
+            }
+            // If no cancellation date, return empty (no fallback to expiration date)
+            return '';
+        }
+        
         // For Remarket: show "Expires {date}"
         // For others: show "Effective from {date}"
         if (this.isWritten) {
@@ -426,8 +492,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
         let totalPremium = 0;
         for (const policy of this.accountPolicies) {
-            // Only count active policies
-            if (policy.Active_Policy__c === true) {
+            // Only count active policies using real-time logic
+            if (this.isPolicyActiveRealTime(policy)) {
                 const initialPremium = policy.VRNA__Initial_Premium_Amount__c || 0;
                 totalPremium += initialPremium;
             }
@@ -677,14 +743,35 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get policiesCount() {
         // Count only Written (active) policies - exclude Remarket policies
-        // Must have Active_Policy__c = true
+        // Uses real-time logic
         if (!this.accountPolicies?.length) {
             return 0;
         }
 
-        return this.accountPolicies.filter(({ RecordType, Active_Policy__c }) =>
-            RecordType?.DeveloperName?.startsWith('Written') && Active_Policy__c === true
+        return this.accountPolicies.filter(policy =>
+            policy.RecordType?.DeveloperName?.startsWith('Written') && this.isPolicyActiveRealTime(policy)
         ).length;
+    }
+
+    // Dashboard View Getters
+    get issuingCarrier() {
+        return this.policyRecord?.fields?.VRNA__Billing_Company__r?.value?.fields?.Name?.value || '';
+    }
+
+    get riskState() {
+        return getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD) || '';
+    }
+
+    get formattedEffectiveFrom() {
+        const effectiveDate = getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        if (!effectiveDate) {
+            return '';
+        }
+        const date = new Date(effectiveDate);
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const day = date.getDate();
+        const year = date.getFullYear();
+        return `${month} ${day}, ${year}`;
     }
 
     get opportunitiesCount() {
@@ -712,6 +799,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     get accountUrl() {
         const accountId = getFieldValue(this.policyRecord, ACCOUNT_FIELD);
         return accountId ? `/${accountId}` : '#';
+    }
+
+    get policyUrl() {
+        return this.recordId ? `/${this.recordId}` : '#';
     }
 
     // Written policies for dropdown
@@ -1442,6 +1533,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handleCloseSetXDateModal() {
+        // Prevent closing modal while saving
+        if (this.isSetXDateLoading) {
+            return;
+        }
         this.isSetXDateModalOpen = false;
     }
 
@@ -1450,6 +1545,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     async handleSaveXDate() {
+        // Show loading overlay
+        this.isSetXDateLoading = true;
+
         try {
             await updateRecord({
                 fields: {
@@ -1463,6 +1561,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             refreshApex(this.wiredPolicyResult);
         } catch (error) {
             this.dispatchEvent(new ShowToastEvent({ title: 'Error', message: error.body?.message || 'Failed to update Next X-Date', variant: 'error' }));
+        } finally {
+            // Hide loading overlay
+            this.isSetXDateLoading = false;
         }
     }
 

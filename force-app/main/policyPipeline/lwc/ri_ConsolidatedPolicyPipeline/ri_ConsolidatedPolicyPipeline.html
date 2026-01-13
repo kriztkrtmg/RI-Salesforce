@@ -6,8 +6,7 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <lightning-card hide-header="true">
-        <div class="slds-p-around_xxx-small">
+        <div class="no-padding">
             <!-- Loading spinner -->
             <template if:true={isLoading}>
                 <div class="slds-is-relative slds-p-around_medium">
@@ -38,9 +37,7 @@
                     <!-- Renewals Tab - Available to all -->
                     <template if:true={showRenewalsTab}>
                         <lightning-tab label="Renewals" value="renewals" id="renewals" icon-name="utility:high_velocity_sales">
-                            <div class="slds-p-around_medium">
-                                <c-ri-_renewal-pipeline-landing-page></c-ri-_renewal-pipeline-landing-page>
-                            </div>
+                            <c-ri-_renewal-pipeline-landing-page></c-ri-_renewal-pipeline-landing-page>
                         </lightning-tab>
                     </template>
 
@@ -55,5 +52,4 @@
                 </lightning-tabset>
             </template>
         </div>
-    </lightning-card>
 </template>
