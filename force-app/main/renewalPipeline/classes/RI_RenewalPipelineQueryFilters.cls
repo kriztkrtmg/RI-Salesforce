@@ -271,7 +271,10 @@ public class RI_RenewalPipelineQueryFilters {
             }
         }
 
-        // Map Renewed to Status IN ('Renewal', 'New', 'Pending Cancellation', 'Rewritten', 'Non-Renewed') on Superseding Policy
+        // Map Renewed, Pending, and Lost to Status conditions on Superseding Policy
+        // Use OR logic since a policy can only have one status
+        List<String> statusConditions = new List<String>();
+
         if (dueBucketFilters.contains('Renewed')) {
             List<String> renewedStatusList = new List<String>{
                 'Renewal',
@@ -284,9 +287,54 @@ public class RI_RenewalPipelineQueryFilters {
             for (String status : renewedStatusList) {
                 quotedRenewedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
             }
-            conditions.add(
+            statusConditions.add(
                 'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedRenewedStatuses, ',') + ')'
             );
+        }
+
+        if (dueBucketFilters.contains('Pending')) {
+            List<String> pendingStatusList = new List<String>{
+                'Renewal Prep',
+                'Pending',
+                'Proposal',
+                'Quoting',
+                'Submission to Carrier(s)',
+                'Renewal Quote',
+                'Policy Review',
+                'No Renewal Shell'
+            };
+            List<String> quotedPendingStatuses = new List<String>();
+            for (String status : pendingStatusList) {
+                quotedPendingStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            statusConditions.add(
+                'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedPendingStatuses, ',') + ')'
+            );
+        }
+
+        if (dueBucketFilters.contains('Lost')) {
+            List<String> lostStatusList = new List<String>{
+                'Not Written (Not Sold)',
+                'Cancelled',
+                'Flat Cancelled',
+                'Expired'
+            };
+            List<String> quotedLostStatuses = new List<String>();
+            for (String status : lostStatusList) {
+                quotedLostStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            statusConditions.add(
+                'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedLostStatuses, ',') + ')'
+            );
+        }
+
+        // Add status conditions with OR logic if any are selected
+        if (!statusConditions.isEmpty()) {
+            if (statusConditions.size() == 1) {
+                conditions.add(statusConditions[0]);
+            } else {
+                conditions.add('(' + String.join(statusConditions, ' OR ') + ')');
+            }
         }
     }
 

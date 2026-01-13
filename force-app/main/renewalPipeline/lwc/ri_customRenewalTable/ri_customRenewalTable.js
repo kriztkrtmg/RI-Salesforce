@@ -75,8 +75,8 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 displayExpirationDate: hasSupersededPolicy ? (policy.priorExpiredPolicyExpirationDate || '') : '',
                 displayFollowUpDate: getDisplayValue(policy.followUpDate || ''),
                 displayFollowUpReason: getDisplayValue(policy.followUpReason || ''),
-                // Only show premium if there's a superseded policy
-                formattedPremium: hasSupersededPolicy && policy.VRNA__Initial_Premium_Amount__c != null ? this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c) : '',
+                // Only show renewal premium if there's a superseded policy
+                formattedPremium: hasSupersededPolicy && policy.renewalPremium != null ? this.formatCurrency(policy.renewalPremium) : '',
                 // Only show premium increase if there's a superseded policy
                 showPremiumIncrease: hasSupersededPolicy && policy.premiumIncrease && parseFloat(policy.premiumIncrease) !== 0,
                 formattedPremiumIncrease: policy.premiumIncrease ? `${Math.abs(parseFloat(policy.premiumIncrease)).toFixed(2)}%` : '',
@@ -123,21 +123,21 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
     getPremiumIncreaseClass(premiumIncrease) {
         if (!premiumIncrease) return '';
         const value = parseFloat(premiumIncrease);
-        // Positive values use 'percentage-up' (will be green), negative use 'percentage-down' (will be red)
+        // Positive values (price increase) use 'percentage-up' (red), negative (price decrease) use 'percentage-down' (green)
         return value >= 0 ? 'percentage-up' : 'percentage-down';
     }
 
     getTrendingIconClass(premiumIncrease) {
         if (!premiumIncrease) return 'trending-icon trending-up';
         const value = parseFloat(premiumIncrease);
-        // Positive values use trending-up (red), negative use trending-down (green)
+        // Positive values (price increase) use trending-up (red arrow up), negative (price decrease) use trending-down (green arrow down)
         return value >= 0 ? 'trending-icon trending-up' : 'trending-icon trending-down';
     }
 
     getIsTrendingUp(premiumIncrease) {
         if (!premiumIncrease) return true;
         const value = parseFloat(premiumIncrease);
-        // Positive values show up arrow, negative show down arrow
+        // Positive values (price increase) show up arrow, negative (price decrease) show down arrow
         return value >= 0;
     }
 

@@ -670,12 +670,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	transformPolicyData(data) {
 		return data.map(policy => {
 		// Use current policy for expiring premium (going from current to superseded)
-		const expiringPremium = policy?.VRNA__Current_Annual_Premium__c || policy?.VRNA__Initial_Premium_Amount__c || 0;
+		const expiringPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
 		const renewalPremium = policy?.VRNA__Superseded_By__r?.VRNA__Initial_Premium_Amount__c || 0;
 
 		// Calculate percentage increase using formula: (RP-EP)/EP * 100
 		let premiumIncrease = 0;
-		if (expiringPremium > 0) {
+		if (expiringPremium > 0 && renewalPremium > 0) {
 			premiumIncrease = ((renewalPremium - expiringPremium) / expiringPremium) * 100;
 		}
 
@@ -751,7 +751,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				expirationDate: displayExpirationDate,
 				followUpDate: followUpDate,
 				followUpReason: followUpReason,
-			priorExpiredPolicyPremium: policy?.VRNA__Initial_Premium_Amount__c || policy?.VRNA__Current_Annual_Premium__c,
+			// Renewal Premium: From Superseding Policy (the renewed policy)
+			renewalPremium: renewalPremium,
 			premiumIncrease: premiumIncrease.toFixed(2),
 			priorRiskFlags,
 			riskCategory: policy?.Risk_Category__c || "",
