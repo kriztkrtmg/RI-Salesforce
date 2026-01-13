@@ -38,6 +38,7 @@ export default class EmailSender extends LightningElement {
     emailTemplateAlert = '';
     @track isMortgageContactVisible = false;
     @track selectedFolderLabel;
+    @track submitError = ''; // For inline validation error display
 
     // AI Composer variables
     @track isAIComposerOpen = false; // Flag to control AI popup modal
@@ -362,17 +363,37 @@ export default class EmailSender extends LightningElement {
     }
 
     _sendEmail() {
+        // Clear any existing error
+        this.submitError = '';
+        
         console.log('emailBody', this.emailBody);
+        let errorMessage = '';
+        
         if (!this.selectedTemplateId && (!this.subject || !this.emailBody)) {
-            this.showToast('Error', 'Either template or both subject and body are required.', 'error');
-            return;
+            errorMessage = 'Either template or both subject and body are required.';
+        } else if (!this.selectedContactId) {
+            errorMessage = 'Recipient is required.';
+        } else if (!this.fromAddress) {
+            errorMessage = 'Sender is required.';
         }
-        if (!this.selectedContactId) {
-            this.showToast('Error', 'Recipient is required.', 'error');
-            return;
-        }
-        if (!this.fromAddress) {
-            this.showToast('Error', 'Sender is required.', 'error');
+        
+        if (errorMessage) {
+            this.submitError = errorMessage;
+            // Scroll to error message to ensure visibility
+            requestAnimationFrame(() => {
+                const el = this.template.querySelector('.submission-error');
+                if (el && typeof el.scrollIntoView === 'function') {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+            // Auto-clear after 7 seconds
+            if (this._submitErrorTimer) {
+                clearTimeout(this._submitErrorTimer);
+            }
+            this._submitErrorTimer = setTimeout(() => {
+                this.submitError = '';
+                this._submitErrorTimer = null;
+            }, 7000);
             return;
         }
 
@@ -426,6 +447,7 @@ export default class EmailSender extends LightningElement {
         this.renderEmailBodyPreview();
         this.selectedFolderId = '';
         this.emailTemplateAlert = '';
+        this.submitError = ''; // Clear validation errors
 
         // Reset AI-related properties
         this.showAIContent = false;

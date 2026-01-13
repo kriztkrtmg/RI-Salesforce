@@ -29,6 +29,15 @@
 
                 <!-- Form Content -->
                 <div class={formContentClass}>
+                    <!-- Inline Validation Error Display -->
+                    <template if:true={submitError}>
+                        <div class="submission-error">
+                            <div class="error-container">
+                                <lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small error-icon"></lightning-icon>
+                                <span class="error-message">{submitError}</span>
+                            </div>
+                        </div>
+                    </template>
                     <template if:true={isLoading}>
                         <div class="slds-spinner slds-spinner_medium slds-spinner_brand">
                             <div class="slds-spinner__dot-a"></div>

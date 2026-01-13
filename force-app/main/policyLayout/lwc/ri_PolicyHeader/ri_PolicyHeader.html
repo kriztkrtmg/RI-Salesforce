@@ -334,6 +334,12 @@
                                     ACORD Cancellation
                                 </button>
                             </template>
+
+                            <template if:true={showDelete}>
+                                <button class="dropdown-item" onclick={handleDelete}>
+                                    Delete
+                                </button>
+                            </template>
                         </div>
                     </template>
                 </div>
@@ -538,7 +544,7 @@
     </c-popup-modal>
 
     <!-- Email Modal -->
-    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="large">
+    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="medium">
         <div class="slds-p-around_medium">
             <c-ri_-send-email record-id={accountId} embedded-mode="true"></c-ri_-send-email>
         </div>
@@ -633,8 +639,13 @@
     </c-popup-modal>
 
     <!-- Set X-Date Modal (for Not Written (Not Sold) status) -->
-    <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small">
-        <div class="slds-p-around_medium">
+    <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small" disable-close={isSetXDateLoading}>
+        <div class="slds-p-around_medium set-x-date-modal-container">
+            <template if:true={isSetXDateLoading}>
+                <div class="loading-overlay">
+                    <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+                </div>
+            </template>
             <div class="slds-text-align_center slds-m-bottom_medium">
                 <h2 class="slds-text-heading_large slds-text-color_default">Set X-Date</h2>
                 <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
@@ -643,12 +654,12 @@
             </div>
             <div class="slds-form-element slds-m-top_medium">
                 <lightning-input type="date" label="Next X-Date" value={nextXDateValue} onchange={handleXDateChange}
-                    required></lightning-input>
+                    required disabled={isSetXDateLoading}></lightning-input>
             </div>
             <div class="slds-m-top_large slds-text-align_right">
                 <lightning-button variant="neutral" label="Cancel" onclick={handleCloseSetXDateModal}
-                    class="slds-m-right_small"></lightning-button>
-                <lightning-button variant="brand" label="Save" onclick={handleSaveXDate}></lightning-button>
+                    class="slds-m-right_small" disabled={isSetXDateLoading}></lightning-button>
+                <lightning-button variant="brand" label="Save" onclick={handleSaveXDate} disabled={isSetXDateLoading}></lightning-button>
             </div>
         </div>
     </c-popup-modal>

@@ -29,7 +29,7 @@
                 </template>
             </template>
         <template if:false={hasPolicies}>
-            <div class="empty-state">No policies found</div>
+            <div class="empty-state">{emptyStateMessage}</div>
         </template>
         </div>
 

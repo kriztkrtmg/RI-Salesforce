@@ -65,7 +65,7 @@ export function getCancellationText(cancellationDate) {
     cancelDate.setHours(0, 0, 0, 0);
     
     if (cancelDate > today) {
-        return `Cancelling on ${formatDate(cancellationDate)}`;
+        return `Cancels on ${formatDate(cancellationDate)}`;
     } else {
         return `Cancelled on ${formatDate(cancellationDate)}`;
     }
@@ -84,7 +84,7 @@ export function getPendingCancellationText(cancellationDate) {
     cancelDate.setHours(0, 0, 0, 0);
     
     if (cancelDate > today) {
-        return `Cancelling on ${formatDate(cancellationDate)}`;
+        return `Cancels on ${formatDate(cancellationDate)}`;
     } else {
         return `Cancelled on ${formatDate(cancellationDate)}`;
     }
