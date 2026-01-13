@@ -57,10 +57,11 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
         { id: 'activities', label: 'Activities' },
         //{ id: 'outreaches', label: 'Outreaches' },
         { id: 'quotesProposals', label: 'Quotes and Proposals' },
-        { id: 'coverages', label: 'Coverages' },
-        { id: 'schedules', label: 'Schedules' },
+        //{ id: 'coverages', label: 'Coverages' },
+        //{ id: 'schedules', label: 'Schedules' },
         { id: 'contacts', label: 'Contacts' },
-        { id: 'documents', label: 'Documents' }
+        { id: 'documents', label: 'Documents' },
+        { id: 'coa', label: 'Go to Policy' }
     ];
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
@@ -129,6 +130,12 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
 
     handleTabClick(event) {
         const tabId = event.currentTarget.dataset.tabId;
+        
+        if (tabId === 'coa') {
+            this.handleGoToPolicy();
+            return;
+        }
+        
         this.activeTab = tabId;
     }
 
@@ -149,6 +156,20 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
             attributes: {
                 url: `/lightning/action/quick/VRNA__Policy__c.View_Schedules?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${this.recordId}`
             }
+        });
+    }
+
+    handleGoToPolicy() {
+        // Open the policy record page in a new tab
+        this[NavigationMixin.GenerateUrl]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: this.recordId,
+                objectApiName: 'VRNA__Policy__c',
+                actionName: 'view'
+            }
+        }).then(url => {
+            window.open(url, '_blank');
         });
     }
 }

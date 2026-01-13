@@ -61,6 +61,25 @@
     background: #FFFFFF;
 }
 
+/* Go to Policy Tab - Special styling (only on hover and active click) */
+.tab-button[data-tab-id="coa"]:hover {
+    background-color: #27314b !important;
+    color: #FFFFFF !important;
+    border-bottom: 3px solid transparent !important;
+}
+
+.tab-button[data-tab-id="coa"] {
+    background-color: #222b42 !important;
+    color: #FFFFFF !important;
+    border-bottom: 3px solid transparent !important;
+}
+
+.tab-button[data-tab-id="coa"]:active {
+    background-color: #1e263a !important;
+    color: #FFFFFF !important;
+    border-bottom: 3px solid transparent !important;
+}
+
 /* Tabs Content */
 .tabs-content {
     display: flex;

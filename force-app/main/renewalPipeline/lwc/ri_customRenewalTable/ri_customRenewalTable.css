@@ -560,6 +560,14 @@
     color: #6B7280 !important;
 }
 
+/* Expired */
+.stage-badge[data-status="Expired"] {
+    background: #FEE2E2 !important;
+}
+.stage-label[data-status="Expired"] {
+    color: #991B1B !important;
+}
+
 /* Premium */
 .premium-amount {
     font-family: 'Archivo', Arial, sans-serif;
