@@ -56,8 +56,12 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 return (value && value.trim() !== '') ? value : '';
             };
             
-            // Check if there's a superseded policy
-            const hasSupersededPolicy = !!(policy.VRNA__Superseded_By__c);
+            // Check if there's a superseded policy AND it's not a CCV policy
+            // A policy has a valid superseded policy if:
+            // 1. VRNA__Superseded_By__c exists
+            // 2. The superseded policy's CCV_Policy__c field is false (not a CCV)
+            const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
+            const hasSupersededPolicy = !!(policy.VRNA__Superseded_By__c) && !isCCV;
             
             return {
                 ...policy,

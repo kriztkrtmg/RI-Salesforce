@@ -736,9 +736,16 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const expiringProducer = policy?.VRNA__Primary_Producer__r?.Name || '';
 			const expiringAccountManager = policy?.VRNA__Account_Manager__r?.Name || '';
 
-			// Follow-Up Date/Reason: From Superseding Policy (current policy)
-			const followUpDate = this.formatDate(policy?.Policy_Follow_Up_Date__c);
-			const followUpReason = policy?.Policy_Follow_Up_Reason__c || '';
+			// Follow-Up Date/Reason: From Superseded Policy if exists, otherwise from current policy
+			const hasSupersededPolicy = !!(policy?.VRNA__Superseded_By__c);
+			const followUpDate = this.formatDate(
+				hasSupersededPolicy 
+					? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c || policy?.Policy_Follow_Up_Date__c)
+					: policy?.Policy_Follow_Up_Date__c
+			);
+			const followUpReason = hasSupersededPolicy
+				? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Reason__c || policy?.Policy_Follow_Up_Reason__c || '')
+				: (policy?.Policy_Follow_Up_Reason__c || '');
 
 			return {
 				...policy,

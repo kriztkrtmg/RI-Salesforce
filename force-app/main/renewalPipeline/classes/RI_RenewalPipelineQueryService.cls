@@ -99,12 +99,12 @@ public with sharing class RI_RenewalPipelineQueryService {
             // Get static counts (based on superseding policy status mappings for banner)
             Map<String, Integer> staticCounts = getStaticCounts(params, hasCustomExpirationDateFilter);
 
-            // Get expiring policies count - check current policy status
-            Integer expiringLobs = getExpiringPoliciesCount(params, hasCustomExpirationDateFilter);
-
             Integer renewedCount = staticCounts.get('renewed') != null ? staticCounts.get('renewed') : 0;
             Integer pendingCount = staticCounts.get('pending') != null ? staticCounts.get('pending') : 0;
             Integer lostCount = staticCounts.get('lost') != null ? staticCounts.get('lost') : 0;
+
+            // Calculate expiring policies count as sum of renewed + pending + lost
+            Integer expiringLobs = renewedCount + pendingCount + lostCount;
 
             // Build final counter data
             counterData.put('savedPercentage', savedPercentage);
