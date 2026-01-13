@@ -29,6 +29,49 @@ public with sharing class RI_PolicyPipelineQueryService {
         return recordTypes;
     }
 
+    private static String buildRecordTypeCondition(List<String> filteredStatuses) {
+        String conditions = '';
+        Boolean hasNew = filteredStatuses.contains('New');
+        Boolean hasOtherStatuses = false;
+
+        // Get other statuses by removing 'New' from VALID_STATUSES
+        List<String> otherStatuses = new List<String>(VALID_STATUSES);
+        otherStatuses.remove(otherStatuses.indexOf('New'));
+
+        // Check if there are other statuses besides 'New' in the filtered list
+        for (String status : filteredStatuses) {
+            if (status != 'New' && otherStatuses.contains(status)) {
+                hasOtherStatuses = true;
+                break;
+            }
+        }
+
+        // Build quoted record types for bind variables (we'll inline them)
+        List<String> validRecordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
+        List<String> writtenRecordTypes = RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES;
+
+        List<String> quotedValidTypes = new List<String>();
+        for (String rt : validRecordTypes) {
+            quotedValidTypes.add('\'' + String.escapeSingleQuotes(rt) + '\'');
+        }
+        String validTypesClause = '(' + String.join(quotedValidTypes, ', ') + ')';
+
+        if (hasNew && hasOtherStatuses) {
+            return 'AND (' +
+                'RecordType.DeveloperName IN ' +
+                validTypesClause +
+                ' OR ' +
+                '(' +
+                buildRecentlySoldConditions() +
+                ')' +
+                ')';
+        } else if (hasNew) {
+            return 'AND (' + buildRecentlySoldConditions() + ')';
+        } else {
+            return 'AND RecordType.DeveloperName IN ' + validTypesClause;
+        }
+    }
+
     /**
      * @description Builds and executes a query for policy pipeline data
      * @param params RI_PolicyPipelineExtractorDto Parameters for filtering and pagination
@@ -45,16 +88,20 @@ public with sharing class RI_PolicyPipelineQueryService {
         Integer offsetSize = params.offsetSize;
 
         // Dynamically determine which record types to include based on filtered statuses
-        List<String> recordsTypeToQuery = getRecordTypesForStatuses(filteredStatusesSet);
+        // List<String> recordsTypeToQuery = getRecordTypesForStatuses(filteredStatusesSet);
 
         String queryStr =
             'SELECT ' +
             RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS +
             ' ' +
             'FROM VRNA__Policy__c ' +
-            'WHERE RecordType.DeveloperName IN :recordsTypeToQuery ' +
-            'AND VRNA__Status__c IN :filteredStatuses ' +
-            'AND CCV_Policy__c = false';
+            'WHERE VRNA__Status__c IN :filteredStatuses ' +
+            'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+            'AND CCV_Policy__c = false ' +
+            'AND CreatedBy.Is_Test_User__c = false ' +
+            'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+            'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+            'AND Customer_Service_Representative__r.Is_Test_User__c = false ';
 
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
@@ -68,6 +115,8 @@ public with sharing class RI_PolicyPipelineQueryService {
         if (!additionalConditions.isEmpty()) {
             queryStr += ' AND ' + String.join(additionalConditions, ' AND ');
         }
+
+        queryStr += buildRecordTypeCondition(filteredStatuses);
 
         // Use the shared sorting utility for consistent secondary sorting
         queryStr +=
@@ -100,14 +149,18 @@ public with sharing class RI_PolicyPipelineQueryService {
         List<String> filteredStatuses = new List<String>(filteredStatusesSet);
 
         // Dynamically determine which record types to include based on filtered statuses
-        List<String> recordsTypeToQuery = getRecordTypesForStatuses(filteredStatusesSet);
+        // List<String> recordsTypeToQuery = getRecordTypesForStatuses(filteredStatusesSet);
 
         String queryStr =
             'SELECT COUNT() ' +
             'FROM VRNA__Policy__c ' +
-            'WHERE RecordType.DeveloperName IN :recordsTypeToQuery ' +
-            'AND VRNA__Status__c IN :filteredStatuses ' +
-            'AND CCV_Policy__c = false';
+            'WHERE VRNA__Status__c IN :filteredStatuses ' +
+            'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+            'AND CCV_Policy__c = false ' +
+            'AND CreatedBy.Is_Test_User__c = false ' +
+            'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+            'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+            'AND Customer_Service_Representative__r.Is_Test_User__c = false ';
 
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
@@ -122,10 +175,31 @@ public with sharing class RI_PolicyPipelineQueryService {
             queryStr += ' AND ' + String.join(additionalConditions, ' AND ');
         }
 
+        queryStr += buildRecordTypeCondition(filteredStatuses);
+
         // Execute the query
         Integer count = Database.countQuery(queryStr);
 
         return count;
+    }
+
+    /**
+     * @description Builds conditions for recently sold policies
+     * @return String Conditions for recently sold policies
+     */
+    private static String buildRecentlySoldConditions() {
+        List<String> writtenRecordTypes = RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES;
+        List<String> quotedRecordTypes = new List<String>();
+        for (String rt : writtenRecordTypes) {
+            quotedRecordTypes.add('\'' + String.escapeSingleQuotes(rt) + '\'');
+        }
+        String recordTypesInClause = '(' + String.join(quotedRecordTypes, ', ') + ')';
+
+        return 'RecordType.DeveloperName IN ' +
+            recordTypesInClause +
+            ' AND VRNA__Agency_Business_Type__c = \'New Business\'' +
+            ' AND VRNA__Effective_Date__c <= TODAY' +
+            ' AND VRNA__Effective_Date__c >= LAST_N_DAYS:30';
     }
 
     /**
@@ -135,7 +209,6 @@ public with sharing class RI_PolicyPipelineQueryService {
     public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
         Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
         List<String> filteredStatuses = new List<String>(filteredStatusesSet);
-        List<String> recordsTypeToQuery = getRecordTypesForStatuses(filteredStatusesSet);
 
         // Build common filter conditions (date, premium, search, additional filters)
         String commonFilters = '';
@@ -152,15 +225,20 @@ public with sharing class RI_PolicyPipelineQueryService {
         }
 
         // Query 1: Total Opportunities (count of all policies with filtered statuses)
-        String whereClause =
-            'RecordType.DeveloperName IN :recordsTypeToQuery ' +
-            'AND VRNA__Status__c IN :filteredStatuses ' +
-            'AND CCV_Policy__c = false ';
+        String baseWhereClause =
+            'VRNA__Status__c IN :filteredStatuses ' +
+            'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+            'AND CCV_Policy__c = false ' +
+            'AND CreatedBy.Is_Test_User__c = false ' +
+            'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+            'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+            'AND Customer_Service_Representative__r.Is_Test_User__c = false ';
 
         String totalOpportunitiesQuery =
             'SELECT Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' +
-            whereClause +
-            commonFilters;
+            baseWhereClause +
+            commonFilters +
+            buildRecordTypeCondition(filteredStatuses);
 
         AggregateResult totalOppResult = Database.query(totalOpportunitiesQuery);
         Integer totalOpportunities = (Integer) totalOppResult.get('totalOpportunities');
@@ -173,16 +251,27 @@ public with sharing class RI_PolicyPipelineQueryService {
         Integer writtenCount = 0;
 
         if (filteredStatusesSet.contains('New')) {
-            String newStatusWhereClause =
-                'RecordType.DeveloperName IN :recordsTypeToQuery ' +
-                'AND VRNA__Status__c = \'New\' ' +
-                'AND CCV_Policy__c = false ';
-
+            List<String> writtenRecordTypes = RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES;
+            List<String> quotedWrittenTypes = new List<String>();
+            for (String rt : writtenRecordTypes) {
+                quotedWrittenTypes.add('\'' + String.escapeSingleQuotes(rt) + '\'');
+            }
+            String writtenTypesClause = '(' + String.join(quotedWrittenTypes, ', ') + ')';
+            String newStatusRecordTypeCondition =
+                '(' +
+                'RecordType.DeveloperName IN ' +
+                writtenTypesClause +
+                ' AND VRNA__Prior_Expired_Policy__c = null' +
+                ' AND VRNA__Status__c = \'New\'' +
+                ' AND VRNA__Effective_Date__c >= LAST_N_DAYS:30' +
+                ')';
             // Query for total premium
             String totalPremiumQuery =
                 'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium FROM VRNA__Policy__c WHERE ' +
-                newStatusWhereClause +
-                commonFilters;
+                baseWhereClause +
+                commonFilters +
+                ' AND ' +
+                newStatusRecordTypeCondition;
 
             AggregateResult totalPremiumResult = Database.query(totalPremiumQuery);
             totalPremiumAmount = (Decimal) totalPremiumResult.get('totalPremium');
@@ -190,8 +279,10 @@ public with sharing class RI_PolicyPipelineQueryService {
             // Query for written count (same query as premium, just count)
             String writtenQuery =
                 'SELECT Count(Id) writtenCount FROM VRNA__Policy__c WHERE ' +
-                newStatusWhereClause +
-                commonFilters;
+                baseWhereClause +
+                commonFilters +
+                ' AND ' +
+                newStatusRecordTypeCondition;
 
             AggregateResult writtenResult = Database.query(writtenQuery);
             writtenCount = (Integer) writtenResult.get('writtenCount');
@@ -204,15 +295,20 @@ public with sharing class RI_PolicyPipelineQueryService {
         Integer lostCount = 0;
 
         if (filteredStatusesSet.contains('Not Written (Not Sold)')) {
-            String lostStatusWhereClause =
-                'RecordType.DeveloperName IN :recordsTypeToQuery ' +
-                'AND VRNA__Status__c = \'Not Written (Not Sold)\' ' +
-                'AND CCV_Policy__c = false ';
+            List<String> validRecordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
+            List<String> quotedValidTypes = new List<String>();
+            for (String rt : validRecordTypes) {
+                quotedValidTypes.add('\'' + String.escapeSingleQuotes(rt) + '\'');
+            }
+            String validTypesClause = '(' + String.join(quotedValidTypes, ', ') + ')';
 
             String lostQuery =
                 'SELECT Count(Id) lostCount FROM VRNA__Policy__c WHERE ' +
-                lostStatusWhereClause +
-                commonFilters;
+                'VRNA__Status__c = \'Not Written (Not Sold)\' AND ' +
+                baseWhereClause +
+                commonFilters +
+                ' AND RecordType.DeveloperName IN ' +
+                validTypesClause;
 
             AggregateResult lostResult = Database.query(lostQuery);
             lostCount = (Integer) lostResult.get('lostCount');
