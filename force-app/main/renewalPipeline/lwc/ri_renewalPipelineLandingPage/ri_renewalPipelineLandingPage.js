@@ -372,11 +372,18 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleSearch(event) {
 		this.filters.searchTerm = event.detail.searchTerm;
-		
+
 		// Persist filters
 		this.persistFilters();
-		
+
 		await this.resetToFirstPageAndRefresh();
+	}
+
+	/**
+	 * @description Refreshes the data while maintaining current filters and page
+	 */
+	async handleRefresh() {
+		await this.init();
 	}
 
 	/**

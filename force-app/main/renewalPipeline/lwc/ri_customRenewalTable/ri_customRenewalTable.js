@@ -265,25 +265,22 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         // Check if renewal policy exists first (same logic as policy header)
         checkPolicyAndRedirect({ policyId: policyId })
             .then((result) => {
-                // If renewal policy exists, navigate to it
+                // If renewal policy exists, open it directly in a new tab
                 if (result) {
-                    this[NavigationMixin.Navigate]({
+                    this[NavigationMixin.GenerateUrl]({
                         type: 'standard__recordPage',
                         attributes: {
                             recordId: result,
                             objectApiName: 'VRNA__Policy__c',
                             actionName: 'view'
                         }
+                    }).then(url => {
+                        window.open(url, '_blank');
                     });
                 } else {
-                    // If no renewal exists, open the renew policy modal/page
-                    // Navigate to the standard record page with the policy id
-                    this[NavigationMixin.Navigate]({
-                        type: 'standard__webPage',
-                        attributes: {
-                            url: `/lightning/action/quick/VRNA__Policy__c.Renew_Policy?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${policyId}`
-                        }
-                    });
+                    // No renewal exists, open standard Veruna Renew action in new tab
+                    const renewUrl = `/lightning/action/quick/VRNA__Policy__c.VRNA__Renew?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${policyId}`;
+                    window.open(renewUrl, '_blank');
                 }
             })
             .catch(error => {
