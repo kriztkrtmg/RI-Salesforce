@@ -96,12 +96,12 @@
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>
                 <field>VRNA__Effective_Date__c</field>
-                <uiBehavior>Required</uiBehavior>
+                <uiBehavior>Edit</uiBehavior>
             </quickActionLayoutItems>
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>
                 <field>VRNA__Expiration_Date__c</field>
-                <uiBehavior>Required</uiBehavior>
+                <uiBehavior>Edit</uiBehavior>
             </quickActionLayoutItems>
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>
@@ -131,7 +131,7 @@
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>
                 <field>VRNA__Department__c</field>
-                <uiBehavior>Required</uiBehavior>
+                <uiBehavior>Edit</uiBehavior>
             </quickActionLayoutItems>
         </quickActionLayoutColumns>
     </quickActionLayout>

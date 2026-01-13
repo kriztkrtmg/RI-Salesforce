@@ -67,6 +67,7 @@ public without sharing class RI_WholesaleService {
 
             Map<String, Object> result = new Map<String, Object>();
             result.put('accountId', account.Id);
+            result.put('accountName', account.Name);
             result.put('submissions', submissionList);
             return result;
         } catch (RI_MissingParamException e) {

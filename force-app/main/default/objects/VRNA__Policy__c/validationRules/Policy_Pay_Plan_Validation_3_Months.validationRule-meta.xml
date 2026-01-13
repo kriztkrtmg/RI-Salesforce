@@ -1,9 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Policy_Pay_Plan_Validation_3_Months</fullName>
     <active>true</active>
-    <description>If the Policy tenure (Effective date – Expiration date) is 3 months and user tries to save with Pay Plan other than Full Payment,2 Pay, or Monthly Pay then show the validation.</description>
+    <description
+    >If the Policy tenure (Effective date – Expiration date) is 3 months and user tries to save with Pay Plan other than Full Payment,2 Pay, or Monthly Pay then show the validation.</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     OR(
         CONTAINS(RecordType.Name, &quot;Prospective&quot;),
         CONTAINS(RecordType.Name, &quot;Written&quot;)
@@ -13,8 +15,7 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;)),
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;)
     ),
     IF(
         MONTH(VRNA__Expiration_Date__c + 1) - MONTH(VRNA__Effective_Date__c) + 
@@ -27,5 +28,6 @@
         FALSE
     )
 )</errorConditionFormula>
-    <errorMessage>The Policy tenure is 3 months (Effective - Expiration Date), so the Billing Frequency can only be Full Payment, 2 Pay, or Monthly Pay.</errorMessage>
+    <errorMessage
+    >The Policy tenure is 3 months (Effective - Expiration Date), so the Billing Frequency can only be Full Payment, 2 Pay, or Monthly Pay.</errorMessage>
 </ValidationRule>
