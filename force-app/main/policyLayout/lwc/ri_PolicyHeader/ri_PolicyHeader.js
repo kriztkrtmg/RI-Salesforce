@@ -100,6 +100,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isReviewRenewalMode = false; // Track if Review Renewal mode
     isRequestDocumentModalOpen = false;
     isSetXDateModalOpen = false;
+    isSetXDateLoading = false; // Loading state for Set X-Date modal
     nextXDateValue = null;
     accountId;
     changeRequestRecordTypeIds = {
@@ -1506,6 +1507,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handleCloseSetXDateModal() {
+        // Prevent closing modal while saving
+        if (this.isSetXDateLoading) {
+            return;
+        }
         this.isSetXDateModalOpen = false;
     }
 
@@ -1514,6 +1519,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     async handleSaveXDate() {
+        // Show loading overlay
+        this.isSetXDateLoading = true;
+
         try {
             await updateRecord({
                 fields: {
@@ -1527,6 +1535,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             refreshApex(this.wiredPolicyResult);
         } catch (error) {
             this.dispatchEvent(new ShowToastEvent({ title: 'Error', message: error.body?.message || 'Failed to update Next X-Date', variant: 'error' }));
+        } finally {
+            // Hide loading overlay
+            this.isSetXDateLoading = false;
         }
     }
 
