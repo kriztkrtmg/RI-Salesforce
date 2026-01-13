@@ -16,6 +16,9 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     @track selectedRows = new Set();
     @track selectAll = false;
 
+    @track policyIdForDrawer = null;
+    @track showPolicyDrawer = false;
+
     get hasPolicies() {
         return this.policies && this.policies.length > 0;
     }
@@ -24,9 +27,6 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         if (!this.policies || this.policies.length === 0) {
             return [];
         }
-
-        console.log('policies', this.policies);
-        
         return this.policies.map(policy => {
             const tag = policy.tag || '';
             const status = policy.VRNA__Status__c || '';
@@ -214,20 +214,25 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     handleActions(event) {
         const policyId = event.currentTarget.dataset.id;
         const policy = this.formattedPolicies.find(p => p.Id === policyId);
-        if (policy && policy.policyLink) {
-            // Navigate to policy page in new tab
-            window.open(policy.policyLink, '_blank');
+        if (policy) {
+            this.dispatchEvent(new CustomEvent('actionclick', {
+                detail: { 
+                    policyId: policyId,
+                    eventName: policy.actionEventName
+                }
+            }));
         }
-        
-        // OLD CODE - Keep for future use
-        // if (policy) {
-        //     this.dispatchEvent(new CustomEvent('actionclick', {
-        //         detail: { 
-        //             policyId: policyId,
-        //             eventName: policy.actionEventName
-        //         }
-        //     }));
-        // }
+    }
+
+    handleViewPolicy(event) {
+        const policyId = event.currentTarget.dataset.id;
+        this.policyIdForDrawer = policyId;
+        this.showPolicyDrawer = true;
+    }
+
+    handleCloseDrawer() {
+        this.showPolicyDrawer = false;
+        this.policyIdForDrawer = null;
     }
 
     handleMenuSelect(event) {
