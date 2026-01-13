@@ -1,0 +1,228 @@
+<!--
+  @description Custom Renewal Table Component
+  @author Renegade
+  @group Renewal Pipeline
+-->
+<template>
+    <div class="custom-table-container">
+        <!-- Loading Spinner -->
+        <template if:true={loading}>
+            <div class="loading-container">
+                <lightning-spinner alternative-text="Loading policies" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Custom Table -->
+        <template if:false={loading}>
+            <template if:true={hasPolicies}>
+                <div class="table-wrapper">
+                    <!-- Table Header -->
+                    <div class="table-header-row">
+                        <div class="header-cell checkbox-cell">
+                            <input 
+                                type="checkbox" 
+                                class="custom-checkbox"
+                                checked={isAllSelected}
+                                onchange={handleSelectAll} />
+                            <span class="header-label">Policy/Account Name</span>
+                        </div>
+                        <div class="header-cell policy-number-cell">
+                            <span class="header-label">Policy Number/Carrier</span>
+                        </div>
+                        <div class="header-cell stage-cell">
+                            <span class="header-label">Stage</span>
+                        </div>
+                        <div class="header-cell premium-cell">
+                            <span class="header-label">Renewal Premium</span>
+                        </div>
+                        <div class="header-cell followup-cell">
+                            <span class="header-label">Follow-up Date / Reason</span>
+                        </div>
+                        <div class="header-cell producer-cell">
+                            <span class="header-label">Producer/AM</span>
+                        </div>
+                        <div class="header-cell payment-mode-cell">
+                            <span class="header-label">Payment Mode</span>
+                        </div>
+                        <div class="header-cell actions-cell">
+                            <span class="header-label">Quick Actions</span>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Table Body Container -->
+                    <div class="table-body-container">
+                        <!-- Table Body -->
+                        <template for:each={formattedPolicies} for:item="policy">
+                            <div class="table-data-row" key={policy.Id}>
+                            <!-- Checkbox + Policy Type + Account Name -->
+                            <div class="data-cell checkbox-cell">
+                                <input 
+                                    type="checkbox" 
+                                    class="custom-checkbox"
+                                    data-id={policy.Id}
+                                    checked={policy.selected}
+                                    onchange={handleRowSelect} />
+                                <div class="account-info">
+                                    <div class="account-name" title={policy.displayPolicyType}>
+                                        <template if:true={policy.policyLink}>
+                                            <a href={policy.policyLink} class="policy-link" target="_blank" rel="noopener noreferrer">{policy.displayPolicyType}</a>
+                                        </template>
+                                        <template if:false={policy.policyLink}>
+                                            <span>{policy.displayPolicyType}</span>
+                                        </template>
+                                    </div>
+                                    <div class="account-company" title={policy.displayAccountName}>
+                                        <template if:true={policy.accountLink}>
+                                            <a href={policy.accountLink} class="account-link" target="_blank" rel="noopener noreferrer">{policy.displayAccountName}</a>
+                                        </template>
+                                        <template if:false={policy.accountLink}>
+                                            <span>{policy.displayAccountName}</span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Policy Number + Carrier -->
+                            <div class="data-cell policy-number-cell">
+                                <div class="policy-info">
+                                    <div class="policy-number-row">
+                                        <span class="policy-number" title={policy.displayPolicyNumber}>{policy.displayPolicyNumber}</span>
+                                        <template if:true={policy.hasPolicyNumber}>
+                                            <lightning-icon 
+                                                icon-name="utility:copy" 
+                                                size="x-small"
+                                                class="copy-icon"
+                                                data-policy={policy.displayPolicyNumber}
+                                                onclick={handleCopyPolicyNumber}
+                                                title="Copy policy number">
+                                            </lightning-icon>
+                                        </template>
+                                    </div>
+                                    <template if:true={policy.displayCarrierLink}>
+                                        <a href={policy.displayCarrierLink} class="carrier-link" title={policy.displayCarrierName} target="_blank" rel="noopener noreferrer">{policy.displayCarrierName}</a>
+                                    </template>
+                                    <template if:false={policy.displayCarrierLink}>
+                                        <span class="carrier-text" title={policy.displayCarrierName}>{policy.displayCarrierName}</span>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- Stage Badge -->
+                            <div class="data-cell stage-cell">
+                                <div class="stage-wrapper">
+                                    <div class="stage-badge" data-status={policy.displayStatus} title={policy.displayStatus}>
+                                        <span class="stage-label" data-status={policy.displayStatus} title={policy.displayStatus}>{policy.displayStatus}</span>
+                                    </div>
+                                    <div class="stage-date" title={policy.displayExpirationDate}>{policy.displayExpirationDate}</div>
+                                </div>
+                            </div>
+
+                            <!-- Renewal Premium -->
+                            <div class="data-cell premium-cell">
+                                <span class="premium-amount" title={policy.formattedPremium}>{policy.formattedPremium}</span>
+                                <template if:true={policy.showPremiumIncrease}>
+                                    <div class={policy.trendingIconClass} title={policy.premiumIncreaseTooltip}>
+                                        <template if:true={policy.isTrendingUp}>
+                                            <svg width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M15.3333 0.75L9.00001 7.08333L5.66667 3.75L0.666672 8.75M15.3333 0.75H11.3333M15.3333 0.75V4.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </template>
+                                        <template if:false={policy.isTrendingUp}>
+                                            <svg width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M15.3333 8.66675L9.00001 2.33341L5.66667 5.66675L0.666672 0.666748M15.3333 8.66675H11.3333M15.3333 8.66675V4.66675" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </template>
+                                    </div>
+                                    <span class={policy.premiumIncreaseClass} title={policy.premiumIncreaseTooltip}>{policy.formattedPremiumIncrease}</span>
+                                </template>
+                            </div>
+
+                            <!-- Follow-up Date/Reason -->
+                            <div class="data-cell followup-cell">
+                                <div class="followup-info">
+                                    <div class="followup-date" title={policy.displayFollowUpDate}>{policy.displayFollowUpDate}</div>
+                                    <div class="followup-reason" title={policy.displayFollowUpReason}>{policy.displayFollowUpReason}</div>
+                                </div>
+                            </div>
+
+                            <!-- Producer/AM -->
+                            <div class="data-cell producer-cell">
+                                <div class="producer-info">
+                                    <div class="producer-name" title={policy.displayPrimaryProducer}>
+                                        <template if:true={policy.producerLink}>
+                                            <a href={policy.producerLink} class="producer-link" target="_blank" rel="noopener noreferrer">{policy.displayPrimaryProducer}</a>
+                                        </template>
+                                        <template if:false={policy.producerLink}>
+                                            <span>{policy.displayPrimaryProducer}</span>
+                                        </template>
+                                    </div>
+                                    <div class="am-name" title={policy.displayAccountManager}>
+                                        <template if:true={policy.accountManagerLink}>
+                                            <a href={policy.accountManagerLink} class="am-link" target="_blank" rel="noopener noreferrer">{policy.displayAccountManager}</a>
+                                        </template>
+                                        <template if:false={policy.accountManagerLink}>
+                                            <span>{policy.displayAccountManager}</span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Payment Mode -->
+                            <div class="data-cell payment-mode-cell">
+                                <span class="payment-mode" title={policy.payMode}>{policy.payMode}</span>
+                            </div>
+                            <!-- Actions Button -->
+                            <div class="data-cell actions-cell">
+                                <button 
+                                    class="actions-button"
+                                    data-id={policy.Id}
+                                    onclick={handleActions}>
+                                    <lightning-icon 
+                                        icon-name="utility:task" 
+                                        size="x-small"
+                                        class="action-icon">
+                                    </lightning-icon>
+                                    <span>Actions</span>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container">
+                        <div class="pagination-left">
+                            <span class="showing-text">Showing {startRecord} to {endRecord} of {totalCount}</span>
+                        </div>
+                        <div class="pagination-right">
+                            <button 
+                                class="pagination-button pagination-button-previous"
+                                onclick={handlePreviousPage}
+                                disabled={disablePrevious}>
+                                <span class="pagination-label">Previous</span>
+                            </button>
+                            <button 
+                                class="pagination-button pagination-button-info"
+                                disabled>
+                                <span class="pagination-label">{pageNumber} of {totalPages}</span>
+                            </button>
+                            <button 
+                                class="pagination-button pagination-button-next"
+                                onclick={handleNextPage}
+                                disabled={disableNext}>
+                                <span class="pagination-label">Next</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- No Data Message -->
+            <template if:false={hasPolicies}>
+                <div class="no-data-message">
+                    <p>No policies found matching the current filters.</p>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

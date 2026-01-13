@@ -1,0 +1,22 @@
+<!--
+  @description       : Counter Banner for Renewal Pipeline
+  @author            : Renegade
+  @group             : Renewal Pipeline
+  @last modified on  : 01-09-2026
+  @last modified by  : Renegade
+-->
+<template>
+    <div class="counter-banner-container">
+        <template for:each={counterCards} for:item="card">
+            <div class="counter-card" key={card.type}>
+                <div class="icon-wrapper" style={card.iconStyle}>
+                    <div class="card-icon"></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-label">{card.label}</div>
+                    <div class="card-value">{card.value}</div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

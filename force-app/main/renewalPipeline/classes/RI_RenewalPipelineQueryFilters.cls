@@ -19,11 +19,14 @@ public class RI_RenewalPipelineQueryFilters {
     private static final String FIELD_RECORD_TYPE = 'RecordType.DeveloperName';
     private static final String FIELD_STATUS = 'VRNA__Status__c';
     private static final String FIELD_RENEWAL_STAGE = 'Renewal_Stage__c';
-    private static final String FIELD_CARRIER_RISK = 'VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c';
-    private static final String FIELD_PAYMENT_RISK = 'VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c';
+    // Risk Flag fields - on Expiring Policy (current policy record)
+    private static final String FIELD_CARRIER_RISK = 'Carrier_Related_Risk__c';
+    private static final String FIELD_PAYMENT_RISK = 'Payment_Related_Risk__c';
 
     /**
      * @description Adds stage filter conditions to the SOQL query conditions list
+     * Filters by Superseding Policy (VRNA__Superseded_By__r) Status and RecordType
+     * Handles "No Renewal Shell" as policies where VRNA__Superseded_By__c = null
      * @param stageFilters List of selected stage filter values
      * @param conditions List of SOQL conditions to append to
      */
@@ -32,11 +35,58 @@ public class RI_RenewalPipelineQueryFilters {
             return;
         }
 
-        Set<String> statusFilters = buildStatusFilters(stageFilters);
-        List<String> recordTypesList = getRecordTypesForStages(stageFilters);
+        Boolean hasNoRenewalShell = stageFilters.contains('No Renewal Shell');
+        List<String> otherStages = new List<String>();
+        for (String stage : stageFilters) {
+            if (stage != 'No Renewal Shell') {
+                otherStages.add(stage);
+            }
+        }
 
-        addConditionIfNotEmpty(conditions, FIELD_RECORD_TYPE, recordTypesList);
-        addConditionIfNotEmpty(conditions, FIELD_STATUS, new List<String>(statusFilters));
+        List<String> orConditions = new List<String>();
+
+        // Handle "No Renewal Shell" - policies without Superseding Policy
+        if (hasNoRenewalShell) {
+            orConditions.add('VRNA__Superseded_By__c = null');
+        }
+
+        // Handle other stages - filter on Superseding Policy
+        if (!otherStages.isEmpty()) {
+            String supersedingCondition = 'VRNA__Superseded_By__c != null';
+            Set<String> statusFilters = buildStatusFilters(otherStages);
+            List<String> recordTypesList = getRecordTypesForStages(otherStages);
+
+            List<String> supersedingConditions = new List<String>{ supersedingCondition };
+
+            // Filter on Superseding Policy status, but current policy record type
+            if (!recordTypesList.isEmpty()) {
+                supersedingConditions.add(
+                    'RecordType.DeveloperName IN (\'' + String.join(recordTypesList, '\',\'') + '\')'
+                );
+            }
+            if (!statusFilters.isEmpty()) {
+                List<String> quotedStatuses = new List<String>();
+                for (String status : statusFilters) {
+                    quotedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+                }
+                supersedingConditions.add(
+                    'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedStatuses, ',') + ')'
+                );
+            }
+
+            if (supersedingConditions.size() > 1) {
+                orConditions.add('(' + String.join(supersedingConditions, ' AND ') + ')');
+            } else {
+                orConditions.add(supersedingCondition);
+            }
+        }
+
+        // Combine conditions with OR if both No Renewal Shell and other stages are selected
+        if (orConditions.size() == 1) {
+            conditions.add(orConditions[0]);
+        } else if (orConditions.size() > 1) {
+            conditions.add('(' + String.join(orConditions, ' OR ') + ')');
+        }
     }
 
     /**
@@ -115,23 +165,28 @@ public class RI_RenewalPipelineQueryFilters {
             orConditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
         }
 
-        if (riskFilterSet.contains(BILLING_TYPE_DIRECT)) {
-            orConditions.add('VRNA__Billing_Type__c = \'Direct\'');
-        }
-        if (riskFilterSet.contains(BILLING_TYPE_AGENCY_BILL)) {
-            orConditions.add('VRNA__Billing_Type__c = \'Agency\'');
-        }
-        if (riskFilterSet.contains(BILLING_TYPE_BROKER)) {
-            orConditions.add('VRNA__Billing_Type__c = \'Broker\'');
-        }
-
         if (!orConditions.isEmpty()) {
             conditions.add('(' + String.join(orConditions, ' OR ') + ')');
         }
     }
 
     /**
+     * @description Adds billing type filter conditions to the SOQL query conditions list
+     * Filters by the Expiring Policy's Billing Type (current policy record)
+     * @param billingTypeFilters List of selected billing type filter values ('Direct', 'Agency', 'Broker')
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addBillingTypeFilters(List<String> billingTypeFilters, List<String> conditions) {
+        if (isEmpty(billingTypeFilters)) {
+            return;
+        }
+
+        addConditionIfNotEmpty(conditions, 'VRNA__Billing_Type__c', billingTypeFilters);
+    }
+
+    /**
      * @description Adds expiration date filter conditions to the SOQL query conditions list
+     * Filters by the Expiring Policy's Expiration Date (current policy record)
      * @param expirationDateFilters List of selected expiration date filter values
      * @param conditions List of SOQL conditions to append to
      */
@@ -141,21 +196,13 @@ public class RI_RenewalPipelineQueryFilters {
         }
         for (String filter : expirationDateFilters) {
             if (filter == 'Last 30 Days') {
-                conditions.add(
-                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= LAST_N_DAYS:30 AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= TODAY'
-                );
+                conditions.add('VRNA__Expiration_Date__c >= LAST_N_DAYS:30 AND VRNA__Expiration_Date__c <= TODAY');
             } else if (filter == 'Next 7 Days') {
-                conditions.add(
-                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:7'
-                );
+                conditions.add('VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Expiration_Date__c <= NEXT_N_DAYS:7');
             } else if (filter == 'Next 15 Days') {
-                conditions.add(
-                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:15'
-                );
+                conditions.add('VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Expiration_Date__c <= NEXT_N_DAYS:15');
             } else if (filter == 'Next 30 Days') {
-                conditions.add(
-                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:30'
-                );
+                conditions.add('VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Expiration_Date__c <= NEXT_N_DAYS:30');
             }
         }
     }
@@ -175,6 +222,7 @@ public class RI_RenewalPipelineQueryFilters {
 
     /**
      * @description Adds paymode filter conditions to the SOQL query conditions list
+     * Filters by the Expiring Policy's Payment Mode (current policy record)
      * @param paymodeFilters List of selected paymode filter values
      * @param conditions List of SOQL conditions to append to
      */
@@ -184,6 +232,83 @@ public class RI_RenewalPipelineQueryFilters {
         }
 
         addConditionIfNotEmpty(conditions, 'Pay_Mode__c', paymodeFilters);
+    }
+
+    /**
+     * @description Adds due bucket filter conditions to the SOQL query conditions list
+     * Filters by Superseding Policy (VRNA__Superseded_By__r) Follow-Up Date and Renewal Stage
+     * Maps Due Today, Overdue, Future Due to Follow-Up Date conditions, and Renewed to Renewal Stage
+     * @param dueBucketFilters List of selected due bucket filter values ('Due Today', 'Overdue', 'Future Due', 'Renewed')
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addDueBucketFilters(List<String> dueBucketFilters, List<String> conditions) {
+        if (isEmpty(dueBucketFilters)) {
+            return;
+        }
+
+        // Ensure Superseding Policy exists
+        conditions.add('VRNA__Superseded_By__c != null');
+
+        List<String> dateConditions = new List<String>();
+
+        // Map Due Today, Overdue, Future Due to Follow-Up Date conditions on Superseding Policy
+        if (dueBucketFilters.contains('Due Today')) {
+            dateConditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c = TODAY');
+        }
+        if (dueBucketFilters.contains('Overdue')) {
+            dateConditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c < TODAY');
+        }
+        if (dueBucketFilters.contains('Future Due')) {
+            dateConditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c > TODAY');
+        }
+
+        // Add date conditions with OR logic if multiple are selected
+        if (!dateConditions.isEmpty()) {
+            if (dateConditions.size() == 1) {
+                conditions.add(dateConditions[0]);
+            } else {
+                conditions.add('(' + String.join(dateConditions, ' OR ') + ')');
+            }
+        }
+
+        // Map Renewed to Status IN ('Renewal', 'New', 'Pending Cancellation', 'Rewritten', 'Non-Renewed') on Superseding Policy
+        if (dueBucketFilters.contains('Renewed')) {
+            List<String> renewedStatusList = new List<String>{
+                'Renewal',
+                'New',
+                'Pending Cancellation',
+                'Rewritten',
+                'Non-Renewed'
+            };
+            List<String> quotedRenewedStatuses = new List<String>();
+            for (String status : renewedStatusList) {
+                quotedRenewedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            conditions.add(
+                'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedRenewedStatuses, ',') + ')'
+            );
+        }
+    }
+
+    /**
+     * @description Adds downloadable carrier filter conditions to the SOQL query conditions list
+     * Filters by the Expiring Policy's TBD Download Enable field (current policy record)
+     * Yes = TBD_Download_Enable__c = true, No = TBD_Download_Enable__c = false
+     * @param downloadableCarrierFilters List of selected downloadable carrier filter values ('Yes', 'No', 'All')
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addDownloadableCarrierFilters(List<String> downloadableCarrierFilters, List<String> conditions) {
+        if (isEmpty(downloadableCarrierFilters) || downloadableCarrierFilters.contains('All')) {
+            return;
+        }
+
+        // Check if 'Yes' is selected - TBD Download Enable is true on Expiring Policy (current policy)
+        if (downloadableCarrierFilters.contains('Yes')) {
+            conditions.add('TBD_Download_Enable__c = true');
+        } else if (downloadableCarrierFilters.contains('No')) {
+            // Filter for policies where TBD Download Enable is false
+            conditions.add('TBD_Download_Enable__c = false');
+        }
     }
 
     /**
