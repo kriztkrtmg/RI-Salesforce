@@ -15,7 +15,7 @@ export const statusColors = {
 	"Submission to Carrier(s)": { bg: '#BBDEFB', text: '#1976D2' },
 	"Proposal": { bg: '#E1BEE7', text: '#7B1FA2' },
 	"Pending": { bg: '#C8E6C9', text: '#2E7D32' },
-	"Not Written (Not Sold)": { bg: '#f8bbd0', text: '#b71c5a' },
+	"Not Written (Not Sold)": { bg: '#FFB75D', text: '#8B4513' },
 	"New": { bg: '#4CAF50', text: '#FFFFFF' }
 };
 

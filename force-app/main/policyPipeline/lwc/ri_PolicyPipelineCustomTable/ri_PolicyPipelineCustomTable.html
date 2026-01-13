@@ -18,14 +18,17 @@
                 <div class="table-wrapper">
                     <!-- Table Header -->
                     <div class="table-header-row">
+                        <!-- OLD CODE - Keep for future use -->
+                        
                         <div class="header-cell checkbox-cell">
-                            <input 
+                            <!-- <input 
                                 type="checkbox" 
                                 class="custom-checkbox"
                                 checked={isAllSelected}
-                                onchange={handleSelectAll} />
+                                onchange={handleSelectAll} /> -->
                             <span class="header-label">Policy / Account Name</span>
                         </div>
+                       
                         <div class="header-cell status-cell">
                             <span class="header-label">Status</span>
                         </div>
@@ -42,7 +45,7 @@
                             <span class="header-label">Producer / AM</span>
                         </div>
                         <div class="header-cell actions-cell">
-                            <span class="header-label"></span>
+                            <span class="header-label">Quick Actions</span>
                         </div>
                     </div>
 
@@ -53,12 +56,12 @@
                             <div class="table-data-row" key={policy.Id}>
                             <!-- Checkbox + Policy/Account Name -->
                             <div class="data-cell checkbox-cell">
-                                <input 
+                                <!-- <input 
                                     type="checkbox" 
                                     class="custom-checkbox"
                                     data-id={policy.Id}
                                     checked={policy.selected}
-                                    onchange={handleRowSelect} />
+                                    onchange={handleRowSelect} /> -->
                                 <div class="policy-account-info">
                                     <a href={policy.policyLink} class="policy-link" target="_self">{policy.displayPolicyName}</a>
                                     <a href={policy.accountLink} class="account-link" target="_self">{policy.displayAccountName}</a>

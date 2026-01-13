@@ -198,6 +198,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             { label: 'Submission to Carriers', value: 'Submission to Carrier(s)', color: statusColors['Submission to Carrier(s)'] },
             { label: 'Proposal', value: 'Proposal', color: statusColors['Proposal'] },
             { label: 'Pending', value: 'Pending', color: statusColors['Pending'] },
+            { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)', color: statusColors['Not Written (Not Sold)'] },
             { label: 'Recently Sold', value: 'New', color: statusColors['Recently Sold'] }
         ].map(filter => ({
             ...filter,

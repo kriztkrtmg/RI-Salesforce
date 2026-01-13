@@ -71,7 +71,7 @@ public with sharing class RI_PolicyPipelineQueryService {
 
         // Use the shared sorting utility for consistent secondary sorting
         queryStr +=
-            ' ORDER BY Tag_Priority__c ASC, ' +
+            ' ORDER BY ' +
             RI_PipelineSortingUtils.buildOrderByClause(
                 params.sortBy,
                 params.sortDirection,
@@ -135,42 +135,94 @@ public with sharing class RI_PolicyPipelineQueryService {
     public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
         Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
         List<String> filteredStatuses = new List<String>(filteredStatusesSet);
-
         List<String> recordsTypeToQuery = getRecordTypesForStatuses(filteredStatusesSet);
 
+        // Build common filter conditions (date, premium, search, additional filters)
+        String commonFilters = '';
+        commonFilters += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
+        commonFilters += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
+            params.initialPremiumMinimumFilter,
+            params.initialPremiumMaximumFilter
+        );
+        commonFilters += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
+
+        List<String> additionalConditions = RI_PolicyPipelineFilterBuilder.buildFilterConditions(params);
+        if (!additionalConditions.isEmpty()) {
+            commonFilters += ' AND ' + String.join(additionalConditions, ' AND ');
+        }
+
+        // Query 1: Total Opportunities (count of all policies with filtered statuses)
         String whereClause =
             'RecordType.DeveloperName IN :recordsTypeToQuery ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ';
 
-        String queryStr =
-            'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium, Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' +
-            whereClause;
+        String totalOpportunitiesQuery =
+            'SELECT Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' +
+            whereClause +
+            commonFilters;
 
-        queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
-        queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
-            params.initialPremiumMinimumFilter,
-            params.initialPremiumMaximumFilter
-        );
-        queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
-
-        List<String> additionalConditions = RI_PolicyPipelineFilterBuilder.buildFilterConditions(params);
-        if (!additionalConditions.isEmpty()) {
-            queryStr += ' AND ' + String.join(additionalConditions, ' AND ');
-        }
-
-        AggregateResult totalPremium = Database.query(queryStr);
-
-        Decimal totalPremiumAmount = (Decimal) totalPremium.get('totalPremium');
-        if (totalPremiumAmount == null) {
-            totalPremiumAmount = 0;
-        }
-        Integer totalOpportunities = (Integer) totalPremium.get('totalOpportunities');
+        AggregateResult totalOppResult = Database.query(totalOpportunitiesQuery);
+        Integer totalOpportunities = (Integer) totalOppResult.get('totalOpportunities');
         if (totalOpportunities == null) {
             totalOpportunities = 0;
         }
-        // Tag counts removed - no longer using Tag__c field
-        Map<String, Integer> tagCounts = new Map<String, Integer>();
+
+        // Query 2 & 3: Total Premium and Written Count (only if 'New' status is in filtered statuses)
+        Decimal totalPremiumAmount = 0;
+        Integer writtenCount = 0;
+
+        if (filteredStatusesSet.contains('New')) {
+            String newStatusWhereClause =
+                'RecordType.DeveloperName IN :recordsTypeToQuery ' +
+                'AND VRNA__Status__c = \'New\' ' +
+                'AND CCV_Policy__c = false ';
+
+            // Query for total premium
+            String totalPremiumQuery =
+                'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium FROM VRNA__Policy__c WHERE ' +
+                newStatusWhereClause +
+                commonFilters;
+
+            AggregateResult totalPremiumResult = Database.query(totalPremiumQuery);
+            totalPremiumAmount = (Decimal) totalPremiumResult.get('totalPremium');
+
+            // Query for written count (same query as premium, just count)
+            String writtenQuery =
+                'SELECT Count(Id) writtenCount FROM VRNA__Policy__c WHERE ' +
+                newStatusWhereClause +
+                commonFilters;
+
+            AggregateResult writtenResult = Database.query(writtenQuery);
+            writtenCount = (Integer) writtenResult.get('writtenCount');
+            if (writtenCount == null) {
+                writtenCount = 0;
+            }
+        }
+
+        // Query 4: Lost Count (only if 'Not Written (Not Sold)' status is in filtered statuses)
+        Integer lostCount = 0;
+
+        if (filteredStatusesSet.contains('Not Written (Not Sold)')) {
+            String lostStatusWhereClause =
+                'RecordType.DeveloperName IN :recordsTypeToQuery ' +
+                'AND VRNA__Status__c = \'Not Written (Not Sold)\' ' +
+                'AND CCV_Policy__c = false ';
+
+            String lostQuery =
+                'SELECT Count(Id) lostCount FROM VRNA__Policy__c WHERE ' +
+                lostStatusWhereClause +
+                commonFilters;
+
+            AggregateResult lostResult = Database.query(lostQuery);
+            lostCount = (Integer) lostResult.get('lostCount');
+            if (lostCount == null) {
+                lostCount = 0;
+            }
+        }
+
+        // Build tagCounts map
+        Map<String, Integer> tagCounts = new Map<String, Integer>{ 'written' => writtenCount, 'lost' => lostCount };
 
         return new Map<String, Object>{
             'totalPremium' => totalPremiumAmount != null ? totalPremiumAmount.setScale(2) : 0,

@@ -44,10 +44,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             // Get producer and account manager names
             const primaryProducer = policy.VRNA__Primary_Producer__r?.Name || 
                                    policy.primaryProducer || 
-                                   '';
+                                   '-';
             const accountManager = policy.VRNA__Account_Manager__r?.Name || 
                                  policy.accountManager || 
-                                 '';
+                                 '-';
             
             // Get next best actions
             const nextActions = this.getNextBestActions(status);
