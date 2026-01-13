@@ -24,6 +24,8 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         if (!this.policies || this.policies.length === 0) {
             return [];
         }
+
+        console.log('policies', this.policies);
         
         return this.policies.map(policy => {
             const tag = policy.tag || '';
@@ -32,23 +34,12 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             
             // Format dates
             const addedDate = policy.CreatedDate 
-                ? new Date(policy.CreatedDate).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: '2-digit'
-                })
+                ? this.formatDate(new Date(policy.CreatedDate))
                 : '';
             
             const effectiveDate = policy.VRNA__Effective_Date__c
-                ? new Date(policy.VRNA__Effective_Date__c + 'T00:00:00').toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: '2-digit'
-                })
+                ? this.formatDate(new Date(policy.VRNA__Effective_Date__c))
                 : '';
-            
-            // Calculate days since status (using CreatedDate as fallback for status change date)
-            const statusDaysText = this.calculateDaysSinceStatus(policy.CreatedDate, policy.LastModifiedDate);
             
             // Get producer and account manager names
             const primaryProducer = policy.VRNA__Primary_Producer__r?.Name || 
@@ -63,11 +54,13 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             const mainAction = nextActions[0] || { label: 'Actions', eventName: 'action' };
             const dropDownActions = nextActions.slice(1);
             
+            // Display "Recently Sold" for "New" status, otherwise use the status as-is
+            const displayStatus = status === 'New' ? 'Recently Sold' : status;
+            
             return {
                 ...policy,
-                displayStatus: status,
-                statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}; padding: 4px 12px; border-radius: 16px; font-weight: 600; font-size: 12px; white-space: nowrap;`,
-                statusDaysText: statusDaysText,
+                displayStatus: displayStatus,
+                statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}; padding: 4px 16px; border-radius: 28px; font-weight: 600; font-size: 12px; white-space: nowrap; height: 20px; display: flex; align-items: center; justify-content: center;`,
                 displayAccountName: policy.accountName || '',
                 accountLink: policy.accountLink || '',
                 displayPolicyName: formatPolicyLabel(policy.accountName, policy.VRNA__Policy_Type__c) || policy.Name || '',
@@ -87,25 +80,6 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         });
     }
 
-    calculateDaysSinceStatus(createdDate, lastModifiedDate) {
-        if (!createdDate && !lastModifiedDate) return '';
-        
-        // Use LastModifiedDate if available, otherwise use CreatedDate
-        const statusDate = lastModifiedDate ? new Date(lastModifiedDate) : new Date(createdDate);
-        const today = new Date();
-        
-        // Reset time to midnight for both dates to calculate calendar days difference
-        today.setHours(0, 0, 0, 0);
-        statusDate.setHours(0, 0, 0, 0);
-        
-        const diffTime = today - statusDate;
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-        
-        if (diffDays < 0) return '';
-        if (diffDays === 0) return 'Since today';
-        if (diffDays === 1) return 'Since 1 day';
-        return `Since ${diffDays} days`;
-    }
 
     getNextBestActions(status) {
         const actionMap = {
@@ -155,6 +129,14 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }).format(value);
+    }
+
+    formatDate(date) {
+        if (!date) return '';
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = date.toLocaleDateString('en-US', { month: 'short' });
+        const year = date.getFullYear();
+        return `${day} ${month}, ${year}`;
     }
 
     get totalPages() {
@@ -232,14 +214,20 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     handleActions(event) {
         const policyId = event.currentTarget.dataset.id;
         const policy = this.formattedPolicies.find(p => p.Id === policyId);
-        if (policy) {
-            this.dispatchEvent(new CustomEvent('actionclick', {
-                detail: { 
-                    policyId: policyId,
-                    eventName: policy.actionEventName
-                }
-            }));
+        if (policy && policy.policyLink) {
+            // Navigate to policy page in new tab
+            window.open(policy.policyLink, '_blank');
         }
+        
+        // OLD CODE - Keep for future use
+        // if (policy) {
+        //     this.dispatchEvent(new CustomEvent('actionclick', {
+        //         detail: { 
+        //             policyId: policyId,
+        //             eventName: policy.actionEventName
+        //         }
+        //     }));
+        // }
     }
 
     handleMenuSelect(event) {
