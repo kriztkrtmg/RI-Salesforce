@@ -139,9 +139,9 @@ export default class RiOpportunitiesWidget extends LightningElement {
      */
     get emptyStateMessage() {
         if (this.activeTab === 'remarket') {
-            return 'No remarket opportunities found';
+            return 'No Remarket Opportunities Found';
         } else {
-            return 'No prospective opportunities found';
+            return 'No Prospective Opportunities Found';
         }
     }
 

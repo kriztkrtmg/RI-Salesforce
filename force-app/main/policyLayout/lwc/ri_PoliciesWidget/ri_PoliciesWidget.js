@@ -162,9 +162,9 @@ export default class RiPoliciesWidget extends LightningElement {
      */
     get emptyStateMessage() {
         if (this.activeTab === 'active') {
-            return 'No active policies found';
+            return 'No Active Policies Found';
         } else {
-            return 'No cancelled policies found';
+            return 'No Cancelled Policies Found';
         }
     }
 
