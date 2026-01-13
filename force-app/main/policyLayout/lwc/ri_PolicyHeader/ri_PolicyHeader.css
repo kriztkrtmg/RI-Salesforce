@@ -68,6 +68,17 @@
     margin: 0;
 }
 
+.policy-title-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.policy-title-link:hover {
+    color: #022AC0;
+    text-decoration: underline;
+}
+
 .policy-dropdown {
     position: relative;
     display: inline-block;

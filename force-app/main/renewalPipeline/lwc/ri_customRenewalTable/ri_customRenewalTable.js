@@ -14,6 +14,7 @@ export default class Ri_customRenewalTable extends LightningElement {
 
     @track selectedRows = new Set();
     @track selectAll = false;
+    @track supersededPolicyId = '';
 
     get hasPolicies() {
         return this.policies && this.policies.length > 0;
@@ -52,6 +53,9 @@ export default class Ri_customRenewalTable extends LightningElement {
                 return (value && value.trim() !== '') ? value : '-';
             };
             
+            // Check if there's a superseded policy
+            const hasSupersededPolicy = !!(policy.VRNA__Superseded_By__c);
+            
             return {
                 ...policy,
                 // Use the already transformed data from landing page
@@ -64,11 +68,13 @@ export default class Ri_customRenewalTable extends LightningElement {
                 displayStatus: status,
                 displayPrimaryProducer: getDisplayValue(policy.primaryProducer || ''),
                 displayAccountManager: getDisplayValue(policy.accountManager || ''),
-                displayExpirationDate: getDisplayValue(policy.expirationDate || ''),
+                // Only show superseded policy's effective date if there's a superseded policy
+                displayExpirationDate: hasSupersededPolicy ? (policy.priorExpiredPolicyExpirationDate || '-') : '-',
                 displayFollowUpDate: getDisplayValue(policy.followUpDate || ''),
                 displayFollowUpReason: getDisplayValue(policy.followUpReason || ''),
                 formattedPremium: policy.VRNA__Initial_Premium_Amount__c != null ? this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c) : '-',
-                showPremiumIncrease: policy.premiumIncrease && parseFloat(policy.premiumIncrease) !== 0,
+                // Only show premium increase if there's a superseded policy
+                showPremiumIncrease: hasSupersededPolicy && policy.premiumIncrease && parseFloat(policy.premiumIncrease) !== 0,
                 formattedPremiumIncrease: policy.premiumIncrease ? `${Math.abs(parseFloat(policy.premiumIncrease)).toFixed(2)}%` : '',
                 premiumIncreaseTooltip: policy.premiumIncrease ? `${Math.abs(parseFloat(policy.premiumIncrease)).toFixed(2)}% premium change` : '',
                 premiumIncreaseClass: this.getPremiumIncreaseClass(policy.premiumIncrease),
@@ -211,9 +217,21 @@ export default class Ri_customRenewalTable extends LightningElement {
 
     handleActions(event) {
         const policyId = event.currentTarget.dataset.id;
-        this.dispatchEvent(new CustomEvent('actionclick', {
-            detail: { policyId }
-        }));
+        const policy = this.policies.find(p => p.Id === policyId);
+        
+        if (policy && policy.VRNA__Superseded_By__c) {
+            // Open drawer with superseded policy
+            this.supersededPolicyId = policy.VRNA__Superseded_By__c;
+        } else {
+            // If no superseded policy, dispatch the event as before
+            this.dispatchEvent(new CustomEvent('actionclick', {
+                detail: { policyId }
+            }));
+        }
+    }
+
+    handleCloseDrawer() {
+        this.supersededPolicyId = '';
     }
 
     handlePreviousPage() {

@@ -714,6 +714,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return accountId ? `/${accountId}` : '#';
     }
 
+    get policyUrl() {
+        return this.recordId ? `/${this.recordId}` : '#';
+    }
+
     // Written policies for dropdown
     get writtenPolicies() {
         return this.accountPolicies

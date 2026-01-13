@@ -9,12 +9,10 @@
     <div class="pipeline-container">
         <!-- Left Sidebar Filter -->
         <template if:true={isSidebarVisible}>
-            <div class="sidebar-filter">
                 <c-ri-_quick-filter
                     filters={filters}
                     onfilterchange={handleFilterChange}>
                 </c-ri-_quick-filter>
-            </div>
         </template>
 
         <!-- Main Content Area -->

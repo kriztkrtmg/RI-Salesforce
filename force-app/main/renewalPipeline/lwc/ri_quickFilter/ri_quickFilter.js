@@ -42,7 +42,7 @@ export default class Ri_quickFilter extends LightningElement {
     @track lobOptions = [];
     @track branchOptions = [];
     @track departmentOptions = [];
-    @track moreFiltersExpanded = true;
+    @track moreFiltersExpanded = false;
     
     // Selected items for lookup fields
     @track selectedBillingCompanies = [];
@@ -760,6 +760,10 @@ export default class Ri_quickFilter extends LightningElement {
 
     get isDownloadableCarrierNo() {
         return this.localFilters.downloadableCarrier === 'No';
+    }
+
+    get moreFiltersIcon() {
+        return this.moreFiltersExpanded ? 'utility:chevronup' : 'utility:chevrondown';
     }
 
     // Event handlers

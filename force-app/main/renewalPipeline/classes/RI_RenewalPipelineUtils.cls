@@ -152,4 +152,56 @@ public class RI_RenewalPipelineUtils {
         conditions += ') ';
         return conditions;
     }
+
+    /**
+     * @description Gets the number of days since the status was last changed for a policy
+     * @param policyId Id The policy Id to check
+     * @return Integer Number of days since last status change, null if no history found
+     */
+    @AuraEnabled(cacheable=true)
+    public static Integer getDaysSinceStatusChange(Id policyId) {
+        if (policyId == null) {
+            return null;
+        }
+
+        try {
+            // Query field history for the Status field
+            List<VRNA__Policy__History> historyRecords = [
+                SELECT CreatedDate, OldValue, NewValue
+                FROM VRNA__Policy__History
+                WHERE ParentId = :policyId AND Field = 'VRNA__Status__c'
+                ORDER BY CreatedDate DESC
+                LIMIT 1
+            ];
+
+            DateTime lastChangeDate;
+
+            if (!historyRecords.isEmpty()) {
+                // Use the most recent status change date
+                lastChangeDate = historyRecords[0].CreatedDate;
+            } else {
+                // If no history, use the policy's created date as fallback
+                List<VRNA__Policy__c> policies = [
+                    SELECT CreatedDate
+                    FROM VRNA__Policy__c
+                    WHERE Id = :policyId
+                    LIMIT 1
+                ];
+                if (!policies.isEmpty()) {
+                    lastChangeDate = policies[0].CreatedDate;
+                }
+            }
+
+            if (lastChangeDate != null) {
+                // Calculate days between last change and today
+                Long milliseconds = DateTime.now().getTime() - lastChangeDate.getTime();
+                Long days = milliseconds / (1000 * 60 * 60 * 24);
+                return Integer.valueOf(days);
+            }
+        } catch (Exception e) {
+            System.debug('Error getting days since status change: ' + e.getMessage());
+        }
+
+        return null;
+    }
 }

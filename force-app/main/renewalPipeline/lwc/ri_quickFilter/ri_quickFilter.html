@@ -155,10 +155,12 @@
                 </div>
 
                 <!-- More Filters Content (merged into Quick Filters) -->
-                <div class="heading-left">
+                <div class="heading-left more-filters-heading" onclick={handleMoreFiltersToggle}>
+                    <lightning-icon icon-name={moreFiltersIcon} size="x-small" class="heading-icon arrow-icon"></lightning-icon>
                     <lightning-icon icon-name="utility:settings" size="x-small" class="heading-icon"></lightning-icon>
                     <span class="heading-text">MORE FILTERS</span>
                 </div>
+                <template if:true={moreFiltersExpanded}>
                 <!-- Downloadable Carrier -->
                 <div class="filter-group">
                     <label class="filter-label">Downloadable Carrier</label>
@@ -375,7 +377,8 @@
                             </button>
                         </div>
                     </div>
-                </div>
+                </template>
             </div>
+        </div>
     </div>
 </template>
