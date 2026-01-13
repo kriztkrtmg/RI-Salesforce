@@ -69,8 +69,8 @@
                     <type>decorator</type>
                     <value>500</value>
                 </componentInstanceProperties>
-                <componentName>ri_QuickCreateProspect</componentName>
-                <identifier>ri_QuickCreateProspect</identifier>
+                <componentName>ri_quickCreate</componentName>
+                <identifier>ri_quickCreate</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
