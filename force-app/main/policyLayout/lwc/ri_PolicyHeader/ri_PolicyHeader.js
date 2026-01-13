@@ -456,6 +456,30 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return '';
     }
 
+    get customerSinceProspective() {
+        // Only show for Prospective record type
+        if (!this.isProspective) {
+            return '';
+        }
+
+        // Only use VRNA__Date_First_Policy_Written__c (effective date from first written policy)
+        // This indicates the account has at least one written policy
+        const firstPolicyDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.VRNA__Date_First_Policy_Written__c?.value;
+
+        if (firstPolicyDate) {
+            const date = new Date(firstPolicyDate);
+            const month = date.toLocaleString('en-US', { month: 'short' });
+            const day = date.getDate();
+            const year = date.getFullYear();
+            return `${month} ${day}, ${year}`;
+        }
+        return '';
+    }
+
+    get showCustomerSinceProspective() {
+        return this.isProspective && !!this.customerSinceProspective;
+    }
+
     // Helper method to calculate days between two dates
     calculateDaysBetween(date1, date2) {
         if (!date1 || !date2) {
