@@ -70,8 +70,15 @@
 
                             <!-- Status Badge -->
                             <div class="data-cell status-cell">
-                                <div class="status-badge" style={policy.statusStyle}>
-                                    {policy.displayStatus}
+                                <div class="status-container">
+                                    <div class="status-badge" style={policy.statusStyle}>
+                                        {policy.displayStatus}
+                                    </div>
+                                    <template if:true={policy.hasDaysInStage}>
+                                        <div class="status-days">
+                                            <span>{policy.daysText}</span>
+                                        </div>
+                                    </template>
                                 </div>
                             </div>
 

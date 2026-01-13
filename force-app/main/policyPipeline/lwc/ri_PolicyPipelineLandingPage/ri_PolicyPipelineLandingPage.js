@@ -2,6 +2,7 @@ import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
 import getTotalOpportunityData from '@salesforce/apex/RI_PolicyPipelineExtractor.getTotalOpportunityData';
+import getDaysSinceStatusChangeBatch from '@salesforce/apex/RI_RenewalPipelineUtils.getDaysSinceStatusChangeBatch';
 import imageUrl from '@salesforce/resourceUrl/RI_Stay_Tuned';
 import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
@@ -393,7 +394,20 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             console.log('🔵 [PolicyPipeline] Final filter object for Apex query (Page ' + this.pageNumber + '):', JSON.parse(JSON.stringify(params)));
             
             const data = await getPolicyPipelineData({ params: params });
+            
+            // Fetch days since status change for all policies in batch
+            const policyIds = data.map(policy => policy.Id).filter(id => id);
+            let daysMap = {};
+            if (policyIds.length > 0) {
+                try {
+                    daysMap = await getDaysSinceStatusChangeBatch({ policyIds: policyIds }) || {};
+                } catch (err) {
+                    console.error('Error fetching days since status change:', err);
+                }
+            }
+            
             const formattedData = data.map((policy) => {
+                const daysInStage = daysMap[policy.Id] || null;
                 return {
                     ...policy,
                     email: policy?.VRNA__Account__r?.VRNA__Email__c || '',
@@ -433,6 +447,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                     VRNA__Department__c: policy?.VRNA__Department__c || '',
                     VRNA__Branch__c: policy?.VRNA__Branch__c || '',
                     ReferralSource: policy?.VRNA__Account__r?.VRNA__Referral_Source__c || '',
+                    daysInStage: daysInStage,
                 };
             });
 

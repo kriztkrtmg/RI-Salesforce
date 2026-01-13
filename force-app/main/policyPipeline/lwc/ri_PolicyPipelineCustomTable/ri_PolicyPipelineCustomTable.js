@@ -57,6 +57,19 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             // Display "Recently Sold" for "New" status, otherwise use the status as-is
             const displayStatus = status === 'New' ? 'Recently Sold' : status;
             
+            // Format days in stage text
+            const daysInStage = policy.daysInStage;
+            let daysText = '';
+            let hasDaysInStage = false;
+            if (daysInStage !== null && daysInStage !== undefined) {
+                hasDaysInStage = true;
+                if (daysInStage === 1) {
+                    daysText = 'Since 1 day';
+                } else {
+                    daysText = `Since ${daysInStage} days`;
+                }
+            }
+            
             return {
                 ...policy,
                 displayStatus: displayStatus,
@@ -75,7 +88,9 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                 actionEventName: mainAction.eventName,
                 hasDropDownActions: dropDownActions.length > 0,
                 dropDownActions: dropDownActions,
-                selected: this.selectedRows.has(policy.Id)
+                selected: this.selectedRows.has(policy.Id),
+                hasDaysInStage: hasDaysInStage,
+                daysText: daysText
             };
         });
     }

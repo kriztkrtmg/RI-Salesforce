@@ -179,11 +179,11 @@
 .data-cell.status-cell {
     flex: 1 1 150px;
     min-width: 130px;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
     padding: 5px 10px;
-    gap: 10px;
+    gap: 4px;
     order: 1;
     align-self: stretch;
 }
@@ -247,6 +247,15 @@
     overflow: hidden;
 }
 
+/* Status Container */
+.status-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+}
+
 /* Status Badge */
 .status-badge {
     display: inline-flex;
@@ -258,6 +267,30 @@
     font-weight: 600;
     font-size: 12px;
     line-height: 16px;
+}
+
+/* Status Days */
+.status-days {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+.status-days .clock-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    color: #5A5F70;
+}
+
+.status-days span {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #5A5F70;
 }
 
 /* Policy Link */

@@ -204,4 +204,69 @@ public class RI_RenewalPipelineUtils {
 
         return null;
     }
+
+    /**
+     * @description Gets the number of days since status change for multiple policies in batch
+     * @param policyIds List<Id> List of policy Ids to check
+     * @return Map<Id, Integer> Map of policy Id to days since last status change
+     */
+    @AuraEnabled(cacheable=true)
+    public static Map<Id, Integer> getDaysSinceStatusChangeBatch(List<Id> policyIds) {
+        Map<Id, Integer> daysMap = new Map<Id, Integer>();
+
+        if (policyIds == null || policyIds.isEmpty()) {
+            return daysMap;
+        }
+
+        try {
+            // Query field history for all policies at once
+            Map<Id, DateTime> lastChangeDateMap = new Map<Id, DateTime>();
+
+            // Get most recent status change for each policy from history
+            List<VRNA__Policy__History> historyRecords = [
+                SELECT ParentId, CreatedDate
+                FROM VRNA__Policy__History
+                WHERE ParentId IN :policyIds AND Field = 'VRNA__Status__c'
+                ORDER BY CreatedDate DESC
+            ];
+
+            // Process history records - keep only the most recent for each policy
+            for (VRNA__Policy__History history : historyRecords) {
+                if (!lastChangeDateMap.containsKey(history.ParentId)) {
+                    lastChangeDateMap.put(history.ParentId, history.CreatedDate);
+                }
+            }
+
+            // For policies without history, get their CreatedDate
+            Set<Id> policiesWithoutHistory = new Set<Id>(policyIds);
+            policiesWithoutHistory.removeAll(lastChangeDateMap.keySet());
+
+            if (!policiesWithoutHistory.isEmpty()) {
+                List<VRNA__Policy__c> policies = [
+                    SELECT Id, CreatedDate
+                    FROM VRNA__Policy__c
+                    WHERE Id IN :policiesWithoutHistory
+                ];
+
+                for (VRNA__Policy__c policy : policies) {
+                    lastChangeDateMap.put(policy.Id, policy.CreatedDate);
+                }
+            }
+
+            // Calculate days for each policy
+            DateTime now = DateTime.now();
+            for (Id policyId : policyIds) {
+                if (lastChangeDateMap.containsKey(policyId)) {
+                    DateTime lastChangeDate = lastChangeDateMap.get(policyId);
+                    Long milliseconds = now.getTime() - lastChangeDate.getTime();
+                    Long days = milliseconds / (1000 * 60 * 60 * 24);
+                    daysMap.put(policyId, Integer.valueOf(days));
+                }
+            }
+        } catch (Exception e) {
+            System.debug('Error getting days since status change batch: ' + e.getMessage());
+        }
+
+        return daysMap;
+    }
 }
