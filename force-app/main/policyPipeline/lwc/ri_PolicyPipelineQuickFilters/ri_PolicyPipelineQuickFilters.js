@@ -180,7 +180,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             { label: 'Follow-up', value: 'Follow-up', color: tagColors['Follow-up'], count: tagCounts['Follow-up'] || 0 },
             { label: 'Win-back', value: 'Win-back', color: tagColors['Win-back'], count: tagCounts['Win-back'] || 0 },
             { label: 'Late', value: 'Late', color: tagColors['Late'], count: tagCounts['Late'] || 0 },
-            { label: 'Recently Sold', value: 'Recently Sold', color: tagColors['Recently Sold'], count: tagCounts['Recently Sold'] || 0 }
+            { label: 'Recently Sold', value: 'New', color: tagColors['Recently Sold'], count: tagCounts['Recently Sold'] || 0 }
         ].map(filter => ({
             ...filter,
             buttonStyle: selectedTags.includes(filter.value)
@@ -192,14 +192,13 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     // Status Filters
     get statusFilters() {
         const selectedStatuses = this.localFilters.statusFilter || [];
-        
         return [
             { label: 'Pre-Qualification', value: 'Pre-Qualification', color: statusColors['Pre-Qualification'] },
             { label: 'Quoting', value: 'Quoting', color: statusColors['Quoting'] },
             { label: 'Submission to Carriers', value: 'Submission to Carrier(s)', color: statusColors['Submission to Carrier(s)'] },
             { label: 'Proposal', value: 'Proposal', color: statusColors['Proposal'] },
             { label: 'Pending', value: 'Pending', color: statusColors['Pending'] },
-            { label: 'Recently Sold', value: 'Recently Sold', color: statusColors['Recently Sold'] }
+            { label: 'Recently Sold', value: 'New', color: statusColors['Recently Sold'] }
         ].map(filter => ({
             ...filter,
             isChecked: selectedStatuses.includes(filter.value)

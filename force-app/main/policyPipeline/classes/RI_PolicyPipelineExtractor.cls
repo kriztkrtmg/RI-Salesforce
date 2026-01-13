@@ -79,9 +79,9 @@ public without sharing class RI_PolicyPipelineExtractor {
      * @return Map<String, Object> Map containing total opportunity statistics
      */
     @AuraEnabled
-    public static Map<String, Object> getTotalOpportunityData() {
+    public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
         try {
-            return RI_PolicyPipelineQueryService.getTotalOpportunityData();
+            return RI_PolicyPipelineQueryService.getTotalOpportunityData(params);
         } catch (Exception e) {
             throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
         }

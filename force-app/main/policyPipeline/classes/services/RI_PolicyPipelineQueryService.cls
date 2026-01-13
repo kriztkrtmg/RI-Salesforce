@@ -10,20 +10,19 @@ public with sharing class RI_PolicyPipelineQueryService {
     private static final Id USER_ID = UserInfo.getUserId();
     private static final String USER_PROFILE_NAME = RI_Utils.getUserProfileName();
     private static final List<String> RECORD_TYPES = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
-    private static final List<String> VALID_TAG_TYPES = RI_PolicyPipelineConstants.VALID_TAG_TYPES;
     private static final List<String> VALID_STATUSES = RI_PolicyPipelineConstants.VALID_STATUSES;
 
     /**
-     * @description Determines which record types to include based on filtered tags
-     * @param filteredTags Set of tags being filtered
+     * @description Determines which record types to include based on filtered statuses
+     * @param filteredStatuses Set of statuses being filtered
      * @return List<String> List of record type developer names to include in query
      */
-    private static List<String> getRecordTypesForTags(Set<String> filteredTags) {
+    private static List<String> getRecordTypesForStatuses(Set<String> filteredStatuses) {
         List<String> recordTypes = new List<String>();
         recordTypes.addAll(RI_PolicyPipelineConstants.VALID_RECORD_TYPES);
 
-        // If "Recently Sold" is in the filtered tags, also include written record types
-        if (filteredTags.contains('Recently Sold')) {
+        // Include written record types if "New" status is in the filtered statuses (for Recently Sold policies)
+        if (filteredStatuses != null && filteredStatuses.contains('New')) {
             recordTypes.addAll(RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES);
         }
 
@@ -37,15 +36,16 @@ public with sharing class RI_PolicyPipelineQueryService {
      */
     public static List<VRNA__Policy__c> queryPolicies(RI_PolicyPipelineExtractorDto params) {
         // Set up the parameters
-        // Filter for tags and statuses
-        Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, VALID_TAG_TYPES);
-        Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
+        // Filter for statuses only
+        Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
+        // Convert Set to List for bind variables
+        List<String> filteredStatuses = new List<String>(filteredStatusesSet);
         // Get the limit and offset size
         Integer limitSize = params.limitSize;
         Integer offsetSize = params.offsetSize;
 
-        // Dynamically determine which record types to include based on filtered tags
-        List<String> recordsTypeToQuery = getRecordTypesForTags(filteredTags);
+        // Dynamically determine which record types to include based on filtered statuses
+        List<String> recordsTypeToQuery = getRecordTypesForStatuses(filteredStatusesSet);
 
         String queryStr =
             'SELECT ' +
@@ -54,8 +54,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'FROM VRNA__Policy__c ' +
             'WHERE RecordType.DeveloperName IN :recordsTypeToQuery ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
-            'AND CCV_Policy__c = false ' +
-            'AND Tag__c IN :filteredTags ';
+            'AND CCV_Policy__c = false';
 
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
@@ -95,20 +94,20 @@ public with sharing class RI_PolicyPipelineQueryService {
      */
     public static Integer countPolicies(RI_PolicyPipelineExtractorDto params) {
         // Set up the parameters
-        // Filter for tags and statuses
-        Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, VALID_TAG_TYPES);
-        Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
+        // Filter for statuses only
+        Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
+        // Convert Set to List for bind variables
+        List<String> filteredStatuses = new List<String>(filteredStatusesSet);
 
-        // Dynamically determine which record types to include based on filtered tags
-        List<String> recordsTypeToQuery = getRecordTypesForTags(filteredTags);
+        // Dynamically determine which record types to include based on filtered statuses
+        List<String> recordsTypeToQuery = getRecordTypesForStatuses(filteredStatusesSet);
 
         String queryStr =
             'SELECT COUNT() ' +
             'FROM VRNA__Policy__c ' +
             'WHERE RecordType.DeveloperName IN :recordsTypeToQuery ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
-            'AND CCV_Policy__c = false ' +
-            'AND Tag__c IN :filteredTags ';
+            'AND CCV_Policy__c = false';
 
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
@@ -124,30 +123,44 @@ public with sharing class RI_PolicyPipelineQueryService {
         }
 
         // Execute the query
-        return Database.countQuery(queryStr);
+        Integer count = Database.countQuery(queryStr);
+
+        return count;
     }
 
     /**
      * @description Retrieves total opportunity data including initial premium sum, count, and tag distribution
      * @return Map<String, Object> Contains totalPremium, totalOpportunities, and tagCounts
      */
-    public static Map<String, Object> getTotalOpportunityData() {
-        // Set up the parameters - include all record types (prospective and written) for total counts
-        List<String> allRecordTypes = new List<String>();
-        allRecordTypes.addAll(RI_PolicyPipelineConstants.VALID_RECORD_TYPES);
-        allRecordTypes.addAll(RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES);
+    public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
+        Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
+        List<String> filteredStatuses = new List<String>(filteredStatusesSet);
+
+        List<String> recordsTypeToQuery = getRecordTypesForStatuses(filteredStatusesSet);
 
         String whereClause =
-            'RecordType.DeveloperName IN :allRecordTypes ' +
-            'AND VRNA__Status__c IN :VALID_STATUSES ' +
-            'AND Tag__c IN :VALID_TAG_TYPES ' +
+            'RecordType.DeveloperName IN :recordsTypeToQuery ' +
+            'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ';
 
-        // Query for total premium
-        String totalPremiumQuery =
+        String queryStr =
             'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium, Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' +
             whereClause;
-        AggregateResult totalPremium = Database.query(totalPremiumQuery);
+
+        queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
+        queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
+            params.initialPremiumMinimumFilter,
+            params.initialPremiumMaximumFilter
+        );
+        queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
+
+        List<String> additionalConditions = RI_PolicyPipelineFilterBuilder.buildFilterConditions(params);
+        if (!additionalConditions.isEmpty()) {
+            queryStr += ' AND ' + String.join(additionalConditions, ' AND ');
+        }
+
+        AggregateResult totalPremium = Database.query(queryStr);
+
         Decimal totalPremiumAmount = (Decimal) totalPremium.get('totalPremium');
         if (totalPremiumAmount == null) {
             totalPremiumAmount = 0;
@@ -156,10 +169,8 @@ public with sharing class RI_PolicyPipelineQueryService {
         if (totalOpportunities == null) {
             totalOpportunities = 0;
         }
-        // Query for tag counts
-        String tagCountsQuery = 'SELECT Tag__c FROM VRNA__Policy__c WHERE ' + whereClause;
-        List<VRNA__Policy__c> tagResults = Database.query(tagCountsQuery);
-        Map<String, Integer> tagCounts = RI_PolicyPipelineUtils.getTagCounts(tagResults, VALID_TAG_TYPES);
+        // Tag counts removed - no longer using Tag__c field
+        Map<String, Integer> tagCounts = new Map<String, Integer>();
 
         return new Map<String, Object>{
             'totalPremium' => totalPremiumAmount != null ? totalPremiumAmount.setScale(2) : 0,

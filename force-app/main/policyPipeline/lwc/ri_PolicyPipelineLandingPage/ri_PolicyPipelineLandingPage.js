@@ -445,7 +445,34 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
 
     async fetchTotalOpportunityData() {
         try {
-            const totalOpportunitiesData = await getTotalOpportunityData();
+            const params = {
+                searchTerm: this.filters.searchTerm,
+                statusFilter: this.filters.statusFilter,
+                addedDateFromFilter: this.filters.addedDateFromFilter,
+                addedDateToFilter: this.filters.addedDateToFilter,
+                expirationDateFromFilter: this.filters.expirationDateFromFilter,
+                expirationDateToFilter: this.filters.expirationDateToFilter,
+                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
+                effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                initialPremiumMinimumFilter:
+                    this.filters.initialPremiumMinimumFilter,
+                initialPremiumMaximumFilter:
+                    this.filters.initialPremiumMaximumFilter,
+                primaryProducerFilter: this.filters.primaryProducerFilter,
+                accountManagerFilter: this.filters.accountManagerFilter,
+                csrFilter: this.filters.csrFilter,
+                branchFilter: this.filters.branchFilter,
+                departmentFilter: this.filters.departmentFilter,
+                lobFilter: this.filters.lobFilter,
+                // Add sorting parameters
+                sortBy: this.filters.sortBy || 'CreatedDate',
+                sortDirection: this.filters.sortDirection || 'DESC',
+            };
+            // Only include houseFilter if it's not null (null means "All" - don't filter)
+            if (this.filters.houseFilter !== null && this.filters.houseFilter !== undefined) {
+                params.houseFilter = this.filters.houseFilter;
+            }
+            const totalOpportunitiesData = await getTotalOpportunityData({ params: params });
             this.totalOpportunities = totalOpportunitiesData;
         } catch (err) {
             console.error('Error fetching total opportunity data:', err);
