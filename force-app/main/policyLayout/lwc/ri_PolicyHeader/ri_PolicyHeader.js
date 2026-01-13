@@ -560,7 +560,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
         const target = this.targetPremium || 0;
         const accountVal = this.accountValue || 0;
-        return `$${target.toLocaleString()} | $${accountVal.toLocaleString()}`;
+        
+        // Format each value individually: show "-" if 0, otherwise show formatted value
+        const targetDisplay = target === 0 ? '-' : `$${target.toLocaleString()}`;
+        const accountDisplay = accountVal === 0 ? '-' : `$${accountVal.toLocaleString()}`;
+        
+        return `${targetDisplay} | ${accountDisplay}`;
     }
 
     get daysToNextFollowUp() {
@@ -722,7 +727,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
         const initialPremium = this.initialPremiumAmount || 0;
         const accountVal = this.accountValue || 0;
-        return `$${initialPremium.toLocaleString()} / $${accountVal.toLocaleString()}`;
+        
+        // Format each value individually: show "-" if 0, otherwise show formatted value
+        const initialDisplay = initialPremium === 0 ? '-' : `$${initialPremium.toLocaleString()}`;
+        const accountDisplay = accountVal === 0 ? '-' : `$${accountVal.toLocaleString()}`;
+        return `${initialDisplay} | ${accountDisplay}`;
     }
 
     get formattedDaysToExpireWritten() {
