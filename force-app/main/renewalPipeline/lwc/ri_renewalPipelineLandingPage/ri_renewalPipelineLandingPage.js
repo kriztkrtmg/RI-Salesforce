@@ -53,8 +53,8 @@ const DEFAULT_FILTERS = {
 	quickFilters: {},
 	sortBy: 'Policy_Follow_Up_Date__c',
 	sortDirection: 'ASC',
-	expirationDateFromFilter: defaultExpirationDates.expirationDateFromFilter,
-	expirationDateToFilter: defaultExpirationDates.expirationDateToFilter
+	expirationDateFromFilter: '',
+	expirationDateToFilter: ''
 };
 
 export default class RI_RenewalPipelineLandingPage extends LightningElement {
@@ -723,7 +723,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
 
 			// Payment Mode: From Expiring Policy details (current policy record)
-			const expiringPayMode = policy?.Pay_Mode__c || '-';
+			const expiringPayMode = policy?.Pay_Mode__c || '';
 
 			// Producer/Account Manager: From Expiring Policy details (current policy record)
 			const expiringProducer = policy?.VRNA__Primary_Producer__r?.Name || '';

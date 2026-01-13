@@ -4,8 +4,11 @@
  * @group Renewal Pipeline
  */
 import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { NavigationMixin } from 'lightning/navigation';
+import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 
-export default class Ri_customRenewalTable extends LightningElement {
+export default class Ri_customRenewalTable extends NavigationMixin(LightningElement) {
     @api policies = [];
     @api loading = false;
     @api totalCount = 0;
@@ -48,9 +51,9 @@ export default class Ri_customRenewalTable extends LightningElement {
             const producerLink = policy.VRNA__Primary_Producer__c ? `/lightning/r/User/${policy.VRNA__Primary_Producer__c}/view` : '';
             const accountManagerLink = policy.VRNA__Account_Manager__c ? `/lightning/r/User/${policy.VRNA__Account_Manager__c}/view` : '';
             
-            // Helper function to return "-" if value is empty
+            // Helper function to return empty string if value is empty (no "-")
             const getDisplayValue = (value) => {
-                return (value && value.trim() !== '') ? value : '-';
+                return (value && value.trim() !== '') ? value : '';
             };
             
             // Check if there's a superseded policy
@@ -69,10 +72,11 @@ export default class Ri_customRenewalTable extends LightningElement {
                 displayPrimaryProducer: getDisplayValue(policy.primaryProducer || ''),
                 displayAccountManager: getDisplayValue(policy.accountManager || ''),
                 // Only show superseded policy's effective date if there's a superseded policy
-                displayExpirationDate: hasSupersededPolicy ? (policy.priorExpiredPolicyExpirationDate || '-') : '-',
+                displayExpirationDate: hasSupersededPolicy ? (policy.priorExpiredPolicyExpirationDate || '') : '',
                 displayFollowUpDate: getDisplayValue(policy.followUpDate || ''),
                 displayFollowUpReason: getDisplayValue(policy.followUpReason || ''),
-                formattedPremium: policy.VRNA__Initial_Premium_Amount__c != null ? this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c) : '-',
+                // Only show premium if there's a superseded policy
+                formattedPremium: hasSupersededPolicy && policy.VRNA__Initial_Premium_Amount__c != null ? this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c) : '',
                 // Only show premium increase if there's a superseded policy
                 showPremiumIncrease: hasSupersededPolicy && policy.premiumIncrease && parseFloat(policy.premiumIncrease) !== 0,
                 formattedPremiumIncrease: policy.premiumIncrease ? `${Math.abs(parseFloat(policy.premiumIncrease)).toFixed(2)}%` : '',
@@ -82,6 +86,7 @@ export default class Ri_customRenewalTable extends LightningElement {
                 isTrendingUp: this.getIsTrendingUp(policy.premiumIncrease),
                 stageClass: this.getStageClass(status),
                 payMode: getDisplayValue(policy.payMode || ''),
+                hasSupersededPolicy: hasSupersededPolicy,
                 // Links
                 policyLink: policyLink,
                 accountLink: accountLink || policy.accountLink || '',
@@ -137,7 +142,7 @@ export default class Ri_customRenewalTable extends LightningElement {
     }
 
     formatCurrency(value) {
-        if (!value && value !== 0) return '-';
+        if (!value && value !== 0) return '';
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: 'USD',
@@ -211,8 +216,27 @@ export default class Ri_customRenewalTable extends LightningElement {
 
     handleCopyPolicyNumber(event) {
         const policyNumber = event.currentTarget.dataset.policy;
-        navigator.clipboard.writeText(policyNumber);
-        // You can add a toast message here
+        navigator.clipboard.writeText(policyNumber).then(() => {
+            // Show success toast
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Copied!',
+                    message: `Policy number ${policyNumber} copied to clipboard`,
+                    variant: 'success',
+                    mode: 'dismissable'
+                })
+            );
+        }).catch(err => {
+            // Show error toast if copy fails
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: 'Failed to copy policy number',
+                    variant: 'error',
+                    mode: 'dismissable'
+                })
+            );
+        });
     }
 
     handleActions(event) {
@@ -232,6 +256,46 @@ export default class Ri_customRenewalTable extends LightningElement {
 
     handleCloseDrawer() {
         this.supersededPolicyId = '';
+    }
+
+    handleRenew(event) {
+        const policyId = event.currentTarget.dataset.id;
+        
+        // Check if renewal policy exists first (same logic as policy header)
+        checkPolicyAndRedirect({ policyId: policyId })
+            .then((result) => {
+                // If renewal policy exists, navigate to it
+                if (result) {
+                    this[NavigationMixin.Navigate]({
+                        type: 'standard__recordPage',
+                        attributes: {
+                            recordId: result,
+                            objectApiName: 'VRNA__Policy__c',
+                            actionName: 'view'
+                        }
+                    });
+                } else {
+                    // If no renewal exists, open the renew policy modal/page
+                    // Navigate to the standard record page with the policy id
+                    this[NavigationMixin.Navigate]({
+                        type: 'standard__webPage',
+                        attributes: {
+                            url: `/lightning/action/quick/VRNA__Policy__c.Renew_Policy?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${policyId}`
+                        }
+                    });
+                }
+            })
+            .catch(error => {
+                this.dispatchEvent(
+                    new ShowToastEvent({
+                        title: 'Error',
+                        message: 'Failed to check for existing renewal',
+                        variant: 'error',
+                        mode: 'dismissable'
+                    })
+                );
+                console.error('Error checking policy:', error);
+            });
     }
 
     handlePreviousPage() {
