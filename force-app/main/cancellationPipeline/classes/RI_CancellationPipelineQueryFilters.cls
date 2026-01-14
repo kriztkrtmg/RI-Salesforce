@@ -166,28 +166,37 @@ public class RI_CancellationPipelineQueryFilters {
             return;
         }
 
+        List<String> termConditions = new List<String>();
+
         for (String filter : termFilters) {
-            if (filter == 'NB - First 90 days') {
+            if (filter == 'New Business First 90' || filter == 'NB - First 90 days') {
                 // Cancellation date - Effective date = 0 to 90 days AND ABT = New Business
-                conditions.add(
-                    FIELD_DAYS_BETWEEN +
+                termConditions.add(
+                    '(' +
+                        FIELD_DAYS_BETWEEN +
                         ' >= 0 AND ' +
                         FIELD_DAYS_BETWEEN +
                         ' <= 90 AND ' +
                         FIELD_AGENCY_BUSINESS_TYPE +
-                        ' = \'New Business\''
+                        ' = \'New Business\')'
                 );
-            } else if (filter == 'Renewal - First 90 days') {
+            } else if (filter == 'Renewal First 90' || filter == 'Renewal - First 90 days') {
                 // Cancellation date - Effective date = 0 to 90 days AND ABT = Renewal
-                conditions.add(
-                    FIELD_DAYS_BETWEEN +
+                termConditions.add(
+                    '(' +
+                        FIELD_DAYS_BETWEEN +
                         ' >= 0 AND ' +
                         FIELD_DAYS_BETWEEN +
                         ' <= 90 AND ' +
                         FIELD_AGENCY_BUSINESS_TYPE +
-                        ' = \'Renewal\''
+                        ' = \'Renewal\')'
                 );
             }
+        }
+
+        // Combine multiple term filters with OR (user can select both)
+        if (!termConditions.isEmpty()) {
+            conditions.add('(' + String.join(termConditions, ' OR ') + ')');
         }
     }
 
