@@ -62,11 +62,19 @@
                             onchange={handleCancellationReasonChange}
                             value={selectedCancellationReasonValue}
                             class="custom-select">
-                            <template for:each={cancellationReasonOptions} for:item="option">
+                            <option value="">Select Cancellation Reason</option>
+                            <template for:each={availableCancellationReasonOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
                     </div>
+                    <template if:true={selectedCancellationReasonPills.length}>
+                        <lightning-pill-container
+                            items={selectedCancellationReasonPills}
+                            onitemremove={handleRemoveCancellationReason}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
                 </div>
 
                 <!-- Pay Mode (Segmented Control) -->
@@ -107,7 +115,7 @@
                             value={selectedBillingTypeValue}
                             class="custom-select">
                             <option value="">Select Billing Type</option>
-                            <template for:each={billingTypeOptions} for:item="option">
+                            <template for:each={availableBillingTypeOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
@@ -131,7 +139,7 @@
                             value={selectedCustomerTierValue}
                             class="custom-select">
                             <option value="">All Tiers</option>
-                            <template for:each={customerTierOptions} for:item="option">
+                            <template for:each={availableCustomerTierOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
@@ -264,7 +272,7 @@
                                     value={selectedBranchValue}
                                     class="custom-select branch-select">
                                     <option value="">Select Branch</option>
-                                    <template for:each={branchOptions} for:item="option">
+                                    <template for:each={availableBranchOptions} for:item="option">
                                         <option key={option.value} value={option.value}>{option.label}</option>
                                     </template>
                                 </select>
@@ -293,7 +301,7 @@
                                     value={selectedDepartmentValue}
                                     class="custom-select">
                                     <option value="">Select Department</option>
-                                    <template for:each={departmentOptions} for:item="option">
+                                    <template for:each={availableDepartmentOptions} for:item="option">
                                         <option key={option.value} value={option.value}>{option.label}</option>
                                     </template>
                                 </select>
@@ -317,7 +325,7 @@
                                     value={selectedLobValue}
                                     class="custom-select">
                                     <option value="">Select Line of Business</option>
-                                    <template for:each={lobOptions} for:item="option">
+                                    <template for:each={availableLobOptions} for:item="option">
                                         <option key={option.value} value={option.value}>{option.label}</option>
                                     </template>
                                 </select>

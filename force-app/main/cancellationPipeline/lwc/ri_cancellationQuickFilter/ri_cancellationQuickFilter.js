@@ -69,7 +69,6 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     initializeCancellationReasonOptions() {
         // Based on RI_CancellationPipelineConstants
         this.cancellationReasonOptions = [
-            { label: 'All', value: 'All' },
             { label: 'Broker of Record Change', value: 'Broker of Record Change' },
             { label: 'Insured\'s Request', value: 'Insured\'s Request' },
             { label: 'Underwriting Reasons', value: 'Underwriting Reasons' },
@@ -244,8 +243,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             // Status filters (checkboxes)
             const statusFilter = quickFilters['Status'] || this._filters.statusFilter || [];
             
-            // Cancellation Reason
-            const cancellationReasonFilter = quickFilters['Cancellation Reason'] || this._filters.cancellationReasonFilter || 'All';
+            // Cancellation Reason filter
+            const cancellationReasonFilter = quickFilters['Cancellation Reason'] || this._filters.cancellationReasonFilter || [];
             
             // Pay Mode - segmented control (All, Auto, Manual)
             const payMode = (quickFilters['Pay Mode'] && quickFilters['Pay Mode'][0])
@@ -299,7 +298,7 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             
             this.localFilters = {
                 statusFilter: Array.isArray(statusFilter) ? statusFilter : (statusFilter ? [statusFilter] : []),
-                cancellationReasonFilter: cancellationReasonFilter,
+                cancellationReasonFilter: Array.isArray(cancellationReasonFilter) ? cancellationReasonFilter : (cancellationReasonFilter ? [cancellationReasonFilter] : []),
                 payMode: payMode,
                 billingTypeFilter: Array.isArray(billingTypeFilter) ? billingTypeFilter : (billingTypeFilter ? [billingTypeFilter] : []),
                 customerTierFilter: Array.isArray(customerTierFilter) ? customerTierFilter : (customerTierFilter ? [customerTierFilter] : []),
@@ -360,7 +359,7 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             // Initialize with defaults
             this.localFilters = {
                 statusFilter: [],
-                cancellationReasonFilter: 'All',
+                cancellationReasonFilter: [],
                 payMode: 'All',
                 billingTypeFilter: [],
                 customerTierFilter: [],
@@ -502,7 +501,7 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
 
     // Getters for dropdown values
     get selectedCancellationReasonValue() {
-        return this.localFilters.cancellationReasonFilter || 'All';
+        return '';
     }
 
     get selectedBillingTypeValue() {
@@ -525,7 +524,63 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         return '';
     }
 
+    // Getters for filtered options (excluding selected values)
+    get availableCancellationReasonOptions() {
+        const selected = Array.isArray(this.localFilters.cancellationReasonFilter) 
+            ? this.localFilters.cancellationReasonFilter 
+            : [];
+        return this.cancellationReasonOptions.filter(option => !selected.includes(option.value));
+    }
+
+    get availableBillingTypeOptions() {
+        const selected = Array.isArray(this.localFilters.billingTypeFilter) 
+            ? this.localFilters.billingTypeFilter 
+            : [];
+        return this.billingTypeOptions.filter(option => !selected.includes(option.value));
+    }
+
+    get availableCustomerTierOptions() {
+        const selected = Array.isArray(this.localFilters.customerTierFilter) 
+            ? this.localFilters.customerTierFilter 
+            : [];
+        return this.customerTierOptions.filter(option => !selected.includes(option.value));
+    }
+
+    get availableBranchOptions() {
+        const selected = Array.isArray(this.localFilters.branchFilter) 
+            ? this.localFilters.branchFilter
+            : [];
+        return this.branchOptions.filter(option => !selected.includes(option.value));
+    }
+
+    get availableDepartmentOptions() {
+        const selected = Array.isArray(this.localFilters.departmentFilter) 
+            ? this.localFilters.departmentFilter
+            : [];
+        return this.departmentOptions.filter(option => !selected.includes(option.value));
+    }
+
+    get availableLobOptions() {
+        const selected = Array.isArray(this.localFilters.lobFilter) 
+            ? this.localFilters.lobFilter 
+            : [];
+        return this.lobOptions.filter(option => !selected.includes(option.value));
+    }
+
     // Getters for pills
+    get selectedCancellationReasonPills() {
+        if (!Array.isArray(this.localFilters.cancellationReasonFilter)) {
+            return [];
+        }
+        return this.localFilters.cancellationReasonFilter.map(value => {
+            const option = this.cancellationReasonOptions.find(opt => opt.value === value);
+            return {
+                label: option ? option.label : value,
+                name: value
+            };
+        });
+    }
+
     get selectedBillingTypePills() {
         if (!Array.isArray(this.localFilters.billingTypeFilter)) {
             return [];
@@ -665,7 +720,16 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     }
 
     handleCancellationReasonChange(event) {
-        this.localFilters.cancellationReasonFilter = event.target.value;
+        const value = event.target.value;
+        if (value && value !== '') {
+            if (!Array.isArray(this.localFilters.cancellationReasonFilter)) {
+                this.localFilters.cancellationReasonFilter = [];
+            }
+            if (!this.localFilters.cancellationReasonFilter.includes(value)) {
+                this.localFilters.cancellationReasonFilter = [...this.localFilters.cancellationReasonFilter, value];
+            }
+            event.target.value = '';
+        }
     }
 
     handlePayModeChange(event) {
@@ -880,6 +944,11 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         }
     }
 
+    handleRemoveCancellationReason(event) {
+        const value = event.detail.item.name;
+        this.localFilters.cancellationReasonFilter = this.localFilters.cancellationReasonFilter.filter(c => c !== value);
+    }
+
     handleRemoveBillingType(event) {
         const value = event.detail.item.name;
         this.localFilters.billingTypeFilter = this.localFilters.billingTypeFilter.filter(b => b !== value);
@@ -901,9 +970,11 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
                 : [this.localFilters.statusFilter];
         }
         
-        // Map Cancellation Reason
-        if (this.localFilters.cancellationReasonFilter && this.localFilters.cancellationReasonFilter !== 'All') {
-            quickFilters['Cancellation Reason'] = [this.localFilters.cancellationReasonFilter];
+        // Map Cancellation Reason filter
+        if (this.localFilters.cancellationReasonFilter && this.localFilters.cancellationReasonFilter.length > 0) {
+            quickFilters['Cancellation Reason'] = Array.isArray(this.localFilters.cancellationReasonFilter) 
+                ? this.localFilters.cancellationReasonFilter 
+                : [this.localFilters.cancellationReasonFilter];
         }
         
         // Map Pay Mode
@@ -1020,7 +1091,7 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     handleResetFilters() {
         this.localFilters = {
             statusFilter: [],
-            cancellationReasonFilter: 'All',
+            cancellationReasonFilter: [],
             payMode: 'All',
             billingTypeFilter: [],
             customerTierFilter: [],

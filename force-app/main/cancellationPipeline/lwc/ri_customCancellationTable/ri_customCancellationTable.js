@@ -57,6 +57,11 @@ export default class Ri_customCancellationTable extends LightningElement {
             // Use the already formatted date from landing page for display
             const cancellationDateDisplay = policy.VRNA__Cancellation_Date__c || '';
             
+            // Helper function to get display value
+            const getDisplayValue = (value) => {
+                return (value && value.trim() !== '') ? value : '';
+            };
+            
             // Get raw date for time calculation (check if there's a raw date field, otherwise parse the formatted one)
             let rawCancellationDate = policy.VRNA__Cancellation_Date__c;
             // If the date is already formatted (contains comma), we need to parse it back
@@ -81,10 +86,19 @@ export default class Ri_customCancellationTable extends LightningElement {
             const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
             const hasSupersedingPolicy = !!(policy.VRNA__Superseded_By__c) && !isCCV;
             
+            // Format policy type with expiration date (similar to renewal pipeline)
+            const policyType = getDisplayValue(policy.policyType || policy.VRNA__Policy_Type__c || '');
+            const expirationDate = policy.VRNA__Expiration_Date__c 
+                ? this.formatDate(policy.VRNA__Expiration_Date__c)
+                : '';
+            const displayPolicyTypeWithDate = expirationDate 
+                ? `${policyType} - ${expirationDate}`
+                : policyType;
+            
             return {
                 ...policy,
-                displayPolicyName: policy.Name || '',
-                displayAccountName: policy.accountName || policy.VRNA__Account__r?.Name || '',
+                displayPolicyType: displayPolicyTypeWithDate,
+                displayAccountName: getDisplayValue(policy.accountName || policy.VRNA__Account__r?.Name || ''),
                 displayPolicyNumber: policy.VRNA__Policy_Number__c || '',
                 displayCarrierName: policy.billingCompany || policy.VRNA__Billing_Company__r?.Name || '',
                 displayCarrierLink: policy.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '',
@@ -92,8 +106,8 @@ export default class Ri_customCancellationTable extends LightningElement {
                 displayCancellationDate: cancellationDateDisplay,
                 displayCancellationReason: policy.cancellationType || policy.Latest_Cancellation_Reason__c || '',
                 displayCancelledPremium: this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c),
-                displayPrimaryProducer: policy.primaryProducer || policy.VRNA__Primary_Producer__r?.Name || '',
-                displayAccountManager: policy.accountManager || policy.VRNA__Account_Manager__r?.Name || '',
+                displayPrimaryProducer: getDisplayValue(policy.primaryProducer || policy.VRNA__Primary_Producer__r?.Name || ''),
+                displayAccountManager: getDisplayValue(policy.accountManager || policy.VRNA__Account_Manager__r?.Name || ''),
                 statusClass: this.getStatusClass(status),
                 statusTimeIndicator: this.getStatusTimeIndicator(status, rawCancellationDate),
                 statusColor: this.getStatusColor(status),
@@ -192,6 +206,21 @@ export default class Ri_customCancellationTable extends LightningElement {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }).format(value);
+    }
+
+    /**
+     * @description Formats a date string for display (similar to renewal pipeline)
+     * @param {string} dateString - The date string to format
+     * @returns {string} Formatted date or empty string
+     */
+    formatDate(dateString) {
+        if (!dateString) return "";
+
+        return new Date(dateString + 'T00:00:00').toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: '2-digit'
+        });
     }
 
     get totalPages() {

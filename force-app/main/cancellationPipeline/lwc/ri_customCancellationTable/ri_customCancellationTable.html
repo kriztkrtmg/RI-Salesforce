@@ -46,15 +46,15 @@
                         <!-- Table Body -->
                         <template for:each={formattedPolicies} for:item="policy">
                             <div class="table-data-row" key={policy.Id}>
-                            <!-- Policy Name + Account Name -->
+                            <!-- Policy Type + Account Name -->
                             <div class="data-cell checkbox-cell">
                                 <div class="account-info">
-                                    <div class="policy-name" title={policy.displayPolicyName}>
+                                    <div class="account-name" title={policy.displayPolicyType}>
                                         <template if:true={policy.policyLink}>
-                                            <a href={policy.policyLink} class="policy-link" target="_blank" rel="noopener noreferrer">{policy.displayPolicyName}</a>
+                                            <a href={policy.policyLink} class="policy-link" target="_blank" rel="noopener noreferrer">{policy.displayPolicyType}</a>
                                         </template>
                                         <template if:false={policy.policyLink}>
-                                            <span>{policy.displayPolicyName}</span>
+                                            <span>{policy.displayPolicyType}</span>
                                         </template>
                                     </div>
                                     <div class="account-company" title={policy.displayAccountName}>

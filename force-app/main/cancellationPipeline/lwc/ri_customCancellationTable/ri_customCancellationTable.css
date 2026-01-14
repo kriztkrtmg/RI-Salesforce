@@ -256,23 +256,6 @@
     overflow: hidden;
 }
 
-.policy-name {
-    font-family: 'Archivo', Arial, sans-serif;
-    font-style: normal;
-    font-weight: 600;
-    font-size: 11px;
-    line-height: 16px;
-    color: #191919;
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.policy-name .policy-link {
-    text-decoration: none;
-}
-
 .account-name {
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
