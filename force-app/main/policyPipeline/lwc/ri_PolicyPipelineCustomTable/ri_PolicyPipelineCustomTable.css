@@ -303,6 +303,27 @@
     white-space: nowrap;
 }
 
+/* Status Days */
+.status-days {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+.status-days span {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Status Badge Styles using data attributes */
 
 /* Pre-Qualification */

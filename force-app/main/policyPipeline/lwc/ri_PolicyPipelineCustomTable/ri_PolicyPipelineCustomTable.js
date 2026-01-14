@@ -32,18 +32,12 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             const status = policy.VRNA__Status__c || '';
             const statusColor = statusColors[status] || { bg: '#d3d3d3', text: '#666666' };
             
-            // Format dates
+            // Format dates - CreatedDate needs formatting since it's DateTime
             const addedDate = policy.CreatedDate 
-                ? this.formatDate(new Date(policy.CreatedDate))
+                ? this.formatDateOnly(new Date(policy.CreatedDate))
                 : '';
-            
-            const effectiveDate = policy.VRNA__Effective_Date__c
-                ? this.formatDate(new Date(policy.VRNA__Effective_Date__c))
-                : '';
-            
-            const expirationDate = policy.VRNA__Expiration_Date__c
-                ? this.formatDate(new Date(policy.VRNA__Expiration_Date__c))
-                : '';
+            const effectiveDate = policy.VRNA__Effective_Date__c || '';
+            const expirationDate = policy.VRNA__Expiration_Date__c || '';
             
             // Get producer and account manager names
             const primaryProducer = policy.VRNA__Primary_Producer__r?.Name || 
@@ -157,13 +151,14 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         }).format(value);
     }
 
-    formatDate(date) {
+    formatDateOnly(date) {
         if (!date) return '';
-        const day = date.getDate().toString().padStart(2, '0');
         const month = date.toLocaleDateString('en-US', { month: 'short' });
+        const day = date.getDate();
         const year = date.getFullYear();
-        return `${day} ${month}, ${year}`;
+        return `${month} ${day}, ${year}`;
     }
+
 
     get totalPages() {
         return Math.ceil(this.totalCount / this.pageSize) || 1;
