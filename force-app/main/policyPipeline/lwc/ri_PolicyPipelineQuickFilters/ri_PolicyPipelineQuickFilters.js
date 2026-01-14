@@ -30,7 +30,6 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     
     @track selectedBranchPills = [];
     @track selectedDepartmentPills = [];
-    @track selectedLobPills = [];
     
     @track isMoreFiltersOpen = false;
     
@@ -234,6 +233,20 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
 
     resetLocalFilters() {
         const filters = this._filters || {};
+        
+        // Normalize filter arrays - convert objects to strings
+        const normalizeFilterArray = (filterArray) => {
+            if (!Array.isArray(filterArray) || filterArray.length === 0) {
+                return [];
+            }
+            // If first item is an object, extract value property
+            if (typeof filterArray[0] === 'object' && filterArray[0] !== null && filterArray[0].value !== undefined) {
+                return filterArray.map(item => item.value || item);
+            }
+            // Otherwise return as is (should be strings)
+            return filterArray;
+        };
+        
         this.localFilters = {
             tagFilter: [...(filters.tagFilter || [])],
             statusFilter: [...(filters.statusFilter || [])],
@@ -249,9 +262,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             accountManagerFilter: filters.accountManagerFilter || [],
             csrFilter: filters.csrFilter || [],
             houseFilter: filters.houseFilter !== undefined && filters.houseFilter !== null ? filters.houseFilter : null,
-            branchFilter: filters.branchFilter || [],
-            departmentFilter: filters.departmentFilter || [],
-            lobFilter: filters.lobFilter || []
+            branchFilter: normalizeFilterArray(filters.branchFilter),
+            departmentFilter: normalizeFilterArray(filters.departmentFilter),
+            lobFilter: normalizeFilterArray(filters.lobFilter)
         };
 
         // Initialize selected arrays
@@ -279,10 +292,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             );
         }
 
-        // Initialize branch, department, lob pills
+        // Initialize branch, department pills
         this.updateBranchPills();
         this.updateDepartmentPills();
-        this.updateLobPills();
     }
 
     captureInitialState() {
@@ -291,26 +303,66 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
 
     updateBranchPills() {
         const branchFilter = this.localFilters.branchFilter || [];
-        this.selectedBranchPills = branchFilter.map(value => {
-            const option = this.branchOptions.find(opt => opt.value === value);
+        this.selectedBranchPills = branchFilter.map(item => {
+            // Extract string value if it's an object
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            const option = this.allBranchOptions.find(opt => opt.value === value);
             return { label: option ? option.label : value, name: value };
         });
     }
 
     updateDepartmentPills() {
         const departmentFilter = this.localFilters.departmentFilter || [];
-        this.selectedDepartmentPills = departmentFilter.map(value => {
-            const option = this.departmentOptions.find(opt => opt.value === value);
+        this.selectedDepartmentPills = departmentFilter.map(item => {
+            // Extract string value if it's an object
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            const option = this.allDepartmentOptions.find(opt => opt.value === value);
             return { label: option ? option.label : value, name: value };
         });
     }
 
-    updateLobPills() {
-        const lobFilter = this.localFilters.lobFilter || [];
-        this.selectedLobPills = lobFilter.map(value => {
-            const option = this.lobOptions.find(opt => opt.value === value);
-            return { label: option ? option.label : value, name: value };
+    // Getters for pill items
+    get selectedLobPills() {
+        if (!Array.isArray(this.localFilters.lobFilter)) {
+            return [];
+        }
+        return this.localFilters.lobFilter.map(item => {
+            // Extract string value if it's an object
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            const option = this.allLobOptions.find(opt => opt.value === value);
+            return {
+                label: option ? option.label : value,
+                name: value
+            };
         });
+    }
+
+    // Filtered options to exclude already selected items
+    get availableBranchOptions() {
+        const selectedValues = this.localFilters.branchFilter || [];
+        // Extract string values if they're objects
+        const selectedStringValues = selectedValues.map(val => 
+            typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
+        );
+        return this.branchOptions.filter(option => !selectedStringValues.includes(option.value));
+    }
+
+    get availableDepartmentOptions() {
+        const selectedValues = this.localFilters.departmentFilter || [];
+        // Extract string values if they're objects
+        const selectedStringValues = selectedValues.map(val => 
+            typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
+        );
+        return this.departmentOptions.filter(option => !selectedStringValues.includes(option.value));
+    }
+
+    get availableLobOptions() {
+        const selectedValues = this.localFilters.lobFilter || [];
+        // Extract string values if they're objects
+        const selectedStringValues = selectedValues.map(val => 
+            typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
+        );
+        return this.lobOptions.filter(option => !selectedStringValues.includes(option.value));
     }
 
     // Tag Filter Handlers
@@ -383,7 +435,12 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const selectedValue = event.target.value;
         if (selectedValue) {
             let branchFilter = [...(this.localFilters.branchFilter || [])];
-            if (!branchFilter.includes(selectedValue)) {
+            // Check if value already exists (handle both string and object formats)
+            const exists = branchFilter.some(item => {
+                const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return value === selectedValue;
+            });
+            if (!exists) {
                 branchFilter.push(selectedValue);
                 this.localFilters.branchFilter = branchFilter;
                 this.updateBranchPills();
@@ -394,7 +451,10 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
 
     handleRemoveBranch(event) {
         const removedValue = event.detail.item.name;
-        this.localFilters.branchFilter = (this.localFilters.branchFilter || []).filter(value => value !== removedValue);
+        this.localFilters.branchFilter = (this.localFilters.branchFilter || []).filter(item => {
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            return value !== removedValue;
+        });
         this.updateBranchPills();
     }
 
@@ -403,7 +463,12 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const selectedValue = event.target.value;
         if (selectedValue) {
             let departmentFilter = [...(this.localFilters.departmentFilter || [])];
-            if (!departmentFilter.includes(selectedValue)) {
+            // Check if value already exists (handle both string and object formats)
+            const exists = departmentFilter.some(item => {
+                const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return value === selectedValue;
+            });
+            if (!exists) {
                 departmentFilter.push(selectedValue);
                 this.localFilters.departmentFilter = departmentFilter;
                 this.updateDepartmentPills();
@@ -414,28 +479,42 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
 
     handleRemoveDepartment(event) {
         const removedValue = event.detail.item.name;
-        this.localFilters.departmentFilter = (this.localFilters.departmentFilter || []).filter(value => value !== removedValue);
+        this.localFilters.departmentFilter = (this.localFilters.departmentFilter || []).filter(item => {
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            return value !== removedValue;
+        });
         this.updateDepartmentPills();
     }
 
     // LOB Handlers
     handleLobChange(event) {
-        const selectedValue = event.target.value;
-        if (selectedValue) {
-            let lobFilter = [...(this.localFilters.lobFilter || [])];
-            if (!lobFilter.includes(selectedValue)) {
-                lobFilter.push(selectedValue);
-                this.localFilters.lobFilter = lobFilter;
-                this.updateLobPills();
+        const value = event.target.value;
+        if (value && value !== '') {
+            // Initialize array if needed
+            if (!Array.isArray(this.localFilters.lobFilter)) {
+                this.localFilters.lobFilter = [];
             }
+            // Check if value already exists (handle both string and object formats)
+            const exists = this.localFilters.lobFilter.some(item => {
+                const itemValue = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return itemValue === value;
+            });
+            if (!exists) {
+                this.localFilters.lobFilter = [...this.localFilters.lobFilter, value];
+            }
+            // Clear the select field
             event.target.value = '';
         }
     }
 
     handleRemoveLob(event) {
-        const removedValue = event.detail.item.name;
-        this.localFilters.lobFilter = (this.localFilters.lobFilter || []).filter(value => value !== removedValue);
-        this.updateLobPills();
+        const itemToRemove = event.detail.item.name;
+        if (Array.isArray(this.localFilters.lobFilter)) {
+            this.localFilters.lobFilter = this.localFilters.lobFilter.filter(item => {
+                const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return value !== itemToRemove;
+            });
+        }
     }
 
     // User Lookup Handlers
@@ -588,23 +667,35 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             name: csr.label
         }));
 
-        // Convert branch and department filters to objects if needed
+        // Convert branch and department filters to objects - ensure ALL items are objects
         if (this.localFilters.branchFilter && Array.isArray(this.localFilters.branchFilter)) {
-            if (this.localFilters.branchFilter.length > 0 && typeof this.localFilters.branchFilter[0] === 'string') {
-                this.localFilters.branchFilter = this.localFilters.branchFilter.map(branchValue => ({
-                    value: branchValue,
-                    label: branchValue
-                }));
-            }
+            this.localFilters.branchFilter = this.localFilters.branchFilter.map(item => {
+                // If already an object with value/label, return as is
+                if (typeof item === 'object' && item !== null && item.value !== undefined) {
+                    return item;
+                }
+                // Otherwise convert string to object
+                const value = typeof item === 'string' ? item : (item?.value || item);
+                return {
+                    value: value,
+                    label: value
+                };
+            });
         }
 
         if (this.localFilters.departmentFilter && Array.isArray(this.localFilters.departmentFilter)) {
-            if (this.localFilters.departmentFilter.length > 0 && typeof this.localFilters.departmentFilter[0] === 'string') {
-                this.localFilters.departmentFilter = this.localFilters.departmentFilter.map(deptValue => ({
-                    value: deptValue,
-                    label: deptValue
-                }));
-            }
+            this.localFilters.departmentFilter = this.localFilters.departmentFilter.map(item => {
+                // If already an object with value/label, return as is
+                if (typeof item === 'object' && item !== null && item.value !== undefined) {
+                    return item;
+                }
+                // Otherwise convert string to object
+                const value = typeof item === 'string' ? item : (item?.value || item);
+                return {
+                    value: value,
+                    label: value
+                };
+            });
         }
 
         // Dispatch quickfilterchange for tag/status filters
@@ -650,7 +741,6 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.selectedCSRs = [];
         this.selectedBranchPills = [];
         this.selectedDepartmentPills = [];
-        this.selectedLobPills = [];
         this.handleApplyFilters();
     }
 }

@@ -241,7 +241,7 @@
                                         value=""
                                         class="custom-select">
                                         <option value="">Select Branch</option>
-                                        <template for:each={branchOptions} for:item="option">
+                                        <template for:each={availableBranchOptions} for:item="option">
                                             <option key={option.value} value={option.value}>{option.label}</option>
                                         </template>
                                     </select>
@@ -258,16 +258,18 @@
                             <!-- Department -->
                             <div class="filter-group">
                                 <!-- <label class="filter-label">Department</label> -->
-                                <select 
-                                    name="departmentFilter"
-                                    onchange={handleDepartmentChange}
-                                    value=""
-                                    class="custom-select">
-                                    <option value="">Select Department</option>
-                                    <template for:each={departmentOptions} for:item="option">
-                                        <option key={option.value} value={option.value}>{option.label}</option>
-                                    </template>
-                                </select>
+                                <div class="dropdown-container">
+                                    <select 
+                                        name="departmentFilter"
+                                        onchange={handleDepartmentChange}
+                                        value=""
+                                        class="custom-select">
+                                        <option value="">Select Department</option>
+                                        <template for:each={availableDepartmentOptions} for:item="option">
+                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                        </template>
+                                    </select>
+                                </div>
                                 <template if:true={selectedDepartmentPills.length}>
                                     <lightning-pill-container
                                         items={selectedDepartmentPills}
@@ -280,16 +282,18 @@
                             <!-- Line of Business -->
                             <div class="filter-group">
                                 <!-- <label class="filter-label">Line of Business</label> -->
-                                <select 
-                                    name="lobFilter"
-                                    onchange={handleLobChange}
-                                    value=""
-                                    class="custom-select">
-                                    <option value="">Select Line of Business</option>
-                                    <template for:each={lobOptions} for:item="option">
-                                        <option key={option.value} value={option.value}>{option.label}</option>
-                                    </template>
-                                </select>
+                                <div class="dropdown-container">
+                                    <select 
+                                        name="lobFilter"
+                                        onchange={handleLobChange}
+                                        value=""
+                                        class="custom-select">
+                                        <option value="">Select Line of Business</option>
+                                        <template for:each={availableLobOptions} for:item="option">
+                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                        </template>
+                                    </select>
+                                </div>
                                 <template if:true={selectedLobPills.length}>
                                     <lightning-pill-container
                                         items={selectedLobPills}
