@@ -105,22 +105,23 @@
     line-height: 16px;
     display: flex;
     align-items: center;
-    color: #5A5F70;
-    margin-bottom: 4px;
+    color: #191919;
+    align-self: stretch;
+    flex: none;
 }
 
 /* Card Value */
 .card-value {
     font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-style: normal;
-    font-weight: 700;
-    font-size: 18px;
-    line-height: 22px;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 28px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
     color: #191919;
+    flex: none;
+    align-self: stretch;
 }
 
 .card-value-separator {
