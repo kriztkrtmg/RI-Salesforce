@@ -4,6 +4,7 @@
  * @group Cancellation Pipeline
  */
 import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class Ri_customCancellationTable extends LightningElement {
     @api policies = [];
@@ -289,8 +290,27 @@ export default class Ri_customCancellationTable extends LightningElement {
 
     handleCopyPolicyNumber(event) {
         const policyNumber = event.currentTarget.dataset.policy;
-        navigator.clipboard.writeText(policyNumber);
-        // You can add a toast message here
+        navigator.clipboard.writeText(policyNumber).then(() => {
+            // Show success toast
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Copied!',
+                    message: `Policy number ${policyNumber} copied to clipboard`,
+                    variant: 'success',
+                    mode: 'dismissable'
+                })
+            );
+        }).catch(err => {
+            // Show error toast if copy fails
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: 'Failed to copy policy number',
+                    variant: 'error',
+                    mode: 'dismissable'
+                })
+            );
+        });
     }
 
     handleToggleDropdown(event) {
