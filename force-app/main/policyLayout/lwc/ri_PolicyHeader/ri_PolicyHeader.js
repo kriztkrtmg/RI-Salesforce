@@ -337,6 +337,21 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return '';
     }
 
+    get isPolicyExpired() {
+        if (!this.isWritten) {
+            return false;
+        }
+        const expirationDate = getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD);
+        if (!expirationDate) {
+            return false;
+        }
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const expDate = new Date(expirationDate);
+        expDate.setHours(0, 0, 0, 0);
+        return expDate < today;
+    }
+
     get cancellationDate() {
         const date = getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
         if (date) {
@@ -368,6 +383,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         // For others: show "Effective from {date}"
         if (this.isWritten) {
             if (this.expirationDate) {
+                // Check if policy is expired
+                if (this.isPolicyExpired) {
+                    return `Expired on ${this.expirationDate}`;
+                }
                 return `Expires on ${this.expirationDate}`;
             }
             return '';
@@ -760,7 +779,18 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get formattedDaysToExpireWritten() {
         const days = this.daysToExpireWritten;
-        return days !== null && days !== undefined ? this.formatDaysWithOverdue(days) : '';
+        if (days === null || days === undefined) {
+            return '';
+        }
+        // If policy is expired, show "Expired" instead of "X Days Overdue"
+        if (this.isPolicyExpired) {
+            return 'Expired';
+        }
+        return this.formatDaysWithOverdue(days);
+    }
+
+    get expiredTextClass() {
+        return this.isPolicyExpired ? 'detail-value expired-text' : 'detail-value';
     }
 
     get formattedDaysToCancel() {

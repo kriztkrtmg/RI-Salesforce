@@ -428,6 +428,10 @@
     color: #0A5E0E;
 }
 
+.expired-text {
+    color: #C23934;
+}
+
 /* Clickable icons */
 .clickable-icon {
     cursor: pointer;
