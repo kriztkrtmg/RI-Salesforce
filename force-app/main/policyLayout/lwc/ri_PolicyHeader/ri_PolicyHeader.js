@@ -210,29 +210,29 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
      */
     isPolicyActiveRealTime(policy) {
         const VALID_ACTIVE_STATUSES = new Set(['New', 'Renewal', 'Pending Cancellation', 'Non-Renewed']);
-        
+
         const status = policy.VRNA__Status__c;
         const effectiveDate = policy.VRNA__Effective_Date__c;
         const expirationDate = policy.VRNA__Expiration_Date__c;
-        
+
         // Check if status is valid for active policies
         if (!VALID_ACTIVE_STATUSES.has(status)) {
             return false;
         }
-        
+
         // Check if policy is currently effective
         if (!effectiveDate || !expirationDate) {
             return false;
         }
-        
+
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        
+
         const effDate = new Date(effectiveDate);
         const expDate = new Date(expirationDate);
         effDate.setHours(0, 0, 0, 0);
         expDate.setHours(0, 0, 0, 0);
-        
+
         return effDate <= today && expDate >= today;
     }
 
@@ -368,7 +368,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     get dateLabel() {
         const status = this.status;
         const cancellationStatuses = ['Cancelled', 'Flat Cancelled', 'Pending Cancellation'];
-        
+
         // For cancelled policies, show cancellation date instead of expiration date
         if (this.isWritten && cancellationStatuses.includes(status)) {
             const cancellationDateValue = getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
@@ -379,7 +379,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             // If no cancellation date, return empty (no fallback to expiration date)
             return '';
         }
-        
+
         // For Remarket: show "Expires {date}"
         // For others: show "Effective from {date}"
         if (this.isWritten) {
@@ -604,11 +604,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
         const target = this.targetPremium || 0;
         const accountVal = this.accountValue || 0;
-        
+
         // Format each value individually: show "-" if 0, otherwise show formatted value
         const targetDisplay = target === 0 ? '-' : `$${target.toLocaleString()}`;
         const accountDisplay = accountVal === 0 ? '-' : `$${accountVal.toLocaleString()}`;
-        
+
         return `${targetDisplay} | ${accountDisplay}`;
     }
 
@@ -626,8 +626,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showDaysToNextFollowUp() {
-        return this.isProspective && this.status === 'Not Written (Not Sold)' && 
-               !!getFieldValue(this.policyRecord, 'VRNA__Policy__c.Policy_Follow_Up_Date__c');
+        return this.isProspective && this.status === 'Not Written (Not Sold)' &&
+            !!getFieldValue(this.policyRecord, 'VRNA__Policy__c.Policy_Follow_Up_Date__c');
     }
 
     get formattedDaysToEffective() {
@@ -731,8 +731,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showDaysToCancel() {
-        return this.isWritten && this.status === 'Pending Cancellation' && 
-               !!getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
+        return this.isWritten && this.status === 'Pending Cancellation' &&
+            !!getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
     }
 
     get daysSinceCancellation() {
@@ -757,8 +757,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return false;
         }
         const status = this.status;
-        return (status === 'Cancelled' || status === 'Flat Cancelled') && 
-               !!getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
+        return (status === 'Cancelled' || status === 'Flat Cancelled') &&
+            !!getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
     }
 
     get initialPremiumAmount() {
@@ -771,7 +771,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
         const initialPremium = this.initialPremiumAmount || 0;
         const accountVal = this.accountValue || 0;
-        
+
         // Format each value individually: show "-" if 0, otherwise show formatted value
         const initialDisplay = initialPremium === 0 ? '-' : `$${initialPremium.toLocaleString()}`;
         const accountDisplay = accountVal === 0 ? '-' : `$${accountVal.toLocaleString()}`;
@@ -1157,14 +1157,14 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
         const status = this.status;
 
-        // New: Renew Policy (primary)
+        // New: Renew (primary)
         if (status === 'New') {
-            return this.showRenewPolicy ? 'Renew Policy' : null;
+            return this.showRenewPolicy ? 'Renew' : null;
         }
 
-        // Renewal: Renew Policy (primary)
+        // Renewal: Renew (primary)
         if (status === 'Renewal') {
-            return this.showRenewPolicy ? 'Renew Policy' : null;
+            return this.showRenewPolicy ? 'Renew' : null;
         }
 
         // Cancelled: Reinstate (primary)
@@ -1177,9 +1177,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return this.showRemarket ? 'Remarket' : null;
         }
 
-        // Expired: Renew Policy (primary)
+        // Expired: Renew (primary)
         if (status === 'Expired') {
-            return this.showRenewPolicy ? 'Renew Policy' : null;
+            return this.showRenewPolicy ? 'Renew' : null;
         }
 
         // Pending Cancellation: Reinstate (primary)
@@ -1205,7 +1205,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         const primaryBtn = this.writtenPrimaryButton;
         const secondaryButtons = [];
 
-        // New: Cancel, Policy Change (Renew Policy is primary)
+        // New: Cancel, Policy Change (Renew is primary)
         if (status === 'New') {
             if (this.showCancel && primaryBtn !== 'Cancel') {
                 secondaryButtons.push('Cancel');
@@ -1215,7 +1215,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             }
         }
 
-        // Renewal: Cancel, Policy Change (Renew Policy is primary)
+        // Renewal: Cancel, Policy Change (Renew is primary)
         else if (status === 'Renewal') {
             if (this.showCancel && primaryBtn !== 'Cancel') {
                 secondaryButtons.push('Cancel');
@@ -1242,7 +1242,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             }
         }
 
-        // Expired: Policy Change (Renew Policy is primary)
+        // Expired: Policy Change (Renew is primary)
         else if (status === 'Expired') {
             if (this.showPolicyChange && primaryBtn !== 'Policy Change') {
                 secondaryButtons.push('Policy Change');
@@ -1297,7 +1297,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // Getters to check if specific buttons are primary
     get isRenewPolicyPrimary() {
-        return this.primaryButton === 'Renew Policy';
+        return this.primaryButton === 'Renew';
     }
 
     get isReinstatePrimary() {
@@ -1467,7 +1467,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get renewPolicyClass() {
-        return this.primaryButton === 'Renew Policy' ? 'btn-primary-dark' : 'btn-primary';
+        return this.primaryButton === 'Renew' ? 'btn-primary-dark' : 'btn-primary';
     }
 
     get remarketClass() {

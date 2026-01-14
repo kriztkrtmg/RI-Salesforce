@@ -13,7 +13,8 @@
                 <div class="policy-details">
                     <div class="policy-title-row">
                         <h1 class="policy-title">
-                            <a href={policyUrl} target="_blank" rel="noopener noreferrer" class="policy-title-link">{policyType}</a>
+                            <a href={policyUrl} target="_blank" rel="noopener noreferrer"
+                                class="policy-title-link">{policyType}</a>
                         </h1>
                         <!-- Policy Dropdown - Commented out for now, will be picked up later -->
                         <!-- <div class="policy-dropdown">
@@ -139,10 +140,10 @@
 
                 <!-- ========== WRITTEN BUTTONS (in order) ========== -->
                 <template if:true={isWritten}>
-                    <!-- Primary Button: Renew Policy -->
+                    <!-- Primary Button: Renew -->
                     <template if:true={isRenewPolicyPrimary}>
                         <button class={renewPolicyClass} onclick={handleRenewPolicy}>
-                            Renew Policy
+                            Renew
                         </button>
                     </template>
 
@@ -443,103 +444,103 @@
             <template if:false={isDashboardView}>
                 <!-- Prospective Record Type Fields -->
                 <template if:true={isProspective}>
-                <!-- Account Creation Date (if no effective date) -->
-                <template if:true={showAccountCreationDate}>
+                    <!-- Account Creation Date (if no effective date) -->
+                    <template if:true={showAccountCreationDate}>
+                        <div class="detail-item">
+                            <div class="detail-label">Account Creation Date</div>
+                            <div class="detail-value">{accountCreationDate}</div>
+                        </div>
+                    </template>
+
+                    <!-- Days to Effective (if effective date exists) -->
+                    <template if:true={showDaysToEffective}>
+                        <div class="detail-item">
+                            <div class="detail-label">Days to Effective</div>
+                            <div class="detail-value">{formattedDaysToEffective}</div>
+                        </div>
+                    </template>
+
+                    <!-- Days to Next Follow-Up (if status is Not Written (Not Sold)) -->
+                    <template if:true={showDaysToNextFollowUp}>
+                        <div class="detail-item">
+                            <div class="detail-label">Days to Next Follow-Up</div>
+                            <div class="detail-value">{formattedDaysToNextFollowUp}</div>
+                        </div>
+                    </template>
+
+                    <!-- Target Premium / Account Value -->
                     <div class="detail-item">
-                        <div class="detail-label">Account Creation Date</div>
-                        <div class="detail-value">{accountCreationDate}</div>
+                        <div class="detail-label">Target Premium | Acc. Value</div>
+                        <div class="detail-value premium-value">{targetPremiumDisplay}</div>
+                    </div>
+
+                </template>
+
+                <!-- Remarket Record Type Fields -->
+                <template if:true={isRemarket}>
+                    <!-- Customer Since -->
+                    <template if:true={showCustomerSinceRemarket}>
+                        <div class="detail-item">
+                            <div class="detail-label">Customer Since</div>
+                            <div class="detail-value">{customerSinceRemarket}</div>
+                        </div>
+                    </template>
+
+                    <!-- Days to Expire (based on prior expired policy) -->
+                    <template if:true={showDaysToExpireRemarket}>
+                        <div class="detail-item">
+                            <div class="detail-label">Days to Expire</div>
+                            <div class="detail-value">{formattedDaysToExpireRemarket}</div>
+                        </div>
+                    </template>
+
+                    <!-- Target Premium | Account Value -->
+                    <div class="detail-item">
+                        <div class="detail-label">Target Premium | Acc. Value</div>
+                        <div class="detail-value premium-value">{targetPremiumDisplay}</div>
                     </div>
                 </template>
 
-                <!-- Days to Effective (if effective date exists) -->
-                <template if:true={showDaysToEffective}>
+                <!-- Written Record Type Fields -->
+                <template if:true={isWritten}>
+                    <!-- Customer Since -->
+                    <template if:true={customerSince}>
+                        <div class="detail-item">
+                            <div class="detail-label">Customer Since</div>
+                            <div class="detail-value">{customerSince}</div>
+                        </div>
+                    </template>
+
+                    <!-- Days to Expire (if status not in cancellation statuses) -->
+                    <template if:true={showDaysToExpireWritten}>
+                        <div class="detail-item">
+                            <div class="detail-label">Days to Expire</div>
+                            <div class={expiredTextClass}>{formattedDaysToExpireWritten}</div>
+                        </div>
+                    </template>
+
+                    <!-- Days to Cancel (if status is Pending Cancellation) -->
+                    <template if:true={showDaysToCancel}>
+                        <div class="detail-item">
+                            <div class="detail-label">Days to Cancel</div>
+                            <div class="detail-value">{formattedDaysToCancel}</div>
+                        </div>
+                    </template>
+
+                    <!-- Days Since Cancellation (if status is Cancelled or Flat Cancelled) -->
+                    <template if:true={showDaysSinceCancellation}>
+                        <div class="detail-item">
+                            <div class="detail-label">Days Since Cancellation</div>
+                            <div class="detail-value">{formattedDaysSinceCancellation}</div>
+                        </div>
+                    </template>
+
+                    <!-- Initial Premium Amount / Account Value -->
                     <div class="detail-item">
-                        <div class="detail-label">Days to Effective</div>
-                        <div class="detail-value">{formattedDaysToEffective}</div>
+                        <div class="detail-label">Initial Premium Amount | Acc. Value</div>
+                        <div class="detail-value premium-value">{initialPremiumDisplay}</div>
                     </div>
                 </template>
-
-                <!-- Days to Next Follow-Up (if status is Not Written (Not Sold)) -->
-                <template if:true={showDaysToNextFollowUp}>
-                    <div class="detail-item">
-                        <div class="detail-label">Days to Next Follow-Up</div>
-                        <div class="detail-value">{formattedDaysToNextFollowUp}</div>
-                    </div>
-                </template>
-
-                <!-- Target Premium / Account Value -->
-                <div class="detail-item">
-                    <div class="detail-label">Target Premium | Acc. Value</div>
-                    <div class="detail-value premium-value">{targetPremiumDisplay}</div>
-                </div>
-
-            </template>
-
-            <!-- Remarket Record Type Fields -->
-            <template if:true={isRemarket}>
-                <!-- Customer Since -->
-                <template if:true={showCustomerSinceRemarket}>
-                    <div class="detail-item">
-                        <div class="detail-label">Customer Since</div>
-                        <div class="detail-value">{customerSinceRemarket}</div>
-                    </div>
-                </template>
-
-                <!-- Days to Expire (based on prior expired policy) -->
-                <template if:true={showDaysToExpireRemarket}>
-                    <div class="detail-item">
-                        <div class="detail-label">Days to Expire</div>
-                        <div class="detail-value">{formattedDaysToExpireRemarket}</div>
-                    </div>
-                </template>
-
-                <!-- Target Premium | Account Value -->
-                <div class="detail-item">
-                    <div class="detail-label">Target Premium | Acc. Value</div>
-                    <div class="detail-value premium-value">{targetPremiumDisplay}</div>
-                </div>
-            </template>
-
-            <!-- Written Record Type Fields -->
-            <template if:true={isWritten}>
-                <!-- Customer Since -->
-                <template if:true={customerSince}>
-                    <div class="detail-item">
-                        <div class="detail-label">Customer Since</div>
-                        <div class="detail-value">{customerSince}</div>
-                    </div>
-                </template>
-
-                <!-- Days to Expire (if status not in cancellation statuses) -->
-                <template if:true={showDaysToExpireWritten}>
-                    <div class="detail-item">
-                        <div class="detail-label">Days to Expire</div>
-                        <div class={expiredTextClass}>{formattedDaysToExpireWritten}</div>
-                    </div>
-                </template>
-
-                <!-- Days to Cancel (if status is Pending Cancellation) -->
-                <template if:true={showDaysToCancel}>
-                    <div class="detail-item">
-                        <div class="detail-label">Days to Cancel</div>
-                        <div class="detail-value">{formattedDaysToCancel}</div>
-                    </div>
-                </template>
-
-                <!-- Days Since Cancellation (if status is Cancelled or Flat Cancelled) -->
-                <template if:true={showDaysSinceCancellation}>
-                    <div class="detail-item">
-                        <div class="detail-label">Days Since Cancellation</div>
-                        <div class="detail-value">{formattedDaysSinceCancellation}</div>
-                    </div>
-                </template>
-
-                <!-- Initial Premium Amount / Account Value -->
-                <div class="detail-item">
-                    <div class="detail-label">Initial Premium Amount | Acc. Value</div>
-                    <div class="detail-value premium-value">{initialPremiumDisplay}</div>
-                </div>
-            </template>
             </template>
         </div>
     </div>
@@ -647,7 +648,8 @@
     </c-popup-modal>
 
     <!-- Set X-Date Modal (for Not Written (Not Sold) status) -->
-    <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small" disable-close={isSetXDateLoading}>
+    <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small"
+        disable-close={isSetXDateLoading}>
         <div class="slds-p-around_medium set-x-date-modal-container">
             <template if:true={isSetXDateLoading}>
                 <div class="loading-overlay">
@@ -667,7 +669,8 @@
             <div class="slds-m-top_large slds-text-align_right">
                 <lightning-button variant="neutral" label="Cancel" onclick={handleCloseSetXDateModal}
                     class="slds-m-right_small" disabled={isSetXDateLoading}></lightning-button>
-                <lightning-button variant="brand" label="Save" onclick={handleSaveXDate} disabled={isSetXDateLoading}></lightning-button>
+                <lightning-button variant="brand" label="Save" onclick={handleSaveXDate}
+                    disabled={isSetXDateLoading}></lightning-button>
             </div>
         </div>
     </c-popup-modal>
