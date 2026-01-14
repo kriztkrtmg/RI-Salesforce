@@ -467,7 +467,7 @@
 
 .date-range-group {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: flex-start;
     padding: 0px;
     gap: 8px;
@@ -478,6 +478,13 @@
     align-self: stretch;
     flex-grow: 0;
     margin-top: 0px;
+}
+
+.date-inputs-row {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    width: 100%;
 }
 
 .date-input-wrapper {
@@ -527,7 +534,79 @@
 
 .date-input::placeholder,
 .premium-input::placeholder {
-    color: #636363;
+    color: #999999;
+    opacity: 0.7;
+}
+
+/* Webkit date input styling - fade when empty, dark when has value */
+/* Default: faded placeholder when empty */
+.date-input::-webkit-datetime-edit-fields-wrapper {
+    color: #B0B0B0;
+}
+
+.date-input::-webkit-datetime-edit-month-field,
+.date-input::-webkit-datetime-edit-day-field,
+.date-input::-webkit-datetime-edit-year-field {
+    color: #B0B0B0;
+}
+
+.date-input::-webkit-datetime-edit-text {
+    color: #B0B0B0;
+}
+
+/* Dark and readable when input has a value */
+.date-input[value]:not([value=""])::-webkit-datetime-edit-fields-wrapper {
+    color: #191919;
+}
+
+.date-input[value]:not([value=""])::-webkit-datetime-edit-month-field,
+.date-input[value]:not([value=""])::-webkit-datetime-edit-day-field,
+.date-input[value]:not([value=""])::-webkit-datetime-edit-year-field {
+    color: #191919;
+}
+
+.date-input[value]:not([value=""])::-webkit-datetime-edit-text {
+    color: #191919;
+}
+
+/* Calendar picker icon styling */
+.date-input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 1;
+}
+
+.date-input::-webkit-calendar-picker-indicator:hover {
+    opacity: 0.8;
+}
+
+
+/* Shared input styles for date and premium inputs */
+.premium-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    background: #FFFFFF;
+    border: 1px solid #D1D6E5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #191919;
+    position: relative;
+}
+
+.premium-input:focus {
+    outline: none;
+    border-color: #1589ee;
+    box-shadow: 0 0 0 2px rgba(21, 137, 238, 0.1);
+}
+
+.premium-input::placeholder {
+    color: #999999;
+    opacity: 0.7;
 }
 
 /* Horizontal Divider */

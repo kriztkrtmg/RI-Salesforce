@@ -55,6 +55,13 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.captureInitialState();
     }
 
+    renderedCallback() {
+        // Update date input attributes after render to ensure persisted values are readable
+        if (this.localFilters && Object.keys(this.localFilters).length > 0) {
+            this.updateDateInputAttributes();
+        }
+    }
+
     @wire(getPicklistValues, { recordTypeId: Ri_PolicyPipelineQuickFilters.MASTER_RECORD_TYPE_ID, fieldApiName: BRANCH_FIELD })
     wiredBranchPicklistValues({ error, data }) {
         if (data) {
@@ -297,6 +304,30 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.updateDepartmentPills();
     }
 
+    // Update value attributes on date inputs based on localFilters
+    updateDateInputAttributes() {
+        const dateInputs = {
+            'effectiveDateFromFilter': this.localFilters.effectiveDateFromFilter,
+            'effectiveDateToFilter': this.localFilters.effectiveDateToFilter,
+            'expirationDateFromFilter': this.localFilters.expirationDateFromFilter,
+            'expirationDateToFilter': this.localFilters.expirationDateToFilter,
+            'addedDateFromFilter': this.localFilters.addedDateFromFilter,
+            'addedDateToFilter': this.localFilters.addedDateToFilter
+        };
+
+        Object.keys(dateInputs).forEach(name => {
+            const input = this.template.querySelector(`input[name="${name}"]`);
+            if (input) {
+                const value = dateInputs[name];
+                if (value) {
+                    input.setAttribute('value', value);
+                } else {
+                    input.removeAttribute('value');
+                }
+            }
+        });
+    }
+
     captureInitialState() {
         this._initialFilterState = JSON.parse(JSON.stringify(this.localFilters));
     }
@@ -398,27 +429,69 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
 
     // Date Input Handlers
     handleAddedDateFromChange(event) {
-        this.localFilters.addedDateFromFilter = event.target.value;
+        const value = event.target.value;
+        this.localFilters.addedDateFromFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
     }
 
     handleAddedDateToChange(event) {
-        this.localFilters.addedDateToFilter = event.target.value;
+        const value = event.target.value;
+        this.localFilters.addedDateToFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
     }
 
     handleExpirationDateFromChange(event) {
-        this.localFilters.expirationDateFromFilter = event.target.value;
+        const value = event.target.value;
+        this.localFilters.expirationDateFromFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
     }
 
     handleExpirationDateToChange(event) {
-        this.localFilters.expirationDateToFilter = event.target.value;
+        const value = event.target.value;
+        this.localFilters.expirationDateToFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
     }
 
     handleEffectiveDateFromChange(event) {
-        this.localFilters.effectiveDateFromFilter = event.target.value;
+        const value = event.target.value;
+        this.localFilters.effectiveDateFromFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
     }
 
     handleEffectiveDateToChange(event) {
-        this.localFilters.effectiveDateToFilter = event.target.value;
+        const value = event.target.value;
+        this.localFilters.effectiveDateToFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
     }
 
     // Premium Handlers
@@ -619,39 +692,6 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
 
     // Apply and Reset Handlers
     handleApplyFilters() {
-        // Validate date ranges
-        if (this.localFilters.addedDateFromFilter && this.localFilters.addedDateToFilter) {
-            const fromDate = new Date(this.localFilters.addedDateFromFilter);
-            const toDate = new Date(this.localFilters.addedDateToFilter);
-            if (fromDate > toDate) {
-                this.dispatchEvent(new CustomEvent('error', {
-                    detail: { message: 'From date cannot be greater than To date' }
-                }));
-                return;
-            }
-        }
-
-        if (this.localFilters.expirationDateFromFilter && this.localFilters.expirationDateToFilter) {
-            const fromDate = new Date(this.localFilters.expirationDateFromFilter);
-            const toDate = new Date(this.localFilters.expirationDateToFilter);
-            if (fromDate > toDate) {
-                this.dispatchEvent(new CustomEvent('error', {
-                    detail: { message: 'Expiration From date cannot be greater than To date' }
-                }));
-                return;
-            }
-        }
-
-        if (this.localFilters.effectiveDateFromFilter && this.localFilters.effectiveDateToFilter) {
-            const fromDate = new Date(this.localFilters.effectiveDateFromFilter);
-            const toDate = new Date(this.localFilters.effectiveDateToFilter);
-            if (fromDate > toDate) {
-                this.dispatchEvent(new CustomEvent('error', {
-                    detail: { message: 'Effective From date cannot be greater than To date' }
-                }));
-                return;
-            }
-        }
 
         // Ensure correct structure for all user filters
         this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
@@ -736,6 +776,11 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             departmentFilter: [],
             lobFilter: []
         };
+        // Remove value attributes from all date inputs to show faded placeholder
+        const dateInputs = this.template.querySelectorAll('.date-input');
+        dateInputs.forEach(input => {
+            input.removeAttribute('value');
+        });
         this.selectedProducers = [];
         this.selectedAccountManagers = [];
         this.selectedCSRs = [];
