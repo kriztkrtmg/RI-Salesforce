@@ -15,7 +15,6 @@
                 value={searchTerm}
                 onkeyup={handleSearch}
             />
-            <lightning-icon icon-name="utility:search" size="x-small" class="search-icon"></lightning-icon>
             <template if:true={searchTerm}>
                 <div class="clear-button-wrapper">
                     <lightning-button
@@ -26,6 +25,13 @@
                         class="clear-button"
                     ></lightning-button>
                 </div>
+            </template>
+            <template if:false={searchTerm}>
+                <lightning-icon
+                    icon-name="utility:search"
+                    size="x-small"
+                    class="search-icon">
+                </lightning-icon>
             </template>
         </div>
     </div>

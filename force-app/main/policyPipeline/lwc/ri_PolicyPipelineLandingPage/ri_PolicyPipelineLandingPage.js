@@ -317,6 +317,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         }
     }
 
+    /**
+	 * @description Refreshes the data while maintaining current filters and page
+	 */
+	async handleRefresh() {
+		await this.init();
+	}
+
     async fetchTotalCount() {
         try {
             const countParams = {
