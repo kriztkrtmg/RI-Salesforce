@@ -191,13 +191,36 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
     }
     
     handleSectionToggle(event) {
+        const openSections = event.detail.openSections || [];
+        
         // Dispatch event to the parent to update active sections
         const activeSectionsChangedEvent = new CustomEvent('activesectionschange', {
             detail: {
-                activeSections: event.detail.openSections
+                activeSections: openSections
             }
         });
         this.dispatchEvent(activeSectionsChangedEvent);
+
+        // Auto-scroll to the expanded section when opened
+        if (openSections.length > 0) {
+            // Use setTimeout to ensure DOM has updated after expansion
+            setTimeout(() => {
+                // Get the last opened section (most recently clicked)
+                const lastOpenedSection = openSections[openSections.length - 1];
+                
+                // Find the accordion section by its name attribute
+                const accordionSections = this.template.querySelectorAll('lightning-accordion-section');
+                for (const section of accordionSections) {
+                    if (section.name === lastOpenedSection) {
+                        section.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                        break;
+                    }
+                }
+            }, 100);
+        }
     }
 
     resetLocalFilters() {

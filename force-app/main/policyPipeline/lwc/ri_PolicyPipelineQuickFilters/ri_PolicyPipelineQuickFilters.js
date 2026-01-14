@@ -32,7 +32,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @track selectedDepartmentPills = [];
     @track selectedLobPills = [];
     
-    @track isMoreFiltersOpen = true;
+    @track isMoreFiltersOpen = false;
     
     static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
 
@@ -511,6 +511,20 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     // House Filter Handler
     handleToggleMoreFilters() {
         this.isMoreFiltersOpen = !this.isMoreFiltersOpen;
+
+        // Auto-scroll to More Filters section when expanded
+        if (this.isMoreFiltersOpen) {
+            // Use setTimeout to ensure DOM has updated after expansion
+            setTimeout(() => {
+                const moreFiltersHeader = this.template.querySelector('.more-filters-header');
+                if (moreFiltersHeader) {
+                    moreFiltersHeader.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            }, 100);
+        }
     }
 
     handleHouseChange(event) {

@@ -187,10 +187,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             // Merge filters with priority
             this.filters = this.cacheUtils.mergeFilters(this.filters, crossBrowserFilters);
             
-            // Update active filter sections if we have filters
-            if (this.hasActiveFilters()) {
-                this.activeFilterSections = this.getActiveFilterSections();
-            }
+            // Start with all sections collapsed by default
+            // Only expand sections if filters are already applied
+            this.activeFilterSections = [];
             
         } catch (error) {
             console.error('Error loading persisted filters:', error);
@@ -523,11 +522,10 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             this.filters[key] = filterChanges[key];
         });
         
-        // Update active filter sections if we have filters
-        if (this.hasActiveFilters()) {
-            this.activeFilterSections = this.getActiveFilterSections();
-        }
-        
+        // Don't auto-expand sections when filters change
+        // User can manually expand the sections they want to see
+        this.activeFilterSections = [];
+
         // Persist filters
         this.persistFilters();
         
