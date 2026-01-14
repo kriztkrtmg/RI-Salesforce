@@ -926,9 +926,9 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         if (this.moreFiltersExpanded) {
             // Use setTimeout to ensure DOM has updated after expansion
             setTimeout(() => {
-                const moreFiltersHeading = this.template.querySelector('.more-filters-heading');
-                if (moreFiltersHeading) {
-                    moreFiltersHeading.scrollIntoView({
+                const moreFiltersHeader = this.template.querySelector('.more-filters-header');
+                if (moreFiltersHeader) {
+                    moreFiltersHeader.scrollIntoView({
                         behavior: 'smooth',
                         block: 'start'
                     });

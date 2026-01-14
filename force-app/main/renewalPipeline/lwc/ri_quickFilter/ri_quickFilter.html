@@ -169,23 +169,40 @@
                         </lightning-pill-container>
                     </template>
                 </div>
+            </div>
 
-                <!-- More Filters Content (merged into Quick Filters) -->
-                <div class="heading-left more-filters-heading" onclick={handleMoreFiltersToggle}>
-                    <lightning-icon icon-name={moreFiltersIcon} size="x-small" class="heading-icon arrow-icon"></lightning-icon>
-                    <lightning-icon icon-name="utility:settings" size="x-small" class="heading-icon"></lightning-icon>
-                    <span class="heading-text">MORE FILTERS</span>
-                </div>
-                <template if:true={moreFiltersExpanded}>
-                <!-- Downloadable Carrier -->
-                <div class="filter-group">
-                    <label class="filter-label">Downloadable Carrier</label>
-                    <div class="button-group">
-                        <button type="button" class={downloadableCarrierButtonClassAll} data-value="All" onclick={handleDownloadableCarrierChange}>All</button>
-                        <button type="button" class={downloadableCarrierButtonClassYes} data-value="Yes" onclick={handleDownloadableCarrierChange}>Yes</button>
-                        <button type="button" class={downloadableCarrierButtonClassNo} data-value="No" onclick={handleDownloadableCarrierChange}>No</button>
+            <!-- More Filters Section -->
+            <div class="more-filters-section">
+                <!-- Horizontal Divider -->
+                <div class="horizontal-divider"></div>
+                
+                <div class="more-filters-header" onclick={handleMoreFiltersToggle}>
+                    <div class="heading-left">
+                        <div class="heading-icon">
+                            <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8.25 17.75V13.25H9.75V14.75H15.75V16.25H9.75V17.75H8.25ZM2.25 16.25V14.75H6.75V16.25H2.25ZM5.25 13.25V11.75H2.25V10.25H5.25V8.75H6.75V13.25H5.25ZM8.25 11.75V10.25H15.75V11.75H8.25ZM11.25 8.75V4.25H12.75V5.75H15.75V7.25H12.75V8.75H11.25ZM2.25 7.25V5.75H9.75V7.25H2.25Z" fill="#5A5F70"/>
+                            </svg>
+                        </div>
+                        <span class="heading-text">MORE FILTERS</span>
                     </div>
+                    <lightning-icon 
+                        icon-name={moreFiltersIcon} 
+                        size="x-small" 
+                        class="toggle-icon">
+                    </lightning-icon>
                 </div>
+
+                <template if:true={moreFiltersExpanded}>
+                <div class="more-filters-content">
+                    <!-- Downloadable Carrier -->
+                    <div class="filter-group">
+                        <label class="filter-label">Downloadable Carrier</label>
+                        <div class="button-group">
+                            <button type="button" class={downloadableCarrierButtonClassAll} data-value="All" onclick={handleDownloadableCarrierChange}>All</button>
+                            <button type="button" class={downloadableCarrierButtonClassYes} data-value="Yes" onclick={handleDownloadableCarrierChange}>Yes</button>
+                            <button type="button" class={downloadableCarrierButtonClassNo} data-value="No" onclick={handleDownloadableCarrierChange}>No</button>
+                        </div>
+                    </div>
 
                     <!-- Date Filters -->
                     <div class="date-filters-group">
@@ -394,6 +411,7 @@
                             </button>
                         </div>
                     </div>
+                </div>
                 </template>
             </div>
         </div>
