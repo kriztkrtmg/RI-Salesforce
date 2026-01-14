@@ -816,7 +816,7 @@ export default class Ri_quickFilter extends LightningElement {
     }
 
     get moreFiltersIcon() {
-        return this.moreFiltersExpanded ? 'utility:chevronup' : 'utility:chevrondown';
+        return this.moreFiltersExpanded ? 'utility:chevrondown' : 'utility:chevronup';
     }
 
     // Event handlers
