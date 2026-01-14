@@ -710,8 +710,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const displayStatus = policy?.VRNA__Superseded_By__r?.VRNA__Status__c 
 				|| 'No Renewal Shell';
 			
-			// Date: Superseding Effective Date (VRNA__Effective_Date__c) with "Effective In" logic
-			const effectiveDate = policy?.VRNA__Effective_Date__c;
+			// Date: Superseding Effective Date (VRNA__Superseded_By__r.VRNA__Effective_Date__c) with "Effective In" logic
+			const effectiveDate = policy?.VRNA__Superseded_By__r?.VRNA__Effective_Date__c;
 			const displayDate = effectiveDate 
 				? this.formatStatusDate(effectiveDate, displayStatus)
 				: '';
@@ -723,6 +723,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			// Policy/Account Name: From Expiring Policy details (current policy record)
 			const expiringPolicyName = policy?.VRNA__Policy_Type__c || '';
 			const expiringAccountName = policy?.VRNA__Account__r?.Name || '';
+			const expiringPolicyExpirationDate = policy?.VRNA__Expiration_Date__c 
+				? this.formatDate(policy.VRNA__Expiration_Date__c)
+				: '';
 			
 			// Policy Number/Carrier: From Expiring Policy details (current policy record)
 			const expiringPolicyNumber = policy?.VRNA__Policy_Number__c || '';
@@ -757,7 +760,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 					: '',
 				accountName: expiringAccountName,
 				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
-				policyType: expiringPolicyName,
+				policyType: expiringPolicyExpirationDate 
+					? `${expiringPolicyName} - ${expiringPolicyExpirationDate}`
+					: expiringPolicyName,
 				policyStatus: displayStatus,
 				carrierName: expiringBillingCarrierName,
 				carrierLink: carrierPortalUrl,
