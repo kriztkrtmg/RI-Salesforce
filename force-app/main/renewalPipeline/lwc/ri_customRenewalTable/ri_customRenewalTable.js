@@ -89,6 +89,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 trendingIconClass: this.getTrendingIconClass(policy.premiumIncrease),
                 isTrendingUp: this.getIsTrendingUp(policy.premiumIncrease),
                 stageClass: this.getStageClass(status),
+                statusColor: this.getStatusColor(status),
                 payMode: getDisplayValue(policy.payMode || ''),
                 hasSupersededPolicy: hasSupersededPolicy,
                 // Links
@@ -99,6 +100,25 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             };
         });
     }
+
+    // Status color mapping
+    statusColorMap = {
+        'Renewal Prep': { background: '#DEF9F3', color: '#065F46' },
+        'No Renewal Shell': { background: '#F3F4F6', color: '#6B7280' },
+        'Policy Review': { background: '#DBEAFE', color: '#1E40AF' },
+        'Cancelled': { background: '#FEE2E2', color: '#991B1B' },
+        'Quoting': { background: '#EDE9FE', color: '#7C3AED' },
+        'Submission To Carrier': { background: '#FED7AA', color: '#EA580C' },
+        'Proposal': { background: '#FEF3C7', color: '#CA8A04' },
+        'Pending': { background: '#CFFAFE', color: '#0891B2' },
+        'Lost': { background: '#FEE2E2', color: '#DC2626' },
+        'Non-Renewed': { background: '#F3E8FF', color: '#9333EA' },
+        'Renewal': { background: '#D1FAE5', color: '#059669' },
+        'Written (Sold)': { background: '#D1FAE5', color: '#10B981' },
+        'Not Written (Not Sold)': { background: '#FEE2E2', color: '#EF4444' },
+        'Flat Cancelled': { background: '#FED7AA', color: '#F97316' },
+        'Expired': { background: '#FEE2E2', color: '#991B1B' }
+    };
 
     getStageClass(status) {
         if (!status) {
@@ -124,6 +144,11 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         };
         
         return statusMap[status] || 'stage-badge stage-default';
+    }
+
+    getStatusColor(status) {
+        const color = this.statusColorMap[status]?.color || '#5A5F70';
+        return `color: ${color}`;
     }
 
     getPremiumIncreaseClass(premiumIncrease) {
