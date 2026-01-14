@@ -4,43 +4,16 @@
         <div class="header-top-row">
             <!-- Left: Icon and Policy Info -->
             <div class="policy-info-section">
-                <!-- Policy Icon -->
                 <div class="policy-icon">
                     <lightning-icon icon-name={policyIconName} size="large"></lightning-icon>
                 </div>
 
-                <!-- Policy Details -->
                 <div class="policy-details">
                     <div class="policy-title-row">
                         <h1 class="policy-title">
                             <a href={policyUrl} target="_blank" rel="noopener noreferrer"
                                 class="policy-title-link">{policyType}</a>
                         </h1>
-                        <!-- Policy Dropdown - Commented out for now, will be picked up later -->
-                        <!-- <div class="policy-dropdown">
-                            <lightning-button-icon 
-                                icon-name="utility:down" 
-                                variant="bare" 
-                                alternative-text="Show policies"
-                                onclick={togglePolicyDropdown}>
-                            </lightning-button-icon>
-                            
-                            <template if:true={isPolicyDropdownOpen}>
-                                <div class="policy-dropdown-menu">
-                                    <div class="policy-dropdown-header">Written Policies</div>
-                                    <template if:true={hasWrittenPolicies}>
-                                        <template for:each={writtenPolicies} for:item="policy">
-                                            <a key={policy.Id} href={policy.url} class="policy-dropdown-item">
-                                                {policy.Name}
-                                            </a>
-                                        </template>
-                                    </template>
-                                    <template if:false={hasWrittenPolicies}>
-                                        <div class="policy-dropdown-empty">No written policies found</div>
-                                    </template>
-                                </div>
-                            </template>
-                        </div> -->
                     </div>
                     <div class="policy-meta">
                         <span class="status-badge" style={statusBadgeStyle}>{status}</span>
@@ -51,224 +24,170 @@
 
             <!-- Right: Action Buttons -->
             <div class="action-buttons">
-                <!-- ========== PROSPECTIVE BUTTONS (in order) ========== -->
-                <!-- Pre-Qual: Send Intake Form (Auto, Home, Trucking), Start Quoting, Won, Lost -->
-                <!-- Quoting: Start Quoting, Send Proposal, Won, Lost -->
-                <!-- Submission to Carrier(s): Start Quoting, Send Proposal, Won, Lost -->
-                <!-- Proposal: Send Proposal, Start Quoting, Won, Lost -->
-                <!-- Pending: Request Document, Insert Billing (Conditional), Won, Lost -->
-                <!-- Not Written (Not Sold): Set X-Date -->
-
-                <!-- 1. Send Intake Form (Pre-Qual only, Auto/Home/Trucking) -->
-                <template if:true={showSendIntakeForm}>
+                <!-- ========== PROSPECTIVE BUTTONS ========== -->
+                <!-- Send Intake Form (Pre-Qual only, Auto/Home/Trucking) -->
+                <template lwc:if={showSendIntakeForm}>
                     <button class={sendIntakeFormClass} onclick={handleSendIntakeForm}>
                         Send Intake Form
                     </button>
                 </template>
 
-                <!-- 2. Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s)) - Primary in Quoting and Submission stages -->
-                <template if:true={showStartQuoting}>
-                    <template if:false={isProposalStage}>
-                        <button class={startQuotingClass} onclick={handleStartQuoting}>
-                            Start Quoting
-                        </button>
-                    </template>
+                <!-- Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s), Proposal) -->
+                <template lwc:if={showStartQuotingNonProposal}>
+                    <button class={startQuotingClass} onclick={handleStartQuoting}>
+                        Start Quoting
+                    </button>
                 </template>
 
-                <!-- 3. Send Proposal (Quoting, Submission to Carrier(s)) - Secondary in Quoting and Submission stages -->
-                <template if:true={showSendProposal}>
-                    <template if:false={isProposalStage}>
-                        <button class={sendProposalClass} onclick={handleSendProposal}>
-                            Send Proposal
-                        </button>
-                    </template>
+                <!-- Send Proposal (Quoting, Submission to Carrier(s) - non-Proposal stage) -->
+                <template lwc:if={showSendProposalNonProposal}>
+                    <button class={sendProposalClass} onclick={handleSendProposal}>
+                        Send Proposal
+                    </button>
                 </template>
 
-                <!-- 4. Send Proposal (Proposal stage) - Primary in Proposal stage -->
-                <template if:true={showSendProposal}>
-                    <template if:true={isProposalStage}>
-                        <button class={sendProposalClass} onclick={handleSendProposal}>
-                            Send Proposal
-                        </button>
-                    </template>
+                <!-- Send Proposal (Proposal stage - primary) -->
+                <template lwc:if={showSendProposalProposalStage}>
+                    <button class={sendProposalClass} onclick={handleSendProposal}>
+                        Send Proposal
+                    </button>
                 </template>
 
-                <!-- 5. Start Quoting (Proposal stage) - Secondary in Proposal stage -->
-                <template if:true={showStartQuoting}>
-                    <template if:true={isProposalStage}>
-                        <button class={startQuotingClass} onclick={handleStartQuoting}>
-                            Start Quoting
-                        </button>
-                    </template>
+                <!-- Start Quoting (Proposal stage - secondary) -->
+                <template lwc:if={showStartQuotingProposalStage}>
+                    <button class={startQuotingClass} onclick={handleStartQuoting}>
+                        Start Quoting
+                    </button>
                 </template>
 
-                <!-- 6. Request Document (Pending only for Prospective) -->
-                <template if:true={showRequestDocument}>
-                    <template if:true={isProspective}>
-                        <button class={requestDocumentClass} onclick={handleRequestDocument}>
-                            Request Document
-                        </button>
-                    </template>
+                <!-- Request Document (Pending - Prospective) -->
+                <template lwc:if={showRequestDocumentProspective}>
+                    <button class={requestDocumentClass} onclick={handleRequestDocument}>
+                        Request Document
+                    </button>
                 </template>
 
-                <!-- 7. Insert Billing (Pending only, conditional on Billing Type = Agency) -->
-                <template if:true={showInsertBillingPrimary}>
+                <!-- Insert Billing (Pending, conditional on Billing Type = Agency) -->
+                <template lwc:if={showInsertBillingPrimary}>
                     <button class={insertBillingClass} onclick={handleInsertBilling}>
                         Insert Billing
                     </button>
                 </template>
 
-                <!-- 8. Set X-Date (Not Written (Not Sold) only) -->
-                <template if:true={showSetXDate}>
+                <!-- Set X-Date (Not Written (Not Sold) only) -->
+                <template lwc:if={showSetXDate}>
                     <button class={setXDateClass} onclick={handleSetXDate}>Set X - Date</button>
                 </template>
 
-                <!-- 9. Won / Lost Group (Pre-Qual, Quoting, Submission to Carrier(s), Proposal, Pending) -->
-                <template if:true={showWonLostGroup}>
+                <!-- Won / Lost Group (Prospective stages) -->
+                <template lwc:if={showWonLostGroup}>
                     <div class="button-group">
-                        <template if:true={showWon}>
+                        <template lwc:if={showWon}>
                             <button class={wonButtonClass} onclick={handleWon}>
                                 {wonButtonLabel}
                             </button>
                         </template>
-
-                        <template if:true={showLost}>
+                        <template lwc:if={showLost}>
                             <button class={lostButtonClass} onclick={handleLost}>Lost</button>
                         </template>
                     </div>
                 </template>
 
-                <!-- ========== WRITTEN BUTTONS (in order) ========== -->
-                <template if:true={isWritten}>
-                    <!-- Primary Button: Renew -->
-                    <template if:true={isRenewPolicyPrimary}>
+                <!-- ========== WRITTEN BUTTONS ========== -->
+                <template lwc:if={isWritten}>
+                    <!-- Primary: Renew -->
+                    <template lwc:if={isRenewPolicyPrimary}>
                         <button class={renewPolicyClass} onclick={handleRenewPolicy}>
                             Renew
                         </button>
                     </template>
 
-                    <!-- Primary Button: Reinstate -->
-                    <template if:true={isReinstatePrimary}>
+                    <!-- Primary: Reinstate -->
+                    <template lwc:if={isReinstatePrimary}>
                         <button class={reinstateButtonClass} onclick={handleReinstate}>
                             Reinstate
                         </button>
                     </template>
 
-                    <!-- Primary Button: Remarket -->
-                    <template if:true={isRemarketPrimary}>
+                    <!-- Primary: Remarket -->
+                    <template lwc:if={isRemarketPrimary}>
                         <button class={remarketClass} onclick={handleRemarket}>Remarket</button>
                     </template>
 
-                    <!-- Secondary Buttons: Always wrap in button-group for consistent styling -->
-                    <template if:true={showCancelAsSecondary}>
+                    <!-- Secondary Buttons Group -->
+                    <template lwc:if={hasWrittenSecondaryButtons}>
                         <div class="button-group">
-                            <button class="btn-secondary-left" onclick={handleCancel}>
-                                Cancel
-                            </button>
-
-                            <template if:true={showRemarketAsSecondary}>
+                            <template lwc:if={showCancelAsSecondary}>
+                                <button class="btn-secondary-left" onclick={handleCancel}>
+                                    Cancel
+                                </button>
+                            </template>
+                            <template lwc:if={showRemarketAsSecondary}>
                                 <button class="btn-secondary-left" onclick={handleRemarket}>
                                     Remarket
                                 </button>
                             </template>
-
-                            <template if:true={showPolicyChangeAsSecondary}>
+                            <template lwc:if={showPolicyChangeAsSecondary}>
                                 <button class="btn-secondary-right" onclick={handlePolicyChange}>
                                     Policy Change
                                 </button>
                             </template>
                         </div>
                     </template>
-
-                    <template if:false={showCancelAsSecondary}>
-                        <template if:true={showRemarketAsSecondary}>
-                            <div class="button-group">
-                                <button class="btn-secondary-left" onclick={handleRemarket}>
-                                    Remarket
-                                </button>
-
-                                <template if:true={showPolicyChangeAsSecondary}>
-                                    <button class="btn-secondary-right" onclick={handlePolicyChange}>
-                                        Policy Change
-                                    </button>
-                                </template>
-                            </div>
-                        </template>
-
-                        <template if:false={showRemarketAsSecondary}>
-                            <template if:true={showPolicyChangeAsSecondary}>
-                                <div class="button-group">
-                                    <button class="btn-secondary-left" onclick={handlePolicyChange}>
-                                        Policy Change
-                                    </button>
-                                </div>
-                            </template>
-                        </template>
-                    </template>
                 </template>
 
-                <!-- ========== REMARKET BUTTONS (in order) ========== -->
-                <!-- Renewal Prep: Quote Assist, Carrier Login, Mark as Renewed, Lost -->
-                <!-- Policy Review: Quote Assist, Review Renewal, Mark as Renewed, Lost -->
-                <!-- Quoting: Quote Assist, Send Proposal, Mark as Renewed, Lost -->
-                <!-- Submission to Carrier(s): Quote Assist, Send Proposal, Mark as Renewed, Lost -->
-                <!-- Proposal: Quote Assist, Send Proposal, Mark as Renewed, Lost -->
-                <!-- Pending: Request Document, Insert Billing, Mark as Renewed, Lost -->
-
-                <!-- 1. Quote Assist (Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal) -->
-                <template if:true={showQuoteAssistPrimary}>
+                <!-- ========== REMARKET BUTTONS ========== -->
+                <!-- Quote Assist (Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal) -->
+                <template lwc:if={showQuoteAssistPrimary}>
                     <button class={quoteAssistClass} onclick={handleQuoteAssist}>
                         Quote Assist
                     </button>
                 </template>
 
-                <!-- 2. Carrier Login (Renewal Prep only, if carrier and portal URL exist) -->
-                <template if:true={showCarrierLogin}>
+                <!-- Carrier Login (Renewal Prep only) -->
+                <template lwc:if={showCarrierLogin}>
                     <button class={carrierLoginClass} onclick={handleCarrierLogin}>
                         Carrier Login
                     </button>
                 </template>
 
-                <!-- 3. Review Renewal (Policy Review only) -->
-                <template if:true={showReviewRenewal}>
+                <!-- Review Renewal (Policy Review only) -->
+                <template lwc:if={showReviewRenewal}>
                     <button class={reviewRenewalClass} onclick={handleReviewRenewal}>
                         Review Renewal
                     </button>
                 </template>
 
-                <!-- 4. Send Proposal (Quoting, Submission to Carrier(s), Proposal) -->
-                <template if:true={showSendProposalRemarketPrimary}>
+                <!-- Send Proposal (Remarket - Quoting, Submission to Carrier(s), Proposal) -->
+                <template lwc:if={showSendProposalRemarketPrimary}>
                     <button class={sendProposalClass} onclick={handleSendProposal}>
                         Send Proposal
                     </button>
                 </template>
 
-                <!-- 5. Request Document (Pending only for Remarket) -->
-                <template if:true={showRequestDocument}>
-                    <template if:true={isRemarket}>
-                        <button class={requestDocumentClass} onclick={handleRequestDocument}>
-                            Request Document
-                        </button>
-                    </template>
+                <!-- Request Document (Pending - Remarket) -->
+                <template lwc:if={showRequestDocumentRemarket}>
+                    <button class={requestDocumentClass} onclick={handleRequestDocument}>
+                        Request Document
+                    </button>
                 </template>
 
-                <!-- 6. Insert Billing (Pending only) -->
-                <template if:true={showInsertBillingRemarket}>
+                <!-- Insert Billing (Remarket Pending) -->
+                <template lwc:if={showInsertBillingRemarket}>
                     <button class={insertBillingClass} onclick={handleInsertBilling}>
                         Insert Billing
                     </button>
                 </template>
 
-                <!-- 7. Mark as Renewed / Lost Group (Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal, Pending) -->
-                <template if:true={showRemarketWonLostGroup}>
+                <!-- Mark as Renewed / Lost Group (Remarket) -->
+                <template lwc:if={showRemarketWonLostGroup}>
                     <div class="button-group">
-                        <template if:true={showMarkAsRenewed}>
+                        <template lwc:if={showMarkAsRenewed}>
                             <button class={markAsRenewedButtonClass} onclick={handleMarkAsRenewed}>
                                 Mark as Renewed
                             </button>
                         </template>
-
-                        <template if:true={showLost}>
+                        <template lwc:if={showLost}>
                             <button class={lostButtonClass} onclick={handleLost}>Lost</button>
                         </template>
                     </div>
@@ -281,62 +200,56 @@
                         <lightning-icon icon-name="utility:down" size="xx-small"></lightning-icon>
                     </button>
 
-                    <!-- Custom Dropdown Menu -->
-                    <template if:true={isDropdownOpen}>
+                    <template lwc:if={isDropdownOpen}>
                         <div class="dropdown-menu">
-                            <!-- ========== PROSPECTIVE MORE ACTIONS ========== -->
-                            <template if:true={showQuoteAssistDropdown}>
+                            <!-- Prospective More Actions -->
+                            <template lwc:if={showQuoteAssistDropdown}>
                                 <button class="dropdown-item" onclick={handleQuoteAssist}>
                                     Quote Assist
                                 </button>
                             </template>
-
-                            <template if:true={showSendProposalDropdown}>
+                            <template lwc:if={showSendProposalDropdown}>
                                 <button class="dropdown-item" onclick={handleSendProposal}>
                                     Send Proposal
                                 </button>
                             </template>
 
-                            <!-- ========== WRITTEN MORE ACTIONS ========== -->
-                            <template if:true={showInsertBillingDropdown}>
+                            <!-- Written More Actions -->
+                            <template lwc:if={showInsertBillingDropdown}>
                                 <button class="dropdown-item" onclick={handleInsertBilling}>
                                     Insert Billings
                                 </button>
                             </template>
-
-                            <template if:true={showCreateComplianceTask}>
+                            <template lwc:if={showCreateComplianceTask}>
                                 <button class="dropdown-item" onclick={handleCreateComplianceTask}>
                                     Create Compliance Task
                                 </button>
                             </template>
-
-                            <template if:true={showClaimPolicy}>
+                            <template lwc:if={showClaimPolicy}>
                                 <button class="dropdown-item" onclick={handleClaimPolicy}>
                                     Claim this Policy
                                 </button>
                             </template>
 
-                            <!-- ========== REMARKET MORE ACTIONS ========== -->
-                            <template if:true={showRenewalPrepFormDropdown}>
+                            <!-- Remarket More Actions -->
+                            <template lwc:if={showRenewalPrepFormDropdown}>
                                 <button class="dropdown-item" onclick={handleRenewalPrepForm}>
                                     Renewal Prep Form
                                 </button>
                             </template>
 
-                            <!-- ========== COMMON ACTIONS ========== -->
-                            <template if:true={showAcordApplication}>
+                            <!-- Common Actions -->
+                            <template lwc:if={showAcordApplication}>
                                 <button class="dropdown-item" onclick={handleAcordApplication}>
                                     ACORD Application
                                 </button>
                             </template>
-
-                            <template if:true={showAcordCancellation}>
+                            <template lwc:if={showAcordCancellation}>
                                 <button class="dropdown-item" onclick={handleAcordCancellation}>
                                     ACORD Cancellation
                                 </button>
                             </template>
-
-                            <template if:true={showDelete}>
+                            <template lwc:if={showDelete}>
                                 <button class="dropdown-item" onclick={handleDelete}>
                                     Delete
                                 </button>
@@ -349,64 +262,45 @@
 
         <!-- Bottom Row: Account Details -->
         <div class="detail-row">
-            <!-- Dashboard View: Show Account Name, Owner, Issuing Carrier, Risk State, Days to Active -->
-            <template if:true={isDashboardView}>
-                <div class="detail-item">
-                    <div class="detail-label">Account Name</div>
-                    <div class="detail-value">
-                        <lightning-icon icon-name="utility:call" size="x-small" onclick={handleCallClick}
-                            class="clickable-icon"></lightning-icon>
-                        <lightning-icon icon-name="utility:email" size="x-small" onclick={handleEmailClick}
-                            class="clickable-icon"></lightning-icon>
-                        <a href={accountUrl}>{accountName}</a>
-                    </div>
+            <!-- Account Name (shared) -->
+            <div class="detail-item">
+                <div class="detail-label">Account Name</div>
+                <div class="detail-value">
+                    <lightning-icon icon-name="utility:call" size="x-small" onclick={handleCallClick}
+                        class="clickable-icon"></lightning-icon>
+                    <lightning-icon icon-name="utility:email" size="x-small" onclick={handleEmailClick}
+                        class="clickable-icon"></lightning-icon>
+                    <a href={accountUrl}>{accountName}</a>
                 </div>
+            </div>
 
-                <div class="detail-item">
-                    <div class="detail-label">Account Owner</div>
-                    <div class="detail-value">
-                        <lightning-avatar size="small" initials={ownerInitials}></lightning-avatar>
-                        <span>{accountOwner}</span>
-                    </div>
+            <!-- Account Owner (shared) -->
+            <div class="detail-item">
+                <div class="detail-label">Account Owner</div>
+                <div class="detail-value">
+                    <lightning-avatar size="small" initials={ownerInitials}></lightning-avatar>
+                    <span>{accountOwner}</span>
                 </div>
+            </div>
 
+            <!-- Dashboard View specific fields -->
+            <template lwc:if={isDashboardView}>
                 <div class="detail-item">
                     <div class="detail-label">Issuing Carrier</div>
                     <div class="detail-value">{issuingCarrier}</div>
                 </div>
-
                 <div class="detail-item">
                     <div class="detail-label">Risk State</div>
                     <div class="detail-value">{riskState}</div>
                 </div>
-
                 <div class="detail-item">
                     <div class="detail-label">Effective From</div>
                     <div class="detail-value">{formattedEffectiveFrom}</div>
                 </div>
             </template>
 
-            <!-- Normal View: Show default fields -->
-            <template if:false={isDashboardView}>
-                <div class="detail-item">
-                    <div class="detail-label">Account Name</div>
-                    <div class="detail-value">
-                        <lightning-icon icon-name="utility:call" size="x-small" onclick={handleCallClick}
-                            class="clickable-icon"></lightning-icon>
-                        <lightning-icon icon-name="utility:email" size="x-small" onclick={handleEmailClick}
-                            class="clickable-icon"></lightning-icon>
-                        <a href={accountUrl}>{accountName}</a>
-                    </div>
-                </div>
-
-                <div class="detail-item">
-                    <div class="detail-label">Account Owner</div>
-                    <div class="detail-value">
-                        <lightning-avatar size="small" initials={ownerInitials}></lightning-avatar>
-                        <span>{accountOwner}</span>
-                    </div>
-                </div>
-
+            <!-- Normal View specific fields -->
+            <template lwc:if={isNormalView}>
                 <div class="detail-item">
                     <div class="detail-label">Account Tier</div>
                     <div class="detail-value">
@@ -414,87 +308,84 @@
                         <span class="tier-value">{tier}</span>
                     </div>
                 </div>
-
                 <div class="detail-item">
                     <div class="detail-label">Policy Type</div>
                     <div class="detail-value">{recordType}</div>
                 </div>
-
                 <div class="detail-item">
                     <div class="detail-label">Lead Source</div>
                     <div class="detail-value">
-                        <template if:false={isReferralPartner}>{leadSource}</template>
-                        <template if:true={isReferralPartner}>
+                        <template lwc:if={isReferralPartner}>
                             Partner:
                             <a href={partnerUrl} class="partner-link">{partnerName}</a>
                         </template>
+                        <template lwc:else>{leadSource}</template>
                     </div>
                 </div>
             </template>
 
-            <!-- Customer Since (if account has at least one written policy) -->
-            <template if:true={showCustomerSinceProspective}>
+            <!-- Customer Since (Dashboard - if account has written policy) -->
+            <template lwc:if={showCustomerSinceProspective}>
                 <div class="detail-item">
                     <div class="detail-label">Customer Since</div>
                     <div class="detail-value">{customerSinceProspective}</div>
                 </div>
             </template>
 
-            <!-- Additional fields only shown in normal view (not dashboard) -->
-            <template if:false={isDashboardView}>
+            <!-- Normal View: Record Type specific fields -->
+            <template lwc:if={isNormalView}>
                 <!-- Prospective Record Type Fields -->
-                <template if:true={isProspective}>
-                    <!-- Account Creation Date (if no effective date) -->
-                    <template if:true={showAccountCreationDate}>
+                <template lwc:if={isProspective}>
+                    <template lwc:if={showCustomerSinceInAccountCreationSection}>
+                        <div class="detail-item">
+                            <div class="detail-label">Customer Since</div>
+                            <div class="detail-value">{customerSinceProspective}</div>
+                        </div>
+                    </template>
+                    <template lwc:if={showAccountCreationDate}>
                         <div class="detail-item">
                             <div class="detail-label">Account Creation Date</div>
                             <div class="detail-value">{accountCreationDate}</div>
                         </div>
                     </template>
-
-                    <!-- Days to Effective (if effective date exists) -->
-                    <template if:true={showDaysToEffective}>
+                    <template lwc:if={showDaysToEffective}>
                         <div class="detail-item">
                             <div class="detail-label">Days to Effective</div>
                             <div class="detail-value">{formattedDaysToEffective}</div>
                         </div>
                     </template>
-
-                    <!-- Days to Next Follow-Up (if status is Not Written (Not Sold)) -->
-                    <template if:true={showDaysToNextFollowUp}>
+                    <template lwc:if={showDaysToNextFollowUp}>
                         <div class="detail-item">
                             <div class="detail-label">Days to Next Follow-Up</div>
                             <div class="detail-value">{formattedDaysToNextFollowUp}</div>
                         </div>
                     </template>
-
-                    <!-- Target Premium / Account Value -->
                     <div class="detail-item">
                         <div class="detail-label">Target Premium | Acc. Value</div>
                         <div class="detail-value premium-value">{targetPremiumDisplay}</div>
                     </div>
-
                 </template>
 
                 <!-- Remarket Record Type Fields -->
-                <template if:true={isRemarket}>
-                    <!-- Customer Since -->
-                    <template if:true={showCustomerSinceRemarket}>
+                <template lwc:if={isRemarket}>
+                    <template lwc:if={showCustomerSinceRemarket}>
                         <div class="detail-item">
                             <div class="detail-label">Customer Since</div>
                             <div class="detail-value">{customerSinceRemarket}</div>
                         </div>
                     </template>
-
-                    <!-- Days to Expire (based on prior expired policy) -->
-                    <template if:true={showDaysToExpireRemarket}>
+                    <template lwc:if={showDaysToExpireRemarket}>
                         <div class="detail-item">
                             <div class="detail-label">Days to Expire</div>
                             <div class="detail-value">{formattedDaysToExpireRemarket}</div>
                         </div>
                     </template>
-
-                    <!-- Target Premium | Account Value -->
+                    <template lwc:if={showDaysToNextFollowUp}>
+                        <div class="detail-item">
+                            <div class="detail-label">Days to Next Follow-Up</div>
+                            <div class="detail-value">{formattedDaysToNextFollowUp}</div>
+                        </div>
+                    </template>
                     <div class="detail-item">
                         <div class="detail-label">Target Premium | Acc. Value</div>
                         <div class="detail-value premium-value">{targetPremiumDisplay}</div>
@@ -502,40 +393,31 @@
                 </template>
 
                 <!-- Written Record Type Fields -->
-                <template if:true={isWritten}>
-                    <!-- Customer Since -->
-                    <template if:true={customerSince}>
+                <template lwc:if={isWritten}>
+                    <template lwc:if={customerSince}>
                         <div class="detail-item">
                             <div class="detail-label">Customer Since</div>
                             <div class="detail-value">{customerSince}</div>
                         </div>
                     </template>
-
-                    <!-- Days to Expire (if status not in cancellation statuses) -->
-                    <template if:true={showDaysToExpireWritten}>
+                    <template lwc:if={showDaysToExpireWritten}>
                         <div class="detail-item">
                             <div class="detail-label">Days to Expire</div>
                             <div class={expiredTextClass}>{formattedDaysToExpireWritten}</div>
                         </div>
                     </template>
-
-                    <!-- Days to Cancel (if status is Pending Cancellation) -->
-                    <template if:true={showDaysToCancel}>
+                    <template lwc:if={showDaysToCancel}>
                         <div class="detail-item">
                             <div class="detail-label">Days to Cancel</div>
                             <div class="detail-value">{formattedDaysToCancel}</div>
                         </div>
                     </template>
-
-                    <!-- Days Since Cancellation (if status is Cancelled or Flat Cancelled) -->
-                    <template if:true={showDaysSinceCancellation}>
+                    <template lwc:if={showDaysSinceCancellation}>
                         <div class="detail-item">
                             <div class="detail-label">Days Since Cancellation</div>
                             <div class="detail-value">{formattedDaysSinceCancellation}</div>
                         </div>
                     </template>
-
-                    <!-- Initial Premium Amount / Account Value -->
                     <div class="detail-item">
                         <div class="detail-label">Initial Premium Amount | Acc. Value</div>
                         <div class="detail-value premium-value">{initialPremiumDisplay}</div>
@@ -545,6 +427,7 @@
         </div>
     </div>
 
+    <!-- ========== MODALS ========== -->
     <!-- Call Modal -->
     <c-popup-modal is-open={isCallModalOpen} onclosemodal={handleCloseCallModal} size="medium">
         <div class="slds-p-around_medium">
@@ -586,11 +469,11 @@
     <c-popup-modal is-open={isSubmitPolicyModalOpen} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
         <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
             style="overflow-y: auto; max-height: calc(100vh - 4rem); height: 100%">
-            <template if:true={accountId}>
+            <template lwc:if={accountId}>
                 <c-ri-_-quick-_-submission account-id={accountId} policy-id={recordId} is-in-modal
                     onsubmissioncomplete={handleSubmitPolicy}></c-ri-_-quick-_-submission>
             </template>
-            <template if:false={accountId}>
+            <template lwc:else>
                 <div class="slds-p-around_large">
                     <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
                 </div>
@@ -598,7 +481,7 @@
         </div>
     </c-popup-modal>
 
-    <!-- Renew Policy Modal (for Remarket record types) -->
+    <!-- Renew Policy Modal -->
     <c-popup-modal is-open={isRenewPolicyModalOpen} onclosemodal={handleCloseRenewPolicyModal} size="large">
         <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
             style="overflow-y: auto">
@@ -615,20 +498,20 @@
         </div>
     </c-popup-modal>
 
-    <!-- Renewal Prep Form Modal (for Remarket record types) -->
+    <!-- Renewal Prep Form Modal -->
     <c-popup-modal is-open={isRenewalPrepFormModalOpen} onclosemodal={handleCloseRenewalPrepFormModal} size="large">
         <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
             style="overflow-y: auto; max-height: calc(100vh - 4rem)">
             <div class="slds-text-align_center slds-m-bottom_medium">
                 <h2 class="slds-text-heading_large slds-text-color_default">
-                    <template if:true={isReviewRenewalMode}>Review Renewal</template>
-                    <template if:false={isReviewRenewalMode}>Renewal Preparation</template>
+                    <template lwc:if={isReviewRenewalMode}>Review Renewal</template>
+                    <template lwc:else>Renewal Preparation</template>
                 </h2>
                 <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
-                    <template if:true={isReviewRenewalMode}>
+                    <template lwc:if={isReviewRenewalMode}>
                         Review the renewal preparation form
                     </template>
-                    <template if:false={isReviewRenewalMode}>
+                    <template lwc:else>
                         Complete the renewal preparation form
                     </template>
                 </p>
@@ -638,7 +521,7 @@
         </div>
     </c-popup-modal>
 
-    <!-- Request Document Modal (for Prospective and Remarket Pending status) -->
+    <!-- Request Document Modal -->
     <c-popup-modal is-open={isRequestDocumentModalOpen} onclosemodal={handleCloseRequestDocumentModal} size="large">
         <div class="slds-p-around_medium">
             <c-ri_document-request-page record-id={recordId} parent-type="Policy"
@@ -647,11 +530,11 @@
         </div>
     </c-popup-modal>
 
-    <!-- Set X-Date Modal (for Not Written (Not Sold) status) -->
+    <!-- Set X-Date Modal -->
     <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small"
         disable-close={isSetXDateLoading}>
         <div class="slds-p-around_medium set-x-date-modal-container">
-            <template if:true={isSetXDateLoading}>
+            <template lwc:if={isSetXDateLoading}>
                 <div class="loading-overlay">
                     <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
                 </div>
@@ -663,8 +546,8 @@
                 </p>
             </div>
             <div class="slds-form-element slds-m-top_medium">
-                <lightning-input type="date" label="Next X-Date" value={nextXDateValue} onchange={handleXDateChange}
-                    required disabled={isSetXDateLoading}></lightning-input>
+                <lightning-input type="date" label="Next X-Date" value={nextXDateValue} min={minDate}
+                    onchange={handleXDateChange} required disabled={isSetXDateLoading}></lightning-input>
             </div>
             <div class="slds-m-top_large slds-text-align_right">
                 <lightning-button variant="neutral" label="Cancel" onclick={handleCloseSetXDateModal}
@@ -674,19 +557,4 @@
             </div>
         </div>
     </c-popup-modal>
-
-    <!-- Issue Documents Modal - Commented out -->
-    <!-- <c-popup-modal is-open={isIssueDocumentsModalOpen} onclosemodal={handleCloseIssueDocumentsModal} size="xlarge">
-        <div class="slds-modal__content slds-p-around_medium" style="overflow-y: auto; max-height: calc(100vh - 4rem);">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Issue Documents</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Manage and issue documents for this policy</p>
-            </div>
-            <c-ri_document-manager 
-                record-id={recordId}
-                object-api-name="VRNA__Policy__c"
-                is-in-modal="true">
-            </c-ri_document-manager>
-        </div>
-    </c-popup-modal> -->
 </template>
