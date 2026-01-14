@@ -1,0 +1,204 @@
+<!--
+  @description Custom Cancellation Table Component
+  @author Renegade
+  @group Cancellation Pipeline
+-->
+<template>
+    <div class="custom-table-container">
+        <!-- Loading Spinner -->
+        <template if:true={loading}>
+            <div class="loading-container">
+                <lightning-spinner alternative-text="Loading policies" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Custom Table -->
+        <template if:false={loading}>
+            <template if:true={hasPolicies}>
+                <div class="table-wrapper">
+                    <!-- Table Header -->
+                    <div class="table-header-row">
+                        <div class="header-cell checkbox-cell">
+                            <span class="header-label">Policy/Account Name</span>
+                        </div>
+                        <div class="header-cell policy-number-cell">
+                            <span class="header-label">Policy Number/Carrier</span>
+                        </div>
+                        <div class="header-cell status-cell">
+                            <span class="header-label">Status</span>
+                        </div>
+                        <div class="header-cell cancellation-cell">
+                            <span class="header-label">Cancelled Date / Reason</span>
+                        </div>
+                        <div class="header-cell premium-cell">
+                            <span class="header-label">Cancelled Premium</span>
+                        </div>
+                        <div class="header-cell producer-cell">
+                            <span class="header-label">Producer/AM</span>
+                        </div>
+                        <div class="header-cell actions-cell">
+                            <span class="header-label">Quick Actions</span>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Table Body Container -->
+                    <div class="table-body-container">
+                        <!-- Table Body -->
+                        <template for:each={formattedPolicies} for:item="policy">
+                            <div class="table-data-row" key={policy.Id}>
+                            <!-- Policy Name + Account Name -->
+                            <div class="data-cell checkbox-cell">
+                                <div class="account-info">
+                                    <div class="policy-name" title={policy.displayPolicyName}>
+                                        <template if:true={policy.policyLink}>
+                                            <a href={policy.policyLink} class="policy-link" target="_blank" rel="noopener noreferrer">{policy.displayPolicyName}</a>
+                                        </template>
+                                        <template if:false={policy.policyLink}>
+                                            <span>{policy.displayPolicyName}</span>
+                                        </template>
+                                    </div>
+                                    <div class="account-company" title={policy.displayAccountName}>
+                                        <template if:true={policy.accountLink}>
+                                            <a href={policy.accountLink} class="account-link" target="_blank" rel="noopener noreferrer">{policy.displayAccountName}</a>
+                                        </template>
+                                        <template if:false={policy.accountLink}>
+                                            <span>{policy.displayAccountName}</span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Policy Number + Carrier -->
+                            <div class="data-cell policy-number-cell">
+                                <div class="policy-info">
+                                    <div class="policy-number-row">
+                                        <span class="policy-number">{policy.displayPolicyNumber}</span>
+                                        <lightning-icon 
+                                            icon-name="utility:copy" 
+                                            size="x-small"
+                                            class="copy-icon"
+                                            data-policy={policy.displayPolicyNumber}
+                                            onclick={handleCopyPolicyNumber}
+                                            title="Copy policy number">
+                                        </lightning-icon>
+                                    </div>
+                                    <a href={policy.displayCarrierLink} target="_blank" class="carrier-link">{policy.displayCarrierName}</a>
+                                </div>
+                            </div>
+
+                            <!-- Status Badge -->
+                            <div class="data-cell status-cell">
+                                <div class="status-wrapper">
+                                    <div class={policy.statusClass} data-status={policy.displayStatus}>
+                                        <span class="status-label" data-status={policy.displayStatus}>
+                                            {policy.displayStatus}
+                                        </span>
+                                    </div>
+                                    <div class="status-time">{policy.statusTimeIndicator}</div>
+                                </div>
+                            </div>
+
+                            <!-- Cancelled Date/Reason -->
+                            <div class="data-cell cancellation-cell">
+                                <div class="cancellation-info">
+                                    <div class="cancellation-date">{policy.displayCancellationDate}</div>
+                                    <div class="cancellation-reason">{policy.displayCancellationReason}</div>
+                                </div>
+                            </div>
+
+                            <!-- Cancelled Premium -->
+                            <div class="data-cell premium-cell">
+                                <span class="premium-amount">{policy.displayCancelledPremium}</span>
+                            </div>
+
+                            <!-- Producer/AM -->
+                            <div class="data-cell producer-cell">
+                                <div class="producer-info">
+                                    <div class="producer-name">{policy.displayPrimaryProducer}</div>
+                                    <div class="am-name">{policy.displayAccountManager}</div>
+                                </div>
+                            </div>
+
+                            <!-- Actions Button or Reinstate/Remarket Buttons -->
+                            <div class="data-cell actions-cell">
+                                <!-- Show Actions button if superseding policy exists -->
+                                <template if:true={policy.hasSupersedingPolicy}>
+                                    <button 
+                                        class="actions-button"
+                                        data-id={policy.Id}
+                                        onclick={handleActions}>
+                                        <lightning-icon 
+                                            icon-name="utility:task" 
+                                            size="x-small"
+                                            class="action-icon">
+                                        </lightning-icon>
+                                        <span>Actions</span>
+                                    </button>
+                                </template>
+
+                                <!-- Show Reinstate/Remarket buttons if no superseding policy -->
+                                <template if:false={policy.hasSupersedingPolicy}>
+                                    <div class="quick-action-button-group">
+                                        <button 
+                                            class="quick-action-button quick-action-button-left"
+                                            data-id={policy.Id}
+                                            onclick={handleReinstate}>
+                                            Reinstate
+                                        </button>
+                                        <button 
+                                            class="quick-action-button quick-action-button-right"
+                                            data-id={policy.Id}
+                                            onclick={handleRemarket}>
+                                            Remarket
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container">
+                        <div class="pagination-left">
+                            <span class="showing-text">Showing {startRecord} to {endRecord} of {totalCount}</span>
+                        </div>
+                        <div class="pagination-right">
+                            <button 
+                                class="pagination-button pagination-button-previous"
+                                onclick={handlePreviousPage}
+                                disabled={disablePrevious}>
+                                <span class="pagination-label">Previous</span>
+                            </button>
+                            <button 
+                                class="pagination-button pagination-button-info"
+                                disabled>
+                                <span class="pagination-label">{pageNumber} of {totalPages}</span>
+                            </button>
+                            <button 
+                                class="pagination-button pagination-button-next"
+                                onclick={handleNextPage}
+                                disabled={disableNext}>
+                                <span class="pagination-label">Next</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- No Data Message -->
+            <template if:false={hasPolicies}>
+                <div class="no-data-message">
+                    <p>No policies found matching the current filters.</p>
+                </div>
+            </template>
+        </template>
+    </div>
+
+    <!-- Policy Drawer -->
+    <c-ri-_superseded-policy-drawer
+        policy-id={supersededPolicyId}
+        onclose={handleCloseDrawer}>
+    </c-ri-_superseded-policy-drawer>
+</template>
+

@@ -1,49 +1,63 @@
 /**
- * @description       : 
- * @author            : Sumee
- * @group             : 
- * @last modified on  : 08-04-2025
- * @last modified by  : Sumee
+ * @description       : Counter Bar for Cancellation Pipeline - Summary Cards
+ * @author            : Renegade
+ * @group             : Cancellation Pipeline
+ * @last modified on  : 01-13-2026
+ * @last modified by  : Renegade
 **/
 import { LightningElement, api } from 'lwc';
 
 export default class CancellationPipelineCounterBar extends LightningElement {
     @api counterData = {};
 
-    get counterBarItems() {
+    /**
+     * @description Generates summary cards from Apex-provided counter data
+     * This ensures counts are based on ALL policies matching the query, not just the current page
+     */
+    get summaryCards() {
+        // Use Apex-provided counts (reflects all policies, not just current page)
+        const pendingCount = this.counterData.pendingCancellationPolicyCount || 0;
+        const flatCancelledCount = this.counterData.flatCancelledPolicyCount || 0;
+        const cancelledCount = this.counterData.cancelledPolicyCount || 0;
+        // Total premium = sum of Pending Cancellation + Flat Cancelled + Cancelled premiums
+        const totalCancelledPremium = this.counterData.totalPremium || 0;
+
         return [
             { 
-                label: 'Saved Percentage', 
-                value: this.formatPercentage(this.counterData.savedPercentage || 0) 
+                label: 'Pending Cancellations',
+                value: pendingCount,
+                isPendingCancellations: true
             },
             { 
-                label: 'Saved Policy Count',
-                value: this.counterData.savedPolicyCount || 0
+                label: 'Flat Cancelled Policies',
+                value: flatCancelledCount,
+                isFlatCancelled: true
             },
             { 
-                label: 'Saved Premium Total',
-                value: this.currencyFormat(Number(this.counterData.savedPremiumTotal))
+                label: 'Cancelled Policies',
+                value: cancelledCount,
+                isCancelled: true
             },
             { 
-                label: 'Pending Cancellation', 
-                value: this.counterData.pendingCancellationPolicyCount || 0 
-            },
-            { 
-                label: 'Lost Policy Count', 
-                value: this.counterData.lostPolicyCount || 0 
-            },
-            { 
-                label: 'Lost Premium Total', 
-                value: this.currencyFormat(Number(this.counterData.lostPremiumTotal))
-            },
+                label: 'Cancelled Premium',
+                value: this.currencyFormat(totalCancelledPremium),
+                isTotalPremium: true
+            }
         ];
     }
 
+    /**
+     * @description Formats a number as currency (USD)
+     * @param {Number} value - The value to format
+     * @returns {String} Formatted currency string
+     */
     currencyFormat(value) {
-        return '$' + `${value ? value.toLocaleString('en-US') : 0}`;
-    }
-
-    formatPercentage(value) {
-        return `${value}%`;
+        if (!value && value !== 0) return '$0';
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(value);
     }
 }
