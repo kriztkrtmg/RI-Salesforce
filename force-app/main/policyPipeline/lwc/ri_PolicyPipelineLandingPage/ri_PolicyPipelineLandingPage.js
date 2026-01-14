@@ -355,7 +355,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             });
             this.totalRecords = count;
             this.totalPages = Math.ceil(count / this.pageSize);
-            console.log('🔵 [PolicyPipeline] Total count updated:', count, '| Total pages:', this.totalPages, '| Page size:', this.pageSize);
+            // console.log('🔵 [PolicyPipeline] Total count updated:', count, '| Total pages:', this.totalPages, '| Page size:', this.pageSize);
         } catch (err) {
             console.error('Error fetching count:', err);
             throw err;
@@ -397,7 +397,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             }
             
             // Log the final filter object right before hitting Apex backend
-            console.log('🔵 [PolicyPipeline] Final filter object for Apex query (Page ' + this.pageNumber + '):', JSON.parse(JSON.stringify(params)));
+            // console.log('🔵 [PolicyPipeline] Final filter object for Apex query (Page ' + this.pageNumber + '):', JSON.parse(JSON.stringify(params)));
             
             const data = await getPolicyPipelineData({ params: params });
             
