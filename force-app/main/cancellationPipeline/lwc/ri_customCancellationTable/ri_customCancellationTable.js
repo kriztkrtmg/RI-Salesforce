@@ -15,6 +15,33 @@ export default class Ri_customCancellationTable extends LightningElement {
     @track selectedRows = new Set();
     @track selectAll = false;
     @track supersededPolicyId = '';
+    @track openDropdownId = null;
+
+    connectedCallback() {
+        // Add click listener to close dropdown when clicking outside
+        this._handleOutsideClick = this.handleOutsideClick.bind(this);
+        document.addEventListener('click', this._handleOutsideClick);
+    }
+
+    disconnectedCallback() {
+        // Remove click listener
+        document.removeEventListener('click', this._handleOutsideClick);
+    }
+
+    handleOutsideClick(event) {
+        // Close dropdown if clicking outside
+        const dropdown = this.template.querySelector('.actions-dropdown-container');
+        if (dropdown && !dropdown.contains(event.target)) {
+            this.openDropdownId = null;
+        }
+    }
+
+    // Status color map for matching text colors to status badge colors
+    statusColorMap = {
+        'Pending Cancellation': { background: '#FCF2CF', color: '#914123' },
+        'Flat Cancelled': { background: '#F9E4D2', color: '#D1412A' },
+        'Cancelled': { background: '#FEE2E2', color: '#991B1B' }
+    };
 
     get hasPolicies() {
         return this.policies && this.policies.length > 0;
@@ -69,9 +96,11 @@ export default class Ri_customCancellationTable extends LightningElement {
                 displayAccountManager: policy.accountManager || policy.VRNA__Account_Manager__r?.Name || '',
                 statusClass: this.getStatusClass(status),
                 statusTimeIndicator: this.getStatusTimeIndicator(status, rawCancellationDate),
+                statusColor: this.getStatusColor(status),
                 policyLink: policy.policyLink || policyLink,
                 accountLink: policy.accountLink || accountLink,
-                hasSupersedingPolicy: hasSupersedingPolicy
+                hasSupersedingPolicy: hasSupersedingPolicy,
+                showDropdown: this.openDropdownId === policy.Id
             };
         });
     }
@@ -80,14 +109,19 @@ export default class Ri_customCancellationTable extends LightningElement {
         if (!status) {
             return 'status-badge status-default';
         }
-        
+
         const statusMap = {
             'Pending Cancellation': 'status-badge status-pending-cancellation',
             'Flat Cancelled': 'status-badge status-flat-cancelled',
             'Cancelled': 'status-badge status-cancelled'
         };
-        
+
         return statusMap[status] || 'status-badge status-default';
+    }
+
+    getStatusColor(status) {
+        const color = this.statusColorMap[status]?.color || '#5A5F70';
+        return `color: ${color}`;
     }
 
     getStatusTimeIndicator(status, cancellationDate) {
@@ -229,6 +263,18 @@ export default class Ri_customCancellationTable extends LightningElement {
         // You can add a toast message here
     }
 
+    handleToggleDropdown(event) {
+        event.stopPropagation();
+        const policyId = event.currentTarget.dataset.id;
+        
+        // Toggle dropdown: close if already open, open if closed
+        if (this.openDropdownId === policyId) {
+            this.openDropdownId = null;
+        } else {
+            this.openDropdownId = policyId;
+        }
+    }
+
     handleActions(event) {
         const policyId = event.currentTarget.dataset.id;
         const policy = this.policies.find(p => p.Id === policyId);
@@ -254,14 +300,18 @@ export default class Ri_customCancellationTable extends LightningElement {
     }
 
     handleReinstate(event) {
+        event.stopPropagation();
         const policyId = event.currentTarget.dataset.id;
+        this.openDropdownId = null; // Close dropdown
         this.dispatchEvent(new CustomEvent('reinstate', {
             detail: { policyId }
         }));
     }
 
     handleRemarket(event) {
+        event.stopPropagation();
         const policyId = event.currentTarget.dataset.id;
+        this.openDropdownId = null; // Close dropdown
         this.dispatchEvent(new CustomEvent('remarket', {
             detail: { policyId }
         }));

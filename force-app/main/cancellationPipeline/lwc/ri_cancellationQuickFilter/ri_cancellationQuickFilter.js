@@ -40,7 +40,7 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     @track lobOptions = [];
     @track branchOptions = [];
     @track departmentOptions = [];
-    @track moreFiltersExpanded = true;
+    @track moreFiltersExpanded = false;
     
     // Selected items for lookup fields
     @track selectedBillingCompanies = [];
@@ -857,6 +857,20 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
 
     handleMoreFiltersToggle() {
         this.moreFiltersExpanded = !this.moreFiltersExpanded;
+
+        // Auto-scroll to More Filters section when expanded
+        if (this.moreFiltersExpanded) {
+            // Use setTimeout to ensure DOM has updated after expansion
+            setTimeout(() => {
+                const moreFiltersHeading = this.template.querySelector('.more-filters-heading');
+                if (moreFiltersHeading) {
+                    moreFiltersHeading.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            }, 100);
+        }
     }
 
     clearLookupFieldInput(pickerId) {

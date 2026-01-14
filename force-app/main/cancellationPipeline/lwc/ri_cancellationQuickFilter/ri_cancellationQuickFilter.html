@@ -394,6 +394,14 @@
                             </template>
                         </div>
                     </div>
+                    <div class="filter-actions">
+                        <button class="filter-action-button reset-button" onclick={handleResetFilters}>
+                            Reset
+                        </button>
+                        <button class="filter-action-button apply-button" onclick={handleApplyFilters} disabled={isApplyButtonDisabled}>
+                            Apply Filters
+                        </button>
+                    </div>
                 </template>
             </div>
         </div>

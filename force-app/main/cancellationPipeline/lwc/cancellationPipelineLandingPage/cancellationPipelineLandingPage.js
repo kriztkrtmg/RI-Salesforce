@@ -828,6 +828,13 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
     }
 
     /**
+     * @description Handles refresh button click
+     */
+    async handleRefresh() {
+        await this.init();
+    }
+
+    /**
      * @description Handles refresh data event from table component
      */
     async handleRefreshData() {

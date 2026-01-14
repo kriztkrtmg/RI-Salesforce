@@ -8,7 +8,6 @@
     background: #FFFFFF;
     border-radius: 12px;
     width: 100%;
-    height: 100%;
     box-sizing: border-box;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     border: 1px solid #e0e0e0;
@@ -84,16 +83,6 @@
     gap: 8px;
 }
 
-.heading-icon {
-    width: 18px;
-    height: 22px;
-    color: #5A5F70;
-}
-
-.arrow-icon {
-    transition: transform 0.2s ease;
-}
-
 .more-filters-heading {
     cursor: pointer;
     padding: 8px 0;
@@ -107,6 +96,16 @@
     border-radius: 4px;
     padding: 8px;
     margin: 8px -8px 0 -8px;
+}
+
+.arrow-icon {
+    transition: transform 0.2s ease;
+}
+
+.heading-icon {
+    width: 18px;
+    height: 22px;
+    color: #5A5F70;
 }
 
 .heading-text {
@@ -211,7 +210,7 @@
     flex-direction: column;
     align-items: flex-start;
     padding: 0px;
-    gap: 24px;
+    gap: 10px;
     width: 299px;
     flex: 1;
     order: 2;
@@ -233,6 +232,7 @@
     align-self: stretch;
     flex-grow: 0;
     margin-bottom: 8px;
+    min-height: fit-content;
 }
 
 /* Filter Label */
@@ -346,13 +346,30 @@
     width: 299px;
 }
 
+/* Due Bucket Grid - Two Columns */
+.checkbox-group.due-bucket-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0px 16px !important;
+    width: 100% !important;
+    flex-direction: unset !important;
+    align-items: unset !important;
+}
+
+.due-bucket-column {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    min-height: fit-content !important;
+    width: 100% !important;
+}
+
 .checkbox-label {
     display: flex;
     flex-direction: row;
     align-items: center;
     padding: 0px;
     gap: 12px;
-    width: 299px;
     height: 20px;
     cursor: pointer;
 }
@@ -423,7 +440,7 @@
     -webkit-user-select: none;
 }
 
-/* Active button state */
+/* Active button state - should match the design with white background, border, and shadow */
 .button-group button.button-active {
     box-sizing: border-box;
     background: #FFFFFF !important;
@@ -433,7 +450,7 @@
     color: #232A40 !important;
 }
 
-/* Default state for first button */
+/* Default state for first button (when no active class) */
 .button-group button:first-child {
     box-sizing: border-box;
     background: transparent;
@@ -443,7 +460,7 @@
     color: #5A5F70;
 }
 
-/* When first button is active */
+/* When first button is active, apply active styles */
 .button-group button:first-child.button-active {
     box-sizing: border-box;
     background: #FFFFFF !important;
@@ -453,19 +470,150 @@
     color: #232A40 !important;
 }
 
-/* Date Filters Group */
-.date-filters-group {
+/* Radio Group */
+.radio-group {
     display: flex;
     flex-direction: row;
     align-items: flex-start;
     padding: 0px;
-    gap: 12px;
-    width: 100%;
+    gap: 16px;
+    width: 300px;
+    height: 20px;
 }
 
-.date-input-wrapper {
-    flex: 1;
-    min-width: 0;
+.radio-label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    gap: 7px;
+    cursor: pointer;
+}
+
+.radio-input {
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    background: #FFFFFF;
+    border: 1px solid #D1D6E5;
+    border-radius: 16px;
+}
+
+.radio-input:checked {
+    background: #232A40;
+    border: 1px solid #232A40;
+}
+
+.radio-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    display: flex;
+    align-items: center;
+    color: #5A5F70;
+}
+
+/* Payment Mode Group */
+.payment-mode-group {
+    height: 70px;
+}
+
+/* Payment Mode Container */
+.payment-mode-container {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 4px;
+    width: 299px;
+    height: 44px;
+    background: #FAFAFA;
+    border: 1px solid #D1D6E5;
+    border-radius: 8px;
+    flex: none;
+    order: 1;
+    align-self: stretch;
+    flex-grow: 0;
+}
+
+/* Payment Mode Button */
+.payment-mode-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 6.5px 12px 7.5px;
+    width: 95.67px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    flex: none;
+    flex-grow: 0;
+    transition: all 0.2s ease;
+}
+
+.payment-mode-button:first-child {
+    width: 97.67px;
+    padding: 6px 12px;
+}
+
+.payment-mode-button.selected {
+    background: #FFFFFF;
+    border: 1px solid #D1D6E5;
+    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.payment-mode-button:hover:not(.selected) {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* Payment Mode Text */
+.payment-mode-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 20px;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: #5A5F70;
+    flex: none;
+    order: 0;
+    flex-grow: 0;
+}
+
+.payment-mode-button.selected .payment-mode-text {
+    font-weight: 600;
+    color: #232A40;
+}
+
+/* Horizontal Divider */
+.horizontal-divider {
+    box-sizing: border-box;
+    width: 299px;
+    height: 1px;
+    border-top: 1px solid #D1D6E5;
+    flex: none;
+    order: 1;
+    align-self: stretch;
+    flex-grow: 0;
+}
+
+/* Date Filters Group */
+.date-filters-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 12px;
+    width: 299px;
 }
 
 .date-input {
@@ -473,13 +621,16 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 10px 12px;
-    padding-right: 40px; /* Space for calendar icon */
-    width: 100%;
+    padding: 10px;
+    width: 299px;
     height: 42px;
-    background: #FFFFFF;
+    background: #FAFAFA;
     border: 1px solid #D1D6E5;
     border-radius: 8px;
+    flex: none;
+    order: 1;
+    align-self: stretch;
+    flex-grow: 0;
     font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-style: normal;
     font-weight: 400;
@@ -488,27 +639,12 @@
     color: #191919;
     cursor: pointer;
     position: relative;
-    transition: border-color 0.2s ease;
 }
 
 .date-input:focus {
     outline: none;
     border-color: #1589ee;
     box-shadow: 0 0 3px rgba(21, 137, 238, 0.3);
-}
-
-.date-input::placeholder {
-    color: #706E6B;
-    opacity: 1;
-}
-
-/* Style for empty date input to show placeholder text in grey */
-.date-input:invalid::-webkit-datetime-edit {
-    color: #706E6B;
-}
-
-.date-input:valid::-webkit-datetime-edit {
-    color: #191919;
 }
 
 /* Date input text styling */
@@ -544,25 +680,23 @@
     padding: 0 1px;
 }
 
-/* Calendar icon styling - Black calendar icon on the right */
+/* Calendar icon styling - positioned at the end */
 .date-input::-webkit-calendar-picker-indicator {
     width: 18px;
     height: 18px;
     cursor: pointer;
     opacity: 1;
     position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    background-image: url('data:image/svg+xml;charset=UTF-8,<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="3" width="14" height="13" rx="2" stroke="%23000000" stroke-width="1.5" fill="none"/><path d="M2 7H16" stroke="%23000000" stroke-width="1.5"/><path d="M6 1V4" stroke="%23000000" stroke-width="1.5" stroke-linecap="round"/><path d="M12 1V4" stroke="%23000000" stroke-width="1.5" stroke-linecap="round"/></svg>');
+    right: 10px;
+    background-image: url('data:image/svg+xml;charset=UTF-8,<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="3" width="14" height="13" rx="2" stroke="%23191919" stroke-width="1.5" fill="none"/><path d="M2 7H16" stroke="%23191919" stroke-width="1.5"/><path d="M6 1V4" stroke="%23191919" stroke-width="1.5" stroke-linecap="round"/><path d="M12 1V4" stroke="%23191919" stroke-width="1.5" stroke-linecap="round"/></svg>');
     background-repeat: no-repeat;
     background-position: center;
     background-size: 18px 18px;
-    filter: none;
 }
 
+/* Make the entire input clickable */
 .date-input::-webkit-calendar-picker-indicator:hover {
-    opacity: 0.7;
+    opacity: 0.8;
 }
 
 /* Lookup Fields Group */
@@ -575,7 +709,7 @@
     width: 299px;
 }
 
-/* Pills container styling */
+/* Pills container styling - show below each field */
 .filter-group lightning-pill-container {
     width: 100%;
     margin-top: 8px;
@@ -599,25 +733,29 @@
     order: 1;
 }
 
-/* Style lightning-record-picker fields */
+/* Style lightning-record-picker fields to match custom select design */
 .filter-group lightning-record-picker {
     width: 100%;
     display: block;
 }
 
+/* Hide the default label of lightning-record-picker since we have our own filter-label above */
 .filter-group lightning-record-picker .slds-form-element__label {
     display: none !important;
 }
 
+/* Style the form element wrapper to match custom select container */
 .filter-group .slds-form-element {
     width: 100%;
     display: block;
 }
 
+/* Ensure the combobox container takes full width */
 .filter-group lightning-record-picker .slds-combobox {
     width: 100% !important;
 }
 
+/* Style the input field inside lightning-record-picker (may not work due to shadow DOM, but trying) */
 .filter-group lightning-record-picker .slds-combobox__input {
     width: 299px !important;
     height: 42px !important;
@@ -654,4 +792,3 @@
         width: 100%;
     }
 }
-
