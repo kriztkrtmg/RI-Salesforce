@@ -24,7 +24,7 @@
     padding: 0px;
     gap: 0;
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
     flex: 0 0 auto;
     order: 0;
     align-self: stretch;
@@ -190,12 +190,11 @@
     padding: 0px;
     gap: 24px;
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
     flex: 0 0 auto;
     order: 2;
     align-self: stretch;
     overflow: visible;
-    overflow-x: hidden;
 }
 
 /* Filter Group */
@@ -421,7 +420,7 @@
     padding: 0px;
     gap: 12px;
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
 }
 
 /* Date Dropdown Container */
@@ -472,7 +471,7 @@
     padding: 0px;
     gap: 8px;
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
     flex: none;
     order: 1;
     align-self: stretch;
@@ -612,7 +611,7 @@
 /* Horizontal Divider */
 .horizontal-divider {
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
     height: 1px;
     background: #E0E0E0;
     margin: 24px 0;
@@ -630,7 +629,7 @@
     padding: 0px;
     gap: 0px;
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
     flex: none;
     order: 3;
     align-self: stretch;
@@ -700,6 +699,7 @@
     padding: 0px;
     gap: 24px;
     width: 100%;
+    max-width: 299px;
     margin-top: 16px;
 }
 
@@ -773,7 +773,7 @@
 /* Premium Label */
 .premium-label {
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
     height: 20px;
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
@@ -799,7 +799,7 @@
     padding: 0px;
     gap: 8px;
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
     margin-top: 0px;
 }
 
