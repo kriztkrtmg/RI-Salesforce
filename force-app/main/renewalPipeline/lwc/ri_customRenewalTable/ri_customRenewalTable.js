@@ -104,20 +104,20 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
 
     // Status color mapping
     statusColorMap = {
-        'Renewal Prep': { background: '#DEF9F3', color: '#065F46' },
-        'No Renewal Shell': { background: '#F3F4F6', color: '#6B7280' },
-        'Policy Review': { background: '#DBEAFE', color: '#1E40AF' },
+        'Renewal Prep': { background: '#DEF9F3', color: '#0B827C' },
+        'No Renewal Shell': { background: '#E6E9F0', color: '#191919' },
+        'Policy Review': { background: '#D4FAD4', color: '#0A5E0E' },
         'Cancelled': { background: '#FEE2E2', color: '#991B1B' },
-        'Quoting': { background: '#EDE9FE', color: '#7C3AED' },
-        'Submission To Carrier': { background: '#FED7AA', color: '#EA580C' },
-        'Proposal': { background: '#FEF3C7', color: '#CA8A04' },
-        'Pending': { background: '#CFFAFE', color: '#0891B2' },
-        'Lost': { background: '#FEE2E2', color: '#DC2626' },
-        'Non-Renewed': { background: '#F3E8FF', color: '#9333EA' },
-        'Renewal': { background: '#D1FAE5', color: '#059669' },
-        'Written (Sold)': { background: '#D1FAE5', color: '#10B981' },
-        'Not Written (Not Sold)': { background: '#FEE2E2', color: '#EF4444' },
-        'Flat Cancelled': { background: '#FED7AA', color: '#F97316' },
+        'Quoting': { background: '#FCF2CF', color: '#914123' },
+        'Submission to Carrier(s)': { background: '#EAF5FE', color: '#107CAD' },
+        'Proposal': { background: '#F6F2FB', color: '#7526E3' },
+        'Pending': { background: '#FEF1ED', color: '#D83A00' },
+        'Lost': { background: '#D1412A', color: '#FFFFFF' },
+        'Non-Renewed': { background: '#E6E9F0', color: '#191919' },
+        'Renewal': { background: '#C8F4E8', color: '#006B54' },
+        'Written (Sold)': { background: '#D4FAD4', color: '#0A5E0E' },
+        'Not Written (Not Sold)': { background: '#FEE2E2', color: '#991B1B' },
+        'Flat Cancelled': { background: '#F9E4D2', color: '#D1412A' },
         'Expired': { background: '#FEE2E2', color: '#991B1B' }
     };
 
