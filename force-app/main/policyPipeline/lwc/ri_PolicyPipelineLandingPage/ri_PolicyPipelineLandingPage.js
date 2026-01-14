@@ -2,7 +2,7 @@ import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
 import getTotalOpportunityData from '@salesforce/apex/RI_PolicyPipelineExtractor.getTotalOpportunityData';
-import getDaysSinceStatusChangeBatch from '@salesforce/apex/RI_RenewalPipelineUtils.getDaysSinceStatusChangeBatch';
+import getDaysSinceStatusChange from '@salesforce/apex/RI_RenewalPipelineUtils.getDaysSinceStatusChange';
 import imageUrl from '@salesforce/resourceUrl/RI_Stay_Tuned';
 import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
@@ -400,7 +400,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             let daysMap = {};
             if (policyIds.length > 0) {
                 try {
-                    daysMap = await getDaysSinceStatusChangeBatch({ policyIds: policyIds }) || {};
+                    daysMap = await getDaysSinceStatusChange({ policyIds: policyIds }) || {};
                 } catch (err) {
                     console.error('Error fetching days since status change:', err);
                 }

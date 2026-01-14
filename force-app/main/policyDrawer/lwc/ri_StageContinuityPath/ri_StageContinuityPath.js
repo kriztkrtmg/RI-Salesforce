@@ -17,6 +17,11 @@ export default class Ri_StageContinuityPath extends LightningElement {
     @track statusOptions = [];
     @track daysInStage = null;
 
+    // Getter to convert single policyId to array for days since status change method
+    get policyIds() {
+        return this.policyId ? [this.policyId] : [];
+    }
+
     @wire(getRecord, { 
         recordId: '$policyId', 
         fields: [STATUS_FIELD, RECORD_TYPE_FIELD] 
@@ -45,12 +50,14 @@ export default class Ri_StageContinuityPath extends LightningElement {
         }
     }
 
-    @wire(getDaysSinceStatusChange, { policyId: '$policyId' })
+    @wire(getDaysSinceStatusChange, { policyIds: '$policyIds' })
     wiredDaysInStage({ error, data }) {
-        if (data !== undefined) {
-            this.daysInStage = data;
+        if (data !== undefined && this.policyId) {
+            this.daysInStage = data[this.policyId] || null;
         } else if (error) {
             console.error('Error fetching days since status change:', error);
+            this.daysInStage = null;
+        } else {
             this.daysInStage = null;
         }
     }
