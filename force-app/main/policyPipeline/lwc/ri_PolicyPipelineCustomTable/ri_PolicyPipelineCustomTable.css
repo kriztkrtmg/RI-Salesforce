@@ -248,36 +248,49 @@
 }
 
 /* Status Container */
-.status-container {
+.stage-wrapper {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+    padding: 0px;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    gap: 4px;
 }
 
-/* Status Badge */
-.status-badge {
+.stage-badge {
     display: inline-flex;
-    align-items: center;
+    flex-direction: row;
     justify-content: center;
-    white-space: nowrap;
-    font-family: 'Archivo', Arial, sans-serif;
+    align-items: center;
+    padding: 4px 16px;
+    gap: 10px;
+    max-width: 100%;
+    width: auto;
+    height: 20px;
+    border-radius: 38px;
+    flex: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    position: relative;
+}
+
+.stage-label {
+    font-family: 'Instrument Sans', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 12px;
+    font-size: 11px;
     line-height: 16px;
+    text-align: center;
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
 }
 
-/* Status Days */
-.status-days {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-}
-
-.status-days span {
+.stage-date {
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 400;
@@ -288,6 +301,72 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* Status Badge Styles using data attributes */
+
+/* Pre-Qualification */
+.stage-badge[data-status="Pre-Qualification"] {
+    background: #F9E4D2 !important;
+}
+.stage-label[data-status="Pre-Qualification"] {
+    color: #D1412A !important;
+}
+
+/* Quoting */
+.stage-badge[data-status="Quoting"] {
+    background: #FCF2CF !important;
+}
+.stage-label[data-status="Quoting"] {
+    color: #914123 !important;
+}
+
+/* Submission to Carrier(s) */
+.stage-badge[data-status="Submission to Carrier(s)"] {
+    background: #EAF5FE !important;
+}
+.stage-label[data-status="Submission to Carrier(s)"] {
+    color: #107CAD !important;
+}
+
+/* Proposal */
+.stage-badge[data-status="Proposal"] {
+    background: #F6F2FB !important;
+}
+.stage-label[data-status="Proposal"] {
+    color: #7526E3 !important;
+}
+
+/* Pending */
+.stage-badge[data-status="Pending"] {
+    background: #FEF1ED !important;
+}
+.stage-label[data-status="Pending"] {
+    color: #D83A00 !important;
+}
+
+/* Not Written (Not Sold) */
+.stage-badge[data-status="Not Written (Not Sold)"] {
+    background: #FFE5E5 !important;
+}
+.stage-label[data-status="Not Written (Not Sold)"] {
+    color: #B91C1C !important;
+}
+
+/* Recently Sold (New) - matches Written (Sold) from renewal */
+.stage-badge[data-status="Recently Sold"] {
+    background: #D4FAD4 !important;
+}
+.stage-label[data-status="Recently Sold"] {
+    color: #0A5E0E !important;
+}
+
+/* Default status */
+.stage-badge[data-status="stage-default"] {
+    background: #E6E9F0 !important;
+}
+.stage-label[data-status="stage-default"] {
+    color: #191919 !important;
 }
 
 /* Policy Link */
@@ -306,7 +385,6 @@
 }
 
 .policy-link:hover {
-    color: #1589ee;
     text-decoration: underline;
 }
 
@@ -326,7 +404,6 @@
 }
 
 .account-link:hover {
-    color: #1589ee;
     text-decoration: underline;
 }
 
@@ -401,6 +478,15 @@
     white-space: nowrap;
 }
 
+.producer-name .producer-link {
+    text-decoration: none;
+    color: #191919;
+}
+
+.producer-name .producer-link:hover {
+    text-decoration: underline;
+}
+
 .am-name {
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
@@ -412,6 +498,15 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.am-name .am-link {
+    text-decoration: none;
+    color: #5A5F70;
+}
+
+.am-name .am-link:hover {
+    text-decoration: underline;
 }
 
 /* Actions Button */

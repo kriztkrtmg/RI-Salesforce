@@ -41,6 +41,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                 ? this.formatDate(new Date(policy.VRNA__Effective_Date__c))
                 : '';
             
+            const expirationDate = policy.VRNA__Expiration_Date__c
+                ? this.formatDate(new Date(policy.VRNA__Expiration_Date__c))
+                : '';
+            
             // Get producer and account manager names
             const primaryProducer = policy.VRNA__Primary_Producer__r?.Name || 
                                    policy.primaryProducer || 
@@ -48,6 +52,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             const accountManager = policy.VRNA__Account_Manager__r?.Name || 
                                  policy.accountManager || 
                                  '';
+            
+            // Generate links for producer and account manager
+            const producerLink = policy.VRNA__Primary_Producer__c ? `/lightning/r/User/${policy.VRNA__Primary_Producer__c}/view` : '';
+            const accountManagerLink = policy.VRNA__Account_Manager__c ? `/lightning/r/User/${policy.VRNA__Account_Manager__c}/view` : '';
             
             // Get next best actions
             const nextActions = this.getNextBestActions(status);
@@ -76,14 +84,17 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                 statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}; padding: 4px 16px; border-radius: 28px; font-weight: 600; font-size: 12px; white-space: nowrap; height: 20px; display: flex; align-items: center; justify-content: center;`,
                 displayAccountName: policy.accountName || '',
                 accountLink: policy.accountLink || '',
-                displayPolicyName: formatPolicyLabel(policy.accountName, policy.VRNA__Policy_Type__c) || policy.Name || '',
+                displayPolicyName: formatPolicyLabel(policy.VRNA__Policy_Type__c, policy.VRNA__Expiration_Date__c) || policy.Name || '',
                 policyLink: policy.policyLink || '',
                 displayAddedDate: addedDate,
                 displayEffectiveDate: effectiveDate,
+                displayExpirationDate: expirationDate,
                 formattedPremium: this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c),
                 displaySource: policy.ReferralSource || '',
                 displayPrimaryProducer: primaryProducer,
                 displayAccountManager: accountManager,
+                producerLink: producerLink,
+                accountManagerLink: accountManagerLink,
                 displayActionLabel: mainAction.label,
                 actionEventName: mainAction.eventName,
                 hasDropDownActions: dropDownActions.length > 0,

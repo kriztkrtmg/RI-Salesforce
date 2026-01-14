@@ -70,15 +70,11 @@
 
                             <!-- Status Badge -->
                             <div class="data-cell status-cell">
-                                <div class="status-container">
-                                    <div class="status-badge" style={policy.statusStyle}>
-                                        {policy.displayStatus}
+                                <div class="stage-wrapper">
+                                    <div class="stage-badge" data-status={policy.displayStatus} title={policy.displayStatus}>
+                                        <span class="stage-label" data-status={policy.displayStatus} title={policy.displayStatus}>{policy.displayStatus}</span>
                                     </div>
-                                    <template if:true={policy.hasDaysInStage}>
-                                        <div class="status-days">
-                                            <span>{policy.daysText}</span>
-                                        </div>
-                                    </template>
+                                    <div class="stage-date" title={policy.displayExpirationDate}>{policy.displayExpirationDate}</div>
                                 </div>
                             </div>
 
@@ -103,8 +99,22 @@
                             <!-- Producer/AM (Combined) -->
                             <div class="data-cell producer-cell">
                                 <div class="producer-info">
-                                    <div class="producer-name">{policy.displayPrimaryProducer}</div>
-                                    <div class="am-name">{policy.displayAccountManager}</div>
+                                    <div class="producer-name" title={policy.displayPrimaryProducer}>
+                                        <template if:true={policy.producerLink}>
+                                            <a href={policy.producerLink} class="producer-link" target="_blank" rel="noopener noreferrer">{policy.displayPrimaryProducer}</a>
+                                        </template>
+                                        <template if:false={policy.producerLink}>
+                                            <span>{policy.displayPrimaryProducer}</span>
+                                        </template>
+                                    </div>
+                                    <div class="am-name" title={policy.displayAccountManager}>
+                                        <template if:true={policy.accountManagerLink}>
+                                            <a href={policy.accountManagerLink} class="am-link" target="_blank" rel="noopener noreferrer">{policy.displayAccountManager}</a>
+                                        </template>
+                                        <template if:false={policy.accountManagerLink}>
+                                            <span>{policy.displayAccountManager}</span>
+                                        </template>
+                                    </div>
                                 </div>
                             </div>
 

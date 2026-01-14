@@ -39,16 +39,16 @@ export const logInteraction = ({ actionName, policyId = null, sObjectType = 'VRN
  * @returns {string} Formatted label in format "Account Name - Coverage Type"
  * @example formatPolicyLabel("John Doe", "Auto") returns "John Doe - Auto"
  */
-export const formatPolicyLabel = (accountName, coverageType) => {
+export const formatPolicyLabel = (coverageType, expirationDate) => {
 	// Handle null/undefined values gracefully
-	const account = accountName || '';
 	const coverage = coverageType || '';
+	const expiration = expirationDate || '';
 
 	// If both values exist, join with " - "
-	if (account && coverage) {
-		return `${account} - ${coverage}`;
+	if (coverage && expiration) {
+		return `${coverage} - ${expiration}`;
 	}
 
 	// If only one value exists, return just that value
-	return account || coverage;
+	return coverage || expiration;
 }
