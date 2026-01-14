@@ -207,6 +207,7 @@ public class RI_RenewalPipelineUtils {
 
     /**
      * @description Gets the number of days since status change for multiple policies in batch
+     * Processes policies in chunks to avoid governor limits
      * @param policyIds List<Id> List of policy Ids to check
      * @return Map<Id, Integer> Map of policy Id to days since last status change
      */
@@ -218,43 +219,64 @@ public class RI_RenewalPipelineUtils {
             return daysMap;
         }
 
+        // Chunk size to avoid SOQL limits (50,000 records max per query)
+        // Using 5000 to be safe, accounting for multiple history records per policy
+        Integer CHUNK_SIZE = 5000;
+        Integer totalPolicies = policyIds.size();
+
         try {
-            // Query field history for all policies at once
             Map<Id, DateTime> lastChangeDateMap = new Map<Id, DateTime>();
+            DateTime now = DateTime.now();
 
-            // Get most recent status change for each policy from history
-            List<VRNA__Policy__History> historyRecords = [
-                SELECT ParentId, CreatedDate
-                FROM VRNA__Policy__History
-                WHERE ParentId IN :policyIds AND Field = 'VRNA__Status__c'
-                ORDER BY CreatedDate DESC
-            ];
+            // Process policies in chunks
+            for (Integer i = 0; i < totalPolicies; i += CHUNK_SIZE) {
+                Integer endIndex = Math.min(i + CHUNK_SIZE, totalPolicies);
+                List<Id> chunkIds = new List<Id>();
 
-            // Process history records - keep only the most recent for each policy
-            for (VRNA__Policy__History history : historyRecords) {
-                if (!lastChangeDateMap.containsKey(history.ParentId)) {
-                    lastChangeDateMap.put(history.ParentId, history.CreatedDate);
+                // Build chunk of policy IDs
+                for (Integer j = i; j < endIndex; j++) {
+                    chunkIds.add(policyIds[j]);
                 }
-            }
 
-            // For policies without history, get their CreatedDate
-            Set<Id> policiesWithoutHistory = new Set<Id>(policyIds);
-            policiesWithoutHistory.removeAll(lastChangeDateMap.keySet());
+                // Query history records for this chunk
+                // Use a Map to track only the most recent per policy
+                Map<Id, DateTime> chunkLastChangeMap = new Map<Id, DateTime>();
 
-            if (!policiesWithoutHistory.isEmpty()) {
-                List<VRNA__Policy__c> policies = [
-                    SELECT Id, CreatedDate
-                    FROM VRNA__Policy__c
-                    WHERE Id IN :policiesWithoutHistory
+                List<VRNA__Policy__History> historyRecords = [
+                    SELECT ParentId, CreatedDate
+                    FROM VRNA__Policy__History
+                    WHERE ParentId IN :chunkIds AND Field = 'VRNA__Status__c'
+                    ORDER BY CreatedDate DESC
                 ];
 
-                for (VRNA__Policy__c policy : policies) {
-                    lastChangeDateMap.put(policy.Id, policy.CreatedDate);
+                // Process history - keep only most recent per policy
+                for (VRNA__Policy__History history : historyRecords) {
+                    if (!chunkLastChangeMap.containsKey(history.ParentId)) {
+                        chunkLastChangeMap.put(history.ParentId, history.CreatedDate);
+                    }
+                }
+
+                // Merge into main map
+                lastChangeDateMap.putAll(chunkLastChangeMap);
+
+                // For policies in this chunk without history, get CreatedDate
+                Set<Id> chunkPoliciesWithoutHistory = new Set<Id>(chunkIds);
+                chunkPoliciesWithoutHistory.removeAll(chunkLastChangeMap.keySet());
+
+                if (!chunkPoliciesWithoutHistory.isEmpty()) {
+                    List<VRNA__Policy__c> policies = [
+                        SELECT Id, CreatedDate
+                        FROM VRNA__Policy__c
+                        WHERE Id IN :chunkPoliciesWithoutHistory
+                    ];
+
+                    for (VRNA__Policy__c policy : policies) {
+                        lastChangeDateMap.put(policy.Id, policy.CreatedDate);
+                    }
                 }
             }
 
-            // Calculate days for each policy
-            DateTime now = DateTime.now();
+            // Calculate days for all policies
             for (Id policyId : policyIds) {
                 if (lastChangeDateMap.containsKey(policyId)) {
                     DateTime lastChangeDate = lastChangeDateMap.get(policyId);
@@ -265,6 +287,7 @@ public class RI_RenewalPipelineUtils {
             }
         } catch (Exception e) {
             System.debug('Error getting days since status change batch: ' + e.getMessage());
+            // Return partial results if available
         }
 
         return daysMap;
