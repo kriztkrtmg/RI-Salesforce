@@ -132,110 +132,117 @@ private class RI_PolicyPipelineQueryService_TEST {
      */
     @testSetup
     static void setupTestData() {
-        // Create Ledger setup to match the Agency name
-        AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
-        insert billingFormat;
+        // 1. Create an admin user with bypass permissions (setup object)
+        // This user has System Administrator profile and RNG_Bypass_Validations permission set
+        User adminUser = RI_TestUtility.createAdminUser();
 
-        AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
-        insert bankAccount;
+        // 2. Now do all non-setup DML inside System.runAs()
+        System.runAs(adminUser) {
+            // Create Ledger setup to match the Agency name
+            AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+            insert billingFormat;
 
-        // Create Ledger record with the same name as the Agency used on policies
-        AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
-        ledger.Name = 'Renegade Insurance LLC'; // Match with Agency name
-        insert ledger;
+            AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
+            insert bankAccount;
 
-        // Create test Account using RI_TestUtility
-        Account testAccount = RI_TestUtility.createAccount('TestAccount One');
-        testAccount.Agency__c = 'Renegade Insurance LLC'; // Match the agency with the ledger name
-        testAccount.Branch__c = 'Platform';
-        insert testAccount;
+            // Create Ledger record with the same name as the Agency used on policies
+            AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
+            ledger.Name = 'Renegade Insurance LLC'; // Match with Agency name
+            insert ledger;
 
-        // Get Record Types
-        Id prospectivePL = RI_TestUtility.POLICY_PERSONAL_RT_ID;
-        Id prospectiveCL = RI_TestUtility.POLICY_COMMERCIAL_RT_ID;
+            // Create test Account using RI_TestUtility
+            Account testAccount = RI_TestUtility.createAccount('TestAccount One');
+            testAccount.Agency__c = 'Renegade Insurance LLC'; // Match the agency with the ledger name
+            testAccount.Branch__c = 'Platform';
+            insert testAccount;
 
-        // Setup dates
-        Date today = System.today();
+            // Get Record Types
+            Id prospectivePL = RI_TestUtility.POLICY_PERSONAL_RT_ID;
+            Id prospectiveCL = RI_TestUtility.POLICY_COMMERCIAL_RT_ID;
 
-        // Create test Policies using RI_TestUtility
-        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{
-            // Fresh Policies
-            RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false),
-            RI_TestUtility.createPolicy(testAccount.Id, 'Quoting', false),
-            // Cross-sell Policies
-            RI_TestUtility.createPolicy(testAccount.Id, 'Submission to Carrier(s)', false),
-            RI_TestUtility.createPolicy(testAccount.Id, 'Proposal', false),
-            // Win-back Policies
-            RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false),
-            RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false)
-        };
+            // Setup dates
+            Date today = System.today();
 
-        // Update additional fields for policies
+            // Create test Policies using RI_TestUtility
+            List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{
+                // Fresh Policies
+                RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false),
+                RI_TestUtility.createPolicy(testAccount.Id, 'Quoting', false),
+                // Cross-sell Policies
+                RI_TestUtility.createPolicy(testAccount.Id, 'Submission to Carrier(s)', false),
+                RI_TestUtility.createPolicy(testAccount.Id, 'Proposal', false),
+                // Win-back Policies
+                RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false),
+                RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false)
+            };
 
-        // Fresh for PL & CL
-        policies[0].VRNA__Policy_Type__c = 'Homeowners';
-        policies[0].RecordTypeId = prospectivePL;
-        policies[0].VRNA__House__c = true;
-        policies[0].VRNA__Effective_Date__c = today.addDays(-30); // Effective date 30 days ago
-        policies[0].VRNA__Expiration_Date__c = today.addDays(335); // Expiration about 1 year from effective date
-        policies[0].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
-        policies[0].VRNA__Department__c = 'Personal'; // Add Department field for LOB filtering
-        policies[0].VRNA__Initial_Premium_Amount__c = 1000;
+            // Update additional fields for policies
 
-        policies[1].VRNA__Policy_Type__c = 'Flood';
-        policies[1].RecordTypeId = prospectiveCL;
-        policies[1].VRNA__House__c = true;
-        policies[1].VRNA__Effective_Date__c = today.addDays(-60); // Effective date 60 days ago
-        policies[1].VRNA__Expiration_Date__c = today.addDays(305); // Expiration about 1 year from effective date
-        policies[1].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
-        policies[1].VRNA__Department__c = 'Commercial'; // Add Department field for LOB filtering
-        policies[1].VRNA__Initial_Premium_Amount__c = 2000;
+            // Fresh for PL & CL
+            policies[0].VRNA__Policy_Type__c = 'Homeowners';
+            policies[0].RecordTypeId = prospectivePL;
+            policies[0].VRNA__House__c = true;
+            policies[0].VRNA__Effective_Date__c = today.addDays(-30); // Effective date 30 days ago
+            policies[0].VRNA__Expiration_Date__c = today.addDays(335); // Expiration about 1 year from effective date
+            policies[0].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
+            policies[0].VRNA__Department__c = 'Personal'; // Add Department field for LOB filtering
+            policies[0].VRNA__Initial_Premium_Amount__c = 1000;
 
-        // Cross-sell for PL & CL
-        policies[2].VRNA__Policy_Type__c = 'Homeowners';
-        policies[2].Cross_Sell__c = true;
-        policies[2].RecordTypeId = prospectivePL;
-        policies[2].VRNA__House__c = true;
-        policies[2].VRNA__Effective_Date__c = today; // Effective date today
-        policies[2].VRNA__Expiration_Date__c = today.addDays(365); // Expiration 1 year from today
-        policies[2].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
-        policies[2].VRNA__Department__c = 'Personal'; // Add Department field for LOB filtering
-        policies[2].VRNA__Initial_Premium_Amount__c = 1500;
+            policies[1].VRNA__Policy_Type__c = 'Flood';
+            policies[1].RecordTypeId = prospectiveCL;
+            policies[1].VRNA__House__c = true;
+            policies[1].VRNA__Effective_Date__c = today.addDays(-60); // Effective date 60 days ago
+            policies[1].VRNA__Expiration_Date__c = today.addDays(305); // Expiration about 1 year from effective date
+            policies[1].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
+            policies[1].VRNA__Department__c = 'Commercial'; // Add Department field for LOB filtering
+            policies[1].VRNA__Initial_Premium_Amount__c = 2000;
 
-        policies[3].VRNA__Policy_Type__c = 'Flood';
-        policies[3].Cross_Sell__c = true;
-        policies[3].RecordTypeId = prospectiveCL;
-        policies[3].VRNA__House__c = true;
-        policies[3].VRNA__Effective_Date__c = today.addDays(10); // Effective date 10 days from now
-        policies[3].VRNA__Expiration_Date__c = today.addDays(375); // Expiration 1 year from effective date
-        policies[3].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
-        policies[3].VRNA__Department__c = 'Commercial'; // Add Department field for LOB filtering
-        policies[3].VRNA__Initial_Premium_Amount__c = 2500;
+            // Cross-sell for PL & CL
+            policies[2].VRNA__Policy_Type__c = 'Homeowners';
+            policies[2].Cross_Sell__c = true;
+            policies[2].RecordTypeId = prospectivePL;
+            policies[2].VRNA__House__c = true;
+            policies[2].VRNA__Effective_Date__c = today; // Effective date today
+            policies[2].VRNA__Expiration_Date__c = today.addDays(365); // Expiration 1 year from today
+            policies[2].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
+            policies[2].VRNA__Department__c = 'Personal'; // Add Department field for LOB filtering
+            policies[2].VRNA__Initial_Premium_Amount__c = 1500;
 
-        // Win-back for PL & CL
-        policies[4].VRNA__Policy_Type__c = 'Homeowners';
-        policies[4].VRNA__Next_X_Date__c = today.addDays(5);
-        policies[4].RecordTypeId = prospectivePL;
-        policies[4].VRNA__House__c = true;
-        policies[4].VRNA__Effective_Date__c = today.addDays(-180); // Effective date 6 months ago
-        policies[4].VRNA__Expiration_Date__c = today.addDays(185); // Expiration 1 year from effective date
-        policies[4].Lost_Reason__c = 'Failed Inspection';
-        policies[4].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
-        policies[4].VRNA__Department__c = 'Personal'; // Add Department field for LOB filtering
-        policies[4].VRNA__Initial_Premium_Amount__c = 900;
+            policies[3].VRNA__Policy_Type__c = 'Flood';
+            policies[3].Cross_Sell__c = true;
+            policies[3].RecordTypeId = prospectiveCL;
+            policies[3].VRNA__House__c = true;
+            policies[3].VRNA__Effective_Date__c = today.addDays(10); // Effective date 10 days from now
+            policies[3].VRNA__Expiration_Date__c = today.addDays(375); // Expiration 1 year from effective date
+            policies[3].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
+            policies[3].VRNA__Department__c = 'Commercial'; // Add Department field for LOB filtering
+            policies[3].VRNA__Initial_Premium_Amount__c = 2500;
 
-        policies[5].VRNA__Policy_Type__c = 'Flood';
-        policies[5].VRNA__Next_X_Date__c = today.addDays(5);
-        policies[5].RecordTypeId = prospectiveCL;
-        policies[5].VRNA__House__c = true;
-        policies[5].VRNA__Effective_Date__c = today.addDays(-90); // Effective date 3 months ago
-        policies[5].VRNA__Expiration_Date__c = today.addDays(275); // Expiration 1 year from effective date
-        policies[5].Lost_Reason__c = 'Failed Inspection';
-        policies[5].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
-        policies[5].VRNA__Department__c = 'Commercial'; // Add Department field for LOB filtering
-        policies[5].VRNA__Initial_Premium_Amount__c = 3000;
+            // Win-back for PL & CL
+            policies[4].VRNA__Policy_Type__c = 'Homeowners';
+            policies[4].VRNA__Next_X_Date__c = today.addDays(5);
+            policies[4].RecordTypeId = prospectivePL;
+            policies[4].VRNA__House__c = true;
+            policies[4].VRNA__Effective_Date__c = today.addDays(-180); // Effective date 6 months ago
+            policies[4].VRNA__Expiration_Date__c = today.addDays(185); // Expiration 1 year from effective date
+            policies[4].Lost_Reason__c = 'Failed Inspection';
+            policies[4].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
+            policies[4].VRNA__Department__c = 'Personal'; // Add Department field for LOB filtering
+            policies[4].VRNA__Initial_Premium_Amount__c = 900;
 
-        insert policies;
+            policies[5].VRNA__Policy_Type__c = 'Flood';
+            policies[5].VRNA__Next_X_Date__c = today.addDays(5);
+            policies[5].RecordTypeId = prospectiveCL;
+            policies[5].VRNA__House__c = true;
+            policies[5].VRNA__Effective_Date__c = today.addDays(-90); // Effective date 3 months ago
+            policies[5].VRNA__Expiration_Date__c = today.addDays(275); // Expiration 1 year from effective date
+            policies[5].Lost_Reason__c = 'Failed Inspection';
+            policies[5].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
+            policies[5].VRNA__Department__c = 'Commercial'; // Add Department field for LOB filtering
+            policies[5].VRNA__Initial_Premium_Amount__c = 3000;
+
+            insert policies;
+        }
     }
 
     /**

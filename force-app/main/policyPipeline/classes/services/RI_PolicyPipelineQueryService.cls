@@ -56,7 +56,7 @@ public with sharing class RI_PolicyPipelineQueryService {
         String validTypesClause = '(' + String.join(quotedValidTypes, ', ') + ')';
 
         if (hasNew && hasOtherStatuses) {
-            return 'AND (' +
+            return ' AND (' +
                 'RecordType.DeveloperName IN ' +
                 validTypesClause +
                 ' OR ' +
@@ -65,9 +65,9 @@ public with sharing class RI_PolicyPipelineQueryService {
                 ')' +
                 ')';
         } else if (hasNew) {
-            return 'AND (' + buildRecentlySoldConditions() + ')';
+            return ' AND (' + buildRecentlySoldConditions() + ')';
         } else {
-            return 'AND RecordType.DeveloperName IN ' + validTypesClause;
+            return ' AND RecordType.DeveloperName IN ' + validTypesClause;
         }
     }
 
