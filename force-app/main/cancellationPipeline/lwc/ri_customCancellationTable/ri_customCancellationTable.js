@@ -176,20 +176,21 @@ export default class Ri_customCancellationTable extends LightningElement {
                 // For pending, show days until cancellation (negative diffDays means future)
                 const daysUntil = -diffDays;
                 if (daysUntil > 0) {
-                    return `In ${daysUntil} D`;
+                    return `In ${daysUntil} ${daysUntil === 1 ? 'day' : 'days'}`;
                 } else if (daysUntil === 0) {
                     return 'Today';
                 } else {
-                    return `Overdue ${Math.abs(daysUntil)} D`;
+                    const overdueDays = Math.abs(daysUntil);
+                    return `Overdue ${overdueDays} ${overdueDays === 1 ? 'day' : 'days'}`;
                 }
             } else {
                 // For cancelled/flat cancelled, show days since cancellation
                 if (diffDays === 0) {
                     return 'Today';
                 } else if (diffDays === 1) {
-                    return 'Since 1 D';
+                    return 'Since 1 day';
                 } else {
-                    return `Since ${diffDays} D`;
+                    return `Since ${diffDays} days`;
                 }
             }
         } catch (error) {
