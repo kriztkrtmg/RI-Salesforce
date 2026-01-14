@@ -42,7 +42,7 @@ export default class Ri_quickFilter extends LightningElement {
     @track lobOptions = [];
     @track branchOptions = [];
     @track departmentOptions = [];
-    @track moreFiltersExpanded = true;
+    @track moreFiltersExpanded = false;
     
     // Selected items for lookup fields
     @track selectedBillingCompanies = [];
@@ -97,6 +97,42 @@ export default class Ri_quickFilter extends LightningElement {
             { label: 'Agency Billed', value: 'Agency' },
             { label: 'Broker', value: 'Broker' }
         ];
+    }
+
+    // Filtered options to exclude already selected items
+    get availableStageOptions() {
+        const selectedValues = this.localFilters.stageFilter || [];
+        return this.stageOptions.filter(option => !selectedValues.includes(option.value));
+    }
+
+    get availableRiskFlagOptions() {
+        const selectedValues = this.localFilters.riskFlagFilter || [];
+        return this.riskFlagOptions.filter(option => !selectedValues.includes(option.value));
+    }
+
+    get availableBillingTypeOptions() {
+        const selectedValues = this.localFilters.billingTypeFilter || [];
+        return this.billingTypeOptions.filter(option => !selectedValues.includes(option.value));
+    }
+
+    get availableCustomerTierOptions() {
+        const selectedValues = this.localFilters.customerTierFilter || [];
+        return this.customerTierOptions.filter(option => !selectedValues.includes(option.value));
+    }
+
+    get availableLobOptions() {
+        const selectedValues = this.localFilters.lobFilter || [];
+        return this.lobOptions.filter(option => !selectedValues.includes(option.value));
+    }
+
+    get availableBranchOptions() {
+        const selectedValues = this.localFilters.branchFilter || [];
+        return this.branchOptions.filter(option => !selectedValues.includes(option.value));
+    }
+
+    get availableDepartmentOptions() {
+        const selectedValues = this.localFilters.departmentFilter || [];
+        return this.departmentOptions.filter(option => !selectedValues.includes(option.value));
     }
 
     @wire(getPicklistValues, { recordTypeId: Ri_quickFilter.MASTER_RECORD_TYPE_ID, fieldApiName: POLICY_TYPE_FIELD })
@@ -277,27 +313,34 @@ export default class Ri_quickFilter extends LightningElement {
             let overdueFilter = false;
             let futureDueFilter = false;
             let renewedFilter = false;
+            let pendingFilter = false;
+            let lostFilter = false;
             const dueBucketFilters = quickFilters['Due Bucket'] || [];
             if (Array.isArray(dueBucketFilters)) {
                 dueTodayFilter = dueBucketFilters.includes('Due Today');
                 overdueFilter = dueBucketFilters.includes('Overdue');
                 futureDueFilter = dueBucketFilters.includes('Future Due');
                 renewedFilter = dueBucketFilters.includes('Renewed');
+                pendingFilter = dueBucketFilters.includes('Pending');
+                lostFilter = dueBucketFilters.includes('Lost');
             } else {
                 // Fallback to flat structure if exists
                 dueTodayFilter = this._filters.dueTodayFilter || false;
                 overdueFilter = this._filters.overdueFilter || false;
                 futureDueFilter = this._filters.futureDueFilter || false;
                 renewedFilter = this._filters.renewedFilter || false;
+                pendingFilter = this._filters.pendingFilter || false;
+                lostFilter = this._filters.lostFilter || false;
             }
             
             // House filter
             const houseFilter = this._filters.houseFilter === true ? true : false;
             
             // Payment Mode - check both 'Payment Mode' (old) and 'Pay Mode' (Apex key)
+            // Don't use _filters.paymentMode as fallback since it causes cached value to override user selection
             const paymentMode = (quickFilters['Pay Mode'] && quickFilters['Pay Mode'][0])
                 || (quickFilters['Payment Mode'] && quickFilters['Payment Mode'][0])
-                || this._filters.paymentMode || 'All';
+                || 'All';
             
             // Billing Type filter
             const billingTypeFilter = quickFilters['Billing Type'] || this._filters.billingTypeFilter || [];
@@ -357,6 +400,8 @@ export default class Ri_quickFilter extends LightningElement {
                 overdueFilter: overdueFilter,
                 futureDueFilter: futureDueFilter,
                 renewedFilter: renewedFilter,
+                pendingFilter: pendingFilter,
+                lostFilter: lostFilter,
                 houseFilter: houseFilter,
                 paymentMode: paymentMode,
                 billingTypeFilter: Array.isArray(billingTypeFilter) ? billingTypeFilter : (billingTypeFilter ? [billingTypeFilter] : []),
@@ -422,6 +467,8 @@ export default class Ri_quickFilter extends LightningElement {
                 overdueFilter: false,
                 futureDueFilter: false,
                 renewedFilter: false,
+                pendingFilter: false,
+                lostFilter: false,
                 houseFilter: false,
                 paymentMode: 'All',
                 billingTypeFilter: [],
@@ -705,6 +752,14 @@ export default class Ri_quickFilter extends LightningElement {
         return this.localFilters.renewedFilter === true;
     }
 
+    get isPendingChecked() {
+        return this.localFilters.pendingFilter === true;
+    }
+
+    get isLostChecked() {
+        return this.localFilters.lostFilter === true;
+    }
+
     get isHouseChecked() {
         return this.localFilters.houseFilter === true;
     }
@@ -762,6 +817,10 @@ export default class Ri_quickFilter extends LightningElement {
         return this.localFilters.downloadableCarrier === 'No';
     }
 
+    get moreFiltersIcon() {
+        return this.moreFiltersExpanded ? 'utility:chevronup' : 'utility:chevrondown';
+    }
+
     // Event handlers
     handleStageChange(event) {
         const value = event.target.value;
@@ -809,6 +868,14 @@ export default class Ri_quickFilter extends LightningElement {
 
     handleRenewedChange(event) {
         this.localFilters.renewedFilter = event.target.checked;
+    }
+
+    handlePendingChange(event) {
+        this.localFilters.pendingFilter = event.target.checked;
+    }
+
+    handleLostChange(event) {
+        this.localFilters.lostFilter = event.target.checked;
     }
 
     handleHouseChange(event) {
@@ -1077,6 +1144,20 @@ export default class Ri_quickFilter extends LightningElement {
 
     handleMoreFiltersToggle() {
         this.moreFiltersExpanded = !this.moreFiltersExpanded;
+        
+        // Auto-scroll to More Filters section when expanded
+        if (this.moreFiltersExpanded) {
+            // Use setTimeout to ensure DOM has updated after expansion
+            setTimeout(() => {
+                const moreFiltersHeading = this.template.querySelector('.more-filters-heading');
+                if (moreFiltersHeading) {
+                    moreFiltersHeading.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'start' 
+                    });
+                }
+            }, 100);
+        }
     }
 
     handleApplyFilters() {
@@ -1110,6 +1191,12 @@ export default class Ri_quickFilter extends LightningElement {
         }
         if (this.localFilters.renewedFilter === true) {
             dueBucketFilters.push('Renewed');
+        }
+        if (this.localFilters.pendingFilter === true) {
+            dueBucketFilters.push('Pending');
+        }
+        if (this.localFilters.lostFilter === true) {
+            dueBucketFilters.push('Lost');
         }
         if (dueBucketFilters.length > 0) {
             quickFilters['Due Bucket'] = dueBucketFilters;
@@ -1237,6 +1324,8 @@ export default class Ri_quickFilter extends LightningElement {
             overdueFilter: false,
             futureDueFilter: false,
             renewedFilter: false,
+            pendingFilter: false,
+            lostFilter: false,
             houseFilter: false,
             paymentMode: 'All',
             billingTypeFilter: [],

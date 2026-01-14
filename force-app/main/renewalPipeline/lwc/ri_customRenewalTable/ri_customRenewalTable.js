@@ -4,8 +4,11 @@
  * @group Renewal Pipeline
  */
 import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { NavigationMixin } from 'lightning/navigation';
+import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 
-export default class Ri_customRenewalTable extends LightningElement {
+export default class Ri_customRenewalTable extends NavigationMixin(LightningElement) {
     @api policies = [];
     @api loading = false;
     @api totalCount = 0;
@@ -14,6 +17,7 @@ export default class Ri_customRenewalTable extends LightningElement {
 
     @track selectedRows = new Set();
     @track selectAll = false;
+    @track supersededPolicyId = '';
 
     get hasPolicies() {
         return this.policies && this.policies.length > 0;
@@ -47,10 +51,17 @@ export default class Ri_customRenewalTable extends LightningElement {
             const producerLink = policy.VRNA__Primary_Producer__c ? `/lightning/r/User/${policy.VRNA__Primary_Producer__c}/view` : '';
             const accountManagerLink = policy.VRNA__Account_Manager__c ? `/lightning/r/User/${policy.VRNA__Account_Manager__c}/view` : '';
             
-            // Helper function to return "-" if value is empty
+            // Helper function to return empty string if value is empty (no "-")
             const getDisplayValue = (value) => {
-                return (value && value.trim() !== '') ? value : '-';
+                return (value && value.trim() !== '') ? value : '';
             };
+            
+            // Check if there's a superseded policy AND it's not a CCV policy
+            // A policy has a valid superseded policy if:
+            // 1. VRNA__Superseded_By__c exists
+            // 2. The superseded policy's CCV_Policy__c field is false (not a CCV)
+            const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
+            const hasSupersededPolicy = !!(policy.VRNA__Superseded_By__c) && !isCCV;
             
             return {
                 ...policy,
@@ -64,11 +75,14 @@ export default class Ri_customRenewalTable extends LightningElement {
                 displayStatus: status,
                 displayPrimaryProducer: getDisplayValue(policy.primaryProducer || ''),
                 displayAccountManager: getDisplayValue(policy.accountManager || ''),
-                displayExpirationDate: getDisplayValue(policy.expirationDate || ''),
+                // Only show superseded policy's effective date if there's a superseded policy
+                displayExpirationDate: hasSupersededPolicy ? (policy.priorExpiredPolicyExpirationDate || '') : '',
                 displayFollowUpDate: getDisplayValue(policy.followUpDate || ''),
                 displayFollowUpReason: getDisplayValue(policy.followUpReason || ''),
-                formattedPremium: policy.VRNA__Initial_Premium_Amount__c != null ? this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c) : '-',
-                showPremiumIncrease: policy.premiumIncrease && parseFloat(policy.premiumIncrease) !== 0,
+                // Only show renewal premium if there's a superseded policy
+                formattedPremium: hasSupersededPolicy && policy.renewalPremium != null ? this.formatCurrency(policy.renewalPremium) : '',
+                // Only show premium increase if there's a superseded policy
+                showPremiumIncrease: hasSupersededPolicy && policy.premiumIncrease && parseFloat(policy.premiumIncrease) !== 0,
                 formattedPremiumIncrease: policy.premiumIncrease ? `${Math.abs(parseFloat(policy.premiumIncrease)).toFixed(2)}%` : '',
                 premiumIncreaseTooltip: policy.premiumIncrease ? `${Math.abs(parseFloat(policy.premiumIncrease)).toFixed(2)}% premium change` : '',
                 premiumIncreaseClass: this.getPremiumIncreaseClass(policy.premiumIncrease),
@@ -76,6 +90,7 @@ export default class Ri_customRenewalTable extends LightningElement {
                 isTrendingUp: this.getIsTrendingUp(policy.premiumIncrease),
                 stageClass: this.getStageClass(status),
                 payMode: getDisplayValue(policy.payMode || ''),
+                hasSupersededPolicy: hasSupersededPolicy,
                 // Links
                 policyLink: policyLink,
                 accountLink: accountLink || policy.accountLink || '',
@@ -104,6 +119,8 @@ export default class Ri_customRenewalTable extends LightningElement {
             'Not Written (Not Sold)': 'stage-badge stage-not-written',
             'Flat Cancelled': 'stage-badge stage-flat-cancelled',
             'No Renewal Shell': 'stage-badge stage-no-renewal-shell',
+            'Expired': 'stage-badge stage-expired',
+            'Cancelled': 'stage-badge stage-cancelled',
         };
         
         return statusMap[status] || 'stage-badge stage-default';
@@ -112,26 +129,26 @@ export default class Ri_customRenewalTable extends LightningElement {
     getPremiumIncreaseClass(premiumIncrease) {
         if (!premiumIncrease) return '';
         const value = parseFloat(premiumIncrease);
-        // Positive values use 'percentage-up' (will be green), negative use 'percentage-down' (will be red)
+        // Positive values (price increase) use 'percentage-up' (red), negative (price decrease) use 'percentage-down' (green)
         return value >= 0 ? 'percentage-up' : 'percentage-down';
     }
 
     getTrendingIconClass(premiumIncrease) {
         if (!premiumIncrease) return 'trending-icon trending-up';
         const value = parseFloat(premiumIncrease);
-        // Positive values use trending-up (red), negative use trending-down (green)
+        // Positive values (price increase) use trending-up (red arrow up), negative (price decrease) use trending-down (green arrow down)
         return value >= 0 ? 'trending-icon trending-up' : 'trending-icon trending-down';
     }
 
     getIsTrendingUp(premiumIncrease) {
         if (!premiumIncrease) return true;
         const value = parseFloat(premiumIncrease);
-        // Positive values show up arrow, negative show down arrow
+        // Positive values (price increase) show up arrow, negative (price decrease) show down arrow
         return value >= 0;
     }
 
     formatCurrency(value) {
-        if (!value && value !== 0) return '-';
+        if (!value && value !== 0) return '';
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: 'USD',
@@ -205,15 +222,83 @@ export default class Ri_customRenewalTable extends LightningElement {
 
     handleCopyPolicyNumber(event) {
         const policyNumber = event.currentTarget.dataset.policy;
-        navigator.clipboard.writeText(policyNumber);
-        // You can add a toast message here
+        navigator.clipboard.writeText(policyNumber).then(() => {
+            // Show success toast
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Copied!',
+                    message: `Policy number ${policyNumber} copied to clipboard`,
+                    variant: 'success',
+                    mode: 'dismissable'
+                })
+            );
+        }).catch(err => {
+            // Show error toast if copy fails
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: 'Failed to copy policy number',
+                    variant: 'error',
+                    mode: 'dismissable'
+                })
+            );
+        });
     }
 
     handleActions(event) {
         const policyId = event.currentTarget.dataset.id;
-        this.dispatchEvent(new CustomEvent('actionclick', {
-            detail: { policyId }
-        }));
+        const policy = this.policies.find(p => p.Id === policyId);
+        
+        if (policy && policy.VRNA__Superseded_By__c) {
+            // Open drawer with superseded policy
+            this.supersededPolicyId = policy.VRNA__Superseded_By__c;
+        } else {
+            // If no superseded policy, dispatch the event as before
+            this.dispatchEvent(new CustomEvent('actionclick', {
+                detail: { policyId }
+            }));
+        }
+    }
+
+    handleCloseDrawer() {
+        this.supersededPolicyId = '';
+    }
+
+    handleRenew(event) {
+        const policyId = event.currentTarget.dataset.id;
+        
+        // Check if renewal policy exists first (same logic as policy header)
+        checkPolicyAndRedirect({ policyId: policyId })
+            .then((result) => {
+                // If renewal policy exists, open it directly in a new tab
+                if (result) {
+                    this[NavigationMixin.GenerateUrl]({
+                        type: 'standard__recordPage',
+                        attributes: {
+                            recordId: result,
+                            objectApiName: 'VRNA__Policy__c',
+                            actionName: 'view'
+                        }
+                    }).then(url => {
+                        window.open(url, '_blank');
+                    });
+                } else {
+                    // No renewal exists, open standard Veruna Renew action in new tab
+                    const renewUrl = `/lightning/action/quick/VRNA__Policy__c.VRNA__Renew?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${policyId}`;
+                    window.open(renewUrl, '_blank');
+                }
+            })
+            .catch(error => {
+                this.dispatchEvent(
+                    new ShowToastEvent({
+                        title: 'Error',
+                        message: 'Failed to check for existing renewal',
+                        variant: 'error',
+                        mode: 'dismissable'
+                    })
+                );
+                console.error('Error checking policy:', error);
+            });
     }
 
     handlePreviousPage() {

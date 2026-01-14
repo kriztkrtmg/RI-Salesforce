@@ -53,8 +53,8 @@ const DEFAULT_FILTERS = {
 	quickFilters: {},
 	sortBy: 'Policy_Follow_Up_Date__c',
 	sortDirection: 'ASC',
-	expirationDateFromFilter: defaultExpirationDates.expirationDateFromFilter,
-	expirationDateToFilter: defaultExpirationDates.expirationDateToFilter
+	expirationDateFromFilter: '',
+	expirationDateToFilter: ''
 };
 
 export default class RI_RenewalPipelineLandingPage extends LightningElement {
@@ -372,11 +372,18 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleSearch(event) {
 		this.filters.searchTerm = event.detail.searchTerm;
-		
+
 		// Persist filters
 		this.persistFilters();
-		
+
 		await this.resetToFirstPageAndRefresh();
+	}
+
+	/**
+	 * @description Refreshes the data while maintaining current filters and page
+	 */
+	async handleRefresh() {
+		await this.init();
 	}
 
 	/**
@@ -670,12 +677,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	transformPolicyData(data) {
 		return data.map(policy => {
 		// Use current policy for expiring premium (going from current to superseded)
-		const expiringPremium = policy?.VRNA__Current_Annual_Premium__c || policy?.VRNA__Initial_Premium_Amount__c || 0;
+		const expiringPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
 		const renewalPremium = policy?.VRNA__Superseded_By__r?.VRNA__Initial_Premium_Amount__c || 0;
 
 		// Calculate percentage increase using formula: (RP-EP)/EP * 100
 		let premiumIncrease = 0;
-		if (expiringPremium > 0) {
+		if (expiringPremium > 0 && renewalPremium > 0) {
 			premiumIncrease = ((renewalPremium - expiringPremium) / expiringPremium) * 100;
 		}
 
@@ -714,7 +721,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				: '';
 
 			// Policy/Account Name: From Expiring Policy details (current policy record)
-			const expiringPolicyName = policy?.Name || '';
+			const expiringPolicyName = policy?.VRNA__Policy_Type__c || '';
 			const expiringAccountName = policy?.VRNA__Account__r?.Name || '';
 			
 			// Policy Number/Carrier: From Expiring Policy details (current policy record)
@@ -723,15 +730,22 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
 
 			// Payment Mode: From Expiring Policy details (current policy record)
-			const expiringPayMode = policy?.Pay_Mode__c || '-';
+			const expiringPayMode = policy?.Pay_Mode__c || '';
 
 			// Producer/Account Manager: From Expiring Policy details (current policy record)
 			const expiringProducer = policy?.VRNA__Primary_Producer__r?.Name || '';
 			const expiringAccountManager = policy?.VRNA__Account_Manager__r?.Name || '';
 
-			// Follow-Up Date/Reason: From Superseding Policy (current policy)
-			const followUpDate = this.formatDate(policy?.Policy_Follow_Up_Date__c);
-			const followUpReason = policy?.Policy_Follow_Up_Reason__c || '';
+			// Follow-Up Date/Reason: Only from Superseded Policy if exists AND is not CCV
+			// Do NOT show follow-up from current policy if no valid superseded policy exists
+			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
+			const hasValidSupersededPolicy = !!(policy?.VRNA__Superseded_By__c) && !isCCV;
+			const followUpDate = hasValidSupersededPolicy 
+				? this.formatDate(policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c)
+				: '';
+			const followUpReason = hasValidSupersededPolicy
+				? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Reason__c || '')
+				: '';
 
 			return {
 				...policy,
@@ -751,7 +765,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				expirationDate: displayExpirationDate,
 				followUpDate: followUpDate,
 				followUpReason: followUpReason,
-			priorExpiredPolicyPremium: policy?.VRNA__Initial_Premium_Amount__c || policy?.VRNA__Current_Annual_Premium__c,
+			// Renewal Premium: From Superseding Policy (the renewed policy)
+			renewalPremium: renewalPremium,
 			premiumIncrease: premiumIncrease.toFixed(2),
 			priorRiskFlags,
 			riskCategory: policy?.Risk_Category__c || "",

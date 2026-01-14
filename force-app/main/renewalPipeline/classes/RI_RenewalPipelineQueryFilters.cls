@@ -246,9 +246,6 @@ public class RI_RenewalPipelineQueryFilters {
             return;
         }
 
-        // Ensure Superseding Policy exists
-        conditions.add('VRNA__Superseded_By__c != null');
-
         List<String> dateConditions = new List<String>();
 
         // Map Due Today, Overdue, Future Due to Follow-Up Date conditions on Superseding Policy
@@ -262,16 +259,10 @@ public class RI_RenewalPipelineQueryFilters {
             dateConditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c > TODAY');
         }
 
-        // Add date conditions with OR logic if multiple are selected
-        if (!dateConditions.isEmpty()) {
-            if (dateConditions.size() == 1) {
-                conditions.add(dateConditions[0]);
-            } else {
-                conditions.add('(' + String.join(dateConditions, ' OR ') + ')');
-            }
-        }
+        // Map Renewed, Pending, and Lost to Status conditions on Superseding Policy
+        // Use OR logic since a policy can only have one status
+        List<String> statusConditions = new List<String>();
 
-        // Map Renewed to Status IN ('Renewal', 'New', 'Pending Cancellation', 'Rewritten', 'Non-Renewed') on Superseding Policy
         if (dueBucketFilters.contains('Renewed')) {
             List<String> renewedStatusList = new List<String>{
                 'Renewal',
@@ -284,9 +275,61 @@ public class RI_RenewalPipelineQueryFilters {
             for (String status : renewedStatusList) {
                 quotedRenewedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
             }
-            conditions.add(
+            statusConditions.add(
                 'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedRenewedStatuses, ',') + ')'
             );
+        }
+
+        if (dueBucketFilters.contains('Pending')) {
+            List<String> pendingStatusList = new List<String>{
+                'Renewal Prep',
+                'Pending',
+                'Proposal',
+                'Quoting',
+                'Submission to Carrier(s)',
+                'Renewal Quote',
+                'Policy Review',
+                'No Renewal Shell'
+            };
+            List<String> quotedPendingStatuses = new List<String>();
+            for (String status : pendingStatusList) {
+                quotedPendingStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            // Include policies with these statuses OR policies without a superseded policy OR superseded policy with no status
+            statusConditions.add(
+                '(VRNA__Superseded_By__r.VRNA__Status__c IN (' +
+                    String.join(quotedPendingStatuses, ',') +
+                    ') OR VRNA__Superseded_By__c = null)'
+            );
+        }
+
+        if (dueBucketFilters.contains('Lost')) {
+            List<String> lostStatusList = new List<String>{
+                'Not Written (Not Sold)',
+                'Cancelled',
+                'Flat Cancelled',
+                'Expired'
+            };
+            List<String> quotedLostStatuses = new List<String>();
+            for (String status : lostStatusList) {
+                quotedLostStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            statusConditions.add(
+                'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedLostStatuses, ',') + ')'
+            );
+        }
+
+        // Combine all Due Bucket conditions (date + status) with OR logic
+        List<String> allDueBucketConditions = new List<String>();
+        allDueBucketConditions.addAll(dateConditions);
+        allDueBucketConditions.addAll(statusConditions);
+
+        if (!allDueBucketConditions.isEmpty()) {
+            if (allDueBucketConditions.size() == 1) {
+                conditions.add(allDueBucketConditions[0]);
+            } else {
+                conditions.add('(' + String.join(allDueBucketConditions, ' OR ') + ')');
+            }
         }
     }
 
@@ -304,10 +347,10 @@ public class RI_RenewalPipelineQueryFilters {
 
         // Check if 'Yes' is selected - TBD Download Enable is true on Expiring Policy (current policy)
         if (downloadableCarrierFilters.contains('Yes')) {
-            conditions.add('TBD_Download_Enable__c = true');
+            conditions.add('VRNA__Issuing_Carrier__r.Download_Enabled__c = true');
         } else if (downloadableCarrierFilters.contains('No')) {
             // Filter for policies where TBD Download Enable is false
-            conditions.add('TBD_Download_Enable__c = false');
+            conditions.add('VRNA__Issuing_Carrier__r.Download_Enabled__c = false');
         }
     }
 

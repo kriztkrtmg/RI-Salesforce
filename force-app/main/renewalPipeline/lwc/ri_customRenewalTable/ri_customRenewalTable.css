@@ -331,8 +331,15 @@
     display: flex;
     flex-direction: row;
     align-items: flex-start;
+    justify-content: space-between;
     padding: 0px;
-    gap: 4px;
+    gap: 8px;
+    width: 100%;
+}
+
+.policy-number-content {
+    flex: 1;
+    min-width: 0;
 }
 
 .policy-number {
@@ -353,6 +360,12 @@
     cursor: pointer;
     color: #747474;
     flex-shrink: 0;
+    margin-left: auto;
+    transition: color 0.2s ease;
+}
+
+.copy-icon:hover {
+    color: #022AC0;
 }
 
 .carrier-link {
@@ -414,7 +427,7 @@
     font-family: 'Instrument Sans', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 12px;
+    font-size: 11px;
     line-height: 16px;
     text-align: center;
     text-transform: capitalize;
@@ -465,6 +478,14 @@
 }
 .stage-label[data-status="Policy Review"] {
     color: #0A5E0E !important;
+}
+
+/* Cancelled */
+.stage-badge[data-status="Cancelled"] {
+    background: #FEE2E2 !important;
+}
+.stage-label[data-status="Cancelled"] {
+    color: #991B1B !important;
 }
 
 /* Quoting */
@@ -545,6 +566,14 @@
 }
 .stage-label[data-status="Flat Cancelled"] {
     color: #6B7280 !important;
+}
+
+/* Expired */
+.stage-badge[data-status="Expired"] {
+    background: #FEE2E2 !important;
+}
+.stage-label[data-status="Expired"] {
+    color: #991B1B !important;
 }
 
 /* Premium */
@@ -728,8 +757,33 @@
 
 .action-icon {
     width: 12px;
-    height: 12px;
-    color: #232A40;
+    height: 10px;
+    flex-shrink: 0;
+}
+
+/* Renew Button */
+.renew-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 16px;
+    gap: 8px;
+    min-width: 107px;
+    height: 32px;
+    background: #222b42;
+    border: 1px solid #222b42;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+    color: #FFFFFF;
+    transition: all 0.2s ease;
 }
 
 /* Pagination */

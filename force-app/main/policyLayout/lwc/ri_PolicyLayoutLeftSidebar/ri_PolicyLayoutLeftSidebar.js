@@ -28,8 +28,8 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     wiredDataResult;
 
     // Internal collapse states (initialized as collapsed)
-    _policiesCollapsed = true;
-    _opportunitiesCollapsed = true;
+    _policiesCollapsed = false;
+    _opportunitiesCollapsed = false;
 
     @api
     get policiesCollapsed() {
@@ -368,7 +368,8 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     /**
      * Handle toggle policies section
      */
-    handleTogglePolicies() {
+     handleTogglePolicies() {
+        this._policiesCollapsed = !this._policiesCollapsed;
         this.dispatchEvent(new CustomEvent('togglepolicies'));
     }
 
@@ -376,6 +377,7 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
      * Handle toggle opportunities section
      */
     handleToggleOpportunities() {
+        this._opportunitiesCollapsed = !this._opportunitiesCollapsed;
         this.dispatchEvent(new CustomEvent('toggleopportunities'));
     }
 

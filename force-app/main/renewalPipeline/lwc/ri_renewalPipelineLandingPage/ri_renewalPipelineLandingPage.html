@@ -9,12 +9,10 @@
     <div class="pipeline-container">
         <!-- Left Sidebar Filter -->
         <template if:true={isSidebarVisible}>
-            <div class="sidebar-filter">
                 <c-ri-_quick-filter
                     filters={filters}
                     onfilterchange={handleFilterChange}>
                 </c-ri-_quick-filter>
-            </div>
         </template>
 
         <!-- Main Content Area -->
@@ -38,6 +36,13 @@
                             onsearch={handleSearch}
                             class="search-bar">
                         </c-ri-_renewal-pipeline-search-bar>
+                        <button class="refresh-button" onclick={handleRefresh} title="Refresh">
+                            <lightning-icon
+                                icon-name="utility:refresh"
+                                size="x-small"
+                                class="refresh-icon">
+                            </lightning-icon>
+                        </button>
                     </div>
                     <div class="filter-button-wrapper">
                         <!-- <button

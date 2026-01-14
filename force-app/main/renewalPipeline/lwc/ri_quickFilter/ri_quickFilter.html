@@ -29,7 +29,7 @@
                             value=""
                             class="custom-select">
                             <option value="">Select Stage</option>
-                            <template for:each={stageOptions} for:item="option">
+                            <template for:each={availableStageOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
@@ -53,7 +53,7 @@
                             value=""
                             class="custom-select">
                             <option value="">Select Risk Flag</option>
-                            <template for:each={riskFlagOptions} for:item="option">
+                            <template for:each={availableRiskFlagOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
@@ -70,23 +70,35 @@
                 <!-- Due Bucket -->
                 <div class="filter-group">
                     <label class="filter-label">Due Bucket</label>
-                    <div class="checkbox-group">
-                        <label class="checkbox-label">
-                            <input type="checkbox" class="checkbox-input" checked={isDueTodayChecked} onchange={handleDueTodayChange} />
-                            <span class="checkbox-text">Due Today</span>
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" class="checkbox-input" checked={isOverdueChecked} onchange={handleOverdueChange} />
-                            <span class="checkbox-text">Overdue</span>
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" class="checkbox-input" checked={isFutureDueChecked} onchange={handleFutureDueChange} />
-                            <span class="checkbox-text">Future Due</span>
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" class="checkbox-input" checked={isRenewedChecked} onchange={handleRenewedChange} />
-                            <span class="checkbox-text">Renewed</span>
-                        </label>
+                    <div class="checkbox-group due-bucket-grid">
+                        <div class="due-bucket-column">
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="checkbox-input" checked={isDueTodayChecked} onchange={handleDueTodayChange} />
+                                <span class="checkbox-text">Today</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="checkbox-input" checked={isOverdueChecked} onchange={handleOverdueChange} />
+                                <span class="checkbox-text">Overdue</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="checkbox-input" checked={isFutureDueChecked} onchange={handleFutureDueChange} />
+                                <span class="checkbox-text">Future</span>
+                            </label>
+                        </div>
+                        <div class="due-bucket-column">
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="checkbox-input" checked={isRenewedChecked} onchange={handleRenewedChange} />
+                                <span class="checkbox-text">Renewed</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="checkbox-input" checked={isPendingChecked} onchange={handlePendingChange} />
+                                <span class="checkbox-text">Pending</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="checkbox-input" checked={isLostChecked} onchange={handleLostChange} />
+                                <span class="checkbox-text">Lost</span>
+                            </label>
+                        </div>
                     </div>
                 </div>
 
@@ -116,7 +128,7 @@
                             value=""
                             class="custom-select">
                             <option value="">Select Billing Type</option>
-                            <template for:each={billingTypeOptions} for:item="option">
+                            <template for:each={availableBillingTypeOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
@@ -140,7 +152,7 @@
                             value=""
                             class="custom-select">
                             <option value="">Select Customer Tier</option>
-                            <template for:each={customerTierOptions} for:item="option">
+                            <template for:each={availableCustomerTierOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
                         </select>
@@ -155,10 +167,12 @@
                 </div>
 
                 <!-- More Filters Content (merged into Quick Filters) -->
-                <div class="heading-left">
+                <div class="heading-left more-filters-heading" onclick={handleMoreFiltersToggle}>
+                    <lightning-icon icon-name={moreFiltersIcon} size="x-small" class="heading-icon arrow-icon"></lightning-icon>
                     <lightning-icon icon-name="utility:settings" size="x-small" class="heading-icon"></lightning-icon>
                     <span class="heading-text">MORE FILTERS</span>
                 </div>
+                <template if:true={moreFiltersExpanded}>
                 <!-- Downloadable Carrier -->
                 <div class="filter-group">
                     <label class="filter-label">Downloadable Carrier</label>
@@ -166,17 +180,6 @@
                         <button type="button" class={downloadableCarrierButtonClassAll} data-value="All" onclick={handleDownloadableCarrierChange}>All</button>
                         <button type="button" class={downloadableCarrierButtonClassYes} data-value="Yes" onclick={handleDownloadableCarrierChange}>Yes</button>
                         <button type="button" class={downloadableCarrierButtonClassNo} data-value="No" onclick={handleDownloadableCarrierChange}>No</button>
-                    </div>
-                </div>
-
-                <!-- House Filter -->
-                <div class="filter-group">
-                    <label class="filter-label">House</label>
-                    <div class="checkbox-group">
-                        <label class="checkbox-label">
-                            <input type="checkbox" class="checkbox-input" checked={isHouseChecked} onchange={handleHouseChange} />
-                            <span class="checkbox-text">House</span>
-                        </label>
                     </div>
                 </div>
 
@@ -207,26 +210,6 @@
 
                     <!-- Lookup Fields -->
                     <div class="lookup-fields-group">
-                        <!-- Billing Company -->
-                        <div class="filter-group">
-                            <lightning-record-picker
-                                data-id="billingCompanyPicker"
-                                name="billingCompanyFilter"
-                                label="Billing Company"
-                                placeholder="Search Billing Companies..."
-                                object-api-name="Account"
-                                onchange={handleBillingCompanyChange}
-                                filter={billingCompanyFilter}
-                                multiple>
-                            </lightning-record-picker>
-                            <template if:true={selectedBillingCompanies.length}>
-                                <lightning-pill-container
-                                    items={selectedBillingCompanies}
-                                    onitemremove={handleRemoveBillingCompany}
-                                    class="slds-m-top_x-small">
-                                </lightning-pill-container>
-                            </template>
-                        </div>
 
                         <!-- Branch -->
                         <div class="filter-group">
@@ -238,7 +221,7 @@
                                     value=""
                                     class="custom-select branch-select">
                                     <option value="">Select Branch</option>
-                                    <template for:each={branchOptions} for:item="option">
+                                    <template for:each={availableBranchOptions} for:item="option">
                                         <option key={option.value} value={option.value}>{option.label}</option>
                                     </template>
                                 </select>
@@ -266,7 +249,7 @@
                                 value=""
                                 class="custom-select">
                                 <option value="">Select Department</option>
-                                <template for:each={departmentOptions} for:item="option">
+                                <template for:each={availableDepartmentOptions} for:item="option">
                                     <option key={option.value} value={option.value}>{option.label}</option>
                                 </template>
                             </select>
@@ -288,7 +271,7 @@
                                 value=""
                                 class="custom-select">
                                 <option value="">Select Line of Business</option>
-                                <template for:each={lobOptions} for:item="option">
+                                <template for:each={availableLobOptions} for:item="option">
                                     <option key={option.value} value={option.value}>{option.label}</option>
                                 </template>
                             </select>
@@ -304,6 +287,38 @@
 
                     <!-- User Lookup Fields -->
                     <div class="lookup-fields-group">
+                        <!-- Billing Company -->
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="billingCompanyPicker"
+                                name="billingCompanyFilter"
+                                label="Billing Company"
+                                placeholder="Search Billing Companies..."
+                                object-api-name="Account"
+                                onchange={handleBillingCompanyChange}
+                                filter={billingCompanyFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedBillingCompanies.length}>
+                                <lightning-pill-container
+                                    items={selectedBillingCompanies}
+                                    onitemremove={handleRemoveBillingCompany}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- House Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">House</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" class="checkbox-input" checked={isHouseChecked} onchange={handleHouseChange} />
+                                    <span class="checkbox-text">House</span>
+                                </label>
+                            </div>
+                        </div>
+
                         <!-- Primary Producer -->
                         <div class="filter-group">
                             <lightning-record-picker
@@ -375,7 +390,8 @@
                             </button>
                         </div>
                     </div>
-                </div>
+                </template>
             </div>
+        </div>
     </div>
 </template>
