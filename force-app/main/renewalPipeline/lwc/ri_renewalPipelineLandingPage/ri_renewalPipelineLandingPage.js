@@ -387,6 +387,19 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
+	 * @description Handles renewal created event and shows refresh confirmation
+	 */
+	handleRenewalCreated(event) {
+		console.log('Renewal created event received:', event.detail);
+		const message = event.detail.message || 'Renewal created successfully. Please refresh to see the changes.';
+		
+		// Show confirmation dialog
+		if (confirm(message + '\n\nClick OK to refresh the page.')) {
+			this.handleRefresh();
+		}
+	}
+
+	/**
 	 * @description Opens the modal
 	 */
 	handleOpenModal() {
@@ -706,12 +719,17 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const email = policy?.VRNA__Account__r?.VRNA__Email__c || "";
 			const phone = policy?.VRNA__Account__r?.Phone || "";
 
-			// Renewal Status: First check Superseding Policy, then fall back to current policy
-			const displayStatus = policy?.VRNA__Superseded_By__r?.VRNA__Status__c 
-				|| 'No Renewal Shell';
+			// Renewal Status: Check if superseded policy exists AND is not a CCV
+			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
+			const hasValidSupersededPolicy = !!(policy?.VRNA__Superseded_By__c) && !isCCV;
+			const displayStatus = hasValidSupersededPolicy 
+				? policy.VRNA__Superseded_By__r.VRNA__Status__c
+				: 'No Renewal Shell';
 			
-			// Date: Superseding Effective Date (VRNA__Effective_Date__c) with "Effective In" logic
-			const effectiveDate = policy?.VRNA__Effective_Date__c;
+			// Date: Superseding Effective Date (VRNA__Superseded_By__r.VRNA__Effective_Date__c) with "Effective In" logic
+			const effectiveDate = hasValidSupersededPolicy 
+				? policy?.VRNA__Superseded_By__r?.VRNA__Effective_Date__c
+				: null;
 			const displayDate = effectiveDate 
 				? this.formatStatusDate(effectiveDate, displayStatus)
 				: '';
@@ -723,6 +741,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			// Policy/Account Name: From Expiring Policy details (current policy record)
 			const expiringPolicyName = policy?.VRNA__Policy_Type__c || '';
 			const expiringAccountName = policy?.VRNA__Account__r?.Name || '';
+			const expiringPolicyExpirationDate = policy?.VRNA__Expiration_Date__c 
+				? this.formatDate(policy.VRNA__Expiration_Date__c)
+				: '';
 			
 			// Policy Number/Carrier: From Expiring Policy details (current policy record)
 			const expiringPolicyNumber = policy?.VRNA__Policy_Number__c || '';
@@ -736,10 +757,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const expiringProducer = policy?.VRNA__Primary_Producer__r?.Name || '';
 			const expiringAccountManager = policy?.VRNA__Account_Manager__r?.Name || '';
 
-			// Follow-Up Date/Reason: Only from Superseded Policy if exists AND is not CCV
-			// Do NOT show follow-up from current policy if no valid superseded policy exists
-			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-			const hasValidSupersededPolicy = !!(policy?.VRNA__Superseded_By__c) && !isCCV;
+
 			const followUpDate = hasValidSupersededPolicy 
 				? this.formatDate(policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c)
 				: '';
@@ -757,7 +775,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 					: '',
 				accountName: expiringAccountName,
 				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
-				policyType: expiringPolicyName,
+				policyType: expiringPolicyExpirationDate 
+					? `${expiringPolicyName} - ${expiringPolicyExpirationDate}`
+					: expiringPolicyName,
 				policyStatus: displayStatus,
 				carrierName: expiringBillingCarrierName,
 				carrierLink: carrierPortalUrl,
