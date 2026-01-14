@@ -317,11 +317,39 @@
     font-weight: 400;
     font-size: 11px;
     line-height: 16px;
-    color: #5A5F70;
     width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* Status Days - Match status badge text colors */
+.status-days span[data-status="Pre-Qualification"] {
+    color: #D1412A !important;
+}
+
+.status-days span[data-status="Quoting"] {
+    color: #914123 !important;
+}
+
+.status-days span[data-status="Submission to Carrier(s)"] {
+    color: #107CAD !important;
+}
+
+.status-days span[data-status="Proposal"] {
+    color: #7526E3 !important;
+}
+
+.status-days span[data-status="Pending"] {
+    color: #D83A00 !important;
+}
+
+.status-days span[data-status="Not Written (Not Sold)"] {
+    color: #B91C1C !important;
+}
+
+.status-days span[data-status="Recently Sold"] {
+    color: #0A5E0E !important;
 }
 
 /* Status Badge Styles using data attributes */
