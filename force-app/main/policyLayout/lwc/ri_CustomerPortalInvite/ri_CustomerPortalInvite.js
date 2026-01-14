@@ -108,32 +108,96 @@ export default class RiCustomerPortalInvite extends LightningElement {
             return null;
         }
 
-        const sentDate = this.emailInviteInfo.sentDate ? 
-            this.formatDateRelative(this.emailInviteInfo.sentDate) : '';
+        const sentDate = this.emailInviteInfo.sentDate;
+        const relativeTimeLabel = this.formatInviteDateRelative(sentDate);
         
         const openStatus = this.emailInviteInfo.wasOpened ? 'Opened' : 'Not Opened';
         
-        return sentDate ? `Invited ${sentDate} | ${openStatus}` : openStatus;
+        // If we have a valid date label, combine it with open status
+        // Otherwise, just show the open status
+        return relativeTimeLabel ? `${relativeTimeLabel} | ${openStatus}` : openStatus;
     }
 
-    formatDateRelative(dateTimeString) {
-        if (!dateTimeString) return '';
-        
-        const date = new Date(dateTimeString);
-        const now = new Date();
-        const diffTime = Math.abs(now - date);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        
-        if (diffDays === 0) {
-            return 'today';
-        } else if (diffDays === 1) {
-            return '1 day ago';
-        } else if (diffDays < 30) {
-            return `${diffDays} days ago`;
-        } else {
-            const diffMonths = Math.floor(diffDays / 30);
-            return diffMonths === 1 ? '1 month ago' : `${diffMonths} months ago`;
+    /**
+     * Formats a sent date into a human-friendly relative time label.
+     * 
+     * Classification rules:
+     * - Today → "Invited today"
+     * - Yesterday → "Invited yesterday"
+     * - 2-6 days ago → "Invited X days ago"
+     * - 7-30 days ago → "Invited X weeks ago" (rounded down)
+     * - 31-364 days ago → "Invited X months ago" (rounded down)
+     * - >= 365 days ago → "Invited X years ago" (rounded down)
+     * - Future dates → "Invited in the future" (edge case)
+     * - Invalid/null dates → returns empty string
+     * 
+     * @param {string} dateTimeString - ISO date string from Salesforce
+     * @returns {string} Formatted relative time label or empty string
+     */
+    formatInviteDateRelative(dateTimeString) {
+        // Handle missing or null dates
+        if (!dateTimeString) {
+            return '';
         }
+
+        try {
+            const sentDate = new Date(dateTimeString);
+            
+            // Validate date
+            if (isNaN(sentDate.getTime())) {
+                return '';
+            }
+
+            // Normalize dates to midnight (local time) to avoid time-of-day issues
+            const today = this.normalizeToMidnight(new Date());
+            const sentDateNormalized = this.normalizeToMidnight(sentDate);
+            
+            // Calculate difference in days
+            const diffTime = today - sentDateNormalized;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+            // Handle future dates (edge case)
+            if (diffDays < 0) {
+                return 'Invited in the future';
+            }
+
+            // Classification rules
+            if (diffDays === 0) {
+                return 'Invited today';
+            } else if (diffDays === 1) {
+                return 'Invited yesterday';
+            } else if (diffDays >= 2 && diffDays <= 6) {
+                return `Invited ${diffDays} days ago`;
+            } else if (diffDays >= 7 && diffDays <= 30) {
+                // Convert to weeks (rounded down)
+                const weeks = Math.floor(diffDays / 7);
+                return weeks === 1 ? 'Invited 1 week ago' : `Invited ${weeks} weeks ago`;
+            } else if (diffDays >= 31 && diffDays < 365) {
+                // For dates 31-364 days ago, use months (rounded down)
+                const months = Math.floor(diffDays / 30);
+                return months === 1 ? 'Invited 1 month ago' : `Invited ${months} months ago`;
+            } else {
+                // For dates >= 365 days ago, use years (rounded down)
+                const years = Math.floor(diffDays / 365);
+                return years === 1 ? 'Invited 1 year ago' : `Invited ${years} years ago`;
+            }
+        } catch (error) {
+            console.error('Error formatting invite date:', error);
+            return '';
+        }
+    }
+
+    /**
+     * Normalizes a date to midnight in local timezone.
+     * This ensures consistent day calculations regardless of time-of-day.
+     * 
+     * @param {Date} date - Date to normalize
+     * @returns {Date} Date normalized to midnight
+     */
+    normalizeToMidnight(date) {
+        const normalized = new Date(date);
+        normalized.setHours(0, 0, 0, 0);
+        return normalized;
     }
 
     get buttonText() {

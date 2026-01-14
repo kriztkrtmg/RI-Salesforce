@@ -16,7 +16,7 @@ import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_B
 import hasInsertBillingPermission from '@salesforce/customPermission/RNG_Insert_Billing_Permission';
 import hasEditComplianceTaskPermission from '@salesforce/customPermission/RNG_Edit_Compliance_Task_Permission_Set';
 import hasBypassObjectValidationRules from '@salesforce/customPermission/Bypass_Object_Validation_Rules';
-import { getCancellationText } from 'c/policyUtils';
+import { getCancellationText, formatDate } from 'c/policyUtils';
 
 // Policy fields
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
@@ -316,26 +316,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get effectiveDate() {
         const date = getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
-        if (date) {
-            const d = new Date(date);
-            const month = d.toLocaleString('en-US', { month: 'short' });
-            const day = d.getDate();
-            const year = d.getFullYear();
-            return `${month} ${day}, ${year}`;
-        }
-        return '';
+        return formatDate(date);
     }
 
     get expirationDate() {
         const date = getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD);
-        if (date) {
-            const d = new Date(date);
-            const month = d.toLocaleString('en-US', { month: 'short' });
-            const day = d.getDate();
-            const year = d.getFullYear();
-            return `${month} ${day}, ${year}`;
-        }
-        return '';
+        return formatDate(date);
     }
 
     get isPolicyExpired() {
@@ -355,14 +341,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get cancellationDate() {
         const date = getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
-        if (date) {
-            const d = new Date(date);
-            const month = d.toLocaleString('en-US', { month: 'short' });
-            const day = d.getDate();
-            const year = d.getFullYear();
-            return `${month} ${day}, ${year}`;
-        }
-        return '';
+        return formatDate(date);
     }
 
     get dateLabel() {
@@ -378,6 +357,18 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             }
             // If no cancellation date, return empty (no fallback to expiration date)
             return '';
+        }
+
+        // For Prospective policies with "Not Written (Not Sold)" status, show next x-date
+        if (this.isProspective && status === 'Not Written (Not Sold)') {
+            const nextXDate = getFieldValue(this.policyRecord, NEXT_X_DATE_FIELD);
+            return this.formatDateWithLabel(nextXDate, 'Next X-Date on', 'Next X-Date was on');
+        }
+
+        // For Remarket policies with "Not Written (Not Sold)" status, show follow-up date
+        if (this.isRemarket && status === 'Not Written (Not Sold)') {
+            const followUpDate = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Policy_Follow_Up_Date__c');
+            return this.formatDateWithLabel(followUpDate, 'Follow Up Date on', 'Follow Up Date was on');
         }
 
         // For Remarket: show "Expires {date}"
@@ -466,14 +457,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         // Only use VRNA__Date_First_Policy_Written__c (effective date from first written policy)
         const firstPolicyDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.VRNA__Date_First_Policy_Written__c?.value;
 
-        if (firstPolicyDate) {
-            const date = new Date(firstPolicyDate);
-            const month = date.toLocaleString('en-US', { month: 'short' });
-            const day = date.getDate();
-            const year = date.getFullYear();
-            return `${month} ${day}, ${year}`;
-        }
-        return '';
+        return formatDate(firstPolicyDate);
     }
 
     get customerSinceProspective() {
@@ -485,15 +469,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         // Only use VRNA__Date_First_Policy_Written__c (effective date from first written policy)
         // This indicates the account has at least one written policy
         const firstPolicyDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.VRNA__Date_First_Policy_Written__c?.value;
-
-        if (firstPolicyDate) {
-            const date = new Date(firstPolicyDate);
-            const month = date.toLocaleString('en-US', { month: 'short' });
-            const day = date.getDate();
-            const year = date.getFullYear();
-            return `${month} ${day}, ${year}`;
-        }
-        return '';
+        return formatDate(firstPolicyDate);
     }
 
     get showCustomerSinceProspective() {
@@ -513,6 +489,26 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         const diffTime = d2 - d1;
         const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
         return diffDays;
+    }
+
+    // Helper method to check if a date is in the past
+    isDateInPast(dateString) {
+        if (!dateString) return false;
+        const date = new Date(dateString);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        date.setHours(0, 0, 0, 0);
+        return date < today;
+    }
+
+    // Helper method to format date with label based on past/future
+    formatDateWithLabel(dateString, futureLabel, pastLabel) {
+        if (!dateString) return '';
+        const formattedDate = formatDate(dateString);
+        if (this.isDateInPast(dateString)) {
+            return `${pastLabel} ${formattedDate}`;
+        }
+        return `${futureLabel} ${formattedDate}`;
     }
 
     // Helper method to format days with "Overdue" suffix if negative
@@ -555,14 +551,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return '';
         }
         const createdDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.CreatedDate?.value;
-        if (createdDate) {
-            const date = new Date(createdDate);
-            const month = date.toLocaleString('en-US', { month: 'short' });
-            const day = date.getDate();
-            const year = date.getFullYear();
-            return `${month} ${day}, ${year}`;
-        }
-        return '';
+        return formatDate(createdDate);
     }
 
     get daysToEffective() {
@@ -657,14 +646,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
 
         const firstPolicyDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.VRNA__Date_First_Policy_Written__c?.value;
-        if (firstPolicyDate) {
-            const date = new Date(firstPolicyDate);
-            const month = date.toLocaleString('en-US', { month: 'short' });
-            const day = date.getDate();
-            const year = date.getFullYear();
-            return `${month} ${day}, ${year}`;
-        }
-        return '';
+        return formatDate(firstPolicyDate);
     }
 
     get showCustomerSinceRemarket() {
@@ -827,14 +809,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get formattedEffectiveFrom() {
         const effectiveDate = getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
-        if (!effectiveDate) {
-            return '';
-        }
-        const date = new Date(effectiveDate);
-        const month = date.toLocaleString('en-US', { month: 'short' });
-        const day = date.getDate();
-        const year = date.getFullYear();
-        return `${month} ${day}, ${year}`;
+        return formatDate(effectiveDate);
     }
 
     get opportunitiesCount() {
@@ -901,6 +876,20 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return recordTypeName && recordTypeName.toLowerCase().includes('remarket');
     }
 
+    // Helper method to check if status is in array
+    hasStatus(statuses) {
+        return Array.isArray(statuses) && statuses.includes(this.status);
+    }
+
+    // Helper method to check billing conditions for Insert Billing
+    meetsBillingConditions() {
+        const billingType = getFieldValue(this.policyRecord, BILLING_TYPE_FIELD);
+        const billingFrequency = getFieldValue(this.policyRecord, BILLING_FREQUENCY_FIELD);
+        return billingType === 'Agency' && 
+               hasInsertBillingPermission && 
+               billingFrequency === 'Annual';
+    }
+
     // ==================== PROSPECTIVE BUTTONS ====================
     // Helper to check if policy type is Auto, Home, or Trucking
     get isEligibleForIntakeForm() {
@@ -921,19 +910,19 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showStartQuoting() {
-        if (this.isProspective) {
-            // Show for: Pre-Qualification, Quoting, Submission to Carrier(s), Proposal
-            return ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status);
+        if (!this.isProspective) {
+            return false;
         }
-        return false;
+        // Show for: Pre-Qualification, Quoting, Submission to Carrier(s), Proposal
+        return this.hasStatus(['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal']);
     }
 
     get showSendProposal() {
-        if (this.isProspective) {
-            // Show for: Quoting, Submission to Carrier(s), Proposal
-            return ['Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status);
+        if (!this.isProspective) {
+            return false;
         }
-        return false;
+        // Show for: Quoting, Submission to Carrier(s), Proposal
+        return this.hasStatus(['Quoting', 'Submission to Carrier(s)', 'Proposal']);
     }
 
     get isProposalStage() {
@@ -951,13 +940,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
 
         const statusMatch = this.status === 'Pending' || this.status === 'Written (Sold)';
-        const billingType = getFieldValue(this.policyRecord, BILLING_TYPE_FIELD);
-        const billingFrequency = getFieldValue(this.policyRecord, BILLING_FREQUENCY_FIELD);
-
-        return statusMatch &&
-            billingType === 'Agency' &&
-            hasInsertBillingPermission &&
-            billingFrequency === 'Annual';
+        return statusMatch && this.meetsBillingConditions();
     }
 
     get showSetXDate() {
@@ -966,30 +949,30 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showWon() {
-        if (this.isProspective) {
-            // Show for: Pre-Qualification, Quoting, Submission to Carrier(s), Proposal, Pending
-            return ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
+        if (!this.isProspective) {
+            return false;
         }
-        return false;
+        // Show for: Pre-Qualification, Quoting, Submission to Carrier(s), Proposal, Pending
+        return this.hasStatus(['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending']);
     }
 
     get showLost() {
         if (this.isProspective) {
             // Show for: Pre-Qualification, Quoting, Submission to Carrier(s), Proposal, Pending
-            return ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
+            return this.hasStatus(['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending']);
         }
         if (this.isRemarket) {
-            return ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
+            return this.hasStatus(['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending']);
         }
         return false;
     }
 
     // Show Won/Lost group for Prospective (specific statuses)
     get showWonLostGroup() {
-        if (this.isProspective) {
-            return ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
+        if (!this.isProspective) {
+            return false;
         }
-        return false;
+        return this.hasStatus(['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending']);
     }
 
     // Dynamic button classes based on status and primary action
@@ -1041,8 +1024,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return false;
         }
         // Quote Assist (Till proposal) - show until Proposal status
-        const allowedStatuses = ['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal'];
-        return allowedStatuses.includes(this.status);
+        return this.hasStatus(['Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal']);
     }
 
     get showSendProposalDropdown() {
@@ -1057,12 +1039,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return false;
         }
 
-        const billingType = getFieldValue(this.policyRecord, BILLING_TYPE_FIELD);
-        const billingFrequency = getFieldValue(this.policyRecord, BILLING_FREQUENCY_FIELD);
-
-        return billingType === 'Agency' &&
-            hasInsertBillingPermission &&
-            billingFrequency === 'Annual';
+        return this.meetsBillingConditions();
     }
 
     get showCreateComplianceTask() {
@@ -1096,8 +1073,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.isRemarket) {
             return false;
         }
-        const allowedStatuses = ['Quoting', 'Submission to Carrier(s)', 'Proposal'];
-        return allowedStatuses.includes(this.status);
+        return this.hasStatus(['Quoting', 'Submission to Carrier(s)', 'Proposal']);
     }
 
     get showStartQuotingRemarketDropdown() {
@@ -1105,8 +1081,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return false;
         }
         // Only show for specific statuses: Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal
-        const allowedStatuses = ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal'];
-        return allowedStatuses.includes(this.status);
+        return this.hasStatus(['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal']);
     }
 
 
@@ -1316,7 +1291,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     // ==================== REMARKET BUTTONS ====================
     get showQuoteAssistPrimary() {
         // Quote Assist is available until Proposal status, not in Pending
-        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status);
+        if (!this.isRemarket) {
+            return false;
+        }
+        return this.hasStatus(['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal']);
     }
 
     get showCarrierLogin() {
@@ -1355,7 +1333,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get showAddQuote() {
         // Show Add Quote for Quoting, Submission to Carrier(s), and Proposal statuses
-        return this.isRemarket && ['Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status);
+        if (!this.isRemarket) {
+            return false;
+        }
+        return this.hasStatus(['Quoting', 'Submission to Carrier(s)', 'Proposal']);
     }
 
     get showRenewalPrepForm() {
@@ -1369,7 +1350,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showMarkAsRenewed() {
-        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
+        if (!this.isRemarket) {
+            return false;
+        }
+        return this.hasStatus(['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending']);
     }
 
     get showRequestDocument() {
@@ -1384,18 +1368,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
 
         const statusMatch = this.status === 'Pending' || this.status === 'Written (Sold)';
-        const billingType = getFieldValue(this.policyRecord, BILLING_TYPE_FIELD);
-        const billingFrequency = getFieldValue(this.policyRecord, BILLING_FREQUENCY_FIELD);
-
-        return statusMatch &&
-            billingType === 'Agency' &&
-            hasInsertBillingPermission &&
-            billingFrequency === 'Annual';
+        return statusMatch && this.meetsBillingConditions();
     }
 
     // Show Won/Lost group for Remarket (specific statuses)
     get showRemarketWonLostGroup() {
-        return this.isRemarket && ['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending'].includes(this.status);
+        if (!this.isRemarket) {
+            return false;
+        }
+        return this.hasStatus(['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending']);
     }
 
     // Primary button logic - the dark blue highlighted button
@@ -1430,7 +1411,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return this.writtenPrimaryButton;
         } else if (this.isRemarket) {
             // For Remarket, Quote Assist is primary until Proposal status (not in Pending)
-            if (['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal'].includes(this.status)) {
+            if (this.hasStatus(['Renewal Prep', 'Policy Review', 'Quoting', 'Submission to Carrier(s)', 'Proposal'])) {
                 return 'Quote Assist';
             } else if (this.status === 'Pending') {
                 // Primary: Request Document (first), then Insert Billing (if available), otherwise Mark as Renewed
