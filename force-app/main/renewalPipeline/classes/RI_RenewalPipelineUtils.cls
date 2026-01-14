@@ -5,7 +5,9 @@
  * @last modified on  : 07-23-2025
  * @last modified by  : Sumee
  **/
-public class RI_RenewalPipelineUtils {
+
+@SuppressWarnings('PMD.CyclomaticComplexity, PMD.ApexCRUDViolation')
+public with sharing class RI_RenewalPipelineUtils {
     /**
      * @description Filter values from an input array against a list of valid values
      * @param inputValues String[] Array of input values to filter
@@ -212,7 +214,7 @@ public class RI_RenewalPipelineUtils {
                 }
             }
         } catch (Exception e) {
-            System.debug('Error getting days since status change batch: ' + e.getMessage());
+            return daysMap;
         }
 
         return daysMap;

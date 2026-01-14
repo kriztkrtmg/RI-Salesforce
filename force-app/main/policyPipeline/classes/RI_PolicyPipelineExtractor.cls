@@ -76,6 +76,7 @@ public without sharing class RI_PolicyPipelineExtractor {
     }
     /**
      * @description Retrieves total opportunity data including counts and premium values
+     * @param params RI_PolicyPipelineExtractorDto DTO containing all filtering parameters
      * @return Map<String, Object> Map containing total opportunity statistics
      */
     @AuraEnabled

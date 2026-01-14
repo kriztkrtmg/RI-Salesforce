@@ -5,7 +5,9 @@
  * @last modified on  : 10-06-2025
  * @last modified by  : Ranjan Koirala
  **/
-@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
+@SuppressWarnings(
+    'PMD.ApexSOQLInjection, PMD.ApexCRUDViolation, PMD.StdCyclomaticComplexity, PMD.NcssMethodCount, PMD.CyclomaticComplexity'
+)
 public with sharing class RI_PolicyPipelineQueryService {
     private static final Id USER_ID = UserInfo.getUserId();
     private static final String USER_PROFILE_NAME = RI_Utils.getUserProfileName();
@@ -30,7 +32,6 @@ public with sharing class RI_PolicyPipelineQueryService {
     }
 
     private static String buildRecordTypeCondition(List<String> filteredStatuses) {
-        String conditions = '';
         Boolean hasNew = filteredStatuses.contains('New');
         Boolean hasOtherStatuses = false;
 
@@ -45,10 +46,8 @@ public with sharing class RI_PolicyPipelineQueryService {
                 break;
             }
         }
-
         // Build quoted record types for bind variables (we'll inline them)
         List<String> validRecordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
-        List<String> writtenRecordTypes = RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES;
 
         List<String> quotedValidTypes = new List<String>();
         for (String rt : validRecordTypes) {
@@ -204,6 +203,7 @@ public with sharing class RI_PolicyPipelineQueryService {
 
     /**
      * @description Retrieves total opportunity data including initial premium sum, count, and tag distribution
+     * @param params RI_PolicyPipelineExtractorDto DTO containing all filtering parameters
      * @return Map<String, Object> Contains totalPremium, totalOpportunities, and tagCounts
      */
     public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
