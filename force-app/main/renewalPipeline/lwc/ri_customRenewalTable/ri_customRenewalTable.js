@@ -7,6 +7,7 @@ import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
+import getSupersededPolicyId from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.getSupersededPolicyId';
 
 export default class Ri_customRenewalTable extends NavigationMixin(LightningElement) {
     @api policies = [];
@@ -89,6 +90,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 trendingIconClass: this.getTrendingIconClass(policy.premiumIncrease),
                 isTrendingUp: this.getIsTrendingUp(policy.premiumIncrease),
                 stageClass: this.getStageClass(status),
+                statusColor: this.getStatusColor(status),
                 payMode: getDisplayValue(policy.payMode || ''),
                 hasSupersededPolicy: hasSupersededPolicy,
                 // Links
@@ -99,6 +101,25 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             };
         });
     }
+
+    // Status color mapping
+    statusColorMap = {
+        'Renewal Prep': { background: '#DEF9F3', color: '#0B827C' },
+        'No Renewal Shell': { background: '#E6E9F0', color: '#191919' },
+        'Policy Review': { background: '#D4FAD4', color: '#0A5E0E' },
+        'Cancelled': { background: '#FEE2E2', color: '#991B1B' },
+        'Quoting': { background: '#FCF2CF', color: '#914123' },
+        'Submission to Carrier(s)': { background: '#EAF5FE', color: '#107CAD' },
+        'Proposal': { background: '#F6F2FB', color: '#7526E3' },
+        'Pending': { background: '#FEF1ED', color: '#D83A00' },
+        'Lost': { background: '#D1412A', color: '#FFFFFF' },
+        'Non-Renewed': { background: '#E6E9F0', color: '#191919' },
+        'Renewal': { background: '#C8F4E8', color: '#006B54' },
+        'Written (Sold)': { background: '#D4FAD4', color: '#0A5E0E' },
+        'Not Written (Not Sold)': { background: '#FEE2E2', color: '#991B1B' },
+        'Flat Cancelled': { background: '#F9E4D2', color: '#D1412A' },
+        'Expired': { background: '#FEE2E2', color: '#991B1B' }
+    };
 
     getStageClass(status) {
         if (!status) {
@@ -120,9 +141,15 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             'Flat Cancelled': 'stage-badge stage-flat-cancelled',
             'No Renewal Shell': 'stage-badge stage-no-renewal-shell',
             'Expired': 'stage-badge stage-expired',
+            'Cancelled': 'stage-badge stage-cancelled',
         };
         
         return statusMap[status] || 'stage-badge stage-default';
+    }
+
+    getStatusColor(status) {
+        const color = this.statusColorMap[status]?.color || '#5A5F70';
+        return `color: ${color}`;
     }
 
     getPremiumIncreaseClass(premiumIncrease) {
@@ -269,7 +296,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         // Check if renewal policy exists first (same logic as policy header)
         checkPolicyAndRedirect({ policyId: policyId })
             .then((result) => {
-                // If renewal policy exists, open it directly in a new tab
+                // If renewal policy exists, open it in a new tab
                 if (result) {
                     this[NavigationMixin.GenerateUrl]({
                         type: 'standard__recordPage',
@@ -284,7 +311,10 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 } else {
                     // No renewal exists, open standard Veruna Renew action in new tab
                     const renewUrl = `/lightning/action/quick/VRNA__Policy__c.VRNA__Renew?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${policyId}`;
-                    window.open(renewUrl, '_blank');
+                    const newTab = window.open(renewUrl, '_blank');
+                    
+                    // Poll to check when superseded policy is created, then redirect
+                    this.pollForSupersededPolicy(policyId, newTab);
                 }
             })
             .catch(error => {
@@ -298,6 +328,69 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 );
                 console.error('Error checking policy:', error);
             });
+    }
+
+    showRefreshMessage() {
+        console.log('Dispatching renewalcreated event');
+        // Dispatch event to parent to show refresh message
+        this.dispatchEvent(new CustomEvent('renewalcreated', {
+            detail: { message: 'Renewal created successfully. Please refresh to see the changes.' },
+            bubbles: true,
+            composed: true
+        }));
+    }
+
+    pollForSupersededPolicy(policyId, newTab, attempts = 0) {
+        const maxAttempts = 30; // Poll for up to 30 seconds (30 attempts * 1 second)
+        
+        if (attempts >= maxAttempts) {
+            console.log('Polling timeout - renewal may still be in progress');
+            return;
+        }
+
+        // Check if the new tab was closed
+        if (newTab && newTab.closed) {
+            console.log('New tab was closed');
+            return;
+        }
+
+        setTimeout(() => {
+            console.log(`Polling attempt ${attempts + 1} for policy ${policyId}`);
+            getSupersededPolicyId({ policyId: policyId })
+                .then((supersededId) => {
+                    console.log('Superseded policy ID:', supersededId);
+                    if (supersededId) {
+                        // Superseded policy found, redirect the new tab to it
+                        console.log('Superseded policy found, redirecting...');
+                        if (newTab && !newTab.closed) {
+                            this[NavigationMixin.GenerateUrl]({
+                                type: 'standard__recordPage',
+                                attributes: {
+                                    recordId: supersededId,
+                                    objectApiName: 'VRNA__Policy__c',
+                                    actionName: 'view'
+                                }
+                            }).then(url => {
+                                console.log('Redirecting to:', url);
+                                newTab.location.href = url;
+                            });
+                        }
+                        
+                        // Show refresh message to user
+                        console.log('About to show refresh message');
+                        this.showRefreshMessage();
+                    } else {
+                        // Not found yet, continue polling
+                        console.log('Superseded policy not found yet, continuing to poll...');
+                        this.pollForSupersededPolicy(policyId, newTab, attempts + 1);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error polling for superseded policy:', error);
+                    // Continue polling despite error
+                    this.pollForSupersededPolicy(policyId, newTab, attempts + 1);
+                });
+        }, 1000); // Poll every 1 second
     }
 
     handlePreviousPage() {

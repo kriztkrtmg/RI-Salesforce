@@ -7,10 +7,9 @@
  **/
 public class RI_CancellationPipelineFilterCombiner {
     // Field name constants for fields that should use OR combination when multiple filters target the same field
-    private static final Set<String> OR_COMBINATION_FIELDS = new Set<String>{
-        'VRNA__Cancellation_Date__c'
+    private static final Set<String> OR_COMBINATION_FIELDS = new Set<String>{};
+        // VRNA__Cancellation_Date__c removed - date ranges need AND logic, not OR
         // Add other fields here in the future if they need OR combination
-    };
 
     // Field mapping for extracting field names from conditions
     private static final Map<String, String> FIELD_MAPPING = new Map<String, String>{

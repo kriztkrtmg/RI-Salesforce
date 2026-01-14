@@ -1,19 +1,21 @@
 <!--
-  @description       : Counter Bar for Cancellation Pipeline
-  @author            : Sumee
-  @group             : 
-  @last modified on  : 08-04-2025
-  @last modified by  : Sumee
+  @description       : Counter Banner for Cancellation Pipeline
+  @author            : Renegade
+  @group             : Cancellation Pipeline
+  @last modified on  : 01-09-2026
+  @last modified by  : Renegade
 -->
 <template>
-    <div class="counter-bar-container">
-        <template for:each={counterBarItems} for:item="item">
-            <div class="counter-bar-item" key={item.label}>
-                <span class="counter-bar-item-label">{item.label}</span>
-                <span class="counter-bar-item-value-container">
-                    <span class="counter-bar-item-value">{item.value}</span>
-                    <span class="counter-bar-item-value2">{item.value2}</span>
-                </span>
+    <div class="counter-banner-container">
+        <template for:each={summaryCards} for:item="card">
+            <div class="counter-card" key={card.type}>
+                <div class="icon-wrapper">
+                    <div class="card-icon"></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-label">{card.label}</div>
+                    <div class="card-value">{card.value}</div>
+                </div>
             </div>
         </template>
     </div>

@@ -338,6 +338,21 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return '';
     }
 
+    get isPolicyExpired() {
+        if (!this.isWritten) {
+            return false;
+        }
+        const expirationDate = getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD);
+        if (!expirationDate) {
+            return false;
+        }
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const expDate = new Date(expirationDate);
+        expDate.setHours(0, 0, 0, 0);
+        return expDate < today;
+    }
+
     get cancellationDate() {
         const date = getFieldValue(this.policyRecord, CANCELLATION_DATE_FIELD);
         if (date) {
@@ -369,6 +384,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         // For others: show "Effective from {date}"
         if (this.isWritten) {
             if (this.expirationDate) {
+                // Check if policy is expired
+                if (this.isPolicyExpired) {
+                    return `Expired on ${this.expirationDate}`;
+                }
                 return `Expires on ${this.expirationDate}`;
             }
             return '';
@@ -455,6 +474,30 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             return `${month} ${day}, ${year}`;
         }
         return '';
+    }
+
+    get customerSinceProspective() {
+        // Only show for Prospective record type
+        if (!this.isProspective) {
+            return '';
+        }
+
+        // Only use VRNA__Date_First_Policy_Written__c (effective date from first written policy)
+        // This indicates the account has at least one written policy
+        const firstPolicyDate = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.VRNA__Date_First_Policy_Written__c?.value;
+
+        if (firstPolicyDate) {
+            const date = new Date(firstPolicyDate);
+            const month = date.toLocaleString('en-US', { month: 'short' });
+            const day = date.getDate();
+            const year = date.getFullYear();
+            return `${month} ${day}, ${year}`;
+        }
+        return '';
+    }
+
+    get showCustomerSinceProspective() {
+        return this.isProspective && !!this.customerSinceProspective;
     }
 
     // Helper method to calculate days between two dates
@@ -561,7 +604,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
         const target = this.targetPremium || 0;
         const accountVal = this.accountValue || 0;
-        return `$${target.toLocaleString()} | $${accountVal.toLocaleString()}`;
+        
+        // Format each value individually: show "-" if 0, otherwise show formatted value
+        const targetDisplay = target === 0 ? '-' : `$${target.toLocaleString()}`;
+        const accountDisplay = accountVal === 0 ? '-' : `$${accountVal.toLocaleString()}`;
+        
+        return `${targetDisplay} | ${accountDisplay}`;
     }
 
     get daysToNextFollowUp() {
@@ -723,12 +771,27 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
         const initialPremium = this.initialPremiumAmount || 0;
         const accountVal = this.accountValue || 0;
-        return `$${initialPremium.toLocaleString()} / $${accountVal.toLocaleString()}`;
+        
+        // Format each value individually: show "-" if 0, otherwise show formatted value
+        const initialDisplay = initialPremium === 0 ? '-' : `$${initialPremium.toLocaleString()}`;
+        const accountDisplay = accountVal === 0 ? '-' : `$${accountVal.toLocaleString()}`;
+        return `${initialDisplay} | ${accountDisplay}`;
     }
 
     get formattedDaysToExpireWritten() {
         const days = this.daysToExpireWritten;
-        return days !== null && days !== undefined ? this.formatDaysWithOverdue(days) : '';
+        if (days === null || days === undefined) {
+            return '';
+        }
+        // If policy is expired, show "Expired" instead of "X Days Overdue"
+        if (this.isPolicyExpired) {
+            return 'Expired';
+        }
+        return this.formatDaysWithOverdue(days);
+    }
+
+    get expiredTextClass() {
+        return this.isPolicyExpired ? 'detail-value expired-text' : 'detail-value';
     }
 
     get formattedDaysToCancel() {

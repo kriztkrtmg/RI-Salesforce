@@ -431,6 +431,14 @@
                 </div>
             </template>
 
+            <!-- Customer Since (if account has at least one written policy) -->
+            <template if:true={showCustomerSinceProspective}>
+                <div class="detail-item">
+                    <div class="detail-label">Customer Since</div>
+                    <div class="detail-value">{customerSinceProspective}</div>
+                </div>
+            </template>
+
             <!-- Additional fields only shown in normal view (not dashboard) -->
             <template if:false={isDashboardView}>
                 <!-- Prospective Record Type Fields -->
@@ -506,7 +514,7 @@
                 <template if:true={showDaysToExpireWritten}>
                     <div class="detail-item">
                         <div class="detail-label">Days to Expire</div>
-                        <div class="detail-value">{formattedDaysToExpireWritten}</div>
+                        <div class={expiredTextClass}>{formattedDaysToExpireWritten}</div>
                     </div>
                 </template>
 

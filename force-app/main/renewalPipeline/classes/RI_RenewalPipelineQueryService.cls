@@ -680,7 +680,7 @@ public with sharing class RI_RenewalPipelineQueryService {
                     stageFiltersApplied = true;
                 }
                 RI_RenewalPipelineQueryFilters.addTagFilters(quickFilters.get('Tag'), conditions);
-                RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), conditions);
+                RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Customer Tier'), conditions);
                 RI_RenewalPipelineQueryFilters.addRiskFlagFilters(quickFilters.get('Risk Flag'), conditions);
                 RI_RenewalPipelineQueryFilters.addDueBucketFilters(quickFilters.get('Due Bucket'), conditions);
                 RI_RenewalPipelineQueryFilters.addExpirationDateFilters(

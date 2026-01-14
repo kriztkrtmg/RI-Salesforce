@@ -80,12 +80,10 @@ export default class Ri_quickFilter extends LightningElement {
             { label: 'Submission to Carrier(s)', value: 'Submission to Carrier(s)' },
             { label: 'Proposal', value: 'Proposal' },
             { label: 'Pending', value: 'Pending' },
-            { label: 'Lost', value: 'Lost' },
+            { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)' },
+            { label: 'Renewal', value: 'Renewal' },
             { label: 'Non-Renewed', value: 'Non-Renewed' },
-            {label: 'Renewal', value: 'Renewal'},
-            {label: 'Written (Sold)', value: 'Written (Sold)'},
-            {label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)'},
-            {label: 'Flat Cancelled', value: 'Flat Cancelled'}
+            { label: 'No Renewal Shell', value: 'No Renewal Shell' }
         ];
     }
 

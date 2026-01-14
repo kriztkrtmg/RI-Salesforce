@@ -480,6 +480,14 @@
     color: #0A5E0E !important;
 }
 
+/* Cancelled */
+.stage-badge[data-status="Cancelled"] {
+    background: #FEE2E2 !important;
+}
+.stage-label[data-status="Cancelled"] {
+    color: #991B1B !important;
+}
+
 /* Quoting */
 .stage-badge[data-status="Quoting"] {
     background: #FCF2CF !important;
