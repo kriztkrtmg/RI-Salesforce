@@ -206,30 +206,6 @@
                     <div class="more-filters-content">
                         <!-- Lookup Fields -->
                         <div class="lookup-fields-group">
-                            <!-- House Filter -->
-                            <div class="filter-group">
-                                <label class="filter-label">House</label>
-                                <div class="house-segmented-control">
-                                    <button 
-                                        class={houseAllButtonClass}
-                                        data-value="all"
-                                        onclick={handleHouseChange}>
-                                        All
-                                    </button>
-                                    <button 
-                                        class={houseYesButtonClass}
-                                        data-value="yes"
-                                        onclick={handleHouseChange}>
-                                        Yes
-                                    </button>
-                                    <button 
-                                        class={houseNoButtonClass}
-                                        data-value="no"
-                                        onclick={handleHouseChange}>
-                                        No
-                                    </button>
-                                </div>
-                            </div>
 
                             <!-- Branch -->
                             <div class="filter-group">
@@ -303,7 +279,30 @@
                                 </template>
                             </div>
                         </div>
-
+                        <!-- House Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">House</label>
+                            <div class="house-segmented-control">
+                                <button 
+                                    class={houseAllButtonClass}
+                                    data-value="all"
+                                    onclick={handleHouseChange}>
+                                    All
+                                </button>
+                                <button 
+                                    class={houseYesButtonClass}
+                                    data-value="yes"
+                                    onclick={handleHouseChange}>
+                                    Yes
+                                </button>
+                                <button 
+                                    class={houseNoButtonClass}
+                                    data-value="no"
+                                    onclick={handleHouseChange}>
+                                    No
+                                </button>
+                            </div>
+                        </div>
                         <!-- User Lookup Fields -->
                         <div class="lookup-fields-group">
                             <!-- Primary Producer -->

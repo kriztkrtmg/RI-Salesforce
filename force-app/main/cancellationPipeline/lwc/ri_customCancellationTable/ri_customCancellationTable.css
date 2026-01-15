@@ -28,7 +28,7 @@
     border-radius: 8px;
     box-sizing: border-box;
     flex: 1;
-    min-height: 0;
+    min-height: 250px;
     overflow: hidden;
 }
 
