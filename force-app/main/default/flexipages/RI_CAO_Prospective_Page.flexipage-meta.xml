@@ -2678,7 +2678,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField</identifier>

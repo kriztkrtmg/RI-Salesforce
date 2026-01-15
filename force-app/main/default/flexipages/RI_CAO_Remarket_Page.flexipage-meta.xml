@@ -404,7 +404,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField</identifier>
@@ -427,7 +427,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField3</identifier>
@@ -3026,7 +3026,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField2</identifier>
@@ -6496,7 +6496,7 @@
                 <componentName>ri_AgencyCodeInput</componentName>
                 <identifier>c_ri_AgencyCodeInput</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5) AND (NOT 6)</booleanFilter>
+                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 or 7) AND (NOT 6)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -6526,6 +6526,11 @@
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
                         <rightValue>LOB</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submission to Carrier(s)</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
