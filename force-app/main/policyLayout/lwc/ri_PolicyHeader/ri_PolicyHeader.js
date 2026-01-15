@@ -88,6 +88,7 @@ const STATUS = {
     WRITTEN_SOLD: 'Written (Sold)',
     NEW: 'New',
     RENEWAL: 'Renewal',
+    REWRITTEN: 'Rewritten',
     EXPIRED: 'Expired',
     CANCELLED: 'Cancelled',
     FLAT_CANCELLED: 'Flat Cancelled',
@@ -103,7 +104,7 @@ const PROSPECTIVE_QUOTING_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SU
 const PROSPECTIVE_WON_LOST_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
 const REMARKET_WON_LOST_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
 const CANCELLATION_STATUSES = [STATUS.CANCELLED, STATUS.FLAT_CANCELLED, STATUS.PENDING_CANCELLATION];
-const VALID_ACTIVE_STATUSES = new Set([STATUS.NEW, STATUS.RENEWAL, STATUS.PENDING_CANCELLATION, STATUS.NON_RENEWED]);
+const VALID_ACTIVE_STATUSES = new Set([STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN, STATUS.PENDING_CANCELLATION, STATUS.NON_RENEWED]);
 
 // Status badge styling map
 const STATUS_BADGE_MAP = {
@@ -848,7 +849,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== WRITTEN BUTTON VISIBILITY ====================
     get showRenewPolicy() {
-        return this.isWritten && [STATUS.NEW, STATUS.RENEWAL, STATUS.EXPIRED].includes(this.status) && !this.hasSupersededPolicy;
+        return this.isWritten && [STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN, STATUS.EXPIRED].includes(this.status) && !this.hasSupersededPolicy;
     }
 
     get showRemarket() {
@@ -856,7 +857,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showCancel() {
-        return this.isWritten && [STATUS.NEW, STATUS.RENEWAL].includes(this.status);
+        return this.isWritten && [STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN].includes(this.status);
     }
 
     get showReinstate() {
@@ -871,7 +872,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.isWritten) return null;
         const status = this.status;
 
-        if (status === STATUS.NEW || status === STATUS.RENEWAL || status === STATUS.EXPIRED) {
+        if (status === STATUS.NEW || status === STATUS.RENEWAL || status === STATUS.REWRITTEN || status === STATUS.EXPIRED) {
             return this.showRenewPolicy ? 'Renew' : null;
         }
         if (status === STATUS.CANCELLED || status === STATUS.PENDING_CANCELLATION || status === STATUS.FLAT_CANCELLED) {
@@ -893,7 +894,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             if (condition && primaryBtn !== buttonName) secondaryButtons.push(buttonName);
         };
 
-        if (status === STATUS.NEW || status === STATUS.RENEWAL) {
+        if (status === STATUS.NEW || status === STATUS.RENEWAL || status === STATUS.REWRITTEN) {
             addIfNotPrimary(this.showCancel, 'Cancel');
             addIfNotPrimary(this.showPolicyChange, 'Policy Change');
         } else if (status === STATUS.CANCELLED || status === STATUS.PENDING_CANCELLATION || status === STATUS.FLAT_CANCELLED) {

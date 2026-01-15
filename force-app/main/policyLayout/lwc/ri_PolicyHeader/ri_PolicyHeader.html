@@ -272,7 +272,7 @@
                         class="clickable-icon"></lightning-icon>
                     <lightning-icon icon-name="utility:email" size="x-small" onclick={handleEmailClick}
                         class="clickable-icon"></lightning-icon>
-                    <a href={accountUrl}>{accountName}</a>
+                    <a href={accountUrl} target="_blank">{accountName}</a>
                 </div>
             </div>
 
@@ -326,7 +326,7 @@
                     <div class="detail-value">
                         <template lwc:if={isReferralPartner}>
                             Partner:
-                            <a href={partnerUrl} class="partner-link">{partnerName}</a>
+                            <a href={partnerUrl} target="_blank" class="partner-link">{partnerName}</a>
                         </template>
                         <template lwc:else>{leadSource}</template>
                     </div>
