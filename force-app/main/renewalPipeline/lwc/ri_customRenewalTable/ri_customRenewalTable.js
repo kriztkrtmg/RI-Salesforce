@@ -117,11 +117,11 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         'Renewal': { background: '#C8F4E8', color: '#006B54' },
         'Written (Sold)': { background: '#D4FAD4', color: '#0A5E0E' },
         'Not Written (Not Sold)': { background: '#FEE2E2', color: '#991B1B' },
-        'Flat Cancelled': { background: '#F9E4D2', color: '#D1412A' },
+        'Flat Cancelled': { background: '#edb09c', color: '#923c0a' },
         'Expired': { background: '#FEE2E2', color: '#991B1B' },
         'Submission to Carrier(s)': { background: '#EAF5FE', color: '#107CAD' },
         'Submission To Carrier': { background: '#EAF5FE', color: '#107CAD' },
-        'Flat Cancelled': { background: '#F9E4D2', color: '#D1412A' }
+        'New': { background: '#D0F5E8', color: '#218C5A' },
     };
 
     getStageClass(status) {
@@ -145,6 +145,8 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             'No Renewal Shell': 'stage-badge stage-no-renewal-shell',
             'Expired': 'stage-badge stage-expired',
             'Cancelled': 'stage-badge stage-cancelled',
+            'New': 'stage-badge stage-new',
+            'Submission to Carrier(s)': 'stage-badge stage-submission',
         };
         
         return statusMap[status] || 'stage-badge stage-default';

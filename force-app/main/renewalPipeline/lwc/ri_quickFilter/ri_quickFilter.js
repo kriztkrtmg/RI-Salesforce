@@ -96,7 +96,6 @@ export default class Ri_quickFilter extends LightningElement {
         ];
     }
 
-    // Filtered options to exclude already selected items
     get availableStageOptions() {
         const selectedValues = this.localFilters.stageFilter || [];
         return this.stageOptions.filter(option => !selectedValues.includes(option.value));

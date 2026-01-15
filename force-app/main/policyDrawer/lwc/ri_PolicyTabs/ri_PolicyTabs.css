@@ -65,12 +65,22 @@
     background-color: #27314b !important;
     color: #FFFFFF !important;
     border-bottom: 3px solid transparent !important;
+    border-radius: 8px;
+    margin-top: 4px;
+    height: 40px;
+    font-weight: 600;
+    font-size: 14px;
 }
 
 .tab-button[data-tab-id="coa"] {
     background-color: #222b42 !important;
     color: #FFFFFF !important;
     border-bottom: 3px solid transparent !important;
+    border-radius: 8px;
+    margin-top: 4px;
+    height: 40px;
+    font-weight: 600;
+    font-size: 14px;
 }
 
 .tab-button[data-tab-id="coa"]:active {

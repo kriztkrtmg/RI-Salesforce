@@ -563,10 +563,18 @@
 
 /* Flat Cancelled */
 .stage-badge[data-status="Flat Cancelled"] {
-    background: #F3F4F6 !important;
+    background: #edb09c !important;
 }
 .stage-label[data-status="Flat Cancelled"] {
-    color: #6B7280 !important;
+    color: #923c0a !important;
+}
+
+/* New */
+.stage-badge[data-status="New"] {
+    background: #D0F5E8 !important;
+}
+.stage-label[data-status="New"] {
+    color: #218C5A !important;
 }
 
 /* Expired */

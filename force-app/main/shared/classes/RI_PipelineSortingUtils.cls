@@ -28,7 +28,7 @@ public class RI_PipelineSortingUtils {
                 defaultConfig.put('sortDirection', 'ASC');
             }
             when RENEWAL {
-                defaultConfig.put('sortBy', 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c');
+                defaultConfig.put('sortBy', 'VRNA__Expiration_Date__c');
                 defaultConfig.put('sortDirection', 'ASC');
             }
             when POLICY {
@@ -73,10 +73,11 @@ public class RI_PipelineSortingUtils {
             when RENEWAL {
                 pipelineSpecificFields.addAll(
                     new Set<String>{
-                        'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
-                        'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c',
+                        'VRNA__Expiration_Date__c',
+                        'VRNA__Superseded_By__r.VRNA__Status__c',
                         'Renewal_Stage__c',
                         'Renewal_Tag_Priority__c',
+                        'Renewal_Status_Priority__c',
                         'Policy_Follow_Up_Date__c',
                         'Policy_Follow_Up_Reason__c'
                     }
@@ -171,7 +172,7 @@ public class RI_PipelineSortingUtils {
                 return 'VRNA__Cancellation_Date__c ASC';
             }
             when RENEWAL {
-                return 'Policy_Follow_Up_Date__c ASC, VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c ASC';
+                return 'Renewal_Status_Priority__c DESC NULLS LAST, VRNA__Expiration_Date__c ASC';
             }
             when else {
                 return '';
