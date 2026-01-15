@@ -50,19 +50,25 @@
                 <!-- Status Filters -->
                 <div class="filter-group">
                     <label class="filter-label">Status</label>
-                    <div class="status-checkbox-group">
-                        <template for:each={statusFilters} for:item="filter">
-                            <label key={filter.value} class="status-checkbox-label">
-                                <input 
-                                    type="checkbox" 
-                                    class="status-checkbox-input" 
-                                    data-value={filter.value}
-                                    checked={filter.isChecked}
-                                    onchange={handleStatusCheckboxChange} />
-                                <span class="status-checkbox-text">{filter.label}</span>
-                            </label>
-                        </template>
+                    <div class="dropdown-container">
+                        <select 
+                            name="statusFilter"
+                            onchange={handleStatusChange}
+                            value=""
+                            class="custom-select">
+                            <option value="">Select Status</option>
+                            <template for:each={availableStatusOptions} for:item="option">
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            </template>
+                        </select>
                     </div>
+                    <template if:true={selectedStatusPills.length}>
+                        <lightning-pill-container
+                            items={selectedStatusPills}
+                            onitemremove={handleRemoveStatus}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
                 </div>
 
                 <!-- Date Filters -->

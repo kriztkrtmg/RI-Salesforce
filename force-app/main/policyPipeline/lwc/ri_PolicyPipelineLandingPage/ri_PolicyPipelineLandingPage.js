@@ -151,23 +151,70 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
      * @description Checks if there are any active filters
      * @returns {boolean} True if any filters are active
      */
+    /**
+     * @description Checks if there are any active filters
+     * Only considers: Status, Effective Date, Expiration Date, Added Date, Premium amount, 
+     * House (Yes/No only), Branch, Department, Line of Business, Producer, Account Manager, CSR
+     * Excludes: tagFilter, searchTerm
+     * @returns {boolean} True if any filters are active
+     */
     checkHasActiveFilters() {
-        const { tagFilter, statusFilter, ...otherFilters } = this.filters;
+        if (!this.filters) {
+            return false;
+        }
         
-        // Check tag and status filters
-        if ((tagFilter && tagFilter.length > 0) || (statusFilter && statusFilter.length > 0)) {
+        const filters = this.filters;
+        
+        // Check statusFilter - only return true if has items
+        if (filters.statusFilter && Array.isArray(filters.statusFilter) && filters.statusFilter.length > 0) {
             return true;
         }
         
-        // Check other filters
-        for (const [, value] of Object.entries(otherFilters)) {
-            if (value !== null && value !== undefined && value !== '' && value !== false) {
-                if (Array.isArray(value) && value.length > 0) {
-                    return true;
-                } else if (!Array.isArray(value)) {
-                    return true;
-                }
+        // Check all array filters - only return true if array has items
+        const arrayFilters = [
+            'primaryProducerFilter',
+            'accountManagerFilter',
+            'csrFilter',
+            'lobFilter',
+            'branchFilter',
+            'departmentFilter'
+        ];
+        
+        for (const filterKey of arrayFilters) {
+            const value = filters[filterKey];
+            if (Array.isArray(value) && value.length > 0) {
+                return true;
             }
+        }
+        
+        // Check houseFilter - only return true if boolean is true or false (not null)
+        // If "All" is selected, houseFilter is null, which we count as no filter
+        if (filters.houseFilter === true || filters.houseFilter === false) {
+            return true;
+        }
+        
+        // Check date filters - only return true if non-empty
+        const dateFilters = [
+            'addedDateFromFilter',
+            'addedDateToFilter',
+            'expirationDateFromFilter',
+            'expirationDateToFilter',
+            'effectiveDateFromFilter',
+            'effectiveDateToFilter'
+        ];
+        
+        for (const filterKey of dateFilters) {
+            if (filters[filterKey] && typeof filters[filterKey] === 'string' && filters[filterKey].trim() !== '') {
+                return true;
+            }
+        }
+        
+        // Check premium filters - only return true if non-empty
+        if (filters.initialPremiumMinimumFilter && typeof filters.initialPremiumMinimumFilter === 'string' && filters.initialPremiumMinimumFilter.trim() !== '') {
+            return true;
+        }
+        if (filters.initialPremiumMaximumFilter && typeof filters.initialPremiumMaximumFilter === 'string' && filters.initialPremiumMaximumFilter.trim() !== '') {
+            return true;
         }
         
         return false;
@@ -218,31 +265,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         }
     }
 
-    /**
-     * @description Checks if there are any active filters
-     * @returns {boolean} True if any filters are active
-     */
-    hasActiveFilters() {
-        const { tagFilter, statusFilter, ...otherFilters } = this.filters;
-        
-        // Check tag and status filters
-        if ((tagFilter && tagFilter.length > 0) || (statusFilter && statusFilter.length > 0)) {
-            return true;
-        }
-        
-        // Check other filters
-        for (const [, value] of Object.entries(otherFilters)) {
-            if (value !== null && value !== undefined && value !== '' && value !== false) {
-                if (Array.isArray(value) && value.length > 0) {
-                    return true;
-                } else if (!Array.isArray(value)) {
-                    return true;
-                }
-            }
-        }
-        
-        return false;
-    }
 
     /**
      * @description Determines which filter sections should be open based on active filters
