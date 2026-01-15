@@ -23,38 +23,28 @@
 
             <!-- Filters Content -->
             <div class="filters-content">
-                <!-- Status Filter (Checkboxes) -->
+                <!-- Status Filter -->
                 <div class="filter-group">
                     <label class="filter-label">Status</label>
-                    <div class="checkbox-group">
-                        <label class="checkbox-label">
-                            <input 
-                                type="checkbox" 
-                                class="checkbox-input" 
-                                checked={isCancelledChecked} 
-                                data-status="Cancelled"
-                                onchange={handleStatusChange} />
-                            <span class="checkbox-text">Cancelled</span>
-                        </label>
-                        <label class="checkbox-label">
-                            <input 
-                                type="checkbox" 
-                                class="checkbox-input" 
-                                checked={isFlatCancelledChecked} 
-                                data-status="Flat Cancelled"
-                                onchange={handleStatusChange} />
-                            <span class="checkbox-text">Flat Cancelled</span>
-                        </label>
-                        <label class="checkbox-label">
-                            <input 
-                                type="checkbox" 
-                                class="checkbox-input" 
-                                checked={isPendingCancellationChecked} 
-                                data-status="Pending Cancellation"
-                                onchange={handleStatusChange} />
-                            <span class="checkbox-text">Pending Cancellation</span>
-                        </label>
+                    <div class="dropdown-container">
+                        <select 
+                            name="statusFilter"
+                            onchange={handleStatusChange}
+                            value=""
+                            class="custom-select">
+                            <option value="">Select Status</option>
+                            <template for:each={availableStatusOptions} for:item="option">
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            </template>
+                        </select>
                     </div>
+                    <template if:true={selectedStatusPills.length}>
+                        <lightning-pill-container
+                            items={selectedStatusPills}
+                            onitemremove={handleRemoveStatus}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
                 </div>
 
                 <!-- Cancellation Reason Filter -->
@@ -237,24 +227,28 @@
                     <!-- Cancellation Date Filter -->
                     <div class="filter-group">
                         <label class="filter-label">Cancellation Date</label>
-                        <div class="date-filters-group">
-                            <div class="date-input-wrapper">
-                                <input
-                                    type="date"
-                                    name="cancellationDateFromFilter"
-                                    value={localFilters.cancellationDateFromFilter}
-                                    onchange={handleCancellationDateFromChange}
-                                    class="date-input"
-                                    placeholder="From Date" />
-                            </div>
-                            <div class="date-input-wrapper">
-                                <input
-                                    type="date"
-                                    name="cancellationDateToFilter"
-                                    value={localFilters.cancellationDateToFilter}
-                                    onchange={handleCancellationDateToChange}
-                                    class="date-input"
-                                    placeholder="To Date" />
+                        <div class="date-range-group">
+                            <div class="date-inputs-row">
+                                <div class="date-input-wrapper">
+                                    <label class="date-input-label">From</label>
+                                    <input
+                                        type="date"
+                                        name="cancellationDateFromFilter"
+                                        value={localFilters.cancellationDateFromFilter}
+                                        onchange={handleCancellationDateFromChange}
+                                        class="date-input"
+                                        placeholder="dd/mm/yyyy" />
+                                </div>
+                                <div class="date-input-wrapper">
+                                    <label class="date-input-label">To</label>
+                                    <input
+                                        type="date"
+                                        name="cancellationDateToFilter"
+                                        value={localFilters.cancellationDateToFilter}
+                                        onchange={handleCancellationDateToChange}
+                                        class="date-input"
+                                        placeholder="dd/mm/yyyy" />
+                                </div>
                             </div>
                         </div>
                     </div>

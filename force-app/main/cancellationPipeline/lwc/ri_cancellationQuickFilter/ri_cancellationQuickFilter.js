@@ -34,6 +34,7 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         }
     }
     
+    @track statusOptions = [];
     @track cancellationReasonOptions = [];
     @track billingTypeOptions = [];
     @track customerTierOptions = [];
@@ -57,6 +58,7 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
 
     connectedCallback() {
+        this.initializeStatusOptions();
         this.initializeCancellationReasonOptions();
         if (this._filters && Object.keys(this._filters).length > 0) {
             this.resetLocalFilters();
@@ -64,6 +66,14 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         } else {
             this.captureInitialState();
         }
+    }
+
+    initializeStatusOptions() {
+        this.statusOptions = [
+            { label: 'Cancelled', value: 'Cancelled' },
+            { label: 'Flat Cancelled', value: 'Flat Cancelled' },
+            { label: 'Pending Cancellation', value: 'Pending Cancellation' }
+        ];
     }
 
     initializeCancellationReasonOptions() {
@@ -426,16 +436,22 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     }
 
     // Status checkbox getters
-    get isCancelledChecked() {
-        return this.localFilters.statusFilter && this.localFilters.statusFilter.includes('Cancelled');
+    get availableStatusOptions() {
+        const selectedValues = this.localFilters.statusFilter || [];
+        return this.statusOptions.filter(option => !selectedValues.includes(option.value));
     }
 
-    get isFlatCancelledChecked() {
-        return this.localFilters.statusFilter && this.localFilters.statusFilter.includes('Flat Cancelled');
-    }
-
-    get isPendingCancellationChecked() {
-        return this.localFilters.statusFilter && this.localFilters.statusFilter.includes('Pending Cancellation');
+    get selectedStatusPills() {
+        if (!Array.isArray(this.localFilters.statusFilter)) {
+            return [];
+        }
+        return this.localFilters.statusFilter.map(value => {
+            const option = this.statusOptions.find(opt => opt.value === value);
+            return {
+                label: option ? option.label : value,
+                name: value
+            };
+        });
     }
 
     // Pay Mode segmented control getters
@@ -703,19 +719,25 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
 
     // Event handlers
     handleStatusChange(event) {
-        const status = event.target.dataset.status;
-        const checked = event.target.checked;
-        
-        if (!Array.isArray(this.localFilters.statusFilter)) {
-            this.localFilters.statusFilter = [];
-        }
-        
-        if (checked) {
-            if (!this.localFilters.statusFilter.includes(status)) {
-                this.localFilters.statusFilter = [...this.localFilters.statusFilter, status];
+        const value = event.target.value;
+        if (value && value !== '') {
+            // Initialize array if needed
+            if (!Array.isArray(this.localFilters.statusFilter)) {
+                this.localFilters.statusFilter = [];
             }
-        } else {
-            this.localFilters.statusFilter = this.localFilters.statusFilter.filter(s => s !== status);
+            // Add value if not already in array
+            if (!this.localFilters.statusFilter.includes(value)) {
+                this.localFilters.statusFilter = [...this.localFilters.statusFilter, value];
+            }
+            // Clear the select field
+            event.target.value = '';
+        }
+    }
+
+    handleRemoveStatus(event) {
+        const itemToRemove = event.detail.item.name;
+        if (Array.isArray(this.localFilters.statusFilter)) {
+            this.localFilters.statusFilter = this.localFilters.statusFilter.filter(item => item !== itemToRemove);
         }
     }
 
@@ -786,11 +808,25 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     }
 
     handleCancellationDateFromChange(event) {
-        this.localFilters.cancellationDateFromFilter = event.target.value;
+        const value = event.target.value;
+        this.localFilters.cancellationDateFromFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
     }
 
     handleCancellationDateToChange(event) {
-        this.localFilters.cancellationDateToFilter = event.target.value;
+        const value = event.target.value;
+        this.localFilters.cancellationDateToFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
     }
 
     handleBillingCompanyChange(event) {
