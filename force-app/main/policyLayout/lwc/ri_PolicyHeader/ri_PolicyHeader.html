@@ -299,6 +299,13 @@
                     <div class="detail-label">Effective From</div>
                     <div class="detail-value">{formattedEffectiveFrom}</div>
                 </div>
+                <!-- Customer Since (Dashboard - if account has written policy) -->
+                <template lwc:if={showCustomerSinceProspective}>
+                    <div class="detail-item">
+                        <div class="detail-label">Customer Since</div>
+                        <div class="detail-value">{customerSinceProspective}</div>
+                    </div>
+                </template>
             </template>
 
             <!-- Normal View specific fields -->
@@ -323,14 +330,6 @@
                         </template>
                         <template lwc:else>{leadSource}</template>
                     </div>
-                </div>
-            </template>
-
-            <!-- Customer Since (Dashboard - if account has written policy) -->
-            <template lwc:if={showCustomerSinceProspective}>
-                <div class="detail-item">
-                    <div class="detail-label">Customer Since</div>
-                    <div class="detail-value">{customerSinceProspective}</div>
                 </div>
             </template>
 

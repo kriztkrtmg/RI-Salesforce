@@ -589,7 +589,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get formattedDaysToEffective() {
-        return this.formatDaysWithOverdue(this.daysToEffective);
+        const days = this.daysToEffective;
+        if (days === null || days === undefined) return '';
+        const effectiveDate = getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        if (effectiveDate && this.isDateToday(effectiveDate)) return 'Today';
+        return this.formatDaysWithOverdue(days);
     }
 
     get targetPremium() {

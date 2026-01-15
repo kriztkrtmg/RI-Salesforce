@@ -60,4 +60,26 @@
             <lightning-spinner if:true={isLoading} alternative-text="Loading"></lightning-spinner>
         </div>
     </template>
+
+    <!-- Modal for Adding New Policy via Flow -->
+    <template if:true={isAddPolicyModalOpen}>
+        <div class="slds-modal slds-fade-in-open slds-modal_medium">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close" onclick={handleAddPolicyModalClose}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">Add Policy</h2>
+                </header>
+                <div class="slds-modal__content" style="max-height: 70vh; overflow-y: auto;">
+                    <lightning-flow
+                        flow-api-name={flowApiName}
+                        flow-input-variables={flowInputVariables}
+                        onstatuschange={handleFlowStatusChange}>
+                    </lightning-flow>
+                </div>
+            </div>
+        </div>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
 </template>
