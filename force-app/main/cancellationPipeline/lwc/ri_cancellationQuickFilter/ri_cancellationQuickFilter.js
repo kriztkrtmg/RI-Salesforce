@@ -460,7 +460,7 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     }
 
     get isPayModeAuto() {
-        return this.localFilters.payMode === 'Auto';
+        return this.localFilters.payMode === 'Autopay';
     }
 
     get isPayModeManual() {
@@ -473,7 +473,7 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     }
 
     get payModeButtonClassAuto() {
-        return this.localFilters.payMode === 'Auto' ? 'button-active' : '';
+        return this.localFilters.payMode === 'Autopay' ? 'button-active' : '';
     }
 
     get payModeButtonClassManual() {

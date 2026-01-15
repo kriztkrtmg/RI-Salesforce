@@ -85,7 +85,7 @@
                         <button 
                             type="button" 
                             class={payModeButtonClassAuto} 
-                            data-value="Auto" 
+                            data-value="Autopay" 
                             onclick={handlePayModeChange}>
                             Auto
                         </button>
@@ -196,34 +196,6 @@
                         </div>
                     </div>
 
-                    <!-- House Filter (Segmented Control) -->
-                    <div class="filter-group">
-                        <label class="filter-label">House</label>
-                        <div class="button-group">
-                            <button 
-                                type="button" 
-                                class={houseButtonClassAll} 
-                                data-value="All" 
-                                onclick={handleHouseChange}>
-                                All
-                            </button>
-                            <button 
-                                type="button" 
-                                class={houseButtonClassYes} 
-                                data-value="Yes" 
-                                onclick={handleHouseChange}>
-                                Yes
-                            </button>
-                            <button 
-                                type="button" 
-                                class={houseButtonClassNo} 
-                                data-value="No" 
-                                onclick={handleHouseChange}>
-                                No
-                            </button>
-                        </div>
-                    </div>
-
                     <!-- Cancellation Date Filter -->
                     <div class="filter-group">
                         <label class="filter-label">Cancellation Date</label>
@@ -255,27 +227,6 @@
 
                     <!-- Lookup Fields -->
                     <div class="lookup-fields-group">
-                        <!-- Billing Company -->
-                        <div class="filter-group">
-                            <lightning-record-picker
-                                data-id="billingCompanyPicker"
-                                name="billingCompanyFilter"
-                                label="Billing Company"
-                                placeholder="Search Billing Companies..."
-                                object-api-name="Account"
-                                onchange={handleBillingCompanyChange}
-                                filter={billingCompanyFilter}
-                                multiple>
-                            </lightning-record-picker>
-                            <template if:true={selectedBillingCompanies.length}>
-                                <lightning-pill-container
-                                    items={selectedBillingCompanies}
-                                    onitemremove={handleRemoveBillingCompany}
-                                    class="slds-m-top_x-small">
-                                </lightning-pill-container>
-                            </template>
-                        </div>
-
                         <!-- Branch -->
                         <div class="filter-group">
                             <label class="filter-label">Branch</label>
@@ -351,6 +302,55 @@
                                     class="slds-m-top_x-small">
                                 </lightning-pill-container>
                             </template>
+                        </div>
+
+                        <!-- Billing Company -->
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="billingCompanyPicker"
+                                name="billingCompanyFilter"
+                                label="Billing Company"
+                                placeholder="Search Billing Companies..."
+                                object-api-name="Account"
+                                onchange={handleBillingCompanyChange}
+                                filter={billingCompanyFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedBillingCompanies.length}>
+                                <lightning-pill-container
+                                    items={selectedBillingCompanies}
+                                    onitemremove={handleRemoveBillingCompany}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- House Filter (Segmented Control) -->
+                        <div class="filter-group">
+                            <label class="filter-label">House</label>
+                            <div class="button-group">
+                                <button 
+                                    type="button" 
+                                    class={houseButtonClassAll} 
+                                    data-value="All" 
+                                    onclick={handleHouseChange}>
+                                    All
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class={houseButtonClassYes} 
+                                    data-value="Yes" 
+                                    onclick={handleHouseChange}>
+                                    Yes
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class={houseButtonClassNo} 
+                                    data-value="No" 
+                                    onclick={handleHouseChange}>
+                                    No
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Primary Producer -->
