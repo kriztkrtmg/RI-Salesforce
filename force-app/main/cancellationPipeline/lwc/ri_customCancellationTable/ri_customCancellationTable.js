@@ -109,6 +109,8 @@ export default class Ri_customCancellationTable extends LightningElement {
                 displayCancelledPremium: this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c),
                 displayPrimaryProducer: getDisplayValue(policy.primaryProducer || policy.VRNA__Primary_Producer__r?.Name || ''),
                 displayAccountManager: getDisplayValue(policy.accountManager || policy.VRNA__Account_Manager__r?.Name || ''),
+                producerLink: policy.VRNA__Primary_Producer__c ? `/lightning/r/User/${policy.VRNA__Primary_Producer__c}/view` : '',
+                accountManagerLink: policy.VRNA__Account_Manager__c ? `/lightning/r/User/${policy.VRNA__Account_Manager__c}/view` : '',
                 statusClass: this.getStatusClass(status),
                 statusTimeIndicator: this.getStatusTimeIndicator(status, rawCancellationDate),
                 statusColor: this.getStatusColor(status),

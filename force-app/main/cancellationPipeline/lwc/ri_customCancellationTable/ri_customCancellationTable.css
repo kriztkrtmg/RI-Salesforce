@@ -430,6 +430,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-align: center;
 }
 
 /* Status Badge Styles using data attributes */
@@ -622,6 +623,7 @@
 
 .producer-name .producer-link {
     text-decoration: none;
+    color: #191919;
 }
 
 .producer-name .producer-link:hover {
@@ -643,6 +645,7 @@
 
 .am-name .am-link {
     text-decoration: none;
+    color: #5A5F70;
 }
 
 .am-name .am-link:hover {
