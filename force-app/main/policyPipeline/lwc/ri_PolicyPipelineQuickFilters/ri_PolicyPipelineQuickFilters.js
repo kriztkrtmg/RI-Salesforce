@@ -28,6 +28,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     allDepartmentOptions = [];
     allLobOptions = [];
     
+    statusOptions = [];
+    allStatusOptions = [];
+    
     @track selectedBranchPills = [];
     @track selectedDepartmentPills = [];
     
@@ -51,6 +54,17 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     }
 
     connectedCallback() {
+        // Initialize status options
+        this.allStatusOptions = this.statusOptions = [
+            { label: 'Pre-Qualification', value: 'Pre-Qualification' },
+            { label: 'Quoting', value: 'Quoting' },
+            { label: 'Submission to Carriers', value: 'Submission to Carrier(s)' },
+            { label: 'Proposal', value: 'Proposal' },
+            { label: 'Pending', value: 'Pending' },
+            { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)' },
+            { label: 'Recently Sold', value: 'New' }
+        ].sort((a, b) => a.label.localeCompare(b.label));
+        
         this.resetLocalFilters();
         this.captureInitialState();
     }
@@ -196,20 +210,30 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     }
 
     // Status Filters
-    get statusFilters() {
-        const selectedStatuses = this.localFilters.statusFilter || [];
-        return [
-            { label: 'Pre-Qualification', value: 'Pre-Qualification', color: statusColors['Pre-Qualification'] },
-            { label: 'Quoting', value: 'Quoting', color: statusColors['Quoting'] },
-            { label: 'Submission to Carriers', value: 'Submission to Carrier(s)', color: statusColors['Submission to Carrier(s)'] },
-            { label: 'Proposal', value: 'Proposal', color: statusColors['Proposal'] },
-            { label: 'Pending', value: 'Pending', color: statusColors['Pending'] },
-            { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)', color: statusColors['Not Written (Not Sold)'] },
-            { label: 'Recently Sold', value: 'New', color: statusColors['Recently Sold'] }
-        ].map(filter => ({
-            ...filter,
-            isChecked: selectedStatuses.includes(filter.value)
-        }));
+    // Filtered options to exclude already selected items
+    get availableStatusOptions() {
+        const selectedValues = this.localFilters.statusFilter || [];
+        // Extract string values if they're objects
+        const selectedStringValues = selectedValues.map(val => 
+            typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
+        );
+        return this.statusOptions.filter(option => !selectedStringValues.includes(option.value));
+    }
+
+    // Getters for pill items
+    get selectedStatusPills() {
+        if (!Array.isArray(this.localFilters.statusFilter)) {
+            return [];
+        }
+        return this.localFilters.statusFilter.map(item => {
+            // Extract string value if it's an object
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            const option = this.allStatusOptions.find(opt => opt.value === value);
+            return {
+                label: option ? option.label : value,
+                name: value
+            };
+        });
     }
 
     get isHouseChecked() {
@@ -256,7 +280,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         
         this.localFilters = {
             tagFilter: [...(filters.tagFilter || [])],
-            statusFilter: [...(filters.statusFilter || [])],
+            statusFilter: normalizeFilterArray(filters.statusFilter),
             addedDateFromFilter: filters.addedDateFromFilter || '',
             addedDateToFilter: filters.addedDateToFilter || '',
             expirationDateFromFilter: filters.expirationDateFromFilter || '',
@@ -410,21 +434,35 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.localFilters.tagFilter = tagFilters;
     }
 
-    // Status Filter Handlers
-    handleStatusCheckboxChange(event) {
-        const selectedValue = event.currentTarget.dataset.value;
-        const isChecked = event.target.checked;
-        let statusFilters = [...(this.localFilters.statusFilter || [])];
-        
-        if (isChecked) {
-            if (!statusFilters.includes(selectedValue)) {
-                statusFilters.push(selectedValue);
+    // Status Handlers
+    handleStatusChange(event) {
+        const value = event.target.value;
+        if (value && value !== '') {
+            // Initialize array if needed
+            if (!Array.isArray(this.localFilters.statusFilter)) {
+                this.localFilters.statusFilter = [];
             }
-        } else {
-            statusFilters = statusFilters.filter(status => status !== selectedValue);
+            // Check if value already exists (handle both string and object formats)
+            const exists = this.localFilters.statusFilter.some(item => {
+                const itemValue = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return itemValue === value;
+            });
+            if (!exists) {
+                this.localFilters.statusFilter = [...this.localFilters.statusFilter, value];
+            }
+            // Clear the select field
+            event.target.value = '';
         }
-        
-        this.localFilters.statusFilter = statusFilters;
+    }
+
+    handleRemoveStatus(event) {
+        const itemToRemove = event.detail.item.name;
+        if (Array.isArray(this.localFilters.statusFilter)) {
+            this.localFilters.statusFilter = this.localFilters.statusFilter.filter(item => {
+                const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return value !== itemToRemove;
+            });
+        }
     }
 
     // Date Input Handlers
