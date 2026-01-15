@@ -8,7 +8,9 @@
 public class RI_RenewalPipelineQueryFilters {
     // Constants for risk flag filters
     private static final String CARRIER_NON_RENEWAL = 'Carrier Non Renewal';
+    private static final String DEPOPULATION = 'Carrier De-Population';
     private static final String PRICE_INCREASE = 'Price Increase';
+    private static final String RECENT_CLAIMS = 'Recent_Claims_Filed';
 
     // Constants for billing type filters
     private static final String BILLING_TYPE_DIRECT = 'Direct';
@@ -22,6 +24,8 @@ public class RI_RenewalPipelineQueryFilters {
     // Risk Flag fields - on Expiring Policy (current policy record)
     private static final String FIELD_CARRIER_RISK = 'Carrier_Related_Risk__c';
     private static final String FIELD_PAYMENT_RISK = 'Payment_Related_Risk__c';
+    private static final String FIELD_CLAIMS_RISK = 'Claims_Related_Risk__c';
+    private static final String FIELD_ENGAGEMENT_RISK = 'Engagement_Related_Risk__c';
 
     /**
      * @description Adds stage filter conditions to the SOQL query conditions list
@@ -151,10 +155,17 @@ public class RI_RenewalPipelineQueryFilters {
         Set<String> riskFilterSet = new Set<String>(riskFlagFilters);
         List<String> orConditions = new List<String>();
 
+        // Carrier Non Renewal
         if (riskFilterSet.contains(CARRIER_NON_RENEWAL)) {
             orConditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_Non_Renewal\')');
         }
 
+        // Depopulation
+        if (riskFilterSet.contains(DEPOPULATION)) {
+            orConditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_De_Population\')');
+        }
+
+        // Price Increase
         if (riskFilterSet.contains(PRICE_INCREASE)) {
             List<String> priceIncreaseValues = new List<String>{
                 'Premium_Increase_0_to_14',
@@ -163,6 +174,11 @@ public class RI_RenewalPipelineQueryFilters {
                 'Premium_Increase_Without_Endorsement'
             };
             orConditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
+        }
+
+        // Recent Claims
+        if (riskFilterSet.contains(RECENT_CLAIMS)) {
+            orConditions.add(FIELD_CLAIMS_RISK + ' INCLUDES (\'Recent_Claims_Filed\')');
         }
 
         if (!orConditions.isEmpty()) {

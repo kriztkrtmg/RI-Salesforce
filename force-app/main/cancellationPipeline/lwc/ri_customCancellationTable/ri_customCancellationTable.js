@@ -188,7 +188,7 @@ export default class Ri_customCancellationTable extends LightningElement {
                 }
             } else {
                 // For cancelled/flat cancelled, show days since cancellation
-                if (diffDays === 0) {
+                if (diffDays === null || diffDays === undefined || diffDays === 0) {
                     return 'Today';
                 } else if (diffDays === 1) {
                     return 'Since 1 day';

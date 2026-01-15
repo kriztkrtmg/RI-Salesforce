@@ -90,10 +90,9 @@ export default class Ri_quickFilter extends LightningElement {
     initializeRiskFlagOptions() {
         this.riskFlagOptions = [
             { label: 'Carrier Non Renewal', value: 'Carrier Non Renewal' },
+            { label: 'Carrier De-Population', value: 'Carrier De-Population' },
             { label: 'Price Increase', value: 'Price Increase' },
-            { label: 'Direct Billed', value: 'Direct' },
-            { label: 'Agency Billed', value: 'Agency' },
-            { label: 'Broker', value: 'Broker' }
+            { label: 'Recent Claims', value: 'Recent_Claims_Filed' }
         ];
     }
 

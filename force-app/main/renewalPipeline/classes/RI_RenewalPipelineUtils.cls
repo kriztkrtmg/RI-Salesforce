@@ -180,6 +180,13 @@ public with sharing class RI_RenewalPipelineUtils {
                 ORDER BY CreatedDate DESC
             ];
 
+            if (historyRecords.isEmpty()) {
+                for (Id policyId : policyIds) {
+                    daysMap.put(policyId, 0);
+                }
+                return daysMap;
+            }
+
             // Process history records - keep only the most recent for each policy
             for (VRNA__Policy__History history : historyRecords) {
                 if (!lastChangeDateMap.containsKey(history.ParentId)) {
