@@ -43,13 +43,8 @@
                     type="date"
                     name="effectiveDate"
                     value={formData.effectiveDate}
-                    onchange={handleFieldChange}
-                    message-when-value-missing="Effective Date is required"
-                    required>
+                    onchange={handleFieldChange}>
                 </lightning-input>
-                <template if:true={formErrors.effectiveDate}>
-                    <div class="slds-form-element__help slds-text-color_error">{formErrors.effectiveDate}</div>
-                </template>
             </div>
         </template>
     </lightning-modal-body>

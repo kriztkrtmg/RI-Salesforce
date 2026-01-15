@@ -94,7 +94,7 @@ export default class RiAddPolicyOpportunityModal extends LightningModal {
     }
 
     get isSaveDisabled() {
-        return !this.formData.policyCoverage || !this.formData.effectiveDate;
+        return !this.formData.policyCoverage;
     }
 
     handleFieldChange(event) {
@@ -119,11 +119,6 @@ export default class RiAddPolicyOpportunityModal extends LightningModal {
 
         if (!this.formData.policyCoverage || (typeof this.formData.policyCoverage === 'string' && this.formData.policyCoverage.trim() === '')) {
             this.formErrors.policyCoverage = 'Policy coverage is required';
-            isValid = false;
-        }
-
-        if (!this.formData.effectiveDate) {
-            this.formErrors.effectiveDate = 'Effective date is required';
             isValid = false;
         }
 
