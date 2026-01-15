@@ -324,6 +324,37 @@ export default class Ri_customCancellationTable extends LightningElement {
             this.openDropdownId = null;
         } else {
             this.openDropdownId = policyId;
+            
+            // Check if dropdown should open upward
+            setTimeout(() => {
+                this.adjustDropdownPosition(policyId);
+            }, 0);
+        }
+    }
+
+    adjustDropdownPosition(policyId) {
+        const button = this.template.querySelector(`.actions-button[data-id="${policyId}"]`);
+        if (!button) return;
+        
+        const container = button.closest('.actions-dropdown-container');
+        if (!container) return;
+        
+        const dropdown = container.querySelector('.dropdown-menu');
+        if (!dropdown) return;
+        
+        const buttonRect = button.getBoundingClientRect();
+        const scrollContainer = this.template.querySelector('.table-body-container');
+        const scrollRect = scrollContainer ? scrollContainer.getBoundingClientRect() : null;
+        
+        // Calculate available space below
+        const spaceBelow = scrollRect ? scrollRect.bottom - buttonRect.bottom : window.innerHeight - buttonRect.bottom;
+        const dropdownHeight = dropdown.offsetHeight || 80; // Approximate height if not rendered yet
+        
+        // If not enough space below, open upward
+        if (spaceBelow < dropdownHeight + 10) {
+            dropdown.classList.add('dropdown-menu-up');
+        } else {
+            dropdown.classList.remove('dropdown-menu-up');
         }
     }
 
