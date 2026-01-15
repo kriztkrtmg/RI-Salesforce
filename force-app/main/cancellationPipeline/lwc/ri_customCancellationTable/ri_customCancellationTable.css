@@ -740,6 +740,13 @@
     overflow: hidden;
 }
 
+.dropdown-menu-up {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: 4px;
+}
+
 /* Dropdown Item */
 .dropdown-item {
     display: block;
