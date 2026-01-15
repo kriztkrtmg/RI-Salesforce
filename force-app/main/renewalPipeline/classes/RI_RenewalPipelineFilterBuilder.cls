@@ -127,13 +127,18 @@ public class RI_RenewalPipelineFilterBuilder {
     /**
      * @description Adds house filter condition
      * Filters by the Expiring Policy's House field (current policy record)
-     * @param isHouse Boolean indicating if house filter is active
+     * @param isHouse Boolean indicating if house filter is active (true = Yes, false = No, null = All)
      * @param conditions List to add the condition to
      */
     private static void addHouseCondition(Boolean isHouse, List<String> conditions) {
-        if (isHouse != null && isHouse) {
-            conditions.add('VRNA__House__c = true');
+        if (isHouse != null) {
+            if (isHouse) {
+                conditions.add('VRNA__House__c = true');
+            } else {
+                conditions.add('VRNA__House__c = false');
+            }
         }
+        // If isHouse is null, no condition is added (shows all)
     }
 
     /**
@@ -145,10 +150,20 @@ public class RI_RenewalPipelineFilterBuilder {
      */
     private static void addExpirationDateConditions(String fromDate, String toDate, List<String> conditions) {
         if (String.isNotBlank(fromDate)) {
-            conditions.add('VRNA__Expiration_Date__c >= ' + fromDate);
+            try {
+                Date parsedFromDate = Date.valueOf(fromDate);
+                conditions.add('VRNA__Expiration_Date__c >= ' + String.valueOf(parsedFromDate));
+            } catch (Exception e) {
+                System.debug('Invalid fromDate format: ' + fromDate);
+            }
         }
         if (String.isNotBlank(toDate)) {
-            conditions.add('VRNA__Expiration_Date__c <= ' + toDate);
+            try {
+                Date parsedToDate = Date.valueOf(toDate);
+                conditions.add('VRNA__Expiration_Date__c <= ' + String.valueOf(parsedToDate));
+            } catch (Exception e) {
+                System.debug('Invalid toDate format: ' + toDate);
+            }
         }
     }
 
@@ -165,10 +180,20 @@ public class RI_RenewalPipelineFilterBuilder {
             conditions.add('VRNA__Superseded_By__c != null');
         }
         if (String.isNotBlank(fromDate)) {
-            conditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c >= ' + fromDate);
+            try {
+                Date parsedFromDate = Date.valueOf(fromDate);
+                conditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c >= ' + String.valueOf(parsedFromDate));
+            } catch (Exception e) {
+                System.debug('Invalid followUpDateFrom format: ' + fromDate);
+            }
         }
         if (String.isNotBlank(toDate)) {
-            conditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c <= ' + toDate);
+            try {
+                Date parsedToDate = Date.valueOf(toDate);
+                conditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c <= ' + String.valueOf(parsedToDate));
+            } catch (Exception e) {
+                System.debug('Invalid followUpDateTo format: ' + toDate);
+            }
         }
     }
 
