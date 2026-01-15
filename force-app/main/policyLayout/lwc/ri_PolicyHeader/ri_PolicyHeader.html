@@ -23,7 +23,8 @@
             </div>
 
             <!-- Right: Action Buttons -->
-            <div class="action-buttons">
+            <template lwc:if={showActionButtons}>
+                <div class="action-buttons">
                 <!-- ========== PROSPECTIVE BUTTONS ========== -->
                 <!-- Send Intake Form (Pre-Qual only, Auto/Home/Trucking) -->
                 <template lwc:if={showSendIntakeForm}>
@@ -258,6 +259,7 @@
                     </template>
                 </div>
             </div>
+            </template>
         </div>
 
         <!-- Bottom Row: Account Details -->

@@ -73,7 +73,8 @@ const POLICY_FIELDS = [
     CANCELLATION_DATE_FIELD,
     'VRNA__Policy__c.VRNA__Annualized_Premium__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__c',
-    'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c'
+    'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
+    'VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c'
 ];
 
 // Status constants for button visibility
@@ -754,6 +755,16 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.policyRecord) return false;
         const supersededBy = getFieldValue(this.policyRecord, 'VRNA__Policy__c.VRNA__Superseded_By__c');
         return supersededBy !== null && supersededBy !== undefined;
+    }
+
+    get isChildPolicy() {
+        if (!this.policyRecord) return false;
+        const parentPolicyId = getFieldValue(this.policyRecord, 'VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c');
+        return parentPolicyId !== null && parentPolicyId !== undefined;
+    }
+
+    get showActionButtons() {
+        return !this.isChildPolicy;
     }
 
     // ==================== PROSPECTIVE BUTTON VISIBILITY ====================
