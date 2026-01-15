@@ -8,6 +8,7 @@ import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 import RECORD_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordTypeId';
+import CREATED_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.CreatedDate';
 import getDaysSinceStatusChange from '@salesforce/apex/RI_RenewalPipelineUtils.getDaysSinceStatusChange';
 
 export default class Ri_StageContinuityPath extends LightningElement {
@@ -16,6 +17,7 @@ export default class Ri_StageContinuityPath extends LightningElement {
     @track recordTypeId;
     @track statusOptions = [];
     @track daysInStage = null;
+    @track createdDate = null;
 
     // Getter to convert single policyId to array for days since status change method
     get policyIds() {
@@ -24,12 +26,13 @@ export default class Ri_StageContinuityPath extends LightningElement {
 
     @wire(getRecord, { 
         recordId: '$policyId', 
-        fields: [STATUS_FIELD, RECORD_TYPE_FIELD] 
+        fields: [STATUS_FIELD, RECORD_TYPE_FIELD, CREATED_DATE_FIELD] 
     })
     wiredPolicy({ error, data }) {
         if (data) {
             this.currentStatus = getFieldValue(data, STATUS_FIELD);
             this.recordTypeId = getFieldValue(data, RECORD_TYPE_FIELD);
+            this.createdDate = getFieldValue(data, CREATED_DATE_FIELD);
         } else if (error) {
             console.error('Error fetching policy:', error);
         }
@@ -86,14 +89,46 @@ export default class Ri_StageContinuityPath extends LightningElement {
         return currentStage ? currentStage.label : this.currentStatus;
     }
 
+    calculateDaysBetween(date1, date2) {
+        const MS_PER_DAY = 1000 * 60 * 60 * 24;
+        if (!date1 || !date2) return null;
+        const d1 = this.toMidnight(new Date(date1));
+        const d2 = this.toMidnight(new Date(date2));
+        return Math.floor((d2 - d1) / MS_PER_DAY);
+    }
+
+    toMidnight(date) {
+        date.setHours(0, 0, 0, 0);
+        return date;
+    }
+
     get hasDaysInStage() {
-        return this.daysInStage !== null && this.daysInStage !== undefined;
+        // Always show days if we have either daysInStage or createdDate
+        return (this.daysInStage !== null && this.daysInStage !== undefined) || this.createdDate;
     }
 
     get daysText() {
-        if (this.daysInStage === 1) {
-            return 'since 1 day';
+        let days = this.daysInStage;
+        
+        // If daysInStage is null or 0, fallback to CreatedDate
+        if (days === null || days === undefined || days === 0) {
+            if (this.createdDate) {
+                days = this.calculateDaysBetween(this.createdDate, new Date());
+            }
         }
-        return `since ${this.daysInStage} days`;
+        
+        // Handle null/undefined/negative days
+        if (days === null || days === undefined || days < 0) {
+            days = 0;
+        }
+        
+        // Format text
+        if (days === 0) {
+            return 'Today';
+        } else if (days === 1) {
+            return 'since 1 day';
+        } else {
+            return `since ${days} days`;
+        }
     }
 }

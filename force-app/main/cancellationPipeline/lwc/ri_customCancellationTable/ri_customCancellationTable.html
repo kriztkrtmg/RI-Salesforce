@@ -82,7 +82,12 @@
                                             title="Copy policy number">
                                         </lightning-icon>
                                     </div>
-                                    <a href={policy.displayCarrierLink} target="_blank" class="carrier-link">{policy.displayCarrierName}</a>
+                                    <template if:true={policy.displayCarrierLink}>
+                                        <a href={policy.displayCarrierLink} class="carrier-link" title={policy.displayCarrierName} target="_blank" rel="noopener noreferrer">{policy.displayCarrierName}</a>
+                                    </template>
+                                    <template if:false={policy.displayCarrierLink}>
+                                        <span class="carrier-text" title={policy.displayCarrierName}>{policy.displayCarrierName}</span>
+                                    </template>
                                 </div>
                             </div>
 
@@ -114,8 +119,22 @@
                             <!-- Producer/AM -->
                             <div class="data-cell producer-cell">
                                 <div class="producer-info">
-                                    <div class="producer-name">{policy.displayPrimaryProducer}</div>
-                                    <div class="am-name">{policy.displayAccountManager}</div>
+                                    <div class="producer-name" title={policy.displayPrimaryProducer}>
+                                        <template if:true={policy.producerLink}>
+                                            <a href={policy.producerLink} class="producer-link" target="_blank" rel="noopener noreferrer">{policy.displayPrimaryProducer}</a>
+                                        </template>
+                                        <template if:false={policy.producerLink}>
+                                            <span>{policy.displayPrimaryProducer}</span>
+                                        </template>
+                                    </div>
+                                    <div class="am-name" title={policy.displayAccountManager}>
+                                        <template if:true={policy.accountManagerLink}>
+                                            <a href={policy.accountManagerLink} class="am-link" target="_blank" rel="noopener noreferrer">{policy.displayAccountManager}</a>
+                                        </template>
+                                        <template if:false={policy.accountManagerLink}>
+                                            <span>{policy.displayAccountManager}</span>
+                                        </template>
+                                    </div>
                                 </div>
                             </div>
 

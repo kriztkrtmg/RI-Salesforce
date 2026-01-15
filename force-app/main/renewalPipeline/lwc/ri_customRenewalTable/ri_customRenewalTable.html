@@ -176,10 +176,14 @@
                                     </button>
                                 </template>
                                 <template if:false={policy.hasSupersededPolicy}>
-                                    <button 
+                                    <button
                                         class="renew-button"
                                         data-id={policy.Id}
                                         onclick={handleRenew}>
+                                        <svg class="renew-icon" width="12" height="12" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M48.5 26C48.5 38.4264 38.4264 48.5 26 48.5C13.5736 48.5 3.5 38.4264 3.5 26C3.5 13.5736 13.5736 3.5 26 3.5C32.3513 3.5 38.0228 6.26331 41.8 10.7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                                            <path d="M42 3V11H34" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
                                         <span>Renew</span>
                                     </button>
                                 </template>

@@ -65,10 +65,29 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             let hasDaysInStage = false;
             if (daysInStage !== null && daysInStage !== undefined) {
                 hasDaysInStage = true;
-                if (daysInStage === 1) {
+                if (daysInStage === 0) {
+                    const createdDiff = this.calculateDaysBetween(policy.CreatedDate, new Date());
+                    if (createdDiff === null || createdDiff === undefined || createdDiff === 0) {
+                        daysText = 'Today';
+                    } else if (createdDiff === 1) {
+                        daysText = 'Since 1 day';
+                    } else {
+                        daysText = `Since ${createdDiff} days`;
+                    }
+                } else if (daysInStage === 1) {
                     daysText = 'Since 1 day';
                 } else {
                     daysText = `Since ${daysInStage} days`;
+                }
+            } else {
+                hasDaysInStage = true; // Set to true so the UI displays the fallback text
+                const createdDiff = this.calculateDaysBetween(policy.CreatedDate, new Date());
+                if (createdDiff === null || createdDiff === undefined || createdDiff === 0 || createdDiff < 0) {
+                    daysText = 'Today';
+                } else if (createdDiff === 1) {
+                    daysText = 'Since 1 day';
+                } else {
+                    daysText = `Since ${createdDiff} days`;
                 }
             }
             
@@ -83,7 +102,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                 displayAddedDate: addedDate,
                 displayEffectiveDate: effectiveDate,
                 displayExpirationDate: expirationDate,
-                formattedPremium: this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c),
+                formattedPremium: this.formatCurrency(policy.VRNA__Target_Premium__c),
                 displaySource: policy.ReferralSource || '',
                 displayPrimaryProducer: primaryProducer,
                 displayAccountManager: accountManager,
@@ -100,6 +119,19 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         });
     }
 
+    calculateDaysBetween(date1, date2) {
+        const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+        if (!date1 || !date2) return null;
+        const d1 = this.toMidnight(new Date(date1));
+        const d2 = this.toMidnight(new Date(date2));
+        return Math.floor((d2 - d1) / MS_PER_DAY);
+    }
+
+    toMidnight(date) {
+        date.setHours(0, 0, 0, 0);
+        return date;
+    }
 
     getNextBestActions(status) {
         const actionMap = {
@@ -142,7 +174,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     }
 
     formatCurrency(value) {
-        if (!value && value !== 0) return '';
+        if (value == null || value == undefined) return '';
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: 'USD',

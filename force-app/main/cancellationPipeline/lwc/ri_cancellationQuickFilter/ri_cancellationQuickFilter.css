@@ -86,7 +86,7 @@
 /* Horizontal Divider */
 .horizontal-divider {
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
     height: 1px;
     background: #E0E0E0;
     margin: 24px 0 16px 0;
@@ -104,7 +104,7 @@
     padding: 0px;
     gap: 10px;
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
     flex: none;
     order: 3;
     align-self: stretch;
@@ -124,6 +124,7 @@
     cursor: pointer;
     user-select: none;
     order: 1;
+    max-width: 295px;
 }
 
 .more-filters-header .heading-left {
@@ -706,7 +707,7 @@
     padding: 0px;
     gap: 8px;
     width: 100%;
-    max-width: 280px;
+    max-width: 299px;
     flex: none;
     order: 1;
     align-self: stretch;

@@ -109,6 +109,8 @@ export default class Ri_customCancellationTable extends LightningElement {
                 displayCancelledPremium: this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c),
                 displayPrimaryProducer: getDisplayValue(policy.primaryProducer || policy.VRNA__Primary_Producer__r?.Name || ''),
                 displayAccountManager: getDisplayValue(policy.accountManager || policy.VRNA__Account_Manager__r?.Name || ''),
+                producerLink: policy.VRNA__Primary_Producer__c ? `/lightning/r/User/${policy.VRNA__Primary_Producer__c}/view` : '',
+                accountManagerLink: policy.VRNA__Account_Manager__c ? `/lightning/r/User/${policy.VRNA__Account_Manager__c}/view` : '',
                 statusClass: this.getStatusClass(status),
                 statusTimeIndicator: this.getStatusTimeIndicator(status, rawCancellationDate),
                 statusColor: this.getStatusColor(status),
@@ -186,7 +188,7 @@ export default class Ri_customCancellationTable extends LightningElement {
                 }
             } else {
                 // For cancelled/flat cancelled, show days since cancellation
-                if (diffDays === 0) {
+                if (diffDays === null || diffDays === undefined || diffDays === 0) {
                     return 'Today';
                 } else if (diffDays === 1) {
                     return 'Since 1 day';

@@ -554,12 +554,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('detailedOperationsDescription', 'Detailed Operations Description is required');
         }
 
-        if (this.showPostBindInspectionRequired && this.localFormData.postBindInspectionRequired === '') {
-            isValid = false;
-            missingFields.push('Post Bind Inspection Required');
-            this.showErrorMessage('postBindInspectionRequired', 'Post Bind Inspection Required is required');
-        }
-
         if (this.show300KPersonalLiability && this.localFormData.offered300KPersonalLiabilityLimit === '') {
             isValid = false;
             missingFields.push('Offered 300K Personal Liability Limit');

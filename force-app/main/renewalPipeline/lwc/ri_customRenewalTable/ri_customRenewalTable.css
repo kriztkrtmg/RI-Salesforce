@@ -39,7 +39,7 @@
     overflow-x: auto;
     flex: 1;
     min-height: 0;
-    max-height: 630px; /* Show exactly 10 rows (10 * 67px = 670px) */
+    max-height: 550px; /* Show exactly 10 rows (10 * 67px = 670px) */
 }
 
 /* Table Header Row */
@@ -448,6 +448,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-align: center;
 }
 
 /* Status Badge Styles using data attributes */
@@ -768,12 +769,12 @@
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    padding: 6px 16px;
+    padding: 6px 12px;
     gap: 8px;
-    min-width: 107px;
+    width: 107px;
     height: 32px;
-    background: #222b42;
-    border: 1px solid #222b42;
+    background: #FFFFFF;
+    border: 1px solid #232A40;
     border-radius: 8px;
     cursor: pointer;
     font-family: 'Archivo', Arial, sans-serif;
@@ -782,8 +783,18 @@
     font-size: 12px;
     line-height: 16px;
     text-align: center;
-    color: #FFFFFF;
-    transition: all 0.2s ease;
+    color: #232A40;
+}
+
+.renew-icon {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    color: #232A40;
+}
+
+.renew-button:hover {
+    background: #F5F7FC;
 }
 
 /* Pagination */

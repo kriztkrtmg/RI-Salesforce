@@ -39,7 +39,7 @@
     overflow-x: auto;
     flex: 1;
     min-height: 0;
-    max-height: 630px; /* Show exactly 10 rows (10 * 67px = 670px) */
+    max-height: 550px; /* Show exactly 10 rows (10 * 67px = 670px) */
 }
 
 /* Table Header Row */
