@@ -91,6 +91,8 @@ public class RI_CancellationPipelineExtractor_TEST {
         policies[0].VRNA__Expiration_Date__c = Date.today().addDays(30);
         policies[0].VRNA__Department__c = 'Personal';
         policies[0].Ever_Cancelled__c = true;
+        policies[0].CCV_Policy__c = false;
+        policies[0].VRNA__Package_Type__c = 'Monoline';
 
         // In Progress policy
         policies[1].VRNA__Policy_Type__c = 'Flood';
@@ -102,16 +104,21 @@ public class RI_CancellationPipelineExtractor_TEST {
         policies[1].VRNA__Expiration_Date__c = Date.today().addDays(60);
         policies[1].VRNA__Department__c = 'Personal';
         policies[1].Ever_Cancelled__c = true;
+        policies[1].CCV_Policy__c = false;
+        policies[1].VRNA__Package_Type__c = 'Monoline';
 
-        // Lost policy
+        // Lost policy - Cancellation date more than 15 days ago (will get "Lost" tag)
         policies[2].VRNA__Policy_Type__c = 'Homeowners';
         policies[2].RecordTypeId = writtenPL;
-        policies[2].VRNA__Status__c = 'Not Written (Not Sold)';
-        policies[2].VRNA__Cancellation_Date__c = Date.today().addDays(-15);
+        policies[2].VRNA__Status__c = 'Pending Cancellation'; // Use valid status
+        policies[2].VRNA__Cancellation_Date__c = Date.today().addDays(-16); // More than 15 days ago = "Lost" tag
         policies[2].VRNA__Initial_Premium_Amount__c = 3000;
         policies[2].VRNA__Expiration_Date__c = Date.today().addDays(90);
         policies[2].VRNA__Department__c = 'Personal';
         policies[2].Ever_Cancelled__c = true;
+        policies[2].CCV_Policy__c = false;
+        policies[2].VRNA__Package_Type__c = 'Monoline';
+        policies[2].Cancellation_Task_Status__c = null; // Not "In Progress" so it will be "Lost"
 
         insert policies;
     }
@@ -199,15 +206,19 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Assert
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
-        System.assert(counterData.containsKey('savedPremiumTotal'), 'Should contain savedPremiumTotal');
         System.assert(
             counterData.containsKey('pendingCancellationPolicyCount'),
             'Should contain pendingCancellationPolicyCount'
         );
-        System.assert(counterData.containsKey('lostPolicyCount'), 'Should contain lostPolicyCount');
-        System.assert(counterData.containsKey('lostPremiumTotal'), 'Should contain lostPremiumTotal');
+        System.assert(
+            counterData.containsKey('pendingCancellationPremiumTotal'),
+            'Should contain pendingCancellationPremiumTotal'
+        );
+        System.assert(counterData.containsKey('flatCancelledPolicyCount'), 'Should contain flatCancelledPolicyCount');
+        System.assert(counterData.containsKey('flatCancelledPremiumTotal'), 'Should contain flatCancelledPremiumTotal');
+        System.assert(counterData.containsKey('cancelledPolicyCount'), 'Should contain cancelledPolicyCount');
+        System.assert(counterData.containsKey('cancelledPremiumTotal'), 'Should contain cancelledPremiumTotal');
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 
     /**
@@ -243,8 +254,11 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Assert
         System.assertNotEquals(null, counterData, 'Counter data should not be null even with null params');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+        System.assert(
+            counterData.containsKey('pendingCancellationPolicyCount'),
+            'Should contain pendingCancellationPolicyCount'
+        );
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 
     /**
@@ -381,8 +395,11 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Assert
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+        System.assert(
+            counterData.containsKey('pendingCancellationPolicyCount'),
+            'Should contain pendingCancellationPolicyCount'
+        );
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 
     /**
@@ -439,8 +456,11 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Assert
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+        System.assert(
+            counterData.containsKey('pendingCancellationPolicyCount'),
+            'Should contain pendingCancellationPolicyCount'
+        );
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 
     /**
@@ -511,8 +531,11 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Assert
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+        System.assert(
+            counterData.containsKey('pendingCancellationPolicyCount'),
+            'Should contain pendingCancellationPolicyCount'
+        );
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 
     /**
@@ -571,8 +594,11 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Assert
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+        System.assert(
+            counterData.containsKey('pendingCancellationPolicyCount'),
+            'Should contain pendingCancellationPolicyCount'
+        );
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 
     /**
@@ -632,8 +658,11 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Assert
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+        System.assert(
+            counterData.containsKey('pendingCancellationPolicyCount'),
+            'Should contain pendingCancellationPolicyCount'
+        );
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 
     /**
@@ -693,8 +722,11 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Assert
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+        System.assert(
+            counterData.containsKey('pendingCancellationPolicyCount'),
+            'Should contain pendingCancellationPolicyCount'
+        );
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 
     /**
@@ -754,7 +786,10 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Assert
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+        System.assert(
+            counterData.containsKey('pendingCancellationPolicyCount'),
+            'Should contain pendingCancellationPolicyCount'
+        );
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 }

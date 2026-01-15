@@ -5,6 +5,7 @@
  * @last modified on  : 09-17-2025
  * @last modified by  : Ranjan Koirala
  **/
+@SuppressWarnings('PMD.CyclomaticComplexity')
 public class RI_CancellationPipelineFilterBuilder {
     /**
      * @description Builds all filter conditions from the DTO parameters

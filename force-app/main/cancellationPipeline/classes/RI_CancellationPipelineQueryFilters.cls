@@ -5,6 +5,7 @@
  * @last modified on  : 12-19-2024
  * @last modified by  : Renegade AI
  **/
+@SuppressWarnings('PMD.CyclomaticComplexity')
 public class RI_CancellationPipelineQueryFilters {
     // Field name constants
     private static final String FIELD_RECORD_TYPE = 'RecordType.DeveloperName';

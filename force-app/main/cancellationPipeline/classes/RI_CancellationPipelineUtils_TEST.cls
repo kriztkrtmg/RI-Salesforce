@@ -114,6 +114,8 @@ private class RI_CancellationPipelineUtils_TEST {
         policies[0].VRNA__Effective_Date__c = System.today();
         policies[0].Ever_Cancelled__c = true;
         policies[0].Latest_PCH_Type__c = null;
+        policies[0].CCV_Policy__c = false;
+        policies[0].VRNA__Package_Type__c = 'Monoline';
 
         policies[1].RecordTypeId = writtenPL;
         policies[1].VRNA__Policy_Type__c = 'Flood';
@@ -123,14 +125,19 @@ private class RI_CancellationPipelineUtils_TEST {
         policies[1].VRNA__Effective_Date__c = System.today().addDays(-10);
         policies[1].Ever_Cancelled__c = true;
         policies[1].Latest_PCH_Type__c = null;
+        policies[1].CCV_Policy__c = false;
+        policies[1].VRNA__Package_Type__c = 'Monoline';
 
         policies[2].RecordTypeId = writtenPL;
         policies[2].VRNA__Policy_Type__c = 'Homeowners';
-        policies[2].VRNA__Status__c = 'Not Written (Not Sold)';
-        policies[2].VRNA__Cancellation_Date__c = Date.today().addDays(-15);
+        policies[2].VRNA__Status__c = 'Pending Cancellation'; // Use valid status
+        policies[2].VRNA__Cancellation_Date__c = Date.today().addDays(-16); // More than 15 days ago = "Lost" tag
         policies[2].VRNA__Expiration_Date__c = System.today().addDays(10);
         policies[2].VRNA__Effective_Date__c = System.today();
         policies[2].Ever_Cancelled__c = true;
+        policies[2].CCV_Policy__c = false;
+        policies[2].VRNA__Package_Type__c = 'Monoline';
+        policies[2].Cancellation_Task_Status__c = null; // Not "In Progress" so it will be "Lost"
 
         insert policies;
 
@@ -331,6 +338,8 @@ private class RI_CancellationPipelineUtils_TEST {
         policies[0].Ever_Cancelled__c = true;
         policies[0].Latest_PCH_Type__c = null;
         policies[0].VRNA__Superseded_By__c = null;
+        policies[0].CCV_Policy__c = false;
+        policies[0].VRNA__Package_Type__c = 'Monoline';
 
         insert policies;
 

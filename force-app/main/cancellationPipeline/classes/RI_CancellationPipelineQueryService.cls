@@ -5,6 +5,7 @@
  * @last modified on  : 08-07-2025
  * @last modified by  : Sumee
  **/
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
 public with sharing class RI_CancellationPipelineQueryService {
     private static final Id USER_ID = UserInfo.getUserId();
     private static final String USER_PROFILE_NAME = RI_Utils.getUserProfileName();
@@ -71,7 +72,6 @@ public with sharing class RI_CancellationPipelineQueryService {
 
         // Execute query and return results
         String query = queryBuilder.build();
-        System.debug('Final query: ' + query);
         List<VRNA__Policy__c> rawPolicies = Database.query(query);
         return rawPolicies;
     }
@@ -585,6 +585,8 @@ public with sharing class RI_CancellationPipelineQueryService {
          * 6. Test User Exclusion: Excludes policies where ANY of these users are test users:
          *    - CreatedBy, Primary Producer, Account Manager, Customer Service Rep
          * 7. Exit Criteria: Applies additional filtering based on superseding policy (see addExitCriteria)
+         *    - If superseding policy is CCV'ed, cancelling policy remains visible
+         *    - Otherwise, applies standard exit criteria based on record type and test users
          *
          * @param params RI_CancellationPipelineExtractorDto Parameters to check for user-applied filters
          * @return QueryBuilder This instance for method chaining
@@ -692,31 +694,36 @@ public with sharing class RI_CancellationPipelineQueryService {
          *
          * This filter ensures policies remain in the pipeline based on superseding policy characteristics.
          *
-         * A policy STAYS in the pipeline when ALL of these conditions are true:
-         * 1. Superseding policy Record Type is NOT Written (NOT IN Written_PL, Written_P_and_C, Written_Benefits)
-         * 2. AND superseding policy is not a CCV (CCV_Policy__c = false)
-         * 3. AND no test users on superseding policy:
-         *    - CreatedBy.Is_Test_User__c = false
-         *    - Primary Producer.Is_Test_User__c = false
-         *    - Account Manager.Is_Test_User__c = false
-         *    - CSR.Is_Test_User__c = false
+         * A policy STAYS in the pipeline when:
+         * - No superseding policy (VRNA__Superseded_By__c = null) OR
+         * - Superseding policy is CCV'ed (CCV_Policy__c = true) OR
+         * - ALL of these conditions are true:
+         *   1. Superseding policy Record Type is NOT Written (NOT IN Written_PL, Written_P_and_C, Written_Benefits)
+         *   2. AND superseding policy is not a CCV (CCV_Policy__c = false)
+         *   3. AND no test users on superseding policy:
+         *      - CreatedBy.Is_Test_User__c = false
+         *      - Primary Producer.Is_Test_User__c = false
+         *      - Account Manager.Is_Test_User__c = false
+         *      - CSR.Is_Test_User__c = false
          *
-         * Note: This uses AND logic - all conditions must be met for a policy to remain in pipeline.
-         * Policies without superseding policies (VRNA__Superseded_By__c = null) may pass through
-         * depending on how null values are handled in the query combination.
+         * Note: If superseding policy is CCV'ed, the cancelling policy remains visible regardless of other conditions.
+         * Policies without superseding policies (VRNA__Superseded_By__c = null) also remain visible.
          *
          * @param conditions List of SOQL conditions to add to
          */
         private void addExitCriteria(List<String> conditions) {
             List<String> exitRecordTypes = RI_CancellationPipelineConstants.EXIT_TRIGGER_RECORD_TYPES;
 
-            // Build exit criteria condition using AND logic
-            // Policy remains in pipeline when ALL of these are true:
-            // 1. Superseding policy RecordType is NOT Written (NOT IN Written types)
-            // 2. AND superseding policy is not a CCV (CCV_Policy__c = false)
-            // 3. AND all users on superseding policy are not test users (all Is_Test_User__c = false)
+            // Build exit criteria condition
+            // Policy remains in pipeline when:
+            // - No superseding policy (VRNA__Superseded_By__c = null) OR
+            // - Superseding policy is CCV'ed (CCV_Policy__c = true) OR
+            // - (Superseding policy RecordType is NOT Written AND superseding policy is not CCV AND all users are not test users)
             String exitCondition =
                 '(' +
+                'VRNA__Superseded_By__c = null ' +
+                'OR VRNA__Superseded_By__r.CCV_Policy__c = true ' +
+                'OR (' +
                 'VRNA__Superseded_By__r.RecordType.DeveloperName NOT IN (\'' +
                 String.join(exitRecordTypes, '\',\'') +
                 '\') ' +
@@ -725,6 +732,7 @@ public with sharing class RI_CancellationPipelineQueryService {
                 'AND VRNA__Superseded_By__r.VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
                 'AND VRNA__Superseded_By__r.VRNA__Account_Manager__r.Is_Test_User__c = false ' +
                 'AND VRNA__Superseded_By__r.Customer_Service_Representative__r.Is_Test_User__c = false' +
+                ')' +
                 ')';
 
             conditions.add(exitCondition);
