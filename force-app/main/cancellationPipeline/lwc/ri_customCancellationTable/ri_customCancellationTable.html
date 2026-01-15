@@ -82,7 +82,12 @@
                                             title="Copy policy number">
                                         </lightning-icon>
                                     </div>
-                                    <a href={policy.displayCarrierLink} target="_blank" class="carrier-link">{policy.displayCarrierName}</a>
+                                    <template if:true={policy.displayCarrierLink}>
+                                        <a href={policy.displayCarrierLink} class="carrier-link" title={policy.displayCarrierName} target="_blank" rel="noopener noreferrer">{policy.displayCarrierName}</a>
+                                    </template>
+                                    <template if:false={policy.displayCarrierLink}>
+                                        <span class="carrier-text" title={policy.displayCarrierName}>{policy.displayCarrierName}</span>
+                                    </template>
                                 </div>
                             </div>
 
