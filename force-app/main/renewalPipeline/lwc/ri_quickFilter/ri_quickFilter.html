@@ -25,14 +25,14 @@
             <div class="filters-content">
                 <!-- Stage Filter -->
                 <div class="filter-group">
-                    <label class="filter-label">Stage</label>
+                    <label class="filter-label">Status</label>
                     <div class="dropdown-container">
                         <select 
                             name="stageFilter"
                             onchange={handleStageChange}
                             value=""
                             class="custom-select">
-                            <option value="">Select Stage</option>
+                            <option value="">Select Status</option>
                             <template for:each={availableStageOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
