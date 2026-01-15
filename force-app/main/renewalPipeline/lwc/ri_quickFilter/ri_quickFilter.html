@@ -25,14 +25,14 @@
             <div class="filters-content">
                 <!-- Stage Filter -->
                 <div class="filter-group">
-                    <label class="filter-label">Stage</label>
+                    <label class="filter-label">Status</label>
                     <div class="dropdown-container">
                         <select 
                             name="stageFilter"
                             onchange={handleStageChange}
                             value=""
                             class="custom-select">
-                            <option value="">Select Stage</option>
+                            <option value="">Select Status</option>
                             <template for:each={availableStageOptions} for:item="option">
                                 <option key={option.value} value={option.value}>{option.label}</option>
                             </template>
@@ -209,23 +209,55 @@
                         <!-- Expiration Date -->
                         <div class="filter-group">
                             <label class="filter-label">Expiration Date</label>
-                            <input
-                                type="date"
-                                name="expirationDateFilter"
-                                value={localFilters.expirationDateFilter}
-                                onchange={handleExpirationDateChange}
-                                class="date-input" />
+                            <div class="date-range-group">
+                                <div class="date-inputs-row">
+                                    <div class="date-input-wrapper">
+                                        <label class="date-input-label">From</label>
+                                        <input
+                                            type="date"
+                                            name="expirationDateFromFilter"
+                                            value={localFilters.expirationDateFromFilter}
+                                            onchange={handleExpirationDateFromChange}
+                                            class="date-input" />
+                                    </div>
+                                    <div class="date-input-wrapper">
+                                        <label class="date-input-label">To</label>
+                                        <input
+                                            type="date"
+                                            name="expirationDateToFilter"
+                                            value={localFilters.expirationDateToFilter}
+                                            onchange={handleExpirationDateToChange}
+                                            class="date-input" />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Follow-Up Date -->
                         <div class="filter-group">
                             <label class="filter-label">Follow-Up Date</label>
-                            <input
-                                type="date"
-                                name="followUpDateFilter"
-                                value={localFilters.followUpDateFilter}
-                                onchange={handleFollowUpDateChange}
-                                class="date-input" />
+                            <div class="date-range-group">
+                                <div class="date-inputs-row">
+                                    <div class="date-input-wrapper">
+                                        <label class="date-input-label">From</label>
+                                        <input
+                                            type="date"
+                                            name="followUpDateFromFilter"
+                                            value={localFilters.followUpDateFromFilter}
+                                            onchange={handleFollowUpDateFromChange}
+                                            class="date-input" />
+                                    </div>
+                                    <div class="date-input-wrapper">
+                                        <label class="date-input-label">To</label>
+                                        <input
+                                            type="date"
+                                            name="followUpDateToFilter"
+                                            value={localFilters.followUpDateToFilter}
+                                            onchange={handleFollowUpDateToChange}
+                                            class="date-input" />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -330,13 +362,18 @@
                         </div>
 
                         <!-- House Filter -->
-                        <div class="filter-group">
+                        <div class="filter-group payment-mode-group">
                             <label class="filter-label">House</label>
-                            <div class="checkbox-group">
-                                <label class="checkbox-label">
-                                    <input type="checkbox" class="checkbox-input" checked={isHouseChecked} onchange={handleHouseChange} />
-                                    <span class="checkbox-text">House</span>
-                                </label>
+                            <div class="payment-mode-container">
+                                <button type="button" class={houseButtonClassAll} data-value="All" onclick={handleHouseChange}>
+                                    <span class="payment-mode-text">All</span>
+                                </button>
+                                <button type="button" class={houseButtonClassYes} data-value="Yes" onclick={handleHouseChange}>
+                                    <span class="payment-mode-text">Yes</span>
+                                </button>
+                                <button type="button" class={houseButtonClassNo} data-value="No" onclick={handleHouseChange}>
+                                    <span class="payment-mode-text">No</span>
+                                </button>
                             </div>
                         </div>
 

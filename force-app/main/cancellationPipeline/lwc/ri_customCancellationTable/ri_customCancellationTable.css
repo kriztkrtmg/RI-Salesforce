@@ -39,7 +39,7 @@
     overflow-x: auto;
     flex: 1;
     min-height: 0;
-    max-height: 469px; /* Show exactly 7 rows (7 * 67px = 469px) */
+    max-height: 630px; /* Show exactly 10 rows (10 * 67px = 670px) */
 }
 
 /* Table Header Row */
@@ -260,7 +260,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: #191919;
     width: 100%;
@@ -281,7 +281,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 400;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: #5A5F70;
     width: 100%;
@@ -328,7 +328,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: #191919;
     overflow: hidden;
@@ -354,7 +354,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 400;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     text-decoration-line: underline;
     color: #5A5F70;
@@ -368,7 +368,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 400;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: #5A5F70;
     width: 100%;
@@ -409,7 +409,7 @@
     font-family: 'Instrument Sans', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     text-align: center;
     text-transform: capitalize;
@@ -423,7 +423,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 400;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: #5A5F70;
     width: 100%;
@@ -503,7 +503,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: #191919;
 }
@@ -574,7 +574,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: #191919;
     width: 100%;
@@ -587,7 +587,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 400;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: #5A5F70;
     width: 100%;
@@ -611,7 +611,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: #191919;
     width: 100%;
@@ -632,7 +632,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 400;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: #5A5F70;
     width: 100%;
@@ -667,7 +667,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     text-align: center;
     color: #232A40;
@@ -701,7 +701,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     text-align: center;
     color: #FFFFFF;
@@ -752,7 +752,7 @@
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     text-align: left;
     color: #232A40;
@@ -790,7 +790,7 @@
 
 .showing-text {
     font-family: 'Archivo', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     color: #5A5F70;
 }
 
@@ -858,7 +858,7 @@
     font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-style: normal;
     font-weight: 590;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 19px;
     text-align: center;
     color: #232A40;
@@ -883,5 +883,5 @@
     padding: 40px 20px;
     color: #5A5F70;
     font-family: 'Archivo', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
 }

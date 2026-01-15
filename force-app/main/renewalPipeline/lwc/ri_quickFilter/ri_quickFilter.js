@@ -331,8 +331,16 @@ export default class Ri_quickFilter extends LightningElement {
                 lostFilter = this._filters.lostFilter || false;
             }
             
-            // House filter
-            const houseFilter = this._filters.houseFilter === true ? true : false;
+            // House filter - three-way selection (All, Yes, No)
+            // Convert backend boolean to UI string value
+            let houseFilter = 'All';
+            if (this._filters.houseFilter === true) {
+                houseFilter = 'Yes';
+            } else if (this._filters.houseFilter === false) {
+                houseFilter = 'No';
+            } else if (this._filters.houseFilter === 'Yes' || this._filters.houseFilter === 'No' || this._filters.houseFilter === 'All') {
+                houseFilter = this._filters.houseFilter;
+            }
             
             // Payment Mode - check both 'Payment Mode' (old) and 'Pay Mode' (Apex key)
             // Don't use _filters.paymentMode as fallback since it causes cached value to override user selection
@@ -350,11 +358,13 @@ export default class Ri_quickFilter extends LightningElement {
             const downloadableCarrier = (quickFilters['Downloadable Carrier'] && quickFilters['Downloadable Carrier'][0])
                 || this._filters.downloadableCarrier || 'All';
             
-            // Expiration Date - map from date range to single date (use from date)
-            const expirationDateFilter = this._filters.expirationDateFromFilter || this._filters.expirationDateFilter || '';
-            
-            // Follow-Up Date - map from date range to single date (use from date)
-            const followUpDateFilter = this._filters.followUpDateFromFilter || this._filters.followUpDateFilter || '';
+            // Expiration Date - use from and to separately
+            const expirationDateFromFilter = this._filters.expirationDateFromFilter || '';
+            const expirationDateToFilter = this._filters.expirationDateToFilter || '';
+
+            // Follow-Up Date - use from and to separately
+            const followUpDateFromFilter = this._filters.followUpDateFromFilter || '';
+            const followUpDateToFilter = this._filters.followUpDateToFilter || '';
             
             // Department and LOB - handle both string arrays and object arrays
             let departmentFilter = this._filters.departmentFilter || [];
@@ -405,8 +415,10 @@ export default class Ri_quickFilter extends LightningElement {
                 billingTypeFilter: Array.isArray(billingTypeFilter) ? billingTypeFilter : (billingTypeFilter ? [billingTypeFilter] : []),
                 customerTierFilter: Array.isArray(customerTierFilter) ? customerTierFilter : (customerTierFilter ? [customerTierFilter] : []),
                 downloadableCarrier: downloadableCarrier,
-                expirationDateFilter: expirationDateFilter,
-                followUpDateFilter: followUpDateFilter,
+                expirationDateFromFilter: expirationDateFromFilter,
+                expirationDateToFilter: expirationDateToFilter,
+                followUpDateFromFilter: followUpDateFromFilter,
+                followUpDateToFilter: followUpDateToFilter,
                 billingCompanyFilter: this._filters.billingCompanyFilter || [],
                 branchFilter: branchFilter,
                 departmentFilter: departmentFilter,
@@ -467,7 +479,7 @@ export default class Ri_quickFilter extends LightningElement {
                 renewedFilter: false,
                 pendingFilter: false,
                 lostFilter: false,
-                houseFilter: false,
+                houseFilter: 'All',
                 paymentMode: 'All',
                 billingTypeFilter: [],
                 customerTierFilter: [],
@@ -758,8 +770,22 @@ export default class Ri_quickFilter extends LightningElement {
         return this.localFilters.lostFilter === true;
     }
 
-    get isHouseChecked() {
-        return this.localFilters.houseFilter === true;
+    get houseButtonClassAll() {
+        const baseClass = 'payment-mode-button';
+        const houseFilter = this.localFilters?.houseFilter || 'All';
+        return houseFilter === 'All' ? baseClass + ' selected' : baseClass;
+    }
+
+    get houseButtonClassYes() {
+        const baseClass = 'payment-mode-button';
+        const houseFilter = this.localFilters?.houseFilter || 'All';
+        return houseFilter === 'Yes' ? baseClass + ' selected' : baseClass;
+    }
+
+    get houseButtonClassNo() {
+        const baseClass = 'payment-mode-button';
+        const houseFilter = this.localFilters?.houseFilter || 'All';
+        return houseFilter === 'No' ? baseClass + ' selected' : baseClass;
     }
 
     get isAutopaySelected() {
@@ -877,7 +903,12 @@ export default class Ri_quickFilter extends LightningElement {
     }
 
     handleHouseChange(event) {
-        this.localFilters.houseFilter = event.target.checked;
+        const value = event.currentTarget.dataset.value;
+        // Create new object to trigger reactivity
+        this.localFilters = {
+            ...this.localFilters,
+            houseFilter: value
+        };
     }
 
     handlePaymentModeChange(event) {
@@ -924,12 +955,48 @@ export default class Ri_quickFilter extends LightningElement {
         this.localFilters = { ...this.localFilters, downloadableCarrier: value };
     }
 
-    handleExpirationDateChange(event) {
-        this.localFilters.expirationDateFilter = event.target.value;
+    handleExpirationDateFromChange(event) {
+        const value = event.target.value;
+        this.localFilters.expirationDateFromFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
     }
 
-    handleFollowUpDateChange(event) {
-        this.localFilters.followUpDateFilter = event.target.value;
+    handleExpirationDateToChange(event) {
+        const value = event.target.value;
+        this.localFilters.expirationDateToFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
+    }
+
+    handleFollowUpDateFromChange(event) {
+        const value = event.target.value;
+        this.localFilters.followUpDateFromFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
+    }
+
+    handleFollowUpDateToChange(event) {
+        const value = event.target.value;
+        this.localFilters.followUpDateToFilter = value;
+        // Update value attribute for CSS styling
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
     }
 
     handleDepartmentChange(event) {
@@ -1291,11 +1358,11 @@ export default class Ri_quickFilter extends LightningElement {
             billingCompanyFilter: billingCompanyFilter,
             primaryProducerFilter: primaryProducerFilter,
             accountManagerFilter: accountManagerFilter,
-            houseFilter: this.localFilters.houseFilter === true ? true : false,
-            expirationDateFromFilter: this.localFilters.expirationDateFilter || '',
-            expirationDateToFilter: this.localFilters.expirationDateFilter || '', // Use same date for both for now
-            followUpDateFromFilter: this.localFilters.followUpDateFilter || '',
-            followUpDateToFilter: this.localFilters.followUpDateFilter || '', // Use same date for both for now
+            houseFilter: this.localFilters.houseFilter === 'Yes' ? true : (this.localFilters.houseFilter === 'No' ? false : null),
+            expirationDateFromFilter: this.localFilters.expirationDateFromFilter || '',
+            expirationDateToFilter: this.localFilters.expirationDateToFilter || '',
+            followUpDateFromFilter: this.localFilters.followUpDateFromFilter || '',
+            followUpDateToFilter: this.localFilters.followUpDateToFilter || '',
             lobFilter: lobFilter,
             branchFilter: branchFilter,
             departmentFilter: departmentFilter,
@@ -1324,13 +1391,15 @@ export default class Ri_quickFilter extends LightningElement {
             renewedFilter: false,
             pendingFilter: false,
             lostFilter: false,
-            houseFilter: false,
+            houseFilter: 'All',
             paymentMode: 'All',
             billingTypeFilter: [],
             customerTierFilter: [],
             downloadableCarrier: 'All',
-            expirationDateFilter: '',
-            followUpDateFilter: '',
+            expirationDateFromFilter: '',
+            expirationDateToFilter: '',
+            followUpDateFromFilter: '',
+            followUpDateToFilter: '',
             billingCompanyFilter: [],
             branchFilter: [],
             departmentFilter: [],
