@@ -63,7 +63,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             { label: 'Pending', value: 'Pending' },
             { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)' },
             { label: 'Recently Sold', value: 'New' }
-        ].sort((a, b) => a.label.localeCompare(b.label));
+        ];
         
         this.resetLocalFilters();
         this.captureInitialState();

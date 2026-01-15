@@ -83,7 +83,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                 displayAddedDate: addedDate,
                 displayEffectiveDate: effectiveDate,
                 displayExpirationDate: expirationDate,
-                formattedPremium: this.formatCurrency(policy.VRNA__Initial_Premium_Amount__c),
+                formattedPremium: this.formatCurrency(policy.VRNA__Target_Premium__c),
                 displaySource: policy.ReferralSource || '',
                 displayPrimaryProducer: primaryProducer,
                 displayAccountManager: accountManager,
@@ -142,7 +142,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     }
 
     formatCurrency(value) {
-        if (!value && value !== 0) return '';
+        if (value == null || value == undefined) return '';
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: 'USD',
