@@ -98,6 +98,7 @@ public with sharing class RI_PolicySelector {
         'Billed_Via_Broker__c',
         'VRNA__Custom_Fee_2__c',
         'VRNA__House__c',
+        'Superseded_By_Deep_Link__c',
         'Offered_Auto_Pay_Declined_by_insured__c'
     };
 
