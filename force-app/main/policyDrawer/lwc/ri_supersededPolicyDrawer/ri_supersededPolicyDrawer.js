@@ -3,7 +3,11 @@
  * @author Renegade
  * @group Renewal Pipeline
  */
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
+import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import RECORD_TYPE_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordType.Name';
+
+const POLICY_FIELDS = [RECORD_TYPE_NAME_FIELD];
 
 export default class Ri_supersededPolicyDrawer extends LightningElement {
     @api 
@@ -17,6 +21,29 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     _policyId;
 
     @track isOpen = false;
+    @track recordTypeName;
+    @track followUpCollapsed = false;
+
+    @wire(getRecord, { recordId: '$policyId', fields: POLICY_FIELDS })
+    wiredPolicy({ error, data }) {
+        if (data) {
+            this.recordTypeName = getFieldValue(data, RECORD_TYPE_NAME_FIELD);
+        } else if (error) {
+            console.error('Error fetching policy record type:', error);
+        }
+    }
+
+    get isRemarketPolicy() {
+        return this.recordTypeName && this.recordTypeName.includes('Remarket');
+    }
+
+    get followUpChevron() {
+        return this.followUpCollapsed ? 'utility:chevrondown' : 'utility:chevronup';
+    }
+
+    handleToggleFollowUp() {
+        this.followUpCollapsed = !this.followUpCollapsed;
+    }
 
     handleClose() {
         this.isOpen = false;

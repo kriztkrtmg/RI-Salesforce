@@ -28,6 +28,26 @@
                         <!-- Right Column: Sidebar -->
                         <div class="drawer-sidebar-column">
                             <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
+                            
+                            <!-- Follow Up Section - Only for Remarket policies -->
+                            <template if:true={isRemarketPolicy}>
+                                <div class="accordion-section">
+                                    <div class="section-header" onclick={handleToggleFollowUp}>
+                                        <div class="section-header-left">
+                                            <lightning-button-icon
+                                                icon-name={followUpChevron}
+                                                variant="bare"
+                                                alternative-text="Toggle section"
+                                                class="chevron-icon">
+                                            </lightning-button-icon>
+                                            <h3 class="section-title">Follow Up</h3>
+                                        </div>
+                                    </div>
+                                    <template if:false={followUpCollapsed}>
+                                        <c-ri-_-follow-up-action-wrapper record-id={policyId} hide-card="true"></c-ri-_-follow-up-action-wrapper>
+                                    </template>
+                                </div>
+                            </template>
                         </div>
                     </div>
                 </template>
