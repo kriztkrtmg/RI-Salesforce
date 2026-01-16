@@ -12,12 +12,18 @@ import { STATUS_REMARKET } from './policyStatusUtils';
 
 /**
  * Determines if an opportunity is a Remarket opportunity
+ * Primary check: recordTypeDevName (for all remarket record types regardless of status)
+ * Fallback: status check for legacy compatibility
  * @param {object} opportunity - Opportunity object
  * @returns {boolean} True if Remarket
  */
 export function isRemarketOpportunity(opportunity) {
-    return opportunity.status === STATUS_REMARKET || 
-           (opportunity.recordTypeDevName && opportunity.recordTypeDevName.startsWith('Remarket'));
+    // Primary check: recordTypeDevName (catches all remarket policies including "Not Written (Not Sold)")
+    if (opportunity.recordTypeDevName && opportunity.recordTypeDevName.startsWith('Remarket')) {
+        return true;
+    }
+    // Fallback: status check for legacy compatibility
+    return opportunity.status === STATUS_REMARKET;
 }
 
 /**
