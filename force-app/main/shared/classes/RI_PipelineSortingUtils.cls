@@ -172,7 +172,7 @@ public class RI_PipelineSortingUtils {
                 return 'VRNA__Cancellation_Date__c ASC';
             }
             when RENEWAL {
-                return 'Renewal_Status_Priority__c DESC NULLS LAST, VRNA__Expiration_Date__c ASC';
+                return 'VRNA__Expiration_Date__c ASC, Renewal_Status_Priority__c DESC';
             }
             when else {
                 return '';
