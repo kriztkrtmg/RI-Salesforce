@@ -88,6 +88,7 @@ const STATUS = {
     WRITTEN_SOLD: 'Written (Sold)',
     NEW: 'New',
     RENEWAL: 'Renewal',
+    REWRITTEN: 'Rewritten',
     EXPIRED: 'Expired',
     CANCELLED: 'Cancelled',
     FLAT_CANCELLED: 'Flat Cancelled',
@@ -103,7 +104,7 @@ const PROSPECTIVE_QUOTING_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SU
 const PROSPECTIVE_WON_LOST_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
 const REMARKET_WON_LOST_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
 const CANCELLATION_STATUSES = [STATUS.CANCELLED, STATUS.FLAT_CANCELLED, STATUS.PENDING_CANCELLATION];
-const VALID_ACTIVE_STATUSES = new Set([STATUS.NEW, STATUS.RENEWAL, STATUS.PENDING_CANCELLATION, STATUS.NON_RENEWED]);
+const VALID_ACTIVE_STATUSES = new Set([STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN, STATUS.PENDING_CANCELLATION, STATUS.NON_RENEWED]);
 
 // Status badge styling map
 const STATUS_BADGE_MAP = {
@@ -274,10 +275,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!effectiveDate || !expirationDate) return false;
 
         const today = this.getTodayMidnight();
-        const effDate = this.toMidnight(new Date(effectiveDate));
         const expDate = this.toMidnight(new Date(expirationDate));
 
-        return effDate <= today && expDate >= today;
+        return expDate >= today;
     }
 
     hasStatus(statuses) {
@@ -556,6 +556,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showCustomerSinceRemarket() {
+        // For Remarket: always show customer since (if date exists)
         return this.isRemarket && !!this.customerSinceRemarket;
     }
 
@@ -567,13 +568,17 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showAccountCreationDate() {
+        // For Prospective (non Not Written status): show if no effective date AND not existing customer
         return this.isProspective &&
+            this.status !== STATUS.NOT_WRITTEN &&
             !getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD) &&
             !this.isExistingCustomer;
     }
 
     get showCustomerSinceInAccountCreationSection() {
+        // For Prospective (non Not Written status): show if no effective date AND is existing customer
         return this.isProspective &&
+            this.status !== STATUS.NOT_WRITTEN &&
             !getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD) &&
             this.isExistingCustomer;
     }
@@ -585,11 +590,18 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showDaysToEffective() {
-        return this.isProspective && !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        // For Prospective (non Not Written status): show if effective date exists
+        return this.isProspective && 
+            this.status !== STATUS.NOT_WRITTEN &&
+            !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
     }
 
     get formattedDaysToEffective() {
-        return this.formatDaysWithOverdue(this.daysToEffective);
+        const days = this.daysToEffective;
+        if (days === null || days === undefined) return '';
+        const effectiveDate = getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        if (effectiveDate && this.isDateToday(effectiveDate)) return 'Today';
+        return this.formatDaysWithOverdue(days);
     }
 
     get targetPremium() {
@@ -623,18 +635,21 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     // ==================== REMARKET FIELD GETTERS ====================
-    get daysToExpireRemarket() {
+    get daysToEffectiveRemarket() {
         if (!this.isRemarket) return null;
-        const priorExpiredPolicyExpirationDate = this.policyRecord?.fields?.VRNA__Prior_Expired_Policy__r?.value?.fields?.VRNA__Expiration_Date__c?.value;
-        return priorExpiredPolicyExpirationDate ? this.calculateDaysBetween(this.getTodayMidnight(), priorExpiredPolicyExpirationDate) : null;
+        const effectiveDateRemarket = getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        return effectiveDateRemarket ? this.calculateDaysBetween(this.getTodayMidnight(), effectiveDateRemarket) : null;
     }
 
-    get showDaysToExpireRemarket() {
-        return this.isRemarket && !!this.policyRecord?.fields?.VRNA__Prior_Expired_Policy__r?.value?.fields?.VRNA__Expiration_Date__c?.value;
+    get showDaysToEffectiveRemarket() {
+        // For Remarket (non Not Written status): show if effective date exists
+        if (!this.isRemarket) return false;
+        if (this.status === STATUS.NOT_WRITTEN) return false;
+        return !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
     }
 
-    get formattedDaysToExpireRemarket() {
-        return this.formatDaysWithOverdue(this.daysToExpireRemarket);
+    get formattedDaysToEffectiveRemarket() {
+        return this.formatDaysWithOverdue(this.daysToEffectiveRemarket);
     }
 
     // ==================== WRITTEN FIELD GETTERS ====================
@@ -844,7 +859,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== WRITTEN BUTTON VISIBILITY ====================
     get showRenewPolicy() {
-        return this.isWritten && [STATUS.NEW, STATUS.RENEWAL, STATUS.EXPIRED].includes(this.status) && !this.hasSupersededPolicy;
+        return this.isWritten && [STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN, STATUS.EXPIRED].includes(this.status) && !this.hasSupersededPolicy;
     }
 
     get showRemarket() {
@@ -852,7 +867,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showCancel() {
-        return this.isWritten && [STATUS.NEW, STATUS.RENEWAL].includes(this.status);
+        return this.isWritten && [STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN].includes(this.status);
     }
 
     get showReinstate() {
@@ -867,7 +882,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!this.isWritten) return null;
         const status = this.status;
 
-        if (status === STATUS.NEW || status === STATUS.RENEWAL || status === STATUS.EXPIRED) {
+        if (status === STATUS.NEW || status === STATUS.RENEWAL || status === STATUS.REWRITTEN || status === STATUS.EXPIRED) {
             return this.showRenewPolicy ? 'Renew' : null;
         }
         if (status === STATUS.CANCELLED || status === STATUS.PENDING_CANCELLATION || status === STATUS.FLAT_CANCELLED) {
@@ -889,7 +904,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             if (condition && primaryBtn !== buttonName) secondaryButtons.push(buttonName);
         };
 
-        if (status === STATUS.NEW || status === STATUS.RENEWAL) {
+        if (status === STATUS.NEW || status === STATUS.RENEWAL || status === STATUS.REWRITTEN) {
             addIfNotPrimary(this.showCancel, 'Cancel');
             addIfNotPrimary(this.showPolicyChange, 'Policy Change');
         } else if (status === STATUS.CANCELLED || status === STATUS.PENDING_CANCELLATION || status === STATUS.FLAT_CANCELLED) {

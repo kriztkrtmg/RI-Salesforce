@@ -1,9 +1,9 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { refreshApex } from '@salesforce/apex';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
-import RiAddPolicyOpportunityModal from 'c/ri_AddPolicyOpportunityModal';
 import {
     isPolicyExpired,
     isPolicyExpiring,
@@ -15,6 +15,8 @@ import {
 } from 'c/policyUtils';
 import { getActivePolicies, getCancelledPolicies } from 'c/policyUtils';
 
+const ACCOUNT_TYPE_FIELD = 'VRNA__Policy__c.VRNA__Account__r.RecordType.Name';
+
 /**
  * Main Left Sidebar Component
  * Orchestrates data fetching and passes data to child widget components
@@ -22,9 +24,13 @@ import { getActivePolicies, getCancelledPolicies } from 'c/policyUtils';
 export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     @api recordId; // Current Policy Id
     @track accountId;
+    @track accountType;
     @track policies = [];
     @track opportunities = [];
     @track isLoading = false;
+    @track isAddPolicyModalOpen = false;
+    @track flowApiName;
+    @track flowInputVariables = [];
     wiredDataResult;
 
     // Internal collapse states (initialized as collapsed)
@@ -47,13 +53,29 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
         this._opportunitiesCollapsed = value;
     }
 
-    @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD] })
+    @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD, ACCOUNT_TYPE_FIELD] })
     wiredPolicy({ error, data }) {
         if (data) {
             this.accountId = getFieldValue(data, ACCOUNT_FIELD);
+            
+            // Safely get accountType with null checks
+            const accountRelationship = data.fields.VRNA__Account__r?.value;
+            if (accountRelationship?.fields?.RecordType?.value?.fields?.Name?.value) {
+                this.accountType = accountRelationship.fields.RecordType.value.fields.Name.value;
+            } else {
+                this.accountType = null;
+            }
+            
+            // Set flow API name based on account type, default to Personal if account type is not accessible
+            if (this.accountType && this.accountType.toLowerCase().includes('business')) {
+                this.flowApiName = 'Veruna_Commercial_Track';
+            } else {
+                this.flowApiName = 'Veruna_Personal_Track';
+            }
         } else if (error) {
             console.error('Error retrieving accountId from policy:', error);
             this.accountId = undefined;
+            this.accountType = null;
         }
     }
 
@@ -350,19 +372,50 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
     }
 
     /**
-     * Handles add policy click
+     * Handles add policy click - opens the appropriate flow based on account type
      */
-    async handleAddOpportunity() {
-        const result = await RiAddPolicyOpportunityModal.open({
-            label: 'Add Policy',
-            size: 'medium',
-            accountId: this.accountId,
-            recordId: this.recordId
-        });
-        
-        if (result && result.saved) {
-            this.refreshData();
+    handleAddOpportunity() {
+        if (!this.accountId) {
+            this.showToast('Error', 'Unable to access Account information. Please ensure you have the necessary permissions.', 'error');
+            return;
         }
+        this.isAddPolicyModalOpen = true;
+        this.flowInputVariables = [
+            { name: 'varAccountID', type: 'String', value: this.accountId },
+            { name: 'varAccountRecord', type: 'SObject', value: this.accountId },
+            { name: 'trigger_source', type: 'String', value: 'PolicyQuickAdd' }
+        ];
+    }
+
+    /**
+     * Handles flow status change
+     */
+    handleFlowStatusChange(event) {
+        if (event.detail.status === 'FINISHED' || event.detail.status === 'FINISHED_SCREEN') {
+            this.isAddPolicyModalOpen = false;
+            this.refreshData();
+            this.showToast('Policy Added', 'The policy has been added successfully', 'success');
+        }
+    }
+
+    /**
+     * Handles closing the add policy modal
+     */
+    handleAddPolicyModalClose() {
+        this.isAddPolicyModalOpen = false;
+    }
+
+    /**
+     * Shows a toast message
+     */
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title,
+                message,
+                variant
+            })
+        );
     }
 
     /**

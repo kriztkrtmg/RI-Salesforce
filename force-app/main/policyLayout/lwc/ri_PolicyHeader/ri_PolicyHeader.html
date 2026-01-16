@@ -272,7 +272,7 @@
                         class="clickable-icon"></lightning-icon>
                     <lightning-icon icon-name="utility:email" size="x-small" onclick={handleEmailClick}
                         class="clickable-icon"></lightning-icon>
-                    <a href={accountUrl}>{accountName}</a>
+                    <a href={accountUrl} target="_blank">{accountName}</a>
                 </div>
             </div>
 
@@ -299,6 +299,13 @@
                     <div class="detail-label">Effective From</div>
                     <div class="detail-value">{formattedEffectiveFrom}</div>
                 </div>
+                <!-- Customer Since (Dashboard - if account has written policy) -->
+                <template lwc:if={showCustomerSinceProspective}>
+                    <div class="detail-item">
+                        <div class="detail-label">Customer Since</div>
+                        <div class="detail-value">{customerSinceProspective}</div>
+                    </div>
+                </template>
             </template>
 
             <!-- Normal View specific fields -->
@@ -319,18 +326,10 @@
                     <div class="detail-value">
                         <template lwc:if={isReferralPartner}>
                             Partner:
-                            <a href={partnerUrl} class="partner-link">{partnerName}</a>
+                            <a href={partnerUrl} target="_blank" class="partner-link">{partnerName}</a>
                         </template>
                         <template lwc:else>{leadSource}</template>
                     </div>
-                </div>
-            </template>
-
-            <!-- Customer Since (Dashboard - if account has written policy) -->
-            <template lwc:if={showCustomerSinceProspective}>
-                <div class="detail-item">
-                    <div class="detail-label">Customer Since</div>
-                    <div class="detail-value">{customerSinceProspective}</div>
                 </div>
             </template>
 
@@ -376,10 +375,10 @@
                             <div class="detail-value">{customerSinceRemarket}</div>
                         </div>
                     </template>
-                    <template lwc:if={showDaysToExpireRemarket}>
+                    <template lwc:if={showDaysToEffectiveRemarket}>
                         <div class="detail-item">
-                            <div class="detail-label">Days to Expire</div>
-                            <div class="detail-value">{formattedDaysToExpireRemarket}</div>
+                            <div class="detail-label">Days to Effective</div>
+                            <div class="detail-value">{formattedDaysToEffectiveRemarket}</div>
                         </div>
                     </template>
                     <template lwc:if={showDaysToNextFollowUp}>

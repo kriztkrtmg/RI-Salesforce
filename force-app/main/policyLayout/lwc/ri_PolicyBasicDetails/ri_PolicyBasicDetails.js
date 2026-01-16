@@ -72,7 +72,10 @@ export default class RiPolicyBasicDetails extends LightningElement {
     }
 
     get hasCurrentAnnualPremium() {
-        return this.currentAnnualPremium !== null && this.currentAnnualPremium !== '';
+        return this.currentAnnualPremium !== null && 
+               this.currentAnnualPremium !== '' &&
+               this.currentAnnualPremium !== 0 &&
+               this.currentAnnualPremium !== undefined;
     }
 
     get getDisplayEffectiveDate() {
