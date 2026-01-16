@@ -83,6 +83,7 @@
                                     <input
                                         type="date"
                                         name="effectiveDateFromFilter"
+                                        data-id="effectiveDateFromFilter"
                                         value={localFilters.effectiveDateFromFilter}
                                         onchange={handleEffectiveDateFromChange}
                                         class="date-input" />
@@ -91,7 +92,7 @@
                                     <label class="date-input-label">To</label>
                                     <input
                                         type="date"
-                                        name="effectiveDateToFilter"
+                                        name="effectiveDateToFilter" data-id="effectiveDateToFilter"
                                         value={localFilters.effectiveDateToFilter}
                                         onchange={handleEffectiveDateToChange}
                                         class="date-input" />
@@ -109,7 +110,7 @@
                                     <label class="date-input-label">From</label>
                                     <input
                                         type="date"
-                                        name="expirationDateFromFilter"
+                                        name="expirationDateFromFilter" data-id="expirationDateFromFilter"
                                         value={localFilters.expirationDateFromFilter}
                                         onchange={handleExpirationDateFromChange}
                                         class="date-input" />
@@ -118,7 +119,7 @@
                                     <label class="date-input-label">To</label>
                                     <input
                                         type="date"
-                                        name="expirationDateToFilter"
+                                        name="expirationDateToFilter" data-id="expirationDateToFilter"
                                         value={localFilters.expirationDateToFilter}
                                         onchange={handleExpirationDateToChange}
                                         class="date-input" />
@@ -136,7 +137,7 @@
                                     <label class="date-input-label">From</label>
                                     <input
                                         type="date"
-                                        name="addedDateFromFilter"
+                                        name="addedDateFromFilter" data-id="addedDateFromFilter"
                                         value={localFilters.addedDateFromFilter}
                                         onchange={handleAddedDateFromChange}
                                         class="date-input" />
@@ -145,7 +146,7 @@
                                     <label class="date-input-label">To</label>
                                     <input
                                         type="date"
-                                        name="addedDateToFilter"
+                                        name="addedDateToFilter" data-id="addedDateToFilter"
                                         value={localFilters.addedDateToFilter}
                                         onchange={handleAddedDateToChange}
                                         class="date-input" />
@@ -162,18 +163,20 @@
                         <div class="premium-input-wrapper">
                             <input
                                 type="number"
-                                name="initialPremiumMinimumFilter"
+                                name="initialPremiumMinimumFilter" data-id="initialPremiumMinimumFilter"
                                 value={localFilters.initialPremiumMinimumFilter}
                                 onchange={handlePremiumMinChange}
+                                onkeyup={handlePremiumMinKeyUp}
                                 class="premium-input" 
                                 placeholder="Min." />
                         </div>
                         <div class="premium-input-wrapper">
                             <input
                                 type="number"
-                                name="initialPremiumMaximumFilter"
+                                name="initialPremiumMaximumFilter" data-id="initialPremiumMaximumFilter"
                                 value={localFilters.initialPremiumMaximumFilter}
                                 onchange={handlePremiumMaxChange}
+                                onkeyup={handlePremiumMaxKeyUp}
                                 class="premium-input" 
                                 placeholder="Max." />
                         </div>

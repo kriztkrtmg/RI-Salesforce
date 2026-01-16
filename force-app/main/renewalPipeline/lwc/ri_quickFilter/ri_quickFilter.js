@@ -48,6 +48,12 @@ export default class Ri_quickFilter extends LightningElement {
     @track selectedBillingCompanies = [];
     @track selectedProducers = [];
     @track selectedAccountManagers = [];
+    
+    // Validation errors
+    @track expirationDateFromError = '';
+    @track expirationDateToError = '';
+    @track followUpDateFromError = '';
+    @track followUpDateToError = '';
     @track selectedCSRs = [];
     
     // Pending record IDs for wire service
@@ -956,6 +962,33 @@ export default class Ri_quickFilter extends LightningElement {
     handleExpirationDateFromChange(event) {
         const value = event.target.value;
         this.localFilters.expirationDateFromFilter = value;
+        
+        // Validate: From date should not be greater than To date
+        if (value && this.localFilters.expirationDateToFilter) {
+            const fromDate = new Date(value);
+            const toDate = new Date(this.localFilters.expirationDateToFilter);
+            
+            if (fromDate > toDate) {
+                this.expirationDateFromError = 'From date cannot be greater than To date';
+                event.target.setCustomValidity(this.expirationDateFromError);
+            } else {
+                this.expirationDateFromError = '';
+                this.expirationDateToError = '';
+                event.target.setCustomValidity('');
+                // Clear To date error if it exists
+                const toDateInput = this.template.querySelector('[data-id="expirationDateToFilter"]');
+                if (toDateInput) {
+                    toDateInput.setCustomValidity('');
+                    toDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.expirationDateFromError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -967,6 +1000,33 @@ export default class Ri_quickFilter extends LightningElement {
     handleExpirationDateToChange(event) {
         const value = event.target.value;
         this.localFilters.expirationDateToFilter = value;
+        
+        // Validate: To date should not be less than From date
+        if (value && this.localFilters.expirationDateFromFilter) {
+            const fromDate = new Date(this.localFilters.expirationDateFromFilter);
+            const toDate = new Date(value);
+            
+            if (toDate < fromDate) {
+                this.expirationDateToError = 'To date cannot be less than From date';
+                event.target.setCustomValidity(this.expirationDateToError);
+            } else {
+                this.expirationDateFromError = '';
+                this.expirationDateToError = '';
+                event.target.setCustomValidity('');
+                // Clear From date error if it exists
+                const fromDateInput = this.template.querySelector('[data-id="expirationDateFromFilter"]');
+                if (fromDateInput) {
+                    fromDateInput.setCustomValidity('');
+                    fromDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.expirationDateToError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -978,6 +1038,33 @@ export default class Ri_quickFilter extends LightningElement {
     handleFollowUpDateFromChange(event) {
         const value = event.target.value;
         this.localFilters.followUpDateFromFilter = value;
+        
+        // Validate: From date should not be greater than To date
+        if (value && this.localFilters.followUpDateToFilter) {
+            const fromDate = new Date(value);
+            const toDate = new Date(this.localFilters.followUpDateToFilter);
+            
+            if (fromDate > toDate) {
+                this.followUpDateFromError = 'From date cannot be greater than To date';
+                event.target.setCustomValidity(this.followUpDateFromError);
+            } else {
+                this.followUpDateFromError = '';
+                this.followUpDateToError = '';
+                event.target.setCustomValidity('');
+                // Clear To date error if it exists
+                const toDateInput = this.template.querySelector('[data-id="followUpDateToFilter"]');
+                if (toDateInput) {
+                    toDateInput.setCustomValidity('');
+                    toDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.followUpDateFromError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -989,6 +1076,33 @@ export default class Ri_quickFilter extends LightningElement {
     handleFollowUpDateToChange(event) {
         const value = event.target.value;
         this.localFilters.followUpDateToFilter = value;
+        
+        // Validate: To date should not be less than From date
+        if (value && this.localFilters.followUpDateFromFilter) {
+            const fromDate = new Date(this.localFilters.followUpDateFromFilter);
+            const toDate = new Date(value);
+            
+            if (toDate < fromDate) {
+                this.followUpDateToError = 'To date cannot be less than From date';
+                event.target.setCustomValidity(this.followUpDateToError);
+            } else {
+                this.followUpDateFromError = '';
+                this.followUpDateToError = '';
+                event.target.setCustomValidity('');
+                // Clear From date error if it exists
+                const fromDateInput = this.template.querySelector('[data-id="followUpDateFromFilter"]');
+                if (fromDateInput) {
+                    fromDateInput.setCustomValidity('');
+                    fromDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.followUpDateToError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -1224,6 +1338,22 @@ export default class Ri_quickFilter extends LightningElement {
     }
 
     handleApplyFilters() {
+        // Validate date ranges before applying
+        if (this.expirationDateFromError || this.expirationDateToError || 
+            this.followUpDateFromError || this.followUpDateToError) {
+            // Show validation errors
+            const expFromInput = this.template.querySelector('[data-id="expirationDateFromFilter"]');
+            const expToInput = this.template.querySelector('[data-id="expirationDateToFilter"]');
+            const followUpFromInput = this.template.querySelector('[data-id="followUpDateFromFilter"]');
+            const followUpToInput = this.template.querySelector('[data-id="followUpDateToFilter"]');
+            
+            if (expFromInput) expFromInput.reportValidity();
+            if (expToInput) expToInput.reportValidity();
+            if (followUpFromInput) followUpFromInput.reportValidity();
+            if (followUpToInput) followUpToInput.reportValidity();
+            return; // Don't apply filters if there's a validation error
+        }
+        
         // Build quickFilters object from localFilters
         const quickFilters = {};
         
@@ -1406,7 +1536,40 @@ export default class Ri_quickFilter extends LightningElement {
             accountManagerFilter: [],
             csrFilter: []
         };
+
+        // Clear validation errors
+        this.expirationDateFromError = '';
+        this.expirationDateToError = '';
+        this.followUpDateFromError = '';
+        this.followUpDateToError = '';
         
+        // Clear custom validity on date inputs and remove value attribute for CSS styling
+        const expFromInput = this.template.querySelector('[data-id="expirationDateFromFilter"]');
+        const expToInput = this.template.querySelector('[data-id="expirationDateToFilter"]');
+        const followUpFromInput = this.template.querySelector('[data-id="followUpDateFromFilter"]');
+        const followUpToInput = this.template.querySelector('[data-id="followUpDateToFilter"]');
+        
+        if (expFromInput) {
+            expFromInput.setCustomValidity('');
+            expFromInput.reportValidity();
+            expFromInput.removeAttribute('value'); // Remove value attribute to show light placeholder
+        }
+        if (expToInput) {
+            expToInput.setCustomValidity('');
+            expToInput.reportValidity();
+            expToInput.removeAttribute('value'); // Remove value attribute to show light placeholder
+        }
+        if (followUpFromInput) {
+            followUpFromInput.setCustomValidity('');
+            followUpFromInput.reportValidity();
+            followUpFromInput.removeAttribute('value'); // Remove value attribute to show light placeholder
+        }
+        if (followUpToInput) {
+            followUpToInput.setCustomValidity('');
+            followUpToInput.reportValidity();
+            followUpToInput.removeAttribute('value'); // Remove value attribute to show light placeholder
+        }
+
         // Clear selected arrays for UI components
         this.selectedBillingCompanies = [];
         this.selectedProducers = [];

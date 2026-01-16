@@ -49,6 +49,10 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     @track selectedAccountManagers = [];
     @track selectedCSRs = [];
     
+    // Validation errors for date ranges
+    @track cancellationDateFromError = '';
+    @track cancellationDateToError = '';
+    
     // Pending record IDs for wire service
     @track pendingRecordId = null;
     @track pendingUserRecordId = null;
@@ -810,6 +814,32 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     handleCancellationDateFromChange(event) {
         const value = event.target.value;
         this.localFilters.cancellationDateFromFilter = value;
+        
+        // Validate: From date should not be greater than To date
+        if (value && this.localFilters.cancellationDateToFilter) {
+            const fromDate = new Date(value);
+            const toDate = new Date(this.localFilters.cancellationDateToFilter);
+            
+            if (fromDate > toDate) {
+                this.cancellationDateFromError = 'From date cannot be greater than To date';
+                event.target.setCustomValidity(this.cancellationDateFromError);
+            } else {
+                this.cancellationDateFromError = '';
+                this.cancellationDateToError = '';
+                event.target.setCustomValidity('');
+                const toDateInput = this.template.querySelector('[data-id="cancellationDateToFilter"]');
+                if (toDateInput) {
+                    toDateInput.setCustomValidity('');
+                    toDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.cancellationDateFromError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -821,6 +851,32 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     handleCancellationDateToChange(event) {
         const value = event.target.value;
         this.localFilters.cancellationDateToFilter = value;
+        
+        // Validate: To date should not be less than From date
+        if (value && this.localFilters.cancellationDateFromFilter) {
+            const fromDate = new Date(this.localFilters.cancellationDateFromFilter);
+            const toDate = new Date(value);
+            
+            if (toDate < fromDate) {
+                this.cancellationDateToError = 'To date cannot be less than From date';
+                event.target.setCustomValidity(this.cancellationDateToError);
+            } else {
+                this.cancellationDateFromError = '';
+                this.cancellationDateToError = '';
+                event.target.setCustomValidity('');
+                const fromDateInput = this.template.querySelector('[data-id="cancellationDateFromFilter"]');
+                if (fromDateInput) {
+                    fromDateInput.setCustomValidity('');
+                    fromDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.cancellationDateToError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -996,6 +1052,16 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     }
 
     handleApplyFilters() {
+        // Validate date ranges before applying
+        if (this.cancellationDateFromError || this.cancellationDateToError) {
+            // Show validation errors
+            const fromInput = this.template.querySelector('[data-id="cancellationDateFromFilter"]');
+            const toInput = this.template.querySelector('[data-id="cancellationDateToFilter"]');
+            if (fromInput) fromInput.reportValidity();
+            if (toInput) toInput.reportValidity();
+            return; // Don't apply filters if there's a validation error
+        }
+        
         // Build quickFilters object from localFilters
         const quickFilters = {};
         
@@ -1143,6 +1209,25 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             accountManagerFilter: [],
             csrFilter: []
         };
+        
+        // Clear validation errors
+        this.cancellationDateFromError = '';
+        this.cancellationDateToError = '';
+        
+        // Clear custom validity on date inputs and remove value attribute
+        const fromInput = this.template.querySelector('[data-id="cancellationDateFromFilter"]');
+        const toInput = this.template.querySelector('[data-id="cancellationDateToFilter"]');
+        
+        if (fromInput) {
+            fromInput.setCustomValidity('');
+            fromInput.reportValidity();
+            fromInput.removeAttribute('value');
+        }
+        if (toInput) {
+            toInput.setCustomValidity('');
+            toInput.reportValidity();
+            toInput.removeAttribute('value');
+        }
         
         this.selectedBillingCompanies = [];
         this.selectedProducers = [];

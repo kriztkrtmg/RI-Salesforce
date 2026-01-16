@@ -21,6 +21,18 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @track pendingUserType = null;
     @track pendingUserQueue = [];
     
+    // Validation errors for date ranges
+    @track effectiveDateFromError = '';
+    @track effectiveDateToError = '';
+    @track expirationDateFromError = '';
+    @track expirationDateToError = '';
+    @track addedDateFromError = '';
+    @track addedDateToError = '';
+    
+    // Validation errors for premium min/max
+    @track premiumMinError = '';
+    @track premiumMaxError = '';
+    
     @track branchOptions = [];
     @track departmentOptions = [];
     @track lobOptions = [];
@@ -469,6 +481,32 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     handleAddedDateFromChange(event) {
         const value = event.target.value;
         this.localFilters.addedDateFromFilter = value;
+        
+        // Validate: From date should not be greater than To date
+        if (value && this.localFilters.addedDateToFilter) {
+            const fromDate = new Date(value);
+            const toDate = new Date(this.localFilters.addedDateToFilter);
+            
+            if (fromDate > toDate) {
+                this.addedDateFromError = 'From date cannot be greater than To date';
+                event.target.setCustomValidity(this.addedDateFromError);
+            } else {
+                this.addedDateFromError = '';
+                this.addedDateToError = '';
+                event.target.setCustomValidity('');
+                const toDateInput = this.template.querySelector('[data-id="addedDateToFilter"]');
+                if (toDateInput) {
+                    toDateInput.setCustomValidity('');
+                    toDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.addedDateFromError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -480,6 +518,32 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     handleAddedDateToChange(event) {
         const value = event.target.value;
         this.localFilters.addedDateToFilter = value;
+        
+        // Validate: To date should not be less than From date
+        if (value && this.localFilters.addedDateFromFilter) {
+            const fromDate = new Date(this.localFilters.addedDateFromFilter);
+            const toDate = new Date(value);
+            
+            if (toDate < fromDate) {
+                this.addedDateToError = 'To date cannot be less than From date';
+                event.target.setCustomValidity(this.addedDateToError);
+            } else {
+                this.addedDateFromError = '';
+                this.addedDateToError = '';
+                event.target.setCustomValidity('');
+                const fromDateInput = this.template.querySelector('[data-id="addedDateFromFilter"]');
+                if (fromDateInput) {
+                    fromDateInput.setCustomValidity('');
+                    fromDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.addedDateToError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -491,6 +555,32 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     handleExpirationDateFromChange(event) {
         const value = event.target.value;
         this.localFilters.expirationDateFromFilter = value;
+        
+        // Validate: From date should not be greater than To date
+        if (value && this.localFilters.expirationDateToFilter) {
+            const fromDate = new Date(value);
+            const toDate = new Date(this.localFilters.expirationDateToFilter);
+            
+            if (fromDate > toDate) {
+                this.expirationDateFromError = 'From date cannot be greater than To date';
+                event.target.setCustomValidity(this.expirationDateFromError);
+            } else {
+                this.expirationDateFromError = '';
+                this.expirationDateToError = '';
+                event.target.setCustomValidity('');
+                const toDateInput = this.template.querySelector('[data-id="expirationDateToFilter"]');
+                if (toDateInput) {
+                    toDateInput.setCustomValidity('');
+                    toDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.expirationDateFromError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -502,6 +592,32 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     handleExpirationDateToChange(event) {
         const value = event.target.value;
         this.localFilters.expirationDateToFilter = value;
+        
+        // Validate: To date should not be less than From date
+        if (value && this.localFilters.expirationDateFromFilter) {
+            const fromDate = new Date(this.localFilters.expirationDateFromFilter);
+            const toDate = new Date(value);
+            
+            if (toDate < fromDate) {
+                this.expirationDateToError = 'To date cannot be less than From date';
+                event.target.setCustomValidity(this.expirationDateToError);
+            } else {
+                this.expirationDateFromError = '';
+                this.expirationDateToError = '';
+                event.target.setCustomValidity('');
+                const fromDateInput = this.template.querySelector('[data-id="expirationDateFromFilter"]');
+                if (fromDateInput) {
+                    fromDateInput.setCustomValidity('');
+                    fromDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.expirationDateToError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -513,6 +629,32 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     handleEffectiveDateFromChange(event) {
         const value = event.target.value;
         this.localFilters.effectiveDateFromFilter = value;
+        
+        // Validate: From date should not be greater than To date
+        if (value && this.localFilters.effectiveDateToFilter) {
+            const fromDate = new Date(value);
+            const toDate = new Date(this.localFilters.effectiveDateToFilter);
+            
+            if (fromDate > toDate) {
+                this.effectiveDateFromError = 'From date cannot be greater than To date';
+                event.target.setCustomValidity(this.effectiveDateFromError);
+            } else {
+                this.effectiveDateFromError = '';
+                this.effectiveDateToError = '';
+                event.target.setCustomValidity('');
+                const toDateInput = this.template.querySelector('[data-id="effectiveDateToFilter"]');
+                if (toDateInput) {
+                    toDateInput.setCustomValidity('');
+                    toDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.effectiveDateFromError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -524,6 +666,32 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     handleEffectiveDateToChange(event) {
         const value = event.target.value;
         this.localFilters.effectiveDateToFilter = value;
+        
+        // Validate: To date should not be less than From date
+        if (value && this.localFilters.effectiveDateFromFilter) {
+            const fromDate = new Date(this.localFilters.effectiveDateFromFilter);
+            const toDate = new Date(value);
+            
+            if (toDate < fromDate) {
+                this.effectiveDateToError = 'To date cannot be less than From date';
+                event.target.setCustomValidity(this.effectiveDateToError);
+            } else {
+                this.effectiveDateFromError = '';
+                this.effectiveDateToError = '';
+                event.target.setCustomValidity('');
+                const fromDateInput = this.template.querySelector('[data-id="effectiveDateFromFilter"]');
+                if (fromDateInput) {
+                    fromDateInput.setCustomValidity('');
+                    fromDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.effectiveDateToError = '';
+            event.target.setCustomValidity('');
+        }
+        
+        event.target.reportValidity();
+        
         // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
@@ -533,12 +701,80 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     }
 
     // Premium Handlers
+    validatePremiumMin(value, targetElement) {
+        // Clear error first
+        this.premiumMinError = '';
+        targetElement.setCustomValidity('');
+        
+        // Validate: Min should not be greater than Max
+        if (value !== '' && value !== null && this.localFilters.initialPremiumMaximumFilter !== '' && this.localFilters.initialPremiumMaximumFilter !== null) {
+            const minValue = parseFloat(value);
+            const maxValue = parseFloat(this.localFilters.initialPremiumMaximumFilter);
+            
+            if (!isNaN(minValue) && !isNaN(maxValue) && minValue > maxValue) {
+                this.premiumMinError = 'Minimum cannot be greater than Maximum';
+                targetElement.setCustomValidity(this.premiumMinError);
+                targetElement.reportValidity();
+            } else {
+                // Clear both errors if valid
+                this.premiumMaxError = '';
+                const maxInput = this.template.querySelector('[data-id="initialPremiumMaximumFilter"]');
+                if (maxInput) {
+                    maxInput.setCustomValidity('');
+                    maxInput.reportValidity();
+                }
+            }
+        }
+    }
+
+    validatePremiumMax(value, targetElement) {
+        // Clear error first
+        this.premiumMaxError = '';
+        targetElement.setCustomValidity('');
+        
+        // Validate: Max should not be less than Min
+        if (value !== '' && value !== null && this.localFilters.initialPremiumMinimumFilter !== '' && this.localFilters.initialPremiumMinimumFilter !== null) {
+            const minValue = parseFloat(this.localFilters.initialPremiumMinimumFilter);
+            const maxValue = parseFloat(value);
+            
+            if (!isNaN(minValue) && !isNaN(maxValue) && maxValue < minValue) {
+                this.premiumMaxError = 'Maximum cannot be less than Minimum';
+                targetElement.setCustomValidity(this.premiumMaxError);
+                targetElement.reportValidity();
+            } else {
+                // Clear both errors if valid
+                this.premiumMinError = '';
+                const minInput = this.template.querySelector('[data-id="initialPremiumMinimumFilter"]');
+                if (minInput) {
+                    minInput.setCustomValidity('');
+                    minInput.reportValidity();
+                }
+            }
+        }
+    }
+
     handlePremiumMinChange(event) {
-        this.localFilters.initialPremiumMinimumFilter = event.target.value;
+        const value = event.target.value;
+        this.localFilters.initialPremiumMinimumFilter = value;
+        this.validatePremiumMin(value, event.target);
+    }
+
+    handlePremiumMinKeyUp(event) {
+        const value = event.target.value;
+        this.localFilters.initialPremiumMinimumFilter = value;
+        this.validatePremiumMin(value, event.target);
     }
 
     handlePremiumMaxChange(event) {
-        this.localFilters.initialPremiumMaximumFilter = event.target.value;
+        const value = event.target.value;
+        this.localFilters.initialPremiumMaximumFilter = value;
+        this.validatePremiumMax(value, event.target);
+    }
+
+    handlePremiumMaxKeyUp(event) {
+        const value = event.target.value;
+        this.localFilters.initialPremiumMaximumFilter = value;
+        this.validatePremiumMax(value, event.target);
     }
 
     // Branch Handlers
@@ -730,6 +966,31 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
 
     // Apply and Reset Handlers
     handleApplyFilters() {
+        // Validate date ranges and premium min/max before applying
+        if (this.effectiveDateFromError || this.effectiveDateToError ||
+            this.expirationDateFromError || this.expirationDateToError ||
+            this.addedDateFromError || this.addedDateToError ||
+            this.premiumMinError || this.premiumMaxError) {
+            // Show validation errors
+            const effFromInput = this.template.querySelector('[data-id="effectiveDateFromFilter"]');
+            const effToInput = this.template.querySelector('[data-id="effectiveDateToFilter"]');
+            const expFromInput = this.template.querySelector('[data-id="expirationDateFromFilter"]');
+            const expToInput = this.template.querySelector('[data-id="expirationDateToFilter"]');
+            const addFromInput = this.template.querySelector('[data-id="addedDateFromFilter"]');
+            const addToInput = this.template.querySelector('[data-id="addedDateToFilter"]');
+            const premiumMinInput = this.template.querySelector('[data-id="initialPremiumMinimumFilter"]');
+            const premiumMaxInput = this.template.querySelector('[data-id="initialPremiumMaximumFilter"]');
+            
+            if (effFromInput) effFromInput.reportValidity();
+            if (effToInput) effToInput.reportValidity();
+            if (expFromInput) expFromInput.reportValidity();
+            if (expToInput) expToInput.reportValidity();
+            if (addFromInput) addFromInput.reportValidity();
+            if (addToInput) addToInput.reportValidity();
+            if (premiumMinInput) premiumMinInput.reportValidity();
+            if (premiumMaxInput) premiumMaxInput.reportValidity();
+            return; // Don't apply filters if there's a validation error
+        }
 
         // Ensure correct structure for all user filters
         this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
@@ -814,6 +1075,65 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             departmentFilter: [],
             lobFilter: []
         };
+        
+        // Clear validation errors
+        this.effectiveDateFromError = '';
+        this.effectiveDateToError = '';
+        this.expirationDateFromError = '';
+        this.expirationDateToError = '';
+        this.addedDateFromError = '';
+        this.addedDateToError = '';
+        this.premiumMinError = '';
+        this.premiumMaxError = '';
+        
+        // Clear custom validity on date inputs and remove value attribute
+        const effFromInput = this.template.querySelector('[data-id="effectiveDateFromFilter"]');
+        const effToInput = this.template.querySelector('[data-id="effectiveDateToFilter"]');
+        const expFromInput = this.template.querySelector('[data-id="expirationDateFromFilter"]');
+        const expToInput = this.template.querySelector('[data-id="expirationDateToFilter"]');
+        const addFromInput = this.template.querySelector('[data-id="addedDateFromFilter"]');
+        const addToInput = this.template.querySelector('[data-id="addedDateToFilter"]');
+        const premiumMinInput = this.template.querySelector('[data-id="initialPremiumMinimumFilter"]');
+        const premiumMaxInput = this.template.querySelector('[data-id="initialPremiumMaximumFilter"]');
+        
+        if (effFromInput) {
+            effFromInput.setCustomValidity('');
+            effFromInput.reportValidity();
+            effFromInput.removeAttribute('value');
+        }
+        if (effToInput) {
+            effToInput.setCustomValidity('');
+            effToInput.reportValidity();
+            effToInput.removeAttribute('value');
+        }
+        if (expFromInput) {
+            expFromInput.setCustomValidity('');
+            expFromInput.reportValidity();
+            expFromInput.removeAttribute('value');
+        }
+        if (expToInput) {
+            expToInput.setCustomValidity('');
+            expToInput.reportValidity();
+            expToInput.removeAttribute('value');
+        }
+        if (addFromInput) {
+            addFromInput.setCustomValidity('');
+            addFromInput.reportValidity();
+            addFromInput.removeAttribute('value');
+        }
+        if (addToInput) {
+            addToInput.setCustomValidity('');
+            addToInput.reportValidity();
+            addToInput.removeAttribute('value');
+        }
+        if (premiumMinInput) {
+            premiumMinInput.setCustomValidity('');
+            premiumMinInput.reportValidity();
+        }
+        if (premiumMaxInput) {
+            premiumMaxInput.setCustomValidity('');
+            premiumMaxInput.reportValidity();
+        }
         // Remove value attributes from all date inputs to show faded placeholder
         const dateInputs = this.template.querySelectorAll('.date-input');
         dateInputs.forEach(input => {
