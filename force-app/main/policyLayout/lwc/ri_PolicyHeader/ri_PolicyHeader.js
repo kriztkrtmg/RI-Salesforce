@@ -275,10 +275,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (!effectiveDate || !expirationDate) return false;
 
         const today = this.getTodayMidnight();
-        const effDate = this.toMidnight(new Date(effectiveDate));
         const expDate = this.toMidnight(new Date(expirationDate));
 
-        return effDate <= today && expDate >= today;
+        return expDate >= today;
     }
 
     hasStatus(statuses) {
