@@ -133,14 +133,18 @@
             ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Physical Damage&quot;),
             ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Motor Truck Cargo&quot;),
             ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Non-Trucking Liability&quot;),
-            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Motor Carrier&quot;)
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Motor Carrier&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Roadside Assistance&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Occupational Accident&quot;)
         )
     ),
     AND(
         ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Commercial&quot;),
         OR(
             ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Garage And Dealers&quot;),
-            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Truckers&quot;)
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Truckers&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Roadside Assistance&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Occupational Accident&quot;)
         )
     )
 )</expression>
@@ -206,6 +210,7 @@ OR(
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Golf Cart&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Motorcycle&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Recreational Vehicles&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Roadside Assistance&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Yacht&quot;)
 ),
     ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Personal&quot;)

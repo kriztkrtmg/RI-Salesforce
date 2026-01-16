@@ -107,31 +107,32 @@ export function sortPolicies(p1, p2) {
 /**
  * Valid statuses for active policies
  */
-const VALID_ACTIVE_STATUSES = new Set(['New', 'Renewal', 'Pending Cancellation', 'Non-Renewed']);
+const VALID_ACTIVE_STATUSES = new Set(['New', 'Renewal', 'Rewritten', 'Pending Cancellation', 'Non-Renewed']);
 
 /**
- * Checks if a policy is currently effective (real-time logic matching scheduler)
- * A policy is effective when: Effective Date <= today AND Expiration Date >= today
+ * Checks if a policy is currently effective or will be effective (real-time logic matching scheduler)
+ * A policy is effective when: Expiration Date >= today (includes future effective dates)
+ * Both effective date and expiration date are required
  * @param {Object} policy - Policy object
  * @param {Date} today - Current date (normalized to midnight)
- * @returns {boolean} True if policy is currently effective
+ * @returns {boolean} True if policy is effective or will be effective
  */
 function isPolicyEffective(policy, today) {
     if (!policy.effectiveDate || !policy.expirationDate) {
         return false;
     }
-    const effDate = new Date(policy.effectiveDate);
     const expDate = new Date(policy.expirationDate);
-    effDate.setHours(0, 0, 0, 0);
     expDate.setHours(0, 0, 0, 0);
-    return effDate <= today && expDate >= today;
+    // Include policies that haven't expired yet (includes future effective dates)
+    return expDate >= today;
 }
 
 /**
  * Filters and sorts active policies using real-time logic (matching scheduler criteria)
- * Active tab shows policies that are currently effective:
- *   - Effective Date <= today AND Expiration Date >= today
- *   - Original Status is one of: 'New', 'Renewal', 'Pending Cancellation', 'Non-Renewed'
+ * Active tab shows policies that are effective or will be effective:
+ *   - Expiration Date >= today (includes future effective dates)
+ *   - Both effective date and expiration date are required
+ *   - Original Status is one of: 'New', 'Renewal', 'Rewritten', 'Pending Cancellation', 'Non-Renewed'
  * Excludes policies that belong in Cancelled tab
  * @param {Array} policies - Array of policy objects
  * @returns {Array} Filtered and sorted active policies

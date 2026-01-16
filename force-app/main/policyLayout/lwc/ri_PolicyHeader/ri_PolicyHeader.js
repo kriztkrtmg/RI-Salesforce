@@ -137,6 +137,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     categorizedOpportunities = [];
     accountId;
     wiredPolicyResult;
+    wiredPoliciesResult;
+    _hasRefreshed = false;
+    _previousRecordId = null;
+    _previousAccountId = null;
 
     // UI State
     isDropdownOpen = false;
@@ -166,9 +170,30 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.wiredPolicyResult = result;
         const { error, data } = result;
         if (data) {
+            // Check if this is a fresh load (no previous recordId or recordId changed)
+            const isNewRecord = !this._previousRecordId || this._previousRecordId !== this.recordId;
+            
             this.policyRecord = data;
             this.error = undefined;
-            this.accountId = getFieldValue(this.policyRecord, ACCOUNT_FIELD);
+            const newAccountId = getFieldValue(this.policyRecord, ACCOUNT_FIELD);
+            const accountIdChanged = this.accountId !== newAccountId;
+            this.accountId = newAccountId;
+            
+            // Refresh data on initial load or when recordId changes to ensure fresh data
+            if (isNewRecord && !this._hasRefreshed) {
+                this._previousRecordId = this.recordId;
+                this._hasRefreshed = true;
+                // Small delay to ensure all wire adapters are ready
+                setTimeout(() => {
+                    this.refreshData();
+                }, 150);
+            } else if (accountIdChanged) {
+                // If accountId changed, refresh account policies to update account value
+                this._previousAccountId = this.accountId;
+                setTimeout(() => {
+                    this.refreshAccountPolicies();
+                }, 100);
+            }
         } else if (error) {
             this.error = error;
             this.policyRecord = undefined;
@@ -177,12 +202,23 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     @wire(getRawPolicies, { accountId: '$accountId' })
-    wiredPolicies({ error, data }) {
+    wiredPolicies(result) {
+        this.wiredPoliciesResult = result;
+        const { error, data } = result;
         if (data) {
             const categorized = this.categorizePolicies(data || []);
             this.accountPolicies = data;
             this.categorizedPolicies = categorized.policies || [];
             this.categorizedOpportunities = categorized.opportunities || [];
+            
+            // Refresh account policies when accountId changes to ensure fresh account value
+            if (this.accountId && this._previousAccountId !== this.accountId) {
+                this._previousAccountId = this.accountId;
+                // Small delay to ensure refresh happens after data is set
+                setTimeout(() => {
+                    this.refreshAccountPolicies();
+                }, 100);
+            }
         } else if (error) {
             console.error('Error fetching policies', error);
             this.accountPolicies = [];
@@ -217,6 +253,45 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         window.addEventListener('scroll', this._boundHandleScroll, true);
     }
 
+    renderedCallback() {
+        // Track recordId changes to reset refresh flag
+        if (this.recordId && this._previousRecordId !== this.recordId) {
+            this._previousRecordId = this.recordId;
+            this._hasRefreshed = false;
+        }
+    }
+
+    async refreshData() {
+        // Refresh policy record and related data to ensure fresh data on page load/refresh
+        const refreshPromises = [];
+        
+        if (this.wiredPolicyResult) {
+            refreshPromises.push(refreshApex(this.wiredPolicyResult).catch(error => {
+                console.error('Error refreshing policy data:', error);
+            }));
+        }
+        
+        if (this.wiredPoliciesResult) {
+            refreshPromises.push(refreshApex(this.wiredPoliciesResult).catch(error => {
+                console.error('Error refreshing account policies data:', error);
+            }));
+        }
+        
+        // Wait for all refreshes to complete
+        await Promise.all(refreshPromises);
+    }
+
+    async refreshAccountPolicies() {
+        // Refresh account policies to ensure fresh account value
+        if (this.wiredPoliciesResult) {
+            try {
+                await refreshApex(this.wiredPoliciesResult);
+            } catch (error) {
+                console.error('Error refreshing account policies:', error);
+            }
+        }
+    }
+
     disconnectedCallback() {
         if (this._boundHandleOutsideClick) {
             document.removeEventListener('click', this._boundHandleOutsideClick);
@@ -239,7 +314,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
             if (this.isWrittenPolicy(policy, recordTypeDevName)) {
                 policies.push(policy);
-            } else if (this.isProspectiveOpportunity(recordTypeDevName)) {
+            } else if (this.isProspectiveOpportunity(recordTypeDevName) || this.isRemarketOpportunity(recordTypeDevName)) {
                 opportunities.push(policy);
             }
         }
@@ -266,17 +341,22 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return recordTypeDevName && recordTypeDevName.startsWith('Prospective');
     }
 
+    isRemarketOpportunity(recordTypeDevName) {
+        return recordTypeDevName && recordTypeDevName.startsWith('Remarket');
+    }
+
     isPolicyActiveRealTime(policy) {
         const status = policy.VRNA__Status__c;
         const effectiveDate = policy.VRNA__Effective_Date__c;
         const expirationDate = policy.VRNA__Expiration_Date__c;
 
         if (!VALID_ACTIVE_STATUSES.has(status)) return false;
+        
+        // Both dates are required for all statuses
         if (!effectiveDate || !expirationDate) return false;
-
+        
         const today = this.getTodayMidnight();
         const expDate = this.toMidnight(new Date(expirationDate));
-
         return expDate >= today;
     }
 
@@ -568,29 +648,19 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showAccountCreationDate() {
+        // For Prospective: show if not existing customer
+        // For non-Not Written: can show alongside Days to Effective
+        // For Not Written: can show alongside Days to Next Follow-Up
         if (!this.isProspective) return false;
-        const hasEffectiveDate = !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
-        
-        // For Not Written (Not Sold): show if Customer Since is not available
-        if (this.status === STATUS.NOT_WRITTEN) {
-            return !this.isExistingCustomer;
-        }
-        
-        // For other statuses: show if no effective date AND not existing customer
-        return !hasEffectiveDate && !this.isExistingCustomer;
+        return !this.isExistingCustomer;
     }
 
     get showCustomerSinceInAccountCreationSection() {
+        // For Prospective: show if existing customer (has written policy)
+        // For non-Not Written: can show alongside Days to Effective
+        // For Not Written: can show alongside Days to Next Follow-Up
         if (!this.isProspective) return false;
-        const hasEffectiveDate = !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
-        
-        // For Not Written (Not Sold): show Customer Since if available (takes priority over Account Creation Date)
-        if (this.status === STATUS.NOT_WRITTEN) {
-            return this.isExistingCustomer;
-        }
-        
-        // For other statuses: show if no effective date AND is existing customer
-        return !hasEffectiveDate && this.isExistingCustomer;
+        return this.isExistingCustomer;
     }
 
     get daysToEffective() {
@@ -920,7 +990,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         } else if (status === STATUS.CANCELLED || status === STATUS.PENDING_CANCELLATION || status === STATUS.FLAT_CANCELLED) {
             addIfNotPrimary(this.showRemarket, 'Remarket');
             addIfNotPrimary(this.showPolicyChange, 'Policy Change');
-        } else if (status === STATUS.NON_RENEWED || status === STATUS.EXPIRED) {
+        } else if (status === STATUS.NON_RENEWED) {
             addIfNotPrimary(this.showPolicyChange, 'Policy Change');
         }
 
