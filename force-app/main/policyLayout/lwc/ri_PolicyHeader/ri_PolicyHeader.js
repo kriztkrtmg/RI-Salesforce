@@ -568,19 +568,29 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showAccountCreationDate() {
-        // For Prospective (non Not Written status): show if no effective date AND not existing customer
-        return this.isProspective &&
-            this.status !== STATUS.NOT_WRITTEN &&
-            !getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD) &&
-            !this.isExistingCustomer;
+        if (!this.isProspective) return false;
+        const hasEffectiveDate = !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        
+        // For Not Written (Not Sold): show if Customer Since is not available
+        if (this.status === STATUS.NOT_WRITTEN) {
+            return !this.isExistingCustomer;
+        }
+        
+        // For other statuses: show if no effective date AND not existing customer
+        return !hasEffectiveDate && !this.isExistingCustomer;
     }
 
     get showCustomerSinceInAccountCreationSection() {
-        // For Prospective (non Not Written status): show if no effective date AND is existing customer
-        return this.isProspective &&
-            this.status !== STATUS.NOT_WRITTEN &&
-            !getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD) &&
-            this.isExistingCustomer;
+        if (!this.isProspective) return false;
+        const hasEffectiveDate = !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        
+        // For Not Written (Not Sold): show Customer Since if available (takes priority over Account Creation Date)
+        if (this.status === STATUS.NOT_WRITTEN) {
+            return this.isExistingCustomer;
+        }
+        
+        // For other statuses: show if no effective date AND is existing customer
+        return !hasEffectiveDate && this.isExistingCustomer;
     }
 
     get daysToEffective() {
