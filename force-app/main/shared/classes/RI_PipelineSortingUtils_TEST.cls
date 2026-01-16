@@ -28,9 +28,9 @@ private class RI_PipelineSortingUtils_TEST {
             RI_PipelineSortingUtils.PipelineType.RENEWAL
         );
         System.assertEquals(
-            'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
+            'VRNA__Expiration_Date__c',
             renewalConfig.get('sortBy'),
-            'Renewal default sort field should be VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c'
+            'Renewal default sort field should be VRNA__Expiration_Date__c'
         );
         System.assertEquals('ASC', renewalConfig.get('sortDirection'), 'Renewal default sort direction should be ASC');
 
@@ -75,8 +75,8 @@ private class RI_PipelineSortingUtils_TEST {
             RI_PipelineSortingUtils.PipelineType.RENEWAL
         );
         System.assert(
-            renewalFields.contains('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c'),
-            'Renewal fields should include VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c'
+            renewalFields.contains('VRNA__Expiration_Date__c'),
+            'Renewal fields should include VRNA__Expiration_Date__c'
         );
         System.assert(renewalFields.contains('Renewal_Stage__c'), 'Renewal fields should include Renewal_Stage__c');
         System.assert(
@@ -129,15 +129,16 @@ private class RI_PipelineSortingUtils_TEST {
         );
         System.assertEquals('Tag_Priority__c', policyField, 'Valid policy field should be returned as-is');
 
-        // Test valid field for RENEWAL
+        // Test invalid field for RENEWAL (VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c is not in allowed fields)
+        // Should return default field VRNA__Expiration_Date__c
         String renewalField = RI_PipelineSortingUtils.validateSortField(
             'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
             RI_PipelineSortingUtils.PipelineType.RENEWAL
         );
         System.assertEquals(
-            'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
+            'VRNA__Expiration_Date__c',
             renewalField,
-            'Valid renewal field should be returned as-is'
+            'Invalid renewal field should return default field VRNA__Expiration_Date__c'
         );
     }
 
@@ -182,16 +183,19 @@ private class RI_PipelineSortingUtils_TEST {
             'Valid field and direction should build correct ORDER BY clause'
         );
 
-        // Test valid field and direction for RENEWAL
+        // Test invalid field for RENEWAL (VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c is not in allowed fields)
+        // Should use default field VRNA__Expiration_Date__c with secondary sort
         String orderBy2 = RI_PipelineSortingUtils.buildOrderByClause(
             'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
             'DESC',
             RI_PipelineSortingUtils.PipelineType.RENEWAL
         );
+        // Since VRNA__Expiration_Date__c is the primary sort, the secondary VRNA__Expiration_Date__c ASC is skipped
+        // Only Renewal_Status_Priority__c DESC is added as secondary sort
         System.assertEquals(
-            'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c DESC, Policy_Follow_Up_Date__c ASC',
+            'VRNA__Expiration_Date__c DESC, Renewal_Status_Priority__c DESC',
             orderBy2,
-            'Valid renewal field and direction should build correct ORDER BY clause'
+            'Invalid renewal field should use default field with secondary sort'
         );
 
         // Test valid field and direction for POLICY
