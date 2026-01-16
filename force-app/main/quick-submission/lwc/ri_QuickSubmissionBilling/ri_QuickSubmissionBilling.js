@@ -191,6 +191,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     @track insuredPrefer100KOrCarrierLimitOptions = [];
     @track offeredAutoPayDeclinedByInsuredOptions = [];
     @track recordTypeId;
+    @track billingCompanyErrorMessage = '';
 
     // Policy properties
     recordId;
@@ -222,7 +223,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         }
     };
 
-    get billingCompanyFilterCriteria() {
+    get billingCompanyFilter() {
         return {
             criteria: [
                 {
@@ -236,12 +237,17 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                     value: true
                 },
                 {
+                    fieldPath: "VRNA__MGA_Broker_Checkbox__c",
+                    operator: "eq",
+                    value: true
+                },
+                {
                     fieldPath: "Is_test_Carrier__c",
                     operator: "eq",
                     value: false
                 }
             ],
-            filterLogic: "1 AND 2 AND 3"
+            filterLogic: "1 AND (2 OR 3) AND 4"
         };
     }
 
@@ -329,6 +335,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             if (!this.isUWContactRequired) {
                 this.clearFieldError('uwContact');
             }
+            // Clear Billing Company error when checkbox state changes
+            this.billingCompanyErrorMessage = '';
         }
         
         if (name === 'paymentMethod' && ['Cheque', 'Cash', 'Money Order'].includes(value)) {
@@ -351,10 +359,26 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 field.reportValidity();
             }
         }
+        
+        // Clear billing company error message if it's being cleared
+        if (fieldName === 'billingCompanyId') {
+            this.billingCompanyErrorMessage = '';
+        }
     }
 
-    // Billing Company is read-only - no change handler needed
-    // It's automatically set via Agency Code Input component
+    // Handle Billing Company change when Billed via Broker is checked
+    handleBillingCompanyChange(event) {
+        const selectedRecordId = event.detail.recordId;
+        if (selectedRecordId) {
+            this.localFormData.billingCompanyId = selectedRecordId;
+            // Note: billingCompanyName will be populated via wire service
+        } else {
+            this.localFormData.billingCompanyId = '';
+            this.localFormData.billingCompanyName = '';
+        }
+        this.billingCompanyErrorMessage = '';
+        this.clearFieldError('billingCompanyId');
+    }
 
     handleIssuingCarrierChange(event) {
         this.localFormData.issuingCarrierId = event.detail.recordId;
@@ -515,8 +539,12 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('initialAmountCollected', 'Initial Amount Collected is required');
         }
 
-        // Billing Company is read-only and set automatically via Agency Code Input
-        // No validation needed as it's derived from Agency Code
+        // Validate Billing Company - mandatory when "Billed via Broker" is checked
+        if (this.localFormData.billedViaBroker && (!this.localFormData.billingCompanyId || this.localFormData.billingCompanyId === '')) {
+            isValid = false;
+            missingFields.push('Billing Company');
+            this.billingCompanyErrorMessage = 'Billing Company is required when "Billed via Broker" is checked';
+        }
 
         if (this.localFormData.paymentMethod === '') {
             isValid = false;
