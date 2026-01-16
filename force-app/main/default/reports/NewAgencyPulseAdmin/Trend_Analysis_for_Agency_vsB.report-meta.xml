@@ -26,7 +26,11 @@
         <titleSize>18</titleSize>
     </chart>
     <columns>
+        <field>Branch_Metric__c.Branch_Name__c</field>
+    </columns>
+    <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Total_Annualized_Premium__c</field>
     </columns>
     <columns>

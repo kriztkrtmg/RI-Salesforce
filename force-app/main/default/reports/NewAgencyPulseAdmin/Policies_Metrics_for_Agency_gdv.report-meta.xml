@@ -27,7 +27,7 @@
         <chartType>VerticalColumn</chartType>
         <enableHoverLabels>false</enableHoverLabels>
         <expandOthers>true</expandOthers>
-        <groupingColumn>Branch_Metric__c.Snapshot_Date__c</groupingColumn>
+        <groupingColumn>Branch_Metric__c.Agency__c</groupingColumn>
         <legendPosition>Right</legendPosition>
         <location>CHART_BOTTOM</location>
         <showAxisLabels>false</showAxisLabels>
@@ -47,6 +47,10 @@
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
         <field>Branch_Metric__c.Daily_New_Policies__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Branch_Metric__c.Cancelled_Policies_This_Month__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
@@ -85,15 +89,15 @@
         </criteriaItems>
         <language>en_US</language>
     </filter>
-    <format>Summary</format>
+    <format>Matrix</format>
+    <groupingsAcross>
+        <dateGranularity>Month</dateGranularity>
+        <field>Branch_Metric__c.Snapshot_Date__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsAcross>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
         <field>Branch_Metric__c.Agency__c</field>
-        <sortOrder>Asc</sortOrder>
-    </groupingsDown>
-    <groupingsDown>
-        <dateGranularity>Month</dateGranularity>
-        <field>Branch_Metric__c.Snapshot_Date__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Policies Metrics for Agency</name>

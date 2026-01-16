@@ -65,6 +65,10 @@
         <aggregateTypes>Sum</aggregateTypes>
         <field>Branch_Metric__c.Daily_Lost_Customers__c</field>
     </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Branch_Metric__c.Cancelled_Policies_This_Month__c</field>
+    </columns>
     <filter>
         <criteriaItems>
             <column>Branch_Metric__c.Is_User_Branch__c</column>

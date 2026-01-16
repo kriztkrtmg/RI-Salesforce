@@ -129,7 +129,7 @@
                 <chartSummary>
                     <aggregate>Sum</aggregate>
                     <axisBinding>y</axisBinding>
-                    <column>Branch_Metric__c.Daily_Cancelled_Policies__c</column>
+                    <column>Branch_Metric__c.Cancelled_Policies_This_Month__c</column>
                 </chartSummary>
                 <chartSummary>
                     <aggregate>Sum</aggregate>
@@ -148,6 +148,7 @@
                 <drillToDetailEnabled>false</drillToDetailEnabled>
                 <enableHover>false</enableHover>
                 <expandOthers>false</expandOthers>
+                <footer>Includes New, Cancelled, Renewed, and Rewritten Policies Only</footer>
                 <groupingColumn>Branch_Metric__c.Snapshot_Date__c</groupingColumn>
                 <groupingSortProperties>
                     <groupingSorts>
@@ -189,6 +190,7 @@
                 <drillToDetailEnabled>false</drillToDetailEnabled>
                 <enableHover>false</enableHover>
                 <expandOthers>false</expandOthers>
+                <footer>Includes New and Lost Customers Only</footer>
                 <groupingColumn>Branch_Metric__c.Snapshot_Date__c</groupingColumn>
                 <groupingSortProperties>
                     <groupingSorts>
