@@ -2966,6 +2966,25 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_PolicyAutoPayRelatedToast</componentName>
+                <identifier>c_ri_PolicyAutoPayRelatedToast</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Offered_Auto_Pay_Declined_by_insured__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>No</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Show_Warning_Toast__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>tabs</name>
                     <value>Facet-587tlqm4p66</value>
