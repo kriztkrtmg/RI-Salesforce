@@ -14,7 +14,7 @@ const POLICY_FIELDS = [RECORD_TYPE_NAME_FIELD, DEPARTMENT_FIELD, POLICY_TYPE_FIE
 
 export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
     @api recordId;
-    @track activeTab = 'activities';
+    @track activeTab = '';
     @track recordTypeName;
     @track department;
     @track policyType;
@@ -52,17 +52,20 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
         'AOR_Date__c'
     ];
 
-    tabs = [
-        //{ id: 'details', label: 'Details' },
-        { id: 'activities', label: 'Activities' },
-        //{ id: 'outreaches', label: 'Outreaches' },
-        { id: 'quotesProposals', label: 'Quotes and Proposals' },
-        //{ id: 'coverages', label: 'Coverages' },
-        //{ id: 'schedules', label: 'Schedules' },
-        { id: 'contacts', label: 'Contacts' },
-        { id: 'documents', label: 'Documents' },
-        { id: 'coa', label: 'Go to Policy' }
-    ];
+    get tabs() {
+        const baseTabs = [];
+        if (this.isRemarketPolicy) {
+            baseTabs.push({ id: 'renewalComparison', label: 'Policy Summary' });
+        }
+        //baseTabs.push({ id: 'details', label: 'Details' });
+        baseTabs.push({ id: 'activities', label: 'Activities' });
+        baseTabs.push({ id: 'quotesProposals', label: 'Quotes and Proposals' });
+        baseTabs.push({ id: 'contacts', label: 'Contacts' });
+        baseTabs.push({ id: 'documents', label: 'Documents' });
+        baseTabs.push({ id: 'coa', label: 'Go to Policy' });
+
+        return baseTabs;
+    }
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
@@ -70,6 +73,10 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
             this.recordTypeName = getFieldValue(data, RECORD_TYPE_NAME_FIELD);
             this.department = getFieldValue(data, DEPARTMENT_FIELD);
             this.policyType = getFieldValue(data, POLICY_TYPE_FIELD);
+            
+            if (!this.activeTab || this.activeTab === '') {
+                this.activeTab = this.isRemarketPolicy ? 'renewalComparison' : 'activities';
+            }
         } else if (error) {
             console.error('Error fetching policy for tabs:', error);
         }
@@ -112,6 +119,15 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
 
     get isDocumentsActive() {
         return this.activeTab === 'documents';
+    }
+
+    get isRenewalComparisonActive() {
+        return this.activeTab === 'renewalComparison';
+    }
+
+    // Check if policy record type contains "Remarket"
+    get isRemarketPolicy() {
+        return this.recordTypeName && this.recordTypeName.includes('Remarket');
     }
 
     // Coverage component visibility based on record type and policy type

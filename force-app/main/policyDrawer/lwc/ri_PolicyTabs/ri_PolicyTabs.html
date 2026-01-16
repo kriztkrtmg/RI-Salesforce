@@ -80,6 +80,11 @@
             <template if:true={isDocumentsActive}>
                 <c-ri-_document-manager record-id={recordId} object-api-name="VRNA__Policy__c"></c-ri-_document-manager>
             </template>
+
+            <!-- Renewal Comparison Tab (only for Remarket policies) -->
+            <template if:true={isRenewalComparisonActive}>
+                <c-ri-_-renewal-comparison-summary record-id={recordId}></c-ri-_-renewal-comparison-summary>
+            </template>
         </div>
     </div>
 </template>
