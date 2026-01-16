@@ -557,6 +557,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showCustomerSinceRemarket() {
+        // For Remarket: always show customer since (if date exists)
         return this.isRemarket && !!this.customerSinceRemarket;
     }
 
@@ -568,13 +569,17 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showAccountCreationDate() {
+        // For Prospective (non Not Written status): show if no effective date AND not existing customer
         return this.isProspective &&
+            this.status !== STATUS.NOT_WRITTEN &&
             !getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD) &&
             !this.isExistingCustomer;
     }
 
     get showCustomerSinceInAccountCreationSection() {
+        // For Prospective (non Not Written status): show if no effective date AND is existing customer
         return this.isProspective &&
+            this.status !== STATUS.NOT_WRITTEN &&
             !getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD) &&
             this.isExistingCustomer;
     }
@@ -586,7 +591,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showDaysToEffective() {
-        return this.isProspective && !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        // For Prospective (non Not Written status): show if effective date exists
+        return this.isProspective && 
+            this.status !== STATUS.NOT_WRITTEN &&
+            !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
     }
 
     get formattedDaysToEffective() {
@@ -628,18 +636,21 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     // ==================== REMARKET FIELD GETTERS ====================
-    get daysToExpireRemarket() {
+    get daysToEffectiveRemarket() {
         if (!this.isRemarket) return null;
-        const priorExpiredPolicyExpirationDate = this.policyRecord?.fields?.VRNA__Prior_Expired_Policy__r?.value?.fields?.VRNA__Expiration_Date__c?.value;
-        return priorExpiredPolicyExpirationDate ? this.calculateDaysBetween(this.getTodayMidnight(), priorExpiredPolicyExpirationDate) : null;
+        const effectiveDateRemarket = getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
+        return effectiveDateRemarket ? this.calculateDaysBetween(this.getTodayMidnight(), effectiveDateRemarket) : null;
     }
 
-    get showDaysToExpireRemarket() {
-        return this.isRemarket && !!this.policyRecord?.fields?.VRNA__Prior_Expired_Policy__r?.value?.fields?.VRNA__Expiration_Date__c?.value;
+    get showDaysToEffectiveRemarket() {
+        // For Remarket (non Not Written status): show if effective date exists
+        if (!this.isRemarket) return false;
+        if (this.status === STATUS.NOT_WRITTEN) return false;
+        return !!getFieldValue(this.policyRecord, EFFECTIVE_DATE_FIELD);
     }
 
-    get formattedDaysToExpireRemarket() {
-        return this.formatDaysWithOverdue(this.daysToExpireRemarket);
+    get formattedDaysToEffectiveRemarket() {
+        return this.formatDaysWithOverdue(this.daysToEffectiveRemarket);
     }
 
     // ==================== WRITTEN FIELD GETTERS ====================
