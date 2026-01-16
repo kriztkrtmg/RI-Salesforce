@@ -30,6 +30,10 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     @track errorMessage = null;
     @track errorTitle = null;
     errorTimeoutId = null; // Track timeout ID for auto-hide
+    
+    // Summary page message
+    @track summaryMessage = 'Your submission has been successfully completed';
+    @track summaryMessageType = 'success'; // 'success' or 'warning'
 
     // Step configuration
     get stepNames() {
@@ -281,7 +285,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     handleDocumentsComplete(event) {
-        const { success, message, error, statusUpdate } = event.detail;
+        const { success, message, error, statusUpdate, isPending } = event.detail;
 
         if (success) {
             // Only update the status field, preserve all other fields including billing company
@@ -292,7 +296,22 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 };
             }
 
-            this.showToast("Success", message, "success");
+            // Check if policy moved to Pending due to validation error
+            if (isPending) {
+                // Show pending status with auto-dismiss toast
+                this.summaryMessage = 'Your Submission is Pending';
+                this.summaryMessageType = 'warning';
+                
+                // Show warning toast (auto-dismiss after ~3 seconds like success)
+                this.showToast("Submission Pending", message, "warning");
+            } else {
+                // Show success message
+                this.summaryMessage = 'Your submission has been successfully completed';
+                this.summaryMessageType = 'success';
+                
+                // Show success toast (auto-dismiss)
+                this.showToast("Success", message, "success");
+            }
             this.currentStepIndex = 3;
             
             // Dispatch completion event for parent components (e.g., modal close)
