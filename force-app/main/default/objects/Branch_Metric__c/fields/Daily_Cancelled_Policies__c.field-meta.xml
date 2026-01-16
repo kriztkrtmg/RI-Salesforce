@@ -3,7 +3,7 @@
     <fullName>Daily_Cancelled_Policies__c</fullName>
     <description>Daily count of policies that were cancelled during the reporting period. This field stores numeric data including decimal values.</description>
     <externalId>false</externalId>
-    <label>Cancelled Policy</label>
+    <label>Daily Cancelled Policy</label>
     <precision>18</precision>
     <required>false</required>
     <scale>2</scale>
