@@ -51,6 +51,8 @@ export default class RiQuickSubmissionSummary extends NavigationMixin(LightningE
     @api accountId;
     @api policyId;
     @api isReadOnlyMode = false;
+    @api summaryMessage = 'Your submission has been successfully completed';
+    @api summaryMessageType = 'success'; // 'success' or 'warning'
 
     @wire(getRecord, { recordId: '$accountId', fields: [
         ACCOUNT_NAME,
@@ -251,5 +253,9 @@ export default class RiQuickSubmissionSummary extends NavigationMixin(LightningE
 
     handleAddNew() {
         window.location.reload();
+    }
+
+    get messageClass() {
+        return 'page-title';
     }
 }

@@ -15,22 +15,39 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             this.isSubmitting = true;
 
             const statusUpdate = await this.updatePolicyStatusToWritten();
-            this.dispatchEvent(
-                new CustomEvent('documentscomplete', {
-                    detail: {
-                        success: true,
-                        message: 'Submission completed successfully',
-                        statusUpdate: statusUpdate // Only pass the status, not the full policy
-                    }
-                })
-            );
+            
+            // Check if there was a validation error that moved policy to Pending
+            if (statusUpdate.errorMessage) {
+                this.dispatchEvent(
+                    new CustomEvent('documentscomplete', {
+                        detail: {
+                            success: true,
+                            message: statusUpdate.errorMessage,
+                            statusUpdate: { status: statusUpdate.status },
+                            isPending: true // Flag to indicate it's in Pending due to validation error
+                        }
+                    })
+                );
+            } else {
+                // Successfully moved to Written (Sold)
+                this.dispatchEvent(
+                    new CustomEvent('documentscomplete', {
+                        detail: {
+                            success: true,
+                            message: 'Submission completed successfully',
+                            statusUpdate: statusUpdate
+                        }
+                    })
+                );
+            }
         } catch (error) {
             console.error('Failed to update policy status:', error);
+            const errorMessage = this.extractErrorMessage(error);
             this.dispatchEvent(
                 new CustomEvent('documentscomplete', {
                     detail: {
                         success: false,
-                        error: error?.body?.message || error?.message || 'Final submission failed',
+                        error: errorMessage,
                     },
                 })
             );
@@ -57,6 +74,7 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             return { status: 'Written (Sold)' };
         } catch (error) {
             console.error('Failed to update policy status:', error);
+            
             // Fallback to "Pending" status
             const fallbackFields = {
                 Id: this.policy.Id,
@@ -66,8 +84,11 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
 
             await updateRecord({ fields: fallbackFields });
             
-            // Return only the status change
-            return { status: 'Pending' };
+            // Return status as Pending with the error message to show to user
+            return { 
+                status: 'Pending',
+                errorMessage: this.extractErrorMessage(error)
+            };
         }
     }
 
@@ -134,12 +155,12 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
 
         // Check for page-level errors (validation rules)
         if (error.body?.pageErrors?.length > 0) {
-            return error.body.pageErrors.map(e => e.message).join(' ');
+            return error.body.pageErrors.map(e => e.message).join(', ');
         }
 
         // Check for output errors (DML errors)
         if (error.body?.output?.errors?.length > 0) {
-            return error.body.output.errors.map(e => e.message).join(' ');
+            return error.body.output.errors.map(e => e.message).join(', ');
         }
 
         // Check for field-level errors
@@ -149,7 +170,7 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                 fieldErrors.forEach(err => fieldErrorMessages.push(err.message));
             });
             if (fieldErrorMessages.length > 0) {
-                return fieldErrorMessages.join(' ');
+                return fieldErrorMessages.join(', ');
             }
         }
 
