@@ -63,34 +63,35 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             const daysInStage = policy.daysInStage;
             let daysText = '';
             let hasDaysInStage = false;
-            if (daysInStage !== null && daysInStage !== undefined) {
-                hasDaysInStage = true;
-                if (daysInStage === 0) {
+            if (displayStatus !== 'Recently Sold') {
+                if (daysInStage !== null && daysInStage !== undefined) {
+                    hasDaysInStage = true;
+                    if (daysInStage === 0) {
+                        const createdDiff = this.calculateDaysBetween(policy.CreatedDate, new Date());
+                        if (createdDiff === null || createdDiff === undefined || createdDiff === 0) {
+                            daysText = 'Today';
+                        } else if (createdDiff === 1) {
+                            daysText = 'Since 1 day';
+                        } else {
+                            daysText = `Since ${createdDiff} days`;
+                        }
+                    } else if (daysInStage === 1) {
+                        daysText = 'Since 1 day';
+                    } else {
+                        daysText = `Since ${daysInStage} days`;
+                    }
+                } else {
+                    hasDaysInStage = true; // Set to true so the UI displays the fallback text
                     const createdDiff = this.calculateDaysBetween(policy.CreatedDate, new Date());
-                    if (createdDiff === null || createdDiff === undefined || createdDiff === 0) {
+                    if (createdDiff === null || createdDiff === undefined || createdDiff === 0 || createdDiff < 0) {
                         daysText = 'Today';
                     } else if (createdDiff === 1) {
                         daysText = 'Since 1 day';
                     } else {
                         daysText = `Since ${createdDiff} days`;
                     }
-                } else if (daysInStage === 1) {
-                    daysText = 'Since 1 day';
-                } else {
-                    daysText = `Since ${daysInStage} days`;
-                }
-            } else {
-                hasDaysInStage = true; // Set to true so the UI displays the fallback text
-                const createdDiff = this.calculateDaysBetween(policy.CreatedDate, new Date());
-                if (createdDiff === null || createdDiff === undefined || createdDiff === 0 || createdDiff < 0) {
-                    daysText = 'Today';
-                } else if (createdDiff === 1) {
-                    daysText = 'Since 1 day';
-                } else {
-                    daysText = `Since ${createdDiff} days`;
                 }
             }
-            
             return {
                 ...policy,
                 displayStatus: displayStatus,
