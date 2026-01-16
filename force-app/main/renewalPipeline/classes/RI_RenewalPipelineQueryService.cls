@@ -40,14 +40,32 @@ public with sharing class RI_RenewalPipelineQueryService {
         // Add new filters (skip expiration date conditions if reset)
         queryBuilder.addAllFilters(params, params.quickFilters);
 
-        queryBuilder.addOrderBy(
-                RI_PipelineSortingUtils.buildOrderByClause(
-                    params.sortBy,
-                    params.sortDirection,
-                    RI_PipelineSortingUtils.PipelineType.RENEWAL
-                )
-            )
-            .addPagination(params.limitSize, params.offsetSize);
+        // Custom Sorting Logic
+        // Default: Sort by expiration date, then renewal status priority
+        // User Override: When user clicks column header, sort by that field instead
+        String orderByClause;
+        if (params.sortBy == null || params.sortBy == 'VRNA__Expiration_Date__c') {
+            // Default sorting:
+            // Primary: Expiration date (ASC or DESC based on user selection)
+            // Secondary: Renewal status priority DESC NULLS LAST (4, 3, 2, 1)
+            // Uses Renewal_Status_Priority__c formula field
+            // Order by expiration date first, then by status: 4 (Other) → 3 (Renewal) → 2 (Lost) → 1 (Not renewed)
+            orderByClause =
+                'VRNA__Expiration_Date__c ' +
+                (params.sortDirection != null ? params.sortDirection : 'ASC') +
+                ', ' +
+                'Renewal_Status_Priority__c DESC';
+        } else {
+            // User clicked a different column header - use standard sorting utility
+            // Falls back to expiration date and renewal status as secondary sort fields
+            orderByClause = RI_PipelineSortingUtils.buildOrderByClause(
+                params.sortBy,
+                params.sortDirection,
+                RI_PipelineSortingUtils.PipelineType.RENEWAL
+            );
+        }
+
+        queryBuilder.addOrderBy(orderByClause).addPagination(params.limitSize, params.offsetSize);
 
         // Execute query and return results
         String query = queryBuilder.build();
