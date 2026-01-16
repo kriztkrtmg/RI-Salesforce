@@ -155,7 +155,7 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
                                        originalStatus === 'Pending Cancellation' ||
                                        originalStatus === 'Non-Renewed';
                 
-                const remarketStatuses = ['Pending', 'Proposal', 'Submission to Carrier(s)', 'Quoting', 'Policy Review', 'Renewal Prep'];
+                const remarketStatuses = ['Pending', 'Proposal', 'Submission to Carrier(s)', 'Quoting', 'Policy Review', 'Renewal Prep', 'Not Written (Not Sold)'];
                 const isRemarketStatus = isRemarketPolicy && originalStatus && remarketStatuses.includes(originalStatus);
                 
                 if (isExpired && !isSpecialStatus && !isRemarketStatus) {
@@ -175,8 +175,13 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
                 policies.push(display);
             }
             // Process as opportunity if it matches criteria (Prospective or Remarket)
-            else if (this.isProspectiveOpportunity(recordTypeDevName) || isRemarketPolicy) {
-                // Preserve original status for Remarket opportunities
+            // This includes ALL statuses for these record types, including "Not Written (Not Sold)"
+            // Explicitly check both Prospective and Remarket record types
+            const isProspective = this.isProspectiveOpportunity(recordTypeDevName);
+            if (isProspective || isRemarketPolicy) {
+                // Preserve original status (including "Not Written (Not Sold)") for opportunities
+                // The opportunities widget will categorize them into Remarket/Prospective tabs based on recordTypeDevName
+                // Ensure recordTypeDevName is preserved for proper categorization
                 opportunities.push(display);
             }
         }
