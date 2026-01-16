@@ -314,6 +314,6 @@ export default class Ri_MarketAccessTable extends LightningElement {
     }
 
 	get showCarrierNotAvailableMessage() {
-		return this.carrierData.length === 0;
+		return !this.isLoading && Boolean(this.riskState) && this.carrierData.length === 0;
 	}
 }
