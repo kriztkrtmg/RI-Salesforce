@@ -158,6 +158,11 @@
         <field>Branch_Metric__c.Agency__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Branch_Metric__c.Branch_Name__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
     <name>LASTMONTH for Agency</name>
     <params>
         <name>co</name>

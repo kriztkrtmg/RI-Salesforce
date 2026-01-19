@@ -26,9 +26,6 @@
         <titleSize>18</titleSize>
     </chart>
     <columns>
-        <field>Branch_Metric__c.Branch_Name__c</field>
-    </columns>
-    <columns>
         <aggregateTypes>Sum</aggregateTypes>
         <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Total_Annualized_Premium__c</field>
@@ -36,15 +33,10 @@
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
         <aggregateTypes>Average</aggregateTypes>
-        <field>Branch_Metric__c.Customer_Retention_Rate__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <aggregateTypes>Average</aggregateTypes>
         <field>Branch_Metric__c.Customer_Longevity__c</field>
     </columns>
     <filter>
-        <booleanFilter>1 AND (2 OR 3)</booleanFilter>
+        <booleanFilter>((1 AND (2 OR 3)) AND 4 AND 5) AND 6 AND 7</booleanFilter>
         <criteriaItems>
             <column>Branch_Metric__c.Is_TestData__c</column>
             <columnToColumn>false</columnToColumn>
@@ -66,6 +58,34 @@
             <operator>equals</operator>
             <value>1</value>
         </criteriaItems>
+        <criteriaItems>
+            <column>Branch_Metric__c.Agency__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Renegade Insurance LLC</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Branch_Metric__c.Branch_Name__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Platform</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Branch_Metric__c.Agency__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Renegade Insurance LLC</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Branch_Metric__c.Branch_Name__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Platform</value>
+        </criteriaItems>
         <language>en_US</language>
     </filter>
     <format>Summary</format>
@@ -77,6 +97,11 @@
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
         <field>Branch_Metric__c.Agency__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Branch_Metric__c.Branch_Name__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Trend Analysis for Agency</name>

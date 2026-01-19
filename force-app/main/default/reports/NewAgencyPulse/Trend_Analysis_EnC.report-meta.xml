@@ -31,10 +31,6 @@
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Customer_Retention_Rate__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
         <field>Branch_Metric__c.Customer_Longevity__c</field>
     </columns>
     <filter>

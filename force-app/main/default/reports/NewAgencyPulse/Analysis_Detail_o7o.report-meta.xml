@@ -7,7 +7,7 @@
         <chartSummaries>
             <aggregate>Sum</aggregate>
             <axisBinding>y</axisBinding>
-            <column>Branch_Metric__c.Customer_Longevity__c</column>
+            <column>Branch_Metric__c.Personal_Split_Percentage__c</column>
         </chartSummaries>
         <chartType>HorizontalBar</chartType>
         <enableHoverLabels>false</enableHoverLabels>
@@ -27,27 +27,19 @@
     </chart>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Customer_Longevity__c</field>
+        <field>Branch_Metric__c.Personal_Split_Percentage__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Policies_Per_Customer__c</field>
+        <field>Branch_Metric__c.Commercial_Split_Percentage__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Premium_Per_Customer__c</field>
+        <field>Branch_Metric__c.Benefits_Split_Percentage__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Premium_Per_Policy__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Retained_Customers_Count__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Customers_With_Email__c</field>
+        <field>Branch_Metric__c.Trucking_Split_Percentage__c</field>
     </columns>
     <filter>
         <booleanFilter>1 AND 2 AND (3 OR 4)</booleanFilter>

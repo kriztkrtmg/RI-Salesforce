@@ -7,7 +7,7 @@
         <chartSummaries>
             <aggregate>Sum</aggregate>
             <axisBinding>y</axisBinding>
-            <column>Branch_Metric__c.Customer_Longevity__c</column>
+            <column>Branch_Metric__c.Personal_Split_Percentage__c</column>
         </chartSummaries>
         <chartType>HorizontalBar</chartType>
         <enableHoverLabels>false</enableHoverLabels>
@@ -27,33 +27,22 @@
     </chart>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Customer_Longevity__c</field>
+        <field>Branch_Metric__c.Personal_Split_Percentage__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Policies_Per_Customer__c</field>
+        <field>Branch_Metric__c.Commercial_Split_Percentage__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Premium_Per_Customer__c</field>
+        <field>Branch_Metric__c.Benefits_Split_Percentage__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Premium_Per_Policy__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Retained_Customers_Count__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Customers_With_Email__c</field>
-    </columns>
-    <columns>
-        <field>Branch_Metric__c.Branch_Name__c</field>
+        <field>Branch_Metric__c.Trucking_Split_Percentage__c</field>
     </columns>
     <filter>
-        <booleanFilter>1 AND (2 OR 3)</booleanFilter>
+        <booleanFilter>(1 AND (2 OR 3)) AND 4 AND 5</booleanFilter>
         <criteriaItems>
             <column>Branch_Metric__c.Is_TestData__c</column>
             <columnToColumn>false</columnToColumn>
@@ -75,6 +64,20 @@
             <operator>equals</operator>
             <value>1</value>
         </criteriaItems>
+        <criteriaItems>
+            <column>Branch_Metric__c.Agency__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Renegade Insurance LLC</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Branch_Metric__c.Branch_Name__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Platform</value>
+        </criteriaItems>
         <language>en_US</language>
     </filter>
     <format>Matrix</format>
@@ -86,6 +89,11 @@
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
         <field>Branch_Metric__c.Agency__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Branch_Metric__c.Branch_Name__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Analysis Detail for Agency</name>

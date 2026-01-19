@@ -7,11 +7,6 @@
         <chartSummaries>
             <aggregate>Sum</aggregate>
             <axisBinding>y</axisBinding>
-            <column>Branch_Metric__c.Daily_Cancelled_Policies__c</column>
-        </chartSummaries>
-        <chartSummaries>
-            <aggregate>Sum</aggregate>
-            <axisBinding>y</axisBinding>
             <column>Branch_Metric__c.Daily_New_Policies__c</column>
         </chartSummaries>
         <chartSummaries>
@@ -47,7 +42,7 @@
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Daily_Cancelled_Policies__c</field>
+        <field>Branch_Metric__c.Cancelled_Policies_This_Month__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
@@ -64,10 +59,6 @@
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
         <field>Branch_Metric__c.Daily_Lost_Customers__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Cancelled_Policies_This_Month__c</field>
     </columns>
     <filter>
         <criteriaItems>

@@ -7,11 +7,6 @@
         <chartSummaries>
             <aggregate>Sum</aggregate>
             <axisBinding>y</axisBinding>
-            <column>Branch_Metric__c.Daily_Cancelled_Policies__c</column>
-        </chartSummaries>
-        <chartSummaries>
-            <aggregate>Sum</aggregate>
-            <axisBinding>y</axisBinding>
             <column>Branch_Metric__c.Daily_New_Policies__c</column>
         </chartSummaries>
         <chartSummaries>
@@ -42,19 +37,12 @@
         <titleSize>18</titleSize>
     </chart>
     <columns>
-        <field>Branch_Metric__c.Branch_Name__c</field>
-    </columns>
-    <columns>
         <aggregateTypes>Sum</aggregateTypes>
         <field>Branch_Metric__c.Daily_New_Policies__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
         <field>Branch_Metric__c.Cancelled_Policies_This_Month__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Daily_Cancelled_Policies__c</field>
     </columns>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
@@ -98,6 +86,11 @@
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
         <field>Branch_Metric__c.Agency__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Branch_Metric__c.Branch_Name__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Policies Metrics for Agency</name>

@@ -1,33 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Report xmlns="http://soap.sforce.com/2006/04/metadata">
     <columns>
-        <field>Branch_Metric__c.Branch_Name__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Daily_Cancelled_Policies__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Daily_Lost_Customers__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Daily_New_Customers__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Daily_New_Policies__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Daily_Renewed_Policies__c</field>
-    </columns>
-    <columns>
-        <aggregateTypes>Sum</aggregateTypes>
-        <field>Branch_Metric__c.Daily_Rewritten_Policies__c</field>
-    </columns>
-    <columns>
         <aggregateTypes>Sum</aggregateTypes>
         <field>Branch_Metric__c.Daily_Total_Active_Policies__c</field>
     </columns>
@@ -70,7 +43,13 @@
         <sortOrder>Desc</sortOrder>
     </groupingsDown>
     <groupingsDown>
+        <dateGranularity>Month</dateGranularity>
         <field>Branch_Metric__c.Snapshot_Date__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Branch_Metric__c.Branch_Name__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Reports for Agency</name>

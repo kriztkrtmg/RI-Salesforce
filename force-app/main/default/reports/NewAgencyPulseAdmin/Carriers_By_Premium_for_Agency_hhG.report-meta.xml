@@ -73,12 +73,9 @@
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <groupingsDown>
-        <aggregateType>Sum</aggregateType>
         <dateGranularity>Day</dateGranularity>
         <field>Distribution_Snapshot__c.Dimension_Value__c</field>
-        <sortByName>Distribution_Snapshot__c.Initial_Premium__c</sortByName>
-        <sortOrder>Desc</sortOrder>
-        <sortType>Aggregate</sortType>
+        <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Carriers By Premium for Agency</name>
     <params>
