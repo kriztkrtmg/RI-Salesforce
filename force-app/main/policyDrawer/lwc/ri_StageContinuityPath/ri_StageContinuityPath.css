@@ -12,63 +12,90 @@
     border-radius: 8px;
 }
 
-/* Stage Path Section */
-.stage-path-section {
+/* Progress Container */
+.progress-container {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-    width: 100%;
-}
-
-/* Steps Container */
-.steps-container {
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    gap: 4px;
-    width: 100%;
-    height: 32px;
-}
-
-/* Stage Box - Base */
-.stage-box {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
     justify-content: center;
-    padding: 0 8px;
-    height: 32px;
-    background: #E5E5E5;
-    border-radius: 4px;
+    align-items: center;
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* Progress Step */
+.progress-step {
+    padding: 12px 20px 10px 30px;
+    background-color: #e0e0e0;
+    color: #333;
+    position: relative;
+    margin-right: 10px;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    z-index: 1;
     transition: all 0.2s ease;
 }
 
-/* Stage Box - Active */
-.stage-box-active {
-    background: #FFFFFF;
-    border: 2px solid #222b42;
-    border-radius: 4px;
+.progress-step.first-step {
+    padding-left: 20px;
+    border-radius: 5px 0 0 5px;
 }
 
-/* Stage Text */
-.stage-text {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-style: normal;
-    font-weight: 400;
-    font-size: 12px;
-    line-height: 16px;
-    text-align: center;
-    color: #2E2E2E;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.progress-step.last-step {
+    border-radius: 0 5px 5px 0;
+    margin-right: 0;
 }
 
-.stage-box-active .stage-text {
-    color: #03234D;
-    font-weight: 500;
+/* Right arrowhead */
+.progress-step::after {
+    content: '';
+    position: absolute;
+    right: -10px;
+    top: 0;
+    border-top: 18px solid transparent;
+    border-bottom: 18px solid transparent;
+    border-left: 10px solid #e0e0e0;
+    z-index: 1;
+}
+
+/* Remove right arrow for last step */
+.progress-step.last-step::after {
+    display: none;
+}
+
+/* Left arrowhead to cover previous step */
+.progress-step::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-top: 18px solid transparent;
+    border-bottom: 18px solid transparent;
+    border-left: 10px solid #FFFFFF;
+    z-index: 2;
+}
+
+.progress-step.first-step::before {
+    display: none;
+}
+
+/* ACTIVE STEP */
+.progress-step.active {
+    background-color: #bee6fb;
+    color: #222b42;
+    font-weight: 600;
+    z-index: 3;
+}
+
+/* Active step right arrow */
+.progress-step.active::after {
+    border-left-color: #bee6fb;
+    z-index: 3;
+}
+
+/* Active step left arrow (overlaps previous) */
+.progress-step.active::before {
+    z-index: 3;
 }
 
 /* Stage Details */
