@@ -15,15 +15,22 @@
 /* Progress Container */
 .progress-container {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
+    height: 36px;
 }
 
 /* Progress Step */
 .progress-step {
-    padding: 12px 20px 10px 30px;
+    flex: 1;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px 0 30px;
     background-color: #e0e0e0;
     color: #333;
     position: relative;

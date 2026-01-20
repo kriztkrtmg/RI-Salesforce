@@ -87,8 +87,8 @@ export default class Ri_StageContinuityPath extends LightningElement {
             }
 
             // Truncate label to 10 characters for display
-            const displayLabel = status.label.length > 10 
-                ? status.label.substring(0, 10) + '...' 
+            const displayLabel = status.label.length > 11 
+                ? status.label.substring(0, 11) + '...' 
                 : status.label;
 
             return {
