@@ -29,7 +29,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
     private static final Map<String, String> POLICY_INSURANCE_TYPE_TO_DEPARTMENT = new Map<String, String>{
         INSURANCE_TYPE_PERSONAL => 'Personal',
         INSURANCE_TYPE_COMMERCIAL => 'Commercial',
-        INSURANCE_TYPE_TRUCKING => 'Commercial'
+        INSURANCE_TYPE_TRUCKING => 'Trucking'
     };
 
     private static final Map<String, Id> ACCOUNT_INSURANCE_TYPE_TO_RTID = new Map<String, Id>{
