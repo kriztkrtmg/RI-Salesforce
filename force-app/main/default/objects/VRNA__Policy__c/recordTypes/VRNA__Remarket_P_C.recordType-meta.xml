@@ -3109,10 +3109,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Flat Cancelled</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Renewal Prep</fullName>
             <default>false</default>
         </values>

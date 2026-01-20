@@ -3047,10 +3047,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Flat Cancelled</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Pre-Qualification</fullName>
             <default>false</default>
         </values>
