@@ -1,0 +1,155 @@
+import { LightningElement, api, wire } from 'lwc';
+import { CloseActionScreenEvent } from 'lightning/actions';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { CurrentPageReference } from 'lightning/navigation';
+import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import AGENT_BIO_FIELD from '@salesforce/schema/Account.Agent_Bio__c';
+
+/**
+ * @description Agent Bio action: automatically shows Generate (when bio is empty) 
+ * or Improve (when bio exists). Prompts for tone (Professional or Friendly).
+ */
+export default class Ri_agentBioAction extends LightningElement {
+    @api recordId;
+    @api isEmbedded = false;
+
+    isLoading = false;
+    showModal = false;
+    selectedTone = '';
+    _isQuickAction = false;
+
+    @wire(CurrentPageReference)
+    setRecordId(pageRef) {
+        if (pageRef?.state?.recordId && !this.recordId) {
+            this.recordId = pageRef.state.recordId;
+            this._isQuickAction = true;
+        }
+    }
+
+    @wire(getRecord, { recordId: '$recordId', fields: [AGENT_BIO_FIELD] })
+    account;
+
+    connectedCallback() {
+        if (!this.isEmbedded) {
+            this.showModal = true;
+        }
+    }
+
+    /**
+     * @description Determines mode based on Agent_Bio__c field value.
+     * Generate mode when bio is empty, Improve mode when bio has content.
+     */
+    get isGenerateMode() {
+        const bio = getFieldValue(this.account?.data, AGENT_BIO_FIELD) || '';
+        return bio.trim() === '';
+    }
+
+    get shouldRender() {
+        // Always render once account data is loaded
+        return !this.isEmbedded || this.account?.data;
+    }
+
+    get isAccountLoading() {
+        return this.isEmbedded && !this.account?.data && !this.account?.error;
+    }
+
+    get isNotLoading() {
+        return !this.isLoading;
+    }
+
+    get isNotEmbedded() {
+        return !this.isEmbedded;
+    }
+
+    get isNotShowingModal() {
+        return !this.showModal;
+    }
+
+    get toneOptions() {
+        return [
+            { label: 'Professional', value: 'professional' },
+            { label: 'Friendly', value: 'friendly' }
+        ];
+    }
+
+    get titleLabel() {
+        return this.isGenerateMode ? 'Generate Agent Bio' : 'Improve Agent Bio';
+    }
+
+    get actionButtonLabel() {
+        return this.isGenerateMode ? 'Generate Bio' : 'Improve Bio';
+    }
+
+    get buttonIcon() {
+        return this.isGenerateMode ? 'utility:edit' : 'utility:magicwand';
+    }
+
+    get isActionDisabled() {
+        return !this.selectedTone;
+    }
+
+    get successMessage() {
+        const verb = this.isGenerateMode ? 'generation' : 'improvement';
+        return `Bio ${verb} initiated with ${this.selectedTone} tone.`;
+    }
+
+    get errorPrompt() {
+        const verb = this.isGenerateMode ? 'generating' : 'improving';
+        return `Please select a tone before ${verb}.`;
+    }
+
+    handleToneChange(event) {
+        this.selectedTone = event.detail.value;
+    }
+
+    handleOpenModal() {
+        this.showModal = true;
+        this.selectedTone = 'professional';
+    }
+
+    handleCancel() {
+        if (this._isQuickAction) {
+            this.dispatchEvent(new CloseActionScreenEvent());
+        } else {
+            this.showModal = false;
+            this.selectedTone = '';
+        }
+    }
+
+    async handleAction() {
+        if (!this.selectedTone) {
+            this.showToast('Error', this.errorPrompt, 'error');
+            return;
+        }
+
+        this.isLoading = true;
+        try {
+            await this.executeBioAction(this.selectedTone);
+            this.showToast('Success', this.successMessage, 'success');
+
+            if (this._isQuickAction) {
+                this.dispatchEvent(new CloseActionScreenEvent());
+            } else {
+                this.showModal = false;
+                this.selectedTone = '';
+            }
+        } catch (error) {
+            console.error('Agent bio action error:', error);
+            this.showToast('Error', error.body?.message || error.message || `Failed to ${this.isGenerateMode ? 'generate' : 'improve'} bio.`, 'error');
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    async executeBioAction(tone) {
+        const action = this.isGenerateMode ? 'generate' : 'improve';
+        console.log(`${action} bio for account ${this.recordId} with tone: ${tone}`);
+        return new Promise((resolve) => {
+            setTimeout(() => resolve({ success: true, tone }), 1000);
+        });
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+}

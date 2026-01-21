@@ -1863,6 +1863,11 @@
     <description>This permission set provides essential default access for all users, with additional permissions added as
         needed.</description>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Agent_Bio__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.AOR_SOP__c</field>
         <readable>true</readable>
