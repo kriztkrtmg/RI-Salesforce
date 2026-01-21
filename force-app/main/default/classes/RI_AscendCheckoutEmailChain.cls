@@ -1,0 +1,118 @@
+/**
+ * @description Invocable Apex class to manage email threading for Ascend Checkout emails.
+ *              Ensures all emails (Initiated, Completed, Payment Successful) are properly
+ *              threaded as replies to the first email.
+ * @author Sumee
+ * @date 2026-01-21
+ */
+@SuppressWarnings('PMD.ApexCRUDViolation')
+public with sharing class RI_AscendCheckoutEmailChain {
+    private static final String EMAIL_TYPE_INITIATED = 'Initiated';
+    private static final String EMAIL_TYPE_COMPLETED = 'Completed';
+    private static final String EMAIL_TYPE_PAYMENT_SUCCESSFUL = 'PaymentSuccessful';
+
+    /**
+     * @description Main invocable method called from Flow
+     * @param requests List of email chain requests
+     */
+    @InvocableMethod(label='Send Ascend Checkout Email in Chain')
+    public static void sendEmailChain(List<RI_AscendCheckoutEmailRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            return;
+        }
+
+        Map<Id, RI_AscendCheckoutEmailRequest> requestMap = buildRequestMap(requests);
+        if (requestMap.isEmpty()) {
+            return;
+        }
+
+        Map<Id, AcctSeed__Billing__c> billingMap = queryBillingRecords(requestMap.keySet());
+        processEmailRequests(requestMap, billingMap);
+    }
+
+    /**
+     * @description Builds a map of valid billing IDs to requests
+     * @param requests List of email chain requests
+     * @return Map of billing ID to request
+     */
+    private static Map<Id, RI_AscendCheckoutEmailRequest> buildRequestMap(
+        List<RI_AscendCheckoutEmailRequest> requests
+    ) {
+        Map<Id, RI_AscendCheckoutEmailRequest> requestMap = new Map<Id, RI_AscendCheckoutEmailRequest>();
+        for (RI_AscendCheckoutEmailRequest req : requests) {
+            if (req.billingId != null && String.isNotBlank(req.emailType)) {
+                requestMap.put(req.billingId, req);
+            }
+        }
+        return requestMap;
+    }
+
+    /**
+     * @description Queries billing records in batch
+     * @param billingIds Set of billing record IDs
+     * @return Map of billing ID to billing record
+     */
+    private static Map<Id, AcctSeed__Billing__c> queryBillingRecords(Set<Id> billingIds) {
+        return new Map<Id, AcctSeed__Billing__c>(
+            [
+                SELECT Id, VRAS__Policy__c, Ascend_First_Email_Message_Id__c, Ascend_First_Email_Sent__c
+                FROM AcctSeed__Billing__c
+                WHERE Id IN :billingIds
+            ]
+        );
+    }
+
+    /**
+     * @description Processes email requests
+     * @param requestMap Map of billing ID to request
+     * @param billingMap Map of billing ID to billing record
+     */
+    private static void processEmailRequests(
+        Map<Id, RI_AscendCheckoutEmailRequest> requestMap,
+        Map<Id, AcctSeed__Billing__c> billingMap
+    ) {
+        for (Id billingId : requestMap.keySet()) {
+            RI_AscendCheckoutEmailRequest req = requestMap.get(billingId);
+            AcctSeed__Billing__c billing = billingMap.get(billingId);
+
+            if (billing == null) {
+                continue;
+            }
+
+            try {
+                Id finalPolicyId = req.policyId != null ? req.policyId : billing.VRAS__Policy__c;
+                sendEmailByType(req.emailType, billing, finalPolicyId);
+            } catch (Exception e) {
+                handleException(e);
+            }
+        }
+    }
+
+    /**
+     * @description Routes to appropriate email sending method
+     * @param emailType Type of email to send
+     * @param billing Billing record
+     * @param policyId Policy record ID
+     */
+    private static void sendEmailByType(String emailType, AcctSeed__Billing__c billing, Id policyId) {
+        if (emailType == EMAIL_TYPE_INITIATED) {
+            RI_AscendCheckoutEmailService.sendInitiatedEmail(billing, policyId);
+        } else if (emailType == EMAIL_TYPE_COMPLETED) {
+            RI_AscendCheckoutEmailService.sendCompletedEmail(billing, policyId);
+        } else if (emailType == EMAIL_TYPE_PAYMENT_SUCCESSFUL) {
+            RI_AscendCheckoutEmailService.sendPaymentSuccessfulEmail(billing, policyId);
+        }
+    }
+
+    /**
+     * @description Handles exceptions during email processing
+     * @param e Exception to handle
+     */
+    private static void handleException(Exception e) {
+        if (Test.isRunningTest()) {
+            throw e;
+        }
+        Logger.error(e.getMessage(), e);
+        Logger.saveLog();
+    }
+}
