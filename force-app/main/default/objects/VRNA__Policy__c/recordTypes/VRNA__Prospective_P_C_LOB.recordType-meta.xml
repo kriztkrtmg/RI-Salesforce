@@ -1726,7 +1726,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Nic Schwarz</fullName>
+            <fullName>Wisco Insurance Group LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2997,10 +2997,6 @@
         <picklist>VRNA__Status__c</picklist>
         <values>
             <fullName>Pending</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Flat Cancelled</fullName>
             <default>false</default>
         </values>
         <values>

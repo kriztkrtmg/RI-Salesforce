@@ -70,13 +70,32 @@ export default class Ri_StageContinuityPath extends LightningElement {
             return [];
         }
 
-        return this.statusOptions.map((status) => {
+        return this.statusOptions.map((status, index) => {
             const isActive = status.value === this.currentStatus;
+            const isFirst = index === 0;
+            const isLast = index === this.statusOptions.length - 1;
+
+            let stepClass = 'progress-step';
+            if (isActive) {
+                stepClass += ' active';
+            }
+            if (isFirst) {
+                stepClass += ' first-step';
+            }
+            if (isLast) {
+                stepClass += ' last-step';
+            }
+
+            // Truncate label to 10 characters for display
+            const displayLabel = status.label.length > 11 
+                ? status.label.substring(0, 11) + '...' 
+                : status.label;
 
             return {
                 ...status,
+                displayLabel,
                 isActive,
-                stageClass: isActive ? 'stage-box stage-box-active' : 'stage-box'
+                stepClass
             };
         });
     }
