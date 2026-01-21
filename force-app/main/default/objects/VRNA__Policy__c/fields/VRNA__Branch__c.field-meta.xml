@@ -188,9 +188,9 @@
                 <label>Morning Star Insurance Agency</label>
             </value>
             <value>
-                <fullName>Nic Schwarz</fullName>
+                <fullName>Wisco Insurance Group LLC</fullName>
                 <default>false</default>
-                <label>Nic Schwarz</label>
+                <label>Wisco Insurance Group LLC</label>
             </value>
             <value>
                 <fullName>Pari Business Group</fullName>
@@ -416,7 +416,7 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>Nic Schwarz</valueName>
+            <valueName>Wisco Insurance Group LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
