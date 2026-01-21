@@ -38,7 +38,6 @@
             <operator>equals</operator>
             <value>THIS_MONTH</value>
         </criteriaItems>
-        <language>en_US</language>
     </filter>
     <format>Matrix</format>
     <groupingsAcross>

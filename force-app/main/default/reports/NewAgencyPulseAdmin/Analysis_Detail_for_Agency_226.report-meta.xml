@@ -42,7 +42,7 @@
         <field>Branch_Metric__c.Trucking_Split_Percentage__c</field>
     </columns>
     <filter>
-        <booleanFilter>(1 AND (2 OR 3)) AND 4 AND 5</booleanFilter>
+        <booleanFilter>(1 AND (2 OR 3))</booleanFilter>
         <criteriaItems>
             <column>Branch_Metric__c.Is_TestData__c</column>
             <columnToColumn>false</columnToColumn>
@@ -64,21 +64,6 @@
             <operator>equals</operator>
             <value>1</value>
         </criteriaItems>
-        <criteriaItems>
-            <column>Branch_Metric__c.Agency__c</column>
-            <columnToColumn>false</columnToColumn>
-            <isUnlocked>false</isUnlocked>
-            <operator>equals</operator>
-            <value>Renegade Insurance LLC</value>
-        </criteriaItems>
-        <criteriaItems>
-            <column>Branch_Metric__c.Branch_Name__c</column>
-            <columnToColumn>false</columnToColumn>
-            <isUnlocked>false</isUnlocked>
-            <operator>equals</operator>
-            <value>Platform</value>
-        </criteriaItems>
-        <language>en_US</language>
     </filter>
     <format>Matrix</format>
     <groupingsAcross>

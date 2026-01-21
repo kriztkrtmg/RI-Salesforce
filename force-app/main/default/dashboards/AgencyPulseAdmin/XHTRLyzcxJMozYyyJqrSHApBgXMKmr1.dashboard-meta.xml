@@ -3,9 +3,9 @@
     <backgroundEndColor>#FFFFFF</backgroundEndColor>
     <backgroundFadeDirection>Diagonal</backgroundFadeDirection>
     <backgroundStartColor>#FFFFFF</backgroundStartColor>
-    <chartTheme>light</chartTheme>
+    <chartTheme>dark</chartTheme>
     <colorPalette>unity</colorPalette>
-    <dashboardChartTheme>light</dashboardChartTheme>
+    <dashboardChartTheme>dark</dashboardChartTheme>
     <dashboardColorPalette>unity</dashboardColorPalette>
     <dashboardFilters>
         <dashboardFilterOptions>
@@ -163,6 +163,10 @@
             <operator>equals</operator>
             <values>Windi Attales</values>
         </dashboardFilterOptions>
+        <dashboardFilterOptions>
+            <operator>equals</operator>
+            <values>Wisco Insurance Group LLC</values>
+        </dashboardFilterOptions>
         <name>Branch Name</name>
     </dashboardFilters>
     <dashboardGridLayout>
@@ -191,7 +195,7 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>RichText</componentType>
                 <dashboardComponentContents>
-                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#16325c\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Current Month-to-Date-Performance\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ffffff\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Current Month-to-Date-Performance\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
                 </dashboardComponentContents>
                 <groupingSortProperties/>
             </dashboardComponent>
@@ -207,7 +211,6 @@
                     <aggregate>Sum</aggregate>
                     <column>Branch_Metric__c.Daily_Total_Active_Policies__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -221,9 +224,10 @@
                 <header>Total Active Policies</header>
                 <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>20.0</indicatorBreakpoint2>
-                <indicatorHighColor>#00716B</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorHighColor>#CA8501</indicatorHighColor>
+                <indicatorLowColor>#CA8501</indicatorLowColor>
                 <indicatorMiddleColor>#CA8501</indicatorMiddleColor>
+                <metricLabel>As per unique PolicyID</metricLabel>
                 <report>NewAgencyPulseAdmin/DailyReports_for_Agency_wz4</report>
                 <showRange>false</showRange>
             </dashboardComponent>
@@ -239,7 +243,6 @@
                     <aggregate>Sum</aggregate>
                     <column>Branch_Metric__c.Daily_Total_Customers__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -253,8 +256,8 @@
                 <header>Total Active Customers</header>
                 <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>30.0</indicatorBreakpoint2>
-                <indicatorHighColor>#00716B</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorHighColor>#CA8501</indicatorHighColor>
+                <indicatorLowColor>#CA8501</indicatorLowColor>
                 <indicatorMiddleColor>#CA8501</indicatorMiddleColor>
                 <report>NewAgencyPulseAdmin/DailyReports_for_Agency_wz4</report>
                 <showRange>false</showRange>
@@ -271,7 +274,6 @@
                     <aggregate>Sum</aggregate>
                     <column>Branch_Metric__c.Daily_Total_Premium__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -282,11 +284,11 @@
                 <decimalPrecision>0</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
                 <groupingSortProperties/>
-                <header>Total Active Premium</header>
+                <header>Total Active Initial Premium</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
-                <indicatorHighColor>#00716B</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorHighColor>#CA8501</indicatorHighColor>
+                <indicatorLowColor>#CA8501</indicatorLowColor>
                 <indicatorMiddleColor>#CA8501</indicatorMiddleColor>
                 <metricLabel>Non-Annualized</metricLabel>
                 <report>NewAgencyPulseAdmin/DailyReports_for_Agency_wz4</report>
@@ -321,7 +323,6 @@
                     <axisBinding>y</axisBinding>
                     <column>Branch_Metric__c.Daily_Rewritten_Policies__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Column</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -335,7 +336,6 @@
                 <drillToDetailEnabled>false</drillToDetailEnabled>
                 <enableHover>false</enableHover>
                 <expandOthers>false</expandOthers>
-                <footer>Includes New, Cancelled, Renewed, and Rewritten Policies Only</footer>
                 <groupingColumn>Branch_Metric__c.Snapshot_Date__c</groupingColumn>
                 <groupingSortProperties>
                     <groupingSorts>
@@ -349,6 +349,7 @@
                 <showPercentage>false</showPercentage>
                 <showValues>true</showValues>
                 <sortBy>RowLabelAscending</sortBy>
+                <title>Includes New,Cancelled,Renewed,Rewritten</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
             <rowIndex>10</rowIndex>
@@ -370,7 +371,6 @@
                     <axisBinding>y</axisBinding>
                     <column>Branch_Metric__c.Daily_Lost_Customers__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Column</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -384,7 +384,7 @@
                 <drillToDetailEnabled>false</drillToDetailEnabled>
                 <enableHover>false</enableHover>
                 <expandOthers>false</expandOthers>
-                <footer>Includes New and Lost Customers Only</footer>
+                <footer>Customers are lost if they have no active or renewal policies that are not written/sold.</footer>
                 <groupingColumn>Branch_Metric__c.Snapshot_Date__c</groupingColumn>
                 <groupingSortProperties>
                     <groupingSorts>
@@ -398,6 +398,7 @@
                 <showPercentage>false</showPercentage>
                 <showValues>true</showValues>
                 <sortBy>RowLabelAscending</sortBy>
+                <title>Includes New and Lost Customers Only</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
             <rowIndex>10</rowIndex>
@@ -407,22 +408,7 @@
             <colSpan>12</colSpan>
             <columnIndex>0</columnIndex>
             <dashboardComponent>
-                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
-                <componentType>RichText</componentType>
-                <dashboardComponentContents>
-                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Book of Business As of Yesterday\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
-                </dashboardComponentContents>
-                <groupingSortProperties/>
-            </dashboardComponent>
-            <rowIndex>18</rowIndex>
-            <rowSpan>2</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>12</colSpan>
-            <columnIndex>0</columnIndex>
-            <dashboardComponent>
                 <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>FlexTable</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -457,12 +443,6 @@
                         <type>aggregate</type>
                     </flexTableColumn>
                     <flexTableColumn>
-                        <reportColumn>s!Branch_Metric__c.Retained_Customers_Count__c</reportColumn>
-                        <showSubTotal>false</showSubTotal>
-                        <showTotal>false</showTotal>
-                        <type>aggregate</type>
-                    </flexTableColumn>
-                    <flexTableColumn>
                         <reportColumn>s!Branch_Metric__c.Customers_With_Email__c</reportColumn>
                         <showSubTotal>false</showSubTotal>
                         <showTotal>false</showTotal>
@@ -482,8 +462,22 @@
                 <header>Month-Over-Month Customer Details</header>
                 <report>NewAgencyPulseAdmin/Analysis_Detail_for_Agency_226</report>
             </dashboardComponent>
-            <rowIndex>20</rowIndex>
+            <rowIndex>18</rowIndex>
             <rowSpan>5</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>12</colSpan>
+            <columnIndex>0</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
+                <componentType>RichText</componentType>
+                <dashboardComponentContents>
+                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ffffff\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Book of Business as of Yesterday\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                </dashboardComponentContents>
+                <groupingSortProperties/>
+            </dashboardComponent>
+            <rowIndex>23</rowIndex>
+            <rowSpan>2</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
             <colSpan>4</colSpan>
@@ -494,7 +488,6 @@
                     <aggregate>Sum</aggregate>
                     <column>Branch_Metric__c.Total_Active_Policies__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -508,9 +501,10 @@
                 <header>Total Active Policies</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
-                <indicatorHighColor>#00716B</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorHighColor>#CA8501</indicatorHighColor>
+                <indicatorLowColor>#CA8501</indicatorLowColor>
                 <indicatorMiddleColor>#CA8501</indicatorMiddleColor>
+                <metricLabel>As per unique PolicyID</metricLabel>
                 <report>NewAgencyPulseAdmin/ThisMonth_for_Agency_4WL</report>
                 <showRange>false</showRange>
             </dashboardComponent>
@@ -526,7 +520,6 @@
                     <aggregate>Sum</aggregate>
                     <column>Branch_Metric__c.Total_Customers__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -540,8 +533,8 @@
                 <header>Total Active Customers</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
-                <indicatorHighColor>#00716B</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorHighColor>#CA8501</indicatorHighColor>
+                <indicatorLowColor>#CA8501</indicatorLowColor>
                 <indicatorMiddleColor>#CA8501</indicatorMiddleColor>
                 <report>NewAgencyPulseAdmin/ThisMonth_for_Agency_4WL</report>
                 <showRange>false</showRange>
@@ -558,7 +551,6 @@
                     <aggregate>Sum</aggregate>
                     <column>Branch_Metric__c.Total_Premium__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -569,11 +561,11 @@
                 <decimalPrecision>0</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
                 <groupingSortProperties/>
-                <header>Total Active Premium</header>
+                <header>Total Active Initial Premium</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
-                <indicatorHighColor>#00716B</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorHighColor>#CA8501</indicatorHighColor>
+                <indicatorLowColor>#CA8501</indicatorLowColor>
                 <indicatorMiddleColor>#CA8501</indicatorMiddleColor>
                 <metricLabel>Non-Annualized</metricLabel>
                 <report>NewAgencyPulseAdmin/ThisMonth_for_Agency_4WL</report>
@@ -591,7 +583,6 @@
                     <aggregate>Sum</aggregate>
                     <column>Branch_Metric__c.New_Policies_Count__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -601,12 +592,13 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>0</decimalPrecision>
                 <displayUnits>Integer</displayUnits>
+                <footer>Includes policies purchased by existing customers also.</footer>
                 <groupingSortProperties/>
                 <header>Total New Policies</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
-                <indicatorHighColor>#00716B</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorHighColor>#CA8501</indicatorHighColor>
+                <indicatorLowColor>#CA8501</indicatorLowColor>
                 <indicatorMiddleColor>#CA8501</indicatorMiddleColor>
                 <metricLabel>Active As of Yesterday</metricLabel>
                 <report>NewAgencyPulseAdmin/ThisMonth_for_Agency_4WL</report>
@@ -624,7 +616,6 @@
                     <aggregate>Sum</aggregate>
                     <column>Branch_Metric__c.New_Customers_Count__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Metric</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -638,8 +629,8 @@
                 <header>Total New Customers</header>
                 <indicatorBreakpoint1>20.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>40.0</indicatorBreakpoint2>
-                <indicatorHighColor>#00716B</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorHighColor>#CA8501</indicatorHighColor>
+                <indicatorLowColor>#CA8501</indicatorLowColor>
                 <indicatorMiddleColor>#CA8501</indicatorMiddleColor>
                 <metricLabel>Active As of Yesterday</metricLabel>
                 <report>NewAgencyPulseAdmin/ThisMonth_for_Agency_4WL</report>
@@ -659,7 +650,6 @@
                     <axisBinding>y</axisBinding>
                     <column>Branch_Metric__c.Cancelled_Policies_This_Month__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>LineGrouped</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -708,7 +698,6 @@
                     <axisBinding>y</axisBinding>
                     <column>Branch_Metric__c.Daily_Lost_Customers__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>LineGrouped</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -755,9 +744,8 @@
                 <chartSummary>
                     <aggregate>Sum</aggregate>
                     <axisBinding>y</axisBinding>
-                    <column>Branch_Metric__c.Total_Annualized_Premium__c</column>
+                    <column>Branch_Metric__c.Total_Premium__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Line</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -778,12 +766,13 @@
                         <sortOrder>a</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
-                <header>Month-Over-Month Annualized Premium</header>
+                <header>Total Initial Premium</header>
                 <legendPosition>Bottom</legendPosition>
                 <report>NewAgencyPulseAdmin/Trend_Analysis_for_Agency_vsB</report>
                 <showPercentage>false</showPercentage>
                 <showValues>true</showValues>
                 <sortBy>RowLabelAscending</sortBy>
+                <title>Month-Over-Month Non-Annualized</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
             <rowIndex>41</rowIndex>
@@ -800,7 +789,6 @@
                     <axisBinding>y</axisBinding>
                     <column>Branch_Metric__c.Customer_Longevity__c</column>
                 </chartSummary>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>Line</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -808,7 +796,7 @@
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Branch_Name__c</column>
                 </dashboardFilterColumns>
-                <decimalPrecision>-1</decimalPrecision>
+                <decimalPrecision>2</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
                 <drillEnabled>false</drillEnabled>
                 <drillToDetailEnabled>false</drillToDetailEnabled>
@@ -839,7 +827,6 @@
             <columnIndex>0</columnIndex>
             <dashboardComponent>
                 <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
-                <componentChartTheme>dark</componentChartTheme>
                 <componentType>FlexTable</componentType>
                 <dashboardFilterColumns>
                     <column>Branch_Metric__c.Agency__c</column>
@@ -890,8 +877,9 @@
                         <sortOrder>a</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
-                <header>Month-Over-Month Policies Split Percentage As Per Department</header>
+                <header>Policies Split As Per Department</header>
                 <report>NewAgencyPulseAdmin/Analysis_Detail_for_Agency_226</report>
+                <title>Month-Over-Month</title>
             </dashboardComponent>
             <rowIndex>49</rowIndex>
             <rowSpan>5</rowSpan>
@@ -903,7 +891,7 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>RichText</componentType>
                 <dashboardComponentContents>
-                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Distribution Metrics\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9HMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Carrier By Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9LMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;LOB By Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9OMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;State By Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ffffff\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Distribution Metrics\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;14px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9HMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Carrier By Non-Annualized Initial Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;14px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9LMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;LOB By \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;14px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9HMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Non-Annualized Initial\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;14px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot; \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;14px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9LMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;14px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9OMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;State By \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;14px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9HMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Non-Annualized Initial\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;14px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9OMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot; Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
                 </dashboardComponentContents>
                 <groupingSortProperties/>
             </dashboardComponent>
@@ -917,7 +905,7 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>RichText</componentType>
                 <dashboardComponentContents>
-                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;bold\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000Emh4JMAR\/view\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Department Wise Distribution\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;13px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#000000\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Note: Premium Calculated are Non-Annualized.\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;bold\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ffffff\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000Emh4JMAR\/view\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Department Wise Distribution\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;13px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Note: Premium Calculated are Non-Annualized Initial Premium.\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
                 </dashboardComponentContents>
                 <groupingSortProperties/>
             </dashboardComponent>
@@ -931,7 +919,7 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>RichText</componentType>
                 <dashboardComponentContents>
-                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;bold\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9JMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Book of Business As Per Previous Month \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;bold\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9GMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Carrier By Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;bold\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9KMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;LOB By Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;bold\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9NMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;State By Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;bold\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ffffff\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9JMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Book of Business as per Previous Month \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;bold\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9GMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Carrier By Non-Annualized Initial Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;bold\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9KMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;LOB By Non-Annualized Initial Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;bold\&amp;quot;:true,\&amp;quot;size\&amp;quot;:\&amp;quot;20px\&amp;quot;,\&amp;quot;color\&amp;quot;:\&amp;quot;#ca8501\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc--qa.sandbox.lightning.force.com\/lightning\/r\/Report\/00OOy00000EeW9NMAV\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;State By Non-Annualized Initial Premium\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;center\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
                 </dashboardComponentContents>
                 <groupingSortProperties/>
             </dashboardComponent>

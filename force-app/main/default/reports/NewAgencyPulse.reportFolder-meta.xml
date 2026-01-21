@@ -5,5 +5,5 @@
         <sharedTo>AllInternalUsers</sharedTo>
         <sharedToType>Organization</sharedToType>
     </folderShares>
-    <name>NewAgencyPulse</name>
+    <name>AgencyPulse</name>
 </ReportFolder>

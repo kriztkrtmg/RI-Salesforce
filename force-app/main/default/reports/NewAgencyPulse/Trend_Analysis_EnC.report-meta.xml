@@ -27,6 +27,10 @@
     </chart>
     <columns>
         <aggregateTypes>Sum</aggregateTypes>
+        <field>Branch_Metric__c.Total_Premium__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
         <field>Branch_Metric__c.Total_Annualized_Premium__c</field>
     </columns>
     <columns>
@@ -63,7 +67,6 @@
             <operator>equals</operator>
             <value>1</value>
         </criteriaItems>
-        <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
