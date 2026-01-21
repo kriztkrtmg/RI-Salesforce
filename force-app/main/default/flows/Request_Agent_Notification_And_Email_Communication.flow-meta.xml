@@ -2,8 +2,8 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <description>Sends carrier appointment request status update to agent.</description>
-        <name>Send_Email_to_Agent</name>
-        <label>Send Email to Agent</label>
+        <name>Send_Email_to_Agent_With_Note</name>
+        <label>Send Email to Agent With Note</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <actionName>emailSimple</actionName>
@@ -43,7 +43,67 @@
         <inputParameters>
             <name>emailBody</name>
             <value>
-                <elementReference>EmailBody</elementReference>
+                <elementReference>EmailBodyWithNote</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+    </actionCalls>
+    <actionCalls>
+        <description>Sends carrier appointment request status update to agent.</description>
+        <name>Send_Email_to_Agent_Without_Note</name>
+        <label>Send Email to Agent Without Note</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Custom_Notification</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value/>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <elementReference>Get_Do_Not_Reply_Email.Address</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Carrier Appointment Request Update</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>EmailBodyWithoutNote</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -102,6 +162,52 @@
     </actionCalls>
     <apiVersion>66.0</apiVersion>
     <assignments>
+        <name>Assign_Note_Information</name>
+        <label>Assign Note Information</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>NoteTitle</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Content_Note.Title</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>NoteDescription</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Content_Note.TextPreview</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>NoteAvailable</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Is_Note_information_available</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Collect_Content_Document_Ids</name>
+        <label>Collect Content Document Ids</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>ContentDocumentIds</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Iterate_Content_Document_Link_Records.ContentDocumentId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Iterate_Content_Document_Link_Records</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Populate_Agent_Id</name>
         <label>Populate Agent Id</label>
         <locationX>0</locationX>
@@ -117,6 +223,81 @@
             <targetReference>Send_Notification_to_Agent</targetReference>
         </connector>
     </assignments>
+    <decisions>
+        <name>Do_we_have_content_document_link_records</name>
+        <label>Do we have content document link records?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Is_Note_information_available</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Content Document link</defaultConnectorLabel>
+        <rules>
+            <name>Content_Document_Link_Present</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Content_Document_Record</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Iterate_Content_Document_Link_Records</targetReference>
+            </connector>
+            <label>Content Document Link Present</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Do_we_have_content_note</name>
+        <label>Do we have content note?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Is_Note_information_available</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Content Note Absent</defaultConnectorLabel>
+        <rules>
+            <name>Content_Note_Present</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Content_Note</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Note_Information</targetReference>
+            </connector>
+            <label>Content Note Present</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Do_we_have_latest_Content_Document</name>
+        <label>Do we have latest Content Document?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Is_Note_information_available</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Content Document Found</defaultConnectorLabel>
+        <rules>
+            <name>Latest_Content_Document_Present</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Latest_Content_Document</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Content_Note</targetReference>
+            </connector>
+            <label>Latest Content Document Present</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Does_Notification_And_User_Exists</name>
         <label>Does Notification And User Exists?</label>
@@ -137,6 +318,31 @@
                 <targetReference>Populate_Agent_Id</targetReference>
             </connector>
             <label>Notification And User Present</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_Note_information_available</name>
+        <label>Is Note information available?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Send_Email_to_Agent_Without_Note</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Note Information</defaultConnectorLabel>
+        <rules>
+            <name>Note_Information_Available</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>NoteAvailable</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Email_to_Agent_With_Note</targetReference>
+            </connector>
+            <label>Note Information Available</label>
         </rules>
     </decisions>
     <decisions>
@@ -181,7 +387,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Send_Email_to_Agent</targetReference>
+                <targetReference>Get_Content_Document_Record</targetReference>
             </connector>
             <label>Yes Sender is Present</label>
         </rules>
@@ -195,6 +401,20 @@
     </formulas>
     <interviewLabel>Request - {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Request - Agent Notification And Email Communication</label>
+    <loops>
+        <name>Iterate_Content_Document_Link_Records</name>
+        <label>Iterate Content Document Link Records</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Content_Document_Record</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Collect_Content_Document_Ids</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Latest_Content_Document</targetReference>
+        </noMoreValuesConnector>
+    </loops>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -264,6 +484,48 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Content_Document_Record</name>
+        <label>Get Content Document Record</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Do_we_have_content_document_link_records</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>LinkedEntityId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>ContentDocumentLink</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Content_Note</name>
+        <label>Get Content Note</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Do_we_have_content_note</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>LatestPublishedVersionId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Latest_Content_Document.LatestPublishedVersionId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ContentNote</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Do_Not_Reply_Email</name>
         <label>Get Do Not Reply Email</label>
         <locationX>0</locationX>
@@ -282,6 +544,29 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>OrgWideEmailAddress</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Latest_Content_Document</name>
+        <label>Get Latest Content Document</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Do_we_have_latest_Content_Document</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>In</operator>
+            <value>
+                <elementReference>ContentDocumentIds</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ContentDocument</object>
+        <sortField>LastModifiedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -321,7 +606,10 @@
         <filterFormula>AND(
     ISPICKVAL({!$Record.Request_Type__c}, &apos;Carrier Appointment&apos;),
     ISPICKVAL({!$Record.Request_Subtype__c}, &apos;Appointment&apos;),
-    ISCHANGED({!$Record.Carrier_Appointment_Status__c}),
+    OR(
+        ISCHANGED({!$Record.Carrier_Appointment_Status__c}),
+        ISCHANGED({!$Record.Note_Activity_Count__c})
+    ),
     NOT(ISPICKVAL({!$Record.Carrier_Appointment_Status__c}, &apos;&apos;)),
     {!$Record.Agent__r.VRNA__Active_Employee__c} = True,
     NOT(ISBLANK({!$Record.Agent__r.VRNA__Email__c})),
@@ -338,11 +626,49 @@
     </start>
     <status>Active</status>
     <textTemplates>
+        <name>EmailBodyWithNote</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;Hi {!$Record.Agent__r.VRNA__First_Name__c},&lt;/p&gt;&lt;p&gt;This is to inform you that the status of your Carrier Appointment Request has been updated.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Request Details [&lt;a href=&quot;{!DetailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;View Request&lt;/a&gt;] &lt;em&gt;&lt;u&gt;Note: View Request will be hyperlinked to Salesforce request Link&lt;/u&gt;&lt;/em&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Carrier: {!$Record.Carrier_Name__r.Name}&lt;/li&gt;&lt;li&gt;Current Status: {!$Record.Carrier_Appointment_Status__c}&lt;/li&gt;&lt;li&gt;Last Updated On: {!$Record.Carrier_Appointment_Activity_Date__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Note / Comment&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Title: {!NoteTitle}&lt;/li&gt;&lt;li&gt;Description: {!NoteDescription}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If any additional information or action is required, please coordinate directly with {!$Record.Owner:User.FirstName} from carrier operation team.&lt;/p&gt;&lt;p&gt;Thank you for your attention. We will continue to keep you informed of any further updates on this request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Best regards,&lt;/p&gt;&lt;p&gt;Carrier Operation Team&lt;/p&gt;</text>
+    </textTemplates>
+    <textTemplates>
         <description>Contains email body template for carrier appointment request update.</description>
-        <name>EmailBody</name>
+        <name>EmailBodyWithoutNote</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
         <text>&lt;p&gt;Hi {!$Record.Agent__r.VRNA__First_Name__c},&lt;/p&gt;&lt;p&gt;This is to inform you that the status of your Carrier Appointment Request has been updated.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Request Details [&lt;a href=&quot;{!DetailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;View Request&lt;/a&gt;] &lt;em&gt;&lt;u&gt;Note: View Request will be hyperlinked to Salesforce request Link&lt;/u&gt;&lt;/em&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Carrier: {!$Record.Carrier_Name__r.Name}&lt;/li&gt;&lt;li&gt;Current Status: {!$Record.Carrier_Appointment_Status__c}&lt;/li&gt;&lt;li&gt;Last Updated On: {!$Record.Carrier_Appointment_Activity_Date__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If any additional information or action is required, please coordinate directly with {!$Record.Owner:User.FirstName} from carrier operation team.&lt;/p&gt;&lt;p&gt;Thank you for your attention. We will continue to keep you informed of any further updates on this request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Best regards,&lt;/p&gt;&lt;p&gt;Carrier Operation Team&lt;/p&gt;</text>
     </textTemplates>
+    <variables>
+        <name>ContentDocumentIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>NoteAvailable</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Stores the text preview content of latest note</description>
+        <name>NoteDescription</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Stores title of latest note.</description>
+        <name>NoteTitle</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
     <variables>
         <name>NotificationReceiverIds</name>
         <dataType>String</dataType>
