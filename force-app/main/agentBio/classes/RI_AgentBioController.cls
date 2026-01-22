@@ -113,11 +113,24 @@ public with sharing class RI_AgentBioController {
             RI_AgentBioPayload payload = buildPayload(request);
             RI_AgentBioResponseWrapper response = RI_AgentBioCalloutService.generateBio(payload);
             validateResponse(response);
-            return new AgentBioResponse(response.getBioText());
+            String rawBioText = response.getBioText();
+            String formattedBioText = RI_AgentBioRichTextFormatter.format(rawBioText);
+            return new AgentBioResponse(formattedBioText);
         } catch (Exception e) {
             handleGenerationException(e);
         }
         return null;
+    }
+
+    /**
+     * @description Formats raw LLM response to Salesforce-compliant Rich Text HTML.
+     *              Delegates to RI_AgentBioRichTextFormatter for processing.
+     * @param rawResponse The raw String output from the LLM
+     * @return String Valid, well-formed HTML safe for Salesforce Rich Text fields
+     */
+    @AuraEnabled
+    public static String formatToRichText(String rawResponse) {
+        return RI_AgentBioRichTextFormatter.format(rawResponse);
     }
 
     /**
