@@ -1478,6 +1478,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Church/Religious Organization</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Commercial Articles</fullName>
             <default>false</default>
         </values>
