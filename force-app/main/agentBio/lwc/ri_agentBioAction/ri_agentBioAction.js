@@ -2,8 +2,9 @@ import { LightningElement, api, wire } from 'lwc';
 import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { CurrentPageReference } from 'lightning/navigation';
-import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { getRecord, getFieldValue, updateRecord } from 'lightning/uiRecordApi';
 import AGENT_BIO_FIELD from '@salesforce/schema/Account.Agent_Bio__c';
+import generateBioFromAccount from '@salesforce/apex/RI_AgentBioController.generateBioFromAccount';
 
 /**
  * @description Agent Bio action: automatically shows Generate (when bio is empty) 
@@ -89,8 +90,7 @@ export default class Ri_agentBioAction extends LightningElement {
     }
 
     get successMessage() {
-        const verb = this.isGenerateMode ? 'generation' : 'improvement';
-        return `Bio ${verb} initiated with ${this.selectedTone} tone.`;
+        return this.isGenerateMode ? 'Bio generated successfully.' : 'Bio improved successfully.';
     }
 
     get errorPrompt() {
@@ -142,11 +142,11 @@ export default class Ri_agentBioAction extends LightningElement {
     }
 
     async executeBioAction(tone) {
-        const action = this.isGenerateMode ? 'generate' : 'improve';
-        console.log(`${action} bio for account ${this.recordId} with tone: ${tone}`);
-        return new Promise((resolve) => {
-            setTimeout(() => resolve({ success: true, tone }), 1000);
-        });
+        const response = await generateBioFromAccount({ recordId: this.recordId, tone });
+        if (response?.bioText) {
+            await updateRecord({ fields: { Id: this.recordId, Agent_Bio__c: response.bioText } });
+        }
+        return response;
     }
 
     showToast(title, message, variant) {
