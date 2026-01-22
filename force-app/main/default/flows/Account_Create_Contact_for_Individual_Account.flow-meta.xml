@@ -145,6 +145,12 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>IsPrimaryContact__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>LastName</field>
             <value>
                 <elementReference>GetLastName</elementReference>
