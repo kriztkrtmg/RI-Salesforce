@@ -160,7 +160,7 @@
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
     </actionCalls>
-    <apiVersion>66.0</apiVersion>
+    <apiVersion>65.0</apiVersion>
     <assignments>
         <name>Assign_Note_Information</name>
         <label>Assign Note Information</label>
