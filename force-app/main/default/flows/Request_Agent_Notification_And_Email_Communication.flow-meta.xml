@@ -13,8 +13,10 @@
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
-            <name>recipientAddresses</name>
-            <value/>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.Agent__r.VRNA__Email__c</elementReference>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>senderType</name>
@@ -73,8 +75,10 @@
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
-            <name>recipientAddresses</name>
-            <value/>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.Agent__r.VRNA__Email__c</elementReference>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>senderType</name>
