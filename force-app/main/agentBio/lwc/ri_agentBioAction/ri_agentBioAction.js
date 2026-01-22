@@ -17,6 +17,7 @@ export default class Ri_agentBioAction extends LightningElement {
     isLoading = false;
     showModal = false;
     selectedTone = '';
+    regenerate = false;
     _isQuickAction = false;
 
     @wire(CurrentPageReference)
@@ -98,8 +99,19 @@ export default class Ri_agentBioAction extends LightningElement {
         return `Please select a tone before ${verb}.`;
     }
 
+    /**
+     * @description Shows regenerate checkbox only in Improve mode (when bio exists).
+     */
+    get showRegenerateOption() {
+        return !this.isGenerateMode;
+    }
+
     handleToneChange(event) {
         this.selectedTone = event.detail.value;
+    }
+
+    handleRegenerateChange(event) {
+        this.regenerate = event.target.checked;
     }
 
     handleOpenModal() {
@@ -113,6 +125,7 @@ export default class Ri_agentBioAction extends LightningElement {
         } else {
             this.showModal = false;
             this.selectedTone = '';
+            this.regenerate = false;
         }
     }
 
@@ -132,6 +145,7 @@ export default class Ri_agentBioAction extends LightningElement {
             } else {
                 this.showModal = false;
                 this.selectedTone = '';
+                this.regenerate = false;
             }
         } catch (error) {
             console.error('Agent bio action error:', error);
@@ -142,7 +156,11 @@ export default class Ri_agentBioAction extends LightningElement {
     }
 
     async executeBioAction(tone) {
-        const response = await generateBioFromAccount({ recordId: this.recordId, tone });
+        const response = await generateBioFromAccount({ 
+            recordId: this.recordId, 
+            tone, 
+            regenerate: this.regenerate 
+        });
         if (response?.bioText) {
             await updateRecord({ fields: { Id: this.recordId, Agent_Bio__c: response.bioText } });
         }

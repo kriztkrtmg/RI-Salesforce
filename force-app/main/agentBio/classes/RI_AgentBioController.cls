@@ -83,10 +83,11 @@ public with sharing class RI_AgentBioController {
      *              Uses RI_AgentBioSelector to load the Account; builds request and calls the API.
      * @param recordId The Id of the Employee Account.
      * @param tone Desired tone (e.g., 'professional', 'friendly').
+     * @param regenerate If true, ignores existing bio and generates from scratch.
      * @return AgentBioResponse The generated or improved bio response.
      */
     @AuraEnabled
-    public static AgentBioResponse generateBioFromAccount(String recordId, String tone) {
+    public static AgentBioResponse generateBioFromAccount(String recordId, String tone, Boolean regenerate) {
         if (String.isBlank(recordId)) {
             RI_ExceptionUtils.throwAuraHandledException('Record Id is required.');
         }
@@ -97,6 +98,12 @@ public with sharing class RI_AgentBioController {
         }
 
         AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, tone);
+
+        // If regenerate is true, clear bioToImprove to generate from scratch
+        if (regenerate == true) {
+            request.bioToImprove = null;
+        }
+
         return generateBio(request);
     }
 

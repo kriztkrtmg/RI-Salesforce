@@ -69,8 +69,11 @@ public with sharing class RI_AgentBioRichTextFormatter {
             return '';
         }
 
+        // Step 0: Remove markdown code fences (```html, ```markdown, ```, etc.)
+        String result = removeCodeFences(rawResponse);
+
         // Step 1: Extract first response option (discard others)
-        String result = extractFirstOption(rawResponse);
+        result = extractFirstOption(result);
 
         // Step 2: Remove dangerous content (XSS prevention)
         result = removeDangerousContent(result);
@@ -93,7 +96,38 @@ public with sharing class RI_AgentBioRichTextFormatter {
         // Step 8: Clean up and normalize
         result = cleanupFormatting(result);
 
+        // Step 9: Remove empty HTML tags
+        result = removeEmptyHtmlTags(result);
+
         return String.isBlank(result) ? '' : result;
+    }
+
+    // ============================================================
+    // CODE FENCE REMOVAL
+    // ============================================================
+
+    /**
+     * @description Removes markdown code fences from LLM responses.
+     *              Handles patterns like ```html, ```markdown, ``` at start and end.
+     * @param input The input potentially containing code fences
+     * @return String Input with code fences removed and trimmed
+     */
+    @TestVisible
+    private static String removeCodeFences(String input) {
+        if (String.isBlank(input)) {
+            return '';
+        }
+
+        String result = input.trim();
+
+        // Remove opening code fence with optional language identifier
+        // Matches: ```html, ```markdown, ```xml, ```, etc. at the start
+        result = result.replaceAll('(?i)^```\\s*(html|markdown|xml|text)?\\s*\\n?', '');
+
+        // Remove closing code fence at the end
+        result = result.replaceAll('\\n?```\\s*$', '');
+
+        return result.trim();
     }
 
     // ============================================================
@@ -612,5 +646,49 @@ public with sharing class RI_AgentBioRichTextFormatter {
         result = result.replaceAll('(?i)<(/?)LI>', '<$1li>');
 
         return result.trim();
+    }
+
+    /**
+     * @description Removes empty HTML tags from the input HTML.
+     * @param htmlRichText The HTML to clean up
+     * @return String Cleaned HTML with empty tags removed
+     */
+    @TestVisible
+    private static String removeEmptyHtmlTags(String htmlRichText) {
+        if (String.isBlank(htmlRichText)) {
+            return '';
+        }
+
+        String cleaned = htmlRichText;
+
+        // Normalize whitespace
+        cleaned = cleaned.replaceAll('\\s+', ' ');
+
+        // Iteratively remove empty tags (nested)
+        Boolean changed = true;
+        while (changed) {
+            String beforeText = cleaned;
+            cleaned = cleaned.replaceAll('<(p|ul|ol|li|strong|em|span)>(\\s|&nbsp;|<br\\s*/?>)*</\\1>', '');
+            changed = !cleaned.equals(beforeText);
+        }
+
+        // Remove <br> between blocks
+        cleaned = cleaned.replaceAll('(</(p|ul|ol|li)>)\\s*<br\\s*/?>\\s*(<(p|ul|ol|li)>)', '$1$3');
+
+        // Collapse multiple <br> into one
+        cleaned = cleaned.replaceAll('(<br\\s*/?>\\s*){2,}', '<br>');
+
+        // Merge consecutive <ul> blocks
+        cleaned = cleaned.replaceAll('</ul>\\s*<ul>', '');
+
+        // Final cleanup of empty lists
+        Boolean listChanged = true;
+        while (listChanged) {
+            String beforeList = cleaned;
+            cleaned = cleaned.replaceAll('<(ul|ol)>(\\s|&nbsp;|<br\\s*/?>)*</\\1>', '');
+            listChanged = !cleaned.equals(beforeList);
+        }
+
+        return cleaned.trim();
     }
 }

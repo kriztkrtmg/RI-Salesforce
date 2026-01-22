@@ -42,6 +42,15 @@
                                 type="radio"
                                 onchange={handleToneChange}>
                             </lightning-radio-group>
+                            <template lwc:if={showRegenerateOption}>
+                                <lightning-input
+                                    type="checkbox"
+                                    label="Regenerate from scratch (ignore existing bio)"
+                                    checked={regenerate}
+                                    onchange={handleRegenerateChange}
+                                    class="slds-m-top_medium">
+                                </lightning-input>
+                            </template>
                         </template>
                     </div>
                     <footer class="bio-modal-footer">
@@ -79,6 +88,15 @@
                             onchange={handleToneChange}
                             class="slds-m-bottom_medium">
                         </lightning-radio-group>
+                        <template lwc:if={showRegenerateOption}>
+                            <lightning-input
+                                type="checkbox"
+                                label="Regenerate from scratch (ignore existing bio)"
+                                checked={regenerate}
+                                onchange={handleRegenerateChange}
+                                class="slds-m-bottom_medium">
+                            </lightning-input>
+                        </template>
                         <div class="slds-m-top_medium slds-grid slds-grid_align-end">
                             <lightning-button class="slds-m-left_x-small" label="Cancel" variant="neutral" onclick={handleCancel}></lightning-button>
                             <lightning-button
