@@ -144,4 +144,28 @@ public with sharing class RI_PolicyUpdateHelper {
             policy.Risk_Address__CountryCode__s = account.ShippingCountryCode;
         }
     }
+
+    /**
+     * @description Populates the Consent_Details__c field with default consent statements on policy insert.
+     *
+     * @param policies List of newly inserted policies
+     */
+    public static void populateConsentDetails(VRNA__Policy__c[] policies) {
+        if (policies == null || policies.isEmpty()) {
+            return;
+        }
+
+        String defaultConsentDetails =
+            '<ul>\n' +
+            '    <li>Billing has been completed.</li>\n' +
+            '    <li>Minimum Earned Premium (25%) requirement has been met.</li>\n' +
+            '    <li>All required documents (invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified.</li>\n' +
+            '</ul>';
+
+        for (VRNA__Policy__c policy : policies) {
+            if (String.isBlank(policy.Consent_Details__c)) {
+                policy.Consent_Details__c = defaultConsentDetails;
+            }
+        }
+    }
 }
