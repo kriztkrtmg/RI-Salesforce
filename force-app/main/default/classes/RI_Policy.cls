@@ -218,9 +218,6 @@ public with sharing class RI_Policy {
                 RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(ownerUpdatedPolicies);
             }
 
-            // Log binding consent when policy is moved to Written (Sold)
-            RI_PolicyConsentLogger.logBindingConsent(current, historyMap);
-
             // Evaluate and flag payment-related risks if initial premium changes
             // List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
             // for (VRNA__Policy__c policy : current) {
