@@ -1714,10 +1714,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Wisco Insurance Group LLC</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Pari Business Group</fullName>
             <default>false</default>
         </values>
@@ -1771,6 +1767,10 @@
         </values>
         <values>
             <fullName>Windi Attales</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wisco Insurance Group LLC</fullName>
             <default>false</default>
         </values>
     </picklistValues>
