@@ -31,12 +31,6 @@
             </value>
         </inputParameters>
         <inputParameters>
-            <name>composeEmailContent</name>
-            <value>
-                <stringValue>True</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
             <name>emailSubject</name>
             <value>
                 <stringValue>Carrier Appointment Request Update</stringValue>
@@ -93,12 +87,6 @@
             </value>
         </inputParameters>
         <inputParameters>
-            <name>composeEmailContent</name>
-            <value>
-                <stringValue>True</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
             <name>emailSubject</name>
             <value>
                 <stringValue>Carrier Appointment Request Update</stringValue>
@@ -147,13 +135,13 @@
         <inputParameters>
             <name>title</name>
             <value>
-                <stringValue>Carrier Appointment Request Update</stringValue>
+                <stringValue>Carrier Appointment Request</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
             <name>body</name>
             <value>
-                <stringValue>This is to inform you that the status of your Carrier Appointment Request has been updated.</stringValue>
+                <elementReference>NotificationBody</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -402,6 +390,11 @@
         <name>DetailLink</name>
         <dataType>String</dataType>
         <expression>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Id}</expression>
+    </formulas>
+    <formulas>
+        <name>NotificationBody</name>
+        <dataType>String</dataType>
+        <expression>&quot;The status on your &quot; &amp; {!$Record.Carrier_Name__r.Name} &amp; &quot; request have been updated.&quot;</expression>
     </formulas>
     <interviewLabel>Request - {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Request - Agent Notification And Email Communication</label>
