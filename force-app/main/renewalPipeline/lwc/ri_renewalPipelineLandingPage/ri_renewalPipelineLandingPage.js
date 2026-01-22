@@ -546,7 +546,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			billingCompanyFilter: billingCompanyFilter || [],
 			primaryProducerFilter: primaryProducerFilter || [],
 			accountManagerFilter: accountManagerFilter || [],
-			houseFilter: filters?.houseFilter === true ? true : false,
+			houseFilter: filters?.houseFilter === true ? true : (filters?.houseFilter === false ? false : null),
 			expirationDateFromFilter: filters?.expirationDateFromFilter !== undefined ? (filters.expirationDateFromFilter || '') : '',
 			expirationDateToFilter: filters?.expirationDateToFilter !== undefined ? (filters.expirationDateToFilter || '') : '',
 			followUpDateFromFilter: filters?.followUpDateFromFilter !== undefined ? (filters.followUpDateFromFilter || '') : '',

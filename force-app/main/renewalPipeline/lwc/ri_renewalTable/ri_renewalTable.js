@@ -18,13 +18,13 @@ export default class Ri_renewalTable extends LightningElement {
 
     // Table columns configuration
     columns = [
-        { label: 'Policy/Account Name', fieldName: 'accountLink', type: 'url', 
+        { label: 'Policy / Account Name', fieldName: 'accountLink', type: 'url', 
           typeAttributes: { label: { fieldName: 'name' }, target: '_blank' }},
-        { label: 'Policy Number/Carrier', fieldName: 'carrierDisplay', type: 'text'},
+        { label: 'Policy Number / Carrier', fieldName: 'carrierDisplay', type: 'text'},
         { label: 'Stage', fieldName: 'tagValue', type: 'text'},
         { label: 'Renewal Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency'},
         { label: 'Follow-up Date / Reason', fieldName: 'followUpDate', type: 'text'},
-        { label: 'Producer/AM', fieldName: 'primaryProducer', type: 'text'},
+        { label: 'Producer / AM', fieldName: 'primaryProducer', type: 'text'},
     ];
 
     get totalPages() {
