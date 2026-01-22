@@ -439,7 +439,7 @@
     <!-- Email Modal -->
     <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="medium">
         <div class="slds-p-around_medium">
-            <c-ri_-send-email record-id={accountId} embedded-mode="true"></c-ri_-send-email>
+            <c-ri_-send-email record-id={recordId} embedded-mode="true" oncloseparentmodal={handleCloseEmailModal}></c-ri_-send-email>
         </div>
     </c-popup-modal>
 
