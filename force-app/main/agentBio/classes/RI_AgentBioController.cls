@@ -87,6 +87,7 @@ public with sharing class RI_AgentBioController {
      * @return AgentBioResponse The generated or improved bio response.
      */
     @AuraEnabled
+    @SuppressWarnings('PMD.AvoidBooleanMethodParameters')
     public static AgentBioResponse generateBioFromAccount(String recordId, String tone, Boolean regenerate) {
         if (String.isBlank(recordId)) {
             RI_ExceptionUtils.throwAuraHandledException('Record Id is required.');
@@ -127,17 +128,6 @@ public with sharing class RI_AgentBioController {
             handleGenerationException(e);
         }
         return null;
-    }
-
-    /**
-     * @description Formats raw LLM response to Salesforce-compliant Rich Text HTML.
-     *              Delegates to RI_AgentBioRichTextFormatter for processing.
-     * @param rawResponse The raw String output from the LLM
-     * @return String Valid, well-formed HTML safe for Salesforce Rich Text fields
-     */
-    @AuraEnabled
-    public static String formatToRichText(String rawResponse) {
-        return RI_AgentBioRichTextFormatter.format(rawResponse);
     }
 
     /**
