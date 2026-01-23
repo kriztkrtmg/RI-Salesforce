@@ -51,7 +51,7 @@ const DEFAULT_FILTERS = {
 	offsetSize: null,
 	searchTerm: "",
 	quickFilters: {},
-	sortBy: 'Policy_Follow_Up_Date__c',
+	sortBy: 'VRNA__Expiration_Date__c',
 	sortDirection: 'ASC',
 	expirationDateFromFilter: '',
 	expirationDateToFilter: ''
@@ -555,7 +555,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			branchFilter: branchFilter || [],
 			departmentFilter: departmentFilter || [],
 			csrFilter: csrFilter || [],
-			sortBy: filters?.sortBy || 'Policy_Follow_Up_Date__c',
+			sortBy: filters?.sortBy || 'VRNA__Expiration_Date__c',
 			sortDirection: filters?.sortDirection || 'ASC'
 		};
 		
