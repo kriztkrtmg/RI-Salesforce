@@ -1,7 +1,6 @@
 /**
- * @description Invocable Apex class to manage email threading for Ascend Checkout emails.
- *              Ensures all emails (Initiated, Completed, Payment Successful) are properly
- *              threaded as replies to the first email.
+ * @description Invocable Apex class to send Ascend Checkout emails.
+ *              Sends emails for Initiated, Completed, and Payment Successful events.
  * @author Sumee
  * @date 2026-01-21
  */
@@ -13,7 +12,7 @@ public with sharing class RI_AscendCheckoutEmailChain {
 
     /**
      * @description Test-visible flag to bypass email sending during tests.
-     *              Set to true in test classes that create Ascend_Billable__c records.
+     *              Set to true in test classes that create Ascend_Billable__c records
      *              but don't need to test the email sending functionality.
      */
     @TestVisible
@@ -21,9 +20,9 @@ public with sharing class RI_AscendCheckoutEmailChain {
 
     /**
      * @description Main invocable method called from Flow
-     * @param requests List of email chain requests
+     * @param requests List of email requests
      */
-    @InvocableMethod(label='Send Ascend Checkout Email in Chain')
+    @InvocableMethod(label='Send Ascend Checkout Email')
     public static void sendEmailChain(List<RI_AscendCheckoutEmailRequest> requests) {
         if (bypassEmailSending || requests == null || requests.isEmpty()) {
             return;
@@ -40,7 +39,7 @@ public with sharing class RI_AscendCheckoutEmailChain {
 
     /**
      * @description Builds a map of valid billing IDs to requests
-     * @param requests List of email chain requests
+     * @param requests List of email requests
      * @return Map of billing ID to request
      */
     private static Map<Id, RI_AscendCheckoutEmailRequest> buildRequestMap(
@@ -63,7 +62,7 @@ public with sharing class RI_AscendCheckoutEmailChain {
     private static Map<Id, AcctSeed__Billing__c> queryBillingRecords(Set<Id> billingIds) {
         return new Map<Id, AcctSeed__Billing__c>(
             [
-                SELECT Id, VRAS__Policy__c, Ascend_First_Email_Message_Id__c, Ascend_First_Email_Sent__c
+                SELECT Id, VRAS__Policy__c
                 FROM AcctSeed__Billing__c
                 WHERE Id IN :billingIds
             ]
@@ -114,7 +113,7 @@ public with sharing class RI_AscendCheckoutEmailChain {
 
     /**
      * @description Handles exceptions during email processing
-     *              logs errors but does not re-throw to avoid breaking
+     *              Logs errors but does not re-throw to avoid breaking
      *              flows that call this invocable action.
      * @param e Exception to handle
      */

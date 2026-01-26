@@ -1,6 +1,7 @@
 /**
  * @description Service class for handling Ascend Checkout email operations.
  *              Handles email template retrieval, email creation, and sending.
+ *              Sends emails ONLY to the finance team, NOT to the running user.
  * @author Sumee
  * @date 2026-01-21
  */
@@ -13,96 +14,45 @@ public with sharing class RI_AscendCheckoutEmailService {
     private static final String TEMPLATE_PAYMENT_SUCCESSFUL = 'Payment_Successful_Policy';
 
     /**
-     * @description Sends the first email (Ascend Checkout Initiated) and stores its Message-ID
+     * @description Sends the Ascend Checkout Initiated email
      * @param billing Billing record
-     * @param policyId Policy record ID
+     * @param policyId Policy record ID (unused, kept for API compatibility)
      */
     public static void sendInitiatedEmail(AcctSeed__Billing__c billing, Id policyId) {
-        if (billing.Ascend_First_Email_Sent__c) {
-            return;
-        }
-
-        EmailComponents components = getEmailComponents(TEMPLATE_INITIATED);
-        if (components == null) {
-            return;
-        }
-
-        Messaging.SingleEmailMessage mail = createEmailMessage(components, billing.Id);
-        Messaging.SendEmailResult[] results = Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
-
-        if (isEmailSentSuccessfully(results)) {
-            storeMessageId(billing);
-        }
+        sendEmail(TEMPLATE_INITIATED, billing.Id);
     }
 
     /**
-     * @description Sends the second email (Ascend Checkout Completed) as a reply to the first
+     * @description Sends the Ascend Checkout Completed email
      * @param billing Billing record
      * @param policyId Policy record ID
      */
     public static void sendCompletedEmail(AcctSeed__Billing__c billing, Id policyId) {
-        ensureFirstEmailSent(billing, policyId);
-        billing = refreshBillingRecord(billing.Id);
-
-        EmailComponents components = getEmailComponents(TEMPLATE_COMPLETED);
-        if (components == null) {
-            return;
-        }
-
-        Messaging.SingleEmailMessage mail = createReplyEmail(
-            components,
-            policyId,
-            billing.Ascend_First_Email_Message_Id__c
-        );
-        Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
+        sendEmail(TEMPLATE_COMPLETED, policyId);
     }
 
     /**
-     * @description Sends the third email (Payment Successful) as a reply to the first
+     * @description Sends the Payment Successful email
      * @param billing Billing record
      * @param policyId Policy record ID
      */
     public static void sendPaymentSuccessfulEmail(AcctSeed__Billing__c billing, Id policyId) {
-        ensureFirstEmailSent(billing, policyId);
-        billing = refreshBillingRecord(billing.Id);
+        sendEmail(TEMPLATE_PAYMENT_SUCCESSFUL, policyId);
+    }
 
-        EmailComponents components = getEmailComponents(TEMPLATE_PAYMENT_SUCCESSFUL);
+    /**
+     * @description Sends an email using the specified template
+     * @param templateDeveloperName Developer name of the email template
+     * @param whatId What ID for the email (billing or policy ID for merge fields)
+     */
+    private static void sendEmail(String templateDeveloperName, Id whatId) {
+        EmailComponents components = getEmailComponents(templateDeveloperName);
         if (components == null) {
             return;
         }
 
-        Messaging.SingleEmailMessage mail = createReplyEmail(
-            components,
-            policyId,
-            billing.Ascend_First_Email_Message_Id__c
-        );
+        Messaging.SingleEmailMessage mail = createEmailMessage(components, whatId);
         Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
-    }
-
-    /**
-     * @description Ensures first email is sent before sending reply emails
-     * @param billing Billing record
-     * @param policyId Policy record ID
-     */
-    private static void ensureFirstEmailSent(AcctSeed__Billing__c billing, Id policyId) {
-        if (!billing.Ascend_First_Email_Sent__c || String.isBlank(billing.Ascend_First_Email_Message_Id__c)) {
-            sendInitiatedEmail(billing, policyId);
-        }
-    }
-
-    /**
-     * @description Refreshes billing record from database
-     * @param billingId Billing record ID
-     * @return Refreshed billing record
-     */
-    private static AcctSeed__Billing__c refreshBillingRecord(Id billingId) {
-        List<AcctSeed__Billing__c> billings = [
-            SELECT Id, Ascend_First_Email_Message_Id__c, Ascend_First_Email_Sent__c
-            FROM AcctSeed__Billing__c
-            WHERE Id = :billingId
-            LIMIT 1
-        ];
-        return billings.isEmpty() ? null : billings[0];
     }
 
     /**
@@ -139,7 +89,7 @@ public with sharing class RI_AscendCheckoutEmailService {
      */
     private static EmailTemplate getEmailTemplate(String developerName) {
         List<EmailTemplate> templates = [
-            SELECT Id, Subject, HtmlValue, Body
+            SELECT Id
             FROM EmailTemplate
             WHERE DeveloperName = :developerName AND IsActive = TRUE
             LIMIT 1
@@ -153,7 +103,7 @@ public with sharing class RI_AscendCheckoutEmailService {
      */
     private static OrgWideEmailAddress getOrgWideEmailAddress() {
         List<OrgWideEmailAddress> oweas = [
-            SELECT Id, Address
+            SELECT Id
             FROM OrgWideEmailAddress
             WHERE Address = :SENDER_EMAIL
             LIMIT 1
@@ -172,64 +122,10 @@ public with sharing class RI_AscendCheckoutEmailService {
         mail.setTemplateId(components.template.Id);
         mail.setTargetObjectId(UserInfo.getUserId()); // Use current user for template merging
         mail.setTreatTargetObjectAsRecipient(false); // Don't send to current user
-        mail.setToAddresses(new List<String>{ FINANCE_TEAM_EMAIL }); // Send directly to email address
+        mail.setToAddresses(new List<String>{ FINANCE_TEAM_EMAIL }); // Send only to finance team
         mail.setWhatId(whatId);
         mail.setOrgWideEmailAddressId(components.owea.Id);
         mail.setSaveAsActivity(true);
         return mail;
-    }
-
-    /**
-     * @description Creates a reply email message
-     * @param components Email components (template, org-wide email)
-     * @param whatId What ID for the email (policy ID)
-     * @param inReplyTo Message ID to reply to
-     * @return Configured reply email message
-     */
-    private static Messaging.SingleEmailMessage createReplyEmail(
-        EmailComponents components,
-        Id whatId,
-        String inReplyTo
-    ) {
-        Messaging.SingleEmailMessage mail = createEmailMessage(components, whatId);
-
-        if (String.isNotBlank(inReplyTo)) {
-            mail.setInReplyTo(inReplyTo);
-            mail.setReferences(inReplyTo);
-        }
-
-        // Don't call setSubject() - let the Visualforce template handle the subject
-        // Calling setSubject() after setTemplateId() breaks Visualforce template rendering
-
-        return mail;
-    }
-
-    /**
-     * @description Checks if email was sent successfully
-     * @param results Email send results
-     * @return True if email was sent successfully
-     */
-    private static Boolean isEmailSentSuccessfully(Messaging.SendEmailResult[] results) {
-        return results != null && !results.isEmpty() && results[0].isSuccess();
-    }
-
-    /**
-     * @description Stores the Message-ID from the sent email
-     * @param billing Billing record to update with Message-ID
-     */
-    private static void storeMessageId(AcctSeed__Billing__c billing) {
-        List<EmailMessage> emailMessages = [
-            SELECT MessageIdentifier
-            FROM EmailMessage
-            WHERE RelatedToId = :billing.Id AND CreatedDate >= :Datetime.now().addMinutes(-5)
-            ORDER BY CreatedDate DESC
-            LIMIT 1
-        ];
-
-        if (!emailMessages.isEmpty() && String.isNotBlank(emailMessages[0].MessageIdentifier)) {
-            billing.Ascend_First_Email_Message_Id__c = emailMessages[0].MessageIdentifier;
-            billing.Ascend_First_Email_Sent__c = true;
-            update billing;
-        }
     }
 }

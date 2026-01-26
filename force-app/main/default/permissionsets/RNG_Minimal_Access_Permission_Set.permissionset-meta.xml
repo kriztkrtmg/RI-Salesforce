@@ -3956,16 +3956,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>AcctSeed__Billing__c.Ascend_First_Email_Message_Id__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>AcctSeed__Billing__c.Ascend_First_Email_Sent__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>AcctSeed__Billing__c.True_Billing_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
