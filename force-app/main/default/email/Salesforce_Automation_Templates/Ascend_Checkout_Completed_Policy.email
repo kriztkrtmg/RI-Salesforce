@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Ascend Checkout Completed - Policy" recipientType="User" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="Ascend Checkout Completed — {!relatedTo.Name}" recipientType="User" relatedToType="VRNA__Policy__c">
 <messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 
