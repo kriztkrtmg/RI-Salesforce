@@ -5,7 +5,7 @@
  */
 public with sharing class RI_AgentBioController {
     /** @description Default maximum length of the bio */
-    private static final Integer DEFAULT_MAX_LENGTH = 500;
+    private static final Integer DEFAULT_MAX_LENGTH = 750;
 
     /**
      * @description Request wrapper for Agent Bio operations. Used to pass parameters from LWC.
