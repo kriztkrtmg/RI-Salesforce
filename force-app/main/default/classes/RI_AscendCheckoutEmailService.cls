@@ -110,27 +110,24 @@ public with sharing class RI_AscendCheckoutEmailService {
      */
     private class EmailComponents {
         EmailTemplate template;
-        Contact financeContact;
         OrgWideEmailAddress owea;
     }
 
     /**
-     * @description Retrieves all email components (template, contact, org-wide email)
+     * @description Retrieves all email components (template, org-wide email)
      * @param templateName Developer name of email template
      * @return EmailComponents object or null if any component is missing
      */
     private static EmailComponents getEmailComponents(String templateName) {
         EmailTemplate template = getEmailTemplate(templateName);
-        Contact financeContact = getFinanceContact();
         OrgWideEmailAddress owea = getOrgWideEmailAddress();
 
-        if (template == null || financeContact == null || owea == null) {
+        if (template == null || owea == null) {
             return null;
         }
 
         EmailComponents components = new EmailComponents();
         components.template = template;
-        components.financeContact = financeContact;
         components.owea = owea;
         return components;
     }
@@ -151,21 +148,6 @@ public with sharing class RI_AscendCheckoutEmailService {
     }
 
     /**
-     * @description Gets finance team contact
-     * @return Finance team contact or null if not found
-     */
-    private static Contact getFinanceContact() {
-        List<Contact> contacts = [
-            SELECT Id, Email
-            FROM Contact
-            WHERE Email = :FINANCE_TEAM_EMAIL
-            ORDER BY CreatedDate DESC
-            LIMIT 1
-        ];
-        return contacts.isEmpty() ? null : contacts[0];
-    }
-
-    /**
      * @description Gets org-wide email address
      * @return Org-wide email address or null if not found
      */
@@ -181,16 +163,16 @@ public with sharing class RI_AscendCheckoutEmailService {
 
     /**
      * @description Creates an email message
-     * @param components Email components (template, contact, org-wide email)
+     * @param components Email components (template, org-wide email)
      * @param whatId What ID for the email (billing or policy ID)
      * @return Configured email message
      */
     private static Messaging.SingleEmailMessage createEmailMessage(EmailComponents components, Id whatId) {
         Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
         mail.setTemplateId(components.template.Id);
-        mail.setTargetObjectId(components.financeContact.Id);
-        mail.setTreatTargetObjectAsRecipient(false);
-        mail.setToAddresses(new List<String>{ components.financeContact.Email });
+        mail.setTargetObjectId(UserInfo.getUserId()); // Use current user for template merging
+        mail.setTreatTargetObjectAsRecipient(false); // Don't send to current user
+        mail.setToAddresses(new List<String>{ FINANCE_TEAM_EMAIL }); // Send directly to email address
         mail.setWhatId(whatId);
         mail.setOrgWideEmailAddressId(components.owea.Id);
         mail.setSaveAsActivity(true);
@@ -199,7 +181,7 @@ public with sharing class RI_AscendCheckoutEmailService {
 
     /**
      * @description Creates a reply email message
-     * @param components Email components (template, contact, org-wide email)
+     * @param components Email components (template, org-wide email)
      * @param whatId What ID for the email (policy ID)
      * @param inReplyTo Message ID to reply to
      * @return Configured reply email message
@@ -213,12 +195,11 @@ public with sharing class RI_AscendCheckoutEmailService {
 
         if (String.isNotBlank(inReplyTo)) {
             mail.setInReplyTo(inReplyTo);
+            mail.setReferences(inReplyTo);
         }
 
-        String subject = components.template.Subject;
-        if (String.isNotBlank(subject) && !subject.startsWith('Re: ')) {
-            mail.setSubject('Re: ' + subject);
-        }
+        // Don't call setSubject() - let the Visualforce template handle the subject
+        // Calling setSubject() after setTemplateId() breaks Visualforce template rendering
 
         return mail;
     }

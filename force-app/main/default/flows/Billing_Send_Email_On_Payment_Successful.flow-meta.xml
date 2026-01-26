@@ -143,7 +143,7 @@
             <field>VRNA__Status__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Written (Sold)</stringValue>
+                <stringValue>New</stringValue>
             </value>
         </filters>
         <filters>

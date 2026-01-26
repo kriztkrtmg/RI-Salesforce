@@ -63,15 +63,6 @@ public class RI_AscendCheckoutEmailChain_TEST {
         billing.Ascend_First_Email_Message_Id__c = null;
         insert billing;
 
-        // Create finance team contact
-        Contact financeContact = new Contact(
-            FirstName = 'Finance',
-            LastName = 'Team',
-            Email = FINANCE_TEAM_EMAIL,
-            AccountId = testAccount.Id
-        );
-        insert financeContact;
-
         // Create email templates in a separate execution context using System.runAs()
         // This avoids MIXED_DML_OPERATION error between setup and non-setup objects
         User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
@@ -520,13 +511,20 @@ public class RI_AscendCheckoutEmailChain_TEST {
     }
 
     /**
-     * @description Tests handling when finance contact is missing.
+     * @description Tests handling when email template is missing.
      *              Verifies graceful handling when required components are missing.
      */
     @IsTest
-    static void missingFinanceContactTest() {
-        Contact financeContact = [SELECT Id FROM Contact WHERE Email = :FINANCE_TEAM_EMAIL LIMIT 1];
-        delete financeContact;
+    static void missingEmailTemplateTest() {
+        // Deactivate the email template to simulate it being missing
+        EmailTemplate template = [
+            SELECT Id, IsActive
+            FROM EmailTemplate
+            WHERE DeveloperName = :TEMPLATE_INITIATED
+            LIMIT 1
+        ];
+        template.IsActive = false;
+        update template;
 
         AcctSeed__Billing__c billing = [
             SELECT Id, VRAS__Policy__c, Ascend_First_Email_Sent__c
@@ -546,8 +544,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         System.assertEquals(
             false,
             updatedBilling.Ascend_First_Email_Sent__c,
-            'Expecting first email flag to remain false with missing contact.'
+            'Expecting first email flag to remain false with missing email template.'
         );
+
+        // Reactivate template for other tests
+        template.IsActive = true;
+        update template;
     }
 
     /**
