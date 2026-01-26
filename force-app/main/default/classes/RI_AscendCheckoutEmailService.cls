@@ -6,7 +6,7 @@
  */
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_AscendCheckoutEmailService {
-    private static final String FINANCE_TEAM_EMAIL = 'agencyfinance@renegadeinsurance.com';
+    private static final String FINANCE_TEAM_EMAIL = 'agency_finance@renegadeinsurance.com';
     private static final String SENDER_EMAIL = 'donotreply@renegadeinsurance.com';
     private static final String TEMPLATE_INITIATED = 'Ascend_Checkout_Task_Created';
     private static final String TEMPLATE_COMPLETED = 'Ascend_Checkout_Completed_Policy';
