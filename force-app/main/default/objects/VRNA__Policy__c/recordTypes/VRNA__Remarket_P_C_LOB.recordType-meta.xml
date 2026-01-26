@@ -1753,10 +1753,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Nic Schwarz</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Pari Business Group</fullName>
             <default>false</default>
         </values>
@@ -1810,6 +1806,10 @@
         </values>
         <values>
             <fullName>Windi Attales</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wisco Insurance Group LLC</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -2644,6 +2644,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Church/Religious Organization</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Commercial Articles</fullName>
             <default>false</default>
         </values>
@@ -3091,10 +3095,6 @@
         </values>
         <values>
             <fullName>Not Written %28Not Sold%29</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Flat Cancelled</fullName>
             <default>false</default>
         </values>
         <values>

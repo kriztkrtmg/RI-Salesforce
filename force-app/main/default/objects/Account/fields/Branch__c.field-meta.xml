@@ -189,11 +189,6 @@
                 <label>Morning Star Insurance Agency</label>
             </value>
             <value>
-                <fullName>Nic Schwarz</fullName>
-                <default>false</default>
-                <label>Nic Schwarz</label>
-            </value>
-            <value>
                 <fullName>Pari Business Group</fullName>
                 <default>false</default>
                 <label>Pari Business Group</label>
@@ -262,6 +257,11 @@
                 <fullName>Windi Attales</fullName>
                 <default>false</default>
                 <label>Windi Attales</label>
+            </value>
+            <value>
+                <fullName>Wisco Insurance Group LLC</fullName>
+                <default>false</default>
+                <label>Wisco Insurance Group LLC</label>
             </value>
         </valueSetDefinition>
         <!-- Renegade Insurance -->
@@ -417,10 +417,6 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>Nic Schwarz</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Pari Business Group</valueName>
         </valueSettings>
         <valueSettings>
@@ -458,6 +454,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Windi Attales</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Wisco Insurance Group LLC</valueName>
         </valueSettings>
 
         <!-- Renegade Insurance LLC -->

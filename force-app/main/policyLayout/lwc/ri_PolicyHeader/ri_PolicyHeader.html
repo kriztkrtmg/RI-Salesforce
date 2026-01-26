@@ -318,7 +318,7 @@
                     </div>
                 </div>
                 <div class="detail-item">
-                    <div class="detail-label">Policy Type</div>
+                    <div class="detail-label">Record Type</div>
                     <div class="detail-value">{recordType}</div>
                 </div>
                 <div class="detail-item">
@@ -437,9 +437,9 @@
     </c-popup-modal>
 
     <!-- Email Modal -->
-    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="medium">
+    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="large">
         <div class="slds-p-around_medium">
-            <c-ri_-send-email record-id={accountId} embedded-mode="true"></c-ri_-send-email>
+            <c-ri_-send-email record-id={recordId} embedded-mode="true" oncloseparentmodal={handleCloseEmailModal}></c-ri_-send-email>
         </div>
     </c-popup-modal>
 
@@ -517,7 +517,7 @@
                     </template>
                 </p>
             </div>
-            <c-ri_renewal-preparation-form record-id={recordId}
+            <c-ri_renewal-preparation-form row-id={recordId}
                 onclose={handleCloseRenewalPrepFormModal}></c-ri_renewal-preparation-form>
         </div>
     </c-popup-modal>

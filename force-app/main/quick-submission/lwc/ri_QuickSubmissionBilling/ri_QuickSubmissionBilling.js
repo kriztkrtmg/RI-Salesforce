@@ -582,11 +582,11 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('detailedOperationsDescription', 'Detailed Operations Description is required');
         }
 
-        if (this.show300KPersonalLiability && this.localFormData.offered300KPersonalLiabilityLimit === '') {
-            isValid = false;
-            missingFields.push('Offered 300K Personal Liability Limit');
-            this.showErrorMessage('offered300KPersonalLiabilityLimit', 'Offered 300K Personal Liability Limit is required');
-        }
+        // if (this.show300KPersonalLiability && this.localFormData.offered300KPersonalLiabilityLimit === '') {
+        //     isValid = false;
+        //     missingFields.push('Offered 300K Personal Liability Limit');
+        //     this.showErrorMessage('offered300KPersonalLiabilityLimit', 'Offered 300K Personal Liability Limit is required');
+        // }
 
         if (this.showInsuredPrefer100K && this.localFormData.insuredPrefer100KOrCarrierLimit === '') {
             isValid = false;
