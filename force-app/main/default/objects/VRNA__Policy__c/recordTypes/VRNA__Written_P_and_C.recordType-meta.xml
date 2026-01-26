@@ -1756,6 +1756,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Hithkari, Inc</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Insurance Eagle, LLC</fullName>
             <default>false</default>
         </values>
@@ -1805,10 +1809,6 @@
         </values>
         <values>
             <fullName>Morning Star Insurance Agency</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Wisco Insurance Group LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1865,6 +1865,10 @@
         </values>
         <values>
             <fullName>Windi Attales</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wisco Insurance Group LLC</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -2696,6 +2700,10 @@
         </values>
         <values>
             <fullName>Business Owners</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Church/Religious Organization</fullName>
             <default>false</default>
         </values>
         <values>

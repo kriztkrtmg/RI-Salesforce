@@ -414,6 +414,13 @@ export default class EmailSender extends LightningElement {
                 this.showToast('Success', 'Email sent successfully!', 'success');
                 this.clearForm();
                 
+                // Post message to refresh activity timeline
+                window.postMessage({
+                    source: 'ri_email',
+                    action: 'refreshActivities',
+                    recordId: this.recordId
+                }, window.location.origin);
+                
                 // If embedded mode, close parent modal
                 if (this.embeddedMode) {
                     this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));

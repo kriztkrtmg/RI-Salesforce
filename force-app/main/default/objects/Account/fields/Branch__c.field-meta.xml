@@ -124,6 +124,11 @@
                 <label>HIG Insurance</label>
             </value>
             <value>
+                <fullName>Hithkari, Inc</fullName>
+                <default>false</default>
+                <label>Hithkari, Inc</label>
+            </value>
+            <value>
                 <fullName>Insurance Eagle, LLC</fullName>
                 <default>false</default>
                 <label>Insurance Eagle, LLC</label>
@@ -187,11 +192,6 @@
                 <fullName>Morning Star Insurance Agency</fullName>
                 <default>false</default>
                 <label>Morning Star Insurance Agency</label>
-            </value>
-            <value>
-                <fullName>Wisco Insurance Group LLC</fullName>
-                <default>false</default>
-                <label>Wisco Insurance Group LLC</label>
             </value>
             <value>
                 <fullName>Pari Business Group</fullName>
@@ -262,6 +262,11 @@
                 <fullName>Windi Attales</fullName>
                 <default>false</default>
                 <label>Windi Attales</label>
+            </value>
+            <value>
+                <fullName>Wisco Insurance Group LLC</fullName>
+                <default>false</default>
+                <label>Wisco Insurance Group LLC</label>
             </value>
         </valueSetDefinition>
         <!-- Renegade Insurance -->
@@ -393,6 +398,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Hithkari, Inc</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Insurance Eagle, LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -414,10 +423,6 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Moarefdoust Insurance Agency LLC</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>Wisco Insurance Group LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -458,6 +463,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Windi Attales</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Wisco Insurance Group LLC</valueName>
         </valueSettings>
 
         <!-- Renegade Insurance LLC -->
