@@ -66,6 +66,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>IsPrimaryContact__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>Department</field>
             </layoutItems>
             <layoutItems>
@@ -112,10 +116,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Description</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>IsPrimaryContact__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
