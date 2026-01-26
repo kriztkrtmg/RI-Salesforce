@@ -4,6 +4,9 @@
  * @author Ranjan Koirala
  */
 public with sharing class RI_AgentBioController {
+    /** @description Default maximum length of the bio */
+    private static final Integer DEFAULT_MAX_LENGTH = 500;
+
     /**
      * @description Request wrapper for Agent Bio operations. Used to pass parameters from LWC.
      */
@@ -59,6 +62,9 @@ public with sharing class RI_AgentBioController {
         /** @description Agent's tone */
         @AuraEnabled
         public String tone { get; set; }
+        /** @description Agent's maximum length */
+        @AuraEnabled
+        public Integer maxLength { get; set; }
     }
 
     /**
@@ -198,6 +204,7 @@ public with sharing class RI_AgentBioController {
             .withMarketingNiche(request.marketingNiche)
             .withBioToImprove(request.bioToImprove)
             .withTone(request.tone)
+            .withMaxLength(DEFAULT_MAX_LENGTH)
             .buildWithValidation();
     }
 }

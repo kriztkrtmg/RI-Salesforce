@@ -23,6 +23,7 @@ public without sharing class RI_AgentBioPayloadBuilder {
     private String marketingNiche;
     private String bioToImprove;
     private String tone;
+    private Integer maxLength;
 
     /**
      * @description Creates a new builder instance with all fields unset.
@@ -206,6 +207,16 @@ public without sharing class RI_AgentBioPayloadBuilder {
     }
 
     /**
+     * @description Sets the maximum length of the bio.
+     * @param val The maximum length of the bio.
+     * @return RI_AgentBioPayloadBuilder This builder instance for method chaining.
+     */
+    public RI_AgentBioPayloadBuilder withMaxLength(Integer val) {
+        this.maxLength = val;
+        return this;
+    }
+
+    /**
      * @description Resets all builder fields to null, allowing reuse of the builder instance.
      * @return RI_AgentBioPayloadBuilder This builder instance for method chaining.
      */
@@ -227,6 +238,7 @@ public without sharing class RI_AgentBioPayloadBuilder {
         this.marketingNiche = null;
         this.bioToImprove = null;
         this.tone = null;
+        this.maxLength = null;
         return this;
     }
 
@@ -278,6 +290,7 @@ public without sharing class RI_AgentBioPayloadBuilder {
         payload.marketingNiche = this.marketingNiche;
         payload.bioToImprove = this.bioToImprove;
         payload.tone = this.tone;
+        payload.maxLength = this.maxLength;
         return payload;
     }
 

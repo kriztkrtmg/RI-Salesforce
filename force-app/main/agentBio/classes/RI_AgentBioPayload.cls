@@ -59,6 +59,9 @@ public with sharing class RI_AgentBioPayload {
     /** @description Desired tone for the bio (e.g., "professional", "friendly", "authoritative"). */
     public String tone { get; set; }
 
+    /** @description Maximum length of the bio. */
+    public Integer maxLength { get; set; }
+
     /**
      * @description Default no-argument constructor.
      *              Use RI_AgentBioPayloadBuilder for fluent construction with validation.
