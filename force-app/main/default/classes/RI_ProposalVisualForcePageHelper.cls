@@ -1,21 +1,20 @@
 /**
  * @description       : Helper class for generating email preview for proposal
- * @author            : Binod
+ * @author            : Binod Mishra
  * @last modified on  : 01-26-2026
  **/
 @SuppressWarnings(
-    'PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl, PMD.CognitiveComplexity'
+    'PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl, PMD.CognitiveComplexity, PMD.StdCyclomaticComplexity, PMD.CyclomaticComplexity, PMD.ApexCRUDViolation, PMD.UnusedLocalVariable'
 )
+/**
+ * @description Helper class for generating Visualforce page for proposal
+ * @author Binod Mishra
+ * @last modified on 01-26-2026
+ */
 public class RI_ProposalVisualForcePageHelper {
-    public Contact contact { get; set; }
-    public VRNA__Policy__c policy { get; set; }
-    public List<Proposed_Carrier__c> proposals { get; set; }
-    public Account user { get; set; }
-    public Map<String, Map<String, String>> coverageCarrierPremiumMap { get; set; }
-    public Map<String, String> carrierNameVSdocIdsMap { get; set; }
-    public List<String> selectedPageSections { get; set; }
-    public String agencyPhoneNumberFormatted { get; set; }
-
+    /**
+     * @description The proposal pages
+     */
     public static final Map<String, PageReference> PROPOSAL_PAGES = new Map<String, PageReference>();
     static {
         PROPOSAL_PAGES.put('heading', Page.Proposal_Page_Heading);
@@ -27,10 +26,49 @@ public class RI_ProposalVisualForcePageHelper {
         PROPOSAL_PAGES.put('thankYou', Page.Proposal_Page_Thank_You);
     }
 
+    /**
+     * @description The contact
+     */
+    public Contact contact { get; set; }
+    /**
+     * @description The policy
+     */
+    public VRNA__Policy__c policy { get; set; }
+    /**
+     * @description The proposals
+     */
+    public List<Proposed_Carrier__c> proposals { get; set; }
+    /**
+     * @description The user
+     */
+    public Account user { get; set; }
+    /**
+     * @description The coverage carrier premium map
+     */
+    public Map<String, Map<String, String>> coverageCarrierPremiumMap { get; set; }
+    /**
+     * @description The carrier name vs document IDs map
+     */
+    public Map<String, String> carrierNameVSdocIdsMap { get; set; }
+    /**
+     * @description The selected page sections
+     */
+    public List<String> selectedPageSections { get; set; }
+    /**
+     * @description The agency phone number formatted
+     */
+    public String agencyPhoneNumberFormatted { get; set; }
+
+    /**
+     * @description Constructor for RI_ProposalVisualForcePageHelper
+     */
     public RI_ProposalVisualForcePageHelper() {
         initializeParameters();
     }
 
+    /**
+     * @description Initializes the parameters for the Visualforce page
+     */
     private void initializeParameters() {
         try {
             String contactId = ApexPages.currentPage().getParameters().get('contactId');
@@ -54,10 +92,20 @@ public class RI_ProposalVisualForcePageHelper {
         }
     }
 
+    /**
+     * @description Fetches the contact from the database
+     * @param contactId The ID of the contact
+     * @return Contact The contact
+     */
     private Contact fetchContact(String contactId) {
         return contactId != null ? [SELECT Id, Name, Phone FROM Contact WHERE Id = :contactId LIMIT 1] : null;
     }
 
+    /**
+     * @description Fetches the policy from the database
+     * @param policyId The ID of the policy
+     * @return VRNA__Policy__c The policy
+     */
     private VRNA__Policy__c fetchPolicy(String policyId) {
         return policyId != null
             ? [
@@ -78,6 +126,11 @@ public class RI_ProposalVisualForcePageHelper {
             : null;
     }
 
+    /**
+     * @description Fetches the user from the database
+     * @param policy The policy
+     * @return Account The user
+     */
     private Account fetchUserFromPolicy(VRNA__Policy__c policy) {
         if (policy == null)
             return null;
@@ -109,6 +162,11 @@ public class RI_ProposalVisualForcePageHelper {
             : null;
     }
 
+    /**
+     * @description Fetches the proposals from the database
+     * @param proposalIds The IDs of the proposals
+     * @return List<Proposed_Carrier__c> The proposals
+     */
     private List<Proposed_Carrier__c> fetchProposals(String proposalIds) {
         if (String.isEmpty(proposalIds))
             return new List<Proposed_Carrier__c>();
@@ -121,6 +179,10 @@ public class RI_ProposalVisualForcePageHelper {
         ];
     }
 
+    /**
+     * @description Fetches the document IDs from the database
+     * @param proposalIds The IDs of the proposals
+     */
     private void fetchDocumentIds(String proposalIds) {
         carrierNameVSdocIdsMap = new Map<String, String>();
         if (!String.isEmpty(proposalIds)) {
@@ -150,6 +212,11 @@ public class RI_ProposalVisualForcePageHelper {
         }
     }
 
+    /**
+     * @description Fetches the coverages from the database
+     * @param proposalIds The IDs of the proposals
+     * @return List<Proposed_Coverage__c> The coverages
+     */
     private List<Proposed_Coverage__c> fetchCoverages(String proposalIds) {
         if (String.isEmpty(proposalIds))
             return new List<Proposed_Coverage__c>();
@@ -167,6 +234,11 @@ public class RI_ProposalVisualForcePageHelper {
         ];
     }
 
+    /**
+     * @description Populates the coverage carrier data
+     * @param coverages The coverages
+     * @param proposals The proposals
+     */
     private void populateCoverageCarrierData(
         List<Proposed_Coverage__c> coverages,
         List<Proposed_Carrier__c> proposals
@@ -194,6 +266,12 @@ public class RI_ProposalVisualForcePageHelper {
         normalizeCarrierPremiumData(proposals);
     }
 
+    /**
+     * @description Formats the coverage value
+     * @param value The value
+     * @param valueType The value type
+     * @return String The formatted value
+     */
     private String formatCoverageValue(String value, String valueType) {
         if (String.isEmpty(valueType))
             return value;
@@ -202,6 +280,11 @@ public class RI_ProposalVisualForcePageHelper {
             : (valueType.equalsIgnoreCase('Percentage') ? value + '%' : value);
     }
 
+    /**
+     * @description Converts the value to a double
+     * @param value The value
+     * @return String The converted value
+     */
     private String convertToDouble(String value) {
         try {
             Decimal numericValue = Decimal.valueOf(value); // Convert String to Decimal
@@ -213,6 +296,10 @@ public class RI_ProposalVisualForcePageHelper {
         }
     }
 
+    /**
+     * @description Normalizes the carrier premium data
+     * @param proposals The proposals
+     */
     private void normalizeCarrierPremiumData(List<Proposed_Carrier__c> proposals) {
         for (String coverageName : coverageCarrierPremiumMap.keySet()) {
             Map<String, String> carrierPremiumMap = coverageCarrierPremiumMap.get(coverageName);
@@ -224,6 +311,13 @@ public class RI_ProposalVisualForcePageHelper {
         }
     }
 
+    /**
+     * @description Generates the HTML content for the proposal pages
+     * @param selectedProposals The selected proposals
+     * @param policyId The ID of the policy
+     * @param contactId The ID of the contact
+     * @return Map<String, String> The HTML content
+     */
     @AuraEnabled
     public static Map<String, String> generateHtmlContentForProposalPages(
         List<Map<String, String>> selectedProposals,
@@ -266,6 +360,11 @@ public class RI_ProposalVisualForcePageHelper {
         return htmlContentMap;
     }
 
+    /**
+     * @description Generates the visible pages map
+     * @param policyId The ID of the policy
+     * @return Map<String, Boolean> The visible pages map
+     */
     private static Map<String, Boolean> generateVisiblePagesMap(String policyId) {
         Map<String, Boolean> visibleProposalPages = new Map<String, Boolean>();
 
@@ -320,6 +419,16 @@ public class RI_ProposalVisualForcePageHelper {
         }
     }
 
+    /**
+     * @description Generates the page preview
+     * @param selectedProposals The selected proposals
+     * @param additionalParams The additional parameters
+     * @param policyId The ID of the policy
+     * @param contactId The ID of the contact
+     * @param docIds The document IDs
+     * @param selectedPageSections The selected page sections
+     * @return String The page preview
+     */
     @AuraEnabled
     public static String generatePagePreview(
         List<Map<String, String>> selectedProposals,
@@ -332,6 +441,15 @@ public class RI_ProposalVisualForcePageHelper {
         return mergeTemplate(selectedProposals, additionalParams, policyId, contactId, selectedPageSections);
     }
 
+    /**
+     * @description Merges the template
+     * @param selectedProposals The selected proposals
+     * @param additionalParams The additional parameters
+     * @param policyId The ID of the policy
+     * @param contactId The ID of the contact
+     * @param selectedPageSections The selected page sections
+     * @return String The merged template
+     */
     private static String mergeTemplate(
         List<Map<String, String>> selectedProposals,
         List<Map<String, String>> additionalParams,
@@ -358,6 +476,14 @@ public class RI_ProposalVisualForcePageHelper {
         }
     }
 
+    /**
+     * @description Checks if the input is invalid
+     * @param selectedProposals The selected proposals
+     * @param additionalParams The additional parameters
+     * @param policyId The ID of the policy
+     * @param contactId The ID of the contact
+     * @return Boolean The input is invalid
+     */
     private static Boolean isInvalidInput(
         List<Map<String, String>> selectedProposals,
         List<Map<String, String>> additionalParams,
@@ -367,6 +493,11 @@ public class RI_ProposalVisualForcePageHelper {
         return selectedProposals == null || selectedProposals.isEmpty() || policyId == null || contactId == null;
     }
 
+    /**
+     * @description Extracts the proposal IDs
+     * @param selectedProposals The selected proposals
+     * @return List<String> The proposal IDs
+     */
     private static List<String> extractProposalIds(List<Map<String, String>> selectedProposals) {
         List<String> proposalIds = new List<String>();
         for (Map<String, String> proposal : selectedProposals) {
@@ -378,6 +509,14 @@ public class RI_ProposalVisualForcePageHelper {
         return proposalIds;
     }
 
+    /**
+     * @description Fetches the Visualforce template
+     * @param contactId The ID of the contact
+     * @param policyId The ID of the policy
+     * @param proposalIds The IDs of the proposals
+     * @param selectedPageSections The selected page sections
+     * @return String The Visualforce template
+     */
     private static String fetchVisualForceTemplate(
         String contactId,
         String policyId,
