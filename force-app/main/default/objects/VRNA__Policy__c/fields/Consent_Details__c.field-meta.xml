@@ -3,7 +3,7 @@
     <fullName>Consent_Details__c</fullName>
     <externalId>false</externalId>
     <label>Consent Details</label>
-    <length>32768</length>
+    <length>2000</length>
     <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
