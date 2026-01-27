@@ -108,7 +108,7 @@ public with sharing class RI_ActivityTimelineController {
                     Owner.Name,
                     Owner.Id
                 FROM Task
-                WHERE WhatId IN :policyIds
+                WHERE WhatId IN :policyIds AND (NOT Subject LIKE 'Email: %')
                 ORDER BY ActivityDate DESC
             ];
             // Process Tasks
