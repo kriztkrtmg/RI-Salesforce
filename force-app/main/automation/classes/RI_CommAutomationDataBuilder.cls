@@ -197,7 +197,7 @@ public with sharing class RI_CommAutomationDataBuilder {
         String query =
             'SELECT ' +
             fieldList +
-            ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, CreatedDate DESC';
+            ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, IsPrimaryContact__c DESC NULLS LAST, CreatedDate DESC';
 
         Logger.info('buildAccountContactsMap: Executing query: ' + query);
 

@@ -127,7 +127,9 @@ public with sharing class RI_CommAutomationRecipientBuilder {
      * @return String The SOQL query string
      */
     private static String buildContactQuery(String fieldList, Set<Id> contactIds) {
-        return 'SELECT ' + fieldList + ' FROM Contact WHERE Id IN :contactIds WITH SECURITY_ENFORCED';
+        return 'SELECT ' +
+            fieldList +
+            ' FROM Contact WHERE Id IN :contactIds WITH SECURITY_ENFORCED ORDER BY IsPrimaryContact__c DESC NULLS LAST, CreatedDate DESC';
     }
 
     /**

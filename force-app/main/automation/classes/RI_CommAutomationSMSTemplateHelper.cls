@@ -306,11 +306,13 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
         // Build dynamic query with all fields from field definitions
         // Note: Field names come from schema metadata, not user input
         List<String> queryFields = new List<String>(fieldNames);
+
+        // Get contact - ordered by IsPrimaryContact__c DESC so primary contact comes first
         String query =
             'SELECT ' +
             String.join(queryFields, ', ') +
             ' FROM Contact WHERE AccountId = :accountId AND Email != NULL ' +
-            'ORDER BY CreatedDate DESC LIMIT 1';
+            'ORDER BY IsPrimaryContact__c DESC NULLS LAST, CreatedDate DESC LIMIT 1';
 
         List<Contact> contacts = Database.query(query);
         return contacts.isEmpty() ? null : contacts[0];

@@ -165,7 +165,7 @@ public without sharing class RI_DocumentReminderService {
     }
 
     /**
-     * @description Get contact for policy - latest created contact with email matching account email
+     * @description Get contact for policy - primary contact first, then latest created contact
      * @param policyId Policy ID
      * @return Contact or null
      */
@@ -188,12 +188,12 @@ public without sharing class RI_DocumentReminderService {
                 return null;
             }
 
-            // Get latest created contact with matching email
+            // Get contact - ordered by IsPrimaryContact__c DESC so primary contact comes first
             List<Contact> contacts = [
                 SELECT Id, Email, AccountId
                 FROM Contact
                 WHERE AccountId = :policy.VRNA__Account__c
-                ORDER BY CreatedDate DESC
+                ORDER BY IsPrimaryContact__c DESC NULLS LAST, CreatedDate DESC
                 LIMIT 1
             ];
 

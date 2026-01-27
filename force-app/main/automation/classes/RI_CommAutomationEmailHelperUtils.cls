@@ -64,6 +64,7 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
         switch on targetObject {
             when 'Account' {
                 List<Contact> contacts = accountContactsMap.get(targetRecord.Id);
+                // Contacts are ordered by IsPrimaryContact__c DESC, so first contact is primary if exists
                 if (contacts != null && !contacts.isEmpty() && contacts[0].Email != null) {
                     return contacts[0].Id;
                 }
@@ -76,14 +77,12 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
             }
             when 'VRNA__Policy__c' {
                 Id accountId = (Id) targetRecord.get('VRNA__Account__c');
-                if (
-                    accountId != null &&
-                    accountContactsMap.containsKey(accountId) &&
-                    accountContactsMap.get(accountId) != null &&
-                    accountContactsMap.get(accountId).size() > 0 &&
-                    String.isNotBlank(accountContactsMap.get(accountId)[0].Email)
-                ) {
-                    return accountContactsMap.get(accountId)[0].Id;
+                if (accountId != null && accountContactsMap.containsKey(accountId)) {
+                    List<Contact> contacts = accountContactsMap.get(accountId);
+                    // Contacts are ordered by IsPrimaryContact__c DESC, so first contact is primary if exists
+                    if (contacts != null && !contacts.isEmpty() && String.isNotBlank(contacts[0].Email)) {
+                        return contacts[0].Id;
+                    }
                 }
             }
         }

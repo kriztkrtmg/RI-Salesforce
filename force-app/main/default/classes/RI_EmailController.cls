@@ -133,7 +133,7 @@ public with sharing class RI_EmailController {
         switch on recordType {
             when 'VRNA__Policy__c' {
                 return [
-                    SELECT Id, Name, Email
+                    SELECT Id, Name, Email, IsPrimaryContact__c
                     FROM Contact
                     WHERE
                         Email != NULL
@@ -142,16 +142,31 @@ public with sharing class RI_EmailController {
                             FROM VRNA__Policy__c
                             WHERE Id = :recordId AND VRNA__Account__c != NULL
                         )
+                    ORDER BY IsPrimaryContact__c DESC NULLS LAST, CreatedDate DESC
                 ];
             }
             when 'Account' {
-                return [SELECT Id, Name, Email FROM Contact WHERE AccountId = :recordId AND Email != NULL];
+                return [
+                    SELECT Id, Name, Email, IsPrimaryContact__c
+                    FROM Contact
+                    WHERE AccountId = :recordId AND Email != NULL
+                    ORDER BY IsPrimaryContact__c DESC NULLS LAST, CreatedDate DESC
+                ];
             }
             when 'Contact' {
-                return [SELECT Id, Name, Email FROM Contact WHERE Id = :recordId AND Email != NULL];
+                return [
+                    SELECT Id, Name, Email, IsPrimaryContact__c
+                    FROM Contact
+                    WHERE Id = :recordId AND Email != NULL
+                ];
             }
             when 'Partner__c' {
-                return [SELECT Id, Name, Email FROM Contact WHERE Partner_ID__c = :recordId AND Email != NULL];
+                return [
+                    SELECT Id, Name, Email, IsPrimaryContact__c
+                    FROM Contact
+                    WHERE Partner_ID__c = :recordId AND Email != NULL
+                    ORDER BY IsPrimaryContact__c DESC NULLS LAST, CreatedDate DESC
+                ];
             }
             when 'VRNA__Change_Request_Endorsement__c' {
                 return RI_EmailControllerUtils.getContactsForPolicyChangeEndorsement(recordId);

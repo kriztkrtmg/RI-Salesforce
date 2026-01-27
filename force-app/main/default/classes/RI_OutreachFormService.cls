@@ -86,7 +86,6 @@ public with sharing class RI_OutreachFormService {
     @AuraEnabled
     public static void createOutreach(String productType, String insuranceType, Id policyId) {
         VRNA__Policy__c policy;
-        List<Contact> accountContacts = new List<Contact>();
 
         // Fetches Policy + Account data in one SOQL
         policy = [
@@ -95,11 +94,13 @@ public with sharing class RI_OutreachFormService {
             WHERE Id = :policyId
             LIMIT 1
         ];
-        accountContacts = [
+
+        // Get contact - ordered by IsPrimaryContact__c DESC so primary contact comes first
+        List<Contact> accountContacts = [
             SELECT Id, Email
             FROM Contact
             WHERE AccountId = :policy.VRNA__Account__c
-            ORDER BY CreatedDate DESC
+            ORDER BY IsPrimaryContact__c DESC NULLS LAST, CreatedDate DESC
             LIMIT 1
         ];
 
@@ -111,7 +112,7 @@ public with sharing class RI_OutreachFormService {
         newOutreach.Insurance_Type__c = insuranceType;
         newOutreach.FlowType__c = 'OUTREACH';
 
-        // If there are contacts, associate the first one
+        // If there's a contact, associate it
         if (!accountContacts.isEmpty()) {
             newOutreach.Contact__c = accountContacts[0].Id;
         }
@@ -132,26 +133,27 @@ public with sharing class RI_OutreachFormService {
      */
     @AuraEnabled(cacheable=true)
     public static String getLatestContactEmail(Id accountId) {
+        // Get contact - ordered by IsPrimaryContact__c DESC so primary contact comes first
         List<Contact> contacts = [
             SELECT Email
             FROM Contact
             WHERE AccountId = :accountId AND Email != NULL
-            ORDER BY LastModifiedDate DESC, Id DESC
+            ORDER BY IsPrimaryContact__c DESC NULLS LAST, LastModifiedDate DESC, Id DESC
             LIMIT 1
         ];
-        Contact latestContact = contacts.isEmpty() ? null : contacts[0];
-        if (latestContact != null && String.isNotBlank(latestContact.Email)) {
-            return latestContact.Email;
-        } else {
-            // get the Account's email
-            Account account = [
-                SELECT VRNA__Email__c
-                FROM Account
-                WHERE Id = :accountId
-                LIMIT 1
-            ];
 
-            return account.VRNA__Email__c;
+        if (!contacts.isEmpty() && String.isNotBlank(contacts[0].Email)) {
+            return contacts[0].Email;
         }
+
+        // Fallback to Account's email
+        Account account = [
+            SELECT VRNA__Email__c
+            FROM Account
+            WHERE Id = :accountId
+            LIMIT 1
+        ];
+
+        return account.VRNA__Email__c;
     }
 }

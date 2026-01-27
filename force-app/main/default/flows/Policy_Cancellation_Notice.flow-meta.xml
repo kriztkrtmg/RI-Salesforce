@@ -345,7 +345,7 @@ TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp;
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contact</object>
-        <sortField>CreatedDate</sortField>
+        <sortField>IsPrimaryContact__c</sortField>
         <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>

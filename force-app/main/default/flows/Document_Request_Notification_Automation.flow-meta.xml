@@ -131,7 +131,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>Get_Related_Contact_Record.Id</elementReference>
+                <elementReference>SelectedContactId</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -246,7 +246,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>Get_Related_Contact_Record.Id</elementReference>
+                <elementReference>SelectedContactId</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -358,7 +358,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Related_Contact_Record</leftValueReference>
+                <leftValueReference>SelectedContactId</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -394,7 +394,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Related_Contact_Record</leftValueReference>
+                <leftValueReference>SelectedContactId</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -673,7 +673,46 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Requested_or_Uploaded</targetReference>
+            <targetReference>Check_Primary_Contact_Found</targetReference>
+        </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Add_Log_Entry_Action</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Related_Policy.VRNA__Account__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Email</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsPrimaryContact__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Fallback_Contact_Record</name>
+        <label>Get Fallback Contact Record</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_Fallback_Contact_Id</targetReference>
         </connector>
         <faultConnector>
             <isGoTo>true</isGoTo>
@@ -700,6 +739,63 @@
         <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <decisions>
+        <name>Check_Primary_Contact_Found</name>
+        <label>Check Primary Contact Found</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Fallback_Contact_Record</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Primary Contact</defaultConnectorLabel>
+        <rules>
+            <name>Primary_Contact_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Related_Contact_Record</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Primary_Contact_Id</targetReference>
+            </connector>
+            <label>Primary Contact Found</label>
+        </rules>
+    </decisions>
+    <assignments>
+        <name>Assign_Primary_Contact_Id</name>
+        <label>Assign Primary Contact Id</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>SelectedContactId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>SelectedContactId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Requested_or_Uploaded</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Fallback_Contact_Id</name>
+        <label>Assign Fallback Contact Id</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>SelectedContactId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Fallback_Contact_Record.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Requested_or_Uploaded</targetReference>
+        </connector>
+    </assignments>
     <recordLookups>
         <name>Get_Related_Policy</name>
         <label>Get Related Policy</label>
@@ -839,6 +935,13 @@
         <name>recipientIds</name>
         <dataType>String</dataType>
         <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>SelectedContactId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
     </variables>

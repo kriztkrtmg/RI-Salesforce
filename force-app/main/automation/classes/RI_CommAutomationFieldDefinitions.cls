@@ -128,6 +128,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'Name' => 'Full Name',
         'HomePhone' => 'Home Phone',
         'Id' => 'ID',
+        'IsPrimaryContact__c' => 'Is Primary Contact',
         'LastName' => 'Last Name',
         'MailingCity' => 'Mailing City',
         'MailingCountry' => 'Mailing Country',

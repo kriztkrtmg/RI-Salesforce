@@ -187,9 +187,10 @@ public with sharing class RI_EmailControllerUtils {
 
         if (policyChange != null) {
             return [
-                SELECT Id, Name, Email
+                SELECT Id, Name, Email, IsPrimaryContact__c
                 FROM Contact
                 WHERE AccountId = :policyChange.VRNA__Policy__r.VRNA__Account__c AND Email != NULL
+                ORDER BY IsPrimaryContact__c DESC NULLS LAST, CreatedDate DESC
             ];
         }
         return new List<Contact>();
