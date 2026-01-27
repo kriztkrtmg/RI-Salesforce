@@ -88,6 +88,7 @@ public with sharing class RI_Policy {
             RI_PolicyUpdateHelper.updateParentPackageIdOnChildPolicies(current);
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, null);
             RI_PolicyUpdateHelper.updateRiskAddress(current);
+            RI_PolicyUpdateHelper.populateConsentDetails(current);
         }
     }
 

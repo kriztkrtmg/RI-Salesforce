@@ -124,6 +124,11 @@
                 <label>HIG Insurance</label>
             </value>
             <value>
+                <fullName>Hithkari, Inc</fullName>
+                <default>false</default>
+                <label>Hithkari, Inc</label>
+            </value>
+            <value>
                 <fullName>Insurance Eagle, LLC</fullName>
                 <default>false</default>
                 <label>Insurance Eagle, LLC</label>
@@ -390,6 +395,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>HIG Advisors LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Hithkari, Inc</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
