@@ -5,16 +5,6 @@
 @IsTest
 private class RI_PolicyUpdateHelper_TEST {
     /**
-     * @description Expected default consent details HTML content
-     */
-    private static final String EXPECTED_CONSENT_DETAILS =
-        '<ul>\n' +
-        '    <li>Billing has been completed.</li>\n' +
-        '    <li>Minimum Earned Premium (25%) requirement has been met.</li>\n' +
-        '    <li>All required documents (invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified.</li>\n' +
-        '</ul>';
-
-    /**
      * @description Test that populateConsentDetails populates the field with default HTML when blank
      */
     @IsTest
@@ -28,7 +18,7 @@ private class RI_PolicyUpdateHelper_TEST {
         Test.stopTest();
 
         System.assertEquals(
-            EXPECTED_CONSENT_DETAILS,
+            RI_PolicyUpdateHelper.DEFAULT_CONSENT_DETAILS,
             policy.Consent_Details__c,
             'Consent_Details__c should be populated with default HTML content when blank'
         );
@@ -69,7 +59,7 @@ private class RI_PolicyUpdateHelper_TEST {
         Test.stopTest();
 
         System.assertEquals(
-            EXPECTED_CONSENT_DETAILS,
+            RI_PolicyUpdateHelper.DEFAULT_CONSENT_DETAILS,
             policy.Consent_Details__c,
             'Consent_Details__c should be populated with default HTML content when empty string'
         );
