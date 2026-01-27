@@ -29,6 +29,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
     @api policy;
     @api isInModal = false;
+    @api hasBillingRecord = false; // Set to true if billing record already exists for this policy
 
     agencyBilledMessage = 'This policy has Agency billing and an Annual billing frequency. Make sure to use the Insert Billing option later to complete the submission.';
 
@@ -175,6 +176,10 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     }
 
     get shouldShowAgencyBilledMessage() {
+        // Don't show message if billing record already exists
+        if (this.hasBillingRecord) {
+            return false;
+        }
         return this.localFormData.billingType === 'Agency' && this.localFormData.billingFrequency === 'Annual';
     }
 
