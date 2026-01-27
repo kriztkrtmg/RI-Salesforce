@@ -477,7 +477,10 @@
         <name>DocumentRequestedEmailTemplate</name>
         <dataType>String</dataType>
         <expression>IF(
-    BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Prospective&quot;),
+    OR(
+        BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Prospective&quot;),
+        BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Written&quot;)
+    ),
     &quot;Document_Request_Notification_NB&quot;,
     IF(
         BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Remarket&quot;),
@@ -490,7 +493,10 @@
         <name>DocumentUploadedEmailTemplateAgent</name>
         <dataType>String</dataType>
         <expression>IF(
-    BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Prospective&quot;),
+    OR(
+        BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Prospective&quot;),
+        BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Written&quot;)
+    ),
     &quot;Document_Completion_Notif_Agent_NB&quot;,
     IF(
         BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Remarket&quot;),
@@ -503,7 +509,10 @@
         <name>DocumentUploadedEmailTemplateCustomer</name>
         <dataType>String</dataType>
         <expression>IF(
-    BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Prospective&quot;),
+    OR(
+        BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Prospective&quot;),
+        BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Written&quot;)
+    ),
     &quot;Document_Completion_Notification_NB&quot;,
     IF(
         BEGINS({!Get_Related_Policy.RecordType.DeveloperName}, &quot;Remarket&quot;),
