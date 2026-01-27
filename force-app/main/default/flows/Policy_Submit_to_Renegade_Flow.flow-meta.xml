@@ -687,6 +687,12 @@
             <targetReference>Is_House_field_checked</targetReference>
         </connector>
         <inputAssignments>
+            <field>Submitted_By__c</field>
+            <value>
+                <elementReference>$User.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Submitted_Date__c</field>
             <value>
                 <elementReference>submitted_date</elementReference>
