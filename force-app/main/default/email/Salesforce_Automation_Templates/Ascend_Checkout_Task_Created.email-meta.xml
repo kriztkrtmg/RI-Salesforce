@@ -3,9 +3,9 @@
     <apiVersion>61.0</apiVersion>
     <available>true</available>
     <encodingKey>UTF-8</encodingKey>
-    <name>Ascend Checkout Task Created</name>
+    <name>Ascend Checkout Initiated</name>
     <style>none</style>
-    <subject>Ascend Checkout Task: {!Task.Subject} is Created</subject>
+    <subject>Ascend Checkout Initiated</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

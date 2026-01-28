@@ -85,8 +85,8 @@ private class RI_ActivityTimelineController_TEST {
             List<RI_ActivityWrapper> activities = RI_ActivityTimelineController.getActivities(testAccount.Id);
             Test.stopTest();
 
-            // Verify results
-            System.assertEquals(4, activities.size(), 'Should return 4 activities for the account');
+            // Verify results - 1 Task + 1 Event + 1 Email (auto-created email tasks are filtered out)
+            System.assertEquals(3, activities.size(), 'Should return 3 activities for the account');
 
             // Verify task
             Boolean foundTask = false;
@@ -134,8 +134,8 @@ private class RI_ActivityTimelineController_TEST {
             List<RI_ActivityWrapper> activities = RI_ActivityTimelineController.getActivities(testPolicy.Id);
             Test.stopTest();
 
-            // Verify results
-            System.assertEquals(4, activities.size(), 'Should return 4 activities for the policy');
+            // Verify results - 1 Task + 1 Event + 1 Email (auto-created email tasks are filtered out)
+            System.assertEquals(3, activities.size(), 'Should return 3 activities for the policy');
 
             // Verify task
             Boolean foundTask = false;
@@ -212,8 +212,8 @@ private class RI_ActivityTimelineController_TEST {
             List<RI_ActivityWrapper> activities = RI_ActivityTimelineController.getPriorPolicyActivities(testPolicy.Id);
             Test.stopTest();
 
-            // Verify results
-            System.assertEquals(4, activities.size(), 'Should return 4 activities for prior policies');
+            // Verify results - 1 Task + 1 Event + 1 Email (auto-created email tasks are filtered out)
+            System.assertEquals(3, activities.size(), 'Should return 3 activities for prior policies');
 
             // Verify task
             Boolean foundTask = false;

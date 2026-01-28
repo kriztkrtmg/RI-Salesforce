@@ -99,29 +99,8 @@ public with sharing class RI_ActivityWrapper {
         this.relatedToId = e.RelatedToId;
         this.fromName = e.FromName;
         this.toName = e.ToAddress;
-        switch on e.Status {
-            when '0' {
-                this.status = 'New';
-            }
-            when '1' {
-                this.status = 'Read';
-            }
-            when '2' {
-                this.status = 'Replied';
-            }
-            when '3' {
-                this.status = 'Sent';
-            }
-            when '4' {
-                this.status = 'Forwarded';
-            }
-            when '5' {
-                this.status = 'Draft';
-            }
-            when else {
-                this.status = 'Unknown';
-            }
-        }
+        // Use IsOpened to determine status since Status is always 'Sent' (3) for outbound emails
+        this.status = e.IsOpened ? 'Opened' : 'Sent';
     }
 
     /**
