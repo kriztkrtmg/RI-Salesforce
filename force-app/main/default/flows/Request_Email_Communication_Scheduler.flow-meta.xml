@@ -17,7 +17,7 @@
         </inputParameters>
         <nameSegment>RI_RequestGroupedEmailService</nameSegment>
     </actionCalls>
-    <apiVersion>66.0</apiVersion>
+    <apiVersion>65.0</apiVersion>
     <assignments>
         <name>Store_Qualified_Requests</name>
         <label>Store Qualified Requests</label>
