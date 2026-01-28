@@ -166,6 +166,9 @@
         <assignmentItems>
             <assignToReference>$Record.Binding_Consent_Provided__c</assignToReference>
             <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
         </assignmentItems>
         <connector>
             <targetReference>Is_Package_Parent_Policy</targetReference>
