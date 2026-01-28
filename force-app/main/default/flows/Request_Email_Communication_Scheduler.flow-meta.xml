@@ -201,9 +201,7 @@
             <targetReference>Get_Requests</targetReference>
         </connector>
         <schedule>
-            <dayOfMonthToRun>0</dayOfMonthToRun>
             <frequency>Daily</frequency>
-            <frequencyNumber>0</frequencyNumber>
             <startDate>2026-01-26</startDate>
             <startTime>07:31:00.000Z</startTime>
         </schedule>
