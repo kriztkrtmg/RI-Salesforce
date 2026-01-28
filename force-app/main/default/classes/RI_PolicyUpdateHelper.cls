@@ -4,6 +4,16 @@
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_PolicyUpdateHelper {
     /**
+     * @description Default consent details HTML content for binding consent
+     */
+    public static final String DEFAULT_CONSENT_DETAILS =
+        '<ul>\n' +
+        '    <li>Billing has been completed.</li>\n' +
+        '    <li>Minimum Earned Premium (25%) requirement has been met.</li>\n' +
+        '    <li>All required documents (invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified.</li>\n' +
+        '</ul>';
+
+    /**
      * @description Links child policies to their parent package policies based on relation ID.
      *
      * @param policyListNew List of newly inserted policies
@@ -142,6 +152,23 @@ public with sharing class RI_PolicyUpdateHelper {
         }
         if (String.isNotBlank(account.ShippingCountryCode) && policy.Risk_Address__CountryCode__s == null) {
             policy.Risk_Address__CountryCode__s = account.ShippingCountryCode;
+        }
+    }
+
+    /**
+     * @description Populates the Consent_Details__c field with default consent statements on policy insert.
+     *
+     * @param policies List of newly inserted policies
+     */
+    public static void populateConsentDetails(VRNA__Policy__c[] policies) {
+        if (policies == null || policies.isEmpty()) {
+            return;
+        }
+
+        for (VRNA__Policy__c policy : policies) {
+            if (String.isBlank(policy.Consent_Details__c)) {
+                policy.Consent_Details__c = DEFAULT_CONSENT_DETAILS;
+            }
         }
     }
 }
