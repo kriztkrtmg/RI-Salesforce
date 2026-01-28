@@ -170,7 +170,17 @@ public with sharing class RI_ActivityTimelineController {
         // Get Emails
         if (Schema.sObjectType.EmailMessage.isAccessible()) {
             List<EmailMessage> emails = [
-                SELECT Id, Subject, TextBody, MessageDate, Status, FromName, ToAddress, FromAddress, RelatedToId
+                SELECT
+                    Id,
+                    Subject,
+                    TextBody,
+                    MessageDate,
+                    Status,
+                    FromName,
+                    ToAddress,
+                    FromAddress,
+                    RelatedToId,
+                    IsOpened
                 FROM EmailMessage
                 WHERE RelatedToId IN :policyIds
                 ORDER BY MessageDate DESC
