@@ -1,0 +1,115 @@
+<template>
+    <template lwc:if={isAccountLoading}>
+        <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+    </template>
+
+    <template lwc:if={shouldRender}>
+        <template lwc:if={isEmbedded}>
+            <lightning-button
+                label={actionButtonLabel}
+                variant="brand"
+                onclick={handleOpenModal}
+                icon-name={buttonIcon}>
+            </lightning-button>
+        </template>
+
+        <template lwc:if={showModal}>
+            <div class="bio-modal-backdrop" onclick={handleCancel}></div>
+            <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading" class="bio-modal">
+                <div class="bio-modal-container">
+                    <header class="bio-modal-header">
+                        <h1 id="modal-heading" class="bio-modal-title">{titleLabel}</h1>
+                        <button class="bio-modal-close" onclick={handleCancel}>
+                            <lightning-icon icon-name="utility:close" alternative-text="Close" size="small"></lightning-icon>
+                        </button>
+                    </header>
+                    <div class="bio-modal-content">
+                        <template lwc:if={isLoading}>
+                            <div class="slds-is-relative slds-p-around_medium">
+                                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                            </div>
+                        </template>
+
+                        <template lwc:if={isNotLoading}>
+                            <p class="slds-text-body_regular slds-m-bottom_medium">
+                                Do you want the bio to be Professional or Friendly?
+                            </p>
+                            <lightning-radio-group
+                                name="toneSelection"
+                                label="Select Tone"
+                                options={toneOptions}
+                                value={selectedTone}
+                                type="radio"
+                                onchange={handleToneChange}>
+                            </lightning-radio-group>
+                            <template lwc:if={showRegenerateOption}>
+                                <lightning-input
+                                    type="checkbox"
+                                    label="Regenerate from scratch (ignore existing bio)"
+                                    checked={regenerate}
+                                    onchange={handleRegenerateChange}
+                                    class="slds-m-top_medium">
+                                </lightning-input>
+                            </template>
+                        </template>
+                    </div>
+                    <footer class="bio-modal-footer">
+                        <lightning-button label="Cancel" variant="neutral" onclick={handleCancel}></lightning-button>
+                        <lightning-button
+                            class="slds-m-left_x-small"
+                            label={actionButtonLabel}
+                            variant="brand"
+                            disabled={isActionDisabled}
+                            onclick={handleAction}>
+                        </lightning-button>
+                    </footer>
+                </div>
+            </section>
+        </template>
+
+        <template lwc:if={isNotEmbedded}>
+            <template lwc:if={isNotShowingModal}>
+                <lightning-card title={titleLabel}>
+                    <template lwc:if={isLoading}>
+                        <div class="slds-is-relative slds-p-around_large">
+                            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+                    <div class="slds-p-around_medium">
+                        <p class="slds-text-body_regular slds-m-bottom_medium">
+                            Do you want the bio to be Professional or Friendly?
+                        </p>
+                        <lightning-radio-group
+                            name="toneSelection"
+                            label="Select Tone"
+                            options={toneOptions}
+                            value={selectedTone}
+                            type="button"
+                            onchange={handleToneChange}
+                            class="slds-m-bottom_medium">
+                        </lightning-radio-group>
+                        <template lwc:if={showRegenerateOption}>
+                            <lightning-input
+                                type="checkbox"
+                                label="Regenerate from scratch (ignore existing bio)"
+                                checked={regenerate}
+                                onchange={handleRegenerateChange}
+                                class="slds-m-bottom_medium">
+                            </lightning-input>
+                        </template>
+                        <div class="slds-m-top_medium slds-grid slds-grid_align-end">
+                            <lightning-button class="slds-m-left_x-small" label="Cancel" variant="neutral" onclick={handleCancel}></lightning-button>
+                            <lightning-button
+                                class="slds-m-left_x-small"
+                                label={actionButtonLabel}
+                                variant="brand"
+                                disabled={isActionDisabled}
+                                onclick={handleAction}>
+                            </lightning-button>
+                        </div>
+                    </div>
+                </lightning-card>
+            </template>
+        </template>
+    </template>
+</template>

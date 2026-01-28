@@ -497,3 +497,68 @@
     z-index: 1000;
     border-radius: var(--border-radius-md);
 }
+
+.modal-container-change-record-type {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 400px;
+    max-height: 600px;
+    overflow: hidden;
+}
+
+.modal-header-change-record-type {
+    flex-shrink: 0;
+    background-color: white;
+    z-index: 2;
+}
+
+.modal-content-wrapper-change-record-type {
+    flex-grow: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: white;
+    position: relative;
+}
+
+.modal-content-change-record-type {
+    position: relative;
+    min-height: 100%;
+    padding-bottom: 1rem;
+}
+
+.modal-footer-change-record-type {
+    flex-shrink: 0;
+    background-color: white;
+    z-index: 2;
+    margin-top: auto;
+    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.combobox-wrapper-change-record-type {
+    position: relative;
+    z-index: 1;
+}
+
+/* Spacer to allow dropdown to fully expand */
+.dropdown-spacer-change-record-type {
+    height: 250px;
+}
+
+/* Force the dropdown list to scroll internally */
+.combobox-wrapper-change-record-type lightning-combobox {
+    --slds-c-combobox-dropdown-max-height: 200px;
+}
+
+.loading-overlay-change-record-type {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
