@@ -250,6 +250,11 @@
                                     ACORD Cancellation
                                 </button>
                             </template>
+                            <template lwc:if={showChangeRecordType}>
+                                <button class="dropdown-item" onclick={handleChangeRecordType}>
+                                    Change Record Type
+                                </button>
+                            </template>
                             <template lwc:if={showDelete}>
                                 <button class="dropdown-item" onclick={handleDelete}>
                                     Delete
@@ -555,6 +560,86 @@
                     class="slds-m-right_small" disabled={isSetXDateLoading}></lightning-button>
                 <lightning-button variant="brand" label="Save" onclick={handleSaveXDate}
                     disabled={isSetXDateLoading}></lightning-button>
+            </div>
+        </div>
+    </c-popup-modal>
+
+    <!-- Change Record Type Modal -->
+    <c-popup-modal 
+        is-open={isChangeRecordTypeModalOpen} 
+        onclosemodal={handleCloseChangeRecordTypeModal} 
+        size="small"
+        disable-close={isChangeRecordTypeLoading}>
+        
+        <template lwc:if={isChangeRecordTypeLoading}>
+            <div class="loading-overlay-change-record-type">
+                <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+        
+        <div class="modal-container-change-record-type">
+            <!-- Fixed Header -->
+            <div class="modal-header-change-record-type slds-p-around_medium slds-border_bottom">
+                <div class="slds-text-align_center">
+                    <h2 class="slds-text-heading_large slds-text-color_default">Change Record Type</h2>
+                    <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                        Select a new record type for this policy.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Scrollable Content Wrapper -->
+            <div class="modal-content-wrapper-change-record-type">
+                <div class="modal-content-change-record-type slds-p-horizontal_medium slds-p-top_medium">
+                    <div class="slds-form-element slds-m-bottom_medium">
+                        <p class="slds-text-body_small slds-text-color_weak">
+                            Current Record Type: <strong>{recordType}</strong>
+                        </p>
+                    </div>
+                    
+                    <template lwc:if={hasRecordTypeOptions}>
+                        <div class="slds-form-element combobox-wrapper-change-record-type">
+                            <lightning-combobox
+                                name="recordType"
+                                label="New Record Type"
+                                value={selectedRecordTypeId}
+                                placeholder="Select a Record Type"
+                                options={recordTypeOptions}
+                                onchange={handleRecordTypeChange}
+                                required
+                                disabled={isChangeRecordTypeLoading}>
+                            </lightning-combobox>
+                        </div>
+                        <!-- Spacer to allow dropdown to fully display -->
+                        <div class="dropdown-spacer-change-record-type"></div>
+                    </template>
+                    <template lwc:else>
+                        <div class="slds-text-align_center slds-m-vertical_medium">
+                            <p class="slds-text-color_weak">No other record types are available.</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            
+            <!-- Fixed Footer -->
+            <div class="modal-footer-change-record-type slds-p-around_medium slds-border_top">
+                <div class="slds-text-align_right">
+                    <lightning-button 
+                        variant="neutral" 
+                        label="Cancel" 
+                        onclick={handleCloseChangeRecordTypeModal}
+                        class="slds-m-right_small" 
+                        disabled={isChangeRecordTypeLoading}>
+                    </lightning-button>
+                    <template lwc:if={hasRecordTypeOptions}>
+                        <lightning-button 
+                            variant="brand" 
+                            label="Save" 
+                            onclick={handleSaveRecordType}
+                            disabled={isChangeRecordTypeLoading}>
+                        </lightning-button>
+                    </template>
+                </div>
             </div>
         </div>
     </c-popup-modal>

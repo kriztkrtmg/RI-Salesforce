@@ -6,6 +6,8 @@ import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import CHANGE_REQUEST_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
+import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
+import POLICY_RECORD_TYPE_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordTypeId';
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
@@ -161,6 +163,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isSetXDateModalOpen = false;
     isSetXDateLoading = false;
     nextXDateValue = null;
+    isChangeRecordTypeModalOpen = false;
+    isChangeRecordTypeLoading = false;
+    selectedRecordTypeId = null;
+    policyRecordTypes = [];
 
     changeRequestRecordTypeIds = { pl: null, cl: null };
 
@@ -242,6 +248,29 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             }
         } else if (error) {
             console.error('Error loading Change Request object info:', error);
+        }
+    }
+
+    @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
+    wiredPolicyObjectInfo({ error, data }) {
+        if (data) {
+            const recordTypes = data.recordTypeInfos;
+            const availableTypes = [];
+            for (const recordTypeId in recordTypes) {
+                const recordType = recordTypes[recordTypeId];
+                // Exclude Master record type and only include available record types
+                if (recordType.available && !recordType.master) {
+                    availableTypes.push({
+                        label: recordType.name,
+                        value: recordTypeId
+                    });
+                }
+            }
+            // Sort alphabetically by label for consistent display
+            this.policyRecordTypes = availableTypes.sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error loading Policy object info:', error);
+            this.policyRecordTypes = [];
         }
     }
 
@@ -554,6 +583,19 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get recordType() {
         return this.policyRecord?.fields?.RecordType?.value?.fields?.Name?.value || 'Prospective PL';
+    }
+
+    get currentRecordTypeId() {
+        return this.policyRecord?.fields?.RecordTypeId?.value || null;
+    }
+
+    get recordTypeOptions() {
+        // Filter out the current record type from the options
+        return this.policyRecordTypes.filter(rt => rt.value !== this.currentRecordTypeId);
+    }
+
+    get hasRecordTypeOptions() {
+        return this.recordTypeOptions.length > 0;
     }
 
     get leadSource() {
@@ -1136,7 +1178,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showChangeRecordType() {
-        return false;
+        return hasChangeRecordTypePermission;
     }
 
     get showDelete() {
@@ -1596,14 +1638,55 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleChangeRecordType() {
         this.isDropdownOpen = false;
-        this[NavigationMixin.Navigate]({
-            type: 'standard__recordPage',
-            attributes: {
-                recordId: this.recordId,
-                objectApiName: 'VRNA__Policy__c',
-                actionName: 'view'
-            }
-        });
+        this.selectedRecordTypeId = null;
+        this.isChangeRecordTypeModalOpen = true;
+    }
+
+    handleCloseChangeRecordTypeModal() {
+        if (this.isChangeRecordTypeLoading) return;
+        this.isChangeRecordTypeModalOpen = false;
+        this.selectedRecordTypeId = null;
+    }
+
+    handleRecordTypeChange(event) {
+        this.selectedRecordTypeId = event.detail.value;
+    }
+
+    async handleSaveRecordType() {
+        if (!this.selectedRecordTypeId) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: 'Please select a record type.',
+                variant: 'error'
+            }));
+            return;
+        }
+
+        this.isChangeRecordTypeLoading = true;
+        try {
+            await updateRecord({
+                fields: {
+                    Id: this.recordId,
+                    [POLICY_RECORD_TYPE_ID_FIELD.fieldApiName]: this.selectedRecordTypeId
+                }
+            });
+            this.isChangeRecordTypeModalOpen = false;
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'Record type changed successfully.',
+                variant: 'success'
+            }));
+            // Refresh the page to load the correct layout for the new record type
+            window.location.reload();
+        } catch (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: error.body?.message || 'Failed to change record type.',
+                variant: 'error'
+            }));
+        } finally {
+            this.isChangeRecordTypeLoading = false;
+        }
     }
 
     handleDelete() {
