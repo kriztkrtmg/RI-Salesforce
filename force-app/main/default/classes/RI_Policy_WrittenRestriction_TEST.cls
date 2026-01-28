@@ -116,25 +116,11 @@ public class RI_Policy_WrittenRestriction_TEST {
         // Call the method directly
         RI_Policy_WrittenRestriction.handlePolicy(policiesToTest, oldPolicyMap);
 
-        // Check if the task error was added
-        // Boolean hasTaskError = false;
-        // for (VRNA__Policy__c p : policiesToTest) {
-        //     if (p.hasErrors()) {
-        //         for (Database.Error error : p.getErrors()) {
-        //             if (error.getMessage().contains(RI_Policy_WrittenRestriction.taskMessage)) {
-        //                 hasTaskError = true;
-        //                 break;
-        //             }
-        //         }
-        //     }
-        // }
-        // System.assert(hasTaskError, 'Expected task validation error was not found.');
-
-        // Check if the status was changed to Pending (instead of error)
+        // Task validation is disabled - policy with billing should be allowed to go to Written (Sold)
         System.assertEquals(
-            'Pending',
+            'Written (Sold)',
             policiesToTest[0].VRNA__Status__c,
-            'Policy status should be changed to Pending when task is missing.'
+            'Policy status should remain Written (Sold) when billing exists (task validation disabled).'
         );
     }
 
@@ -187,25 +173,12 @@ public class RI_Policy_WrittenRestriction_TEST {
         // Call the method directly
         RI_Policy_WrittenRestriction.handlePolicy(policiesToTest, oldPolicyMap);
 
-        // Check if the task error was added (task exists but not completed)
-        // Boolean hasIncompleteTaskError = false;
-        // for (VRNA__Policy__c p : policiesToTest) {
-        //     if (p.hasErrors()) {
-        //         for (Database.Error error : p.getErrors()) {
-        //             if (error.getMessage().contains(RI_Policy_WrittenRestriction.taskMessage)) {
-        //                 hasIncompleteTaskError = true;
-        //                 break;
-        //             }
-        //         }
-        //     }
-        // }
-        // System.assert(hasIncompleteTaskError, 'Expected incomplete task validation error was not found.');
-
-        // Check if the status was changed to Pending (task exists but not completed)
+        // Task validation is disabled - policy with billing should be allowed to go to Written (Sold)
+        // regardless of task status
         System.assertEquals(
-            'Pending',
+            'Written (Sold)',
             policiesToTest[0].VRNA__Status__c,
-            'Policy status should be changed to Pending when task is incomplete.'
+            'Policy status should remain Written (Sold) when billing exists (task validation disabled).'
         );
     }
 
