@@ -10,11 +10,9 @@
  */
 export function formatDate(dateString) {
     if (!dateString) return '';
-    const date = new Date(dateString);
-    const month = date.toLocaleString('en-US', { month: 'short' });
-    const day = date.getDate();
-    const year = date.getFullYear();
-    return `${month} ${day}, ${year}`;
+    const [year, month, day] = dateString.split('-');
+    const monthName = new Date(Date.UTC(year, month - 1, day)).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+    return `${monthName} ${Number(day)}, ${year}`;
 }
 
 /**
