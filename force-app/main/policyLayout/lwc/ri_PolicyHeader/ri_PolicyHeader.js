@@ -1177,15 +1177,21 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showSyncQuoteRush() {
-        const department = getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
+        // Visibility conditions:
+        // 1. Record Type is Prospective or Remarket
+        // 2. Policy Issuing State = "FL"
+        // 3. User has custom permission "RNG_Quoterush_Visibility"
+        // 4. Policy Type is one of: "Homeowners", "Renters", "Condominium", "Dwelling Fire", or "Flood"
+        // 5. Has a valid QuoteRush Lead ID
         const issuingState = getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD);
         const policyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD);
         const quoteRushLeadId = getFieldValue(this.policyRecord, QUOTERUSH_LEADID_FIELD);
         
-        const validPolicyTypes = ['Homeowners', 'Renters', 'Condominium', 'Dwelling Fire'];
+        const validPolicyTypes = ['Homeowners', 'Renters', 'Condominium', 'Dwelling Fire', 'Flood'];
+        const isProspectiveOrRemarket = this.isProspective || this.isRemarket;
         
         return hasQuoterushVisibility && 
-               department === 'Personal' && 
+               isProspectiveOrRemarket && 
                issuingState === 'FL' && 
                validPolicyTypes.includes(policyType) &&
                !!quoteRushLeadId;
