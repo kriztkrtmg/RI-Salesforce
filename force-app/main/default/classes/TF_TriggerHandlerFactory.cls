@@ -13,7 +13,7 @@ public class TF_TriggerHandlerFactory {
     private static final Map<String, TriggerHandler> TRIGGER_HANDLERS = new Map<String, TriggerHandler>{
         'BEFORE_INSERT' => new BeforeInsertHandler(),
         'BEFORE_UPDATE' => new BeforeUpdateHandler(),
-        // 'BEFORE_DELETE' => new BeforeDeleteHandler(),
+        'BEFORE_DELETE' => new BeforeDeleteHandler(),
         'AFTER_INSERT' => new AfterInsertHandler(),
         'AFTER_UPDATE' => new AfterUpdateHandler(),
         'AFTER_DELETE' => new AfterDeleteHandler()
@@ -77,11 +77,11 @@ public class TF_TriggerHandlerFactory {
     /**
      * @description Concrete handler implementations for before delete
      */
-    // private class BeforeDeleteHandler extends TriggerHandler {
-    //     override void execute(TF_TriggerHandlerInterface handler) {
-    //         handler.beforeDelete(Trigger.old);
-    //     }
-    // }
+    private class BeforeDeleteHandler extends TriggerHandler {
+        override void execute(TF_TriggerHandlerInterface handler) {
+            handler.beforeDelete(Trigger.old);
+        }
+    }
 
     /**
      * @description Concrete handler implementations for after insert

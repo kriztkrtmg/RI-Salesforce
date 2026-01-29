@@ -2,7 +2,7 @@
  * @description       : Helper class for Policy operations including cloning and date adjustments
  * @author            : Sumee
  * @group             :
- * @last modified on  : 01-11-2026
+ * @last modified on  : 01-27-2026
  * @last modified by  : Ranjan Koirala
  **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
@@ -74,9 +74,9 @@ public with sharing class RI_PolicyHelper {
         clonedPolicy.VRNA__Package_Type__c = originalPolicy.VRNA__Package_Type__c;
         clonedPolicy.VRNA__Agency_Business_Type__c = 'Renewal';
         clonedPolicy.VRNA__Carrier_Business_Type__c = 'Renewal';
-        clonedPolicy.VRNA__Billing_Company__c = null;
-        clonedPolicy.VRNA__Billing_Frequency__c = null;
-        clonedPolicy.VRNA__Billing_Type__c = null;
+        clonedPolicy.VRNA__Billing_Company__c = originalPolicy.VRNA__Billing_Company__c;
+        clonedPolicy.VRNA__Billing_Frequency__c = originalPolicy.VRNA__Billing_Frequency__c;
+        clonedPolicy.VRNA__Billing_Type__c = originalPolicy.VRNA__Billing_Type__c;
         clonedPolicy.Lookup_Source__c = null;
 
         return clonedPolicy;

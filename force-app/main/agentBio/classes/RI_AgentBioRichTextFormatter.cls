@@ -177,6 +177,9 @@ public with sharing class RI_AgentBioRichTextFormatter {
 
         String firstOption = input.substring(startPos, endPos).trim();
 
+        // Remove trailing markdown artifacts (e.g. "**" from next option)
+        firstOption = firstOption.replaceAll('\\*+\\s*$', '').trim();
+
         // Remove any trailing explanation markers
         firstOption = removeTrailingExplanations(firstOption);
 
@@ -190,12 +193,28 @@ public with sharing class RI_AgentBioRichTextFormatter {
      */
     @TestVisible
     private static Integer findEndOfOptionLabel(String text) {
+        // Handle **Option X** explicitly and return immediately
+        if (text.startsWith('**')) {
+            Integer closing = text.indexOf('**', 2);
+            if (closing > 2) {
+                Integer endCount = closing + 2;
+
+                // Skip optional colon and whitespace
+                while (endCount < text.length()) {
+                    String ch = text.substring(endCount, endCount + 1);
+                    if (ch == ':' || ch == ' ' || ch == '\n') {
+                        endCount++;
+                    } else {
+                        break;
+                    }
+                }
+                return endCount;
+            }
+        }
+
+        // Fallback to heuristic parsing
         Integer endPos = text.length();
-
-        // Check each possible label terminator and use the earliest one
-        endPos = findEarliestTerminator(text, endPos);
-
-        return endPos;
+        return findEarliestTerminator(text, endPos);
     }
 
     /**

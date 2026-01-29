@@ -62,15 +62,14 @@ public with sharing class RI_Policy_WrittenRestriction {
             }
         }
 
-        if (!validPoliciesToVerifyTask.isEmpty()) {
-            verifyPaymentCollectionPendingTask(validPoliciesToVerifyTask);
-        }
+        //if (!validPoliciesToVerifyTask.isEmpty()) {
+        //verifyPaymentCollectionPendingTask(validPoliciesToVerifyTask);
+        //}
     }
 
     /**
      * @description This method is used to verify if the policy contains a payment collection pending task.
      * @param validPoliciesToVerifyTask Map of policies to check
-     */
     private static void verifyPaymentCollectionPendingTask(Map<Id, VRNA__Policy__c> validPoliciesToVerifyTask) {
         if (!Schema.sObjectType.Task.isAccessible()) {
             return;
@@ -93,5 +92,5 @@ public with sharing class RI_Policy_WrittenRestriction {
                 policy.VRNA__Status__c = 'Pending';
             }
         }
-    }
+    }*/
 }

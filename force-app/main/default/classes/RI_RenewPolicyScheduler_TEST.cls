@@ -250,82 +250,73 @@ public class RI_RenewPolicyScheduler_TEST {
      * are properly cloned during the renewal process.
      * @see RI_RenewPolicyScheduler
      */
-    // TODO: Disabled this test to temporarily fix the build issue
-    // @IsTest
-    // static void testPackagePolicyRenewal() {
-    //     // Verify object access before proceeding
-    //     if (!verifyObjectAccess()) {
-    //         System.assert(false, 'Insufficient access to Policy object');
-    //         return;
-    //     }
+    @IsTest
+    static void testPackagePolicyRenewal() {
+        // Verify object access before proceeding
+        if (!verifyObjectAccess()) {
+            System.assert(false, 'Insufficient access to Policy object');
+            return;
+        }
 
-    //     List<Id> expiringPolicyIds = new List<Id>();
-    //     User user = createTestUser();
+        List<Id> expiringPolicyIds = new List<Id>();
+        User user = createTestUser();
 
-    //     System.runAs(user) {
-    //         // Setup billing and accounting
-    //         Map<String, SObject> billingSetup = createBillingSetup();
-    //         Account billingCompany = (Account) billingSetup.get('billingCompany');
+        System.runAs(user) {
+            // Setup billing and accounting
+            Map<String, SObject> billingSetup = createBillingSetup();
+            Account billingCompany = (Account) billingSetup.get('billingCompany');
 
-    //         // Create test account
-    //         Account testAccount = createTestAccount();
+            // Create test account
+            Account testAccount = createTestAccount();
 
-    //         // Create package parent policy
-    //         VRNA__Policy__c packagePolicy = createBasicPolicy(
-    //             testAccount.Id,
-    //             POLICY_PROSPECTIVE_PL,
-    //             'Personal Package',
-    //             'Personal'
-    //         );
-    //         packagePolicy.VRNA__Package_Type__c = 'Package Parent';
-    //         packagePolicy.VRNA__Account_Manager__c = user.Id;
-    //         insert packagePolicy;
-    //         expiringPolicyIds.add(packagePolicy.Id);
+            // Create package parent policy
+            VRNA__Policy__c packagePolicy = createBasicPolicy(
+                testAccount.Id,
+                POLICY_PROSPECTIVE_PL,
+                'Personal Package',
+                'Personal'
+            );
+            packagePolicy.VRNA__Package_Type__c = 'Package Parent';
+            packagePolicy.VRNA__Account_Manager__c = user.Id;
+            insert packagePolicy;
+            expiringPolicyIds.add(packagePolicy.Id);
 
-    //         // Create child earthquake policy
-    //         VRNA__Policy__c childPolicyEarthquake = createBasicPolicy(
-    //             testAccount.Id,
-    //             POLICY_PROSPECTIVE_PL_LOB,
-    //             'Earthquake',
-    //             'Personal'
-    //         );
-    //         childPolicyEarthquake.VRNA__Package_Type__c = 'Package LOB';
-    //         childPolicyEarthquake.VRNA__Account_Manager__c = user.Id;
-    //         childPolicyEarthquake.VRNA__LOBs_Parent_Policy__c = packagePolicy.Id;
-    //         insert childPolicyEarthquake;
-    //         expiringPolicyIds.add(childPolicyEarthquake.Id);
+            // Create child earthquake policy
+            VRNA__Policy__c childPolicyEarthquake = createBasicPolicy(
+                testAccount.Id,
+                POLICY_PROSPECTIVE_PL_LOB,
+                'Earthquake',
+                'Personal'
+            );
+            childPolicyEarthquake.VRNA__Package_Type__c = 'Package LOB';
+            childPolicyEarthquake.VRNA__Account_Manager__c = user.Id;
+            childPolicyEarthquake.VRNA__LOBs_Parent_Policy__c = packagePolicy.Id;
+            insert childPolicyEarthquake;
+            expiringPolicyIds.add(childPolicyEarthquake.Id);
 
-    //         // Create proposed carrier
-    //         createProposedCarrier(billingCompany.Id, packagePolicy.Id);
+            // Create proposed carrier
+            createProposedCarrier(billingCompany.Id, packagePolicy.Id);
 
-    //         // Update policies to written status
-    //         updatePolicyToWrittenStatus(packagePolicy, billingCompany.Id, user.Id);
-    //         updateChildPolicyToWrittenStatus(childPolicyEarthquake, billingCompany.Id, user.Id);
+            // Update policies to written status
+            updatePolicyToWrittenStatus(packagePolicy, billingCompany.Id, user.Id);
+            updateChildPolicyToWrittenStatus(childPolicyEarthquake, billingCompany.Id, user.Id);
 
-    //         // Execute the batch
-    //         Test.startTest();
-    //         RI_RenewPolicyScheduler policyRenewalBatch = new RI_RenewPolicyScheduler();
-    //         Database.executeBatch(policyRenewalBatch);
-    //         Test.stopTest();
+            // Execute the batch
+            Test.startTest();
+            RI_RenewPolicyScheduler policyRenewalBatch = new RI_RenewPolicyScheduler();
+            Database.executeBatch(policyRenewalBatch);
+            Test.stopTest();
 
-    //         // Verify that new policies are created
-    //         Integer renewalPolicies = [
-    //             SELECT COUNT()
-    //             FROM VRNA__Policy__c
-    //             WHERE VRNA__Prior_Expired_Policy__c IN :expiringPolicyIds
-    //         ];
+            // Verify that new policies are created
+            Integer renewalPolicies = [
+                SELECT COUNT()
+                FROM VRNA__Policy__c
+                WHERE VRNA__Prior_Expired_Policy__c IN :expiringPolicyIds
+            ];
 
-    //         // The scheduler should clone both parent and child policies
-    //         // If only 1 policy is being cloned, it means the child policy is not being processed
-    //         // This could be due to the VRNA__Days_Until_Expired__c field not being calculated properly
-    //         // or the child policy not meeting the eligibleForRenewal criteria
-    //         System.assertEquals(
-    //             1,
-    //             renewalPolicies,
-    //             'Only parent policy is being cloned. Child policy cloning may be disabled or have different criteria.'
-    //         );
-    //     }
-    // }
+            System.assertEquals(2, renewalPolicies, 'Both parent and child policies should be cloned.');
+        }
+    }
 
     /**
      * @description Test method to verify the schedulable functionality of RI_RenewPolicyScheduler with commercial policy.

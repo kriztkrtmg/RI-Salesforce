@@ -26,7 +26,7 @@ public interface TF_TriggerHandlerInterface {
      * @description Handles operations before deleting records.
      * @param oldRecords List of records that are about to be deleted.
      */
-    // void beforeDelete(List<SObject> oldRecords);
+    void beforeDelete(List<SObject> oldRecords);
 
     /**
      * @description Handles operations after records have been inserted.
