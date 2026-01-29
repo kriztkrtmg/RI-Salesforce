@@ -689,7 +689,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     get accountCreationDate() {
         if (!this.isProspective) return '';
         const createdDate = this.getAccountFieldValue('CreatedDate');
-        return formatDate(createdDate);
+        if (!createdDate) return '';
+        const dateOnly = createdDate.split('T')[0];
+        return formatDate(dateOnly);
     }
 
     get showAccountCreationDate() {
