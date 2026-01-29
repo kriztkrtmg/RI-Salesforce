@@ -66,7 +66,10 @@ public class RI_PipelineSortingUtils {
                         'VRNA__Cancellation_Date__c',
                         'Cancellation_Tag__c',
                         'Cancellation_Tag_Priority__c',
-                        'Latest_Cancellation_Reason__c'
+                        'Latest_Cancellation_Reason__c',
+                        'VRNA__Policy_Type__c',
+                        'VRNA__Primary_Producer__r.Name',
+                        'VRNA__Account_Manager__r.Name'
                     }
                 );
             }
@@ -75,16 +78,35 @@ public class RI_PipelineSortingUtils {
                     new Set<String>{
                         'VRNA__Expiration_Date__c',
                         'VRNA__Superseded_By__r.VRNA__Status__c',
+                        'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c',
+                        'VRNA__Superseded_By__r.Policy_Follow_Up_Date__c',
+                        'VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c',
                         'Renewal_Stage__c',
                         'Renewal_Tag_Priority__c',
                         'Renewal_Status_Priority__c',
                         'Policy_Follow_Up_Date__c',
-                        'Policy_Follow_Up_Reason__c'
+                        'Policy_Follow_Up_Reason__c',
+                        'Renewal_Follow_Up_Date__c',
+                        'Renewal_Follow_Up_Reason__c',
+                        'VRNA__Policy_Type__c',
+                        'VRNA__Target_Premium__c',
+                        'VRNA__Primary_Producer__r.Name',
+                        'VRNA__Account_Manager__r.Name',
+                        'Pay_Mode__c'
                     }
                 );
             }
             when POLICY {
-                pipelineSpecificFields.addAll(new Set<String>{ 'Tag__c', 'Tag_Priority__c' });
+                pipelineSpecificFields.addAll(
+                    new Set<String>{
+                        'Tag__c',
+                        'Tag_Priority__c',
+                        'VRNA__Policy_Type__c',
+                        'VRNA__Target_Premium__c',
+                        'VRNA__Primary_Producer__r.Name',
+                        'VRNA__Account_Manager__r.Name'
+                    }
+                );
             }
         }
 
@@ -129,7 +151,7 @@ public class RI_PipelineSortingUtils {
      * @param sortBy String containing the field to sort by
      * @param sortDirection String containing the sort direction
      * @param pipelineType The type of pipeline
-     * @return String Complete ORDER BY clause with secondary sorting
+     * @return String Complete ORDER BY clause with secondary sorting and NULLS LAST
      */
     public static String buildOrderByClause(String sortBy, String sortDirection, PipelineType pipelineType) {
         String validatedField = validateSortField(sortBy, pipelineType);
@@ -138,8 +160,8 @@ public class RI_PipelineSortingUtils {
         // Get secondary sort field for the pipeline
         String secondarySortField = getSecondarySortField(pipelineType);
 
-        // Build the complete ORDER BY clause
-        String orderByClause = validatedField + ' ' + validatedDirection;
+        // Build the complete ORDER BY clause with NULLS LAST to push null values to the end
+        String orderByClause = validatedField + ' ' + validatedDirection + ' NULLS LAST';
 
         // Add secondary sort if it's different from the primary sort field
         if (String.isNotBlank(secondarySortField)) {
@@ -153,7 +175,7 @@ public class RI_PipelineSortingUtils {
 
                 // Only add this secondary sort if it's different from primary sort field
                 if (!secondaryFieldName.equals(validatedField)) {
-                    orderByClause += ', ' + trimmedSort;
+                    orderByClause += ', ' + trimmedSort + ' NULLS LAST';
                 }
             }
         }

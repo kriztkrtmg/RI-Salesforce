@@ -18,6 +18,33 @@ export default class Ri_customCancellationTable extends LightningElement {
     @track supersededPolicyId = '';
     @track openDropdownId = null;
 
+    // Sorting state
+    @track sortedBy = '';
+    @track sortDirection = 'ASC';
+
+    // Field mapping from UI column names to database field names
+    fieldMapping = {
+        'policyType': 'VRNA__Policy_Type__c',
+        'accountName': 'VRNA__Account__r.Name',
+        'policyNumber': 'VRNA__Policy_Number__c',
+        'carrierName': 'VRNA__Billing_Company__r.Name',
+        'status': 'VRNA__Status__c',
+        'cancellationDate': 'VRNA__Cancellation_Date__c',
+        'cancellationReason': 'Latest_Cancellation_Reason__c',
+        'cancelledPremium': 'VRNA__Initial_Premium_Amount__c',
+        'producer': 'VRNA__Primary_Producer__r.Name',
+        'accountManager': 'VRNA__Account_Manager__r.Name'
+    };
+
+    // Sortable columns configuration
+    sortableColumns = new Set([
+        'policyType',
+        'status',
+        'cancellationDate',
+        'cancelledPremium',
+        'producer'
+    ]);
+
     connectedCallback() {
         // Add click listener to close dropdown when clicking outside
         this._handleOutsideClick = this.handleOutsideClick.bind(this);
@@ -387,6 +414,111 @@ export default class Ri_customCancellationTable extends LightningElement {
         this.dispatchEvent(new CustomEvent('pagenavigate', {
             detail: { pageNumber: this.pageNumber }
         }));
+    }
+
+    /**
+     * @description Handle column header click for sorting
+     * @param {Event} event - Click event from column header
+     */
+    handleSort(event) {
+        const column = event.currentTarget.dataset.column;
+        
+        // Only handle sortable columns
+        if (!this.sortableColumns.has(column)) {
+            return;
+        }
+
+        // Toggle direction if same column, otherwise default to ASC
+        if (this.sortedBy === column) {
+            this.sortDirection = this.sortDirection === 'ASC' ? 'DESC' : 'ASC';
+        } else {
+            this.sortedBy = column;
+            this.sortDirection = 'ASC';
+        }
+
+        // Map UI field to database field
+        const dbField = this.fieldMapping[column] || column;
+
+        // Dispatch sortchange event to parent
+        this.dispatchEvent(new CustomEvent('sortchange', {
+            detail: {
+                sortBy: dbField,
+                sortDirection: this.sortDirection,
+                sortFields: dbField
+            }
+        }));
+    }
+
+    // Getters for template - header cell classes
+    get policyTypeHeaderClass() {
+        return this.sortableColumns.has('policyType') ? 'header-cell checkbox-cell sortable' : 'header-cell checkbox-cell';
+    }
+
+    get statusHeaderClass() {
+        return this.sortableColumns.has('status') ? 'header-cell status-cell sortable' : 'header-cell status-cell';
+    }
+
+    get cancellationDateHeaderClass() {
+        return this.sortableColumns.has('cancellationDate') ? 'header-cell cancellation-cell sortable' : 'header-cell cancellation-cell';
+    }
+
+    get premiumHeaderClass() {
+        return this.sortableColumns.has('cancelledPremium') ? 'header-cell premium-cell sortable' : 'header-cell premium-cell';
+    }
+
+    get producerHeaderClass() {
+        return this.sortableColumns.has('producer') ? 'header-cell producer-cell sortable' : 'header-cell producer-cell';
+    }
+
+    // Getters for sort icons visibility
+    get showPolicyTypeSortIcon() {
+        return this.sortableColumns.has('policyType');
+    }
+
+    get showStatusSortIcon() {
+        return this.sortableColumns.has('status');
+    }
+
+    get showCancellationDateSortIcon() {
+        return this.sortableColumns.has('cancellationDate');
+    }
+
+    get showPremiumSortIcon() {
+        return this.sortableColumns.has('cancelledPremium');
+    }
+
+    get showProducerSortIcon() {
+        return this.sortableColumns.has('producer');
+    }
+
+    // Sort direction getters for each column
+    get policyTypeSortDirection() {
+        return this.sortedBy === 'policyType' ? this.sortDirection : 'NONE';
+    }
+
+    get statusSortDirection() {
+        return this.sortedBy === 'status' ? this.sortDirection : 'NONE';
+    }
+
+    get cancellationDateSortDirection() {
+        return this.sortedBy === 'cancellationDate' ? this.sortDirection : 'NONE';
+    }
+
+    get premiumSortDirection() {
+        return this.sortedBy === 'cancelledPremium' ? this.sortDirection : 'NONE';
+    }
+
+    get producerSortDirection() {
+        return this.sortedBy === 'producer' ? this.sortDirection : 'NONE';
+    }
+
+    /**
+     * @description Public API to reset sort state
+     */
+    @api
+    resetSortState() {
+        this.sortedBy = '';
+        this.sortDirection = 'ASC';
     }
 }
 
