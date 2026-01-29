@@ -108,6 +108,7 @@ const STATUS = {
 const PROSPECTIVE_QUOTING_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL];
 const PROSPECTIVE_WON_LOST_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
 const REMARKET_WON_LOST_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
+const REMARKET_QUOTING_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL];
 const CANCELLATION_STATUSES = [STATUS.CANCELLED, STATUS.FLAT_CANCELLED, STATUS.PENDING_CANCELLATION];
 const VALID_ACTIVE_STATUSES = new Set([STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN, STATUS.PENDING_CANCELLATION, STATUS.NON_RENEWED]);
 
@@ -1082,7 +1083,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== REMARKET BUTTON VISIBILITY ====================
     get showQuoteAssistPrimary() {
-        return this.isRemarket && this.hasStatus([STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
+        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
+    }
+
+    get showStartQuotingRemarketPrimary() {
+        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
     }
 
     get showCarrierLogin() {
@@ -1139,7 +1144,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showStartQuotingRemarketDropdown() {
-        return this.isRemarket && this.hasStatus([STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
+        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
     }
 
     // ==================== DROPDOWN VISIBILITY ====================
@@ -1230,8 +1235,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         } else if (this.isWritten) {
             return this.writtenPrimaryButton;
         } else if (this.isRemarket) {
-            if (this.hasStatus([STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL])) {
-                return 'Quote Assist';
+            if (this.hasStatus(REMARKET_QUOTING_STATUSES)) {
+                return 'Start Quoting';
             }
             if (this.status === STATUS.PENDING) {
                 if (this.showRequestDocument) return 'Request Document';
