@@ -11,6 +11,7 @@ import POLICY_RECORD_TYPE_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.Reco
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
 import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
 import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
 import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
@@ -34,6 +35,7 @@ import BILLING_FREQUENCY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Bi
 import NEXT_X_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Next_X_Date__c';
 import TARGET_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Target_Premium__c';
 import CANCELLATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Cancellation_Date__c';
+import QUOTERUSH_LEADID_FIELD from '@salesforce/schema/VRNA__Policy__c.QuoteRush_LeadId__c';
 
 // Account fields
 import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
@@ -73,6 +75,7 @@ const POLICY_FIELDS = [
     NEXT_X_DATE_FIELD,
     TARGET_PREMIUM_FIELD,
     CANCELLATION_DATE_FIELD,
+    QUOTERUSH_LEADID_FIELD,
     'VRNA__Policy__c.VRNA__Annualized_Premium__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
@@ -1174,7 +1177,18 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showSyncQuoteRush() {
-        return false;
+        const department = getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
+        const issuingState = getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD);
+        const policyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD);
+        const quoteRushLeadId = getFieldValue(this.policyRecord, QUOTERUSH_LEADID_FIELD);
+        
+        const validPolicyTypes = ['Homeowners', 'Renters', 'Condominium', 'Dwelling Fire'];
+        
+        return hasQuoterushVisibility && 
+               department === 'Personal' && 
+               issuingState === 'FL' && 
+               validPolicyTypes.includes(policyType) &&
+               !!quoteRushLeadId;
     }
 
     get showChangeRecordType() {
@@ -1229,7 +1243,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get startQuotingClass() {
+        // If Sync QuoteRush is visible, it takes priority as dark, so Start Quoting is lighter
+        if (this.showSyncQuoteRush) {
+            return 'btn-primary';
+        }
         return this.primaryButton === 'Start Quoting' ? 'btn-primary-dark' : 'btn-primary';
+    }
+
+    get syncQuoteRushClass() {
+        return 'btn-primary-dark';
     }
 
     get sendProposalClass() {
@@ -1633,7 +1655,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleSyncQuoteRush() {
         this.isDropdownOpen = false;
-        this.invokeQuickAction('Sync_with_QuoteRush');
+        // Call the embedded ri_SyncQuoteRushLead component's invoke method
+        const syncComponent = this.template.querySelector('c-ri_-sync-quote-rush-lead');
+        if (syncComponent) {
+            syncComponent.invoke();
+        }
     }
 
     handleChangeRecordType() {
