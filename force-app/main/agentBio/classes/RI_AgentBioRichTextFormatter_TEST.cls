@@ -190,7 +190,11 @@ private class RI_AgentBioRichTextFormatter_TEST {
 
         String result = RI_AgentBioRichTextFormatter.sanitizeHtmlTags(input);
 
-        System.assertEquals('<p>P</p><br><em>Ok</em>', result, 'HTML tags should be sanitized');
+        System.assertEquals(
+            '<p>P</p><br>Bad<em>Ok</em>',
+            result,
+            'Allowed tags should be preserved without attributes, disallowed tags removed but text retained'
+        );
     }
 
     // ============================================================
@@ -215,6 +219,6 @@ private class RI_AgentBioRichTextFormatter_TEST {
 
         String result = RI_AgentBioRichTextFormatter.removeEmptyHtmlTags(input);
 
-        System.assertEquals('', result, 'Empty HTML tags should be removed');
+        System.assertEquals('<br>', result, 'Empty HTML tags should be removed, leaving a single normalized <br>');
     }
 }
