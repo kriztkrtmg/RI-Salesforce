@@ -11,7 +11,6 @@ import POLICY_RECORD_TYPE_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.Reco
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
-import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
 import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
 import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
 import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
@@ -35,7 +34,6 @@ import BILLING_FREQUENCY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Bi
 import NEXT_X_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Next_X_Date__c';
 import TARGET_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Target_Premium__c';
 import CANCELLATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Cancellation_Date__c';
-import QUOTERUSH_LEADID_FIELD from '@salesforce/schema/VRNA__Policy__c.QuoteRush_LeadId__c';
 
 // Account fields
 import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
@@ -75,7 +73,6 @@ const POLICY_FIELDS = [
     NEXT_X_DATE_FIELD,
     TARGET_PREMIUM_FIELD,
     CANCELLATION_DATE_FIELD,
-    QUOTERUSH_LEADID_FIELD,
     'VRNA__Policy__c.VRNA__Annualized_Premium__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
@@ -108,6 +105,7 @@ const STATUS = {
 const PROSPECTIVE_QUOTING_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL];
 const PROSPECTIVE_WON_LOST_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
 const REMARKET_WON_LOST_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
+const REMARKET_QUOTING_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL];
 const CANCELLATION_STATUSES = [STATUS.CANCELLED, STATUS.FLAT_CANCELLED, STATUS.PENDING_CANCELLATION];
 const VALID_ACTIVE_STATUSES = new Set([STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN, STATUS.PENDING_CANCELLATION, STATUS.NON_RENEWED]);
 
@@ -689,9 +687,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     get accountCreationDate() {
         if (!this.isProspective) return '';
         const createdDate = this.getAccountFieldValue('CreatedDate');
-        if (!createdDate) return '';
-        const dateOnly = createdDate.split('T')[0];
-        return formatDate(dateOnly);
+        return formatDate(createdDate);
     }
 
     get showAccountCreationDate() {
@@ -1082,7 +1078,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== REMARKET BUTTON VISIBILITY ====================
     get showQuoteAssistPrimary() {
-        return this.isRemarket && this.hasStatus([STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
+        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
+    }
+
+    get showStartQuotingRemarketPrimary() {
+        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
     }
 
     get showCarrierLogin() {
@@ -1139,7 +1139,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showStartQuotingRemarketDropdown() {
-        return this.isRemarket && this.hasStatus([STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
+        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
     }
 
     // ==================== DROPDOWN VISIBILITY ====================
@@ -1179,24 +1179,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showSyncQuoteRush() {
-        // Visibility conditions:
-        // 1. Record Type is Prospective or Remarket
-        // 2. Policy Issuing State = "FL"
-        // 3. User has custom permission "RNG_Quoterush_Visibility"
-        // 4. Policy Type is one of: "Homeowners", "Renters", "Condominium", "Dwelling Fire", or "Flood"
-        // 5. Has a valid QuoteRush Lead ID
-        const issuingState = getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD);
-        const policyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD);
-        const quoteRushLeadId = getFieldValue(this.policyRecord, QUOTERUSH_LEADID_FIELD);
-        
-        const validPolicyTypes = ['Homeowners', 'Renters', 'Condominium', 'Dwelling Fire', 'Flood'];
-        const isProspectiveOrRemarket = this.isProspective || this.isRemarket;
-        
-        return hasQuoterushVisibility && 
-               isProspectiveOrRemarket && 
-               issuingState === 'FL' && 
-               validPolicyTypes.includes(policyType) &&
-               !!quoteRushLeadId;
+        return false;
     }
 
     get showChangeRecordType() {
@@ -1230,8 +1213,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         } else if (this.isWritten) {
             return this.writtenPrimaryButton;
         } else if (this.isRemarket) {
-            if (this.hasStatus([STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL])) {
-                return 'Quote Assist';
+            if (this.hasStatus(REMARKET_QUOTING_STATUSES)) {
+                return 'Start Quoting';
             }
             if (this.status === STATUS.PENDING) {
                 if (this.showRequestDocument) return 'Request Document';
@@ -1251,15 +1234,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get startQuotingClass() {
-        // If Sync QuoteRush is visible, it takes priority as dark, so Start Quoting is lighter
-        if (this.showSyncQuoteRush) {
-            return 'btn-primary';
-        }
         return this.primaryButton === 'Start Quoting' ? 'btn-primary-dark' : 'btn-primary';
-    }
-
-    get syncQuoteRushClass() {
-        return 'btn-primary-dark';
     }
 
     get sendProposalClass() {
@@ -1663,11 +1638,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleSyncQuoteRush() {
         this.isDropdownOpen = false;
-        // Call the embedded ri_SyncQuoteRushLead component's invoke method
-        const syncComponent = this.template.querySelector('c-ri_-sync-quote-rush-lead');
-        if (syncComponent) {
-            syncComponent.invoke();
-        }
+        this.invokeQuickAction('Sync_with_QuoteRush');
     }
 
     handleChangeRecordType() {
