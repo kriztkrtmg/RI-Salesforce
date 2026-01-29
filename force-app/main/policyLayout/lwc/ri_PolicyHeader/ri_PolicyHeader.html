@@ -32,6 +32,11 @@
                         Send Intake Form
                     </button>
                 </template>
+                <template lwc:if={showSyncQuoteRush}>
+                    <button class={syncQuoteRushClass} onclick={handleSyncQuoteRush}>
+                        Sync with QuoteRush
+                    </button>
+                </template>
 
                 <!-- Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s), Proposal) -->
                 <template lwc:if={showStartQuotingNonProposal}>
@@ -650,4 +655,7 @@
             </div>
         </div>
     </c-popup-modal>
+    <template lwc:if={showSyncQuoteRush}>
+        <c-ri_-sync-quote-rush-lead record-id={recordId}></c-ri_-sync-quote-rush-lead>
+    </template>
 </template>
