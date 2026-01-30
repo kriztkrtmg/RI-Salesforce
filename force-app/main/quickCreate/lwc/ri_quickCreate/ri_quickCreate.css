@@ -1,0 +1,467 @@
+/**
+ * Quick Create Component Styles
+ */
+
+/* ============================================================================
+   CSS VARIABLES
+   ============================================================================ */
+
+   :host {
+    --qc-primary-color: #232A40;
+    --qc-text-primary: #191919;
+    --qc-text-secondary: #5A5F70;
+    --qc-border-color: #D1D6E5;
+    --qc-bg-primary: #FFFFFF;
+    --qc-bg-secondary: #F5F6F8;
+    --qc-bg-hover: #E6E9F0;
+    --qc-error-color: #EA001E;
+    --qc-shadow: 0px 2px 8px rgba(35, 42, 64, 0.1);
+    --qc-shadow-hover: 0px 2px 8px rgba(35, 42, 64, 0.2);
+    --qc-transition: 0.15s ease;
+}
+
+/* ============================================================================
+   CONTAINER & LAYOUT
+   ============================================================================ */
+
+.quick-create-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+/* ============================================================================
+   HEADER - New section for "Submission" title
+   ============================================================================ */
+
+   .quick-create-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 19px 40px;
+    min-height: 64px;
+    box-sizing: border-box;
+    background: #FFFFFF;
+    box-shadow: 0px 2px 8px rgba(35, 42, 64, 0.1);
+    width: 100%;
+}
+
+.header-title {
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 22px;
+    color: #232A40;
+    margin: 0;
+}
+
+/* ============================================================================
+   MAIN CONTENT
+   ============================================================================ */
+
+.quick-create-content {
+    flex: 1;
+    padding: 24px;
+    background: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0px 2px 8px rgba(35, 42, 64, 0.1);
+    max-width: 973px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ============================================================================
+   FORM SECTION
+   ============================================================================ */
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.section-title {
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 20px;
+    color: #000000;
+    margin: 0;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+}
+
+.field-label {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--qc-text-primary);
+}
+
+.required-indicator {
+    color: var(--qc-error-color);
+    margin-left: 2px;
+}
+
+/* ============================================================================
+   ERROR MESSAGE
+   ============================================================================ */
+
+.error-message {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--qc-error-color);
+    margin-top: 4px;
+}
+
+/* ============================================================================
+   SEARCH INPUT
+   ============================================================================ */
+
+.search-input-container {
+    position: relative;
+    width: 100%;
+}
+
+.search-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 32px;
+    padding: 8px 40px 8px 16px;
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--qc-text-primary);
+    background: var(--qc-bg-primary);
+    border: 1px solid var(--qc-border-color);
+    border-radius: 4px;
+    outline: none;
+    transition: border-color var(--qc-transition), box-shadow var(--qc-transition);
+}
+
+.search-input::placeholder {
+    color: var(--qc-text-secondary);
+}
+
+.search-input:focus {
+    border-color: var(--qc-primary-color);
+    box-shadow: 0 0 0 1px var(--qc-primary-color);
+}
+
+.search-input:disabled {
+    background: var(--qc-bg-secondary);
+    cursor: not-allowed;
+}
+
+.search-icon {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.clear-button {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background-color var(--qc-transition);
+}
+
+.clear-button:hover {
+    background: var(--qc-bg-hover);
+}
+
+.clear-button:focus {
+    outline: 2px solid var(--qc-primary-color);
+    outline-offset: 0;
+}
+
+/* ============================================================================
+   DROPDOWN
+   ============================================================================ */
+
+   .dropdown-wrapper {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--qc-bg-primary);
+    border-radius: 8px;
+    box-shadow: var(--qc-shadow-hover);
+    z-index: 9001;
+    display: flex;
+    flex-direction: column;
+    animation: dropdownSlideIn var(--qc-transition) ease-out forwards;
+}
+
+.dropdown-container {
+    max-height: calc(5 * 65px); /* 5 items visible */
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px;
+    overscroll-behavior: contain;
+}
+
+.dropdown-footer {
+    flex-shrink: 0;
+    padding: 0 4px 4px;
+    background: var(--qc-bg-primary);
+    border-radius: 0 0 8px 8px;
+}
+
+@keyframes dropdownSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.dropdown-container::-webkit-scrollbar-track {
+    background: var(--qc-bg-secondary);
+    border-radius: 4px;
+}
+
+.dropdown-container::-webkit-scrollbar-thumb {
+    background: #B8BCC8;
+    border-radius: 4px;
+}
+
+.dropdown-container::-webkit-scrollbar-thumb:hover {
+    background: #9A9FAD;
+}
+
+/* ============================================================================
+   DROPDOWN ITEMS
+   ============================================================================ */
+
+.dropdown-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 12px;
+    gap: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+}
+
+.dropdown-item:hover,
+.dropdown-item.is-focused {
+    background: var(--qc-bg-secondary);
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: #D1D6E5;
+    margin: 0 12px;
+}
+
+/* ============================================================================
+   ACCOUNT ITEM
+   ============================================================================ */
+
+.account-item {
+    min-height: 54px;
+}
+
+.account-item+.account-item {
+    border-top: 1px solid #E6E9F0;
+}
+
+.account-icon {
+    flex-shrink: 0;
+}
+
+.icon-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+
+.personal-icon,
+.commercial-icon {
+    background: var(--qc-primary-color);
+}
+
+.account-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.account-name {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--qc-primary-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.account-subtitle {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--qc-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.account-record-type {
+    font-weight: 700;
+}
+
+.subtitle-separator {
+    color: var(--qc-text-secondary);
+}
+
+.icon-text-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.subtitle-icon {
+    flex-shrink: 0;
+    --slds-c-icon-color-foreground-default: var(--qc-text-secondary);
+}
+
+/* ============================================================================
+   ADD NEW ACCOUNT ITEM
+   ============================================================================ */
+
+.add-new-item {
+    min-height: 56px;
+    padding: 8px 12px;
+}
+
+.add-new-icon {
+    flex-shrink: 0;
+}
+
+.add-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--qc-bg-hover);
+    border: 1px solid #BEE6FA;
+}
+
+.add-new-text {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 24px;
+    color: var(--qc-primary-color);
+}
+
+/* ============================================================================
+   LOADING STATES
+   ============================================================================ */
+
+.loading-container,
+.loading-more-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    min-height: 46px;
+    width: 100%;
+}
+
+.loading-more-container {
+    padding: 10px 12px;
+    min-height: 40px;
+    background: var(--qc-bg-primary);
+    position: sticky;
+    bottom: 0;
+}
+
+/* ============================================================================
+   NO RESULTS
+   ============================================================================ */
+
+.no-results {
+    padding: 16px 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--qc-text-secondary);
+    text-align: center;
+}
+
+/* ============================================================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================================================ */
+
+@media (max-width: 480px) {
+    .quick-create-container {
+        border-radius: 0;
+    }
+
+    .quick-create-content {
+        padding: 12px 16px 20px;
+    }
+}
+
+/* ============================================================================
+   ACCESSIBILITY
+   ============================================================================ */
+
+@media (prefers-contrast: high) {
+    .search-input:focus {
+        border-width: 2px;
+    }
+
+    .dropdown-item.is-focused {
+        outline: 2px solid currentColor;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dropdown-container {
+        animation: none;
+    }
+
+    .search-input,
+    .dropdown-item,
+    .clear-button {
+        transition: none;
+    }
+}

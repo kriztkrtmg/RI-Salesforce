@@ -1,0 +1,620 @@
+/**
+ * Quick Create LWC Component
+ * 
+ * A multi-step wizard component for rapidly creating Salesforce records.
+ * Phase 1 implements account selection with search and create-new functionality.
+ * 
+ * @module ri_quickCreate
+ */
+
+import { LightningElement, api, track } from 'lwc';
+import searchAccounts from '@salesforce/apex/RI_QuickCreateController.searchAccounts';
+import getAccountById from '@salesforce/apex/RI_QuickCreateController.getAccountById';
+
+// Constants
+const STEP_ACCOUNT_SEARCH = 'account_search';
+const STEP_ACCOUNT_CREATION = 'account_creation';
+const KEY_ARROW_UP = 'ArrowUp';
+const KEY_ARROW_DOWN = 'ArrowDown';
+const KEY_ENTER = 'Enter';
+const KEY_ESCAPE = 'Escape';
+const KEY_TAB = 'Tab';
+const DEBOUNCE_DELAY_MS = 300;
+const MIN_SEARCH_LENGTH = 2;
+const BLUR_DELAY_MS = 200;
+const PAGE_SIZE = 10;
+const SCROLL_THRESHOLD_PX = 50;
+
+export default class Ri_quickCreate extends LightningElement {
+    
+    // Public API Properties
+    @api
+    get recordId() {
+        return this._recordId;
+    }
+    set recordId(value) {
+        this._recordId = value;
+        if (value) {
+            this.loadAccountById(value);
+        }
+    }
+    
+    // Tracked State Properties
+    @track currentStep = STEP_ACCOUNT_SEARCH;
+    @track accounts = [];
+    @track searchValue = '';
+    @track selectedAccount = null;
+    @track errorMessage = '';
+    @track isSearching = false;
+    @track isLoadingMore = false;
+    @track isFocused = false;
+    @track activeIndex = -1;
+    @track addNewHasFocus = false;
+    
+    // Private Properties
+    _recordId = '';
+    _debounceTimer = null;
+    _blurTimer = null;
+    _isSelecting = false;
+    _currentOffset = 0;
+    _hasMoreData = false;
+    _currentSearchTerm = '';
+    _hasSearched = false;
+    _initialFormData = null;
+    
+    // Lifecycle Hooks
+    connectedCallback() {
+        this.resetState();
+    }
+    
+    disconnectedCallback() {
+        this.clearAllTimers();
+    }
+    
+    // Computed Properties
+    get isAccountSearchStep() {
+        return this.currentStep === STEP_ACCOUNT_SEARCH;
+    }
+    
+    get isAccountCreationStep() {
+        return this.currentStep === STEP_ACCOUNT_CREATION;
+    }
+    
+    get accountType() {
+        return 'Personal';
+    }
+    
+    get initialFormData() {
+        return this._initialFormData;
+    }
+    
+    get showDropdown() {
+        return this.isFocused && 
+               !this.selectedAccount && 
+               (this.accounts.length > 0 || this.showAddNewOption || this.isSearching || this.isLoadingMore);
+    }
+    
+    get hasAccounts() {
+        return this.accounts.length > 0;
+    }
+    
+    get showAddNewOption() {
+        return this.isFocused && 
+               !this.selectedAccount && 
+               !this.isSearching &&
+               this.searchValue.length >= MIN_SEARCH_LENGTH;
+    }
+    
+    get showNoResults() {
+        return this._hasSearched && 
+               !this.isSearching && 
+               !this.hasAccounts && 
+               this.searchValue.length >= MIN_SEARCH_LENGTH;
+    }
+    
+    get showClearButton() {
+        return this.selectedAccount !== null;
+    }
+    
+    get showSearchIcon() {
+        return !this.selectedAccount;
+    }
+    
+    get isInputDisabled() {
+        return this.selectedAccount !== null;
+    }
+    
+    get addNewItemClass() {
+        return `dropdown-item add-new-item${this.addNewHasFocus ? ' is-focused' : ''}`;
+    }
+    
+    get showDividerBeforeAddNew() {
+        return this.showAddNewOption;
+    }
+    
+    get addNewDisplayName() {
+        const parsed = this.parseSearchText(this.searchValue.trim());
+        return parsed.accountName || this.searchValue.trim();
+    }
+    
+    // Public API Methods
+    @api
+    getSelectedAccountId() {
+        return this.selectedAccount?.id || null;
+    }
+    
+    @api
+    getSelectedAccount() {
+        return this.selectedAccount;
+    }
+    
+    @api
+    async setSelectedAccount(accountId) {
+        if (accountId) {
+            await this.loadAccountById(accountId);
+        } else {
+            this.clearSelection();
+        }
+    }
+    
+    @api
+    validate() {
+        if (this.currentStep === STEP_ACCOUNT_SEARCH && !this.selectedAccount) {
+            return {
+                isValid: false,
+                errorMessage: 'Please select an account to continue.'
+            };
+        }
+        return { isValid: true };
+    }
+    
+    @api
+    reset() {
+        this.resetState();
+    }
+    
+    // Event Handlers
+    handleSearchInput(event) {
+        const value = event.target.value;
+        this.searchValue = value;
+        this.errorMessage = '';
+        this._hasSearched = false;
+        this._currentOffset = 0;
+        this._hasMoreData = false;
+        this._currentSearchTerm = '';
+        
+        this.clearDebounceTimer();
+        
+        if (value.length >= MIN_SEARCH_LENGTH) {
+            this.isSearching = true;
+            this._debounceTimer = setTimeout(() => {
+                this.performSearch();
+            }, DEBOUNCE_DELAY_MS);
+        } else {
+            this.accounts = [];
+            this.isSearching = false;
+        }
+    }
+    
+    handleInputFocus() {
+        this.isFocused = true;
+    }
+    
+    handleInputBlur() {
+        if (this._isSelecting) {
+            return;
+        }
+        
+        this.clearBlurTimer();
+        this._blurTimer = setTimeout(() => {
+            if (!this._isSelecting) {
+                this.isFocused = false;
+                this.activeIndex = -1;
+                this.addNewHasFocus = false;
+            }
+        }, BLUR_DELAY_MS);
+    }
+    
+    handleKeyDown(event) {
+        if (!this.showDropdown) {
+            return;
+        }
+        
+        const totalItems = this.accounts.length + (this.showAddNewOption ? 1 : 0);
+        
+        switch (event.key) {
+            case KEY_ARROW_DOWN:
+                event.preventDefault();
+                this.activeIndex = (this.activeIndex + 1) % totalItems;
+                this.updateActiveStates();
+                this.scrollActiveItemIntoView();
+                break;
+                
+            case KEY_ARROW_UP:
+                event.preventDefault();
+                this.activeIndex = this.activeIndex <= 0 ? totalItems - 1 : this.activeIndex - 1;
+                this.updateActiveStates();
+                this.scrollActiveItemIntoView();
+                break;
+                
+            case KEY_ENTER:
+                event.preventDefault();
+                if (this.activeIndex >= 0 && this.activeIndex < this.accounts.length) {
+                    this.selectAccount(this.accounts[this.activeIndex]);
+                } else if (this.activeIndex === this.accounts.length && this.showAddNewOption) {
+                    this.handleAddNew();
+                }
+                break;
+                
+            case KEY_ESCAPE:
+            case KEY_TAB:
+                event.preventDefault();
+                this.isFocused = false;
+                this.activeIndex = -1;
+                this.addNewHasFocus = false;
+                break;
+                
+            default:
+                break;
+        }
+    }
+    
+    handleAccountSelect(event) {
+        event.preventDefault();
+        this._isSelecting = true;
+        
+        const accountId = event.currentTarget.dataset.id;
+        const account = this.accounts.find(acc => acc.id === accountId);
+        
+        if (account) {
+            this.selectAccount(account);
+        }
+        
+        this._isSelecting = false;
+    }
+    
+    handleAccountHover(event) {
+        const index = parseInt(event.currentTarget.dataset.index, 10);
+        if (!isNaN(index)) {
+            this.activeIndex = index;
+            this.addNewHasFocus = false;
+            this.updateActiveStates();
+        }
+    }
+    
+    handleAddNewAccount(event) {
+        event.preventDefault();
+        this._isSelecting = true;
+        this.handleAddNew();
+        this._isSelecting = false;
+    }
+    
+    handleAddNewHover() {
+        this.activeIndex = this.accounts.length;
+        this.addNewHasFocus = true;
+        this.updateActiveStates();
+    }
+    
+    handleClearSelection(event) {
+        event.preventDefault();
+        this.clearSelection();
+    }
+    
+    handleDropdownScroll(event) {
+        event.stopPropagation();
+        
+        if (this.isLoadingMore || !this._hasMoreData || this.isSearching) {
+            return;
+        }
+        
+        const dropdown = event.target || event.currentTarget;
+        if (!dropdown) {
+            return;
+        }
+        
+        const { scrollTop, scrollHeight, clientHeight } = dropdown;
+        const distanceFromBottom = scrollHeight - (scrollTop + clientHeight);
+        
+        if (distanceFromBottom <= SCROLL_THRESHOLD_PX) {
+            this.loadMoreResults();
+        }
+    }
+    
+    // Selection Methods
+    selectAccount(account) {
+        this.selectedAccount = account;
+        this.searchValue = account.name;
+        this.isFocused = false;
+        this.activeIndex = -1;
+        this.addNewHasFocus = false;
+        this.errorMessage = '';
+        
+        this.dispatchEvent(new CustomEvent('accountselected', {
+            detail: {
+                accountId: account.id,
+                account: account
+            }
+        }));
+    }
+    
+    clearSelection() {
+        this.clearBlurTimer();
+        
+        this.selectedAccount = null;
+        this.searchValue = '';
+        this.accounts = [];
+        this.errorMessage = '';
+        this._hasSearched = false;
+        this.activeIndex = -1;
+        this.addNewHasFocus = false;
+        this.isFocused = true;
+        this._currentOffset = 0;
+        this._hasMoreData = false;
+        this._currentSearchTerm = '';
+        
+        requestAnimationFrame(() => {
+            const input = this.template.querySelector('.search-input');
+            if (input) {
+                input.focus();
+            }
+        });
+        
+        this.dispatchEvent(new CustomEvent('accountcleared'));
+    }
+    
+    handleAddNew() {
+        const parsedName = this.parseSearchText(this.searchValue.trim());
+        
+        this.isFocused = false;
+        this.activeIndex = -1;
+        this.addNewHasFocus = false;
+        this.currentStep = STEP_ACCOUNT_CREATION;
+        this._initialFormData = {
+            searchText: this.searchValue.trim(),
+            accountName: parsedName.accountName,
+            firstName: parsedName.firstName,
+            lastName: parsedName.lastName
+        };
+    }
+    
+    handleAccountFormCancel() {
+        this.currentStep = STEP_ACCOUNT_SEARCH;
+        this.isFocused = true;
+        this._initialFormData = null;
+    }
+    
+    handleAccountCreated(event) {
+        const { accountId } = event.detail;
+        
+        this.loadAccountById(accountId).then(() => {
+            this.currentStep = STEP_ACCOUNT_SEARCH;
+            this._initialFormData = null;
+            
+            this.dispatchEvent(new CustomEvent('accountcreated', {
+                detail: event.detail
+            }));
+        });
+    }
+    
+    // Data Loading Methods
+    async performSearch(append = false) {
+        try {
+            const searchTerm = this.searchValue;
+            const offset = append ? this._currentOffset : 0;
+            
+            const results = await searchAccounts({
+                searchTerm: searchTerm,
+                offset: offset
+            });
+            
+            const transformedResults = results.map((account, index) => 
+                this.transformAccountForDisplay(account, index + (append ? this._currentOffset : 0))
+            );
+            
+            if (append) {
+                this.accounts = [...this.accounts, ...transformedResults];
+                this._currentOffset += results.length;
+            } else {
+                this.accounts = transformedResults;
+                this._currentSearchTerm = searchTerm;
+                this._currentOffset = results.length;
+            }
+            
+            this._hasMoreData = results.length === PAGE_SIZE;
+            this.activeIndex = -1;
+            this.addNewHasFocus = false;
+            this._hasSearched = true;
+            
+        } catch (error) {
+            this.handleError(error, 'Error searching accounts');
+            if (!append) {
+                this.accounts = [];
+            }
+        } finally {
+            this.isSearching = false;
+            this.isLoadingMore = false;
+        }
+    }
+    
+    async loadMoreResults() {
+        if (this.isLoadingMore || !this._hasMoreData || !this._currentSearchTerm) {
+            return;
+        }
+        
+        if (this.searchValue !== this._currentSearchTerm) {
+            return;
+        }
+        
+        this.isLoadingMore = true;
+        
+        // Scroll loading spinner into view
+        requestAnimationFrame(() => {
+            const loadingEl = this.template.querySelector('.loading-more-container');
+            if (loadingEl) {
+                loadingEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
+        
+        try {
+            await this.performSearch(true);
+        } catch (error) {
+            this.isLoadingMore = false;
+            this.handleError(error, 'Error loading more accounts');
+        }
+    }
+    
+    async loadAccountById(accountId) {
+        try {
+            const account = await getAccountById({ accountId });
+            if (account) {
+                this.selectAccount(account);
+            }
+        } catch (error) {
+            // Silently handle - account may not exist or user lacks access
+        }
+    }
+    
+    // Utility Methods
+    transformAccountForDisplay(account, index) {
+        return {
+            ...account,
+            index: index,
+            itemClass: this.getItemClass(index === this.activeIndex),
+            hasPhoneOrEmail: !!(account.phone || account.email),
+            formattedPhone: this.formatPhoneNumber(account.phone)
+        };
+    }
+    
+    getItemClass(isActive) {
+        return `dropdown-item account-item${isActive ? ' is-focused' : ''}`;
+    }
+    
+    updateActiveStates() {
+        // Only update if activeIndex changed to avoid unnecessary re-renders
+        this.accounts = this.accounts.map((account, index) => ({
+            ...account,
+            itemClass: this.getItemClass(index === this.activeIndex)
+        }));
+        
+        this.addNewHasFocus = this.showAddNewOption && this.activeIndex === this.accounts.length;
+    }
+    
+    scrollActiveItemIntoView() {
+        requestAnimationFrame(() => {
+            const dropdown = this.template.querySelector('.dropdown-container');
+            if (!dropdown) {
+                return;
+            }
+            
+            const items = dropdown.querySelectorAll('.dropdown-item');
+            if (this.activeIndex >= 0 && this.activeIndex < items.length) {
+                const activeItem = items[this.activeIndex];
+                if (activeItem) {
+                    activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+            }
+        });
+    }
+    
+    parseSearchText(text) {
+        const trimmedText = text.trim();
+        const titleCaseText = this.toTitleCase(trimmedText);
+        const spaceIndex = trimmedText.indexOf(' ');
+        
+        if (spaceIndex > 0) {
+            return {
+                accountName: titleCaseText,
+                firstName: this.toTitleCase(trimmedText.substring(0, spaceIndex)),
+                lastName: this.toTitleCase(trimmedText.substring(spaceIndex + 1))
+            };
+        }
+        
+        return {
+            accountName: titleCaseText,
+            firstName: titleCaseText,
+            lastName: ''
+        };
+    }
+    
+    toTitleCase(str) {
+        if (!str) {
+            return '';
+        }
+        return str
+            .toLowerCase()
+            .split(' ')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+    }
+
+    formatPhoneNumber(phone) {
+        if (!phone) {
+            return '';
+        }
+
+        //Remove all non-digit characters
+        const digits = phone.replace(/\D/g, '');
+
+        // format as (XXX) XXX-XXXX
+        if (digits.length >=10) {
+            const areaCode = digits.substring(0, 3);
+            const middle = digits.substring(3, 7);
+            const last = digits.substring(7, 10);
+            return `(${areaCode}) ${middle} ${last}`;
+        }
+
+        // Return original if not enough digits
+        return phone;
+    }
+    
+    resetState() {
+        this.currentStep = STEP_ACCOUNT_SEARCH;
+        this.accounts = [];
+        this.searchValue = '';
+        this.selectedAccount = null;
+        this.errorMessage = '';
+        this.isSearching = false;
+        this.isLoadingMore = false;
+        this.isFocused = false;
+        this.activeIndex = -1;
+        this.addNewHasFocus = false;
+        this._recordId = '';
+        this._hasSearched = false;
+        this._isSelecting = false;
+        this._currentOffset = 0;
+        this._hasMoreData = false;
+        this._currentSearchTerm = '';
+        this._initialFormData = null;
+    }
+    
+    handleError(error, contextMessage) {
+        const errorMessage = error?.body?.message || error?.message || 'Unknown error';
+        this.errorMessage = `${contextMessage}: ${errorMessage}`;
+        
+        // eslint-disable-next-line no-console
+        console.error(contextMessage, {
+            message: errorMessage,
+            body: error?.body,
+            stack: error?.stack
+        });
+    }
+    
+    clearDebounceTimer() {
+        if (this._debounceTimer) {
+            clearTimeout(this._debounceTimer);
+            this._debounceTimer = null;
+        }
+    }
+    
+    clearBlurTimer() {
+        if (this._blurTimer) {
+            clearTimeout(this._blurTimer);
+            this._blurTimer = null;
+        }
+    }
+    
+    clearAllTimers() {
+        this.clearDebounceTimer();
+        this.clearBlurTimer();
+    }
+}
