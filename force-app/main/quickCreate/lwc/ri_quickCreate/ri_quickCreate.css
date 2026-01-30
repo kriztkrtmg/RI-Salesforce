@@ -218,7 +218,7 @@
 }
 
 .dropdown-container {
-    max-height: calc(5 * 65px); /* 5 items visible */
+    max-height: 278px; /* 5 items visible */
     overflow-y: auto;
     overflow-x: hidden;
     padding: 4px;
@@ -230,6 +230,14 @@
     padding: 0 4px 4px;
     background: var(--qc-bg-primary);
     border-radius: 0 0 8px 8px;
+    overflow: hidden;
+}
+
+.min-char-message {
+    padding: 16px;
+    text-align: center;
+    color: var(--qc-text-secondary);
+    font-size: 14px;
 }
 
 @keyframes dropdownSlideIn {
@@ -370,6 +378,7 @@
    ============================================================================ */
 
 .add-new-item {
+    min-width: 0;
     min-height: 56px;
     padding: 8px 12px;
 }
@@ -388,6 +397,7 @@
 .add-new-text {
     font-weight: 600;
     font-size: 14px;
+    min-width: 0;
     line-height: 24px;
     color: var(--qc-primary-color);
 }

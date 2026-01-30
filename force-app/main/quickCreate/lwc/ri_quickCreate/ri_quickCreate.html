@@ -132,6 +132,12 @@
                                     </div>
                                 </template>
 
+                                <template lwc:if={showMinCharMessage}>
+                                    <div class="min-char-message">
+                                        Enter 3 or more characters to search
+                                    </div>
+                                </template>
+
                                 <template lwc:if={showNoResults}>
                                     <div class="no-results">
                                         No accounts found matching "{searchValue}"

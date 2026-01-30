@@ -142,9 +142,17 @@ public with sharing class RI_QuickCreateController {
     }
 
     private static void searchInPhoneFields(String sanitizedTerm, Set<Id> matchingIds) {
+        // normalize the phone digits
+        String normalizedPhone = RI_PhoneUtility.stripFormatting(sanitizedTerm);
+
+        // only search if we have enough digits
+        if (String.isBlank(normalizedPhone) || normalizedPhone.length() < 3) {
+            return;
+        }
+
         String searchQuery =
             'FIND \'' +
-            sanitizedTerm +
+            normalizedPhone +
             '*\' IN PHONE FIELDS ' +
             'RETURNING Contact(AccountId WHERE AccountId != null)';
 
