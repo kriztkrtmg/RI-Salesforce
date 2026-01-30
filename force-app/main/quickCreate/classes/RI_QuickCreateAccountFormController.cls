@@ -238,6 +238,15 @@ public with sharing class RI_QuickCreateAccountFormController {
         }
     }
 
+    private static void copyBillingToShippingIfRequested(Account acc, Map<String, Object> data) {
+        if (data.containsKey('copyAddress') && Boolean.valueOf(data.get('copyAddress'))) {
+            acc.ShippingStreet = acc.BillingStreet;
+            acc.ShippingCity = acc.BillingCity;
+            acc.ShippingState = acc.BillingState;
+            acc.ShippingPostalCode = acc.BillingPostalCode;
+        }
+    }
+
     private static Id getRecordTypeId(String accountType) {
         String recordTypeName = accountType == 'Commercial'
             ? 'Business_Account_Suspect_Prospect'
