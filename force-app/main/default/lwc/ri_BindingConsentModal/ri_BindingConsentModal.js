@@ -1,5 +1,4 @@
 import { LightningElement, api } from 'lwc';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RiBindingConsentModal extends LightningElement {
     @api showModal = false;
@@ -13,16 +12,15 @@ export default class RiBindingConsentModal extends LightningElement {
         'All required documents (invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified.'
     ];
 
+    get isConfirmDisabled() {
+        return !this.consentProvided;
+    }
+
     handleConsentChange(event) {
         this.consentProvided = event.target.checked;
     }
 
     handleConfirm() {
-        if (!this.consentProvided) {
-            this.showError('Please check "I Agree" to confirm binding consent.');
-            return;
-        }
-        
         this.dispatchEvent(new CustomEvent('consentconfirmed', {
             detail: { consentProvided: this.consentProvided }
         }));
@@ -31,14 +29,5 @@ export default class RiBindingConsentModal extends LightningElement {
     handleCancel() {
         this.consentProvided = false;
         this.dispatchEvent(new CustomEvent('consentcancelled'));
-    }
-
-    showError(message) {
-        this.dispatchEvent(new ShowToastEvent({
-            title: 'Validation Error',
-            message,
-            variant: 'error',
-            mode: 'sticky'
-        }));
     }
 }
