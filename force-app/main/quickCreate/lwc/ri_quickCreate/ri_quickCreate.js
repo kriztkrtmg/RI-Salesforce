@@ -20,7 +20,7 @@ const KEY_ENTER = 'Enter';
 const KEY_ESCAPE = 'Escape';
 const KEY_TAB = 'Tab';
 const DEBOUNCE_DELAY_MS = 300;
-const MIN_SEARCH_LENGTH = 2;
+const MIN_SEARCH_LENGTH = 3;
 const BLUR_DELAY_MS = 200;
 const PAGE_SIZE = 10;
 const SCROLL_THRESHOLD_PX = 50;
@@ -91,7 +91,11 @@ export default class Ri_quickCreate extends LightningElement {
     get showDropdown() {
         return this.isFocused && 
                !this.selectedAccount && 
-               (this.accounts.length > 0 || this.showAddNewOption || this.isSearching || this.isLoadingMore);
+               (this.accounts.length > 0 || 
+                this.showAddNewOption || 
+                this.isSearching || 
+                this.isLoadingMore ||
+                (this.searchValue.length > 0 && this.searchValue.length < MIN_SEARCH_LENGTH));
     }
     
     get hasAccounts() {
@@ -102,7 +106,7 @@ export default class Ri_quickCreate extends LightningElement {
         return this.isFocused && 
                !this.selectedAccount && 
                !this.isSearching &&
-               this.searchValue.length >= MIN_SEARCH_LENGTH;
+               this.searchValue.length > 0;
     }
     
     get showNoResults() {
@@ -135,6 +139,14 @@ export default class Ri_quickCreate extends LightningElement {
     get addNewDisplayName() {
         const parsed = this.parseSearchText(this.searchValue.trim());
         return parsed.accountName || this.searchValue.trim();
+    }
+
+    get showMinCharMessage() {
+        return this.isFocused && 
+               !this.selectedAccount && 
+               !this.isSearching &&
+               this.searchValue.length > 0 &&
+               this.searchValue.length < MIN_SEARCH_LENGTH;
     }
     
     // Public API Methods
