@@ -167,6 +167,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			
 		} catch (error) {
 			console.error('Error loading persisted filters:', error);
+			const errorMessage = this.extractErrorMessage(error);
+			console.error('Error loading persisted filters:', errorMessage);
 			// Fallback to default filters
 			this.filters = { ...DEFAULT_FILTERS };
 		}
@@ -723,7 +725,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
 			const hasValidSupersededPolicy = !!(policy?.VRNA__Superseded_By__c) && !isCCV;
 			const displayStatus = hasValidSupersededPolicy 
-				? policy.VRNA__Superseded_By__r.VRNA__Status__c
+				? policy?.VRNA__Superseded_By__r?.VRNA__Status__c
 				: 'No Renewal Shell';
 			
 			// Date: Superseding Effective Date (VRNA__Superseded_By__r.VRNA__Effective_Date__c) with "Effective In" logic
