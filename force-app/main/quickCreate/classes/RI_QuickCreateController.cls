@@ -7,7 +7,7 @@
  */
 public with sharing class RI_QuickCreateController {
     private static final Integer SEARCH_PAGE_SIZE = 10;
-    private static final Integer MIN_SEARCH_LENGTH = 2;
+    private static final Integer MIN_SEARCH_LENGTH = 3;
 
     private static final Set<String> ELIGIBLE_RECORD_TYPES = new Set<String>{
         'Individual_Account_Customer',
@@ -36,7 +36,7 @@ public with sharing class RI_QuickCreateController {
                 return new List<AccountWrapper>();
             }
 
-            return queryAndTransformAccounts(matchingAccountIds);
+            return queryAndTransformAccounts(matchingAccountIds, offset != null ? offset : 0);
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error searching accounts: ' + e.getMessage());
             return new List<AccountWrapper>();
@@ -94,24 +94,70 @@ public with sharing class RI_QuickCreateController {
         Set<Id> matchingIds = new Set<Id>();
         String sanitizedTerm = String.escapeSingleQuotes(searchTerm);
 
-        String searchQuery = buildSearchQuery(sanitizedTerm);
-        List<List<SObject>> searchResults = Search.query(searchQuery);
+        // Search 1: Name fields (Account.Name, Contact.FirstName, Contact.LastName)
+        searchInNameFields(sanitizedTerm, matchingIds);
 
-        collectAccountIds(searchResults, matchingIds);
-        collectContactAccountIds(searchResults, matchingIds);
+        // Search 2: Email fields (Contact.Email)
+        searchInEmailFields(sanitizedTerm, matchingIds);
+
+        // Search 3: Phone fields (Contact.Phone, Contact.MobilePhone)
+        searchInPhoneFields(sanitizedTerm, matchingIds);
 
         return matchingIds;
     }
 
-    private static String buildSearchQuery(String sanitizedTerm) {
-        return 'FIND \'' +
+    private static void searchInNameFields(String sanitizedTerm, Set<Id> matchingIds) {
+        String searchQuery =
+            'FIND \'' +
             sanitizedTerm +
-            '*\' IN ALL FIELDS ' +
+            '*\' IN NAME FIELDS ' +
             'RETURNING ' +
             'Account(Id WHERE RecordType.DeveloperName IN (\'' +
             String.join(ELIGIBLE_RECORD_TYPES, '\',\'') +
             '\')), ' +
             'Contact(AccountId WHERE AccountId != null)';
+
+        List<List<SObject>> searchResults = Search.query(searchQuery);
+        collectAccountIds(searchResults, matchingIds);
+        collectContactAccountIds(searchResults, matchingIds);
+    }
+
+    private static void searchInEmailFields(String sanitizedTerm, Set<Id> matchingIds) {
+        String searchQuery =
+            'FIND \'' +
+            sanitizedTerm +
+            '*\' IN EMAIL FIELDS ' +
+            'RETURNING Contact(AccountId WHERE AccountId != null)';
+
+        List<List<SObject>> searchResults = Search.query(searchQuery);
+
+        if (!searchResults.isEmpty() && searchResults[0] != null) {
+            for (SObject sobj : searchResults[0]) {
+                Contact con = (Contact) sobj;
+                if (con.AccountId != null) {
+                    matchingIds.add(con.AccountId);
+                }
+            }
+        }
+    }
+
+    private static void searchInPhoneFields(String sanitizedTerm, Set<Id> matchingIds) {
+        String searchQuery =
+            'FIND \'' +
+            sanitizedTerm +
+            '*\' IN PHONE FIELDS ' +
+            'RETURNING Contact(AccountId WHERE AccountId != null)';
+
+        List<List<SObject>> searchResults = Search.query(searchQuery);
+
+        if (!searchResults.isEmpty() && searchResults[0] != null) {
+            for (SObject sobj : searchResults[0]) {
+                Contact con = (Contact) sobj;
+                if (con.AccountId != null) {
+                    matchingIds.add(con.AccountId);
+                }
+            }
+        }
     }
 
     private static void collectAccountIds(List<List<SObject>> searchResults, Set<Id> matchingIds) {
@@ -140,10 +186,10 @@ public with sharing class RI_QuickCreateController {
      * @param matchingAccountIds The set of account IDs to query
      * @return The list of AccountWrapper records
      */
-    private static List<AccountWrapper> queryAndTransformAccounts(Set<Id> matchingAccountIds) {
+    private static List<AccountWrapper> queryAndTransformAccounts(Set<Id> matchingAccountIds, Integer offset) {
         List<AccountWrapper> results = new List<AccountWrapper>();
 
-        // Use static SOQL with bind variables - no injection risk
+        // Use static SOQL with bind variables
         List<Account> accounts = [
             SELECT
                 Id,
@@ -161,6 +207,7 @@ public with sharing class RI_QuickCreateController {
             WITH USER_MODE
             ORDER BY Name ASC
             LIMIT :SEARCH_PAGE_SIZE
+            OFFSET :offset
         ];
 
         for (Account acc : accounts) {
