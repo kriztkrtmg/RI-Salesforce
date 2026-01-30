@@ -40,7 +40,7 @@ public with sharing class RI_AgentBioSelector {
                 RecordType.DeveloperName
             FROM Account
             WHERE Id = :recordId AND RecordType.DeveloperName = :EMPLOYEE_RECORD_TYPE
-            WITH USER_MODE
+            WITH SYSTEM_MODE
             LIMIT 1
         ];
 
