@@ -117,45 +117,99 @@ public with sharing class RI_PrimaryContactManager {
         
         return result;
     }
+    
     /**
- * @description Validates that unmarking a primary contact won't leave the account without any primary
- * @param newContacts New contact records
- * @param oldContactsMap Old contact records map
- */
+     * @description Validates that unmarking a primary contact won't leave the account without any primary
+     * @param newContacts New contact records
+     * @param oldContactsMap Old contact records map
+     */
     public static void validatePrimaryContactUnmark(
         List<Contact> newContacts,
         Map<Id, Contact> oldContactsMap
-    ) {
-        // Skip validation if programmatic unmarks or insert
+    ) 
+    {
         if (bypassUnmarkValidation || oldContactsMap == null) {
             return;
         }
 
-        // Step 1: Collect AccountIds for contacts being unmarked
-        Set<Id> accountIdsToCheck = new Set<Id>();
+        Map<Id, Contact> contactsBeingUnmarked = identifyContactsBeingUnmarked(newContacts, oldContactsMap);
+        
+        if (contactsBeingUnmarked.isEmpty()) {
+            return;
+        }
+
+        Map<Id, Integer> accountPrimaryCount = queryRemainingPrimaryContacts(
+            contactsBeingUnmarked.values()[0].AccountId != null 
+                ? new Map<Id, Contact>(contactsBeingUnmarked).values() 
+                : new List<Contact>(),
+            contactsBeingUnmarked
+        );
+
+        addUnmarkErrors(contactsBeingUnmarked, accountPrimaryCount);
+    }
+
+    /**
+     * @description Identifies contacts being unmarked as primary
+     * @param newContacts New contact records
+     * @param oldContactsMap Old contact records map
+     * @return Map of Contact Id to Contact being unmarked
+     */
+    private static Map<Id, Contact> identifyContactsBeingUnmarked(
+        List<Contact> newContacts,
+        Map<Id, Contact> oldContactsMap
+    ) {
         Map<Id, Contact> contactsBeingUnmarked = new Map<Id, Contact>();
 
         for (Contact con : newContacts) {
             Contact oldCon = oldContactsMap.get(con.Id);
-            if (oldCon != null
-                && oldCon.IsPrimaryContact__c
-                && !con.IsPrimaryContact__c
-                && con.AccountId != null) {
-                accountIdsToCheck.add(con.AccountId);
+            if (isBeingUnmarkedAsPrimary(con, oldCon)) {
                 contactsBeingUnmarked.put(con.Id, con);
             }
         }
 
-        if (accountIdsToCheck.isEmpty()) {
-            return;
+        return contactsBeingUnmarked;
+    }
+
+    /**
+     * @description Checks if a contact is being unmarked as primary
+     * @param newCon New contact record
+     * @param oldCon Old contact record
+     * @return True if being unmarked
+     */
+    private static Boolean isBeingUnmarkedAsPrimary(Contact newCon, Contact oldCon) {
+        return oldCon != null
+            && oldCon.IsPrimaryContact__c == true
+            && newCon.IsPrimaryContact__c == false
+            && newCon.AccountId != null;
+    }
+
+    /**
+     * @description Queries remaining primary contacts per account
+     * @param contacts List of contacts to query
+     * @param contactsBeingUnmarked Map of contacts being unmarked
+     * @return Map of Account Id to count of remaining primary contacts
+     */
+    private static Map<Id, Integer> queryRemainingPrimaryContacts(
+        List<Contact> contacts,
+        Map<Id, Contact> contactsBeingUnmarked
+    ) {
+        Set<Id> accountIds = new Set<Id>();
+        for (Contact con : contacts) {
+            if (con.AccountId != null) {
+                accountIds.add(con.AccountId);
+            }
         }
 
-        // Step 2: Query how many other primary contacts exist per account
         Map<Id, Integer> accountPrimaryCount = new Map<Id, Integer>();
+        
+        if (accountIds.isEmpty()) {
+            return accountPrimaryCount;
+        }
+
         for (AggregateResult ar : [
             SELECT AccountId, COUNT(Id) cnt
             FROM Contact
-            WHERE AccountId IN :accountIdsToCheck
+            WHERE AccountId IN :accountIds
             AND IsPrimaryContact__c = true
             AND Id NOT IN :contactsBeingUnmarked.keySet()
             GROUP BY AccountId
@@ -163,7 +217,18 @@ public with sharing class RI_PrimaryContactManager {
             accountPrimaryCount.put((Id) ar.get('AccountId'), (Integer) ar.get('cnt'));
         }
 
-        // Step 3: Add errors for contacts that would leave the account without a primary
+        return accountPrimaryCount;
+    }
+
+    /**
+     * @description Adds errors to contacts that would leave account without primary
+     * @param contactsBeingUnmarked Contacts being unmarked
+     * @param accountPrimaryCount Map of remaining primary counts
+     */
+    private static void addUnmarkErrors(
+        Map<Id, Contact> contactsBeingUnmarked,
+        Map<Id, Integer> accountPrimaryCount
+    ) {
         for (Contact con : contactsBeingUnmarked.values()) {
             Integer remaining = accountPrimaryCount.get(con.AccountId);
             if (remaining == null || remaining == 0) {
@@ -171,6 +236,7 @@ public with sharing class RI_PrimaryContactManager {
             }
         }
     }
+    
     /**
      * @description Validates that deleting a primary contact is not allowed
      * @param oldContacts List of contacts being deleted
