@@ -5,6 +5,9 @@
  */
 public with sharing class RI_PrimaryContactManager {
     
+    // Bypass flag to skip validation during programmatic unmark
+    private static Boolean bypassUnmarkValidation = false;
+    
     /**
      * @description Identifies contacts becoming primary (flag changed from false/null to true)
      * @param newContacts New contact records
@@ -62,7 +65,12 @@ public with sharing class RI_PrimaryContactManager {
         }
         
         if (!oldPrimaries.isEmpty()) {
-            update oldPrimaries;
+            try {
+                bypassUnmarkValidation = true;
+                update oldPrimaries;
+            } finally {
+                bypassUnmarkValidation = false;
+            }
         }
     }
     
@@ -108,5 +116,70 @@ public with sharing class RI_PrimaryContactManager {
         }
         
         return result;
+    }
+    /**
+ * @description Validates that unmarking a primary contact won't leave the account without any primary
+ * @param newContacts New contact records
+ * @param oldContactsMap Old contact records map
+ */
+    public static void validatePrimaryContactUnmark(
+        List<Contact> newContacts,
+        Map<Id, Contact> oldContactsMap
+    ) {
+        // Skip validation if programmatic unmarks or insert
+        if (bypassUnmarkValidation || oldContactsMap == null) {
+            return;
+        }
+
+        // Step 1: Collect AccountIds for contacts being unmarked
+        Set<Id> accountIdsToCheck = new Set<Id>();
+        Map<Id, Contact> contactsBeingUnmarked = new Map<Id, Contact>();
+
+        for (Contact con : newContacts) {
+            Contact oldCon = oldContactsMap.get(con.Id);
+            if (oldCon != null
+                && oldCon.IsPrimaryContact__c
+                && !con.IsPrimaryContact__c
+                && con.AccountId != null) {
+                accountIdsToCheck.add(con.AccountId);
+                contactsBeingUnmarked.put(con.Id, con);
+            }
+        }
+
+        if (accountIdsToCheck.isEmpty()) {
+            return;
+        }
+
+        // Step 2: Query how many other primary contacts exist per account
+        Map<Id, Integer> accountPrimaryCount = new Map<Id, Integer>();
+        for (AggregateResult ar : [
+            SELECT AccountId, COUNT(Id) cnt
+            FROM Contact
+            WHERE AccountId IN :accountIdsToCheck
+            AND IsPrimaryContact__c = true
+            AND Id NOT IN :contactsBeingUnmarked.keySet()
+            GROUP BY AccountId
+        ]) {
+            accountPrimaryCount.put((Id) ar.get('AccountId'), (Integer) ar.get('cnt'));
+        }
+
+        // Step 3: Add errors for contacts that would leave the account without a primary
+        for (Contact con : contactsBeingUnmarked.values()) {
+            Integer remaining = accountPrimaryCount.get(con.AccountId);
+            if (remaining == null || remaining == 0) {
+                con.addError('Cannot unmark Primary Contact. At least one Primary Contact must exist on the Account. Please mark another contact as Primary first.');
+            }
+        }
+    }
+    /**
+     * @description Validates that deleting a primary contact is not allowed
+     * @param oldContacts List of contacts being deleted
+     */
+    public static void validatePrimaryContactDelete(List<Contact> oldContacts) {
+        for (Contact con : oldContacts) {
+            if (con.IsPrimaryContact__c == true) {
+                con.addError('Cannot delete a Primary Contact. Please mark another contact as Primary first, then delete this contact.');
+            }
+        }
     }
 }
