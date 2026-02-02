@@ -81,9 +81,17 @@
                 <c-ri-_document-manager record-id={recordId} object-api-name="VRNA__Policy__c"></c-ri-_document-manager>
             </template>
 
-            <!-- Renewal Comparison Tab (only for Remarket policies) -->
+            <!-- Renewal Comparison Tab (legacy - kept for backward compatibility) -->
             <template if:true={isRenewalComparisonActive}>
                 <c-ri-_-renewal-comparison-summary record-id={recordId}></c-ri-_-renewal-comparison-summary>
+            </template>
+
+            <!-- Policy Summary Tab (for Remarket policies and Cancelled policies) -->
+            <template if:true={isPolicySummaryActive}>
+                <c-ri-_-renewal-comparison-summary 
+                    record-id={recordId}
+                    is-cancelled-policy={isCancelledPolicy}>
+                </c-ri-_-renewal-comparison-summary>
             </template>
         </div>
     </div>

@@ -66,4 +66,79 @@ public without sharing class RI_CancellationPipelineExtractor {
             throw new AuraHandledException('Error sending portal links: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Gets the latest cancellation PCH (Policy Change History) for a given policy
+     * Finds the most recent Change Request Endorsement where Type is 'Cancellation' and Is_Pushed is true
+     * @param policyId The ID of the policy to get cancellation PCH for
+     * @return Map<String, Object> Cancellation PCH details including reason, date, description, status, and affected policy type
+     */
+    @AuraEnabled(cacheable=true)
+    public static Map<String, Object> getLatestCancellationPCH(Id policyId) {
+        try {
+            if (policyId == null) {
+                return new Map<String, Object>{ 'success' => false, 'message' => 'Policy ID is required' };
+            }
+
+            // Query for the latest pushed cancellation PCH
+            List<VRNA__Change_Request_Endorsement__c> cancellationPCHs = [
+                SELECT
+                    Id,
+                    Name,
+                    VRNA__Type__c,
+                    VRNA__Cancellation_Reason__c,
+                    VRNA__Cancellation_Method__c,
+                    Cancellation_Type__c,
+                    VRNA__Endorsement_Effective_Date__c,
+                    VRNA__Status__c,
+                    VRNA__Is_Pushed__c,
+                    VRNA__Premium_Amount__c,
+                    VRNA__Policy__c,
+                    VRNA__Policy__r.VRNA__Policy_Type__c,
+                    VRNA__Policy__r.VRNA__Policy_Number__c,
+                    VRNA__Policy__r.VRNA__Billing_Company__r.Name,
+                    CreatedDate,
+                    LastModifiedDate
+                FROM VRNA__Change_Request_Endorsement__c
+                WHERE VRNA__Policy__c = :policyId AND VRNA__Type__c = 'Cancellation' AND VRNA__Is_Pushed__c = TRUE
+                ORDER BY VRNA__Endorsement_Effective_Date__c DESC, CreatedDate DESC
+                LIMIT 1
+            ];
+
+            if (cancellationPCHs.isEmpty()) {
+                return new Map<String, Object>{
+                    'success' => false,
+                    'message' => 'No cancellation PCH found for this policy',
+                    'hasPCH' => false
+                };
+            }
+
+            VRNA__Change_Request_Endorsement__c pch = cancellationPCHs[0];
+
+            // Build response with PCH details
+            Map<String, Object> result = new Map<String, Object>{
+                'success' => true,
+                'hasPCH' => true,
+                'pchId' => pch.Id,
+                'pchName' => pch.Name,
+                'type' => pch.VRNA__Type__c,
+                'cancellationReason' => pch.VRNA__Cancellation_Reason__c,
+                'cancellationMethod' => pch.VRNA__Cancellation_Method__c,
+                'cancellationType' => pch.Cancellation_Type__c,
+                'endorsementEffectiveDate' => pch.VRNA__Endorsement_Effective_Date__c,
+                'status' => pch.VRNA__Status__c,
+                'isPushed' => pch.VRNA__Is_Pushed__c,
+                'premiumAmount' => pch.VRNA__Premium_Amount__c,
+                'affectedPolicyType' => pch.VRNA__Policy__r?.VRNA__Policy_Type__c,
+                'policyNumber' => pch.VRNA__Policy__r?.VRNA__Policy_Number__c,
+                'carrier' => pch.VRNA__Policy__r?.VRNA__Billing_Company__r?.Name,
+                'createdDate' => pch.CreatedDate,
+                'lastModifiedDate' => pch.LastModifiedDate
+            };
+
+            return result;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching cancellation PCH: ' + e.getMessage());
+        }
+    }
 }

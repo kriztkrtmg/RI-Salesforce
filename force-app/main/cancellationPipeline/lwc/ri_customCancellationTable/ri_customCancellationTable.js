@@ -15,7 +15,9 @@ export default class Ri_customCancellationTable extends LightningElement {
 
     @track selectedRows = new Set();
     @track selectAll = false;
-    @track supersededPolicyId = '';
+    @track drawerPolicyId = '';
+    @track drawerDefaultTab = 'activities'; // 'activities' for remarket, 'policySummary' for cancelled
+    @track isCancelledPolicyDrawer = false; // true when opening cancelled policy directly
     @track openDropdownId = null;
 
     // Sorting state
@@ -358,24 +360,33 @@ export default class Ri_customCancellationTable extends LightningElement {
         const policyId = event.currentTarget.dataset.id;
         const policy = this.policies.find(p => p.Id === policyId);
         
-        // Check if policy has a superseding policy and it's not a CCV (shell) policy
-        if (policy && policy.VRNA__Superseded_By__c) {
-            const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-            if (!isCCV) {
-                // Open drawer with superseding policy
-                this.supersededPolicyId = policy.VRNA__Superseded_By__c;
-                return;
-            }
+        if (!policy) {
+            return;
         }
         
-        // If no valid superseding policy, dispatch the event as before
-        this.dispatchEvent(new CustomEvent('actionclick', {
-            detail: { policyId }
-        }));
+        // Check if policy has a superseding policy and it's not a CCV (shell) policy
+        const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
+        const hasValidRemarketPolicy = !!(policy.VRNA__Superseded_By__c) && !isCCV;
+        
+        if (hasValidRemarketPolicy) {
+            // Cancelled policy WITH remarket opportunity:
+            // Open the remarket policy in drawer, show Activities tab
+            this.drawerPolicyId = policy.VRNA__Superseded_By__c;
+            this.drawerDefaultTab = 'activities';
+            this.isCancelledPolicyDrawer = false;
+        } else {
+            // Cancelled policy WITHOUT remarket shell:
+            // Open the cancelled policy directly in drawer, show Policy Summary tab
+            this.drawerPolicyId = policyId;
+            this.drawerDefaultTab = 'policySummary';
+            this.isCancelledPolicyDrawer = true;
+        }
     }
 
     handleCloseDrawer() {
-        this.supersededPolicyId = '';
+        this.drawerPolicyId = '';
+        this.drawerDefaultTab = 'activities';
+        this.isCancelledPolicyDrawer = false;
     }
 
     handleReinstate(event) {

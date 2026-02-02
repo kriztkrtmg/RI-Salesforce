@@ -14,10 +14,20 @@ const POLICY_FIELDS = [RECORD_TYPE_NAME_FIELD, DEPARTMENT_FIELD, POLICY_TYPE_FIE
 
 export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
     @api recordId;
+    
+    // Default tab to show when component loads (overrides automatic selection)
+    @api defaultTab = '';
+    
+    // Flag indicating if this is a cancelled policy (no remarket) - shows Policy Summary tab
+    @api isCancelledPolicy = false;
+    
     @track activeTab = '';
     @track recordTypeName;
     @track department;
     @track policyType;
+    
+    // Track if we've already set the initial tab
+    _initialTabSet = false;
 
     // Fields to display in the Details tab
     detailFields = [
@@ -54,10 +64,14 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
 
     get tabs() {
         const baseTabs = [];
-        if (this.isRemarketPolicy) {
-            baseTabs.push({ id: 'renewalComparison', label: 'Policy Summary' });
+        
+        // Show Policy Summary tab for:
+        // 1. Remarket policies (existing behavior)
+        // 2. Cancelled policies viewed from cancellation pipeline (isCancelledPolicy flag)
+        if (this.isRemarketPolicy || this.isCancelledPolicy) {
+            baseTabs.push({ id: 'policySummary', label: 'Policy Summary' });
         }
-        //baseTabs.push({ id: 'details', label: 'Details' });
+        
         baseTabs.push({ id: 'activities', label: 'Activities' });
         baseTabs.push({ id: 'quotesProposals', label: 'Quotes and Proposals' });
         baseTabs.push({ id: 'contacts', label: 'Contacts' });
@@ -74,8 +88,23 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
             this.department = getFieldValue(data, DEPARTMENT_FIELD);
             this.policyType = getFieldValue(data, POLICY_TYPE_FIELD);
             
-            if (!this.activeTab || this.activeTab === '') {
-                this.activeTab = this.isRemarketPolicy ? 'renewalComparison' : 'activities';
+            // Set initial tab only once
+            if (!this._initialTabSet) {
+                this._initialTabSet = true;
+                
+                // Priority: 1. defaultTab prop, 2. automatic selection based on policy type
+                if (this.defaultTab) {
+                    this.activeTab = this.defaultTab;
+                } else if (this.isCancelledPolicy) {
+                    // Cancelled policy without remarket - show Policy Summary
+                    this.activeTab = 'policySummary';
+                } else if (this.isRemarketPolicy) {
+                    // Remarket policy - show Policy Summary (was renewalComparison)
+                    this.activeTab = 'policySummary';
+                } else {
+                    // Default to activities
+                    this.activeTab = 'activities';
+                }
             }
         } else if (error) {
             console.error('Error fetching policy for tabs:', error);
@@ -123,6 +152,10 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
 
     get isRenewalComparisonActive() {
         return this.activeTab === 'renewalComparison';
+    }
+
+    get isPolicySummaryActive() {
+        return this.activeTab === 'policySummary';
     }
 
     // Check if policy record type contains "Remarket"

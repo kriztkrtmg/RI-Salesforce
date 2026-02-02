@@ -1,11 +1,248 @@
 <!--
-  @description       : Html template for Renewal Comparison Summary
+  @description       : Html template for Renewal Comparison Summary / Policy Summary
   @author            : ArijeetC
   @group             : 
-  @last modified on  : 05-29-2025
+  @last modified on  : 01-29-2026
 -->
 <template>
-    <div class="slds-p-around_medium">
-        <lightning-formatted-rich-text value={richTextContent}></lightning-formatted-rich-text>
-    </div>
+    <!-- Cancellation Details (for cancelled policies without remarket) -->
+    <template lwc:if={showCancellationDetails}>
+        <div class="pch-container">
+            <!-- Loading spinner for PCH data -->
+            <template lwc:if={pchLoading}>
+                <div class="loading-container">
+                    <lightning-spinner alternative-text="Loading cancellation details" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:if={pchNotLoading}>
+                <template lwc:if={hasCancellationData}>
+                    <!-- Cancellation Details -->
+                    <template lwc:if={hasPCH}>
+                        <!-- Section Header -->
+                        <div class="section-header">
+                            <span class="section-title">Cancellation Details</span>
+                            <template lwc:if={pchLink}>
+                                <a href={pchLink} target="_blank" class="btn-cta">Go to endorsement</a>
+                            </template>
+                        </div>
+
+                        <!-- 2-Column Grid -->
+                        <div class="fields-grid">
+                            <!-- Cancellation Date -->
+                            <div class="field-group">
+                                <span class="field-label">Cancellation Date</span>
+                                <template lwc:if={pchEndorsementEffectiveDate}>
+                                    <div class="field-value">{pchEndorsementEffectiveDate}</div>
+                                </template>
+                                <template lwc:if={noPchEndorsementEffectiveDate}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Cancellation Reason -->
+                            <div class="field-group">
+                                <span class="field-label">Cancellation Reason</span>
+                                <template lwc:if={pchCancellationReason}>
+                                    <div class="field-value">{pchCancellationReason}</div>
+                                </template>
+                                <template lwc:if={noPchCancellationReason}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- PCH Status -->
+                            <div class="field-group">
+                                <span class="field-label">Status</span>
+                                <template lwc:if={pchStatus}>
+                                    <div class="field-value">{pchStatus}</div>
+                                </template>
+                                <template lwc:if={noPchStatus}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Affected Policy Type -->
+                            <div class="field-group">
+                                <span class="field-label">Affected Policy Type</span>
+                                <template lwc:if={pchAffectedPolicyType}>
+                                    <div class="field-value">{pchAffectedPolicyType}</div>
+                                </template>
+                                <template lwc:if={noPchAffectedPolicyType}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Cancellation Method -->
+                            <div class="field-group">
+                                <span class="field-label">Cancellation Method</span>
+                                <template lwc:if={pchCancellationMethod}>
+                                    <div class="field-value">{pchCancellationMethod}</div>
+                                </template>
+                                <template lwc:if={noPchCancellationMethod}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Cancellation Type -->
+                            <div class="field-group">
+                                <span class="field-label">Cancellation Type</span>
+                                <template lwc:if={pchCancellationType}>
+                                    <div class="field-value">{pchCancellationType}</div>
+                                </template>
+                                <template lwc:if={noPchCancellationType}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Premium Amount -->
+                            <div class="field-group">
+                                <span class="field-label premium-label">Premium Amount</span>
+                                <template lwc:if={pchPremiumAmount}>
+                                    <div class="premium-value">{pchPremiumAmount}</div>
+                                </template>
+                                <template lwc:if={noPchPremiumAmount}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Policy Number -->
+                            <div class="field-group">
+                                <span class="field-label">Policy Number</span>
+                                <template lwc:if={pchPolicyNumber}>
+                                    <div class="field-value">{pchPolicyNumber}</div>
+                                </template>
+                                <template lwc:if={noPchPolicyNumber}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Carrier -->
+                            <div class="field-group">
+                                <span class="field-label">Carrier</span>
+                                <template lwc:if={pchCarrier}>
+                                    <div class="field-value">{pchCarrier}</div>
+                                </template>
+                                <template lwc:if={noPchCarrier}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Fallback: Policy-level Cancellation Details (if no PCH found) -->
+                    <template lwc:if={noPCH}>
+                        <!-- Section Header -->
+                        <div class="section-header">
+                            <span class="section-title">Cancellation Details</span>
+                        </div>
+
+                        <!-- 2-Column Grid -->
+                        <div class="fields-grid">
+                            <!-- Cancellation Date -->
+                            <div class="field-group">
+                                <span class="field-label">Cancellation Date</span>
+                                <template lwc:if={formattedCancellationDate}>
+                                    <div class="field-value">{formattedCancellationDate}</div>
+                                </template>
+                                <template lwc:if={noFormattedCancellationDate}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Cancellation Reason -->
+                            <div class="field-group">
+                                <span class="field-label">Cancellation Reason</span>
+                                <template lwc:if={cancellationReason}>
+                                    <div class="field-value">{cancellationReason}</div>
+                                </template>
+                                <template lwc:if={noCancellationReason}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="field-group">
+                                <span class="field-label">Status</span>
+                                <template lwc:if={status}>
+                                    <div class="field-value">{status}</div>
+                                </template>
+                                <template lwc:if={noStatus}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Cancellation Stage -->
+                            <div class="field-group">
+                                <span class="field-label">Cancellation Stage</span>
+                                <template lwc:if={cancellationTag}>
+                                    <div class="field-value">{cancellationTag}</div>
+                                </template>
+                                <template lwc:if={noCancellationTag}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Policy Number -->
+                            <div class="field-group">
+                                <span class="field-label">Policy Number</span>
+                                <template lwc:if={policyNumber}>
+                                    <div class="field-value">{policyNumber}</div>
+                                </template>
+                                <template lwc:if={noPolicyNumber}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+
+                            <!-- Carrier -->
+                            <div class="field-group">
+                                <span class="field-label">Carrier</span>
+                                <template lwc:if={billingCompany}>
+                                    <div class="field-value">{billingCompany}</div>
+                                </template>
+                                <template lwc:if={noBillingCompany}>
+                                    <div class="empty-value">—</div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Policy Summary (if available) -->
+                    <template lwc:if={policySummary}>
+                        <div class="policy-summary-section">
+                            <div class="policy-summary-title">Policy Summary</div>
+                            <lightning-formatted-rich-text value={policySummary}></lightning-formatted-rich-text>
+                        </div>
+                    </template>
+                </template>
+
+                <!-- No cancellation data available -->
+                <template lwc:if={noCancellationData}>
+                    <div class="empty-state">
+                        <p class="empty-state-text">No cancellation details available for this policy.</p>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </template>
+
+    <!-- Comparison Summary (for remarket policies) -->
+    <template lwc:if={showComparisonSummary}>
+        <div class="slds-p-around_medium">
+            <lightning-formatted-rich-text value={richTextContent}></lightning-formatted-rich-text>
+        </div>
+    </template>
+
+    <!-- Fallback for no content -->
+    <template lwc:if={noShowCancellationDetails}>
+        <template lwc:if={noShowComparisonSummary}>
+            <div class="slds-p-around_medium">
+                <div class="slds-illustration slds-illustration_small">
+                    <div class="slds-text-longform">
+                        <p class="slds-text-body_regular slds-text-color_weak">No summary available for this policy.</p>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </template>
 </template> 

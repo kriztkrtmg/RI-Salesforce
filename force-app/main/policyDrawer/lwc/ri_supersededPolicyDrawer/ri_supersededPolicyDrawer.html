@@ -21,7 +21,11 @@
 
                             <!-- Tabbed Content -->
                             <div class="drawer-section">
-                                <c-ri-_-policy-tabs record-id={policyId}></c-ri-_-policy-tabs>
+                                <c-ri-_-policy-tabs 
+                                    record-id={policyId} 
+                                    default-tab={defaultTab}
+                                    is-cancelled-policy={isCancelledPolicy}>
+                                </c-ri-_-policy-tabs>
                             </div>
                         </div>
 

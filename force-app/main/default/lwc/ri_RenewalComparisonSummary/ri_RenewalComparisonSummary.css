@@ -1,0 +1,256 @@
+/* PCH Details Container - Matches PolicyBasicDetails style */
+.pch-container {
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 15px;
+    gap: 0px;
+    width: 100%;
+}
+
+/* Two column grid layout */
+.fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+    width: 100%;
+}
+
+/* Single column for full-width fields */
+.fields-grid-single {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    margin-top: 16px;
+}
+
+/* Field Group */
+.field-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 4px;
+    width: 100%;
+    padding-bottom: 12px;
+    border-bottom: 0.5px solid #E6E9F0;
+}
+
+.field-group:last-child {
+    border-bottom: none;
+}
+
+/* Field Label */
+.field-label {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    margin: 0;
+    display: block;
+}
+
+/* Field Value */
+.field-value {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: #191919;
+    width: 100%;
+    word-break: break-word;
+}
+
+/* Empty Value */
+.empty-value {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: #9CA3AF;
+}
+
+/* Premium/Currency Value - Green */
+.premium-label {
+    color: #0A5E0E;
+}
+
+.premium-value {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+    color: #0A5E0E;
+}
+
+/* Status Badge */
+.status-value {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.status-finished {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.status-pending {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.status-cancelled {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+/* Link styling */
+.field-value a {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: #0176d3;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.field-value a:hover {
+    color: #014486;
+    text-decoration: underline;
+}
+
+/* Section Header */
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #E6E9F0;
+    width: 100%;
+}
+
+.section-title {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    margin: 0;
+    flex: 1;
+}
+
+.section-link {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: #0176d3;
+    text-decoration: none;
+}
+
+.section-link:hover {
+    text-decoration: underline;
+}
+
+/* CTA Button - matches PolicyHeader btn-primary-dark style */
+.btn-cta {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    background: #222b42;
+    border: 1px solid #222b42;
+    border-radius: 8px;
+    color: #FFFFFF;
+    padding: 5px 15px;
+    height: 40px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-cta:hover {
+    background: #222b42;
+    border-color: #222b42;
+    text-decoration: none;
+    color: #FFFFFF;
+}
+
+.btn-cta:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(13, 71, 161, 0.3);
+}
+
+/* Policy Summary Section */
+.policy-summary-section {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #E6E9F0;
+    width: 100%;
+}
+
+.policy-summary-title {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 8px;
+}
+
+/* Loading state */
+.loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 32px;
+    width: 100%;
+}
+
+/* Empty state */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    text-align: center;
+    width: 100%;
+}
+
+.empty-state-text {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    color: #6B7280;
+}
+
+/* Comparison Summary (for remarket policies) */
+.comparison-summary-container {
+    padding: 16px;
+    width: 100%;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .fields-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}

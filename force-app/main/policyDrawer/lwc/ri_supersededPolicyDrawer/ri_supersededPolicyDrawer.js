@@ -20,6 +20,12 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     }
     _policyId;
 
+    // Default tab to show when drawer opens ('activities', 'policySummary', 'renewalComparison', etc.)
+    @api defaultTab = '';
+    
+    // Flag indicating if this is a cancelled policy (no remarket) - affects UI display
+    @api isCancelledPolicy = false;
+
     @track isOpen = false;
     @track recordTypeName;
     @track followUpCollapsed = false;
