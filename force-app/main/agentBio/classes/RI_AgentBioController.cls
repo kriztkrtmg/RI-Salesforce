@@ -125,10 +125,12 @@ public with sharing class RI_AgentBioController {
         try {
             validateRequest(request);
             RI_AgentBioPayload payload = buildPayload(request);
+            Logger.info('Payload: ' + JSON.serialize(payload));
             RI_AgentBioResponseWrapper response = RI_AgentBioCalloutService.generateBio(payload);
             validateResponse(response);
             String rawBioText = response.getBioText();
             String formattedBioText = RI_AgentBioRichTextFormatter.format(rawBioText);
+            Logger.saveLog();
             return new AgentBioResponse(formattedBioText);
         } catch (Exception e) {
             handleGenerationException(e);

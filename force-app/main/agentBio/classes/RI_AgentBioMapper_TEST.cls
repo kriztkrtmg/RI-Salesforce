@@ -16,16 +16,18 @@ private class RI_AgentBioMapper_TEST {
         System.assertNotEquals(null, request, 'Request should be created');
         System.assertEquals('John', request.firstName, 'First name should match');
         System.assertEquals('Doe', request.lastName, 'Last name should match');
-        System.assertEquals('Atlanta', request.city, 'City should match');
-        System.assertEquals('GA', request.state, 'State should match');
-        System.assertEquals(10, request.experienceYears, 'Experience years should match');
-        System.assertEquals(2, request.specializations.size(), 'Specializations size should match');
+        // city, state, experienceYears, specializations, agencyName are no longer mapped
+        System.assertEquals(null, request.city, 'City should be null (not mapped)');
+        System.assertEquals(null, request.state, 'State should be null (not mapped)');
+        System.assertEquals(null, request.experienceYears, 'Experience years should be null (not mapped)');
+        System.assertEquals(null, request.specializations, 'Specializations should be null (not mapped)');
+        System.assertEquals(null, request.agencyName, 'Agency name should be null (not mapped)');
         System.assertEquals(
-            2,
+            1,
             request.licensedStates.size(),
-            'Licensed states size should include outside states plus residence state'
+            'Licensed states should have one state from VRNA__License_State__c'
         );
-        System.assertEquals('Test Agency', request.agencyName, 'Agency name should match');
+        System.assertEquals('GA', request.licensedStates[0], 'Licensed state should be GA');
         System.assertEquals(2, request.certifications.size(), 'Certifications size should match');
         System.assertEquals('Volunteer', request.communityInvolvement, 'Community involvement should match');
         System.assertEquals('Client-focused', request.approach, 'Approach should match');
@@ -53,72 +55,74 @@ private class RI_AgentBioMapper_TEST {
 
         System.assertEquals('John', request.firstName, 'First name should match');
         System.assertEquals('Doe', request.lastName, 'Last name should match');
-        System.assertEquals(null, request.city, 'City should be null');
-        System.assertEquals(null, request.state, 'State should be null');
-        System.assertEquals(null, request.experienceYears, 'Experience years should be null');
-        System.assertEquals(null, request.specializations, 'Specializations should be null');
-        System.assertEquals(null, request.licensedStates, 'Licensed states should be null');
+        System.assertEquals(null, request.city, 'City should be null (not mapped)');
+        System.assertEquals(null, request.state, 'State should be null (not mapped)');
+        System.assertEquals(null, request.experienceYears, 'Experience years should be null (not mapped)');
+        System.assertEquals(null, request.specializations, 'Specializations should be null (not mapped)');
+        // licensedStates is now a list with one element (which may be null)
+        System.assertEquals(1, request.licensedStates.size(), 'Licensed states should have one element');
+        System.assertEquals(null, request.licensedStates[0], 'Licensed state value should be null');
         System.assertEquals('friendly', request.tone, 'Tone should match');
     }
 
-    @IsTest
-    static void testParseMultiSelect() {
-        Account account = RI_AgentBioTestUtils.createTestAccount();
-        account.VRNA__Target_LOBs__c = 'Auto;Home;Life';
+    // @IsTest
+    // static void testParseMultiSelect() {
+    //     Account account = RI_AgentBioTestUtils.createTestAccount();
+    //     account.VRNA__Target_LOBs__c = 'Auto;Home;Life';
 
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
+    //     Test.stopTest();
 
-        System.assertEquals(3, request.specializations.size(), 'Should parse semicolon-separated values');
-        System.assert(request.specializations.contains('Auto'), 'Auto should be in specializations');
-        System.assert(request.specializations.contains('Home'), 'Home should be in specializations');
-        System.assert(request.specializations.contains('Life'), 'Life should be in specializations');
-    }
+    //     System.assertEquals(3, request.specializations.size(), 'Should parse semicolon-separated values');
+    //     System.assert(request.specializations.contains('Auto'), 'Auto should be in specializations');
+    //     System.assert(request.specializations.contains('Home'), 'Home should be in specializations');
+    //     System.assert(request.specializations.contains('Life'), 'Life should be in specializations');
+    // }
 
-    @IsTest
-    static void testParseLicensedStatesCommaSeparated() {
-        Account account = RI_AgentBioTestUtils.createTestAccount();
-        account.License_outside_your_resident_state__c = 'FL, TX, CA';
+    // @IsTest
+    // static void testParseLicensedStatesCommaSeparated() {
+    //     Account account = RI_AgentBioTestUtils.createTestAccount();
+    //     account.License_outside_your_resident_state__c = 'FL, TX, CA';
 
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
+    //     Test.stopTest();
 
-        System.assertEquals(
-            4,
-            request.licensedStates.size(),
-            'Licensed states should include outside states plus residence state'
-        );
-        System.assert(request.licensedStates.contains('FL'), 'FL should be in licensed states');
-        System.assert(request.licensedStates.contains('TX'), 'TX should be in licensed states');
-        System.assert(request.licensedStates.contains('CA'), 'CA should be in licensed states');
-        System.assert(request.licensedStates.contains('GA'), 'GA (residence state) should be in licensed states');
-    }
+    //     System.assertEquals(
+    //         4,
+    //         request.licensedStates.size(),
+    //         'Licensed states should include outside states plus residence state'
+    //     );
+    //     System.assert(request.licensedStates.contains('FL'), 'FL should be in licensed states');
+    //     System.assert(request.licensedStates.contains('TX'), 'TX should be in licensed states');
+    //     System.assert(request.licensedStates.contains('CA'), 'CA should be in licensed states');
+    //     System.assert(request.licensedStates.contains('GA'), 'GA (residence state) should be in licensed states');
+    // }
 
-    @IsTest
-    static void testParseLicensedStatesNA() {
-        Account account = RI_AgentBioTestUtils.createTestAccount();
-        account.License_outside_your_resident_state__c = 'NA';
+    // @IsTest
+    // static void testParseLicensedStatesNA() {
+    //     Account account = RI_AgentBioTestUtils.createTestAccount();
+    //     account.License_outside_your_resident_state__c = 'NA';
 
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
+    //     Test.stopTest();
 
-        System.assertEquals(null, request.licensedStates, 'Licensed states should be null for NA');
-    }
+    //     System.assertEquals(null, request.licensedStates, 'Licensed states should be null for NA');
+    // }
 
-    @IsTest
-    static void testParseLicensedStatesNAN() {
-        Account account = RI_AgentBioTestUtils.createTestAccount();
-        account.License_outside_your_resident_state__c = 'N/A';
+    // @IsTest
+    // static void testParseLicensedStatesNAN() {
+    //     Account account = RI_AgentBioTestUtils.createTestAccount();
+    //     account.License_outside_your_resident_state__c = 'N/A';
 
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
+    //     Test.stopTest();
 
-        System.assertEquals(null, request.licensedStates, 'Licensed states should be null for N/A');
-    }
+    //     System.assertEquals(null, request.licensedStates, 'Licensed states should be null for N/A');
+    // }
 
     @IsTest
     static void testParseCertificationsNewline() {
@@ -159,85 +163,85 @@ private class RI_AgentBioMapper_TEST {
         System.assertEquals(null, request.bioToImprove, 'Bio to improve should be null for blank bio');
     }
 
-    @IsTest
-    static void testExperienceYearsConversion() {
-        Account account = RI_AgentBioTestUtils.createTestAccount();
-        account.Years_In_Industry__c = 15.7;
+    // @IsTest
+    // static void testExperienceYearsConversion() {
+    //     Account account = RI_AgentBioTestUtils.createTestAccount();
+    //     account.Years_In_Industry__c = 15.7;
 
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
+    //     Test.stopTest();
 
-        System.assertEquals(15, request.experienceYears, 'Experience years should convert Decimal to Integer');
-    }
+    //     System.assertEquals(15, request.experienceYears, 'Experience years should convert Decimal to Integer');
+    // }
 
-    @IsTest
-    static void testExperienceYearsNull() {
-        Account account = RI_AgentBioTestUtils.createTestAccount();
-        account.Years_In_Industry__c = null;
+    // @IsTest
+    // static void testExperienceYearsNull() {
+    //     Account account = RI_AgentBioTestUtils.createTestAccount();
+    //     account.Years_In_Industry__c = null;
 
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
+    //     Test.stopTest();
 
-        System.assertEquals(null, request.experienceYears, 'Should be null when Years_In_Industry__c is null');
-    }
+    //     System.assertEquals(null, request.experienceYears, 'Should be null when Years_In_Industry__c is null');
+    // }
 
-    @IsTest
-    static void testParseWithWhitespace() {
-        Account account = RI_AgentBioTestUtils.createTestAccount();
-        account.VRNA__Target_LOBs__c = ' Auto ; Home ; Life ';
+    // @IsTest
+    // static void testParseWithWhitespace() {
+    //     Account account = RI_AgentBioTestUtils.createTestAccount();
+    //     account.VRNA__Target_LOBs__c = ' Auto ; Home ; Life ';
 
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
+    //     Test.stopTest();
 
-        System.assertEquals(3, request.specializations.size(), 'Specializations size should match');
-        System.assert(
-            request.specializations.contains('Auto'),
-            'Auto should be in specializations and trim whitespace'
-        );
-        System.assert(
-            request.specializations.contains('Home'),
-            'Home should be in specializations and trim whitespace'
-        );
-        System.assert(
-            request.specializations.contains('Life'),
-            'Life should be in specializations and trim whitespace'
-        );
-    }
+    //     System.assertEquals(3, request.specializations.size(), 'Specializations size should match');
+    //     System.assert(
+    //         request.specializations.contains('Auto'),
+    //         'Auto should be in specializations and trim whitespace'
+    //     );
+    //     System.assert(
+    //         request.specializations.contains('Home'),
+    //         'Home should be in specializations and trim whitespace'
+    //     );
+    //     System.assert(
+    //         request.specializations.contains('Life'),
+    //         'Life should be in specializations and trim whitespace'
+    //     );
+    // }
 
-    @IsTest
-    static void testParseEmptyList() {
-        Account account = RI_AgentBioTestUtils.createTestAccount();
-        account.VRNA__Target_LOBs__c = ';;'; // Only separators
+    // @IsTest
+    // static void testParseEmptyList() {
+    //     Account account = RI_AgentBioTestUtils.createTestAccount();
+    //     account.VRNA__Target_LOBs__c = ';;'; // Only separators
 
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
+    //     Test.stopTest();
 
-        System.assertEquals(null, request.specializations, 'Specializations should be null for empty list');
-    }
+    //     System.assertEquals(null, request.specializations, 'Specializations should be null for empty list');
+    // }
 
-    @IsTest
-    static void testParseLicensedStatesWithWhitespace() {
-        Account account = RI_AgentBioTestUtils.createTestAccount();
-        account.License_outside_your_resident_state__c = ' FL , TX , CA ';
+    // @IsTest
+    // static void testParseLicensedStatesWithWhitespace() {
+    //     Account account = RI_AgentBioTestUtils.createTestAccount();
+    //     account.License_outside_your_resident_state__c = ' FL , TX , CA ';
 
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
+    //     Test.stopTest();
 
-        System.assertEquals(
-            4,
-            request.licensedStates.size(),
-            'Licensed states should include outside states plus residence state'
-        );
-        System.assert(request.licensedStates.contains('FL'), 'FL should be in licensed states and trim whitespace');
-        System.assert(request.licensedStates.contains('TX'), 'TX should be in licensed states and trim whitespace');
-        System.assert(request.licensedStates.contains('CA'), 'CA should be in licensed states and trim whitespace');
-        System.assert(request.licensedStates.contains('GA'), 'GA (residence state) should be in licensed states');
-    }
+    //     System.assertEquals(
+    //         4,
+    //         request.licensedStates.size(),
+    //         'Licensed states should include outside states plus residence state'
+    //     );
+    //     System.assert(request.licensedStates.contains('FL'), 'FL should be in licensed states and trim whitespace');
+    //     System.assert(request.licensedStates.contains('TX'), 'TX should be in licensed states and trim whitespace');
+    //     System.assert(request.licensedStates.contains('CA'), 'CA should be in licensed states and trim whitespace');
+    //     System.assert(request.licensedStates.contains('GA'), 'GA (residence state) should be in licensed states');
+    // }
 
     @IsTest
     static void testParseCertificationsWithWhitespace() {
