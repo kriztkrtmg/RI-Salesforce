@@ -108,11 +108,26 @@ public with sharing class RI_Request {
         public void handle(Request__c[] history, Request__c[] current) {
             Map<Id, Request__c> historyMap = new Map<Id, Request__c>(history);
             for (Request__c request : current) {
-                if (
+                // only process carrier appointment requests
+                if (request.Request_Type__c != 'Carrier Appointment' || request.Request_Subtype__c != 'Appointment') {
+                    continue;
+                }
+
+                Request__c oldRequest = historyMap.get(request.Id);
+
+                // Check if status changed
+                Boolean statusChanged =
                     request.Carrier_Appointment_Status__c != 'Not Started' &&
-                    request.Carrier_Appointment_Status__c != historyMap.get(request.Id).Carrier_Appointment_Status__c
-                ) {
+                    request.Carrier_Appointment_Status__c != oldRequest.Carrier_Appointment_Status__c;
+
+                // Check if note activity count changed
+                Boolean noteActivityChanged = request.Note_Activity_Count__c != oldRequest.Note_Activity_Count__c;
+
+                if (statusChanged) {
                     request.Show_Toast_On_Appointment_Update__c = true;
+                    request.Carrier_Appointment_Activity_Date__c = Date.today();
+                } else if (noteActivityChanged) {
+                    // Update activity date when notes are added/updated
                     request.Carrier_Appointment_Activity_Date__c = Date.today();
                 }
             }
