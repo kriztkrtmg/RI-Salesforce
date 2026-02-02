@@ -22,9 +22,8 @@ public with sharing class RI_AgentBioSelector {
                 Id,
                 VRNA__First_Name__c,
                 VRNA__Last_Name__c,
-                BillingCity,
-                BillingState,
-                State_of_Residence__c,
+                Residence_Address__City__s,
+                Residence_Address__StateCode__s,
                 Years_In_Industry__c,
                 VRNA__Target_LOBs__c,
                 License_outside_your_resident_state__c,
@@ -40,7 +39,7 @@ public with sharing class RI_AgentBioSelector {
                 RecordType.DeveloperName
             FROM Account
             WHERE Id = :recordId AND RecordType.DeveloperName = :EMPLOYEE_RECORD_TYPE
-            WITH USER_MODE
+            WITH SYSTEM_MODE
             LIMIT 1
         ];
 

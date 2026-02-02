@@ -72,8 +72,8 @@ private class RI_AgentBioSelector_TEST {
 
         System.assertNotEquals(null, result.VRNA__First_Name__c, 'Should have first name');
         System.assertNotEquals(null, result.VRNA__Last_Name__c, 'Should have last name');
-        System.assertNotEquals(null, result.BillingCity, 'Should have billing city');
-        System.assertNotEquals(null, result.BillingState, 'Should have billing state');
+        System.assertNotEquals(null, result.Residence_Address__City__s, 'Should have residence city');
+        System.assertNotEquals(null, result.Residence_Address__StateCode__s, 'Should have residence state');
         System.assertNotEquals(null, result.Years_In_Industry__c, 'Should have years in industry');
         System.assertNotEquals(null, result.Agent_Bio__c, 'Should have agent bio');
     }

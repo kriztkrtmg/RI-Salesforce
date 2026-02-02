@@ -20,7 +20,11 @@ private class RI_AgentBioMapper_TEST {
         System.assertEquals('GA', request.state, 'State should match');
         System.assertEquals(10, request.experienceYears, 'Experience years should match');
         System.assertEquals(2, request.specializations.size(), 'Specializations size should match');
-        System.assertEquals(2, request.licensedStates.size(), 'Licensed states size should match');
+        System.assertEquals(
+            2,
+            request.licensedStates.size(),
+            'Licensed states size should include outside states plus residence state'
+        );
         System.assertEquals('Test Agency', request.agencyName, 'Agency name should match');
         System.assertEquals(2, request.certifications.size(), 'Certifications size should match');
         System.assertEquals('Volunteer', request.communityInvolvement, 'Community involvement should match');
@@ -58,24 +62,6 @@ private class RI_AgentBioMapper_TEST {
     }
 
     @IsTest
-    static void testStateFallback() {
-        Id employeeRecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
-            .get('Employee')
-            .getRecordTypeId();
-        Account account = new Account();
-        account.RecordTypeId = employeeRecordTypeId;
-        account.VRNA__First_Name__c = 'John';
-        account.VRNA__Last_Name__c = 'Doe';
-        account.State_of_Residence__c = 'FL'; // No BillingState
-
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
-
-        System.assertEquals('FL', request.state, 'State should use State_of_Residence__c as fallback');
-    }
-
-    @IsTest
     static void testParseMultiSelect() {
         Account account = RI_AgentBioTestUtils.createTestAccount();
         account.VRNA__Target_LOBs__c = 'Auto;Home;Life';
@@ -99,10 +85,15 @@ private class RI_AgentBioMapper_TEST {
         RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
         Test.stopTest();
 
-        System.assertEquals(3, request.licensedStates.size(), 'Licensed states size should match');
+        System.assertEquals(
+            4,
+            request.licensedStates.size(),
+            'Licensed states should include outside states plus residence state'
+        );
         System.assert(request.licensedStates.contains('FL'), 'FL should be in licensed states');
         System.assert(request.licensedStates.contains('TX'), 'TX should be in licensed states');
         System.assert(request.licensedStates.contains('CA'), 'CA should be in licensed states');
+        System.assert(request.licensedStates.contains('GA'), 'GA (residence state) should be in licensed states');
     }
 
     @IsTest
@@ -237,10 +228,15 @@ private class RI_AgentBioMapper_TEST {
         RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
         Test.stopTest();
 
-        System.assertEquals(3, request.licensedStates.size(), 'Licensed states size should match');
+        System.assertEquals(
+            4,
+            request.licensedStates.size(),
+            'Licensed states should include outside states plus residence state'
+        );
         System.assert(request.licensedStates.contains('FL'), 'FL should be in licensed states and trim whitespace');
         System.assert(request.licensedStates.contains('TX'), 'TX should be in licensed states and trim whitespace');
         System.assert(request.licensedStates.contains('CA'), 'CA should be in licensed states and trim whitespace');
+        System.assert(request.licensedStates.contains('GA'), 'GA (residence state) should be in licensed states');
     }
 
     @IsTest
@@ -254,19 +250,6 @@ private class RI_AgentBioMapper_TEST {
 
         System.assertEquals(3, request.certifications.size(), 'Certifications size should match');
         System.assert(request.certifications.contains('CPCU'), 'CPCU should be in certifications and trim whitespace');
-    }
-
-    @IsTest
-    static void testBillingStateTakesPrecedence() {
-        Account account = RI_AgentBioTestUtils.createTestAccount();
-        account.BillingState = 'GA';
-        account.State_of_Residence__c = 'FL';
-
-        Test.startTest();
-        RI_AgentBioController.AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, 'professional');
-        Test.stopTest();
-
-        System.assertEquals('GA', request.state, 'State should use BillingState when both are present');
     }
 
     @IsTest
