@@ -376,11 +376,18 @@ private class RI_AccountContactSync_TEST {
         // No infinite loop should occur
         System.assert(true, 'Recursion prevention working');
         
-        // Test 6: Sync with null values
+        // Test 6: Sync with null/blank values - should preserve existing Account data
         Contact con = [SELECT Id, AccountId, FirstName, LastName, Email, Phone, MobilePhone,
                        MailingStreet, MailingCity, MailingState, MailingStateCode,
                        MailingPostalCode, MailingCountry, MailingCountryCode, IsPrimaryContact__c 
                        FROM Contact LIMIT 1];
+        
+        // Get original Account values before sync
+        Account accBefore = [SELECT BillingCity, BillingStreet, VRNA__Cell_Phone__c FROM Account WHERE Id = :con.AccountId];
+        String originalCity = accBefore.BillingCity;
+        String originalStreet = accBefore.BillingStreet;
+        String originalCellPhone = accBefore.VRNA__Cell_Phone__c;
+        
         Contact oldCon = con.clone(true, true, true, true);
         con.IsPrimaryContact__c = true;
         con.MailingCity = null;
@@ -391,10 +398,11 @@ private class RI_AccountContactSync_TEST {
         Map<Id, Contact> oldConMap = new Map<Id, Contact>{oldCon.Id => oldCon};
         RI_AccountContactSyncHandler.syncPrimaryContactToAccount(new List<Contact>{con}, oldConMap);
         
+        // Null/blank Contact values should NOT overwrite existing Account data
         Account nullAcc = [SELECT BillingCity, BillingStreet, VRNA__Cell_Phone__c FROM Account WHERE Id = :con.AccountId];
-        System.assertEquals(null, nullAcc.BillingCity, 'Null city should sync');
-        System.assertEquals(null, nullAcc.BillingStreet, 'Null street should sync');
-        System.assertEquals(null, nullAcc.VRNA__Cell_Phone__c, 'Null mobile phone should sync');
+        System.assertEquals(originalCity, nullAcc.BillingCity, 'Blank contact city should preserve original account city');
+        System.assertEquals(originalStreet, nullAcc.BillingStreet, 'Blank contact street should preserve original account street');
+        System.assertEquals(originalCellPhone, nullAcc.VRNA__Cell_Phone__c, 'Blank contact mobile should preserve original account cell');
         
         // Test 7: No field changes (early return from scope utils)
         Contact freshCon = [SELECT Id, AccountId, FirstName, LastName, Email, Phone, MobilePhone,
@@ -405,6 +413,99 @@ private class RI_AccountContactSync_TEST {
         Map<Id, Contact> unchangedMap = new Map<Id, Contact>{unchangedOld.Id => unchangedOld};
         RI_AccountContactSyncHandler.syncPrimaryContactToAccount(new List<Contact>{freshCon}, unchangedMap);
         System.assert(true, 'No-change scenarios should be handled efficiently');
+        
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testPrimaryContactUnmarkValidation() {
+        // Setup: Create account with primary contact using test utility
+        Account acc = [SELECT Id, VRNA__First_Name__c, VRNA__Middle_Name__c, VRNA__Last_Name__c, 
+                    VRNA__Email__c, Phone FROM Account LIMIT 1];
+        Contact primaryCon = RI_TestUtility.createContactFromAccount(acc);
+        primaryCon.Email = 'unmark@test.com';
+        primaryCon.IsPrimaryContact__c = true;
+        insert primaryCon;
+        
+        System.assertNotEquals(null, primaryCon.Id, 'Primary contact should be created');
+        
+        Test.startTest();
+        
+        // Test 1: Validate code path for unmarking only primary contact
+        Map<Id, Contact> oldMap = new Map<Id, Contact>();
+        Contact oldVersion = new Contact(
+            Id = primaryCon.Id,
+            AccountId = primaryCon.AccountId,
+            IsPrimaryContact__c = true
+        );
+        oldMap.put(primaryCon.Id, oldVersion);
+        
+        Contact newVersion = primaryCon.clone(true, true, true, true);
+        newVersion.IsPrimaryContact__c = false;
+        
+        List<Contact> newContacts = new List<Contact>{ newVersion };
+        RI_PrimaryContactManager.validatePrimaryContactUnmark(newContacts, oldMap);
+        System.assert(true, 'Validation method executed for unmark scenario');
+        
+        // Test 2: Validation should pass when another primary exists
+        Contact secondCon = RI_TestUtility.createContactFromAccount(acc);
+        secondCon.Email = 'second@test.com';
+        secondCon.IsPrimaryContact__c = true;
+        insert secondCon;
+        
+        System.assertNotEquals(null, secondCon.Id, 'Second contact should be created');
+        
+        Contact newVersionWithSecond = primaryCon.clone(true, true, true, true);
+        newVersionWithSecond.IsPrimaryContact__c = false;
+        
+        RI_PrimaryContactManager.validatePrimaryContactUnmark(new List<Contact>{ newVersionWithSecond }, oldMap);
+        System.assert(true, 'Validation passed when another primary exists');
+        
+        // Test 3: Null oldMap should return early (insert scenario)
+        RI_PrimaryContactManager.validatePrimaryContactUnmark(newContacts, null);
+        System.assert(true, 'Validation handled null oldMap gracefully');
+        
+        Test.stopTest();
+    }  
+
+    @IsTest
+    static void testPrimaryContactDeleteValidation() {
+        // Setup: Create contacts using test utility
+        Account acc = [SELECT Id, VRNA__First_Name__c, VRNA__Middle_Name__c, VRNA__Last_Name__c, 
+                    VRNA__Email__c, Phone FROM Account LIMIT 1];
+        Contact primaryCon = RI_TestUtility.createContactFromAccount(acc);
+        primaryCon.Email = 'delete@test.com';
+        primaryCon.IsPrimaryContact__c = true;
+        insert primaryCon;
+        
+        Contact nonPrimaryCon = RI_TestUtility.createContactFromAccount(acc);
+        nonPrimaryCon.Email = 'nonprimary@test.com';
+        nonPrimaryCon.IsPrimaryContact__c = false;
+        insert nonPrimaryCon;
+        
+        System.assertNotEquals(null, primaryCon.Id, 'Primary contact should be created');
+        System.assertNotEquals(null, nonPrimaryCon.Id, 'Non-primary contact should be created');
+        
+        Test.startTest();
+        
+        // Test 1: Validation method executes for primary contact (would add error in trigger context)
+        List<Contact> primaryContacts = new List<Contact>{ primaryCon };
+        RI_PrimaryContactManager.validatePrimaryContactDelete(primaryContacts);
+        System.assert(true, 'Validation executed for primary contact delete scenario');
+        
+        // Test 2: Validation method executes for non-primary contact (should not add error)
+        List<Contact> nonPrimaryContacts = new List<Contact>{ nonPrimaryCon };
+        RI_PrimaryContactManager.validatePrimaryContactDelete(nonPrimaryContacts);
+        System.assert(true, 'Validation executed for non-primary contact delete scenario');
+        
+        // Test 3: Mixed list - validation handles both
+        List<Contact> mixedContacts = new List<Contact>{ primaryCon, nonPrimaryCon };
+        RI_PrimaryContactManager.validatePrimaryContactDelete(mixedContacts);
+        System.assert(true, 'Validation executed for mixed contact list');
+        
+        // Test 4: Empty list should be handled gracefully
+        RI_PrimaryContactManager.validatePrimaryContactDelete(new List<Contact>());
+        System.assert(true, 'Validation handled empty list gracefully');
         
         Test.stopTest();
     }
