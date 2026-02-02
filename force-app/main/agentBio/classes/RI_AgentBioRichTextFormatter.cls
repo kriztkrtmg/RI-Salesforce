@@ -149,7 +149,7 @@ public with sharing class RI_AgentBioRichTextFormatter {
 
         String lowerInput = input.toLowerCase();
 
-        // Find positions of all option markers
+        // Collect all option marker positions
         List<Integer> optionPositions = new List<Integer>();
         for (String marker : OPTION_MARKERS) {
             Integer pos = lowerInput.indexOf(marker);
@@ -158,32 +158,42 @@ public with sharing class RI_AgentBioRichTextFormatter {
             }
         }
 
-        // Sort positions to process in order
         optionPositions.sort();
 
-        // If fewer than 2 options found, treat as single response
+        // If fewer than 2 options, treat as single response
         if (optionPositions.size() < 2) {
             return extractByAlternativeMarkers(input);
         }
 
-        // Extract content between first and second option
         Integer startPos = optionPositions[0];
         Integer endPos = optionPositions[1];
 
-        // Skip past the "Option 1" label itself to get the content
+        // Skip the Option 1 label safely
         String afterLabel = input.substring(startPos);
         Integer labelEnd = findEndOfOptionLabel(afterLabel);
         startPos += labelEnd;
 
+        // Normalize endPos to include markdown (**Option 2**)
+        while (endPos > 0) {
+            String ch = input.substring(endPos - 1, endPos);
+            if (ch == '*' || ch == ' ' || ch == '\n') {
+                endPos--;
+            } else {
+                break;
+            }
+        }
+
+        // Absolute safety guard — NEVER allow inverted substring
+        if (startPos >= endPos) {
+            return removeTrailingExplanations(input.substring(startPos).trim());
+        }
+
         String firstOption = input.substring(startPos, endPos).trim();
 
-        // Remove trailing markdown artifacts (e.g. "**" from next option)
+        // Strip markdown artifacts (e.g. trailing "**")
         firstOption = firstOption.replaceAll('\\*+\\s*$', '').trim();
 
-        // Remove any trailing explanation markers
-        firstOption = removeTrailingExplanations(firstOption);
-
-        return firstOption;
+        return removeTrailingExplanations(firstOption);
     }
 
     /**
@@ -193,13 +203,17 @@ public with sharing class RI_AgentBioRichTextFormatter {
      */
     @TestVisible
     private static Integer findEndOfOptionLabel(String text) {
-        // Handle **Option X** explicitly and return immediately
+        if (String.isBlank(text)) {
+            return 0;
+        }
+
+        // Explicit handling for **Option X**
         if (text.startsWith('**')) {
             Integer closing = text.indexOf('**', 2);
             if (closing > 2) {
                 Integer endCount = closing + 2;
 
-                // Skip optional colon and whitespace
+                // Skip colon, spaces, or newline
                 while (endCount < text.length()) {
                     String ch = text.substring(endCount, endCount + 1);
                     if (ch == ':' || ch == ' ' || ch == '\n') {
@@ -212,9 +226,20 @@ public with sharing class RI_AgentBioRichTextFormatter {
             }
         }
 
-        // Fallback to heuristic parsing
+        // Fallback: heuristic termination
         Integer endPos = text.length();
-        return findEarliestTerminator(text, endPos);
+
+        Integer newlinePos = text.indexOf('\n');
+        if (newlinePos > 0) {
+            endPos = Math.min(endPos, newlinePos + 1);
+        }
+
+        Integer colonPos = text.indexOf(':');
+        if (colonPos > 0) {
+            endPos = Math.min(endPos, colonPos + 1);
+        }
+
+        return endPos;
     }
 
     /**

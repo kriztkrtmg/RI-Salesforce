@@ -14,11 +14,14 @@ public with sharing class RI_AgentBioMapper {
         RI_AgentBioController.AgentBioRequest req = new RI_AgentBioController.AgentBioRequest();
         req.firstName = account.VRNA__First_Name__c;
         req.lastName = account.VRNA__Last_Name__c;
-        req.city = account.BillingCity;
-        req.state = firstNonBlank(account.BillingState, account.State_of_Residence__c);
+        req.city = account.Residence_Address__City__s;
+        req.state = account.Residence_Address__StateCode__s;
         req.experienceYears = toIntegerOrNull(account.Years_In_Industry__c);
         req.specializations = parseMultiSelect(account.VRNA__Target_LOBs__c);
-        req.licensedStates = parseLicensedStates(account.License_outside_your_resident_state__c);
+        req.licensedStates = parseLicensedStates(
+            account.Residence_Address__StateCode__s,
+            account.License_outside_your_resident_state__c
+        );
         req.agencyName = account.Agency__c;
         req.certifications = parseLongTextList(account.Certifications__c);
         req.communityInvolvement = account.Community_Involvement__c;
@@ -30,10 +33,6 @@ public with sharing class RI_AgentBioMapper {
         req.bioToImprove = nullIfBlank(account.Agent_Bio__c);
         req.tone = tone;
         return req;
-    }
-
-    private static String firstNonBlank(String a, String b) {
-        return String.isNotBlank(a) ? a : b;
     }
 
     private static Integer toIntegerOrNull(Decimal d) {
@@ -48,11 +47,13 @@ public with sharing class RI_AgentBioMapper {
         return splitAndTrim(value, ';');
     }
 
-    private static List<String> parseLicensedStates(String value) {
+    private static List<String> parseLicensedStates(String state, String value) {
         if (String.isBlank(value) || isNa(value)) {
             return null;
         }
-        return splitAndTrim(value, '[,;]');
+        List<String> states = splitAndTrim(value, '[,;]');
+        states.add(state);
+        return states;
     }
 
     private static Boolean isNa(String value) {
