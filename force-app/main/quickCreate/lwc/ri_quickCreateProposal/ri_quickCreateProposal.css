@@ -1,0 +1,705 @@
+/**
+ * Quick Create Proposal Styles
+ * Custom design for the quick create proposal component
+ */
+
+/* ============================================================
+   Page Wrapper & Layout
+   ============================================================ */
+
+.page-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 400px;
+    height: calc(100vh - 180px); /* Account for SF header/navigation */
+    max-height: 900px;
+    background-color: #f4f6f9;
+    overflow: hidden;
+}
+
+.proposal-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 2rem;
+    font-family: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow: hidden;
+}
+
+/* Scrollable content area for policy cards */
+.policies-scroll-container {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 1rem;
+}
+
+/* ============================================================
+   Page Footer
+   ============================================================ */
+
+.page-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: #ffffff;
+    border-top: 1px solid #d8dde6;
+    flex-shrink: 0;
+    min-height: 64px;
+}
+
+.footer-btn-group {
+    display: flex;
+    gap: 1rem;
+}
+
+.footer-btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+/* Save and Exit - Gray outlined */
+button.footer-btn.footer-btn-secondary {
+    background-color: #ffffff;
+    color: #444444;
+    border: 1px solid #c9c9c9;
+}
+
+button.footer-btn.footer-btn-secondary:hover {
+    background-color: #f5f5f5;
+    border-color: #b0b0b0;
+}
+
+/* Back - Gray outlined */
+button.footer-btn.footer-btn-outline {
+    background-color: #ffffff;
+    color: #444444;
+    border: 1px solid #c9c9c9;
+}
+
+button.footer-btn.footer-btn-outline:hover {
+    background-color: #f5f5f5;
+    border-color: #b0b0b0;
+}
+
+/* Continue - Dark navy filled */
+button.footer-btn.footer-btn-primary {
+    background-color: #232A40;
+    color: #ffffff;
+    border: 1px solid #232A40;
+    min-width: 140px;
+}
+
+button.footer-btn.footer-btn-primary:hover:not(:disabled) {
+    background-color: #1a1f30;
+    border-color: #1a1f30;
+}
+
+button.footer-btn.footer-btn-primary:disabled {
+    background-color: #c9c9c9;
+    border-color: #c9c9c9;
+    color: #ffffff;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.8);
+    z-index: 100;
+}
+
+/* ============================================================
+   Section Header (Fixed)
+   ============================================================ */
+
+.section-header {
+    flex-shrink: 0;
+    padding: 2rem 0 1.5rem 0;
+    background-color: #f4f6f9;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #181818;
+    margin: 0;
+}
+
+/* ============================================================
+   Error Banner
+   ============================================================ */
+
+.error-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background-color: #c23934;
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.error-text {
+    color: #fff;
+    font-size: 0.875rem;
+}
+
+/* ============================================================
+   Policy Card
+   ============================================================ */
+
+.policy-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.75rem;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Policy Header */
+.policy-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f3f3f3;
+}
+
+.policy-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.toggle-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    transition: background-color 0.15s ease;
+}
+
+.toggle-button:hover {
+    background-color: #f3f3f3;
+}
+
+.toggle-icon {
+    --slds-c-icon-color-foreground-default: #706e6b;
+}
+
+.policy-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: #f3f3f3;
+    border-radius: 0.375rem;
+}
+
+.policy-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.policy-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.policy-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #181818;
+}
+
+.anchor-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    background-color: #fef3cd;
+    color: #856404;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 1rem;
+}
+
+.policy-date {
+    font-size: 0.8125rem;
+    color: #706e6b;
+}
+
+.quoting-button {
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #181818;
+    background-color: #ffffff;
+    border: 1px solid #c9c9c9;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.quoting-button:hover {
+    background-color: #f3f3f3;
+    border-color: #b0b0b0;
+}
+
+/* ============================================================
+   Proposals Table
+   ============================================================ */
+
+.proposals-table-container {
+    padding: 0;
+    max-height: 300px;
+    overflow-y: auto;
+    border-top: 1px solid #e0e5eb;
+}
+
+.proposals-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.proposals-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.proposals-table thead tr {
+    background-color: #f4f6f9;
+    border-bottom: 1px solid #d8dde6;
+}
+
+.proposals-table th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #54698d;
+    text-transform: capitalize;
+    letter-spacing: 0;
+    background-color: #f4f6f9;
+}
+
+.proposals-table td {
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    color: #16325c;
+    vertical-align: middle;
+    background-color: #ffffff;
+}
+
+.proposal-row {
+    border-bottom: 1px solid #e0e5eb;
+}
+
+.proposal-row:last-child {
+    border-bottom: 1px solid #e0e5eb;
+}
+
+/* Column widths */
+.col-checkbox {
+    width: 50px !important;
+    min-width: 50px !important;
+    max-width: 50px !important;
+    padding: 0.75rem 0 0.75rem 1rem !important;
+}
+
+/* Custom Checkbox Styling */
+.custom-checkbox {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    display: block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #c9c9c9;
+    border-radius: 4px;
+    background-color: #ffffff;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s ease;
+    margin: 0;
+}
+
+.custom-checkbox:hover {
+    border-color: #232A40;
+}
+
+.custom-checkbox:checked {
+    background-color: #232A40;
+    border-color: #232A40;
+}
+
+.custom-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 5px;
+    height: 9px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.col-carrier {
+    width: 20%;
+}
+
+.col-premium {
+    width: 10%;
+}
+
+.col-term {
+    width: 12%;
+}
+
+.col-comments {
+    width: 25%;
+}
+
+.col-file {
+    width: 15%;
+}
+
+.col-actions {
+    width: 5rem;
+    text-align: center;
+}
+
+.no-data-cell {
+    text-align: center;
+    color: #706e6b;
+    padding: 2rem 0.5rem !important;
+}
+
+/* File column styles */
+.file-link {
+    color: #0070d2;
+    text-decoration: none;
+    font-size: 0.875rem;
+}
+
+.file-link:hover {
+    text-decoration: underline;
+    color: #005fb2;
+}
+
+.no-file {
+    color: #706e6b;
+}
+
+/* Action Icons Container */
+.action-icons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+/* Action Icon Button */
+.action-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    transition: all 0.15s ease;
+}
+
+.action-icon-btn:hover {
+    background-color: #f3f3f3;
+}
+
+.action-icon-btn--edit {
+    --slds-c-icon-color-foreground-default: #706e6b;
+}
+
+.action-icon-btn--edit:hover {
+    --slds-c-icon-color-foreground-default: #0070d2;
+}
+
+.action-icon-btn--delete {
+    --slds-c-icon-color-foreground-default: #706e6b;
+}
+
+.action-icon-btn--delete:hover {
+    background-color: #fef1f1;
+    --slds-c-icon-color-foreground-default: #c23934;
+}
+
+/* ============================================================
+   Add Quote Button
+   ============================================================ */
+
+.add-quote-container {
+    padding: 1rem 1rem 1.5rem;
+}
+
+.add-quote-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #706e6b;
+    background-color: #ffffff;
+    border: 1px solid #c9c9c9;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.add-quote-button:hover {
+    background-color: #f9f9f9;
+    border-color: #b0b0b0;
+    color: #181818;
+}
+
+/* ============================================================
+   Empty State
+   ============================================================ */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    text-align: center;
+    color: #706e6b;
+}
+
+.empty-state p {
+    margin-top: 1rem;
+    font-size: 1rem;
+}
+
+/* ============================================================
+   Responsive Adjustments
+   ============================================================ */
+
+/* Large screens (1440px+) */
+@media (min-width: 1440px) {
+
+    .proposal-container {
+        max-width: 1400px;
+    }
+}
+
+/* Medium-large screens (1200px - 1439px) */
+@media (min-width: 1200px) and (max-width: 1439px) {
+    .proposal-container {
+        max-width: 1100px;
+    }
+}
+
+/* Medium screens (992px - 1199px) */
+@media (min-width: 992px) and (max-width: 1199px) {
+    .proposal-container {
+        max-width: 960px;
+    }
+}
+
+/* Tablet landscape (768px - 991px) */
+@media (min-width: 768px) and (max-width: 991px) {
+    
+    .proposal-container {
+        max-width: 720px;
+        padding: 0 1.5rem;
+    }
+
+    .section-header {
+        padding: 1.5rem 0 1rem 0;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+    }
+
+    .footer-btn {
+        padding: 0.625rem 1rem;
+        font-size: 0.8125rem;
+    }
+
+    .footer-btn-primary {
+        min-width: 120px;
+    }
+}
+
+/* Tablet portrait and mobile (max-width: 767px) */
+@media (max-width: 767px) {
+
+    .proposal-container {
+        padding: 0 1rem;
+    }
+
+    .section-header {
+        padding: 1rem 0 0.75rem 0;
+    }
+
+    .section-title {
+        font-size: 1.125rem;
+    }
+
+    .policy-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .policy-header-left {
+        width: 100%;
+    }
+
+    .quoting-button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .proposals-table-container {
+        overflow-x: auto;
+        padding: 0 1rem;
+        max-height: 200px;
+    }
+
+    .proposals-table th,
+    .proposals-table td {
+        padding: 0.375rem 0.25rem;
+        font-size: 0.75rem;
+    }
+
+    .col-comments,
+    .col-file {
+        display: none;
+    }
+
+    .add-quote-container {
+        padding: 0.75rem 1rem 1rem;
+    }
+
+    .add-quote-button {
+        padding: 0.625rem 0.75rem;
+        font-size: 0.8125rem;
+    }
+
+    /* Footer responsive */
+    .page-footer {
+        flex-direction: column-reverse;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        min-height: auto;
+    }
+
+    .footer-btn-group {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    .footer-btn-group .footer-btn {
+        flex: 1;
+    }
+
+    .footer-btn {
+        padding: 0.625rem 0.75rem;
+        font-size: 0.8125rem;
+    }
+
+    .footer-btn-secondary {
+        width: 100%;
+    }
+
+    .footer-btn-primary {
+        min-width: auto;
+        flex: 1;
+    }
+}
+
+/* Small mobile (max-width: 480px) */
+@media (max-width: 480px) {
+
+    .proposal-container {
+        padding: 0 0.75rem;
+    }
+
+    .policy-icon-wrapper {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .policy-name {
+        font-size: 0.875rem;
+    }
+
+    .policy-date {
+        font-size: 0.75rem;
+    }
+
+    .anchor-badge {
+        font-size: 0.625rem;
+        padding: 0.0625rem 0.375rem;
+    }
+
+    .toggle-button {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .action-icon-btn {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .footer-btn-group {
+        gap: 0.5rem;
+    }
+}
+
+/* ============================================================
+   Lightning Component Overrides
+   ============================================================ */
+
+/* Checkbox styling */
+.proposals-table lightning-input {
+    --slds-c-checkbox-color-background-checked: #0b2540;
+    --slds-c-checkbox-color-border: #c9c9c9;
+}

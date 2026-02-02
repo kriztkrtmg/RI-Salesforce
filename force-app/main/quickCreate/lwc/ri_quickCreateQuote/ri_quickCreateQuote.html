@@ -1,0 +1,239 @@
+<template>
+    <div class="quote-form-container">
+        <!-- Header -->
+        <div class="form-header">
+            <h2 class="form-title">{modalTitle}</h2>
+        </div>
+
+        <!-- Loading Spinner -->
+        <template lwc:if={isLoading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
+                <p class="loading-text">Saving quote...</p>
+            </div>
+        </template>
+
+        <!-- Error Message -->
+        <template lwc:if={errorMessage}>
+            <div class="error-banner">
+                <lightning-icon icon-name="utility:error" size="x-small" variant="inverse"></lightning-icon>
+                <span class="error-text">{errorMessage}</span>
+            </div>
+        </template>
+
+        <!-- Form Fields -->
+        <div class="form-body">
+            <div class="form-grid">
+                <!-- Left Column -->
+                <div class="form-column">
+                    <!-- Issuing Carrier -->
+                    <div class="form-field">
+                        <lightning-record-picker
+                            data-id="carrierPicker"
+                            label="Issuing Carrier"
+                            placeholder="Search Carrier Account..."
+                            object-api-name="Account"
+                            value={selectedCarrierId}
+                            onchange={handleCarrierChange}
+                            filter={carrierAccountFilterCriteria}
+                            field-level-help="If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
+                            required
+                        ></lightning-record-picker>
+                    </div>
+
+                    <!-- Billing Company -->
+                    <div class="form-field">
+                        <lightning-record-picker
+                            data-id="billingPicker"
+                            label="Billing Company"
+                            placeholder="Search Billing Company Account..."
+                            object-api-name="Account"
+                            value={selectedBillingCompanyId}
+                            onchange={handleBillingCompanyChange}
+                            filter={billingCompanyAccountFilterCriteria}
+                            field-level-help="If the billing company you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
+                        ></lightning-record-picker>
+                    </div>
+
+                    <!-- Premium -->
+                    <div class="form-field">
+                        <lightning-input
+                            type="number"
+                            name="premium"
+                            label="Premium (in $)"
+                            value={premium}
+                            onchange={handleFieldChange}
+                            formatter="currency"
+                            step="0.01"
+                            required
+                        ></lightning-input>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="form-column">
+                    <!-- Term -->
+                    <div class="form-field">
+                        <lightning-input
+                            type="number"
+                            name="term"
+                            label="Term (in months)"
+                            value={term}
+                            onchange={handleFieldChange}
+                            min="1"
+                            required
+                        ></lightning-input>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-field">
+                        <lightning-combobox
+                            name="status"
+                            label="Status"
+                            value={status}
+                            options={statusOptions}
+                            onchange={handleFieldChange}
+                            placeholder="Select an Option"
+                            required
+                        ></lightning-combobox>
+                    </div>
+
+                    <!-- Comments -->
+                    <div class="form-field form-field-comments">
+                        <lightning-textarea
+                            name="comments"
+                            label="Comments"
+                            value={comments}
+                            onchange={handleFieldChange}
+                            placeholder="Add the highlights for this quote here..."
+                            max-length="32000"
+                        ></lightning-textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coverages Section (Collapsible) -->
+            <div class="coverage-section">
+                <button 
+                    type="button"
+                    class={coverageSectionHeaderClass}
+                    onclick={handleToggleCoverageSection}
+                    aria-expanded={isCoverageSectionExpanded}
+                    aria-disabled={isCoverageSectionDisabled}
+                    title={coverageSectionTitle}
+                >
+                    <lightning-icon 
+                        icon-name={coverageSectionIcon} 
+                        size="x-small"
+                        class="coverage-toggle-icon"
+                    ></lightning-icon>
+                    <span class="coverage-section-title">Add Coverages/Deductibles/Optionals/Exclusions</span>
+                    <template lwc:if={hasCoverages}>
+                        <span class="coverage-count-badge">{coverageCount}</span>
+                    </template>
+                </button>
+
+                <template lwc:if={isCoverageSectionExpanded}>
+                    <div class="coverage-section-content">
+                        <!-- Coverage Input Row -->
+                        <div class="coverage-input-row">
+                            <div class="coverage-field coverage-option">
+                                <lightning-combobox
+                                    name="coverageOption"
+                                    label="Option"
+                                    value={selectedCoverageOption}
+                                    options={coverageOptionOptions}
+                                    onchange={handleFieldChange}
+                                    placeholder="Select an Option"
+                                ></lightning-combobox>
+                            </div>
+                            <div class="coverage-field coverage-type">
+                                <lightning-combobox
+                                    name="coverageType"
+                                    label="Type"
+                                    value={selectedCoverageType}
+                                    options={coverageTypeOptions}
+                                    onchange={handleFieldChange}
+                                    placeholder="Select a Type"
+                                    disabled={isCoverageTypeDisabled}
+                                ></lightning-combobox>
+                            </div>
+                            <div class="coverage-field coverage-value">
+                                <lightning-input
+                                    type="text"
+                                    name="coverageValue"
+                                    label="Value"
+                                    value={coverageValue}
+                                    onchange={handleFieldChange}
+                                    placeholder="Enter value"
+                                ></lightning-input>
+                            </div>
+                            <div class="coverage-action">
+                                <button 
+                                    type="button"
+                                    class="add-coverage-button"
+                                    onclick={handleAddCoverage}
+                                    disabled={isAddCoverageDisabled}
+                                    title="Add coverage"
+                                >
+                                    <lightning-icon icon-name="utility:add" size="x-small"></lightning-icon>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Coverage Table -->
+                        <template lwc:if={hasCoverages}>
+                            <div class="coverage-table-container">
+                                <table class="coverage-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Option</th>
+                                            <th>Type</th>
+                                            <th>Value</th>
+                                            <th class="col-action">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={coverageList} for:item="coverage">
+                                            <tr key={coverage.id}>
+                                                <td>{coverage.optionLabel}</td>
+                                                <td>{coverage.typeLabel}</td>
+                                                <td>{coverage.Coverage_Value__c}</td>
+                                                <td class="col-action">
+                                                    <button 
+                                                        type="button"
+                                                        class="remove-coverage-button"
+                                                        data-coverage-id={coverage.id}
+                                                        onclick={handleRemoveCoverage}
+                                                        title="Remove"
+                                                    >
+                                                        <lightning-icon icon-name="utility:delete" size="x-small"></lightning-icon>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="form-footer">
+            <lightning-button
+                variant="neutral"
+                label="Cancel"
+                onclick={handleCancel}
+            ></lightning-button>
+            <lightning-button
+                variant="brand"
+                label={saveButtonLabel}
+                onclick={handleSave}
+                disabled={isSaveDisabled}
+            ></lightning-button>
+        </div>
+    </div>
+</template>

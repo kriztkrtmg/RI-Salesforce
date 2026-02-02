@@ -1,0 +1,567 @@
+import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { NavigationMixin } from 'lightning/navigation';
+import getPolicyDetails from '@salesforce/apex/RI_QuickCreateProposalController.getPolicyDetails';
+import getProposalsForPolicies from '@salesforce/apex/RI_QuickCreateProposalController.getProposalsForPolicies';
+import deleteProposal from '@salesforce/apex/RI_QuickCreateProposalController.deleteProposal';
+
+/**
+ * Policy icon mapping based on policy type
+ */
+const POLICY_TYPE_ICONS = {
+    'Homeowners': 'custom:custom25',
+    'Home': 'custom:custom25',
+    'Auto': 'custom:custom32',
+    'Personal Auto': 'custom:custom32',
+    'Commercial Auto': 'custom:custom32',
+    'Umbrella': 'standard:shield',
+    'Personal Umbrella': 'standard:shield',
+    'Commercial': 'standard:business_hours',
+    'default': 'standard:policy'
+};
+
+/**
+ * @description Quick Create Proposal component - displays policies with their related quotes
+ */
+export default class Ri_quickCreateProposal extends NavigationMixin(LightningElement) {
+    // ============================================================
+    // API Properties
+    // ============================================================
+    
+    _policies = [];
+    _expandedPolicies = new Set();
+    _selectedProposals = new Map(); // Map<policyId, Set<proposalId>>
+    
+    @api
+    get policies() {
+        return this._policies;
+    }
+    set policies(value) {
+        this._policies = value || [];
+        if (this._policies.length > 0) {
+            this.initializePolicies();
+        }
+    }
+
+    // ============================================================
+    // Tracked Properties
+    // ============================================================
+    
+    @track policyCards = [];
+    @track isLoading = false;
+    @track errorMessage = '';
+    
+    // Add/Edit Quote Modal State
+    @track isAddQuoteModalOpen = false;
+    @track selectedPolicyForQuote = null;
+    @track isEditMode = false;
+    @track proposalToEdit = null;
+
+    // ============================================================
+    // Lifecycle Hooks
+    // ============================================================
+    
+    connectedCallback() {
+        if (!this._policies || this._policies.length === 0) {
+            this._policies = [
+                'a0WOu000002nwEbMAI',  // Replace with your test policy IDs
+                'a0WOu000002nwCzMAI'
+            ];
+        }
+        // If policies are already set, initialize
+        if (this._policies.length > 0) {
+            this.initializePolicies();
+        }
+    }
+
+    // ============================================================
+    // Getters
+    // ============================================================
+    
+    get hasPolicies() {
+        return this.policyCards && this.policyCards.length > 0;
+    }
+
+    /**
+     * Gets the Anchor policy ID (first policy, oldest created)
+     */
+    get anchorPolicyId() {
+        const anchorPolicy = this.policyCards?.find(p => p.isAnchor);
+        return anchorPolicy?.policyId || null;
+    }
+
+    /**
+     * Returns true if Continue button should be disabled (no proposals selected)
+     */
+    get isContinueDisabled() {
+        let hasSelection = false;
+        this._selectedProposals.forEach((proposalIds) => {
+            if (proposalIds.size > 0) {
+                hasSelection = true;
+            }
+        });
+        return !hasSelection;
+    }
+
+    // ============================================================
+    // Initialization
+    // ============================================================
+    
+    async initializePolicies() {
+        this.isLoading = true;
+        this.errorMessage = '';
+        
+        try {
+            // Extract policy IDs (handle both string IDs and objects)
+            const policyIds = this._policies.map(p => 
+                typeof p === 'string' ? p : (p.Id || p.policyId)
+            );
+            
+            // Fetch policy details and proposals in parallel
+            const [policyRecords, proposalsMap] = await Promise.all([
+                getPolicyDetails({ policyIds }),
+                getProposalsForPolicies({ policyIds })
+            ]);
+            
+            // Expand all policies by default
+            policyRecords.forEach(policy => this._expandedPolicies.add(policy.Id));
+            
+            // Use policyRecords order (sorted by CreatedDate ASC - oldest first)
+            // The first policy (oldest) will be the Anchor
+            this.policyCards = policyRecords.map((policy, index) => {
+                const proposals = proposalsMap[policy.Id] || [];
+                
+                // Initialize selected proposals for this policy
+                if (!this._selectedProposals.has(policy.Id)) {
+                    this._selectedProposals.set(policy.Id, new Set());
+                }
+                
+                return this.buildPolicyCard(policy, proposals, index === 0);
+            });
+            
+        } catch (error) {
+            console.error('Error initializing policies:', error);
+            this.errorMessage = this.extractErrorMessage(error);
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    /**
+     * Builds a policy card object for display
+     */
+    buildPolicyCard(policy, proposals, isFirst) {
+        const policyId = policy.Id || policy.policyId;
+        const policyType = policy.VRNA__Policy_Type__c || policy.policyType || '';
+        const isExpanded = this._expandedPolicies.has(policyId);
+        const selectedSet = this._selectedProposals.get(policyId) || new Set();
+        
+        const formattedProposals = proposals.map(prop => this.formatProposal(prop, selectedSet));
+        const allSelected = formattedProposals.length > 0 && 
+                           formattedProposals.every(p => p.selected);
+        
+        return {
+            policyId,
+            policyName: policyType || policy.Name || 'Unknown Policy',
+            policyType,
+            policyIcon: this.getPolicyIcon(policyType),
+            effectiveDateFormatted: this.formatDate(policy.VRNA__Effective_Date__c || policy.effectiveDate),
+            accountId: policy.VRNA__Account__c || null,
+            accountName: policy.VRNA__Account__r?.Name || '',
+            isAnchor: isFirst,
+            isExpanded,
+            toggleIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+            proposals: formattedProposals,
+            hasProposals: formattedProposals.length > 0,
+            allSelected
+        };
+    }
+
+    /**
+     * Formats a proposal for display
+     */
+    formatProposal(proposal, selectedSet) {
+        const proposalId = proposal.Id;
+        return {
+            id: proposalId,
+            carrierName: proposal.Carrier_Name__r?.Name || proposal.carrierName || '-',
+            carrierId: proposal.Carrier_Name__c || '',
+            billingCompanyId: proposal.Billing_Company__c || '',
+            billingCompanyName: proposal.Billing_Company__r?.Name || '',
+            premium: proposal.Premium__c || proposal.premium || 0,
+            premiumFormatted: this.formatCurrency(proposal.Premium__c || proposal.premium),
+            policyTerm: proposal.Policy_Term__c || proposal.policyTerm || '-',
+            comments: proposal.Comments__c || proposal.comments || '',
+            commentsDisplay: proposal.Comments__c || proposal.comments || '-',
+            status: proposal.Status__c || '',
+            policyId: proposal.Policy__c || '',
+            selected: selectedSet.has(proposalId),
+            // File placeholder - empty for now
+            hasFile: false,
+            fileName: '',
+            fileUrl: ''
+        };
+    }
+
+    /**
+     * Gets the appropriate icon for a policy type
+     */
+    getPolicyIcon(policyType) {
+        if (!policyType) return POLICY_TYPE_ICONS.default;
+        
+        // Check for partial matches
+        for (const [key, icon] of Object.entries(POLICY_TYPE_ICONS)) {
+            if (policyType.toLowerCase().includes(key.toLowerCase())) {
+                return icon;
+            }
+        }
+        return POLICY_TYPE_ICONS.default;
+    }
+
+    /**
+     * Formats a date for display
+     */
+    formatDate(dateValue) {
+        if (!dateValue) return '-';
+        try {
+            const date = new Date(dateValue);
+            return date.toLocaleDateString('en-US', {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric'
+            });
+        } catch (e) {
+            return dateValue;
+        }
+    }
+
+    /**
+     * Formats a currency value
+     */
+    formatCurrency(value) {
+        if (value === null || value === undefined) return '-';
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(value);
+    }
+
+    /**
+     * Extracts error message from various error formats
+     */
+    extractErrorMessage(error) {
+        if (typeof error === 'string') return error;
+        if (error?.body?.message) return error.body.message;
+        if (error?.message) return error.message;
+        return 'An unexpected error occurred. Please try again.';
+    }
+
+    // ============================================================
+    // Event Handlers
+    // ============================================================
+    
+    /**
+     * Toggles policy expansion
+     */
+    handleTogglePolicy(event) {
+        const policyId = event.currentTarget.dataset.policyId;
+        
+        if (this._expandedPolicies.has(policyId)) {
+            this._expandedPolicies.delete(policyId);
+        } else {
+            this._expandedPolicies.add(policyId);
+        }
+        
+        this.refreshPolicyCards();
+    }
+
+    /**
+     * Handles individual proposal selection
+     */
+    handleProposalToggle(event) {
+        const { policyId, proposalId } = event.currentTarget.dataset;
+        const isChecked = event.target.checked;
+        
+        let selectedSet = this._selectedProposals.get(policyId);
+        if (!selectedSet) {
+            selectedSet = new Set();
+            this._selectedProposals.set(policyId, selectedSet);
+        }
+        
+        if (isChecked) {
+            selectedSet.add(proposalId);
+        } else {
+            selectedSet.delete(proposalId);
+        }
+        
+        this.refreshPolicyCards();
+    }
+
+    /**
+     * Handles select all checkbox for a policy
+     */
+    handleSelectAllProposals(event) {
+        const policyId = event.currentTarget.dataset.policyId;
+        const isChecked = event.target.checked;
+        
+        const policyCard = this.policyCards.find(p => p.policyId === policyId);
+        if (!policyCard) return;
+        
+        let selectedSet = this._selectedProposals.get(policyId);
+        if (!selectedSet) {
+            selectedSet = new Set();
+            this._selectedProposals.set(policyId, selectedSet);
+        }
+        
+        if (isChecked) {
+            // Select all proposals for this policy
+            policyCard.proposals.forEach(p => selectedSet.add(p.id));
+        } else {
+            // Deselect all proposals for this policy
+            selectedSet.clear();
+        }
+        
+        this.refreshPolicyCards();
+    }
+
+    /**
+     * Placeholder for Start Quoting button
+     */
+    handleStartQuoting(event) {
+        const policyId = event.currentTarget.dataset.policyId;
+        console.log('Start Quoting clicked for policy:', policyId);
+        // Placeholder - implement navigation to Salesforce Rater
+    }
+
+    /**
+     * Opens the Add Quote modal for the specified policy
+     */
+    handleAddQuote(event) {
+        const policyId = event.currentTarget.dataset.policyId;
+        
+        // Find the policy card to get the policy name
+        const policyCard = this.policyCards.find(p => p.policyId === policyId);
+        
+        this.selectedPolicyForQuote = {
+            policyId: policyId,
+            policyName: policyCard?.policyName || ''
+        };
+        
+        this.isAddQuoteModalOpen = true;
+    }
+
+    /**
+     * Closes the Add/Edit Quote modal
+     */
+    handleCloseAddQuoteModal() {
+        this.isAddQuoteModalOpen = false;
+        this.selectedPolicyForQuote = null;
+        this.isEditMode = false;
+        this.proposalToEdit = null;
+        
+        // Reset the quote form
+        const quoteForm = this.template.querySelector('c-ri_quick-create-quote');
+        if (quoteForm) {
+            quoteForm.reset();
+        }
+    }
+
+    /**
+     * Handles successful quote creation/update - refreshes the policy data
+     */
+    handleQuoteCreated(event) {
+        const { policyId } = event.detail;
+        const action = this.isEditMode ? 'updated' : 'created';
+        console.log(`Quote ${action} for policy:`, policyId);
+        
+        // Close the modal
+        this.isAddQuoteModalOpen = false;
+        this.selectedPolicyForQuote = null;
+        this.isEditMode = false;
+        this.proposalToEdit = null;
+        
+        // Refresh the policies to show the new/updated quote
+        this.initializePolicies();
+    }
+
+    /**
+     * Handles Edit action for a proposal
+     */
+    handleEditProposal(event) {
+        const proposalId = event.currentTarget.dataset.proposalId;
+        const policyId = event.currentTarget.dataset.policyId;
+        
+        // Find the proposal data
+        const policyCard = this.policyCards.find(p => p.policyId === policyId);
+        const proposal = policyCard?.proposals.find(p => p.id === proposalId);
+        
+        if (proposal) {
+            this.proposalToEdit = {
+                id: proposal.id,
+                carrierId: proposal.carrierId,
+                carrierName: proposal.carrierName,
+                billingCompanyId: proposal.billingCompanyId,
+                premium: proposal.premium,
+                policyTerm: proposal.policyTerm,
+                status: proposal.status,
+                comments: proposal.comments
+            };
+            
+            this.selectedPolicyForQuote = {
+                policyId: policyId,
+                policyName: policyCard?.policyName || ''
+            };
+            
+            this.isEditMode = true;
+            this.isAddQuoteModalOpen = true;
+        }
+    }
+
+    /**
+     * Handles Delete action for a proposal
+     */
+    async handleDeleteProposal(event) {
+        const proposalId = event.currentTarget.dataset.proposalId;
+        
+        // Confirm deletion
+        // eslint-disable-next-line no-alert
+        const confirmed = window.confirm('Are you sure you want to delete this quote?');
+        if (!confirmed) return;
+        
+        this.isLoading = true;
+        
+        try {
+            await deleteProposal({ proposalId });
+            
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'Quote deleted successfully',
+                variant: 'success'
+            }));
+            
+            // Refresh the list
+            await this.initializePolicies();
+        } catch (error) {
+            console.error('Error deleting proposal:', error);
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: error?.body?.message || 'Failed to delete quote',
+                variant: 'error'
+            }));
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    // ============================================================
+    // Footer Button Handlers
+    // ============================================================
+
+    /**
+     * Handles Save and Exit - navigates to the Anchor policy page
+     */
+    handleSaveAndExit() {
+        if (this.anchorPolicyId) {
+            this[NavigationMixin.Navigate]({
+                type: 'standard__recordPage',
+                attributes: {
+                    recordId: this.anchorPolicyId,
+                    objectApiName: 'VRNA__Policy__c',
+                    actionName: 'view'
+                }
+            });
+        } else {
+            // Fallback to home if no anchor policy
+            this[NavigationMixin.Navigate]({
+                type: 'standard__namedPage',
+                attributes: {
+                    pageName: 'home'
+                }
+            });
+        }
+    }
+
+    /**
+     * Handles Back button - logs the account ID of the anchor policy
+     */
+    handleBack() {
+        const anchorPolicy = this.policyCards?.find(p => p.isAnchor);
+        console.log('Anchor Account ID:', anchorPolicy?.accountId);
+    }
+
+    /**
+     * Handles Continue button - logs selected policy IDs and proposal IDs
+     */
+    handleContinue() {
+        const selectionData = {};
+        
+        this._selectedProposals.forEach((proposalIds, policyId) => {
+            if (proposalIds.size > 0) {
+                selectionData[policyId] = Array.from(proposalIds);
+            }
+        });
+        
+        console.log('Selected Policies and Proposals:', selectionData);
+    }
+
+    // ============================================================
+    // Helper Methods
+    // ============================================================
+    
+    /**
+     * Refreshes the policy cards UI
+     */
+    refreshPolicyCards() {
+        this.policyCards = this.policyCards.map(card => {
+            const isExpanded = this._expandedPolicies.has(card.policyId);
+            const selectedSet = this._selectedProposals.get(card.policyId) || new Set();
+            
+            const proposals = card.proposals.map(p => ({
+                ...p,
+                selected: selectedSet.has(p.id)
+            }));
+            
+            const allSelected = proposals.length > 0 && proposals.every(p => p.selected);
+            
+            return {
+                ...card,
+                isExpanded,
+                toggleIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+                proposals,
+                allSelected
+            };
+        });
+    }
+
+    // ============================================================
+    // Public Methods
+    // ============================================================
+    
+    /**
+     * Gets all selected proposals grouped by policy
+     */
+    @api
+    getSelectedProposals() {
+        const result = {};
+        this._selectedProposals.forEach((proposalIds, policyId) => {
+            if (proposalIds.size > 0) {
+                result[policyId] = Array.from(proposalIds);
+            }
+        });
+        return result;
+    }
+
+    /**
+     * Gets flat list of all selected proposal IDs
+     */
+    @api
+    getSelectedProposalIds() {
+        const allIds = [];
+        this._selectedProposals.forEach((proposalIds) => {
+            allIds.push(...proposalIds);
+        });
+        return allIds;
+    }
+}
