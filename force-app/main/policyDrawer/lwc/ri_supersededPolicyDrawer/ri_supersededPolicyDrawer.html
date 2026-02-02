@@ -157,11 +157,15 @@
                                     <c-ri-_-stage-continuity-path policy-id={policyId}></c-ri-_-stage-continuity-path>
                                 </div>
 
-                                <!-- Tabbed Content -->
-                                <div class="drawer-section">
-                                    <c-ri-_-policy-tabs record-id={policyId}></c-ri-_-policy-tabs>
-                                </div>
+                            <!-- Tabbed Content -->
+                            <div class="drawer-section">
+                                <c-ri-_-policy-tabs 
+                                    record-id={policyId} 
+                                    default-tab={defaultTab}
+                                    is-cancelled-policy={isCancelledPolicy}>
+                                </c-ri-_-policy-tabs>
                             </div>
+                        </div>
 
                             <!-- Right Column: Sidebar -->
                             <div class="drawer-sidebar-column">
