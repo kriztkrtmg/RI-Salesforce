@@ -30,6 +30,9 @@
                                 <template if:true={contact.VRNA__Primary_Role__c}>
                                     <div>Primary Role: {contact.VRNA__Primary_Role__c}</div>
                                 </template>
+                                <template if:true={contact.IsPrimaryContact__c}>
+                                    <div>Primary Contact: Yes</div>
+                                </template>
                             </div>
                             <div>
                                 <lightning-button-icon icon-name="utility:edit" variant="bare" alternative-text="Edit" title="Edit Contact" onclick={handleEditContact} data-contact-id={contact.Id}></lightning-button-icon>
