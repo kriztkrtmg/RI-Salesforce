@@ -309,6 +309,24 @@
         <expression>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Id}</expression>
     </formulas>
     <formulas>
+        <name>NoteDescriptionNew</name>
+        <dataType>String</dataType>
+        <expression>&apos;&quot;&apos; &amp;
+TRIM(
+    SUBSTITUTE(
+        SUBSTITUTE(
+            SUBSTITUTE(
+                SUBSTITUTE({!NoteDescription}, &apos;&lt;p&gt;&apos;, &apos;&apos;),
+                &apos;&lt;/p&gt;&apos;, &apos; &apos;
+            ),
+            &apos;&lt;br&gt;&apos;, &apos; &apos;
+        ),
+        &apos;&lt;br/&gt;&apos;, &apos; &apos;
+    )
+) &amp;
+&apos;&quot;&apos;</expression>
+    </formulas>
+    <formulas>
         <name>NotificationBody</name>
         <dataType>String</dataType>
         <expression>&quot;The status or notes on your &quot; &amp; {!$Record.Carrier_Name__r.Name} &amp; &quot; request have been updated.&quot;</expression>
@@ -491,13 +509,13 @@
     <textTemplates>
         <name>EmailBodyWithNote</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi {!$Record.Agent__r.VRNA__First_Name__c},&lt;/p&gt;&lt;p&gt;This is to inform you that note on your Carrier Appointment Request has been added or updated.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Request Details [&lt;a href=&quot;{!DetailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;View Request&lt;/a&gt;] &lt;em&gt;&lt;u&gt;Note: View Request will be hyperlinked to Salesforce request Link&lt;/u&gt;&lt;/em&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Carrier: {!$Record.Carrier_Name__r.Name}&lt;/li&gt;&lt;li&gt;Current Status: {!$Record.Carrier_Appointment_Status__c}&lt;/li&gt;&lt;li&gt;Last Updated On: {!$Record.Carrier_Appointment_Activity_Date__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Recent Note / Comment&lt;/p&gt;&lt;p&gt;{!NoteDescription}&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If any additional information or action is required, please coordinate directly with {!$Record.Owner:User.FirstName} from carrier operation team.&lt;/p&gt;&lt;p&gt;Thank you for your attention. We will continue to keep you informed of any further updates on this request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Best regards,&lt;/p&gt;&lt;p&gt;Carrier Operation Team&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hi {!$Record.Agent__r.VRNA__First_Name__c},&lt;/p&gt;&lt;p&gt;This is to inform you that note on your Carrier Appointment Request has been added or updated.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Request Details&lt;/strong&gt; [&lt;a href=&quot;{!DetailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;View Request&lt;/a&gt;]&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Carrier: {!$Record.Carrier_Name__r.Name}&lt;/li&gt;&lt;li&gt;Current Status: {!$Record.Carrier_Appointment_Status__c}&lt;/li&gt;&lt;li&gt;Last Updated On: {!$Record.Carrier_Appointment_Activity_Date__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Note / Comment&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;{!NoteDescriptionNew}&lt;/p&gt;&lt;p&gt;If any additional information or action is required, please coordinate directly with {!$Record.Owner:User.FirstName} {!$Record.Owner:User.LastName} from carrier operation team.&lt;/p&gt;&lt;p&gt;Thank you for your attention. We will continue to keep you informed of any further updates on this request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Best regards,&lt;/p&gt;&lt;p&gt;Carrier Operation Team&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <description>Contains email body template for carrier appointment request update.</description>
         <name>EmailBodyWithoutNote</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi {!$Record.Agent__r.VRNA__First_Name__c},&lt;/p&gt;&lt;p&gt;This is to inform you that the status of your Carrier Appointment Request has been updated.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Request Details [&lt;a href=&quot;{!DetailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;View Request&lt;/a&gt;] &lt;em&gt;&lt;u&gt;Note: View Request will be hyperlinked to Salesforce request Link&lt;/u&gt;&lt;/em&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Carrier: {!$Record.Carrier_Name__r.Name}&lt;/li&gt;&lt;li&gt;Current Status: {!$Record.Carrier_Appointment_Status__c}&lt;/li&gt;&lt;li&gt;Last Updated On: {!$Record.Carrier_Appointment_Activity_Date__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If any additional information or action is required, please coordinate directly with {!$Record.Owner:User.FirstName} from carrier operation team.&lt;/p&gt;&lt;p&gt;Thank you for your attention. We will continue to keep you informed of any further updates on this request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Best regards,&lt;/p&gt;&lt;p&gt;Carrier Operation Team&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hi {!$Record.Agent__r.VRNA__First_Name__c},&lt;/p&gt;&lt;p&gt;This is to inform you that the status of your Carrier Appointment Request has been updated.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Request Details&lt;/strong&gt; [&lt;a href=&quot;{!DetailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;View Request&lt;/a&gt;]&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Carrier: {!$Record.Carrier_Name__r.Name}&lt;/li&gt;&lt;li&gt;Current Status: {!$Record.Carrier_Appointment_Status__c}&lt;/li&gt;&lt;li&gt;Last Updated On: {!$Record.Carrier_Appointment_Activity_Date__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;If any additional information or action is required, please coordinate directly with {!$Record.Owner:User.FirstName} {!$Record.Owner:User.LastName} from carrier operation team.&lt;/p&gt;&lt;p&gt;Thank you for your attention. We will continue to keep you informed of any further updates on this request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Best regards,&lt;/p&gt;&lt;p&gt;Carrier Operation Team&lt;/p&gt;</text>
     </textTemplates>
     <variables>
         <description>Stores the text preview content of latest note</description>
