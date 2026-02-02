@@ -33,7 +33,10 @@ public with sharing class RI_AccountContactMapper {
         for (String contactField : FIELD_MAPPINGS.keySet()) {
             String accountField = FIELD_MAPPINGS.get(contactField);
             Object value = con.get(contactField);
-            acc.put(accountField, value);
+            if (value != null && String.valueOf(value).trim() != '') {
+                acc.put(accountField, value);
+            }
+
         }
     }
     
@@ -46,7 +49,9 @@ public with sharing class RI_AccountContactMapper {
         for (String contactField : FIELD_MAPPINGS.keySet()) {
             String accountField = FIELD_MAPPINGS.get(contactField);
             Object value = acc.get(accountField);
-            con.put(contactField, value);
+            if(value != null && String.valueOf(value).trim() != '') {
+                con.put(contactField, value);
+            }
         }
     }
     

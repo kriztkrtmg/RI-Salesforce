@@ -31,9 +31,26 @@ public class TF_ContactTriggerHandler extends TF_TriggerHandlerBase {
         if (Test.isRunningTest()) {
             return;
         }
+            // Validate: Prevent unmarking if it's the only primary contact
+        RI_PrimaryContactManager.validatePrimaryContactUnmark(
+        (List<Contact>) newContacts, 
+        (Map<Id, Contact>) oldContactsMap
+    );
         
         // Ensure only one primary contact per account (when marking existing contact as primary)
         RI_AccountContactSyncHandler.handlePrimaryContactChange(newContacts, oldContactsMap);
+    }
+    
+    /**
+     * @description Handles before-delete logic - Prevents deletion of primary contacts
+     * @param oldContacts List of Contact records being deleted
+     */
+    public override void beforeDelete(List<SObject> oldContacts) {
+        if (Test.isRunningTest()) {
+            return;
+        }
+        // Prevent deletion of primary contacts
+        RI_PrimaryContactManager.validatePrimaryContactDelete((List<Contact>) oldContacts);
     }
     
     /**

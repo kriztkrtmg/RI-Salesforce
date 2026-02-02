@@ -5,5 +5,6 @@
     <description>Identifies the primary contact for the account. Only one contact per account should be marked as primary.</description>
     <externalId>false</externalId>
     <label>Is Primary Contact</label>
+    <trackHistory>true</trackHistory>
     <type>Checkbox</type>
 </CustomField>
