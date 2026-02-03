@@ -49,8 +49,21 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
             ...contact,
             emailHref: contact.Email ? `mailto:${contact.Email}` : '',
             phoneHref: contact.Phone ? `tel:${contact.Phone}` : '',
-            contactUrl: `/lightning/r/Contact/${contact.Id}/view`
+            contactUrl: `/lightning/r/Contact/${contact.Id}/view`,
+            hasEmailOrPhone: !!(contact.Email || contact.Phone),
+            showSeparator: !!(contact.Email && contact.Phone),
+            formattedBirthdate: this.formatBirthdate(contact.Birthdate)
         }));
+    }
+
+    formatBirthdate(birthdate) {
+        if (!birthdate) return '';
+        const date = new Date(birthdate);
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const day = date.getUTCDate();
+        const month = months[date.getUTCMonth()];
+        const year = date.getUTCFullYear();
+        return `${day} ${month}, ${year}`;
     }
 
     get contactsCount() {
