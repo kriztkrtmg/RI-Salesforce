@@ -13,23 +13,70 @@
  * @LastModifiedBy: Ranjan
  * @date 2025-06-02
  */
+@SuppressWarnings('PMD.CyclomaticComplexity')
 public class RI_RenewPolicyScheduler implements Database.Batchable<sObject>, Database.Stateful, Schedulable {
-    private RI_RenewPolicyQueryBuilder queryBuilder;
-    private RI_RenewPolicyCloningService cloningService;
-    private RI_RenewPolicyReportService reportService;
+    // Non-serializable services - use lazy initialization via getters
+    private transient RI_RenewPolicyQueryBuilder queryBuilder;
+    private transient RI_RenewPolicyCloningService cloningService;
+    private transient RI_RenewPolicyReportService reportService;
 
     // Stateful variables to track results across batches
-    private Set<Id> policiesToProcess = new Set<Id>();
-    private List<RI_RenewPolicyReportService.PolicyResult> failedPolicies = new List<RI_RenewPolicyReportService.PolicyResult>();
+    // Initialize to null and use lazy initialization to survive serialization
+    private Set<Id> policiesToProcess;
+    private List<RI_RenewPolicyReportService.PolicyResult> failedPolicies;
     private Integer totalPoliciesProcessed = 0;
 
     /**
      * @description Constructor for RI_RenewPolicyScheduler
      */
     public RI_RenewPolicyScheduler() {
-        this.queryBuilder = new RI_RenewPolicyQueryBuilder();
-        this.cloningService = new RI_RenewPolicyCloningService();
-        this.reportService = new RI_RenewPolicyReportService();
+        initializeStatefulCollections();
+    }
+
+    /**
+     * @description Lazy getter for QueryBuilder service
+     * @return RI_RenewPolicyQueryBuilder instance
+     */
+    private RI_RenewPolicyQueryBuilder getQueryBuilder() {
+        if (this.queryBuilder == null) {
+            this.queryBuilder = new RI_RenewPolicyQueryBuilder();
+        }
+        return this.queryBuilder;
+    }
+
+    /**
+     * @description Lazy getter for CloningService
+     * @return RI_RenewPolicyCloningService instance
+     */
+    private RI_RenewPolicyCloningService getCloningService() {
+        if (this.cloningService == null) {
+            this.cloningService = new RI_RenewPolicyCloningService();
+        }
+        return this.cloningService;
+    }
+
+    /**
+     * @description Lazy getter for ReportService
+     * @return RI_RenewPolicyReportService instance
+     */
+    private RI_RenewPolicyReportService getReportService() {
+        if (this.reportService == null) {
+            this.reportService = new RI_RenewPolicyReportService();
+        }
+        return this.reportService;
+    }
+
+    /**
+     * @description Initializes stateful collections if they are null
+     * This handles cases where serialization/deserialization may null out collections
+     */
+    private void initializeStatefulCollections() {
+        if (this.policiesToProcess == null) {
+            this.policiesToProcess = new Set<Id>();
+        }
+        if (this.failedPolicies == null) {
+            this.failedPolicies = new List<RI_RenewPolicyReportService.PolicyResult>();
+        }
     }
 
     /**
@@ -41,7 +88,7 @@ public class RI_RenewPolicyScheduler implements Database.Batchable<sObject>, Dat
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
         try {
             Logger.info('RI_RenewPolicyScheduler.start() - Starting batch job. Job ID: ' + batchableContext.getJobId());
-            String query = queryBuilder.buildEligiblePoliciesQuery();
+            String query = getQueryBuilder().buildEligiblePoliciesQuery();
             Database.QueryLocator locator = Database.getQueryLocator(query);
             return locator;
         } catch (Exception e) {
@@ -57,6 +104,9 @@ public class RI_RenewPolicyScheduler implements Database.Batchable<sObject>, Dat
      */
     public void execute(Database.BatchableContext batchableContext, List<VRNA__Policy__c> policies) {
         try {
+            // Ensure stateful collections survive serialization
+            initializeStatefulCollections();
+
             Logger.info(
                 'RI_RenewPolicyScheduler.execute() - Processing batch. Job ID: ' +
                     batchableContext.getJobId() +
@@ -128,7 +178,7 @@ public class RI_RenewPolicyScheduler implements Database.Batchable<sObject>, Dat
      */
     private void processPoliciesWithFailureTracking(List<VRNA__Policy__c> policies) {
         try {
-            RI_RenewPolicyCloningService.CloningResult result = cloningService.processEligiblePolicies(policies);
+            RI_RenewPolicyCloningService.CloningResult result = getCloningService().processEligiblePolicies(policies);
             trackAdditionalProcessedPolicies(result.processedPolicyIds);
             trackDmlFailures(result.failures);
         } catch (Exception cloningException) {
@@ -240,12 +290,15 @@ public class RI_RenewPolicyScheduler implements Database.Batchable<sObject>, Dat
      * @param jobId The batch job ID
      */
     private void generateAndSendReport(Id jobId) {
+        // Ensure stateful collections survive serialization
+        initializeStatefulCollections();
+
         RI_RenewPolicyReportService.ReportData reportData = new RI_RenewPolicyReportService.ReportData();
         reportData.policiesToProcess = policiesToProcess;
         reportData.failedPolicies = failedPolicies;
         reportData.totalPoliciesProcessed = totalPoliciesProcessed;
 
-        reportService.generateAndSendReport(reportData, jobId);
+        getReportService().generateAndSendReport(reportData, jobId);
     }
 
     /**
