@@ -30,6 +30,14 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     @track recordTypeName;
     @track followUpCollapsed = false;
 
+    get showAccessRestricted() {
+        return this.hasNoAccess === true || this.hasNoAccess === 'true';
+    }
+
+    get showPolicyContent() {
+        return !this.showAccessRestricted && this.policyId;
+    }
+
     @wire(getRecord, { recordId: '$policyId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
         if (data) {

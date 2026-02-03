@@ -18,7 +18,8 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
 
     @track selectedRows = new Set();
     @track selectAll = false;
-    @track supersededPolicyId = '';
+    @track drawerPolicyId = '';
+    @track drawerHasNoAccess = false;
 
     // Sorting state
     @track sortedBy = '';
@@ -90,10 +91,21 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             
             // Check if there's a superseded policy AND it's not a CCV policy
             // A policy has a valid superseded policy if:
-            // 1. VRNA__Superseded_By__c exists
-            // 2. The superseded policy's CCV_Policy__c field is false (not a CCV)
+            // 1. VRNA__Superseded_By__c exists (the lookup ID)
+            // 2. VRNA__Superseded_By__r exists (user has access to the related record)
+            // 3. The superseded policy's CCV_Policy__c field is false (not a CCV)
+            const hasSupersededId = !!(policy.VRNA__Superseded_By__c);
+            const hasAccessToSuperseded = policy.VRNA__Superseded_By__r != null;
             const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-            const hasSupersededPolicy = !!(policy.VRNA__Superseded_By__c) && !isCCV;
+            
+            // User has access to a valid superseded policy (not CCV)
+            const hasSupersededPolicy = hasSupersededId && hasAccessToSuperseded && !isCCV;
+            
+            // User has superseded ID but cannot access the record (no permission)
+            const hasMissingAccess = hasSupersededId && !hasAccessToSuperseded;
+            
+            // No superseded policy exists at all - renewal is needed
+            const needsRenewal = !hasSupersededId;
             
             return {
                 ...policy,
@@ -124,6 +136,8 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 statusColor: this.getStatusColor(status),
                 payMode: getDisplayValue(policy.payMode || ''),
                 hasSupersededPolicy: hasSupersededPolicy,
+                hasMissingAccess: hasMissingAccess,
+                needsRenewal: needsRenewal,
                 // Links
                 policyLink: policyLink,
                 accountLink: accountLink || policy.accountLink || '',
@@ -312,8 +326,9 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         const policy = this.policies.find(p => p.Id === policyId);
         
         if (policy && policy.VRNA__Superseded_By__c) {
-            // Open drawer with superseded policy
-            this.supersededPolicyId = policy.VRNA__Superseded_By__c;
+            // Open drawer with superseded policy (user has access)
+            this.drawerPolicyId = policy.VRNA__Superseded_By__c;
+            this.drawerHasNoAccess = false;
         } else {
             // If no superseded policy, dispatch the event as before
             this.dispatchEvent(new CustomEvent('actionclick', {
@@ -322,8 +337,17 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         }
     }
 
+    handleShowAccessRestrictedDrawer(event) {
+        event.stopPropagation();
+        const policyId = event.currentTarget.dataset.id;
+        // Open drawer with the expiring policy ID and flag that user has no access
+        this.drawerPolicyId = policyId;
+        this.drawerHasNoAccess = true;
+    }
+
     handleCloseDrawer() {
-        this.supersededPolicyId = '';
+        this.drawerPolicyId = '';
+        this.drawerHasNoAccess = false;
     }
 
     handleRenew(event) {
