@@ -18,26 +18,86 @@
                 <div class="table-wrapper">
                     <!-- Table Header -->
                     <div class="table-header-row">
-                        <div class="header-cell checkbox-cell">
+                        <div class={policyTypeHeaderClass} data-column="policyType" onclick={handleSort}>
                             <span class="header-label">Policy / Account Name</span>
+                            <template lwc:if={showPolicyTypeSortIcon}>
+                                <span class="sort-icon-container" data-direction={policyTypeSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
                         <div class="header-cell policy-number-cell">
                             <span class="header-label">Policy Number / Carrier</span>
                         </div>
-                        <div class="header-cell stage-cell">
+                        <div class={stageHeaderClass} data-column="stage" onclick={handleSort}>
                             <span class="header-label">Stage</span>
+                            <template lwc:if={showStageSortIcon}>
+                                <span class="sort-icon-container" data-direction={stageSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell premium-cell">
+                        <div class={premiumHeaderClass} data-column="renewalPremium" onclick={handleSort}>
                             <span class="header-label">Renewal Premium</span>
+                            <template lwc:if={showPremiumSortIcon}>
+                                <span class="sort-icon-container" data-direction={premiumSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell followup-cell">
+                        <div class={followUpHeaderClass} data-column="followUpDate" onclick={handleSort}>
                             <span class="header-label">Follow-up Date / Reason</span>
+                            <template lwc:if={showFollowUpSortIcon}>
+                                <span class="sort-icon-container" data-direction={followUpSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell producer-cell">
+                        <div class={producerHeaderClass} data-column="producer" onclick={handleSort}>
                             <span class="header-label">Producer / AM</span>
+                            <template lwc:if={showProducerSortIcon}>
+                                <span class="sort-icon-container" data-direction={producerSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell payment-mode-cell">
+                        <div class={payModeHeaderClass} data-column="payMode" onclick={handleSort}>
                             <span class="header-label">Pay Mode</span>
+                            <template lwc:if={showPayModeSortIcon}>
+                                <span class="sort-icon-container" data-direction={payModeSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
                         <div class="header-cell actions-cell">
                             <span class="header-label">Quick Actions</span>
