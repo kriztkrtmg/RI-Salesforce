@@ -21,6 +21,7 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     _policyId;
 
     @api hasNoAccess = false;
+    @api errorType = ''; // '403', '404', '500' or empty for default
 
     @track isOpen = false;
     @track recordTypeName;
@@ -32,6 +33,18 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
 
     get showPolicyContent() {
         return !this.showAccessRestricted && this.policyId;
+    }
+
+    get showNormalView() {
+        return !this.showAccessRestricted;
+    }
+
+    get showFollowUpContent() {
+        return !this.followUpCollapsed;
+    }
+
+    get showEmptyState() {
+        return !this.showPolicyContent;
     }
 
     @wire(getRecord, { recordId: '$policyId', fields: POLICY_FIELDS })
