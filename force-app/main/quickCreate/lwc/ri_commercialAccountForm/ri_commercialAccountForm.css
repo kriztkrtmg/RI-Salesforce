@@ -1,0 +1,521 @@
+/**
+ * Commercial Account Form Styles
+ * 
+ * Follows Figma design specifications for the Commercial Lines
+ * account creation form. Matches Personal Lines styling for consistency.
+ */
+
+/* =========================================================================
+   FORM CONTAINER
+   ========================================================================= */
+
+.form-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 24px;
+    width: 100%;
+}
+
+/* =========================================================================
+   DOCUMENT UPLOAD SECTION
+   ========================================================================= */
+
+.document-upload-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 20px;
+    width: 100%;
+}
+
+.prefill-text {
+    font-family: 'Archivo', sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    margin: 0;
+}
+
+.upload-dropzone {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    gap: 20px;
+    width: 100%;
+    height: 164px;
+    background: #FFFFFF;
+    border: 1px dashed #D1D6E5;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.upload-dropzone.drag-over {
+    border-color: #232A40;
+    background-color: #F7F9FC;
+}
+
+.upload-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    gap: 8px;
+    width: 100%;
+}
+
+.upload-heading {
+    font-family: 'Archivo', sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 24px;
+    text-align: center;
+    color: #191919;
+    margin: 0;
+}
+
+.upload-subtext {
+    font-family: 'Archivo', sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    color: #5A5F70;
+    margin: 0;
+}
+
+.browse-button {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 24px;
+    gap: 8px;
+    width: 135px;
+    height: 32px;
+    background: #E6E9F0;
+    border: none;
+    border-radius: 8px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #232A40;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.browse-button:hover {
+    background: #D1D6E5;
+}
+
+.browse-button:focus {
+    outline: none;
+}
+
+.browse-button:focus-visible {
+    outline: 2px solid #0176d3;
+    outline-offset: 2px;
+}
+
+.file-input {
+    display: none;
+}
+
+/* =========================================================================
+   FORM SECTIONS
+   ========================================================================= */
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 16px;
+    width: 100%;
+}
+
+.section-header {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 18px;
+    color: #2E2E2E;
+    margin: 0 0 -8px 0;
+}
+
+.section-header-large {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 22px;
+    color: #2E2E2E;
+    margin: 0;
+}
+
+/* =========================================================================
+   FORM ROWS
+   ========================================================================= */
+
+.form-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 0;
+    gap: 20px;
+    width: 100%;
+}
+
+.form-row.full-width {
+    flex-direction: column;
+}
+
+.form-row.two-columns .form-field {
+    flex: 1;
+    min-width: 0;
+}
+
+/* =========================================================================
+   FORM FIELDS
+   ========================================================================= */
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 4px;
+    width: 100%;
+}
+
+.field-label {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 0;
+    gap: 0;
+}
+
+.required-asterisk {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 12px;
+    line-height: 17px;
+    color: #B60554;
+    margin-right: 2px;
+}
+
+.label-text {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 13px;
+    line-height: 18px;
+    color: #2E2E2E;
+}
+
+/* =========================================================================
+   INPUT FIELDS
+   ========================================================================= */
+
+.form-input {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 2px 8px;
+    width: 100%;
+    height: 32px;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 8px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 18px;
+    color: #2E2E2E;
+    transition: border-color 0.2s ease;
+}
+
+.form-input::placeholder {
+    color: #5C5C5C;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #232A40;
+}
+
+.form-input.error {
+    border-color: #B60554;
+}
+
+.form-input.with-icon {
+    padding-right: 36px;
+}
+
+/* Date input specific styles */
+.form-input[type="date"] {
+    padding-right: 8px;
+}
+
+.form-input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    position: absolute;
+    right: 8px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+/* =========================================================================
+   SELECT FIELDS
+   ========================================================================= */
+
+.select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.form-select {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 2px 32px 2px 8px;
+    width: 100%;
+    height: 32px;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 8px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 18px;
+    color: #2E2E2E;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.form-select:focus {
+    outline: none;
+    border-color: #232A40;
+}
+
+.form-select.error {
+    border-color: #B60554;
+}
+
+.form-select option[value=""] {
+    color: #5C5C5C;
+}
+
+.select-icon {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================================================================
+   INPUT WITH ICON
+   ========================================================================= */
+
+.input-with-icon {
+    position: relative;
+    width: 100%;
+}
+
+.input-icon {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.input-icon.date-icon {
+    pointer-events: none;
+}
+
+/* =========================================================================
+   ERROR MESSAGES
+   ========================================================================= */
+
+.error-message {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #B60554;
+    margin-top: 2px;
+}
+
+/* =========================================================================
+   MODAL FOOTER
+   ========================================================================= */
+
+.modal-footer {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 16px 12px;
+    gap: 8px;
+    width: 100%;
+    background: #FFFFFF;
+    border-top: 1px solid #C9C9C9;
+    border-radius: 0 0 20px 20px;
+    margin-top: 8px;
+}
+
+.footer-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0;
+    gap: 8px;
+}
+
+/* =========================================================================
+   BUTTONS
+   ========================================================================= */
+
+.btn-cancel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    gap: 8px;
+    height: 32px;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #232A40;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-cancel:hover {
+    background: #F7F7F7;
+    border-color: #232A40;
+}
+
+.btn-cancel:focus {
+    outline: none;
+}
+
+.btn-cancel:focus-visible {
+    outline: 2px solid #0176d3;
+    outline-offset: 2px;
+}
+
+.btn-primary {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    gap: 8px;
+    min-width: 121px;
+    height: 32px;
+    background: #232A40;
+    border: none;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #1a1f30;
+}
+
+.btn-primary:focus {
+    outline: none;
+}
+
+.btn-primary:focus-visible {
+    outline: 2px solid #0176d3;
+    outline-offset: 2px;
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================================================
+   RESPONSIVE ADJUSTMENTS
+   ========================================================================= */
+
+@media (max-width: 768px) {
+    .form-row.two-columns {
+        flex-direction: column;
+    }
+
+    .form-row.two-columns .form-field {
+        width: 100%;
+    }
+
+    .upload-dropzone {
+        padding: 24px 16px;
+        height: auto;
+    }
+
+    .modal-footer {
+        padding: 12px;
+    }
+
+    .footer-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .btn-cancel,
+    .btn-primary {
+        flex: 1;
+    }
+}
