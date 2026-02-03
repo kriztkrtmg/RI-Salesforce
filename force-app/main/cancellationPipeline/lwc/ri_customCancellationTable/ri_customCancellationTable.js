@@ -41,6 +41,7 @@ export default class Ri_customCancellationTable extends LightningElement {
     // Sortable columns configuration
     sortableColumns = new Set([
         'policyType',
+        'policyNumber',
         'status',
         'cancellationDate',
         'cancelledPremium',
@@ -465,6 +466,10 @@ export default class Ri_customCancellationTable extends LightningElement {
         return this.sortableColumns.has('policyType') ? 'header-cell checkbox-cell sortable' : 'header-cell checkbox-cell';
     }
 
+    get policyNumberHeaderClass() {
+        return this.sortableColumns.has('policyNumber') ? 'header-cell policy-number-cell sortable' : 'header-cell policy-number-cell';
+    }
+
     get statusHeaderClass() {
         return this.sortableColumns.has('status') ? 'header-cell status-cell sortable' : 'header-cell status-cell';
     }
@@ -486,6 +491,10 @@ export default class Ri_customCancellationTable extends LightningElement {
         return this.sortableColumns.has('policyType');
     }
 
+    get showPolicyNumberSortIcon() {
+        return this.sortableColumns.has('policyNumber');
+    }
+
     get showStatusSortIcon() {
         return this.sortableColumns.has('status');
     }
@@ -505,6 +514,10 @@ export default class Ri_customCancellationTable extends LightningElement {
     // Sort direction getters for each column
     get policyTypeSortDirection() {
         return this.sortedBy === 'policyType' ? this.sortDirection : 'NONE';
+    }
+
+    get policyNumberSortDirection() {
+        return this.sortedBy === 'policyNumber' ? this.sortDirection : 'NONE';
     }
 
     get statusSortDirection() {

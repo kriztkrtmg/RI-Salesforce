@@ -45,6 +45,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
     // Sortable columns configuration
     sortableColumns = new Set([
         'policyType',
+        'policyNumber',
         'stage',
         'renewalPremium',
         'followUpDate',
@@ -561,6 +562,10 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         return this.sortableColumns.has('policyType') ? 'header-cell checkbox-cell sortable' : 'header-cell checkbox-cell';
     }
 
+    get policyNumberHeaderClass() {
+        return this.sortableColumns.has('policyNumber') ? 'header-cell policy-number-cell sortable' : 'header-cell policy-number-cell';
+    }
+
     get stageHeaderClass() {
         return this.sortableColumns.has('stage') ? 'header-cell stage-cell sortable' : 'header-cell stage-cell';
     }
@@ -586,6 +591,10 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         return this.sortableColumns.has('policyType');
     }
 
+    get showPolicyNumberSortIcon() {
+        return this.sortableColumns.has('policyNumber');
+    }
+
     get showStageSortIcon() {
         return this.sortableColumns.has('stage');
     }
@@ -609,6 +618,10 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
     // Sort direction getters for each column
     get policyTypeSortDirection() {
         return this.sortedBy === 'policyType' ? this.sortDirection : 'NONE';
+    }
+
+    get policyNumberSortDirection() {
+        return this.sortedBy === 'policyNumber' ? this.sortDirection : 'NONE';
     }
 
     get stageSortDirection() {
