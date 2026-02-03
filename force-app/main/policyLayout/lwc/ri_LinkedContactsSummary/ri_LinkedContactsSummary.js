@@ -4,6 +4,7 @@ import { refreshApex } from "@salesforce/apex";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getContactsOnAccount from '@salesforce/apex/RI_LinkedContactsController.getContactsOnAccount';
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
+import { formatDate } from 'c/policyUtils';
 
 export default class Ri_LinkedContactsSummary extends LightningElement {
     @api recordId; // Policy Id
@@ -52,18 +53,8 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
             contactUrl: `/lightning/r/Contact/${contact.Id}/view`,
             hasEmailOrPhone: !!(contact.Email || contact.Phone),
             showSeparator: !!(contact.Email && contact.Phone),
-            formattedBirthdate: this.formatBirthdate(contact.Birthdate)
+            formattedBirthdate: formatDate(contact.Birthdate)
         }));
-    }
-
-    formatBirthdate(birthdate) {
-        if (!birthdate) return '';
-        const date = new Date(birthdate);
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const day = date.getUTCDate();
-        const month = months[date.getUTCMonth()];
-        const year = date.getUTCFullYear();
-        return `${day} ${month}, ${year}`;
     }
 
     get contactsCount() {
