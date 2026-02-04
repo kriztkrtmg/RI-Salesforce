@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Ascend Checkout Completed – {!relatedTo.Name}" recipientType="User" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="Ascend Checkout Completed – {!relatedTo.VRAS__Policy__r.Name}" recipientType="User" relatedToType="AcctSeed__Billing__c">
 <messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 
@@ -195,8 +195,16 @@
                       </td>
                     </tr>
                      <tr>
-                        <td align="left " style="font-size:0px;padding:10px 25px;padding-top:26px;padding-bottom:20px;word-break:break-word; ">
-                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000; ">Ascend Checkout has been successfully completed for <apex:outputlink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)+relatedTo.Id}"> {!relatedTo.Name}</apex:outputlink>. The insured has received the payment link. This notification is for your visibility and reconciliation tracking.
+                        <td align="left " style="font-size:0px;padding:10px 25px;padding-top:26px;padding-bottom:0px;word-break:break-word; ">
+                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000; ">Ascend Checkout has been successfully completed. The insured has received the payment link. This notification is for your visibility and reconciliation tracking.
+                            </div>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td align="left" style="font-size:0px;padding:10px 25px;padding-top:10px;padding-bottom:20px;word-break:break-word;">
+                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                Policy Name: <apex:outputlink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)+relatedTo.VRAS__Policy__r.Id}"> {!relatedTo.VRAS__Policy__r.Name}</apex:outputlink> <br/>
+                                Billing Seed:&nbsp;<apex:outputlink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)+relatedTo.Id}">{!relatedTo.Name}</apex:outputlink>
                             </div>
                         </td>
                      </tr>

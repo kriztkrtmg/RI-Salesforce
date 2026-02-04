@@ -25,10 +25,10 @@ public with sharing class RI_AscendCheckoutEmailService {
     /**
      * @description Sends the Ascend Checkout Completed email
      * @param billing Billing record
-     * @param policyId Policy record ID
+     * @param policyId Policy record ID (unused, kept for API compatibility)
      */
     public static void sendCompletedEmail(AcctSeed__Billing__c billing, Id policyId) {
-        sendEmail(TEMPLATE_COMPLETED, policyId);
+        sendEmail(TEMPLATE_COMPLETED, billing.Id);
     }
 
     /**
