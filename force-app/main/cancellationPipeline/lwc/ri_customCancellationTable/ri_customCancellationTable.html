@@ -200,8 +200,8 @@
 
                             <!-- Actions Button -->
                             <div class="data-cell actions-cell">
-                                <!-- Normal Actions button if superseding policy exists -->
-                                <template if:true={policy.hasSupersedingPolicy}>
+                                <!-- Case 1: Superseding policy exists - show Actions to open drawer (drawer detects access) -->
+                                <template lwc:if={policy.hasSupersededId}>
                                     <button 
                                         class="actions-button"
                                         data-id={policy.Id}
@@ -213,8 +213,8 @@
                                     </button>
                                 </template>
 
-                                <!-- Dropdown Actions button if no superseding policy -->
-                                <template if:false={policy.hasSupersedingPolicy}>
+                                <!-- Case 2: Dropdown Actions button if no superseding policy at all -->
+                                <template lwc:else>
                                     <div class="actions-dropdown-container">
                                         <button 
                                             class="actions-button"

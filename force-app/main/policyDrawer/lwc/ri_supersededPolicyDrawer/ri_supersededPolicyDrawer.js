@@ -26,9 +26,20 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     @track isOpen = false;
     @track recordTypeName;
     @track followUpCollapsed = false;
+    @track accessDeniedFromWire = false;
+    @track wireErrorType = '';
 
     get showAccessRestricted() {
-        return this.hasNoAccess === true || this.hasNoAccess === 'true';
+        // Show access restricted if explicitly set OR if wire call detected access denied
+        if (this.hasNoAccess === true || this.hasNoAccess === 'true') {
+            return true;
+        }
+        return this.accessDeniedFromWire;
+    }
+
+    get effectiveErrorType() {
+        // Use the passed errorType or the one detected from wire error
+        return this.errorType || this.wireErrorType || '403';
     }
 
     get showPolicyContent() {
@@ -51,8 +62,31 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     wiredPolicy({ error, data }) {
         if (data) {
             this.recordTypeName = getFieldValue(data, RECORD_TYPE_NAME_FIELD);
+            // Reset access denied flag on successful load
+            this.accessDeniedFromWire = false;
+            this.wireErrorType = '';
         } else if (error) {
-            console.error('Error fetching policy record type:', error);
+            // Check if this is an access/permission error
+            const errorBody = error.body || {};
+            const statusCode = error.status || errorBody.statusCode;
+            const errorMessage = errorBody.message || '';
+            
+            // Detect insufficient access errors
+            if (statusCode === 403 || 
+                statusCode === 'INSUFFICIENT_ACCESS' ||
+                errorMessage.includes('INSUFFICIENT_ACCESS') ||
+                errorMessage.includes('insufficient access') ||
+                errorMessage.includes('No access') ||
+                statusCode === 404 || 
+                errorMessage.includes('not found') ||
+                errorMessage.includes('does not exist')) {
+                    this.accessDeniedFromWire = true;
+                    this.wireErrorType = '403';
+            } else {
+                // Other errors - could be server error
+                this.accessDeniedFromWire = true;
+                this.wireErrorType = '500';
+            }
         }
     }
 
@@ -71,6 +105,8 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     handleClose() {
         this.isOpen = false;
         this._policyId = null;
+        this.accessDeniedFromWire = false;
+        this.wireErrorType = '';
         this.dispatchEvent(new CustomEvent('close'));
     }
 

@@ -13,7 +13,7 @@
                         </button>
                     </div>
                     <c-ri-_error-page
-                        error-type={errorType}
+                        error-type={effectiveErrorType}
                         button-label="Back to Pipeline"
                         onbuttonclick={handleClose}>
                     </c-ri-_error-page>
@@ -21,7 +21,7 @@
             </template>
 
             <!-- Normal Policy View -->
-            <template lwc:if={showNormalView}>
+            <template lwc:else>
                 <div class="drawer-header">
                     <!-- Policy Header -->
                     <div class="drawer-header-section">

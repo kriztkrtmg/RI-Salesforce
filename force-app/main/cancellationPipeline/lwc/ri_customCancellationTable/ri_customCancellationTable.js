@@ -110,10 +110,18 @@ export default class Ri_customCancellationTable extends LightningElement {
             
             // Check if there's a superseding policy AND it's not a CCV policy
             // A policy has a valid superseding policy if:
-            // 1. VRNA__Superseded_By__c exists
-            // 2. The superseding policy's CCV_Policy__c field is false (not a CCV/shell)
+            // 1. VRNA__Superseded_By__c exists (the lookup ID)
+            // 2. VRNA__Superseded_By__r exists (user has access to the related record)
+            // 3. The superseding policy's CCV_Policy__c field is false (not a CCV/shell)
+            const hasSupersededId = !!(policy.VRNA__Superseded_By__c);
+            const hasAccessToSuperseded = policy.VRNA__Superseded_By__r != null;
             const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-            const hasSupersedingPolicy = !!(policy.VRNA__Superseded_By__c) && !isCCV;
+            
+            // User has access to a valid superseding policy (not CCV)
+            const hasSupersedingPolicy = hasSupersededId && hasAccessToSuperseded && !isCCV;
+            
+            // User has superseded ID but cannot access the record (no permission)
+            const hasMissingAccess = hasSupersededId && !hasAccessToSuperseded;
             
             // Format policy type with expiration date (similar to renewal pipeline)
             const policyType = getDisplayValue(policy.policyType || policy.VRNA__Policy_Type__c || '');
@@ -144,7 +152,9 @@ export default class Ri_customCancellationTable extends LightningElement {
                 statusColor: this.getStatusColor(status),
                 policyLink: policy.policyLink || policyLink,
                 accountLink: policy.accountLink || accountLink,
+                hasSupersededId: hasSupersededId,
                 hasSupersedingPolicy: hasSupersedingPolicy,
+                hasMissingAccess: hasMissingAccess,
                 showDropdown: this.openDropdownId === policy.Id
             };
         });
@@ -359,20 +369,15 @@ export default class Ri_customCancellationTable extends LightningElement {
         const policyId = event.currentTarget.dataset.id;
         const policy = this.policies.find(p => p.Id === policyId);
         
-        // Check if policy has a superseding policy and it's not a CCV (shell) policy
         if (policy && policy.VRNA__Superseded_By__c) {
-            const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-            if (!isCCV) {
-                // Open drawer with superseding policy
-                this.supersededPolicyId = policy.VRNA__Superseded_By__c;
-                return;
-            }
+            // Open drawer with superseded policy ID - drawer will detect access errors
+            this.supersededPolicyId = policy.VRNA__Superseded_By__c;
+        } else {
+            // If no superseded policy, dispatch the event as before
+            this.dispatchEvent(new CustomEvent('actionclick', {
+                detail: { policyId }
+            }));
         }
-        
-        // If no valid superseding policy, dispatch the event as before
-        this.dispatchEvent(new CustomEvent('actionclick', {
-            detail: { policyId }
-        }));
     }
 
     handleCloseDrawer() {

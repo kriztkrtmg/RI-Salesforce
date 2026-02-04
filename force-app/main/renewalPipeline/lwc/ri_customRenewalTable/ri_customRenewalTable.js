@@ -19,8 +19,6 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
     @track selectedRows = new Set();
     @track selectAll = false;
     @track drawerPolicyId = '';
-    @track drawerHasNoAccess = false;
-    @track drawerErrorType = ''; // '403', '404', '500' or empty
 
     // Sorting state
     @track sortedBy = '';
@@ -137,6 +135,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 stageClass: this.getStageClass(status),
                 statusColor: this.getStatusColor(status),
                 payMode: getDisplayValue(policy.payMode || ''),
+                hasSupersededId: hasSupersededId,
                 hasSupersededPolicy: hasSupersededPolicy,
                 hasMissingAccess: hasMissingAccess,
                 needsRenewal: needsRenewal,
@@ -328,10 +327,8 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         const policy = this.policies.find(p => p.Id === policyId);
         
         if (policy && policy.VRNA__Superseded_By__c) {
-            // Open drawer with superseded policy (user has access)
+            // Open drawer with superseded policy ID - drawer will detect access errors
             this.drawerPolicyId = policy.VRNA__Superseded_By__c;
-            this.drawerHasNoAccess = false;
-            this.drawerErrorType = '';
         } else {
             // If no superseded policy, dispatch the event as before
             this.dispatchEvent(new CustomEvent('actionclick', {
@@ -340,30 +337,8 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         }
     }
 
-    handleShowAccessRestrictedDrawer(event) {
-        event.stopPropagation();
-        const policyId = event.currentTarget.dataset.id;
-        // Open drawer with the expiring policy ID and flag that user has no access (403 - Access Denied)
-        this.drawerPolicyId = policyId;
-        this.drawerHasNoAccess = true;
-        this.drawerErrorType = '403';
-    }
-
-    /**
-     * @description Open drawer with a specific error type
-     * @param {string} policyId - The policy ID
-     * @param {string} errorType - '403', '404', or '500'
-     */
-    openDrawerWithError(policyId, errorType) {
-        this.drawerPolicyId = policyId;
-        this.drawerHasNoAccess = true;
-        this.drawerErrorType = errorType;
-    }
-
     handleCloseDrawer() {
         this.drawerPolicyId = '';
-        this.drawerHasNoAccess = false;
-        this.drawerErrorType = '';
     }
 
     handleRenew(event) {
@@ -394,8 +369,15 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 }
             })
             .catch(error => {
-                // Show error drawer instead of toast for better UX
-                this.openDrawerWithError(policyId, '500');
+                // Show error toast
+                this.dispatchEvent(
+                    new ShowToastEvent({
+                        title: 'Error',
+                        message: 'An error occurred while processing the renewal. Please try again.',
+                        variant: 'error',
+                        mode: 'dismissable'
+                    })
+                );
             });
     }
 
