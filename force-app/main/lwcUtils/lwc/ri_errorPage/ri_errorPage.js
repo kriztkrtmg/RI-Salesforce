@@ -18,12 +18,12 @@ const ERROR_CONFIG = {
     '403': {
         label: 'ERROR 403',
         title: 'Access forbidden!',
-        message: "You don't have permission to view this page. Please contact your administrator if you believe this is an error."
+        message: "Sorry! Security is important to us. You don't have access to this page."
     },
     '404': {
         label: 'ERROR 404',
         title: 'Page not found!',
-        message: "The page you're looking for doesn't exist or has been removed. Please verify the URL and try again."
+        message: "Sorry! It seems this page can't be found. Please check the URL. If that doesn't work, the home button will help navigate where you need to go."
     },
     '500': {
         label: 'ERROR 500',
@@ -33,7 +33,7 @@ const ERROR_CONFIG = {
     'default': {
         label: 'ACCESS DENIED',
         title: 'Access Restricted',
-        message: "You don't have access to view this content. Please contact your administrator if you believe this is an error."
+        message: "Sorry! Security is important to us. You don't have access to this page."
     }
 };
 
