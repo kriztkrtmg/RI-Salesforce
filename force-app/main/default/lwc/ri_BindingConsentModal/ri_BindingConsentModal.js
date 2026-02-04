@@ -7,9 +7,9 @@ export default class RiBindingConsentModal extends LightningElement {
     
     // Consent statements
     consentStatements = [
-        'Billing has been completed.',
-        'Minimum Earned Premium (25%) requirement has been met.',
-        'All required documents (invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified.'
+        '(i) Billing has been completed.',
+        '(ii) Minimum Earned Premium (25%) requirement has been met.',
+        '(iii) All required documents (invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified.'
     ];
 
     get isConfirmDisabled() {
