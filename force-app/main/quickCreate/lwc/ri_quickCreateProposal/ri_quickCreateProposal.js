@@ -56,6 +56,15 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     @track selectedPolicyForQuote = null;
     @track isEditMode = false;
     @track proposalToEdit = null;
+    
+    // View state - controls showing Action view vs Proposal view
+    @track showActionView = false;
+    @track actionAccountId = null;
+    
+    // Returns false for action view showTitle prop (LWC doesn't allow literal {false})
+    get actionShowTitle() {
+        return false;
+    }
 
     // ============================================================
     // Lifecycle Hooks
@@ -484,11 +493,13 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     }
 
     /**
-     * Handles Back button - logs the account ID of the anchor policy
+     * Handles Back button - shows the ri_quickCreateAction component
+     * with accountId and showTitle = false
      */
     handleBack() {
         const anchorPolicy = this.policyCards?.find(p => p.isAnchor);
-        console.log('Anchor Account ID:', anchorPolicy?.accountId);
+        this.actionAccountId = anchorPolicy?.accountId;
+        this.showActionView = true;
     }
 
     /**

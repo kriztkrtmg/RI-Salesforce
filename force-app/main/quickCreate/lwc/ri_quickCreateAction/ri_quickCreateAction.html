@@ -1,0 +1,282 @@
+<template>
+    <div class="action-wrapper">
+        <!-- Loading Spinner -->
+        <template lwc:if={isLoading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+            </div>
+        </template>
+
+        <div class="action-container">
+            <!-- Header with Checkmark -->
+            <template lwc:if={showTitle}>
+                <div class="header-section">
+                    <div class="checkmark-circle">
+                        <lightning-icon icon-name="utility:check" size="medium" class="checkmark-icon"></lightning-icon>
+                    </div>
+                    <h1 class="header-title">Your opportunities has been saved!</h1>
+                    <p class="header-subtitle">Take the next best action for you</p>
+                </div>
+            </template>
+
+            <!-- Error Message -->
+            <template lwc:if={errorMessage}>
+                <div class="error-banner">
+                    <lightning-icon icon-name="utility:error" size="x-small" variant="inverse"></lightning-icon>
+                    <span class="error-text">{errorMessage}</span>
+                </div>
+            </template>
+
+            <!-- Scrollable Content Area -->
+            <div class="content-scroll-container">
+                
+                <!-- Section 1: Start Quoting -->
+                <section class={quotingSectionClass}>
+                    <button 
+                        class="section-header-btn"
+                        onclick={handleToggleQuoting}
+                        aria-expanded={isQuotingExpanded}
+                    >
+                        <div class="section-icon section-icon--quoting">
+                            <lightning-icon icon-name="utility:quote" size="small"></lightning-icon>
+                        </div>
+                        <div class="section-info">
+                            <span class="section-title">Start Quoting</span>
+                            <span class="section-description">Generate quotes using salesforce rater</span>
+                        </div>
+                        <lightning-icon
+                            icon-name={quotingToggleIcon}
+                            size="x-small"
+                            class="section-chevron"
+                        ></lightning-icon>
+                    </button>
+                    <template lwc:if={isQuotingExpanded}>
+                        <div class="section-content">
+                            <template lwc:if={hasPolicies}>
+                                <div class="policy-list">
+                                    <template for:each={policies} for:item="policy">
+                                        <div key={policy.id} class={policy.quotingItemClass}>
+                                            <label class="policy-label">
+                                                <input 
+                                                    type="radio" 
+                                                    name="quoting-policy"
+                                                    class="custom-radio"
+                                                    value={policy.id}
+                                                    checked={policy.isSelectedForQuoting}
+                                                    data-section="quoting"
+                                                    onchange={handlePolicySelection}
+                                                />
+                                                <span class="radio-checkmark"></span>
+                                                <div class="policy-icon-wrapper">
+                                                    <lightning-icon
+                                                        icon-name={policy.policyIcon}
+                                                        size="small"
+                                                    ></lightning-icon>
+                                                </div>
+                                                <div class="policy-details">
+                                                    <div class="policy-title-row">
+                                                        <span class="policy-name">{policy.policyName}</span>
+                                                        <template lwc:if={policy.isAnchor}>
+                                                            <span class="badge badge--anchor">Anchor</span>
+                                                        </template>
+                                                        <span class="badge badge--quoting">Quoting</span>
+                                                    </div>
+                                                    <span class="policy-meta">{policy.addressLine} | Effective Date: {policy.effectiveDateFormatted}</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <div class="empty-section">
+                                    <p>No policies available for this account.</p>
+                                </div>
+                            </template>
+                            <div class="section-action">
+                                <button 
+                                    class="action-btn"
+                                    onclick={handleStartQuoting}
+                                    disabled={isStartQuotingDisabled}
+                                >
+                                    Start Quoting
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+
+                <!-- Section 2: Create Proposal -->
+                <section class={proposalSectionClass}>
+                    <button 
+                        class="section-header-btn"
+                        onclick={handleToggleProposal}
+                        aria-expanded={isProposalExpanded}
+                    >
+                        <div class="section-icon section-icon--proposal">
+                            <lightning-icon icon-name="utility:file" size="small"></lightning-icon>
+                        </div>
+                        <div class="section-info">
+                            <span class="section-title">Create Proposal</span>
+                            <span class="section-description">Upload quotes and send to the insured</span>
+                        </div>
+                        <lightning-icon
+                            icon-name={proposalToggleIcon}
+                            size="x-small"
+                            class="section-chevron"
+                        ></lightning-icon>
+                    </button>
+                    <template lwc:if={isProposalExpanded}>
+                        <div class="section-content">
+                            <template lwc:if={hasPolicies}>
+                                <div class="policy-list">
+                                    <template for:each={policies} for:item="policy">
+                                        <div key={policy.id} class={policy.proposalItemClass}>
+                                            <label class="policy-label">
+                                                <input 
+                                                    type="checkbox" 
+                                                    class="custom-checkbox"
+                                                    value={policy.id}
+                                                    checked={policy.isSelectedForProposal}
+                                                    data-section="proposal"
+                                                    onchange={handlePolicySelection}
+                                                />
+                                                <span class="checkbox-checkmark"></span>
+                                                <div class="policy-icon-wrapper">
+                                                    <lightning-icon
+                                                        icon-name={policy.policyIcon}
+                                                        size="small"
+                                                    ></lightning-icon>
+                                                </div>
+                                                <div class="policy-details">
+                                                    <div class="policy-title-row">
+                                                        <span class="policy-name">{policy.policyName}</span>
+                                                        <template lwc:if={policy.isAnchor}>
+                                                            <span class="badge badge--anchor">Anchor</span>
+                                                        </template>
+                                                    </div>
+                                                    <span class="policy-meta">Effective Date: {policy.effectiveDateFormatted}</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <div class="empty-section">
+                                    <p>No policies available for this account.</p>
+                                </div>
+                            </template>
+                            <div class="section-action">
+                                <button 
+                                    class="action-btn"
+                                    onclick={handleCreateProposal}
+                                    disabled={isCreateProposalDisabled}
+                                >
+                                    Create Proposal
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+
+                <!-- Section 3: Submit Policy -->
+                <section class={submissionSectionClass}>
+                    <button 
+                        class="section-header-btn"
+                        onclick={handleToggleSubmission}
+                        aria-expanded={isSubmissionExpanded}
+                    >
+                        <div class="section-icon section-icon--submission">
+                            <lightning-icon icon-name="utility:contract" size="small"></lightning-icon>
+                        </div>
+                        <div class="section-info">
+                            <span class="section-title">Submit Policy</span>
+                            <span class="section-description">Skip quoting and submit confirmed policy</span>
+                        </div>
+                        <lightning-icon
+                            icon-name={submissionToggleIcon}
+                            size="x-small"
+                            class="section-chevron"
+                        ></lightning-icon>
+                    </button>
+                    <template lwc:if={isSubmissionExpanded}>
+                        <div class="section-content">
+                            <template lwc:if={hasPolicies}>
+                                <div class="policy-list">
+                                    <template for:each={policies} for:item="policy">
+                                        <div key={policy.id} class={policy.submissionItemClass}>
+                                            <label class="policy-label">
+                                                <input 
+                                                    type="radio" 
+                                                    name="submission-policy"
+                                                    class="custom-radio"
+                                                    value={policy.id}
+                                                    checked={policy.isSelectedForSubmission}
+                                                    data-section="submission"
+                                                    onchange={handlePolicySelection}
+                                                />
+                                                <span class="radio-checkmark"></span>
+                                                <div class="policy-icon-wrapper">
+                                                    <lightning-icon
+                                                        icon-name={policy.policyIcon}
+                                                        size="small"
+                                                    ></lightning-icon>
+                                                </div>
+                                                <div class="policy-details">
+                                                    <div class="policy-title-row">
+                                                        <span class="policy-name">{policy.policyName}</span>
+                                                        <template lwc:if={policy.isAnchor}>
+                                                            <span class="badge badge--anchor">Anchor</span>
+                                                        </template>
+                                                    </div>
+                                                    <span class="policy-meta">Effective Date: {policy.effectiveDateFormatted}</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <div class="empty-section">
+                                    <p>No policies available for this account.</p>
+                                </div>
+                            </template>
+                            <div class="section-action">
+                                <button 
+                                    class="action-btn"
+                                    onclick={handleGotoSubmission}
+                                    disabled={isGotoSubmissionDisabled}
+                                >
+                                    Goto Submission
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+
+                <!-- Section 4: Go to Policy Page (No expansion, just navigation) -->
+                <section class="action-section action-section--navigate">
+                    <button 
+                        class="section-header-btn"
+                        onclick={handleGoToPolicy}
+                    >
+                        <div class="section-icon section-icon--navigate">
+                            <lightning-icon icon-name="utility:forward" size="small"></lightning-icon>
+                        </div>
+                        <div class="section-info">
+                            <span class="section-title">Go to Policy Page</span>
+                            <span class="section-description">Save and exit</span>
+                        </div>
+                        <lightning-icon
+                            icon-name="utility:chevronright"
+                            size="x-small"
+                            class="section-chevron"
+                        ></lightning-icon>
+                    </button>
+                </section>
+
+            </div>
+        </div>
+    </div>
+</template>
