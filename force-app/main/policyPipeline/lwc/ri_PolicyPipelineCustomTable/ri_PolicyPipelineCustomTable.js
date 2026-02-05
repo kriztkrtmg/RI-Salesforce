@@ -39,7 +39,6 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     // Sortable columns configuration
     sortableColumns = new Set([
         'policyName',
-        'status',
         'addedDate',
         'targetPremium',
         'effectiveDate',

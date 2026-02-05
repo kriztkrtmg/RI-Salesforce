@@ -39,8 +39,6 @@ export default class Ri_customCancellationTable extends LightningElement {
     // Sortable columns configuration
     sortableColumns = new Set([
         'policyType',
-        'policyNumber',
-        'status',
         'cancellationDate',
         'cancelledPremium',
         'producer'
