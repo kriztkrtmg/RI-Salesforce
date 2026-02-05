@@ -11,7 +11,7 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <conditionLogic>1 AND 2 AND 5 AND ((3 AND 4))</conditionLogic>
+            <conditionLogic>1 AND 2 AND NOT(5 OR 6 OR 7 OR 8) AND ((3 AND 4))</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Download_Enabled__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -42,9 +42,30 @@
             </conditions>
             <conditions>
                 <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
-                <operator>NotEqualTo</operator>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Laurene Roberts Agency</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Share Insurance LLC</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Windi Attales</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Wisco Insurance Group LLC</stringValue>
                 </rightValue>
             </conditions>
             <connector>
