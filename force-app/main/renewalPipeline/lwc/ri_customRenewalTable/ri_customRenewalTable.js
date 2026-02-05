@@ -44,8 +44,6 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
     // Sortable columns configuration
     sortableColumns = new Set([
         'policyType',
-        'policyNumber',
-        'stage',
         'renewalPremium',
         'followUpDate',
         'producer',

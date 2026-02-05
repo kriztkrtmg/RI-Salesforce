@@ -83,7 +83,6 @@ public class RI_PipelineSortingUtils {
                         'VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c',
                         'Renewal_Stage__c',
                         'Renewal_Tag_Priority__c',
-                        'Renewal_Status_Priority__c',
                         'Policy_Follow_Up_Date__c',
                         'Policy_Follow_Up_Reason__c',
                         'Renewal_Follow_Up_Date__c',
@@ -194,7 +193,7 @@ public class RI_PipelineSortingUtils {
                 return 'VRNA__Cancellation_Date__c ASC';
             }
             when RENEWAL {
-                return 'VRNA__Expiration_Date__c ASC, Renewal_Status_Priority__c DESC';
+                return 'VRNA__Expiration_Date__c ASC';
             }
             when else {
                 return '';
