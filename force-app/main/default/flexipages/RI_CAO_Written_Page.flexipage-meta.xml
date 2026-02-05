@@ -51,10 +51,6 @@
                 <identifier>RecordBinding_Consent_Provided_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-1e46477d-5a10-4b80-bc66-b38dd9678ca7</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -75,7 +71,7 @@
                 <identifier>RecordSubmitted_Date_cField4</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-c3b998cb-cde2-417f-b5b7-1d19f36be474</name>
+        <name>Facet-1e46477d-5a10-4b80-bc66-b38dd9678ca7</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -87,16 +83,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
                 <identifier>flexipage_column28</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-c3b998cb-cde2-417f-b5b7-1d19f36be474</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column29</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-3302226f-51d7-4808-ad56-09fa9621c1b0</name>
@@ -1828,6 +1814,64 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Consent_Details__c</fieldItem>
+                <identifier>RecordConsent_Details_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Binding_Consent_Provided__c</fieldItem>
+                <identifier>RecordBinding_Consent_Provided_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Submitted_By__c</fieldItem>
+                <identifier>RecordSubmitted_By_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Submitted_Date__c</fieldItem>
+                <identifier>RecordSubmitted_Date_cField5</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-pieruahfmc9</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-pieruahfmc9</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column29</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-9uk6sru6qs6</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.CreatedById</fieldItem>
@@ -2062,6 +2106,24 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection12</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-9uk6sru6qs6</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Consent Section</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection17</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
