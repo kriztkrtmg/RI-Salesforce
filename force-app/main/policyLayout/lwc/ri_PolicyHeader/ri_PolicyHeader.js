@@ -482,7 +482,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== CORE GETTERS ====================
     get policyType() {
-        const basePolicyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || 'Homeowners';
+        const basePolicyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || '';
         const riskAddressStreet = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Risk_Address__Street__s');
         if (riskAddressStreet?.trim()) {
             return `${basePolicyType} - ${riskAddressStreet.trim()}`;
@@ -503,7 +503,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get status() {
-        return getFieldValue(this.policyRecord, STATUS_FIELD) || STATUS.PRE_QUAL;
+        return getFieldValue(this.policyRecord, STATUS_FIELD) || '';
     }
 
     get statusTag() {
@@ -570,23 +570,24 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== ACCOUNT GETTERS ====================
     get accountName() {
-        return this.getAccountFieldValue('Name') || 'Andrew Gilbert';
+        return this.getAccountFieldValue('Name') || '';
     }
 
     get accountOwner() {
-        return this.getNestedAccountFieldValue('Owner', 'Name') || 'Mark Tawin';
+        return this.getNestedAccountFieldValue('Owner', 'Name') || '';
     }
 
     get ownerInitials() {
+        if (!this.accountOwner) return '';
         return this.accountOwner.split(' ').map(n => n[0]).join('');
     }
 
     get tier() {
-        return this.getAccountFieldValue('Customer_Tier__c') || 'Silver';
+        return this.getAccountFieldValue('Customer_Tier__c') || '';
     }
 
     get recordType() {
-        return this.policyRecord?.fields?.RecordType?.value?.fields?.Name?.value || 'Prospective PL';
+        return this.policyRecord?.fields?.RecordType?.value?.fields?.Name?.value || '';
     }
 
     get currentRecordTypeId() {
@@ -603,7 +604,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get leadSource() {
-        return this.getAccountFieldValue('VRNA__Referral_Source__c') || 'Manual';
+        return this.getAccountFieldValue('VRNA__Referral_Source__c') || '';
     }
 
     get isReferralPartner() {
@@ -611,7 +612,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get partnerName() {
-        return this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Partner__r?.value?.fields?.Name?.value || 'Referral Partner';
+        return this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Partner__r?.value?.fields?.Name?.value || '';
     }
 
     get partnerId() {
