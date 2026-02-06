@@ -59,6 +59,7 @@ public with sharing class RI_Policy_WrittenRestriction {
             } else {
                 // policy.addError(billingMessage);
                 policy.VRNA__Status__c = 'Pending';
+                policy.Show_Insert_Billing_Warning__c = true;
             }
         }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Show_Insert_Billing_Warning__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Set to TRUE when policy status is reverted to Pending due to missing billing for Agency/Annual policies. Cleared after warning is shown.</description>
+    <label>Show Insert Billing Warning</label>
+    <type>Checkbox</type>
+</CustomField>
