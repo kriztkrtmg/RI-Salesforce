@@ -207,6 +207,47 @@
     font-size: 14px;
 }
 
+/* Error Page Wrapper */
+.error-page-wrapper {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    height: 100%;
+    background: #FFFFFF;
+}
+
+/* Error Page Header */
+.error-page-header {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 16px 24px;
+    flex-shrink: 0;
+}
+
+.drawer-close-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #5A5F70;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.drawer-close-btn:hover {
+    background-color: #E6E9F0;
+}
+
+/* Ensure error page component fills available space */
+.error-page-wrapper c-ri-_error-page {
+    flex: 1;
+    display: flex;
+}
+
 /* Responsive adjustments */
 @media (max-width: 1200px) {
     .drawer-container {

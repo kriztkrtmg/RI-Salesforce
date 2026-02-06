@@ -54,10 +54,12 @@ public with sharing class RI_CancellationPipelineQueryService {
             //   4. Other statuses (priority 4)
             // Uses Cancellation_Status_Priority__c formula field (CASE statement on Status)
             // Secondary sort: Cancellation Date (ASC or DESC based on user selection)
+            // NULLS LAST pushes null values to the end of results
             orderByClause =
-                'Cancellation_Status_Priority__c ASC, ' +
+                'Cancellation_Status_Priority__c ASC NULLS LAST, ' +
                 'VRNA__Cancellation_Date__c ' +
-                (params.sortDirection != null ? params.sortDirection : 'ASC');
+                (params.sortDirection != null ? params.sortDirection : 'ASC') +
+                ' NULLS LAST';
         } else {
             // User clicked a different column header - use standard sorting utility
             // Falls back to cancellation date as secondary sort field
