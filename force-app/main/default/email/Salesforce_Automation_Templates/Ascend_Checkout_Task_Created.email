@@ -1,9 +1,9 @@
-<messaging:emailTemplate subject="{!relatedTo.Subject} is Created" recipientType="User" relatedToType="Task">
+<messaging:emailTemplate subject="Ascend Checkout Initiated" recipientType="User" relatedToType="AcctSeed__Billing__c">
 <messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 
 <head>
-  <title>New {!relatedTo.Subject} is Created</title>
+  <title>Ascend Checkout Initiated</title>
   <!--[if !mso]><!-->
   <meta http-equiv="X-UA-Compatible" content="IE=edge"></meta>
   <!--<![endif]-->
@@ -195,31 +195,27 @@
                       </td>
                     </tr>
                      <tr>
-                        <td align="left " style="font-size:0px;padding:10px 25px;padding-top:26px;padding-bottom:20px;word-break:break-word; ">
-                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000; ">A new Ascend Checkout Task has been created for you. <br/>Below are the details:
+                        <td align="left " style="font-size:0px;padding:10px 25px;padding-top:26px;padding-bottom:0px;word-break:break-word; ">
+                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000; ">A new Ascend Checkout has been triggered.
                             </div>
                         </td>
                      </tr>
                      <tr>
-                        <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                        <td align="left " style="font-size:0px;padding:10px 25px;padding-top:20px;padding-bottom:0px;word-break:break-word; ">
+                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000; ">Below are the details:
+                            </div>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td align="left" style="font-size:0px;padding:10px 25px;padding-top:0px;word-break:break-word;">
                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                <b>Task: </b><apex:outputlink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)+relatedTo.Id}">
-                    {!relatedto.Subject}
+                                Submission Date:&nbsp;<apex:outputText value="{0, date,d MMMM yyyy HH:mm a}"><apex:param value="{!relatedTo.CreatedDate}" /></apex:outputText>&nbsp;UTC <br />
+                                Billing Seed: <apex:outputlink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)+relatedTo.Id}">
+                    {!relatedTo.Name}
                 </apex:outputlink><br />
-                                <b>Submission Date: </b><apex:outputText value="{0, date,d MMMM yyyy HH:mm a}"><apex:param value="{!relatedTo.CreatedDate}" /></apex:outputText><br />
-                                <b>Billing Seed: </b><apex:outputlink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)+relatedTo.WhatId}">
-                    {!relatedto.what.Name}
-                </apex:outputlink><br />
-                                <b>Priority: </b>{!relatedTo.Priority}<br />
-                                <b>Due Date: </b><apex:outputText value="{0, date,d MMMM yyyy}"><apex:param value="{!relatedTo.ActivityDate}" /></apex:outputText><br />
                                 </div>
                         </td>
                      </tr>
-                    <tr>
-                      <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Kindly review the request and begin processing at your earliest convenience.<br/><a href="{!URLFOR('/lightning/r/Task/')}{!relatedTo.Id}/view">Click here</a> to access the service request.</div>
-                      </td>
-                    </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Thank you,</div>

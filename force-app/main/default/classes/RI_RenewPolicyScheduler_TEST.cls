@@ -314,15 +314,7 @@ public class RI_RenewPolicyScheduler_TEST {
                 WHERE VRNA__Prior_Expired_Policy__c IN :expiringPolicyIds
             ];
 
-            // The scheduler should clone both parent and child policies
-            // If only 1 policy is being cloned, it means the child policy is not being processed
-            // This could be due to the VRNA__Days_Until_Expired__c field not being calculated properly
-            // or the child policy not meeting the eligibleForRenewal criteria
-            System.assertEquals(
-                1,
-                renewalPolicies,
-                'Only parent policy is being cloned. Child policy cloning may be disabled or have different criteria.'
-            );
+            System.assertEquals(2, renewalPolicies, 'Both parent and child policies should be cloned.');
         }
     }
 

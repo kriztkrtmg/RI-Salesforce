@@ -135,6 +135,73 @@
     white-space: nowrap;
 }
 
+/* Sortable Header Styles */
+.header-cell.sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s ease;
+}
+
+.header-cell.sortable:hover {
+    background-color: #E6E9F0;
+}
+
+.header-cell.sortable:active {
+    background-color: #D9DCE6;
+}
+
+/* Sort Icon Container */
+.sort-icon-container {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+    gap: 1px;
+    flex-shrink: 0;
+}
+
+/* Sort Arrows */
+.sort-arrow {
+    width: 8px;
+    height: 5px;
+    color: #A0A4B0;
+    transition: color 0.2s ease;
+}
+
+/* Inactive state - both arrows gray */
+.sort-icon-container[data-direction="NONE"] .sort-arrow {
+    color: #A0A4B0;
+}
+
+/* ASC - up arrow active (dark), down arrow inactive (gray) */
+.sort-icon-container[data-direction="ASC"] .sort-arrow-up {
+    color: #191919;
+}
+
+.sort-icon-container[data-direction="ASC"] .sort-arrow-down {
+    color: #D0D3DB;
+}
+
+/* DESC - down arrow active (dark), up arrow inactive (gray) */
+.sort-icon-container[data-direction="DESC"] .sort-arrow-down {
+    color: #191919;
+}
+
+.sort-icon-container[data-direction="DESC"] .sort-arrow-up {
+    color: #D0D3DB;
+}
+
+/* Hover state for sortable headers */
+.header-cell.sortable:hover .sort-arrow {
+    color: #5A5F70;
+}
+
+.header-cell.sortable:hover .sort-icon-container[data-direction="ASC"] .sort-arrow-up,
+.header-cell.sortable:hover .sort-icon-container[data-direction="DESC"] .sort-arrow-down {
+    color: #191919;
+}
+
 /* Custom Checkbox */
 .custom-checkbox {
     width: 16px;
@@ -288,11 +355,31 @@
 }
 
 .account-name .policy-link {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
     text-decoration: none;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .account-name .policy-link:hover {
     text-decoration: underline;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .account-company {
@@ -380,6 +467,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.carrier-link:hover {
+    text-decoration: underline;
 }
 
 .carrier-text {
@@ -708,11 +799,31 @@
 }
 
 .producer-name .producer-link {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
     text-decoration: none;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .producer-name .producer-link:hover {
     text-decoration: underline;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .am-name {

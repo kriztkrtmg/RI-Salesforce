@@ -21,11 +21,11 @@ public with sharing class RI_LinkedContactsController {
             throw new AuraHandledException('Insufficient permissions to access Account or Contact records.');
         }
         return [
-            SELECT Name, Email, Phone, Account.Id, Birthdate, Title, VRNA__Primary_Role__c,
+            SELECT Name, Email, Phone, Account.Id, Birthdate, Title, VRNA__Primary_Role__c, IsPrimaryContact__c,
                    MailingAddress, LastModifiedDate, RecordTypeId, RecordType.Name
             FROM Contact
             WHERE AccountId = :accountId
-            ORDER BY Name, LastModifiedDate DESC
+            ORDER BY IsPrimaryContact__c DESC, LastModifiedDate DESC
         ];
     }
 }

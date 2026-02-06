@@ -13,19 +13,25 @@ import getDaysSinceStatusChange from '@salesforce/apex/RI_RenewalPipelineUtils.g
 
 export default class Ri_StageContinuityPath extends LightningElement {
     @api policyId;
+    @api recordId; // Automatically provided by Lightning Record Pages
     @track currentStatus;
     @track recordTypeId;
     @track statusOptions = [];
     @track daysInStage = null;
     @track createdDate = null;
 
+    // Getter to get effective policy ID (use recordId if policyId not provided)
+    get effectivePolicyId() {
+        return this.policyId || this.recordId;
+    }
+
     // Getter to convert single policyId to array for days since status change method
     get policyIds() {
-        return this.policyId ? [this.policyId] : [];
+        return this.effectivePolicyId ? [this.effectivePolicyId] : [];
     }
 
     @wire(getRecord, { 
-        recordId: '$policyId', 
+        recordId: '$effectivePolicyId', 
         fields: [STATUS_FIELD, RECORD_TYPE_FIELD, CREATED_DATE_FIELD] 
     })
     wiredPolicy({ error, data }) {
@@ -55,8 +61,9 @@ export default class Ri_StageContinuityPath extends LightningElement {
 
     @wire(getDaysSinceStatusChange, { policyIds: '$policyIds' })
     wiredDaysInStage({ error, data }) {
-        if (data !== undefined && this.policyId) {
-            this.daysInStage = data[this.policyId] || null;
+        const policyId = this.effectivePolicyId;
+        if (data !== undefined && policyId) {
+            this.daysInStage = data[policyId] || null;
         } else if (error) {
             console.error('Error fetching days since status change:', error);
             this.daysInStage = null;
@@ -70,13 +77,32 @@ export default class Ri_StageContinuityPath extends LightningElement {
             return [];
         }
 
-        return this.statusOptions.map((status) => {
+        return this.statusOptions.map((status, index) => {
             const isActive = status.value === this.currentStatus;
+            const isFirst = index === 0;
+            const isLast = index === this.statusOptions.length - 1;
+
+            let stepClass = 'progress-step';
+            if (isActive) {
+                stepClass += ' active';
+            }
+            if (isFirst) {
+                stepClass += ' first-step';
+            }
+            if (isLast) {
+                stepClass += ' last-step';
+            }
+
+            // Truncate label to 10 characters for display
+            const displayLabel = status.label.length > 11 
+                ? status.label.substring(0, 11) + '...' 
+                : status.label;
 
             return {
                 ...status,
+                displayLabel,
                 isActive,
-                stageClass: isActive ? 'stage-box stage-box-active' : 'stage-box'
+                stepClass
             };
         });
     }

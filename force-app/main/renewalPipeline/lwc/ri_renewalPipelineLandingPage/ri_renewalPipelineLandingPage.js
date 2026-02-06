@@ -51,7 +51,7 @@ const DEFAULT_FILTERS = {
 	offsetSize: null,
 	searchTerm: "",
 	quickFilters: {},
-	sortBy: 'Policy_Follow_Up_Date__c',
+	sortBy: 'VRNA__Expiration_Date__c',
 	sortDirection: 'ASC',
 	expirationDateFromFilter: '',
 	expirationDateToFilter: ''
@@ -167,6 +167,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			
 		} catch (error) {
 			console.error('Error loading persisted filters:', error);
+			const errorMessage = this.extractErrorMessage(error);
+			console.error('Error loading persisted filters:', errorMessage);
 			// Fallback to default filters
 			this.filters = { ...DEFAULT_FILTERS };
 		}
@@ -546,7 +548,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			billingCompanyFilter: billingCompanyFilter || [],
 			primaryProducerFilter: primaryProducerFilter || [],
 			accountManagerFilter: accountManagerFilter || [],
-			houseFilter: filters?.houseFilter === true ? true : false,
+			houseFilter: filters?.houseFilter === true ? true : (filters?.houseFilter === false ? false : null),
 			expirationDateFromFilter: filters?.expirationDateFromFilter !== undefined ? (filters.expirationDateFromFilter || '') : '',
 			expirationDateToFilter: filters?.expirationDateToFilter !== undefined ? (filters.expirationDateToFilter || '') : '',
 			followUpDateFromFilter: filters?.followUpDateFromFilter !== undefined ? (filters.followUpDateFromFilter || '') : '',
@@ -555,7 +557,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			branchFilter: branchFilter || [],
 			departmentFilter: departmentFilter || [],
 			csrFilter: csrFilter || [],
-			sortBy: filters?.sortBy || 'Policy_Follow_Up_Date__c',
+			sortBy: filters?.sortBy || 'VRNA__Expiration_Date__c',
 			sortDirection: filters?.sortDirection || 'ASC'
 		};
 		
@@ -723,7 +725,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
 			const hasValidSupersededPolicy = !!(policy?.VRNA__Superseded_By__c) && !isCCV;
 			const displayStatus = hasValidSupersededPolicy 
-				? policy.VRNA__Superseded_By__r.VRNA__Status__c
+				? policy?.VRNA__Superseded_By__r?.VRNA__Status__c
 				: 'No Renewal Shell';
 			
 			// Date: Superseding Effective Date (VRNA__Superseded_By__r.VRNA__Effective_Date__c) with "Effective In" logic

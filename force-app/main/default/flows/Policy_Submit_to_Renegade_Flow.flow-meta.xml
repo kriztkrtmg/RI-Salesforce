@@ -56,6 +56,9 @@
         <label>Current Policy Status</label>
         <locationX>1238</locationX>
         <locationY>323</locationY>
+        <defaultConnector>
+            <targetReference>Update_submitted_information</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
             <name>NewApproval</name>
@@ -686,6 +689,31 @@
         <connector>
             <targetReference>Is_House_field_checked</targetReference>
         </connector>
+        <inputAssignments>
+            <field>Submitted_By__c</field>
+            <value>
+                <elementReference>$User.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Submitted_Date__c</field>
+            <value>
+                <elementReference>submitted_date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_submitted_information</name>
+        <label>Update submitted information</label>
+        <locationX>1810</locationX>
+        <locationY>431</locationY>
+        <inputAssignments>
+            <field>Submitted_By__c</field>
+            <value>
+                <elementReference>$User.Id</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>Submitted_Date__c</field>
             <value>

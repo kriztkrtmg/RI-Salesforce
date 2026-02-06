@@ -18,23 +18,83 @@
                 <div class="table-wrapper">
                     <!-- Table Header -->
                     <div class="table-header-row">
-                        <div class="header-cell checkbox-cell">
-                            <span class="header-label">Policy/Account Name</span>
+                        <div class={policyTypeHeaderClass} data-column="policyType" onclick={handleSort}>
+                            <span class="header-label">Policy / Account Name</span>
+                            <template lwc:if={showPolicyTypeSortIcon}>
+                                <span class="sort-icon-container" data-direction={policyTypeSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell policy-number-cell">
-                            <span class="header-label">Policy Number/Carrier</span>
+                        <div class={policyNumberHeaderClass} data-column="policyNumber" onclick={handleSort}>
+                            <span class="header-label">Policy Number / Carrier</span>
+                            <template lwc:if={showPolicyNumberSortIcon}>
+                                <span class="sort-icon-container" data-direction={policyNumberSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell status-cell">
+                        <div class={statusHeaderClass} data-column="status" onclick={handleSort}>
                             <span class="header-label">Status</span>
+                            <template lwc:if={showStatusSortIcon}>
+                                <span class="sort-icon-container" data-direction={statusSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell cancellation-cell">
+                        <div class={cancellationDateHeaderClass} data-column="cancellationDate" onclick={handleSort}>
                             <span class="header-label">Cancelled Date / Reason</span>
+                            <template lwc:if={showCancellationDateSortIcon}>
+                                <span class="sort-icon-container" data-direction={cancellationDateSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell premium-cell">
+                        <div class={premiumHeaderClass} data-column="cancelledPremium" onclick={handleSort}>
                             <span class="header-label">Cancelled Premium</span>
+                            <template lwc:if={showPremiumSortIcon}>
+                                <span class="sort-icon-container" data-direction={premiumSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell producer-cell">
-                            <span class="header-label">Producer/AM</span>
+                        <div class={producerHeaderClass} data-column="producer" onclick={handleSort}>
+                            <span class="header-label">Producer / AM</span>
+                            <template lwc:if={showProducerSortIcon}>
+                                <span class="sort-icon-container" data-direction={producerSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
                         <div class="header-cell actions-cell">
                             <span class="header-label">Quick Actions</span>
@@ -140,8 +200,8 @@
 
                             <!-- Actions Button -->
                             <div class="data-cell actions-cell">
-                                <!-- Normal Actions button if superseding policy exists -->
-                                <template if:true={policy.hasSupersedingPolicy}>
+                                <!-- Case 1: Superseding policy exists - show Actions to open drawer (drawer detects access) -->
+                                <template lwc:if={policy.hasSupersededId}>
                                     <button 
                                         class="actions-button"
                                         data-id={policy.Id}
@@ -153,8 +213,8 @@
                                     </button>
                                 </template>
 
-                                <!-- Dropdown Actions button if no superseding policy -->
-                                <template if:false={policy.hasSupersedingPolicy}>
+                                <!-- Case 2: Dropdown Actions button if no superseding policy at all -->
+                                <template lwc:else>
                                     <div class="actions-dropdown-container">
                                         <button 
                                             class="actions-button"

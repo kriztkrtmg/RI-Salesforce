@@ -32,6 +32,11 @@
                         Send Intake Form
                     </button>
                 </template>
+                <template lwc:if={showSyncQuoteRush}>
+                    <button class={syncQuoteRushClass} onclick={handleSyncQuoteRush}>
+                        Sync with QuoteRush
+                    </button>
+                </template>
 
                 <!-- Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s), Proposal) -->
                 <template lwc:if={showStartQuotingNonProposal}>
@@ -138,6 +143,13 @@
                 </template>
 
                 <!-- ========== REMARKET BUTTONS ========== -->
+                <!-- Start Quoting (Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal) -->
+                <template lwc:if={showStartQuotingRemarketPrimary}>
+                    <button class={startQuotingClass} onclick={handleStartQuoting}>
+                        Start Quoting
+                    </button>
+                </template>
+
                 <!-- Quote Assist (Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal) -->
                 <template lwc:if={showQuoteAssistPrimary}>
                     <button class={quoteAssistClass} onclick={handleQuoteAssist}>
@@ -250,6 +262,11 @@
                                     ACORD Cancellation
                                 </button>
                             </template>
+                            <template lwc:if={showChangeRecordType}>
+                                <button class="dropdown-item" onclick={handleChangeRecordType}>
+                                    Change Record Type
+                                </button>
+                            </template>
                             <template lwc:if={showDelete}>
                                 <button class="dropdown-item" onclick={handleDelete}>
                                     Delete
@@ -318,7 +335,7 @@
                     </div>
                 </div>
                 <div class="detail-item">
-                    <div class="detail-label">Policy Type</div>
+                    <div class="detail-label">Record Type</div>
                     <div class="detail-value">{recordType}</div>
                 </div>
                 <div class="detail-item">
@@ -437,9 +454,9 @@
     </c-popup-modal>
 
     <!-- Email Modal -->
-    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="medium">
+    <c-popup-modal is-open={isEmailModalOpen} onclosemodal={handleCloseEmailModal} size="large">
         <div class="slds-p-around_medium">
-            <c-ri_-send-email record-id={accountId} embedded-mode="true"></c-ri_-send-email>
+            <c-ri_-send-email record-id={recordId} embedded-mode="true" oncloseparentmodal={handleCloseEmailModal}></c-ri_-send-email>
         </div>
     </c-popup-modal>
 
@@ -517,7 +534,7 @@
                     </template>
                 </p>
             </div>
-            <c-ri_renewal-preparation-form record-id={recordId}
+            <c-ri_renewal-preparation-form row-id={recordId}
                 onclose={handleCloseRenewalPrepFormModal}></c-ri_renewal-preparation-form>
         </div>
     </c-popup-modal>
@@ -558,4 +575,87 @@
             </div>
         </div>
     </c-popup-modal>
+
+    <!-- Change Record Type Modal -->
+    <c-popup-modal 
+        is-open={isChangeRecordTypeModalOpen} 
+        onclosemodal={handleCloseChangeRecordTypeModal} 
+        size="small"
+        disable-close={isChangeRecordTypeLoading}>
+        
+        <template lwc:if={isChangeRecordTypeLoading}>
+            <div class="loading-overlay-change-record-type">
+                <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+        
+        <div class="modal-container-change-record-type">
+            <!-- Fixed Header -->
+            <div class="modal-header-change-record-type slds-p-around_medium slds-border_bottom">
+                <div class="slds-text-align_center">
+                    <h2 class="slds-text-heading_large slds-text-color_default">Change Record Type</h2>
+                    <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                        Select a new record type for this policy.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Scrollable Content Wrapper -->
+            <div class="modal-content-wrapper-change-record-type">
+                <div class="modal-content-change-record-type slds-p-horizontal_medium slds-p-top_medium">
+                    <div class="slds-form-element slds-m-bottom_medium">
+                        <p class="slds-text-body_small slds-text-color_weak">
+                            Current Record Type: <strong>{recordType}</strong>
+                        </p>
+                    </div>
+                    
+                    <template lwc:if={hasRecordTypeOptions}>
+                        <div class="slds-form-element combobox-wrapper-change-record-type">
+                            <lightning-combobox
+                                name="recordType"
+                                label="New Record Type"
+                                value={selectedRecordTypeId}
+                                placeholder="Select a Record Type"
+                                options={recordTypeOptions}
+                                onchange={handleRecordTypeChange}
+                                required
+                                disabled={isChangeRecordTypeLoading}>
+                            </lightning-combobox>
+                        </div>
+                        <!-- Spacer to allow dropdown to fully display -->
+                        <div class="dropdown-spacer-change-record-type"></div>
+                    </template>
+                    <template lwc:else>
+                        <div class="slds-text-align_center slds-m-vertical_medium">
+                            <p class="slds-text-color_weak">No other record types are available.</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            
+            <!-- Fixed Footer -->
+            <div class="modal-footer-change-record-type slds-p-around_medium slds-border_top">
+                <div class="slds-text-align_right">
+                    <lightning-button 
+                        variant="neutral" 
+                        label="Cancel" 
+                        onclick={handleCloseChangeRecordTypeModal}
+                        class="slds-m-right_small" 
+                        disabled={isChangeRecordTypeLoading}>
+                    </lightning-button>
+                    <template lwc:if={hasRecordTypeOptions}>
+                        <lightning-button 
+                            variant="brand" 
+                            label="Save" 
+                            onclick={handleSaveRecordType}
+                            disabled={isChangeRecordTypeLoading}>
+                        </lightning-button>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </c-popup-modal>
+    <template lwc:if={showSyncQuoteRush}>
+        <c-ri_-sync-quote-rush-lead record-id={recordId}></c-ri_-sync-quote-rush-lead>
+    </template>
 </template>

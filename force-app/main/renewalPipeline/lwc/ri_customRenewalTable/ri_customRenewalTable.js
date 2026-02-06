@@ -18,7 +18,37 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
 
     @track selectedRows = new Set();
     @track selectAll = false;
-    @track supersededPolicyId = '';
+    @track drawerPolicyId = '';
+
+    // Sorting state
+    @track sortedBy = '';
+    @track sortDirection = 'ASC';
+
+    // Field mapping from UI column names to database field names
+    // Note: Display values come from the superseding policy for renewal-specific data
+    fieldMapping = {
+        'policyType': 'VRNA__Policy_Type__c',
+        'accountName': 'VRNA__Account__r.Name',
+        'policyNumber': 'VRNA__Policy_Number__c',
+        'carrierName': 'VRNA__Billing_Company__r.Name',
+        'stage': 'VRNA__Superseded_By__r.VRNA__Status__c',
+        'expirationDate': 'VRNA__Expiration_Date__c',
+        'renewalPremium': 'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c',
+        'followUpDate': 'VRNA__Superseded_By__r.Policy_Follow_Up_Date__c',
+        'followUpReason': 'VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c',
+        'producer': 'VRNA__Primary_Producer__r.Name',
+        'accountManager': 'VRNA__Account_Manager__r.Name',
+        'payMode': 'Pay_Mode__c'
+    };
+
+    // Sortable columns configuration
+    sortableColumns = new Set([
+        'policyType',
+        'renewalPremium',
+        'followUpDate',
+        'producer',
+        'payMode'
+    ]);
 
     get hasPolicies() {
         return this.policies && this.policies.length > 0;
@@ -59,10 +89,21 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             
             // Check if there's a superseded policy AND it's not a CCV policy
             // A policy has a valid superseded policy if:
-            // 1. VRNA__Superseded_By__c exists
-            // 2. The superseded policy's CCV_Policy__c field is false (not a CCV)
+            // 1. VRNA__Superseded_By__c exists (the lookup ID)
+            // 2. VRNA__Superseded_By__r exists (user has access to the related record)
+            // 3. The superseded policy's CCV_Policy__c field is false (not a CCV)
+            const hasSupersededId = !!(policy.VRNA__Superseded_By__c);
+            const hasAccessToSuperseded = policy.VRNA__Superseded_By__r != null;
             const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-            const hasSupersededPolicy = !!(policy.VRNA__Superseded_By__c) && !isCCV;
+            
+            // User has access to a valid superseded policy (not CCV)
+            const hasSupersededPolicy = hasSupersededId && hasAccessToSuperseded && !isCCV;
+            
+            // User has superseded ID but cannot access the record (no permission)
+            const hasMissingAccess = hasSupersededId && !hasAccessToSuperseded;
+            
+            // No superseded policy exists at all - renewal is needed
+            const needsRenewal = !hasSupersededId;
             
             return {
                 ...policy,
@@ -92,7 +133,10 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 stageClass: this.getStageClass(status),
                 statusColor: this.getStatusColor(status),
                 payMode: getDisplayValue(policy.payMode || ''),
+                hasSupersededId: hasSupersededId,
                 hasSupersededPolicy: hasSupersededPolicy,
+                hasMissingAccess: hasMissingAccess,
+                needsRenewal: needsRenewal,
                 // Links
                 policyLink: policyLink,
                 accountLink: accountLink || policy.accountLink || '',
@@ -281,8 +325,8 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         const policy = this.policies.find(p => p.Id === policyId);
         
         if (policy && policy.VRNA__Superseded_By__c) {
-            // Open drawer with superseded policy
-            this.supersededPolicyId = policy.VRNA__Superseded_By__c;
+            // Open drawer with superseded policy ID - drawer will detect access errors
+            this.drawerPolicyId = policy.VRNA__Superseded_By__c;
         } else {
             // If no superseded policy, dispatch the event as before
             this.dispatchEvent(new CustomEvent('actionclick', {
@@ -292,7 +336,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
     }
 
     handleCloseDrawer() {
-        this.supersededPolicyId = '';
+        this.drawerPolicyId = '';
     }
 
     handleRenew(event) {
@@ -323,15 +367,15 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 }
             })
             .catch(error => {
+                // Show error toast
                 this.dispatchEvent(
                     new ShowToastEvent({
                         title: 'Error',
-                        message: 'Failed to check for existing renewal',
+                        message: 'An error occurred while processing the renewal. Please try again.',
                         variant: 'error',
                         mode: 'dismissable'
                     })
                 );
-                console.error('Error checking policy:', error);
             });
     }
 
@@ -436,5 +480,164 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             'Active': 'stage-active'
         };
         return stageMap[stage] || 'stage-default';
+    }
+
+    /**
+     * @description Handle column header click for sorting
+     * @param {Event} event - Click event from column header
+     */
+    handleSort(event) {
+        const column = event.currentTarget.dataset.column;
+        
+        // Only handle sortable columns
+        if (!this.sortableColumns.has(column)) {
+            return;
+        }
+
+        // Toggle direction if same column, otherwise default to ASC
+        if (this.sortedBy === column) {
+            this.sortDirection = this.sortDirection === 'ASC' ? 'DESC' : 'ASC';
+        } else {
+            this.sortedBy = column;
+            this.sortDirection = 'ASC';
+        }
+
+        // Map UI field to database field
+        const dbField = this.fieldMapping[column] || column;
+
+        // Dispatch sortchange event to parent
+        this.dispatchEvent(new CustomEvent('sortchange', {
+            detail: {
+                sortBy: dbField,
+                sortDirection: this.sortDirection,
+                sortFields: dbField
+            }
+        }));
+    }
+
+    /**
+     * @description Get sort icon class based on current sort state
+     * @param {string} column - Column name to check
+     * @returns {string} CSS class for sort icon
+     */
+    getSortIconClass(column) {
+        if (this.sortedBy !== column) {
+            return 'sort-icon sort-icon-inactive';
+        }
+        return this.sortDirection === 'ASC' ? 'sort-icon sort-icon-asc' : 'sort-icon sort-icon-desc';
+    }
+
+    /**
+     * @description Check if column is currently sorted
+     * @param {string} column - Column name to check
+     * @returns {boolean} True if column is sorted
+     */
+    isColumnSorted(column) {
+        return this.sortedBy === column;
+    }
+
+    /**
+     * @description Check if column is sortable
+     * @param {string} column - Column name to check
+     * @returns {boolean} True if column is sortable
+     */
+    isColumnSortable(column) {
+        return this.sortableColumns.has(column);
+    }
+
+    // Getters for template - header cell classes
+    get policyTypeHeaderClass() {
+        return this.sortableColumns.has('policyType') ? 'header-cell checkbox-cell sortable' : 'header-cell checkbox-cell';
+    }
+
+    get policyNumberHeaderClass() {
+        return this.sortableColumns.has('policyNumber') ? 'header-cell policy-number-cell sortable' : 'header-cell policy-number-cell';
+    }
+
+    get stageHeaderClass() {
+        return this.sortableColumns.has('stage') ? 'header-cell stage-cell sortable' : 'header-cell stage-cell';
+    }
+
+    get premiumHeaderClass() {
+        return this.sortableColumns.has('renewalPremium') ? 'header-cell premium-cell sortable' : 'header-cell premium-cell';
+    }
+
+    get followUpHeaderClass() {
+        return this.sortableColumns.has('followUpDate') ? 'header-cell followup-cell sortable' : 'header-cell followup-cell';
+    }
+
+    get producerHeaderClass() {
+        return this.sortableColumns.has('producer') ? 'header-cell producer-cell sortable' : 'header-cell producer-cell';
+    }
+
+    get payModeHeaderClass() {
+        return this.sortableColumns.has('payMode') ? 'header-cell payment-mode-cell sortable' : 'header-cell payment-mode-cell';
+    }
+
+    // Getters for sort icons visibility and direction
+    get showPolicyTypeSortIcon() {
+        return this.sortableColumns.has('policyType');
+    }
+
+    get showPolicyNumberSortIcon() {
+        return this.sortableColumns.has('policyNumber');
+    }
+
+    get showStageSortIcon() {
+        return this.sortableColumns.has('stage');
+    }
+
+    get showPremiumSortIcon() {
+        return this.sortableColumns.has('renewalPremium');
+    }
+
+    get showFollowUpSortIcon() {
+        return this.sortableColumns.has('followUpDate');
+    }
+
+    get showProducerSortIcon() {
+        return this.sortableColumns.has('producer');
+    }
+
+    get showPayModeSortIcon() {
+        return this.sortableColumns.has('payMode');
+    }
+
+    // Sort direction getters for each column
+    get policyTypeSortDirection() {
+        return this.sortedBy === 'policyType' ? this.sortDirection : 'NONE';
+    }
+
+    get policyNumberSortDirection() {
+        return this.sortedBy === 'policyNumber' ? this.sortDirection : 'NONE';
+    }
+
+    get stageSortDirection() {
+        return this.sortedBy === 'stage' ? this.sortDirection : 'NONE';
+    }
+
+    get premiumSortDirection() {
+        return this.sortedBy === 'renewalPremium' ? this.sortDirection : 'NONE';
+    }
+
+    get followUpSortDirection() {
+        return this.sortedBy === 'followUpDate' ? this.sortDirection : 'NONE';
+    }
+
+    get producerSortDirection() {
+        return this.sortedBy === 'producer' ? this.sortDirection : 'NONE';
+    }
+
+    get payModeSortDirection() {
+        return this.sortedBy === 'payMode' ? this.sortDirection : 'NONE';
+    }
+
+    /**
+     * @description Public API to reset sort state
+     */
+    @api
+    resetSortState() {
+        this.sortedBy = '';
+        this.sortDirection = 'ASC';
     }
 }

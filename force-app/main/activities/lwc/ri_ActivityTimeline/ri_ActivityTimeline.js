@@ -35,17 +35,53 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     // Dropdown flag
     @track showDropdown = false;
 
+    // Auto-refresh interval (3 seconds)
+    AUTO_REFRESH_INTERVAL = 3000;
+    refreshIntervalId = null;
+
     connectedCallback() {
         this.loadActivities();
         // Listen for refresh messages from ri_notes
         this.messageHandler = this.handleMessage.bind(this);
         window.addEventListener('message', this.messageHandler);
+        
+        // Start auto-refresh interval
+        this.startAutoRefresh();
     }
 
     disconnectedCallback() {
         // Clean up event listener
         if (this.messageHandler) {
             window.removeEventListener('message', this.messageHandler);
+        }
+        
+        // Clean up auto-refresh interval
+        this.stopAutoRefresh();
+    }
+
+    /**
+     * Starts the auto-refresh interval to fetch activities every 3 seconds
+     */
+    startAutoRefresh() {
+        // Clear any existing interval first
+        this.stopAutoRefresh();
+        
+        this.refreshIntervalId = setInterval(() => {
+            // Only refresh if not currently loading to prevent stacking requests
+            if (!this.isLoading && !this.isRefreshing) {
+                this.isRefreshing = true;
+                this.refreshIntervalActivities();
+            }
+        }, this.AUTO_REFRESH_INTERVAL);
+    }
+
+    /**
+     * Stops the auto-refresh interval
+     */
+    stopAutoRefresh() {
+        if (this.refreshIntervalId) {
+            clearInterval(this.refreshIntervalId);
+            this.refreshIntervalId = null;
         }
     }
 
@@ -77,6 +113,20 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     @api
     refreshActivities() {
         this.loadActivities();
+    }
+
+    async refreshIntervalActivities() {
+        this.allActivities = [];
+        try {
+            // Only get activities for the current record
+            const activities = await getActivities({ recordId: this.recordId });
+            this.allActivities = activities;
+            this.groupActivities();
+        } catch (e) {
+            this.error = e;
+        } finally {
+            this.isRefreshing = false; // Reset refreshing flag after load
+        }
     }
 
     async loadActivities() {

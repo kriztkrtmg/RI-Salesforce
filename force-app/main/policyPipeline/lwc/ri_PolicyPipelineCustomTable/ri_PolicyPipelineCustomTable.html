@@ -18,31 +18,84 @@
                 <div class="table-wrapper">
                     <!-- Table Header -->
                     <div class="table-header-row">
-                        <!-- OLD CODE - Keep for future use -->
-                        
-                        <div class="header-cell checkbox-cell">
-                            <!-- <input 
-                                type="checkbox" 
-                                class="custom-checkbox"
-                                checked={isAllSelected}
-                                onchange={handleSelectAll} /> -->
+                        <div class={policyNameHeaderClass} data-column="policyName" onclick={handleSort}>
                             <span class="header-label">Policy / Account Name</span>
+                            <template lwc:if={showPolicyNameSortIcon}>
+                                <span class="sort-icon-container" data-direction={policyNameSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
                        
-                        <div class="header-cell status-cell">
+                        <div class={statusHeaderClass} data-column="status" onclick={handleSort}>
                             <span class="header-label">Status</span>
+                            <template lwc:if={showStatusSortIcon}>
+                                <span class="sort-icon-container" data-direction={statusSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell added-date-source-cell">
+                        <div class={addedDateHeaderClass} data-column="addedDate" onclick={handleSort}>
                             <span class="header-label">Added Date / Source</span>
+                            <template lwc:if={showAddedDateSortIcon}>
+                                <span class="sort-icon-container" data-direction={addedDateSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell premium-cell">
+                        <div class={premiumHeaderClass} data-column="targetPremium" onclick={handleSort}>
                             <span class="header-label">Target Premium</span>
+                            <template lwc:if={showPremiumSortIcon}>
+                                <span class="sort-icon-container" data-direction={premiumSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell effective-date-cell">
+                        <div class={effectiveDateHeaderClass} data-column="effectiveDate" onclick={handleSort}>
                             <span class="header-label">Effective Date</span>
+                            <template lwc:if={showEffectiveDateSortIcon}>
+                                <span class="sort-icon-container" data-direction={effectiveDateSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell producer-cell">
+                        <div class={producerHeaderClass} data-column="producer" onclick={handleSort}>
                             <span class="header-label">Producer / AM</span>
+                            <template lwc:if={showProducerSortIcon}>
+                                <span class="sort-icon-container" data-direction={producerSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
                         <div class="header-cell actions-cell">
                             <span class="header-label">Quick Actions</span>
@@ -63,8 +116,8 @@
                                     checked={policy.selected}
                                     onchange={handleRowSelect} /> -->
                                 <div class="policy-account-info">
-                                    <a href={policy.policyLink} class="policy-link" target="_self">{policy.displayPolicyName}</a>
-                                    <a href={policy.accountLink} class="account-link" target="_self">{policy.displayAccountName}</a>
+                                    <a href={policy.policyLink} class="policy-link" target="_blank">{policy.displayPolicyName}</a>
+                                    <a href={policy.accountLink} class="account-link" target="_blank">{policy.displayAccountName}</a>
                                 </div>
                             </div>
 

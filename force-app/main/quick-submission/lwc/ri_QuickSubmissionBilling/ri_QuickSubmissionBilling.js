@@ -29,6 +29,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
     @api policy;
     @api isInModal = false;
+    @api hasBillingRecord = false; // Set to true if billing record already exists for this policy
 
     agencyBilledMessage = 'This policy has Agency billing and an Annual billing frequency. Make sure to use the Insert Billing option later to complete the submission.';
 
@@ -175,6 +176,10 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     }
 
     get shouldShowAgencyBilledMessage() {
+        // Don't show message if billing record already exists
+        if (this.hasBillingRecord) {
+            return false;
+        }
         return this.localFormData.billingType === 'Agency' && this.localFormData.billingFrequency === 'Annual';
     }
 
@@ -582,11 +587,11 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('detailedOperationsDescription', 'Detailed Operations Description is required');
         }
 
-        if (this.show300KPersonalLiability && this.localFormData.offered300KPersonalLiabilityLimit === '') {
-            isValid = false;
-            missingFields.push('Offered 300K Personal Liability Limit');
-            this.showErrorMessage('offered300KPersonalLiabilityLimit', 'Offered 300K Personal Liability Limit is required');
-        }
+        // if (this.show300KPersonalLiability && this.localFormData.offered300KPersonalLiabilityLimit === '') {
+        //     isValid = false;
+        //     missingFields.push('Offered 300K Personal Liability Limit');
+        //     this.showErrorMessage('offered300KPersonalLiabilityLimit', 'Offered 300K Personal Liability Limit is required');
+        // }
 
         if (this.showInsuredPrefer100K && this.localFormData.insuredPrefer100KOrCarrierLimit === '') {
             isValid = false;

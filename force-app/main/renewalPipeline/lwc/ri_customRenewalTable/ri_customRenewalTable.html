@@ -18,26 +18,96 @@
                 <div class="table-wrapper">
                     <!-- Table Header -->
                     <div class="table-header-row">
-                        <div class="header-cell checkbox-cell">
-                            <span class="header-label">Policy/Account Name</span>
+                        <div class={policyTypeHeaderClass} data-column="policyType" onclick={handleSort}>
+                            <span class="header-label">Policy / Account Name</span>
+                            <template lwc:if={showPolicyTypeSortIcon}>
+                                <span class="sort-icon-container" data-direction={policyTypeSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell policy-number-cell">
-                            <span class="header-label">Policy Number/Carrier</span>
+                        <div class={policyNumberHeaderClass} data-column="policyNumber" onclick={handleSort}>
+                            <span class="header-label">Policy Number / Carrier</span>
+                            <template lwc:if={showPolicyNumberSortIcon}>
+                                <span class="sort-icon-container" data-direction={policyNumberSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell stage-cell">
+                        <div class={stageHeaderClass} data-column="stage" onclick={handleSort}>
                             <span class="header-label">Stage</span>
+                            <template lwc:if={showStageSortIcon}>
+                                <span class="sort-icon-container" data-direction={stageSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell premium-cell">
+                        <div class={premiumHeaderClass} data-column="renewalPremium" onclick={handleSort}>
                             <span class="header-label">Renewal Premium</span>
+                            <template lwc:if={showPremiumSortIcon}>
+                                <span class="sort-icon-container" data-direction={premiumSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell followup-cell">
+                        <div class={followUpHeaderClass} data-column="followUpDate" onclick={handleSort}>
                             <span class="header-label">Follow-up Date / Reason</span>
+                            <template lwc:if={showFollowUpSortIcon}>
+                                <span class="sort-icon-container" data-direction={followUpSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell producer-cell">
-                            <span class="header-label">Producer/AM</span>
+                        <div class={producerHeaderClass} data-column="producer" onclick={handleSort}>
+                            <span class="header-label">Producer / AM</span>
+                            <template lwc:if={showProducerSortIcon}>
+                                <span class="sort-icon-container" data-direction={producerSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
-                        <div class="header-cell payment-mode-cell">
-                            <span class="header-label">Payment Mode</span>
+                        <div class={payModeHeaderClass} data-column="payMode" onclick={handleSort}>
+                            <span class="header-label">Pay Mode</span>
+                            <template lwc:if={showPayModeSortIcon}>
+                                <span class="sort-icon-container" data-direction={payModeSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
                         </div>
                         <div class="header-cell actions-cell">
                             <span class="header-label">Quick Actions</span>
@@ -164,7 +234,8 @@
                             </div>
                             <!-- Actions/Renew Button -->
                             <div class="data-cell actions-cell">
-                                <template if:true={policy.hasSupersededPolicy}>
+                                <!-- Case 1: Superseded policy exists - show Actions to open drawer (drawer detects access) -->
+                                <template lwc:if={policy.hasSupersededId}>
                                     <button 
                                         class="actions-button"
                                         data-id={policy.Id}
@@ -175,15 +246,13 @@
                                         <span>Actions</span>
                                     </button>
                                 </template>
-                                <template if:false={policy.hasSupersededPolicy}>
-                                    <button
+                                <!-- Case 2: No superseded policy at all - show Renew button -->
+                                <template lwc:else>
+                                    <button 
                                         class="renew-button"
                                         data-id={policy.Id}
                                         onclick={handleRenew}>
-                                        <svg class="renew-icon" width="12" height="12" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M48.5 26C48.5 38.4264 38.4264 48.5 26 48.5C13.5736 48.5 3.5 38.4264 3.5 26C3.5 13.5736 13.5736 3.5 26 3.5C32.3513 3.5 38.0228 6.26331 41.8 10.7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-                                            <path d="M42 3V11H34" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                                        </svg>
+                                        <lightning-icon icon-name="utility:refresh" size="x-small" class="renew-icon"></lightning-icon>
                                         <span>Renew</span>
                                     </button>
                                 </template>
@@ -231,7 +300,7 @@
 
     <!-- Policy Drawer -->
     <c-ri-_superseded-policy-drawer 
-        policy-id={supersededPolicyId}
+        policy-id={drawerPolicyId}
         onclose={handleCloseDrawer}>
     </c-ri-_superseded-policy-drawer>
 </template>

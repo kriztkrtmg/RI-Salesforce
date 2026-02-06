@@ -5,6 +5,9 @@ export default class Ri_AppointmentTable extends LightningElement {
 	@api recordId;
 
 	appointmentsData;
+	sortDirection = 'asc';
+	sortedBy;
+
 	error;
 	cardTitle;
 
@@ -13,18 +16,22 @@ export default class Ri_AppointmentTable extends LightningElement {
 			label: "Appointment",
 			fieldName: "AppointmentUrl",
 			type: "url",
-			typeAttributes: { label: { fieldName: "AppointmentName" }, target: "_self" }
+			typeAttributes: { label: { fieldName: "AppointmentName" }, target: "_self" },
+			sortable: true,
+			sortFieldName: "AppointmentName"
 		},
-		{ label: "Carrier", fieldName: "CarrierName" },
+		{ label: "Carrier", fieldName: "CarrierName", sortable: true },
 		{
 			label: "Carrier Code",
 			fieldName: "CarrierCodeUrl",
 			type: "url",
-			typeAttributes: { label: { fieldName: "CarrierCodeName" }, target: "_self" }
+			typeAttributes: { label: { fieldName: "CarrierCodeName" }, target: "_self" },
+			sortable: true,
+			sortFieldName: "CarrierCodeName"
 		},
-		{ label: "Carrier Code Type", fieldName: "Carrier_Code_Type__c" },
-		{ label: "State", fieldName: "State__c" },
-		{ label: "Carrier Appointment Status", fieldName: "Carrier_Appointment_Status__c" }
+		{ label: "Carrier Code Type", fieldName: "Carrier_Code_Type__c", sortable: true },
+		{ label: "State", fieldName: "State__c", sortable: true },
+		{ label: "Carrier Appointment Status", fieldName: "Carrier_Appointment_Status__c", sortable: true }
 	];
 
 	@wire(getAppointmentsByAgent, { agentId: "$recordId" })
@@ -53,5 +60,39 @@ export default class Ri_AppointmentTable extends LightningElement {
 			this.error = error;
 			this.appointmentsData = undefined;
 		}
+	}
+
+	/**
+     * @description Handles sort events from the Lightning Data Table
+     * @param {Event} event - The sort event from the data table
+     */
+    handleSort(event) {
+		const { fieldName: sortedByField, sortDirection } = event.detail;
+		const cloneData = [...this.appointmentsData];
+
+		// Find the column to get sortFieldName if available
+		const column = this.columns.find(col => col.fieldName === sortedByField);
+		const actualSortField = column?.sortFieldName || sortedByField;
+
+		cloneData.sort(this.sortBy(actualSortField, sortDirection === 'asc' ? 1 : -1));
+		this.appointmentsData = cloneData;
+		this.sortDirection = sortDirection;
+		this.sortedBy = sortedByField;
+	}
+
+	sortBy(field, order, primer) {
+		const key = primer
+		? function (x) {
+			return primer(x[field]);
+		}
+		: function (x) {
+			return x[field];
+		};
+		// checks if the two rows should switch places
+		return function (a, b) {
+			const aVal = key(a) ? key(a) : '';
+			const bVal = key(b) ? key(b) : '';
+			return order * ((aVal > bVal) - (bVal > aVal));
+		};
 	}
 }

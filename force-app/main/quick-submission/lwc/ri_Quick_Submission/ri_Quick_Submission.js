@@ -3,6 +3,7 @@ import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { NavigationMixin } from 'lightning/navigation';
 import hasPermission from '@salesforce/customPermission/RNG_Beta_User_Visibility';
 import getAccountAndPolicyForSubmission from '@salesforce/apex/RI_QuickSubmissionService.getAccountAndPolicyForSubmission';
+import hasBillingRecord from '@salesforce/apex/RI_QuickSubmissionService.hasBillingRecord';
 
 export default class Ri_Quick_Submission extends NavigationMixin(LightningElement) {
     @api recordId;
@@ -100,6 +101,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     // Track if we should auto-complete CAO step
     @track shouldAutoComplete = false;
     @track isInitializing = false;
+    
+    // Track if policy has billing record
+    @track policyHasBilling = false;
 
     connectedCallback() {
         // If both accountId and policyId are provided, auto-complete the CAO step
@@ -131,6 +135,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 
                 // Store policy data to pass to account selection flow for pre-population
                 this.preservedPolicyFormData = result.policy;
+                
+                // Check if policy has billing record
+                await this.checkPolicyHasBilling();
                 
                 // Stay on Account & Policy Details step (step 0) - don't auto-advance
                 // The account selection flow will show read-only account details and pre-populate policy form
@@ -220,15 +227,33 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             this.uploadDocumentToVDocInBackground();
         }
 
+        // Check if policy has billing record
+        await this.checkPolicyHasBilling();
+
         this.currentStepIndex = 1; // Move to Billing step
     }
 
-    handleBillingComplete(event) {
+    /**
+     * Check if the current policy has a billing record
+     */
+    async checkPolicyHasBilling() {
+        try {
+            this.policyHasBilling = await hasBillingRecord({ policyId: this.policy.Id });
+        } catch (error) {
+            console.error('Error checking billing record:', error);
+            this.policyHasBilling = false;
+        }
+    }
+
+    async handleBillingComplete(event) {
         const billingData = event.detail || {};
         this.policy = {
             ...(this.policy ?? {}),
             ...(billingData ?? {})
         };
+
+        // Refresh billing status after billing is saved
+        await this.checkPolicyHasBilling();
 
         this.currentStepIndex = 2; // Move to Documents step
         this.showToast("Success", "Billing information saved successfully", "success");

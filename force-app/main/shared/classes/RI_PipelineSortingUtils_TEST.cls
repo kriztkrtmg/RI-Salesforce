@@ -178,24 +178,23 @@ private class RI_PipelineSortingUtils_TEST {
             RI_PipelineSortingUtils.PipelineType.CANCELLATION
         );
         System.assertEquals(
-            'VRNA__Cancellation_Date__c ASC',
+            'VRNA__Cancellation_Date__c ASC NULLS LAST',
             orderBy1,
             'Valid field and direction should build correct ORDER BY clause'
         );
 
         // Test invalid field for RENEWAL (VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c is not in allowed fields)
-        // Should use default field VRNA__Expiration_Date__c with secondary sort
+        // Should use default field VRNA__Expiration_Date__c
         String orderBy2 = RI_PipelineSortingUtils.buildOrderByClause(
             'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
             'DESC',
             RI_PipelineSortingUtils.PipelineType.RENEWAL
         );
-        // Since VRNA__Expiration_Date__c is the primary sort, the secondary VRNA__Expiration_Date__c ASC is skipped
-        // Only Renewal_Status_Priority__c DESC is added as secondary sort
+        // No secondary sort - only the primary sort field
         System.assertEquals(
-            'VRNA__Expiration_Date__c DESC, Renewal_Status_Priority__c DESC',
+            'VRNA__Expiration_Date__c DESC NULLS LAST',
             orderBy2,
-            'Invalid renewal field should use default field with secondary sort'
+            'Invalid renewal field should use default field'
         );
 
         // Test valid field and direction for POLICY
@@ -205,7 +204,7 @@ private class RI_PipelineSortingUtils_TEST {
             RI_PipelineSortingUtils.PipelineType.POLICY
         );
         System.assertEquals(
-            'Tag_Priority__c ASC',
+            'Tag_Priority__c ASC NULLS LAST',
             orderBy3,
             'Valid policy field and direction should build correct ORDER BY clause'
         );
@@ -217,7 +216,7 @@ private class RI_PipelineSortingUtils_TEST {
             RI_PipelineSortingUtils.PipelineType.CANCELLATION
         );
         System.assertEquals(
-            'VRNA__Cancellation_Date__c DESC',
+            'VRNA__Cancellation_Date__c DESC NULLS LAST',
             orderBy4,
             'Invalid field should use default field with provided direction'
         );
@@ -228,7 +227,11 @@ private class RI_PipelineSortingUtils_TEST {
             'INVALID',
             RI_PipelineSortingUtils.PipelineType.CANCELLATION
         );
-        System.assertEquals('VRNA__Cancellation_Date__c ASC', orderBy5, 'Invalid direction should default to ASC');
+        System.assertEquals(
+            'VRNA__Cancellation_Date__c ASC NULLS LAST',
+            orderBy5,
+            'Invalid direction should default to ASC'
+        );
 
         // Test both invalid field and direction
         String orderBy6 = RI_PipelineSortingUtils.buildOrderByClause(
@@ -237,7 +240,7 @@ private class RI_PipelineSortingUtils_TEST {
             RI_PipelineSortingUtils.PipelineType.CANCELLATION
         );
         System.assertEquals(
-            'VRNA__Cancellation_Date__c ASC',
+            'VRNA__Cancellation_Date__c ASC NULLS LAST',
             orderBy6,
             'Both invalid field and direction should use defaults'
         );
@@ -249,7 +252,7 @@ private class RI_PipelineSortingUtils_TEST {
             RI_PipelineSortingUtils.PipelineType.CANCELLATION
         );
         System.assertEquals(
-            'VRNA__Cancellation_Date__c ASC',
+            'VRNA__Cancellation_Date__c ASC NULLS LAST',
             orderBy7,
             'Blank field and direction should use defaults'
         );
@@ -260,6 +263,10 @@ private class RI_PipelineSortingUtils_TEST {
             null,
             RI_PipelineSortingUtils.PipelineType.CANCELLATION
         );
-        System.assertEquals('VRNA__Cancellation_Date__c ASC', orderBy8, 'Null field and direction should use defaults');
+        System.assertEquals(
+            'VRNA__Cancellation_Date__c ASC NULLS LAST',
+            orderBy8,
+            'Null field and direction should use defaults'
+        );
     }
 }
