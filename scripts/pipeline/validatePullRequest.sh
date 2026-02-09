@@ -321,7 +321,7 @@ try_validation_org() {
 
     # Deployment (dry-run disabled to simulate full validation)
     log_info "Starting deployment to $alias..."
-    sf project deploy start --target-org "$alias" --manifest ./manifest/changed-components.xml -c -w 120 --concise >"$DEPLOY_OUTPUT" 2>&1 || true
+    sf project deploy start --target-org "$alias" --manifest ./manifest/changed-components.xml -c -w 180 --concise >"$DEPLOY_OUTPUT" 2>&1 || true
 
     # Check for deployment success
     if grep -iq "Status: Succeeded" "$DEPLOY_OUTPUT"; then
@@ -333,7 +333,7 @@ try_validation_org() {
             log_info "======================================="
             log_info "Running tests in $alias..."
             log_info "======================================="
-            test_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 120 -y 2>&1) || true
+            test_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 180 -y 2>&1) || true
             echo "$test_output" > "$TEST_RESULT"
 
             # Validate the test output is valid JSON

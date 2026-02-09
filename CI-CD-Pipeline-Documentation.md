@@ -172,10 +172,10 @@ fi
 
 **Process**:
 1. Run all pipeline steps
-2. Authenticate to UAT org
-3. Clean up old flow versions
-4. Check test flags
-5. Deploy with or without tests based on changes
+2. Generate a single master build manifest
+3. Authenticate to UAT org
+4. Clean up old flow versions
+5. Deploy using the master build manifest (no tests)
 6. Manual trigger required
 
 ### Master Branch → Production (Manual)
@@ -183,9 +183,14 @@ fi
 **Purpose**: Deploy to production environment.
 
 **Process**:
-1. Deploy all files (no manifest-based deployment)
-2. Manual trigger required
-3. No flow cleanup (production stability)
+1. Reuse the same master build manifest generated earlier
+2. Deploy to Production from that manifest
+3. Manual trigger required
+4. No flow cleanup (production stability)
+5. Test level:
+   - `NoTestRun` if no Apex changes
+   - `RunSpecifiedTests` if `PROD_TESTS` is set or generated
+   - `RunLocalTests` otherwise
 
 ## Configuration Variables
 
@@ -198,6 +203,31 @@ fi
 | `DEPLOY_ALL_FILES_UAT` | Deploy all files to UAT | `false` |
 | `DEPLOY_ALL_FILES_PROD` | Deploy all files to Production | `true` |
 | `RUN_CODE_SCANNER` | Enable/disable code scanning | `true` |
+| `PROD_TESTS` | Comma-separated test class list for prod (auto-generated if empty) | empty |
+
+### Test List Generation
+
+The script `scripts/pipeline/generateTestList.sh` builds a comma-separated list of
+test classes based on:
+
+- Apex classes/triggers in `manifest/changed-components.xml`
+- Changed Apex classes that contain `@isTest`
+- Optional explicit mappings in `scripts/pipeline/test-map.json`
+
+If no matching tests are found, production falls back to `RunLocalTests`
+when Apex changes exist.
+
+### Test Mapping File
+
+Use `scripts/pipeline/test-map.json` to define explicit mappings from
+classes/triggers to test classes. Example:
+
+```json
+{
+  "PolicyService": ["PolicyServiceTest", "PolicyRatingTest"],
+  "QuoteTrigger": ["QuoteTriggerTest"]
+}
+```
 
 ### Org Credentials
 

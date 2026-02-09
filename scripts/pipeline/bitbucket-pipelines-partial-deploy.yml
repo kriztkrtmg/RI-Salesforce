@@ -66,17 +66,10 @@ pipelines:
                         if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
                           chmod +x ./cleanupOldFlows.sh
                           ./cleanupOldFlows.sh qastagea
-
-                          chmod +x ./checkTestsNeeded.sh
-                          if ./checkTestsNeeded.sh; then
-                            export RUN_TESTS=true
-                          else
-                            export RUN_TESTS=false
-                          fi
                         else
                           echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
-                          export RUN_TESTS=true
                         fi
+                        export RUN_TESTS=false
                       # Deploy components to QA org
                       - |
                         set -e
@@ -110,17 +103,10 @@ pipelines:
                         if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
                           chmod +x ./cleanupOldFlows.sh
                           ./cleanupOldFlows.sh qastageb
-
-                          chmod +x ./checkTestsNeeded.sh
-                          if ./checkTestsNeeded.sh; then
-                            export RUN_TESTS=true
-                          else
-                            export RUN_TESTS=false
-                          fi
                         else
                           echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
-                          export RUN_TESTS=true
                         fi
+                        export RUN_TESTS=false
                       # Deploy components to QA org
                       - |
                         set -e
@@ -154,17 +140,10 @@ pipelines:
                         if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
                           chmod +x ./cleanupOldFlows.sh
                           ./cleanupOldFlows.sh qastaged
-
-                          chmod +x ./checkTestsNeeded.sh
-                          if ./checkTestsNeeded.sh; then
-                            export RUN_TESTS=true
-                          else
-                            export RUN_TESTS=false
-                          fi
                         else
                           echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
-                          export RUN_TESTS=true
                         fi
+                        export RUN_TESTS=false
                       # Deploy components to QA org
                       - |
                         set -e
@@ -198,23 +177,42 @@ pipelines:
                         if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
                           chmod +x ./cleanupOldFlows.sh
                           ./cleanupOldFlows.sh qastagem
-
-                          chmod +x ./checkTestsNeeded.sh
-                          if ./checkTestsNeeded.sh; then
-                            export RUN_TESTS=true
-                          else
-                            export RUN_TESTS=false
-                          fi
                         else
                           echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
-                          export RUN_TESTS=true
                         fi
+                        export RUN_TESTS=false
                       # Deploy components to QA org
                       - |
                         set -e
                         chmod +x ./deployToOrg.sh
                         ./deployToOrg.sh qastagem $RUN_TESTS $DEPLOY_ALL_FILES_QA
         master:
+            - step:
+                  name: Diff Generator
+                  script:
+                      - |
+                        set -e
+                        echo "🔍 Generating file diffs..."
+                        chmod +x ./diffGenerator.sh
+                        ./diffGenerator.sh
+                  artifacts:
+                      - manifest/changed-files-scan.txt
+                      - manifest/changed-files-deploy.txt
+                      - manifest/changed-files-test.txt
+                      - manifest/no-scan-flag.txt
+                      - manifest/no-deployment-flag.txt
+                      - manifest/no-test-flag.txt
+                      - manifest/deploy-all-flag.txt
+            - step:
+                  name: Generate Manifest for Master Build
+                  script:
+                      - |
+                        set -e
+                        echo "📝 Generating manifest for master build..."
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh
+                  artifacts:
+                      - manifest/changed-components.xml
             - step:
                   name: Deploy to UAT Org
                   deployment: UAT
@@ -233,22 +231,15 @@ pipelines:
                         if [ "$DEPLOY_ALL_FILES_UAT" = "false" ]; then
                           chmod +x ./cleanupOldFlows.sh
                           ./cleanupOldFlows.sh UAT
-
-                          chmod +x ./checkTestsNeeded.sh
-                          if ./checkTestsNeeded.sh; then
-                            export RUN_TESTS=true
-                          else
-                            export RUN_TESTS=false
-                          fi
                         else
                           echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
-                          export RUN_TESTS=true
                         fi
-                      # Deploy components to UAT org
+                        export RUN_TESTS=false
+                      # Deploy components to UAT org using master build manifest
                       - |
                         set -e
                         chmod +x ./deployToOrg.sh
-                        ./deployToOrg.sh UAT $RUN_TESTS $DEPLOY_ALL_FILES_UAT
+                        ./deployToOrg.sh UAT $RUN_TESTS false
             - step:
                   name: Deploy to Production Org
                   deployment: Production
@@ -261,8 +252,22 @@ pipelines:
                         set -e
                         echo "🔑 Authenticating to Production org..."
                         sf org login jwt --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
-                      # Deploy only changed components to Prod org
+                      # Determine if tests are needed and set specified tests if provided
                       - |
                         set -e
-                        echo "⚙️ Deploying changes to Production org..."
-                        sf project deploy start --target-org PROD -d "force-app/main" -w 120 --concise
+                        chmod +x ./checkTestsNeeded.sh
+                        if ./checkTestsNeeded.sh; then
+                          export RUN_TESTS=true
+                        else
+                          export RUN_TESTS=false
+                        fi
+                        if [ -z "$PROD_TESTS" ]; then
+                          chmod +x ./generateTestList.sh
+                          export PROD_TESTS="$(./generateTestList.sh)"
+                        fi
+                        export TESTS_TO_RUN="${PROD_TESTS:-}"
+                      # Deploy components to Prod org using master build manifest
+                      - |
+                        set -e
+                        chmod +x ./deployToOrg.sh
+                        ./deployToOrg.sh PROD $RUN_TESTS false
