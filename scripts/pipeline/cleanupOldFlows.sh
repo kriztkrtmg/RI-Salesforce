@@ -11,11 +11,11 @@ set -e
 #   ./cleanupOldFlows.sh <branch>
 #
 # Parameters:
-#   branch       - The branch name (e.g., develop, qa, uat, or PR branch)
+#   branch       - The branch name (e.g., release/qa-*, master, or PR branch)
 #
 # Examples:
 #   # Clean up old flow versions based on branch
-#   ./cleanupOldFlows.sh develop
+#   ./cleanupOldFlows.sh release/qa-amardeep/1.0.0
 #
 # Features:
 #   - Queries ALL flows in the target org
@@ -42,13 +42,19 @@ BRANCH=$1
 
 # Map branch to org alias
 case "$BRANCH" in
-    "develop")
-        ORG_ALIAS="DEVORG"
+    release/qa-amardeep/*)
+        ORG_ALIAS="qastagea"
         ;;
-    "qa")
-        ORG_ALIAS="QA"
+    release/qa-bijaya/*)
+        ORG_ALIAS="qastageb"
         ;;
-    "uat")
+    release/qa-dipika/*)
+        ORG_ALIAS="qastaged"
+        ;;
+    release/qa-monika/*)
+        ORG_ALIAS="qastagem"
+        ;;
+    master)
         ORG_ALIAS="UAT"
         ;;
     *)
@@ -106,13 +112,19 @@ chmod 600 server.key
 # Authenticate to the org based on branch
 log_info "🔐 Authenticating to $ORG_ALIAS..."
 case "$BRANCH" in
-    "develop")
-        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias $ORG_ALIAS
+    release/qa-amardeep/*)
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_A --alias $ORG_ALIAS
         ;;
-    "qa")
-        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias $ORG_ALIAS
+    release/qa-bijaya/*)
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_B --alias $ORG_ALIAS
         ;;
-    "uat")
+    release/qa-dipika/*)
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_D --alias $ORG_ALIAS
+        ;;
+    release/qa-monika/*)
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias $ORG_ALIAS
+        ;;
+    master)
         sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias $ORG_ALIAS
         ;;
     *)

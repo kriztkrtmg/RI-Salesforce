@@ -17,10 +17,8 @@ This document describes the comprehensive CI/CD pipeline for Salesforce deployme
 ### Pipeline Triggers
 
 - **Pull Requests** → Validation only (dry-run)
-- **develop branch** → Deploy to DEV org
-- **qa branch** → Deploy to QA org (manual trigger)
-- **uat branch** → Deploy to UAT org (manual trigger)
-- **master branch** → Deploy to Production (manual trigger)
+- **release/qa-*/*** → Deploy to dedicated QA org (auto)
+- **master branch** → UAT deploy (manual) and Production deploy (manual)
 
 ## Detailed Workflow
 
@@ -29,7 +27,7 @@ This document describes the comprehensive CI/CD pipeline for Salesforce deployme
 **Purpose**: Identifies and categorizes changed files across different branch scenarios.
 
 **Key Features**:
-- Robust base detection (PR destination → develop → main → upstream)
+- Robust base detection (PR destination → main → upstream)
 - Handles same-branch merges and missing remote references
 - Uses `git merge-base` for stable diffing
 - Fallback to `HEAD~1` if no base can be determined
@@ -64,6 +62,8 @@ TEST_FILES: .cls, .trigger, .apex only
 - Fails on ApexDoc violations
 - Warns on complexity violations
 - Skips scanning when `no-scan-flag.txt` exists
+
+**Note**: PMD is run via Code Scanner; the standalone PMD pipeline step has been removed.
 
 **Engines Used**:
 - PMD (Apex)
@@ -148,30 +148,25 @@ fi
 - Each org uses same logic and flags
 - Exits on first successful validation
 
-### Develop Branch → DEV Org
+### Release QA Branches → QA Orgs
 
-**Purpose**: Deploy approved changes to development environment.
+**Purpose**: Deploy to dedicated QA environments with conditional testing.
 
-**Process**:
-1. Run all pipeline steps
-2. Authenticate to DEV org
-3. Clean up old flow versions
-4. Deploy using manifest or all files
-5. No tests required (development environment)
-
-### QA Branch → QA Org
-
-**Purpose**: Deploy to QA environment with conditional testing.
+**Branches and Orgs**:
+- `release/qa-amardeep/*` → `qastagea`
+- `release/qa-bijaya/*` → `qastageb`
+- `release/qa-dipika/*` → `qastaged`
+- `release/qa-monika/*` → `qastagem`
 
 **Process**:
 1. Run all pipeline steps
-2. Authenticate to QA org
+2. Authenticate to the branch-mapped QA org
 3. Clean up old flow versions
 4. Check test flags
 5. Deploy with or without tests based on changes
-6. Manual trigger required
+6. Auto trigger on push
 
-### UAT Branch → UAT Org
+### Master Branch → UAT (Manual)
 
 **Purpose**: Deploy to UAT environment with conditional testing.
 
@@ -183,7 +178,7 @@ fi
 5. Deploy with or without tests based on changes
 6. Manual trigger required
 
-### Master Branch → Production
+### Master Branch → Production (Manual)
 
 **Purpose**: Deploy to production environment.
 
@@ -199,7 +194,6 @@ fi
 | Variable | Purpose | Default |
 |----------|---------|---------|
 | `DEPLOY_ALL_FILES_PR` | Deploy all files for PR validation | `false` |
-| `DEPLOY_ALL_FILES_DEV` | Deploy all files to DEV | `false` |
 | `DEPLOY_ALL_FILES_QA` | Deploy all files to QA | `false` |
 | `DEPLOY_ALL_FILES_UAT` | Deploy all files to UAT | `false` |
 | `DEPLOY_ALL_FILES_PROD` | Deploy all files to Production | `true` |
@@ -213,8 +207,10 @@ fi
 | Validation 2 | `CONSUMERKEY_VAL2` | `USERNAME_VAL2` | VAL2 |
 | Validation 3 | `CONSUMERKEY_VAL3` | `USERNAME_VAL3` | VAL3 |
 | Validation 4 | `CONSUMERKEY_VAL4` | `USERNAME_VAL4` | VAL4 |
-| Development | `CONSUMERKEY_DEV` | `USERNAME_DEV` | DEVORG |
-| QA | `CONSUMERKEY_QA` | `USERNAME_QA` | QA |
+| QA (Stage A) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_A` | qastagea |
+| QA (Stage B) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_B` | qastageb |
+| QA (Stage D) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_D` | qastaged |
+| QA (Stage M) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_M` | qastagem |
 | UAT | `CONSUMERKEY_UAT` | `USERNAME_UAT` | UAT |
 | Production | `CONSUMERKEY_PROD` | `USERNAME_PROD` | PROD |
 
@@ -297,10 +293,10 @@ cat scanner-results.json | jq '.'
 
 ### Development Workflow
 
-1. **Create Feature Branch**: Start from develop branch
+1. **Create Feature Branch**: Start from the relevant release branch
 2. **Make Changes**: Implement features with proper ApexDoc comments
 3. **Test Locally**: Run tests before pushing
-4. **Create Pull Request**: Target develop branch
+4. **Create Pull Request**: Target the appropriate release branch
 5. **Monitor Pipeline**: Watch for validation results
 6. **Merge After Approval**: Only merge after successful validation
 
@@ -308,7 +304,7 @@ cat scanner-results.json | jq '.'
 
 1. **Use Feature Flags**: Implement feature toggles for gradual rollouts
 2. **Monitor Deployments**: Watch for errors in target orgs
-3. **Test in Lower Environments**: Validate in DEV/QA before UAT
+3. **Test in Lower Environments**: Validate in QA before UAT
 4. **Production Deployment**: Only deploy stable, tested code
 
 ### Maintenance
