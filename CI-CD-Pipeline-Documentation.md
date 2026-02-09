@@ -175,8 +175,9 @@ fi
 2. Generate a single master build manifest
 3. Authenticate to UAT org
 4. Clean up old flow versions
-5. Deploy using the master build manifest (no tests)
-6. Manual trigger required
+5. Run tests (specified via `UAT_TESTS` or auto-generated)
+6. Deploy using the master build manifest
+7. Manual trigger required
 
 ### Master Branch → Production (Manual)
 
@@ -189,6 +190,7 @@ fi
 4. No flow cleanup (production stability)
 5. Test level:
    - `NoTestRun` if no Apex changes
+   - `NoTestRun` if UAT already validated tests for this build
    - `RunSpecifiedTests` if `PROD_TESTS` is set or generated
    - `RunLocalTests` otherwise
 
@@ -204,6 +206,7 @@ fi
 | `DEPLOY_ALL_FILES_PROD` | Deploy all files to Production | `true` |
 | `RUN_CODE_SCANNER` | Enable/disable code scanning | `true` |
 | `PROD_TESTS` | Comma-separated test class list for prod (auto-generated if empty) | empty |
+| `UAT_TESTS` | Comma-separated test class list for UAT (auto-generated if empty) | empty |
 
 ### Test List Generation
 

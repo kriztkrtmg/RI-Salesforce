@@ -212,15 +212,35 @@ definitions:
                     DEPLOY_SOURCE="manifest/changed-components.xml"
                     DEPLOY=(--manifest $DEPLOY_SOURCE)
                     echo "📦 Deploying components from manifest file"
-                    echo "✅ Skipping tests for UAT manual deployment."
+                    # Determine test level for UAT
+                    if [ -f "manifest/no-test-flag.txt" ]; then
+                      TEST_LEVEL="NoTestRun"
+                      TESTS_FLAG=""
+                      echo "✅ No Apex changes detected. Skipping tests for UAT."
+                    elif [ -n "$UAT_TESTS" ]; then
+                      TEST_LEVEL="RunSpecifiedTests"
+                      TESTS_FLAG="--tests $UAT_TESTS"
+                      echo "🧪 Running specified tests for UAT: $UAT_TESTS"
+                    else
+                      TEST_LEVEL="RunLocalTests"
+                      TESTS_FLAG=""
+                      echo "🧪 Running all local tests for UAT."
+                    fi
                     # Extract server key
                     base64 -d <<< $SERVER_KEY > server.key
                     chmod 600 server.key
                     # JWT Authentication to UAT Environment
                     sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-                    # Deploy changes in UAT org without tests
-                    sf project deploy start --target-org UAT --ignore-conflicts ${DEPLOY[@]}  -w 180
+                    # Deploy changes in UAT org
+                    sf project deploy start --target-org UAT --ignore-conflicts ${DEPLOY[@]} -l "$TEST_LEVEL" $TESTS_FLAG -w 180
+                    # Mark tests validated for this build when tests were executed
+                    if [ "$TEST_LEVEL" != "NoTestRun" ]; then
+                      echo "TESTS_VALIDATED" > manifest/tests-validated.txt
+                    fi
                   fi
+            artifacts:
+                - manifest/changed-components.xml
+                - manifest/tests-validated.txt
         - step: &deploy-prod
             name: Deploy to Production
             deployment: Production
@@ -238,7 +258,11 @@ definitions:
                     PROD_TESTS=$(./scripts/pipeline/generateTestList.sh)
                   fi
                   # Determine test level for production
-                  if [ -f "manifest/no-test-flag.txt" ]; then
+                  if [ -f "manifest/tests-validated.txt" ]; then
+                    TEST_LEVEL="NoTestRun"
+                    TESTS_FLAG=""
+                    echo "✅ Tests already validated in UAT. Skipping tests for production."
+                  elif [ -f "manifest/no-test-flag.txt" ]; then
                     TEST_LEVEL="NoTestRun"
                     TESTS_FLAG=""
                     echo "✅ No Apex changes detected. Skipping tests for production."
@@ -265,7 +289,6 @@ pipelines:
             - step: *diff-generator
             - step: *code-scanner
             - step: *generate-manifest
-            - step: *cleanup-flows
             - step:
                   name: Validate Pull Request
                   script:

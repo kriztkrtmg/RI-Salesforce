@@ -234,12 +234,30 @@ pipelines:
                         else
                           echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
                         fi
-                        export RUN_TESTS=false
+                        chmod +x ./checkTestsNeeded.sh
+                        if ./checkTestsNeeded.sh; then
+                          export RUN_TESTS=true
+                        else
+                          export RUN_TESTS=false
+                        fi
+                        if [ -z "$UAT_TESTS" ]; then
+                          chmod +x ./generateTestList.sh
+                          export UAT_TESTS="$(./generateTestList.sh)"
+                        fi
+                        export TESTS_TO_RUN="${UAT_TESTS:-}"
                       # Deploy components to UAT org using master build manifest
                       - |
                         set -e
                         chmod +x ./deployToOrg.sh
                         ./deployToOrg.sh UAT $RUN_TESTS false
+                      - |
+                        set -e
+                        if [ "$RUN_TESTS" = "true" ]; then
+                          echo "TESTS_VALIDATED" > manifest/tests-validated.txt
+                        fi
+                  artifacts:
+                      - manifest/changed-components.xml
+                      - manifest/tests-validated.txt
             - step:
                   name: Deploy to Production Org
                   deployment: Production
@@ -256,7 +274,9 @@ pipelines:
                       - |
                         set -e
                         chmod +x ./checkTestsNeeded.sh
-                        if ./checkTestsNeeded.sh; then
+                        if [ -f "manifest/tests-validated.txt" ]; then
+                          export RUN_TESTS=false
+                        elif ./checkTestsNeeded.sh; then
                           export RUN_TESTS=true
                         else
                           export RUN_TESTS=false
