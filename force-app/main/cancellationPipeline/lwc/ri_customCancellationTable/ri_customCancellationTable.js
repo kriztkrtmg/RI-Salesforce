@@ -18,6 +18,32 @@ export default class Ri_customCancellationTable extends LightningElement {
     @track supersededPolicyId = '';
     @track openDropdownId = null;
 
+    // Sorting state
+    @track sortedBy = '';
+    @track sortDirection = 'ASC';
+
+    // Field mapping from UI column names to database field names
+    fieldMapping = {
+        'policyType': 'VRNA__Policy_Type__c',
+        'accountName': 'VRNA__Account__r.Name',
+        'policyNumber': 'VRNA__Policy_Number__c',
+        'carrierName': 'VRNA__Billing_Company__r.Name',
+        'status': 'VRNA__Status__c',
+        'cancellationDate': 'VRNA__Cancellation_Date__c',
+        'cancellationReason': 'Latest_Cancellation_Reason__c',
+        'cancelledPremium': 'VRNA__Initial_Premium_Amount__c',
+        'producer': 'VRNA__Primary_Producer__r.Name',
+        'accountManager': 'VRNA__Account_Manager__r.Name'
+    };
+
+    // Sortable columns configuration
+    sortableColumns = new Set([
+        'policyType',
+        'cancellationDate',
+        'cancelledPremium',
+        'producer'
+    ]);
+
     connectedCallback() {
         // Add click listener to close dropdown when clicking outside
         this._handleOutsideClick = this.handleOutsideClick.bind(this);
@@ -82,10 +108,18 @@ export default class Ri_customCancellationTable extends LightningElement {
             
             // Check if there's a superseding policy AND it's not a CCV policy
             // A policy has a valid superseding policy if:
-            // 1. VRNA__Superseded_By__c exists
-            // 2. The superseding policy's CCV_Policy__c field is false (not a CCV/shell)
+            // 1. VRNA__Superseded_By__c exists (the lookup ID)
+            // 2. VRNA__Superseded_By__r exists (user has access to the related record)
+            // 3. The superseding policy's CCV_Policy__c field is false (not a CCV/shell)
+            const hasSupersededId = !!(policy.VRNA__Superseded_By__c);
+            const hasAccessToSuperseded = policy.VRNA__Superseded_By__r != null;
             const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-            const hasSupersedingPolicy = !!(policy.VRNA__Superseded_By__c) && !isCCV;
+            
+            // User has access to a valid superseding policy (not CCV)
+            const hasSupersedingPolicy = hasSupersededId && hasAccessToSuperseded && !isCCV;
+            
+            // User has superseded ID but cannot access the record (no permission)
+            const hasMissingAccess = hasSupersededId && !hasAccessToSuperseded;
             
             // Format policy type with expiration date (similar to renewal pipeline)
             const policyType = getDisplayValue(policy.policyType || policy.VRNA__Policy_Type__c || '');
@@ -116,7 +150,9 @@ export default class Ri_customCancellationTable extends LightningElement {
                 statusColor: this.getStatusColor(status),
                 policyLink: policy.policyLink || policyLink,
                 accountLink: policy.accountLink || accountLink,
+                hasSupersededId: hasSupersededId,
                 hasSupersedingPolicy: hasSupersedingPolicy,
+                hasMissingAccess: hasMissingAccess,
                 showDropdown: this.openDropdownId === policy.Id
             };
         });
@@ -331,20 +367,15 @@ export default class Ri_customCancellationTable extends LightningElement {
         const policyId = event.currentTarget.dataset.id;
         const policy = this.policies.find(p => p.Id === policyId);
         
-        // Check if policy has a superseding policy and it's not a CCV (shell) policy
         if (policy && policy.VRNA__Superseded_By__c) {
-            const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-            if (!isCCV) {
-                // Open drawer with superseding policy
-                this.supersededPolicyId = policy.VRNA__Superseded_By__c;
-                return;
-            }
+            // Open drawer with superseded policy ID - drawer will detect access errors
+            this.supersededPolicyId = policy.VRNA__Superseded_By__c;
+        } else {
+            // If no superseded policy, dispatch the event as before
+            this.dispatchEvent(new CustomEvent('actionclick', {
+                detail: { policyId }
+            }));
         }
-        
-        // If no valid superseding policy, dispatch the event as before
-        this.dispatchEvent(new CustomEvent('actionclick', {
-            detail: { policyId }
-        }));
     }
 
     handleCloseDrawer() {
@@ -387,6 +418,123 @@ export default class Ri_customCancellationTable extends LightningElement {
         this.dispatchEvent(new CustomEvent('pagenavigate', {
             detail: { pageNumber: this.pageNumber }
         }));
+    }
+
+    /**
+     * @description Handle column header click for sorting
+     * @param {Event} event - Click event from column header
+     */
+    handleSort(event) {
+        const column = event.currentTarget.dataset.column;
+        
+        // Only handle sortable columns
+        if (!this.sortableColumns.has(column)) {
+            return;
+        }
+
+        // Toggle direction if same column, otherwise default to ASC
+        if (this.sortedBy === column) {
+            this.sortDirection = this.sortDirection === 'ASC' ? 'DESC' : 'ASC';
+        } else {
+            this.sortedBy = column;
+            this.sortDirection = 'ASC';
+        }
+
+        // Map UI field to database field
+        const dbField = this.fieldMapping[column] || column;
+
+        // Dispatch sortchange event to parent
+        this.dispatchEvent(new CustomEvent('sortchange', {
+            detail: {
+                sortBy: dbField,
+                sortDirection: this.sortDirection,
+                sortFields: dbField
+            }
+        }));
+    }
+
+    // Getters for template - header cell classes
+    get policyTypeHeaderClass() {
+        return this.sortableColumns.has('policyType') ? 'header-cell checkbox-cell sortable' : 'header-cell checkbox-cell';
+    }
+
+    get policyNumberHeaderClass() {
+        return this.sortableColumns.has('policyNumber') ? 'header-cell policy-number-cell sortable' : 'header-cell policy-number-cell';
+    }
+
+    get statusHeaderClass() {
+        return this.sortableColumns.has('status') ? 'header-cell status-cell sortable' : 'header-cell status-cell';
+    }
+
+    get cancellationDateHeaderClass() {
+        return this.sortableColumns.has('cancellationDate') ? 'header-cell cancellation-cell sortable' : 'header-cell cancellation-cell';
+    }
+
+    get premiumHeaderClass() {
+        return this.sortableColumns.has('cancelledPremium') ? 'header-cell premium-cell sortable' : 'header-cell premium-cell';
+    }
+
+    get producerHeaderClass() {
+        return this.sortableColumns.has('producer') ? 'header-cell producer-cell sortable' : 'header-cell producer-cell';
+    }
+
+    // Getters for sort icons visibility
+    get showPolicyTypeSortIcon() {
+        return this.sortableColumns.has('policyType');
+    }
+
+    get showPolicyNumberSortIcon() {
+        return this.sortableColumns.has('policyNumber');
+    }
+
+    get showStatusSortIcon() {
+        return this.sortableColumns.has('status');
+    }
+
+    get showCancellationDateSortIcon() {
+        return this.sortableColumns.has('cancellationDate');
+    }
+
+    get showPremiumSortIcon() {
+        return this.sortableColumns.has('cancelledPremium');
+    }
+
+    get showProducerSortIcon() {
+        return this.sortableColumns.has('producer');
+    }
+
+    // Sort direction getters for each column
+    get policyTypeSortDirection() {
+        return this.sortedBy === 'policyType' ? this.sortDirection : 'NONE';
+    }
+
+    get policyNumberSortDirection() {
+        return this.sortedBy === 'policyNumber' ? this.sortDirection : 'NONE';
+    }
+
+    get statusSortDirection() {
+        return this.sortedBy === 'status' ? this.sortDirection : 'NONE';
+    }
+
+    get cancellationDateSortDirection() {
+        return this.sortedBy === 'cancellationDate' ? this.sortDirection : 'NONE';
+    }
+
+    get premiumSortDirection() {
+        return this.sortedBy === 'cancelledPremium' ? this.sortDirection : 'NONE';
+    }
+
+    get producerSortDirection() {
+        return this.sortedBy === 'producer' ? this.sortDirection : 'NONE';
+    }
+
+    /**
+     * @description Public API to reset sort state
+     */
+    @api
+    resetSortState() {
+        this.sortedBy = '';
+        this.sortDirection = 'ASC';
     }
 }
 

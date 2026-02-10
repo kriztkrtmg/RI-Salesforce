@@ -108,7 +108,7 @@ public with sharing class RI_ActivityTimelineController {
                     Owner.Name,
                     Owner.Id
                 FROM Task
-                WHERE WhatId IN :policyIds
+                WHERE WhatId IN :policyIds AND (NOT Subject LIKE 'Email: %')
                 ORDER BY ActivityDate DESC
             ];
             // Process Tasks
@@ -170,7 +170,17 @@ public with sharing class RI_ActivityTimelineController {
         // Get Emails
         if (Schema.sObjectType.EmailMessage.isAccessible()) {
             List<EmailMessage> emails = [
-                SELECT Id, Subject, TextBody, MessageDate, Status, FromName, ToAddress, FromAddress, RelatedToId
+                SELECT
+                    Id,
+                    Subject,
+                    TextBody,
+                    MessageDate,
+                    Status,
+                    FromName,
+                    ToAddress,
+                    FromAddress,
+                    RelatedToId,
+                    IsOpened
                 FROM EmailMessage
                 WHERE RelatedToId IN :policyIds
                 ORDER BY MessageDate DESC

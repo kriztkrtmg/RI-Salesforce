@@ -1,0 +1,106 @@
+/* Content wrapper - controls width for auto-sized modal */
+.consent-modal-content {
+    width: 480px;
+    max-width: 90vw;
+}
+
+/* Modal Header */
+.modal-header {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e5e5e5;
+    margin-bottom: 1rem;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #080707;
+    margin: 0;
+}
+
+/* Modal Body */
+.modal-body {
+    padding: 0.5rem 0;
+}
+
+.consent-message {
+    font-size: 0.9375rem;
+    font-style: italic;
+    color: #444;
+    margin-bottom: 1rem;
+    text-align: left;
+}
+
+/* Consent Statements */
+.consent-statements {
+    background-color: #f7f9fb;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.statement-list {
+    padding-left: 2.75rem; /* controls indentation */
+    margin: 0;
+}
+
+.statement-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    font-size: 0.875rem;
+    color: #333;
+    line-height: 1.5;
+}
+
+.statement-item:not(:last-child) {
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.check-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    --sds-c-icon-color-foreground-default: #2e844a;
+}
+
+/* Consent Checkbox */
+.consent-checkbox {
+    padding: 1rem;
+    background-color: #fffbeb;
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+}
+
+.help-text {
+    font-size: 0.75rem;
+    color: #666;
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+}
+
+/* Modal Footer */
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e5e5;
+    margin-top: 1rem;
+}
+
+.statement-list li {
+    font-size: 0.875rem;
+    color: #333;
+    line-height: 1.5;
+    padding: 0.5rem 0;
+}
+
+.statement-list li:not(:last-child) {
+    border-bottom: 1px solid #e8e8e8;
+}
+
+/* 🔑 This is the magic */
+.statement-list li::marker {
+    content: "✅ " counter(list-item) ". ";
+}

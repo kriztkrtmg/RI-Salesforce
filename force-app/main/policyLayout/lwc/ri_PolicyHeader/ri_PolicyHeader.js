@@ -6,9 +6,12 @@ import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import CHANGE_REQUEST_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
+import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
+import POLICY_RECORD_TYPE_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordTypeId';
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
 import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
 import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
 import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
@@ -32,6 +35,7 @@ import BILLING_FREQUENCY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Bi
 import NEXT_X_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Next_X_Date__c';
 import TARGET_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Target_Premium__c';
 import CANCELLATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Cancellation_Date__c';
+import QUOTERUSH_LEADID_FIELD from '@salesforce/schema/VRNA__Policy__c.QuoteRush_LeadId__c';
 
 // Account fields
 import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
@@ -71,6 +75,7 @@ const POLICY_FIELDS = [
     NEXT_X_DATE_FIELD,
     TARGET_PREMIUM_FIELD,
     CANCELLATION_DATE_FIELD,
+    QUOTERUSH_LEADID_FIELD,
     'VRNA__Policy__c.VRNA__Annualized_Premium__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
@@ -103,6 +108,7 @@ const STATUS = {
 const PROSPECTIVE_QUOTING_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL];
 const PROSPECTIVE_WON_LOST_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
 const REMARKET_WON_LOST_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
+const REMARKET_QUOTING_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL];
 const CANCELLATION_STATUSES = [STATUS.CANCELLED, STATUS.FLAT_CANCELLED, STATUS.PENDING_CANCELLATION];
 const VALID_ACTIVE_STATUSES = new Set([STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN, STATUS.PENDING_CANCELLATION, STATUS.NON_RENEWED]);
 
@@ -161,6 +167,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isSetXDateModalOpen = false;
     isSetXDateLoading = false;
     nextXDateValue = null;
+    isChangeRecordTypeModalOpen = false;
+    isChangeRecordTypeLoading = false;
+    selectedRecordTypeId = null;
+    policyRecordTypes = [];
 
     changeRequestRecordTypeIds = { pl: null, cl: null };
 
@@ -242,6 +252,29 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             }
         } else if (error) {
             console.error('Error loading Change Request object info:', error);
+        }
+    }
+
+    @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
+    wiredPolicyObjectInfo({ error, data }) {
+        if (data) {
+            const recordTypes = data.recordTypeInfos;
+            const availableTypes = [];
+            for (const recordTypeId in recordTypes) {
+                const recordType = recordTypes[recordTypeId];
+                // Exclude Master record type and only include available record types
+                if (recordType.available && !recordType.master) {
+                    availableTypes.push({
+                        label: recordType.name,
+                        value: recordTypeId
+                    });
+                }
+            }
+            // Sort alphabetically by label for consistent display
+            this.policyRecordTypes = availableTypes.sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error loading Policy object info:', error);
+            this.policyRecordTypes = [];
         }
     }
 
@@ -449,7 +482,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== CORE GETTERS ====================
     get policyType() {
-        const basePolicyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || 'Homeowners';
+        const basePolicyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || '';
         const riskAddressStreet = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Risk_Address__Street__s');
         if (riskAddressStreet?.trim()) {
             return `${basePolicyType} - ${riskAddressStreet.trim()}`;
@@ -470,7 +503,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get status() {
-        return getFieldValue(this.policyRecord, STATUS_FIELD) || STATUS.PRE_QUAL;
+        return getFieldValue(this.policyRecord, STATUS_FIELD) || '';
     }
 
     get statusTag() {
@@ -537,27 +570,41 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== ACCOUNT GETTERS ====================
     get accountName() {
-        return this.getAccountFieldValue('Name') || 'Andrew Gilbert';
+        return this.getAccountFieldValue('Name') || '';
     }
 
     get accountOwner() {
-        return this.getNestedAccountFieldValue('Owner', 'Name') || 'Mark Tawin';
+        return this.getNestedAccountFieldValue('Owner', 'Name') || '';
     }
 
     get ownerInitials() {
+        if (!this.accountOwner) return '';
         return this.accountOwner.split(' ').map(n => n[0]).join('');
     }
 
     get tier() {
-        return this.getAccountFieldValue('Customer_Tier__c') || 'Silver';
+        return this.getAccountFieldValue('Customer_Tier__c') || '';
     }
 
     get recordType() {
-        return this.policyRecord?.fields?.RecordType?.value?.fields?.Name?.value || 'Prospective PL';
+        return this.policyRecord?.fields?.RecordType?.value?.fields?.Name?.value || '';
+    }
+
+    get currentRecordTypeId() {
+        return this.policyRecord?.fields?.RecordTypeId?.value || null;
+    }
+
+    get recordTypeOptions() {
+        // Filter out the current record type from the options
+        return this.policyRecordTypes.filter(rt => rt.value !== this.currentRecordTypeId);
+    }
+
+    get hasRecordTypeOptions() {
+        return this.recordTypeOptions.length > 0;
     }
 
     get leadSource() {
-        return this.getAccountFieldValue('VRNA__Referral_Source__c') || 'Manual';
+        return this.getAccountFieldValue('VRNA__Referral_Source__c') || '';
     }
 
     get isReferralPartner() {
@@ -565,7 +612,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get partnerName() {
-        return this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Partner__r?.value?.fields?.Name?.value || 'Referral Partner';
+        return this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Partner__r?.value?.fields?.Name?.value || '';
     }
 
     get partnerId() {
@@ -644,7 +691,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     get accountCreationDate() {
         if (!this.isProspective) return '';
         const createdDate = this.getAccountFieldValue('CreatedDate');
-        return formatDate(createdDate);
+        if (!createdDate) return '';
+        const dateOnly = createdDate.split('T')[0];
+        return formatDate(dateOnly);
     }
 
     get showAccountCreationDate() {
@@ -1035,7 +1084,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== REMARKET BUTTON VISIBILITY ====================
     get showQuoteAssistPrimary() {
-        return this.isRemarket && this.hasStatus([STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
+        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
+    }
+
+    get showStartQuotingRemarketPrimary() {
+        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
     }
 
     get showCarrierLogin() {
@@ -1092,7 +1145,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showStartQuotingRemarketDropdown() {
-        return this.isRemarket && this.hasStatus([STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
+        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
     }
 
     // ==================== DROPDOWN VISIBILITY ====================
@@ -1132,11 +1185,28 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get showSyncQuoteRush() {
-        return false;
+        // Visibility conditions:
+        // 1. Record Type is Prospective or Remarket
+        // 2. Policy Issuing State = "FL"
+        // 3. User has custom permission "RNG_Quoterush_Visibility"
+        // 4. Policy Type is one of: "Homeowners", "Renters", "Condominium", "Dwelling Fire", or "Flood"
+        // 5. Has a valid QuoteRush Lead ID
+        const issuingState = getFieldValue(this.policyRecord, POLICY_ISSUING_STATE_FIELD);
+        const policyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD);
+        const quoteRushLeadId = getFieldValue(this.policyRecord, QUOTERUSH_LEADID_FIELD);
+        
+        const validPolicyTypes = ['Homeowners', 'Renters', 'Condominium', 'Dwelling Fire', 'Flood'];
+        const isProspectiveOrRemarket = this.isProspective || this.isRemarket;
+        
+        return hasQuoterushVisibility && 
+               isProspectiveOrRemarket && 
+               issuingState === 'FL' && 
+               validPolicyTypes.includes(policyType) &&
+               !!quoteRushLeadId;
     }
 
     get showChangeRecordType() {
-        return false;
+        return hasChangeRecordTypePermission;
     }
 
     get showDelete() {
@@ -1166,8 +1236,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         } else if (this.isWritten) {
             return this.writtenPrimaryButton;
         } else if (this.isRemarket) {
-            if (this.hasStatus([STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL])) {
-                return 'Quote Assist';
+            if (this.hasStatus(REMARKET_QUOTING_STATUSES)) {
+                return 'Start Quoting';
             }
             if (this.status === STATUS.PENDING) {
                 if (this.showRequestDocument) return 'Request Document';
@@ -1187,7 +1257,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get startQuotingClass() {
+        // If Sync QuoteRush is visible, it takes priority as dark, so Start Quoting is lighter
+        if (this.showSyncQuoteRush) {
+            return 'btn-primary';
+        }
         return this.primaryButton === 'Start Quoting' ? 'btn-primary-dark' : 'btn-primary';
+    }
+
+    get syncQuoteRushClass() {
+        return 'btn-primary-dark';
     }
 
     get sendProposalClass() {
@@ -1591,19 +1669,64 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleSyncQuoteRush() {
         this.isDropdownOpen = false;
-        this.invokeQuickAction('Sync_with_QuoteRush');
+        // Call the embedded ri_SyncQuoteRushLead component's invoke method
+        const syncComponent = this.template.querySelector('c-ri_-sync-quote-rush-lead');
+        if (syncComponent) {
+            syncComponent.invoke();
+        }
     }
 
     handleChangeRecordType() {
         this.isDropdownOpen = false;
-        this[NavigationMixin.Navigate]({
-            type: 'standard__recordPage',
-            attributes: {
-                recordId: this.recordId,
-                objectApiName: 'VRNA__Policy__c',
-                actionName: 'view'
-            }
-        });
+        this.selectedRecordTypeId = null;
+        this.isChangeRecordTypeModalOpen = true;
+    }
+
+    handleCloseChangeRecordTypeModal() {
+        if (this.isChangeRecordTypeLoading) return;
+        this.isChangeRecordTypeModalOpen = false;
+        this.selectedRecordTypeId = null;
+    }
+
+    handleRecordTypeChange(event) {
+        this.selectedRecordTypeId = event.detail.value;
+    }
+
+    async handleSaveRecordType() {
+        if (!this.selectedRecordTypeId) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: 'Please select a record type.',
+                variant: 'error'
+            }));
+            return;
+        }
+
+        this.isChangeRecordTypeLoading = true;
+        try {
+            await updateRecord({
+                fields: {
+                    Id: this.recordId,
+                    [POLICY_RECORD_TYPE_ID_FIELD.fieldApiName]: this.selectedRecordTypeId
+                }
+            });
+            this.isChangeRecordTypeModalOpen = false;
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'Record type changed successfully.',
+                variant: 'success'
+            }));
+            // Refresh the page to load the correct layout for the new record type
+            window.location.reload();
+        } catch (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: error.body?.message || 'Failed to change record type.',
+                variant: 'error'
+            }));
+        } finally {
+            this.isChangeRecordTypeLoading = false;
+        }
     }
 
     handleDelete() {

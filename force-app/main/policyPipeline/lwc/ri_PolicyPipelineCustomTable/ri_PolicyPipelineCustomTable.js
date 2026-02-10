@@ -19,6 +19,32 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     @track policyIdForDrawer = null;
     @track showPolicyDrawer = false;
 
+    // Sorting state
+    @track sortedBy = '';
+    @track sortDirection = 'DESC';
+
+    // Field mapping from UI column names to database field names
+    fieldMapping = {
+        'policyName': 'VRNA__Policy_Type__c',
+        'accountName': 'VRNA__Account__r.Name',
+        'status': 'VRNA__Status__c',
+        'addedDate': 'CreatedDate',
+        'source': 'ReferralSource',
+        'targetPremium': 'VRNA__Target_Premium__c',
+        'effectiveDate': 'VRNA__Effective_Date__c',
+        'producer': 'VRNA__Primary_Producer__r.Name',
+        'accountManager': 'VRNA__Account_Manager__r.Name'
+    };
+
+    // Sortable columns configuration
+    sortableColumns = new Set([
+        'policyName',
+        'addedDate',
+        'targetPremium',
+        'effectiveDate',
+        'producer'
+    ]);
+
     get hasPolicies() {
         return this.policies && this.policies.length > 0;
     }
@@ -347,5 +373,122 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     @api
     resetSelection() {
         this.clearSelection();
+    }
+
+    /**
+     * @description Handle column header click for sorting
+     * @param {Event} event - Click event from column header
+     */
+    handleSort(event) {
+        const column = event.currentTarget.dataset.column;
+        
+        // Only handle sortable columns
+        if (!this.sortableColumns.has(column)) {
+            return;
+        }
+
+        // Toggle direction if same column, otherwise default to DESC for this pipeline
+        if (this.sortedBy === column) {
+            this.sortDirection = this.sortDirection === 'ASC' ? 'DESC' : 'ASC';
+        } else {
+            this.sortedBy = column;
+            this.sortDirection = 'DESC';
+        }
+
+        // Map UI field to database field
+        const dbField = this.fieldMapping[column] || column;
+
+        // Dispatch sortchange event to parent
+        this.dispatchEvent(new CustomEvent('sortchange', {
+            detail: {
+                sortBy: dbField,
+                sortDirection: this.sortDirection,
+                sortFields: dbField
+            }
+        }));
+    }
+
+    // Getters for template - header cell classes
+    get policyNameHeaderClass() {
+        return this.sortableColumns.has('policyName') ? 'header-cell checkbox-cell sortable' : 'header-cell checkbox-cell';
+    }
+
+    get statusHeaderClass() {
+        return this.sortableColumns.has('status') ? 'header-cell status-cell sortable' : 'header-cell status-cell';
+    }
+
+    get addedDateHeaderClass() {
+        return this.sortableColumns.has('addedDate') ? 'header-cell added-date-source-cell sortable' : 'header-cell added-date-source-cell';
+    }
+
+    get premiumHeaderClass() {
+        return this.sortableColumns.has('targetPremium') ? 'header-cell premium-cell sortable' : 'header-cell premium-cell';
+    }
+
+    get effectiveDateHeaderClass() {
+        return this.sortableColumns.has('effectiveDate') ? 'header-cell effective-date-cell sortable' : 'header-cell effective-date-cell';
+    }
+
+    get producerHeaderClass() {
+        return this.sortableColumns.has('producer') ? 'header-cell producer-cell sortable' : 'header-cell producer-cell';
+    }
+
+    // Getters for sort icons visibility
+    get showPolicyNameSortIcon() {
+        return this.sortableColumns.has('policyName');
+    }
+
+    get showStatusSortIcon() {
+        return this.sortableColumns.has('status');
+    }
+
+    get showAddedDateSortIcon() {
+        return this.sortableColumns.has('addedDate');
+    }
+
+    get showPremiumSortIcon() {
+        return this.sortableColumns.has('targetPremium');
+    }
+
+    get showEffectiveDateSortIcon() {
+        return this.sortableColumns.has('effectiveDate');
+    }
+
+    get showProducerSortIcon() {
+        return this.sortableColumns.has('producer');
+    }
+
+    // Sort direction getters for each column
+    get policyNameSortDirection() {
+        return this.sortedBy === 'policyName' ? this.sortDirection : 'NONE';
+    }
+
+    get statusSortDirection() {
+        return this.sortedBy === 'status' ? this.sortDirection : 'NONE';
+    }
+
+    get addedDateSortDirection() {
+        return this.sortedBy === 'addedDate' ? this.sortDirection : 'NONE';
+    }
+
+    get premiumSortDirection() {
+        return this.sortedBy === 'targetPremium' ? this.sortDirection : 'NONE';
+    }
+
+    get effectiveDateSortDirection() {
+        return this.sortedBy === 'effectiveDate' ? this.sortDirection : 'NONE';
+    }
+
+    get producerSortDirection() {
+        return this.sortedBy === 'producer' ? this.sortDirection : 'NONE';
+    }
+
+    /**
+     * @description Public API to reset sort state
+     */
+    @api
+    resetSortState() {
+        this.sortedBy = '';
+        this.sortDirection = 'DESC';
     }
 }

@@ -16,6 +16,7 @@ import VRNA__BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA
 import BILLING_COMPANY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__r.Name';
 import getPolicyDetails from '@salesforce/apex/RI_RenewPolicyController.getPolicyDetails';
 import updatePolicyToWrittenSold from '@salesforce/apex/RI_RenewPolicyController.updatePolicyToWrittenSold';
+import hasBillingRecord from '@salesforce/apex/RI_QuickSubmissionService.hasBillingRecord';
 
 export default class RiRenewPolicy extends LightningElement {
     @api rowId;
@@ -53,6 +54,12 @@ export default class RiRenewPolicy extends LightningElement {
     @track billingCompanyName = ''; // Store Billing Company name for display
     @track selectedNaicsData = null; // Store selected NAICS data
     @track existingNaicsData = null; // Store existing NAICS data from account
+    
+    // Binding Consent Modal
+    @track showConsentModal = false;
+    @track pendingSaveData = null; // Store save data while waiting for consent
+    @track policyHasBilling = false; // Track if policy has billing record
+    @track consentConfirmed = false; // Track if user clicked "I Agree"
     
     // Wire to get policy record updates (for agency code, UW contact, billing company, and billed via broker changes from ri_AgencyCodeInput)
     @wire(getRecord, { 
@@ -256,8 +263,10 @@ export default class RiRenewPolicy extends LightningElement {
     }
 
     // Computed property to check if agency billing warning should be shown
+    // Only show warning when billing type is Agency, frequency is Annual, AND no billing record exists yet
+    // If billing already exists, user will see the consent popup instead and can proceed to Written (Sold)
     get showAgencyBillingWarning() {
-        return this.formData.billingType === 'Agency' && this.formData.billingFrequency === 'Annual';
+        return !this.policyHasBilling && this.formData.billingType === 'Agency' && this.formData.billingFrequency === 'Annual';
     }
 
     // Computed property for agency billing warning message
@@ -390,6 +399,9 @@ export default class RiRenewPolicy extends LightningElement {
                 } else {
                     this.existingNaicsData = null;
                 }
+                
+                // Check if policy has billing record
+                await this.checkPolicyHasBilling();
                 
                 this.hasLoaded = true;
             } else {
@@ -762,12 +774,40 @@ export default class RiRenewPolicy extends LightningElement {
         }, 100);
     }
 
+    // Check if binding consent is required (Agency + Annual billing + billing record exists)
+    // Consent popup only makes sense when billing is already created
+    // If billing doesn't exist, policy goes to Pending status with a warning message
+    get requiresBindingConsent() {
+        return this.policyHasBilling && 
+               this.formData.billingType === 'Agency' && 
+               this.formData.billingFrequency === 'Annual';
+    }
+
+    /**
+     * Check if the current policy has a billing record
+     */
+    async checkPolicyHasBilling() {
+        try {
+            this.policyHasBilling = await hasBillingRecord({ policyId: this.rowId });
+        } catch (error) {
+            console.error('Error checking billing record:', error);
+            this.policyHasBilling = false;
+        }
+    }
+
     async handleSave() {
         // Clear any previous submission errors
         this.submitError = '';
 
         if (!this.validateForm()) {
             this.submitError = 'Please correct the validation errors before submitting.';
+            return;
+        }
+
+        // Check if binding consent is required and not yet confirmed
+        if (this.requiresBindingConsent && !this.consentConfirmed) {
+            // Store the save request and show consent modal
+            this.showConsentModal = true;
             return;
         }
 
@@ -808,6 +848,9 @@ export default class RiRenewPolicy extends LightningElement {
                 uwContactId: this.formData.uwContactId || '',
                 billedViaBroker: this.formData.billedViaBroker || false,
 
+                // Binding Consent (set when user clicked "I Agree" in consent modal)
+                bindingConsentProvided: this.consentConfirmed,
+
                 // Status
                 status: finalStatus
             };
@@ -835,6 +878,8 @@ export default class RiRenewPolicy extends LightningElement {
             } else {
                 this.submitError = 'Failed to update policy. Please try again.';
                 console.error('Save failed: No result returned');
+                // Reset consent flag so user has to confirm again on next attempt
+                this.consentConfirmed = false;
                 // Scroll to the error element
                 this.scrollToSubmitError();
             }
@@ -851,6 +896,8 @@ export default class RiRenewPolicy extends LightningElement {
             }
 
             this.submitError = errorMessage;
+            // Reset consent flag so user has to confirm again on next attempt
+            this.consentConfirmed = false;
             // Scroll to the error element
             this.scrollToSubmitError();
         } finally {
@@ -951,5 +998,21 @@ export default class RiRenewPolicy extends LightningElement {
         if (this.errors.naicsCode) {
             delete this.errors.naicsCode;
         }
+    }
+
+    // Binding Consent Modal Handlers
+    handleConsentConfirmed(event) {
+        // User confirmed consent, set flag and proceed with save
+        this.consentConfirmed = true;
+        this.showConsentModal = false;
+        // Call handleSave again - this time it will proceed since consentConfirmed is true
+        this.handleSave();
+    }
+
+    handleConsentCancelled() {
+        // User cancelled consent, close modal and don't proceed
+        this.consentConfirmed = false;
+        this.showConsentModal = false;
+        this.isSaving = false;
     }
 }
