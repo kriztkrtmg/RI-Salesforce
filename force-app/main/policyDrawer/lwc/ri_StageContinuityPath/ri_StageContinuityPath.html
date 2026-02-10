@@ -1,9 +1,24 @@
 <template>
     <div class="stage-continuity-container">
+        <!-- Loading Overlay -->
+        <template lwc:if={isLoading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Loading..." size="small"></lightning-spinner>
+            </div>
+        </template>
+
         <!-- Arrow Stepper -->
         <div class="progress-container">
             <template for:each={stages} for:item="stage">
-                <div key={stage.value} class={stage.stepClass} title={stage.label}>
+                <div 
+                    key={stage.value} 
+                    class={stage.stepClass} 
+                    title={stage.label}
+                    data-stage={stage.value}
+                    onclick={handleStageClick}
+                    role="button"
+                    tabindex="0"
+                    aria-label={stage.label}>
                     {stage.displayLabel}
                 </div>
             </template>
@@ -12,7 +27,7 @@
         <!-- Stage Details -->
         <div class="stage-details">
             <div class="stage-title">Stage: {currentStageLabel}</div>
-            <template if:true={hasDaysInStage}>
+            <template lwc:if={hasDaysInStage}>
                 <div class="stage-duration">
                     <svg class="clock-icon" width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="currentColor"/>
@@ -22,4 +37,67 @@
             </template>
         </div>
     </div>
+
+    <!-- Confirmation Modal -->
+    <template lwc:if={isConfirmModalOpen}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_small">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button 
+                        class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" 
+                        onclick={handleConfirmCancel}>
+                        <lightning-icon 
+                            icon-name="utility:close" 
+                            alternative-text="Close"
+                            size="small">
+                        </lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">Confirm Stage Change</h2>
+                </header>
+                
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="confirm-content">
+                        <lightning-icon 
+                            icon-name="utility:warning" 
+                            variant="warning"
+                            size="medium"
+                            class="slds-m-right_small">
+                        </lightning-icon>
+                        <p class="confirm-message">{confirmationMessage}</p>
+                    </div>
+                    
+                    <div class="stage-change-summary slds-m-top_medium">
+                        <div class="stage-from">
+                            <span class="summary-label">Current Stage:</span>
+                            <span class="summary-value">{currentStageLabel}</span>
+                        </div>
+                        <lightning-icon 
+                            icon-name="utility:forward" 
+                            size="small"
+                            class="arrow-icon">
+                        </lightning-icon>
+                        <div class="stage-to">
+                            <span class="summary-label">New Stage:</span>
+                            <span class="summary-value">{selectedStageLabel}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <footer class="slds-modal__footer">
+                    <lightning-button 
+                        variant="neutral" 
+                        label="Cancel" 
+                        onclick={handleConfirmCancel}>
+                    </lightning-button>
+                    <lightning-button 
+                        variant="brand" 
+                        label="Confirm" 
+                        onclick={handleConfirmProceed}
+                        class="slds-m-left_x-small">
+                    </lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
 </template>
