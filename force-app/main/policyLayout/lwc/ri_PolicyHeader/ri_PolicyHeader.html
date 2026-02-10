@@ -626,7 +626,7 @@
     </c-popup-modal>
 
     <!-- Update Follow Up Modal -->
-    <c-popup-modal is-open={isUpdateFollowUpModalOpen} onclosemodal={handleCloseUpdateFollowUpModal} size="xlarge">
+    <c-popup-modal is-open={isUpdateFollowUpModalOpen} onclosemodal={handleCloseUpdateFollowUpModal} size="large">
         <div class="slds-p-around_medium">
             <c-ri-_-policy-update-follow-up
                 selected-policies={followUpPolicyData}
@@ -635,6 +635,32 @@
             </c-ri-_-policy-update-follow-up>
         </div>
     </c-popup-modal>
+
+    <!-- E-Sign Modal -->
+    <template lwc:if={isEsignModalOpen}>
+        <c-popup-modal is-open={isEsignModalOpen} onclosemodal={handleCloseEsignModal} size="large">
+            <c-ri-_-docu-seal-template-builder
+                record-id={recordId}
+                object-api-name="VRNA__Policy__c"
+                folder-name="OneTime"
+                onesignrequested={handleEsignCompleted}>
+            </c-ri-_-docu-seal-template-builder>
+        </c-popup-modal>
+    </template>
+
+    <!-- Waiver Modal -->
+    <template lwc:if={isWaiverModalOpen}>
+        <c-popup-modal is-open={isWaiverModalOpen} onclosemodal={handleCloseWaiverModal} size="large">
+            <c-ri-_-docu-seal-submission-handler
+                record-id={recordId}
+                object-api-name="VRNA__Policy__c"
+                folder-name="Waivers"
+                widget-title="Create an E-Sign Submission"
+                widget-icon="custom:custom55"
+                onwaiverrequested={handleWaiverCompleted}>
+            </c-ri-_-docu-seal-submission-handler>
+        </c-popup-modal>
+    </template>
 
     <template lwc:if={showSyncQuoteRush}>
         <c-ri_-sync-quote-rush-lead record-id={recordId}></c-ri_-sync-quote-rush-lead>

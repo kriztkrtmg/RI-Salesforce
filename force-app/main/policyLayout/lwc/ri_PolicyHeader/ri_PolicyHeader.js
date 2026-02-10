@@ -181,6 +181,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     addOpportunityFlowInputVariables = [];
     isUpdateFollowUpModalOpen = false;
     followUpLoading = false;
+    isEsignModalOpen = false;
+    isWaiverModalOpen = false;
 
     changeRequestRecordTypeIds = { pl: null, cl: null };
 
@@ -1801,6 +1803,78 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleCloseUpdateFollowUpModal() {
         this.isUpdateFollowUpModalOpen = false;
+    }
+
+    handleRequestEsign() {
+        this.isDropdownOpen = false;
+        this.isEsignModalOpen = true;
+    }
+
+    handleEsignCompleted(event) {
+        const { success, error } = event.detail || {};
+
+        // Close inner modal if available
+        const eSignComponent = this.template.querySelector('c-ri-_-docu-seal-template-builder');
+        if (eSignComponent && typeof eSignComponent.closeModal === 'function') {
+            eSignComponent.closeModal();
+        }
+
+        this.isEsignModalOpen = false;
+
+        if (success) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'E-sign request sent successfully.',
+                variant: 'success'
+            }));
+            this.refreshData();
+        } else if (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: `E-sign request failed: ${error}`,
+                variant: 'error'
+            }));
+        }
+    }
+
+    handleCloseEsignModal() {
+        this.isEsignModalOpen = false;
+    }
+
+    handleRequestWaiver() {
+        this.isDropdownOpen = false;
+        this.isWaiverModalOpen = true;
+    }
+
+    handleWaiverCompleted(event) {
+        const { success, error } = event.detail || {};
+
+        // Stop inner component loading
+        const waiverComponent = this.template.querySelector('c-ri-_-docu-seal-submission-handler');
+        if (waiverComponent && typeof waiverComponent.stopLoading === 'function') {
+            waiverComponent.stopLoading();
+        }
+
+        this.isWaiverModalOpen = false;
+
+        if (success) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'Waiver request sent successfully.',
+                variant: 'success'
+            }));
+            this.refreshData();
+        } else if (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: `Waiver request failed: ${error}`,
+                variant: 'error'
+            }));
+        }
+    }
+
+    handleCloseWaiverModal() {
+        this.isWaiverModalOpen = false;
     }
 
     handlePolicySubmissionRequest() {
