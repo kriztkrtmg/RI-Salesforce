@@ -2471,6 +2471,9 @@ export default class Ri_documentManager extends LightningElement {
                 // Success message is already shown by the document request page component
                 this.isLoading = false;
                 this.showRequestModal = false;
+                
+                // Clear the item selection after successful document request
+                this.selectedDocumentIds = [];
             }, 0);
         } catch (error) {
             console.error('Error refreshing document items:', error);
