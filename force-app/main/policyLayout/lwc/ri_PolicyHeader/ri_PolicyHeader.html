@@ -342,9 +342,11 @@
                     <div class="detail-label">Lead Source</div>
                     <div class="detail-value">
                         <template lwc:if={isReferralPartner}>
-                            Partner:
-                            <a href={partnerUrl} target="_blank" class="partner-link">{partnerName}</a>
-                        </template>
+                            <span>Partner:&nbsp;<a href={partnerUrl} target="_blank" class="partner-link">{partnerName}</a></span> 
+                         </template>
+                         <template lwc:elseif={isCustomerReferral}>
+                            <span>Customer:&nbsp;<a href={customerUrl} target="_blank" class="partner-link">{customerName}</a></span> 
+                         </template>
                         <template lwc:else>{leadSource}</template>
                     </div>
                 </div>
