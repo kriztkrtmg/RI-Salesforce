@@ -183,6 +183,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     followUpLoading = false;
     isEsignModalOpen = false;
     isWaiverModalOpen = false;
+    isMortgageEmailModalOpen = false;
 
     changeRequestRecordTypeIds = { pl: null, cl: null };
 
@@ -1875,6 +1876,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleCloseWaiverModal() {
         this.isWaiverModalOpen = false;
+    }
+
+    handleSendDecPageAndInvoiceToMortgagee() {
+        this.isDropdownOpen = false;
+        this.isMortgageEmailModalOpen = true;
+    }
+
+    handleCloseMortgageEmailModal() {
+        this.isMortgageEmailModalOpen = false;
     }
 
     handlePolicySubmissionRequest() {

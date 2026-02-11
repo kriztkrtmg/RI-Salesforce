@@ -419,6 +419,18 @@
         </div>
     </c-popup-modal>
 
+    <!-- Mortgage Email Modal (Dec Page & Invoice to Mortgagee) -->
+    <c-popup-modal is-open={isMortgageEmailModalOpen} onclosemodal={handleCloseMortgageEmailModal} size="large">
+        <div class="slds-p-around_medium">
+            <c-ri_-send-email
+                record-id={recordId}
+                embedded-mode="true"
+                default-folder-name="Mortgage Email Template"
+                oncloseparentmodal={handleCloseMortgageEmailModal}>
+            </c-ri_-send-email>
+        </div>
+    </c-popup-modal>
+
     <!-- Explore Markets Modal -->
     <c-popup-modal is-open={isExploreMarketsModalOpen} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
         <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
