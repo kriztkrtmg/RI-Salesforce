@@ -176,14 +176,21 @@ public with sharing class RI_PolicyPipelineQueryService {
 
         queryStr += buildRecordTypeCondition(filteredStatuses);
 
-        // Execute the query
-        Integer count = Database.countQuery(queryStr);
+        // Execute the query with 50k fallback
+        Integer count;
+        try {
+            count = Database.countQuery(queryStr);
+        } catch (QueryException e) {
+            // Handle case where count exceeds 50,000 records
+            count = 50000;
+        }
 
         return count;
     }
 
     /**
      * @description Builds conditions for recently sold policies
+     * Shows all Active NB policies regardless of creation date
      * @return String Conditions for recently sold policies
      */
     private static String buildRecentlySoldConditions() {
@@ -196,9 +203,7 @@ public with sharing class RI_PolicyPipelineQueryService {
 
         return 'RecordType.DeveloperName IN ' +
             recordTypesInClause +
-            ' AND VRNA__Agency_Business_Type__c = \'New Business\'' +
-            ' AND VRNA__Effective_Date__c <= TODAY' +
-            ' AND VRNA__Effective_Date__c >= LAST_N_DAYS:30';
+            ' AND VRNA__Agency_Business_Type__c = \'New Business\'';
     }
 
     /**
@@ -240,16 +245,25 @@ public with sharing class RI_PolicyPipelineQueryService {
             commonFilters +
             buildRecordTypeCondition(filteredStatuses);
 
-        AggregateResult totalOppResult = Database.query(totalOpportunitiesQuery);
-        Integer totalOpportunities = (Integer) totalOppResult.get('totalOpportunities');
-        if (totalOpportunities == null) {
-            totalOpportunities = 0;
+        Integer totalOpportunities = 0;
+        Boolean totalOpportunitiesExceeded = false;
+        try {
+            AggregateResult totalOppResult = Database.query(totalOpportunitiesQuery);
+            totalOpportunities = (Integer) totalOppResult.get('totalOpportunities');
+            if (totalOpportunities == null) {
+                totalOpportunities = 0;
+            }
+        } catch (QueryException e) {
+            // Handle case where count exceeds 50,000 records
+            totalOpportunities = 50000;
+            totalOpportunitiesExceeded = true;
         }
 
         // Query 2 & 3: Total Premium and Written Count (only if 'New' status is in filtered statuses)
         Decimal totalPremiumAmount = 0;
         Integer writtenCount = 0;
 
+        Boolean writtenCountExceeded = false;
         if (filteredStatusesSet.contains('New')) {
             List<String> writtenRecordTypes = RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES;
             List<String> quotedWrittenTypes = new List<String>();
@@ -263,9 +277,8 @@ public with sharing class RI_PolicyPipelineQueryService {
                 writtenTypesClause +
                 ' AND VRNA__Prior_Expired_Policy__c = null' +
                 ' AND VRNA__Status__c = \'New\'' +
-                ' AND VRNA__Effective_Date__c >= LAST_N_DAYS:30' +
                 ')';
-            // Query for total premium
+            // Query for total premium (SUM is safe - no 50k limit)
             String totalPremiumQuery =
                 'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium FROM VRNA__Policy__c WHERE ' +
                 baseWhereClause +
@@ -276,7 +289,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             AggregateResult totalPremiumResult = Database.query(totalPremiumQuery);
             totalPremiumAmount = (Decimal) totalPremiumResult.get('totalPremium');
 
-            // Query for written count (same query as premium, just count)
+            // Query for written count with 50k fallback
             String writtenQuery =
                 'SELECT Count(Id) writtenCount FROM VRNA__Policy__c WHERE ' +
                 baseWhereClause +
@@ -284,15 +297,22 @@ public with sharing class RI_PolicyPipelineQueryService {
                 ' AND ' +
                 newStatusRecordTypeCondition;
 
-            AggregateResult writtenResult = Database.query(writtenQuery);
-            writtenCount = (Integer) writtenResult.get('writtenCount');
-            if (writtenCount == null) {
-                writtenCount = 0;
+            try {
+                AggregateResult writtenResult = Database.query(writtenQuery);
+                writtenCount = (Integer) writtenResult.get('writtenCount');
+                if (writtenCount == null) {
+                    writtenCount = 0;
+                }
+            } catch (QueryException e) {
+                // Handle case where count exceeds 50,000 records
+                writtenCount = 50000;
+                writtenCountExceeded = true;
             }
         }
 
         // Query 4: Lost Count (only if 'Not Written (Not Sold)' status is in filtered statuses)
         Integer lostCount = 0;
+        Boolean lostCountExceeded = false;
 
         if (filteredStatusesSet.contains('Not Written (Not Sold)')) {
             List<String> validRecordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
@@ -310,19 +330,31 @@ public with sharing class RI_PolicyPipelineQueryService {
                 ' AND RecordType.DeveloperName IN ' +
                 validTypesClause;
 
-            AggregateResult lostResult = Database.query(lostQuery);
-            lostCount = (Integer) lostResult.get('lostCount');
-            if (lostCount == null) {
-                lostCount = 0;
+            try {
+                AggregateResult lostResult = Database.query(lostQuery);
+                lostCount = (Integer) lostResult.get('lostCount');
+                if (lostCount == null) {
+                    lostCount = 0;
+                }
+            } catch (QueryException e) {
+                // Handle case where count exceeds 50,000 records
+                lostCount = 50000;
+                lostCountExceeded = true;
             }
         }
 
-        // Build tagCounts map
-        Map<String, Integer> tagCounts = new Map<String, Integer>{ 'written' => writtenCount, 'lost' => lostCount };
+        // Build tagCounts map with exceeded flags
+        Map<String, Object> tagCounts = new Map<String, Object>{
+            'written' => writtenCount,
+            'writtenExceeded' => writtenCountExceeded,
+            'lost' => lostCount,
+            'lostExceeded' => lostCountExceeded
+        };
 
         return new Map<String, Object>{
             'totalPremium' => totalPremiumAmount != null ? totalPremiumAmount.setScale(2) : 0,
             'totalOpportunities' => totalOpportunities,
+            'totalOpportunitiesExceeded' => totalOpportunitiesExceeded,
             'tagCounts' => tagCounts
         };
     }
