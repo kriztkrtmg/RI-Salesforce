@@ -9,18 +9,13 @@
  */
 @IsTest
 public class RI_AscendCheckoutEmailChain_TEST {
-    private static final String FINANCE_TEAM_EMAIL = 'agency_finance@renegadeinsurance.com';
-    private static final String TEMPLATE_INITIATED = 'Ascend_Checkout_Task_Created';
-    private static final String TEMPLATE_COMPLETED = 'Ascend_Checkout_Completed_Policy';
-    private static final String TEMPLATE_PAYMENT_SUCCESSFUL = 'Payment_Successful_Policy';
-
     /**
-     * @description Sets up test data including accounts, policies, billings, contacts, and email templates.
-     *              Creates all necessary records for testing the email functionality.
+     * @description Sets up test data including accounts, policies, and billings.
+     *              Email templates are no longer required since the service class
+     *              builds email HTML directly in Apex.
      */
     @TestSetup
     static void setupData() {
-        // Create non-setup objects FIRST
         // Create test account
         Account testAccount = RI_TestUtility.createAccount('Ascend Test Account');
         insert testAccount;
@@ -59,76 +54,6 @@ public class RI_AscendCheckoutEmailChain_TEST {
             ledger.Id
         );
         insert billing;
-
-        // Create email templates in a separate execution context using System.runAs()
-        // This avoids MIXED_DML_OPERATION error between setup and non-setup objects
-        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
-        System.runAs(currentUser) {
-            Id folderId = getFolderId();
-            List<EmailTemplate> templates = createEmailTemplates(folderId);
-            Database.insert(templates, false); // Allow partial success for duplicates
-        }
-    }
-
-    /**
-     * @description Gets the folder ID for email templates
-     * @return Id Folder ID or current user ID as fallback
-     */
-    private static Id getFolderId() {
-        List<Folder> folders = [
-            SELECT Id
-            FROM Folder
-            WHERE DeveloperName = 'Salesforce_Automation_Templates'
-            LIMIT 1
-        ];
-        return folders.isEmpty() ? UserInfo.getUserId() : folders[0].Id;
-    }
-
-    /**
-     * @description Creates email templates for testing
-     * @param folderId The folder ID to store templates
-     * @return List<EmailTemplate> List of email templates to create
-     */
-    private static List<EmailTemplate> createEmailTemplates(Id folderId) {
-        List<EmailTemplate> templates = new List<EmailTemplate>();
-
-        templates.add(
-            new EmailTemplate(
-                Name = 'Ascend Checkout Initiated Test',
-                DeveloperName = TEMPLATE_INITIATED,
-                TemplateType = 'custom',
-                HtmlValue = '<html><body>Ascend Checkout initiated.</body></html>',
-                Subject = 'Ascend Checkout Initiated',
-                FolderId = folderId,
-                IsActive = true
-            )
-        );
-
-        templates.add(
-            new EmailTemplate(
-                Name = 'Ascend Checkout Completed Test',
-                DeveloperName = TEMPLATE_COMPLETED,
-                TemplateType = 'custom',
-                HtmlValue = '<html><body>Ascend Checkout completed.</body></html>',
-                Subject = 'Ascend Checkout Completed',
-                FolderId = folderId,
-                IsActive = true
-            )
-        );
-
-        templates.add(
-            new EmailTemplate(
-                Name = 'Payment Successful Test',
-                DeveloperName = TEMPLATE_PAYMENT_SUCCESSFUL,
-                TemplateType = 'custom',
-                HtmlValue = '<html><body>Payment successful.</body></html>',
-                Subject = 'Payment Successful',
-                FolderId = folderId,
-                IsActive = true
-            )
-        );
-
-        return templates;
     }
 
     /**
@@ -219,7 +144,7 @@ public class RI_AscendCheckoutEmailChain_TEST {
     }
 
     /**
-     * @description Tests the service sends initiated email.
+     * @description Tests the service sends initiated email directly.
      *              Verifies the sendInitiatedEmail method in RI_AscendCheckoutEmailService.
      */
     @IsTest
@@ -238,7 +163,7 @@ public class RI_AscendCheckoutEmailChain_TEST {
     }
 
     /**
-     * @description Tests the service completed email method.
+     * @description Tests the service completed email method directly.
      *              Verifies that sendCompletedEmail works correctly.
      */
     @IsTest
@@ -257,8 +182,9 @@ public class RI_AscendCheckoutEmailChain_TEST {
     }
 
     /**
-     * @description Tests the service payment successful email method.
+     * @description Tests the service payment successful email method directly.
      *              Verifies that sendPaymentSuccessfulEmail works correctly.
+     *              The method is a no-op since the flow is Obsolete.
      */
     @IsTest
     static void servicePaymentSuccessfulEmailTest() {
@@ -379,34 +305,6 @@ public class RI_AscendCheckoutEmailChain_TEST {
         Test.stopTest();
 
         System.assert(true, 'Expecting to use policy ID from billing.');
-    }
-
-    /**
-     * @description Tests handling when email template is inactive/missing.
-     *              Verifies graceful handling when required components are missing.
-     */
-    @IsTest
-    static void inactiveTemplateTest() {
-        EmailTemplate template = [
-            SELECT Id, IsActive
-            FROM EmailTemplate
-            WHERE DeveloperName = :TEMPLATE_INITIATED
-            LIMIT 1
-        ];
-        template.IsActive = false;
-        update template;
-
-        AcctSeed__Billing__c billing = [
-            SELECT Id, VRAS__Policy__c
-            FROM AcctSeed__Billing__c
-            LIMIT 1
-        ];
-
-        Test.startTest();
-        RI_AscendCheckoutEmailService.sendInitiatedEmail(billing, billing.VRAS__Policy__c);
-        Test.stopTest();
-
-        System.assert(true, 'Expecting inactive template to be handled gracefully.');
     }
 
     /**
