@@ -1144,6 +1144,10 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.selectedCSRs = [];
         this.selectedBranchPills = [];
         this.selectedDepartmentPills = [];
+
+        // Notify parent that filters were reset (distinct from a regular filter change)
+        this.dispatchEvent(new CustomEvent('resetfilters'));
+
         this.handleApplyFilters();
     }
 }

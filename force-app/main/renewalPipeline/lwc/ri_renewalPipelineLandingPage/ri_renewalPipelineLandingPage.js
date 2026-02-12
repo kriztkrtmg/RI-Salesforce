@@ -358,14 +358,22 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		// Clear persisted filters
 		this.clearPersistedFilters();
 
-		// Reset table sort state
-        const tableComponent = this.template.querySelector('c-ri-_renewal-pipeline-table');
-        if (tableComponent) {
-            tableComponent.resetSortState();
-        }
+		// Reset table sort state and column widths
+		const tableComponent = this.template.querySelector('c-ri-_custom-renewal-table');
+		if (tableComponent) {
+			tableComponent.resetSortState();
+			tableComponent.resetColumnWidths();
+		}
 		
 		this.pageNumber = 1;
 		await this.init();
+	}
+
+	handleResetColumnWidths() {
+		const tableComponent = this.template.querySelector('c-ri-_custom-renewal-table');
+		if (tableComponent) {
+			tableComponent.resetColumnWidths();
+		}
 	}
 
 	/**
@@ -904,13 +912,18 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 	/**
 	 * @description Persists current filters to Platform Cache, localStorage
+	 * Sort state is excluded from persistence so the default sort is always
+	 * applied on fresh page loads.
 	 */
 	async persistFilters() {
 		try {
 			const userId = getCurrentUserId();
 			
+			// Strip sort-related keys — sort state should not survive across sessions
+			const { sortBy, sortDirection, sortFields, ...filtersToCache } = this.filters;
+			
 			// Use cross-browser persistence (Platform Cache + localStorage)
-			await this.cacheUtils.persistFiltersCrossBrowser(this.filters, userId);
+			await this.cacheUtils.persistFiltersCrossBrowser(filtersToCache, userId);
 		} catch (error) {
 			console.error('Error persisting filters:', error);
 		}
