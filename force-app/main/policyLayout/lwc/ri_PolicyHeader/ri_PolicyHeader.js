@@ -57,6 +57,8 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Account__r.VRNA__Referral_Source__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__r.Name',
+    'VRNA__Policy__c.VRNA__Account__r.Customer_Name__c',
+    'VRNA__Policy__c.VRNA__Account__r.Customer_Name__r.Name',
     'VRNA__Policy__c.VRNA__Account__r.RecordType.Name',
     'VRNA__Policy__c.VRNA__Account__r.CreatedDate',
     'VRNA__Policy__c.RecordType.Name',
@@ -657,6 +659,22 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get partnerUrl() {
         return this.partnerId ? `/${this.partnerId}` : '#';
+    }
+
+    get isCustomerReferral() {
+        return this.leadSource === 'Customer Referral';
+    }
+    
+    get customerName() {
+        return this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Customer_Name__r?.value?.fields?.Name?.value || '';
+    }
+    
+    get customerId() {
+        return this.getAccountFieldValue('Customer_Name__c');
+    }
+    
+    get customerUrl() {
+        return this.customerId ? `/${this.customerId}` : '#';
     }
 
     get accountUrl() {
