@@ -1,6 +1,6 @@
 /**
  * @description Stage Continuity Path Component - displays policy stages in a path design
- * @author Renegade
+ * @author Binod Mishra
  * @group Renewal Pipeline
  */
 import { LightningElement, api, wire, track } from 'lwc';
@@ -13,14 +13,16 @@ import RECORD_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordTypeId';
 import CREATED_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.CreatedDate';
 import ID_FIELD from '@salesforce/schema/VRNA__Policy__c.Id';
 import getDaysSinceStatusChange from '@salesforce/apex/RI_RenewalPipelineUtils.getDaysSinceStatusChange';
-import validateStageTransition from '@salesforce/apex/RI_PolicyStageService.validateStageTransition';
+import { reduceErrors } from 'c/baseUtils';
+import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
+import NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.Name';
+import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
+import RECORD_TYPE_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordType.Name';
+import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 
 const MESSAGES = {
     STAGE_UPDATE_SUCCESS: 'Policy stage updated successfully',
     STAGE_UPDATE_ERROR: 'Unable to update policy stage',
-    CONFIRM_MESSAGE: 'Are you sure you want to change the stage from',
-    SPECIAL_ACTION_WON: 'Please use the Won/Mark as Renewed button in the header to change to this stage',
-    SPECIAL_ACTION_LOST: 'Please use the Lost button in the header to change to this stage'
 };
 
 export default class Ri_StageContinuityPath extends LightningElement {
@@ -35,6 +37,15 @@ export default class Ri_StageContinuityPath extends LightningElement {
     @track isLoading = false;
     @track selectedStage = null;
     @track isConfirmModalOpen = false;
+    @track accountId;
+    @track policyName;
+    @track expirationDate;
+    @track recordTypeName;
+
+    @track isSubmitPolicyModalOpen = false;
+    @track isRenewPolicyModalOpen = false;
+    @track isMarkAsLostModalOpen = false;
+    @track isMarkAsLostLoading = false;
 
     // wire result for refreshApex
     wiredPolicyResult;
@@ -51,7 +62,7 @@ export default class Ri_StageContinuityPath extends LightningElement {
 
     @wire(getRecord, { 
         recordId: '$effectivePolicyId', 
-        fields: [STATUS_FIELD, RECORD_TYPE_FIELD, CREATED_DATE_FIELD] 
+        fields: [STATUS_FIELD, RECORD_TYPE_FIELD, CREATED_DATE_FIELD, ACCOUNT_FIELD, NAME_FIELD, EXPIRATION_DATE_FIELD, RECORD_TYPE_NAME_FIELD] 
     })
     wiredPolicy(result) {
         this.wiredPolicyResult = result;
@@ -60,6 +71,10 @@ export default class Ri_StageContinuityPath extends LightningElement {
             this.currentStatus = getFieldValue(data, STATUS_FIELD);
             this.recordTypeId = getFieldValue(data, RECORD_TYPE_FIELD);
             this.createdDate = getFieldValue(data, CREATED_DATE_FIELD);
+            this.accountId = getFieldValue(data, ACCOUNT_FIELD);
+            this.policyName = getFieldValue(data, NAME_FIELD);
+            this.expirationDate = getFieldValue(data, EXPIRATION_DATE_FIELD);
+            this.recordTypeName = getFieldValue(data, RECORD_TYPE_NAME_FIELD);
         } else if (error) {
             console.error('Error fetching policy:', error);
         }
@@ -141,11 +156,6 @@ export default class Ri_StageContinuityPath extends LightningElement {
         return currentStage ? currentStage.label : this.currentStatus;
     }
 
-    get confirmationMessage() {
-        if (!this.currentStatus || !this.selectedStage) return '';
-        return `${MESSAGES.CONFIRM_MESSAGE} "${this.currentStatus}" to "${this.selectedStage}"?`;
-    }
-
     get selectedStageLabel() {
         if (!this.selectedStage) return '';
         const stage = this.statusOptions.find(s => s.value === this.selectedStage);
@@ -163,6 +173,22 @@ export default class Ri_StageContinuityPath extends LightningElement {
     toMidnight(date) {
         date.setHours(0, 0, 0, 0);
         return date;
+    }
+
+    get isRemarket() {
+        return this.recordTypeName?.toLowerCase().includes('remarket') || false;
+    }
+
+    get selectedPolicies(){
+        return [{
+            Id: this.effectivePolicyId,
+            Name: this.policyName,
+            VRNA__Expiration_Date__c: this.expirationDate
+        }];
+    }
+
+    get markAsLostPipelineType() {
+        return this.isRemarket ? 'renewal_pipeline' : null;
     }
 
     get hasDaysInStage() {
@@ -196,47 +222,78 @@ export default class Ri_StageContinuityPath extends LightningElement {
     }
 
     handleStageClick(event) {
-        if (this.isLoading) 
+        if (this.isLoading) {
             return;
+        }
         const clickedStage = event.currentTarget.dataset.stage;
         if (clickedStage === this.currentStatus) {
             return;
         }
+
+        const lowerStage = clickedStage.toLowerCase();
+
+        //Terminal stages - open their respective modals
+        if (lowerStage.includes('written (sold)')) {
+            if (this.isRemarket) {
+                this.isRenewPolicyModalOpen = true;
+            } else {
+                this.isSubmitPolicyModalOpen = true;
+            }
+            return;
+        }
+
+        if (lowerStage.includes('not written')) {
+            this.isMarkAsLostModalOpen = true;
+            return;
+        }
+
+        // regular stages - show confirmation modal
         this.selectedStage = clickedStage;
-        this.validateAndProceed();
+        this.isConfirmModalOpen = true;
     }
 
-    async validateAndProceed() {
-        this.isLoading = true;
+    // ==================== MODAL HANDLERS ====================
+    handleCloseSubmitPolicyModal() {
+        this.isSubmitPolicyModalOpen = false;
+    }
+
+    handleSubmitPolicy() {
+        this.isSubmitPolicyModalOpen = false;
+        setTimeout(() => window.location.reload(), 2000);
+   }
+
+    handleCloseRenewPolicyModal() {
+        this.isRenewPolicyModalOpen = false;
+    }
+
+    handlePolicyRenewed() {
+        this.isRenewPolicyModalOpen = false;
+        setTimeout(() => window.location.reload(), 2000);
+    }
+
+    handleCloseMarkAsLostModal() {
+        this.isMarkAsLostModalOpen = false;
+    }
+
+    async handleMarkAsLost(event) {
+        const lostPoliciesData = event.detail?.lostPoliciesData;
+        if (!lostPoliciesData || lostPoliciesData.length === 0) {
+            this.showToast('Error', 'No policy data provided', 'error');
+            this.isMarkAsLostModalOpen = false;
+            return;
+        }
+
+        this.isMarkAsLostLoading = true;
         try {
-            const validationResult = await validateStageTransition({
-                policyId: this.recordId,
-                targetStage: this.selectedStage
-            });
-
-            if (validationResult.requiresSpecialAction) {
-                const message = validationResult.specialActionType === 'won' 
-                    ? MESSAGES.SPECIAL_ACTION_WON
-                    : MESSAGES.SPECIAL_ACTION_LOST;
-                this.showToast('Info', message, 'info');
-                this.resetState();
-                return;
-            }
-
-            if (!validationResult.isValid) {
-                this.showToast('Error', validationResult.errorMessage, 'error');
-                this.resetState();
-                return;
-            }
-
-            // Show confirmation modal
-            this.isConfirmModalOpen = true;
-
+            await markAsLost({ requestDto: lostPoliciesData });
+            this.isMarkAsLostModalOpen = false;
+            this.showToast('Success', 'Policy marked as lost successfully', 'success');
+            await refreshApex(this.wiredPolicyResult);
+            setTimeout(() => window.location.reload(), 2000);
         } catch (error) {
             this.handleError(error);
-            this.resetState();
         } finally {
-            this.isLoading = false;
+            this.isMarkAsLostLoading = false;
         }
     }
 
@@ -283,9 +340,15 @@ export default class Ri_StageContinuityPath extends LightningElement {
     }
 
     handleError(error) {
-        const message = error?.body?.message || 
-                       error?.message || 
-                       MESSAGES.STAGE_UPDATE_ERROR;
+        // reduceErrors extracts messages from all Salesforce error types:
+        // - validation rules (body.output.errors)
+        // - field-level errors (body.output.fieldErrors)
+        // - page errors (body.pageErrors)
+        // - DML/Apex errors (body.message)
+        const errorMessages = reduceErrors(error);
+        const message = errorMessages.length > 0
+            ? errorMessages.join('. ')
+            : MESSAGES.STAGE_UPDATE_ERROR;
         this.showToast('Error', message, 'error');
     }
 }

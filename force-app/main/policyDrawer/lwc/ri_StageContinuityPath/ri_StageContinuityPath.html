@@ -38,66 +38,105 @@
         </div>
     </div>
 
-    <!-- Confirmation Modal -->
-    <template lwc:if={isConfirmModalOpen}>
-        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_small">
-            <div class="slds-modal__container">
-                <header class="slds-modal__header">
-                    <button 
-                        class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" 
-                        onclick={handleConfirmCancel}>
-                        <lightning-icon 
-                            icon-name="utility:close" 
-                            alternative-text="Close"
-                            size="small">
-                        </lightning-icon>
+       <!-- Custom Confirmation Modal -->
+       <template lwc:if={isConfirmModalOpen}>
+        <div class="modal-overlay" onclick={handleConfirmCancel}>
+            <div class="modal-wrapper" onclick={handleModalContentClick}>
+                <!-- Close Button -->
+                <div class="modal-close-btn-row">
+                    <button class="modal-close-btn" onclick={handleConfirmCancel} aria-label="Close">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13 1L1 13M1 1L13 13" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
                     </button>
-                    <h2 class="slds-modal__title slds-hyphenate">Confirm Stage Change</h2>
-                </header>
-                
-                <div class="slds-modal__content slds-p-around_medium">
-                    <div class="confirm-content">
-                        <lightning-icon 
-                            icon-name="utility:warning" 
-                            variant="warning"
-                            size="medium"
-                            class="slds-m-right_small">
-                        </lightning-icon>
-                        <p class="confirm-message">{confirmationMessage}</p>
+                </div>
+
+                <!-- Modal Card -->
+                <div class="modal-card">
+                    <!-- Header -->
+                    <div class="modal-header">
+                        <h2 class="modal-title">Move Stage</h2>
                     </div>
-                    
-                    <div class="stage-change-summary slds-m-top_medium">
-                        <div class="stage-from">
-                            <span class="summary-label">Current Stage:</span>
-                            <span class="summary-value">{currentStageLabel}</span>
+
+                    <!-- Body -->
+                    <div class="modal-body">
+                        <!-- Stage Transition Card -->
+                        <div class="modal-icon-area">
+                            <div class="stage-transition-card">
+                                <div class="stage-transition-row">
+                                    <div class="stage-label-block">
+                                        <span class="stage-label-small">From</span>
+                                        <span class="stage-label-bold">{currentStageLabel}</span>
+                                    </div>
+                                    <div class="stage-arrow-line"></div>
+                                    <div class="stage-label-block">
+                                        <span class="stage-label-small">To</span>
+                                        <span class="stage-label-bold">{selectedStageLabel}</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <lightning-icon 
-                            icon-name="utility:forward" 
-                            size="small"
-                            class="arrow-icon">
-                        </lightning-icon>
-                        <div class="stage-to">
-                            <span class="summary-label">New Stage:</span>
-                            <span class="summary-value">{selectedStageLabel}</span>
+
+                        <!-- Confirmation Text -->
+                        <div class="modal-confirm-text">
+                            <h3 class="modal-confirm-title">Move stage?</h3>
+                            <p class="modal-confirm-subtitle">You can undo or redo once again</p>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="modal-footer">
+                        <div class="modal-footer-actions">
+                            <button class="modal-btn-outline" onclick={handleConfirmCancel}>
+                                <span class="modal-btn-label">Don't Save</span>
+                            </button>
+                            <button class="modal-btn-brand" onclick={handleConfirmProceed}>
+                                <span class="modal-btn-label-white">Save Information</span>
+                            </button>
                         </div>
                     </div>
                 </div>
-                
-                <footer class="slds-modal__footer">
-                    <lightning-button 
-                        variant="neutral" 
-                        label="Cancel" 
-                        onclick={handleConfirmCancel}>
-                    </lightning-button>
-                    <lightning-button 
-                        variant="brand" 
-                        label="Confirm" 
-                        onclick={handleConfirmProceed}
-                        class="slds-m-left_x-small">
-                    </lightning-button>
-                </footer>
             </div>
-        </section>
-        <div class="slds-backdrop slds-backdrop_open"></div>
-    </template>
+        </div>
+    </template> 
+    
+    <!-- Submit Policy (Won) Modal -->
+        <c-popup-modal is-open={isSubmitPolicyModalOpen} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
+            <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
+                style="overflow-y: auto; max-height: calc(100vh - 4rem); height: 100%">
+                <template lwc:if={accountId}>
+                    <c-ri-_-quick-_-submission account-id={accountId} policy-id={effectivePolicyId} is-in-modal
+                        onsubmissioncomplete={handleSubmitPolicy}></c-ri-_-quick-_-submission>
+                </template>
+                <template lwc:else>
+                    <div class="slds-p-around_large">
+                        <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+                    </div>
+                </template>
+            </div>
+        </c-popup-modal>
+    
+        <!-- Renew Policy Modal -->
+        <c-popup-modal is-open={isRenewPolicyModalOpen} onclosemodal={handleCloseRenewPolicyModal} size="large">
+            <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
+                style="overflow-y: auto">
+                <div class="slds-text-align_center slds-m-bottom_medium">
+                    <h2 class="slds-text-heading_large slds-text-color_default">Policy Renewal</h2>
+                    <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                        Complete the policy details to renew to Written (Sold) status
+                    </p>
+                </div>
+                <div class="slds-card slds-p-around_large slds-m-top_medium">
+                    <c-ri-_renew-policy row-id={effectivePolicyId} onclose={handleCloseRenewPolicyModal}
+                        onpolicyrenewed={handlePolicyRenewed}></c-ri-_renew-policy>
+                </div>
+            </div>
+        </c-popup-modal>
+    
+        <!-- Mark as Lost Modal -->
+        <c-popup-modal is-open={isMarkAsLostModalOpen} onclosemodal={handleCloseMarkAsLostModal} size="large">
+            <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedPolicies} is-loading={isMarkAsLostLoading}
+                pipeline-type={markAsLostPipelineType}
+                onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost>
+        </c-popup-modal>
 </template>
