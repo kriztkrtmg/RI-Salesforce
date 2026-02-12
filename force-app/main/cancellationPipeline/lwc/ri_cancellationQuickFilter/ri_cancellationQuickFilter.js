@@ -1234,6 +1234,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         this.selectedAccountManagers = [];
         this.selectedCSRs = [];
         
+        // Notify parent that filters were reset (distinct from a regular filter change)
+        this.dispatchEvent(new CustomEvent('resetfilters'));
         this.handleApplyFilters();
     }
 }

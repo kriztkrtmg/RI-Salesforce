@@ -77,6 +77,7 @@ public class RI_PipelineSortingUtils {
                 pipelineSpecificFields.addAll(
                     new Set<String>{
                         'VRNA__Expiration_Date__c',
+                        'VRNA__Superseded_By__r.VRNA__Effective_Date__c',
                         'VRNA__Superseded_By__r.VRNA__Status__c',
                         'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c',
                         'VRNA__Superseded_By__r.Policy_Follow_Up_Date__c',

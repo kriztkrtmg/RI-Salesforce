@@ -32,14 +32,32 @@
     overflow: hidden;
 }
 
+/* Scroll container for both header and body */
+.table-scroll-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.table-content {
+    min-width: 100%;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
 /* Scrollable Table Body Container */
 .table-body-container {
     width: 100%;
     overflow-y: auto;
-    overflow-x: auto;
+    overflow-x: hidden;
     flex: 1;
     min-height: 0;
-    max-height: 550px; /* Show exactly 10 rows (10 * 67px = 670px) */
+    max-height: 550px;
 }
 
 /* Table Header Row */
@@ -57,8 +75,6 @@
     border-bottom: 1px solid #E6E9F0;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
-    position: sticky;
-    top: 0;
     z-index: 10;
 }
 
@@ -75,48 +91,67 @@
     border: 1px solid #E6E9F0;
     margin: 0px -1px;
     flex-shrink: 0;
+    position: relative;
 }
 
 .header-cell.checkbox-cell {
-    flex: 1 1 180px;
-    min-width: 150px;
     order: 0;
 }
 
 .header-cell.policy-number-cell {
-    flex: 1 1 160px;
-    min-width: 140px;
     order: 1;
 }
 
 .header-cell.status-cell {
-    flex: 1 1 150px;
-    min-width: 130px;
     order: 2;
 }
 
 .header-cell.cancellation-cell {
-    flex: 1.2 1 180px;
-    min-width: 160px;
     order: 3;
 }
 
 .header-cell.premium-cell {
-    flex: 1 1 140px;
-    min-width: 120px;
     order: 4;
 }
 
 .header-cell.producer-cell {
-    flex: 1 1 160px;
-    min-width: 140px;
     order: 5;
 }
 
 .header-cell.actions-cell {
-    flex: 0.8 1 130px;
-    min-width: 120px;
     order: 6;
+}
+
+/* Resize Handle */
+.resize-handle {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 20;
+    background: transparent;
+    transition: background-color 0.15s ease;
+}
+
+.resize-handle:hover {
+    background-color: rgba(2, 42, 192, 0.3);
+}
+
+.resize-handle:active {
+    background-color: rgba(2, 42, 192, 0.5);
+}
+
+/* Resizing state */
+.custom-table-container.resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.custom-table-container.resizing * {
+    cursor: col-resize;
+    user-select: none;
 }
 
 .header-label {
@@ -235,16 +270,12 @@
 }
 
 .data-cell.checkbox-cell {
-    flex: 1 1 180px;
-    min-width: 150px;
     flex-direction: row;
     order: 0;
     align-self: stretch;
 }
 
 .data-cell.policy-number-cell {
-    flex: 1 1 160px;
-    min-width: 140px;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -255,8 +286,6 @@
 }
 
 .data-cell.status-cell {
-    flex: 1 1 150px;
-    min-width: 130px;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -266,8 +295,6 @@
 }
 
 .data-cell.cancellation-cell {
-    flex: 1.2 1 180px;
-    min-width: 160px;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -278,8 +305,6 @@
 }
 
 .data-cell.premium-cell {
-    flex: 1 1 140px;
-    min-width: 120px;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -290,8 +315,6 @@
 }
 
 .data-cell.producer-cell {
-    flex: 1 1 160px;
-    min-width: 140px;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -302,8 +325,6 @@
 }
 
 .data-cell.actions-cell {
-    flex: 0.8 1 130px;
-    min-width: 120px;
     flex-direction: row;
     padding: 5px 10px;
     gap: 10px;
