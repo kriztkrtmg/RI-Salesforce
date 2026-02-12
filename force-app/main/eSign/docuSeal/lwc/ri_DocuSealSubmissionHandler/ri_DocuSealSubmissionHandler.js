@@ -444,7 +444,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 this.isLoading = false;
                 this.resetForm();
                 this.showToast('Success', 
-                    `eSign request ${parsedResult.status} successfully to ${parsedResult.email}`, 
+                    `eSign request ${submission.status || 'sent'} successfully to ${submission.email || this.recipientEmail}`, 
                     'success'
                 );
             }
