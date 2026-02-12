@@ -86,17 +86,17 @@ public with sharing class RI_PolicyActionConfigController {
             return true;
         }
 
-        // Check each permission (comma-separated)
+        // Check each permission (comma-separated) — OR logic: user needs at least one
         List<String> permissions = requiredPermissions.split(',');
         for (String permission : permissions) {
             String trimmedPermission = permission.trim();
             if (String.isNotBlank(trimmedPermission)) {
-                if (!FeatureManagement.checkPermission(trimmedPermission)) {
-                    return false;
+                if (FeatureManagement.checkPermission(trimmedPermission)) {
+                    return true;
                 }
             }
         }
-        return true;
+        return false;
     }
 
     /**
