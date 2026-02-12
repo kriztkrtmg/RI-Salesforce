@@ -6,12 +6,7 @@ public with sharing class RI_PolicyUpdateHelper {
     /**
      * @description Default consent details HTML content for binding consent
      */
-    public static final String DEFAULT_CONSENT_DETAILS =
-        '<ul>\n' +
-        '    <li>Billing has been completed.</li>\n' +
-        '    <li>Minimum Earned Premium (25%) requirement has been met.</li>\n' +
-        '    <li>All required documents (invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified.</li>\n' +
-        '</ul>';
+    public static final String DEFAULT_CONSENT_DETAILS = '<ol><li>Billing has been completed.</li><li>Minimum Earned Premium (25%) requirement has been met.</li><li>All required documents (invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified.</li></ol>';
 
     /**
      * @description Links child policies to their parent package policies based on relation ID.

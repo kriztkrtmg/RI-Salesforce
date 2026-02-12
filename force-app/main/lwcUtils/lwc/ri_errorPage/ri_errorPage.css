@@ -1,0 +1,147 @@
+/* Error Page Container */
+.error-page-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    height: 100%;
+    background: #FFFFFF;
+}
+
+/* Error Content */
+.error-content {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    padding: 48px 80px;
+    gap: 80px;
+    margin-top: 100px;
+}
+
+/* Error Text Section */
+.error-text {
+    display: flex;
+    flex-direction: column;
+    max-width: 450px;
+}
+
+/* Error Label (e.g., "ERROR 403") */
+.error-label {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: #8990A3;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Error Title */
+.error-title {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 36px;
+    line-height: 52px;
+    color: #191919;
+    margin: 0 0 16px 0;
+}
+
+/* Error Message */
+.error-message {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    color: #5A5F70;
+    margin: 0 0 32px 0;
+}
+
+/* Error Action Button */
+.error-action-btn {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 24px;
+    gap: 8px;
+    width: fit-content;
+    min-width: 160px;
+    height: 44px;
+    background: #232A40;
+    border: none;
+    border-radius: 9999px;
+    cursor: pointer;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #FFFFFF;
+    transition: background-color 0.2s ease;
+}
+
+.error-action-btn:hover {
+    background: #1a1f30;
+}
+
+.error-action-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(35, 42, 64, 0.3);
+}
+
+/* Error Illustration */
+.error-illustration {
+    flex-shrink: 0;
+    display: flex;
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+    .error-content {
+        flex-direction: column-reverse;
+        padding: 32px 24px;
+        gap: 40px;
+    }
+
+    .error-text {
+        text-align: center;
+        align-items: center;
+    }
+
+    .error-title {
+        font-size: 28px;
+        line-height: 36px;
+    }
+
+    .error-illustration svg {
+        width: 240px;
+        height: 240px;
+    }
+}
+
+@media (max-width: 600px) {
+    .error-content {
+        padding: 24px 16px;
+        gap: 24px;
+    }
+
+    .error-title {
+        font-size: 24px;
+        line-height: 32px;
+    }
+
+    .error-message {
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    .error-illustration svg {
+        width: 200px;
+        height: 200px;
+    }
+}
