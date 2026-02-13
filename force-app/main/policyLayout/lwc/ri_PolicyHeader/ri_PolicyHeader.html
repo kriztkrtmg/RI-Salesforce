@@ -25,181 +25,94 @@
             <!-- Right: Action Buttons -->
             <template lwc:if={showActionButtons}>
                 <div class="action-buttons">
-                <!-- ========== PROSPECTIVE BUTTONS ========== -->
-                <!-- Send Intake Form (Pre-Qual only, Auto/Home/Trucking) -->
+
+                <!-- ========== DYNAMIC PRIMARY BUTTONS (from Custom Metadata) ========== -->
+                <template lwc:if={hasDynamicPrimaryActions}>
+                    <template for:each={dynamicPrimaryActions} for:item="action">
+                        <button
+                            key={action.actionName}
+                            class={action.buttonClass}
+                            data-handler={action.handlerMethod}
+                            onclick={handleDynamicAction}>
+                            {action.actionName}
+                        </button>
+                    </template>
+                </template>
+
+                <!-- ========== DYNAMIC SECONDARY BUTTONS (from Custom Metadata) ========== -->
+                <template lwc:if={hasDynamicSecondaryActions}>
+                    <div class="button-group">
+                        <template for:each={dynamicSecondaryActions} for:item="action">
+                            <button
+                                key={action.actionName}
+                                class={action.buttonClass}
+                                data-handler={action.handlerMethod}
+                                onclick={handleDynamicAction}>
+                                {action.actionName}
+                            </button>
+                        </template>
+                    </div>
+                </template>
+
+                <!-- ========== HARDCODED BUTTONS (DEPRECATED - migrating to dynamic config) ========== -->
+                <!-- TODO: Remove once Custom Metadata config is verified in org -->
+                <!--
                 <template lwc:if={showSendIntakeForm}>
-                    <button class={sendIntakeFormClass} onclick={handleSendIntakeForm}>
-                        Send Intake Form
-                    </button>
+                    <button class={sendIntakeFormClass} onclick={handleSendIntakeForm}>Send Intake Form</button>
                 </template>
-
-                <!-- Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s), Proposal) -->
                 <template lwc:if={showStartQuotingNonProposal}>
-                    <button class={startQuotingClass} onclick={handleStartQuoting}>
-                        Start Quoting
-                    </button>
+                    <button class={startQuotingClass} onclick={handleStartQuoting}>Start Quoting</button>
                 </template>
-
-                <!-- Send Proposal (Quoting, Submission to Carrier(s) - non-Proposal stage) -->
                 <template lwc:if={showSendProposalNonProposal}>
-                    <button class={sendProposalClass} onclick={handleSendProposal}>
-                        Send Proposal
-                    </button>
+                    <button class={sendProposalClass} onclick={handleSendProposal}>Send Proposal</button>
                 </template>
-
-                <!-- Send Proposal (Proposal stage - primary) -->
                 <template lwc:if={showSendProposalProposalStage}>
-                    <button class={sendProposalClass} onclick={handleSendProposal}>
-                        Send Proposal
-                    </button>
+                    <button class={sendProposalClass} onclick={handleSendProposal}>Send Proposal</button>
                 </template>
-
-                <!-- Start Quoting (Proposal stage - secondary) -->
                 <template lwc:if={showStartQuotingProposalStage}>
-                    <button class={startQuotingClass} onclick={handleStartQuoting}>
-                        Start Quoting
-                    </button>
+                    <button class={startQuotingClass} onclick={handleStartQuoting}>Start Quoting</button>
                 </template>
-
-                <!-- Request Document (Pending - Prospective) -->
                 <template lwc:if={showRequestDocumentProspective}>
-                    <button class={requestDocumentClass} onclick={handleRequestDocument}>
-                        Request Document
-                    </button>
+                    <button class={requestDocumentClass} onclick={handleRequestDocument}>Request Document</button>
                 </template>
-
-                <!-- Insert Billing (Pending, conditional on Billing Type = Agency) -->
                 <template lwc:if={showInsertBillingPrimary}>
-                    <button class={insertBillingClass} onclick={handleInsertBilling}>
-                        Insert Billing
-                    </button>
+                    <button class={insertBillingClass} onclick={handleInsertBilling}>Insert Billing</button>
                 </template>
-
-                <!-- Set X-Date (Not Written (Not Sold) only) -->
                 <template lwc:if={showSetXDate}>
                     <button class={setXDateClass} onclick={handleSetXDate}>Set X - Date</button>
                 </template>
-
-                <!-- Won / Lost Group (Prospective stages) -->
                 <template lwc:if={showWonLostGroup}>
                     <div class="button-group">
-                        <template lwc:if={showWon}>
-                            <button class={wonButtonClass} onclick={handleWon}>
-                                {wonButtonLabel}
-                            </button>
-                        </template>
-                        <template lwc:if={showLost}>
-                            <button class={lostButtonClass} onclick={handleLost}>Lost</button>
-                        </template>
+                        <template lwc:if={showWon}><button class={wonButtonClass} onclick={handleWon}>{wonButtonLabel}</button></template>
+                        <template lwc:if={showLost}><button class={lostButtonClass} onclick={handleLost}>Lost</button></template>
                     </div>
                 </template>
-
-                <!-- ========== WRITTEN BUTTONS ========== -->
                 <template lwc:if={isWritten}>
-                    <!-- Primary: Renew -->
-                    <template lwc:if={isRenewPolicyPrimary}>
-                        <button class={renewPolicyClass} onclick={handleRenewPolicy}>
-                            Renew
-                        </button>
-                    </template>
-
-                    <!-- Primary: Reinstate -->
-                    <template lwc:if={isReinstatePrimary}>
-                        <button class={reinstateButtonClass} onclick={handleReinstate}>
-                            Reinstate
-                        </button>
-                    </template>
-
-                    <!-- Primary: Remarket -->
-                    <template lwc:if={isRemarketPrimary}>
-                        <button class={remarketClass} onclick={handleRemarket}>Remarket</button>
-                    </template>
-
-                    <!-- Secondary Buttons Group -->
+                    <template lwc:if={isRenewPolicyPrimary}><button class={renewPolicyClass} onclick={handleRenewPolicy}>Renew</button></template>
+                    <template lwc:if={isReinstatePrimary}><button class={reinstateButtonClass} onclick={handleReinstate}>Reinstate</button></template>
+                    <template lwc:if={isRemarketPrimary}><button class={remarketClass} onclick={handleRemarket}>Remarket</button></template>
                     <template lwc:if={hasWrittenSecondaryButtons}>
                         <div class="button-group">
-                            <template lwc:if={showCancelAsSecondary}>
-                                <button class="btn-secondary-left" onclick={handleCancel}>
-                                    Cancel
-                                </button>
-                            </template>
-                            <template lwc:if={showRemarketAsSecondary}>
-                                <button class="btn-secondary-left" onclick={handleRemarket}>
-                                    Remarket
-                                </button>
-                            </template>
-                            <template lwc:if={showPolicyChangeAsSecondary}>
-                                <button class="btn-secondary-right" onclick={handlePolicyChange}>
-                                    Policy Change
-                                </button>
-                            </template>
+                            <template lwc:if={showCancelAsSecondary}><button class="btn-secondary-left" onclick={handleCancel}>Cancel</button></template>
+                            <template lwc:if={showRemarketAsSecondary}><button class="btn-secondary-left" onclick={handleRemarket}>Remarket</button></template>
+                            <template lwc:if={showPolicyChangeAsSecondary}><button class="btn-secondary-right" onclick={handlePolicyChange}>Policy Change</button></template>
                         </div>
                     </template>
                 </template>
-
-                <!-- ========== REMARKET BUTTONS ========== -->
-                <!-- Start Quoting (Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal) -->
-                <template lwc:if={showStartQuotingRemarketPrimary}>
-                    <button class={startQuotingClass} onclick={handleStartQuoting}>
-                        Start Quoting
-                    </button>
-                </template>
-
-                <!-- Quote Assist (Renewal Prep, Policy Review, Quoting, Submission to Carrier(s), Proposal) -->
-                <template lwc:if={showQuoteAssistPrimary}>
-                    <button class={quoteAssistClass} onclick={handleQuoteAssist}>
-                        Quote Assist
-                    </button>
-                </template>
-
-                <!-- Carrier Login (Renewal Prep only) -->
-                <template lwc:if={showCarrierLogin}>
-                    <button class={carrierLoginClass} onclick={handleCarrierLogin}>
-                        Carrier Login
-                    </button>
-                </template>
-
-                <!-- Review Renewal (Policy Review only) -->
-                <template lwc:if={showReviewRenewal}>
-                    <button class={reviewRenewalClass} onclick={handleReviewRenewal}>
-                        Review Renewal
-                    </button>
-                </template>
-
-                <!-- Send Proposal (Remarket - Quoting, Submission to Carrier(s), Proposal) -->
-                <template lwc:if={showSendProposalRemarketPrimary}>
-                    <button class={sendProposalClass} onclick={handleSendProposal}>
-                        Send Proposal
-                    </button>
-                </template>
-
-                <!-- Request Document (Pending - Remarket) -->
-                <template lwc:if={showRequestDocumentRemarket}>
-                    <button class={requestDocumentClass} onclick={handleRequestDocument}>
-                        Request Document
-                    </button>
-                </template>
-
-                <!-- Insert Billing (Remarket Pending) -->
-                <template lwc:if={showInsertBillingRemarket}>
-                    <button class={insertBillingClass} onclick={handleInsertBilling}>
-                        Insert Billing
-                    </button>
-                </template>
-
-                <!-- Mark as Renewed / Lost Group (Remarket) -->
+                <template lwc:if={showStartQuotingRemarketPrimary}><button class={startQuotingClass} onclick={handleStartQuoting}>Start Quoting</button></template>
+                <template lwc:if={showQuoteAssistPrimary}><button class={quoteAssistClass} onclick={handleQuoteAssist}>Quote Assist</button></template>
+                <template lwc:if={showCarrierLogin}><button class={carrierLoginClass} onclick={handleCarrierLogin}>Carrier Login</button></template>
+                <template lwc:if={showReviewRenewal}><button class={reviewRenewalClass} onclick={handleReviewRenewal}>Review Renewal</button></template>
+                <template lwc:if={showSendProposalRemarketPrimary}><button class={sendProposalClass} onclick={handleSendProposal}>Send Proposal</button></template>
+                <template lwc:if={showRequestDocumentRemarket}><button class={requestDocumentClass} onclick={handleRequestDocument}>Request Document</button></template>
+                <template lwc:if={showInsertBillingRemarket}><button class={insertBillingClass} onclick={handleInsertBilling}>Insert Billing</button></template>
                 <template lwc:if={showRemarketWonLostGroup}>
                     <div class="button-group">
-                        <template lwc:if={showMarkAsRenewed}>
-                            <button class={markAsRenewedButtonClass} onclick={handleMarkAsRenewed}>
-                                Mark as Renewed
-                            </button>
-                        </template>
-                        <template lwc:if={showLost}>
-                            <button class={lostButtonClass} onclick={handleLost}>Lost</button>
-                        </template>
+                        <template lwc:if={showMarkAsRenewed}><button class={markAsRenewedButtonClass} onclick={handleMarkAsRenewed}>Mark as Renewed</button></template>
+                        <template lwc:if={showLost}><button class={lostButtonClass} onclick={handleLost}>Lost</button></template>
                     </div>
                 </template>
+                -->
 
                 <!-- More Actions Dropdown (only show if we have actions or still loading) -->
                 <template lwc:if={showMoreActionsButton}>

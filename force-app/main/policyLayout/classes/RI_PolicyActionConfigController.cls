@@ -29,7 +29,14 @@ public with sharing class RI_PolicyActionConfigController {
             configs = getMockConfigs(request.recordType, request.status);
         } else {
             configs = [
-                SELECT Action_Name__c, Handler_Method__c, Policy_Type__c, Required_Permission__c, Sort_Order__c
+                SELECT
+                    Action_Name__c,
+                    Handler_Method__c,
+                    Policy_Type__c,
+                    Required_Permission__c,
+                    Sort_Order__c,
+                    Is_Primary__c,
+                    Is_Secondary__c
                 FROM RI_Policy_Action__mdt
                 WHERE Is_Active__c = TRUE AND Record_Type__c = :request.recordType AND Status__c = :request.status
                 ORDER BY Sort_Order__c ASC
@@ -52,7 +59,9 @@ public with sharing class RI_PolicyActionConfigController {
                 new PolicyActionWrapper(
                     config.Action_Name__c,
                     config.Handler_Method__c,
-                    Integer.valueOf(config.Sort_Order__c)
+                    Integer.valueOf(config.Sort_Order__c),
+                    config.Is_Primary__c == true,
+                    config.Is_Secondary__c == true
                 )
             );
         }
@@ -111,7 +120,7 @@ public with sharing class RI_PolicyActionConfigController {
         List<RI_Policy_Action__mdt> mockConfigs = new List<RI_Policy_Action__mdt>();
 
         if (recordType == 'Prospective_PL' && status == 'Quoting') {
-            // Config 1: Normal action - no policy type filter, no permission
+            // Config 1: Primary action - no policy type filter, no permission
             mockConfigs.add(
                 new RI_Policy_Action__mdt(
                     Action_Name__c = 'Start Quoting',
@@ -119,10 +128,12 @@ public with sharing class RI_PolicyActionConfigController {
                     DeveloperName = 'Start_Quoting',
                     Policy_Type__c = null,
                     Required_Permission__c = null,
-                    Sort_Order__c = 1
+                    Sort_Order__c = 1,
+                    Is_Primary__c = true,
+                    Is_Secondary__c = false
                 )
             );
-            // Config 2: Policy type specific - Homeowners only
+            // Config 2: Secondary action - Homeowners only
             mockConfigs.add(
                 new RI_Policy_Action__mdt(
                     Action_Name__c = 'Send Intake Form',
@@ -130,10 +141,12 @@ public with sharing class RI_PolicyActionConfigController {
                     DeveloperName = 'Send_Intake_Form',
                     Policy_Type__c = 'Homeowners',
                     Required_Permission__c = null,
-                    Sort_Order__c = 2
+                    Sort_Order__c = 2,
+                    Is_Primary__c = false,
+                    Is_Secondary__c = true
                 )
             );
-            // Config 3: Requires custom permission - exercises hasRequiredPermissions
+            // Config 3: More action - requires custom permission
             mockConfigs.add(
                 new RI_Policy_Action__mdt(
                     Action_Name__c = 'Change Record Type',
@@ -141,7 +154,9 @@ public with sharing class RI_PolicyActionConfigController {
                     DeveloperName = 'Change_Record_Type',
                     Policy_Type__c = null,
                     Required_Permission__c = 'RNG_Change_Record_Type',
-                    Sort_Order__c = 3
+                    Sort_Order__c = 3,
+                    Is_Primary__c = false,
+                    Is_Secondary__c = false
                 )
             );
         }
@@ -168,23 +183,42 @@ public with sharing class RI_PolicyActionConfigController {
      * @description Wrapper class for policy action data returned to LWC.
      */
     public class PolicyActionWrapper {
+        /** @description Display label for the action button */
         @AuraEnabled
         public String actionName;
+        /** @description JS handler method name in the LWC */
         @AuraEnabled
         public String handlerMethod;
+        /** @description Numeric sort order for display */
         @AuraEnabled
         public Integer sortOrder;
+        /** @description Whether this action renders as a primary button */
+        @AuraEnabled
+        public Boolean isPrimary;
+        /** @description Whether this action renders as a secondary button */
+        @AuraEnabled
+        public Boolean isSecondary;
 
         /**
          * @description Constructs a PolicyActionWrapper.
          * @param actionName Display label for the action
          * @param handlerMethod JS handler method name in the LWC
          * @param sortOrder Numeric sort order for display
+         * @param isPrimary Whether this is a primary action
+         * @param isSecondary Whether this is a secondary action
          */
-        public PolicyActionWrapper(String actionName, String handlerMethod, Integer sortOrder) {
+        public PolicyActionWrapper(
+            String actionName,
+            String handlerMethod,
+            Integer sortOrder,
+            Boolean isPrimary,
+            Boolean isSecondary
+        ) {
             this.actionName = actionName;
             this.handlerMethod = handlerMethod;
             this.sortOrder = sortOrder;
+            this.isPrimary = isPrimary;
+            this.isSecondary = isSecondary;
         }
     }
 }
