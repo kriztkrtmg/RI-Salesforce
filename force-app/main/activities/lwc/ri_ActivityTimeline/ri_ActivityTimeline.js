@@ -26,6 +26,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     isRefreshing = false; // Flag to prevent multiple rapid refreshes
     lastRefreshTime = 0; // Track last refresh time
     shouldScrollToBottom = false; // Flag to auto-scroll after "Show More"
+    expandedActivityIds = new Set(); // Track which activities are currently expanded
     
     // Modal flags
     @track showCallModal = false;
@@ -299,8 +300,8 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             isEvent: activity.activityType === 'Event',
             isEmail: activity.activityType === 'Email',
             isNote: activity.activityType === 'Note',
-            open: false,
-            chevronIcon: 'utility:chevronright',
+            open: this.expandedActivityIds.has(activity.id),
+            chevronIcon: this.expandedActivityIds.has(activity.id) ? 'utility:chevrondown' : 'utility:chevronright',
             policyName: activity.relatedToName || '',
             assignedToLink : activity.assignedToId ? `/${activity.assignedToId}` : '',
             assignedToName: activity.assignedTo || '',
@@ -333,6 +334,12 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
 
     toggleActivity(event) {
         const activityId = event.currentTarget.dataset.id;
+        // Update the persistent expanded state
+        if (this.expandedActivityIds.has(activityId)) {
+            this.expandedActivityIds.delete(activityId);
+        } else {
+            this.expandedActivityIds.add(activityId);
+        }
         this.groupedActivities = this.groupedActivities.map(group => {
             const updatedActivities = group.activities.map(activity => {
                 if (activity.id === activityId) {
