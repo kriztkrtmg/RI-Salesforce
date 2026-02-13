@@ -68,6 +68,35 @@ definitions:
                     echo "🧹 Cleaning up old flow versions..."
                     chmod +x ./scripts/pipeline/cleanupOldFlows.sh
                     ./scripts/pipeline/cleanupOldFlows.sh $BITBUCKET_BRANCH
+        - step: &deploy-develop
+            name: Deploy to Dev (DEVORG)
+            deployment: Develop
+            script:
+                - |
+                  # Check if deployment is needed
+                  if [ -f "manifest/no-deployment-flag.txt" ]; then
+                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                    exit 0
+                  else
+                    # Only run this if no-deployment-flag.txt doesn't exist
+                    # Determine deployment method based on manifest and repo variable
+                    if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_DEV" != "true" ]; then
+                      DEPLOY_SOURCE="manifest/changed-components.xml"
+                      DEPLOY=(--manifest $DEPLOY_SOURCE)
+                      echo "📦 Deploying specific components from manifest file"
+                    else
+                      DEPLOY_SOURCE="force-app/main"
+                      DEPLOY=(-d $DEPLOY_SOURCE)
+                      echo "📦 Deploying all files (DEPLOY_ALL_FILES_DEV=true or no manifest)"
+                    fi
+                    # Extract server key
+                    base64 -d <<< $SERVER_KEY > server.key
+                    chmod 600 server.key
+                    # JWT Authentication to Dev org
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
+                    # Deploy changes in Dev org
+                    sf project deploy start --target-org DEVORG ${DEPLOY[@]} -c -w 180
+                  fi
         - step: &deploy-qa-stage-a
             name: Deploy to QA (qastagea)
             deployment: QA
@@ -95,7 +124,7 @@ definitions:
                     base64 -d <<< $SERVER_KEY > server.key
                     chmod 600 server.key
                     # JWT Authentication to QA Environment
-                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_A --alias qastagea
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_A --jwt-key-file server.key --username $USERNAME_QA_STAGE_A --alias qastagea
                     # Deploy changes in QA org without tests
                     sf project deploy start --target-org qastagea --ignore-conflicts ${DEPLOY[@]} -w 180
                   fi
@@ -126,7 +155,7 @@ definitions:
                     base64 -d <<< $SERVER_KEY > server.key
                     chmod 600 server.key
                     # JWT Authentication to QA Environment
-                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_B --alias qastageb
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_B --jwt-key-file server.key --username $USERNAME_QA_STAGE_B --alias qastageb
                     # Deploy changes in QA org without tests
                     sf project deploy start --target-org qastageb --ignore-conflicts ${DEPLOY[@]} -w 180
                   fi
@@ -188,7 +217,7 @@ definitions:
                     base64 -d <<< $SERVER_KEY > server.key
                     chmod 600 server.key
                     # JWT Authentication to QA Environment
-                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias qastagem
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_M --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias qastagem
                     # Deploy changes in QA org without tests
                     sf project deploy start --target-org qastagem --ignore-conflicts ${DEPLOY[@]} -w 180
                   fi
@@ -352,6 +381,11 @@ pipelines:
 
 
     branches:
+        develop:
+            - step: *diff-generator
+            - step: *generate-manifest
+            - step: *cleanup-flows
+            - step: *deploy-develop
         release/qa-amardeep/*:
             - step: *diff-generator
             - step: *generate-manifest
@@ -374,8 +408,19 @@ pipelines:
             - step: *deploy-qa-stage-m
 
         master:
-            - step: *diff-generator
-            - step: *generate-manifest
-            - step: *cleanup-flows
-            - step: *deploy-uat-manual
-            - step: *deploy-prod
+            - stage:
+                name: Build
+                steps:
+                    - step: *diff-generator
+                    - step: *generate-manifest
+                    - step: *cleanup-flows
+            - stage:
+                name: Deploy to UAT
+                trigger: manual
+                steps:
+                    - step: *deploy-uat-manual
+            - stage:
+                name: Deploy to Production
+                trigger: manual
+                steps:
+                    - step: *deploy-prod

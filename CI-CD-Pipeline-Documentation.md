@@ -240,10 +240,11 @@ classes/triggers to test classes. Example:
 | Validation 2 | `CONSUMERKEY_VAL2` | `USERNAME_VAL2` | VAL2 |
 | Validation 3 | `CONSUMERKEY_VAL3` | `USERNAME_VAL3` | VAL3 |
 | Validation 4 | `CONSUMERKEY_VAL4` | `USERNAME_VAL4` | VAL4 |
-| QA (Stage A) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_A` | qastagea |
-| QA (Stage B) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_B` | qastageb |
+| Develop | `CONSUMERKEY_DEV` | `USERNAME_DEV` | DEVORG |
+| QA (Stage A) | `CONSUMERKEY_QA_STAGE_A` | `USERNAME_QA_STAGE_A` | qastagea |
+| QA (Stage B) | `CONSUMERKEY_QA_STAGE_B` | `USERNAME_QA_STAGE_B` | qastageb |
 | QA (Stage D) | `CONSUMERKEY_QA_STAGE_D` | `USERNAME_QA_STAGE_D` | qastaged |
-| QA (Stage M) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_M` | qastagem |
+| QA (Stage M) | `CONSUMERKEY_QA_STAGE_M` | `USERNAME_QA_STAGE_M` | qastagem |
 | UAT | `CONSUMERKEY_UAT` | `USERNAME_UAT` | UAT |
 | Production | `CONSUMERKEY_PROD` | `USERNAME_PROD` | PROD |
 

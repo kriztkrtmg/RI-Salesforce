@@ -112,17 +112,20 @@ chmod 600 server.key
 # Authenticate to the org based on branch
 log_info "🔐 Authenticating to $ORG_ALIAS..."
 case "$BRANCH" in
+    develop)
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias $ORG_ALIAS
+        ;;
     release/qa-amardeep/*)
-        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_A --alias $ORG_ALIAS
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_A --jwt-key-file server.key --username $USERNAME_QA_STAGE_A --alias $ORG_ALIAS
         ;;
     release/qa-bijaya/*)
-        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_B --alias $ORG_ALIAS
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_B --jwt-key-file server.key --username $USERNAME_QA_STAGE_B --alias $ORG_ALIAS
         ;;
     release/qa-dipika/*)
         sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_D --jwt-key-file server.key --username $USERNAME_QA_STAGE_D --alias $ORG_ALIAS
         ;;
     release/qa-monika/*)
-        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias $ORG_ALIAS
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_M --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias $ORG_ALIAS
         ;;
     master)
         sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias $ORG_ALIAS
