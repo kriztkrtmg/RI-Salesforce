@@ -119,7 +119,7 @@ case "$BRANCH" in
         sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_B --alias $ORG_ALIAS
         ;;
     release/qa-dipika/*)
-        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_D --alias $ORG_ALIAS
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_D --jwt-key-file server.key --username $USERNAME_QA_STAGE_D --alias $ORG_ALIAS
         ;;
     release/qa-monika/*)
         sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias $ORG_ALIAS

@@ -157,7 +157,7 @@ definitions:
                     base64 -d <<< $SERVER_KEY > server.key
                     chmod 600 server.key
                     # JWT Authentication to QA Environment
-                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_D --alias qastaged
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_D --jwt-key-file server.key --username $USERNAME_QA_STAGE_D --alias qastaged
                     # Deploy changes in QA org without tests
                     sf project deploy start --target-org qastaged --ignore-conflicts ${DEPLOY[@]} -w 180
                   fi

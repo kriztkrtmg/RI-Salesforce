@@ -40,9 +40,11 @@ declare -A TESTS
 
 add_test_if_exists() {
   local test_name="$1"
+  shopt -s nocaseglob  # Enable case-insensitive globbing
   if compgen -G "force-app/**/classes/${test_name}.cls" > /dev/null; then
     TESTS["$test_name"]=1
   fi
+  shopt -u nocaseglob  # Disable it afterward (optional, for safety)
 }
 
 get_mapped_tests() {

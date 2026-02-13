@@ -242,7 +242,7 @@ classes/triggers to test classes. Example:
 | Validation 4 | `CONSUMERKEY_VAL4` | `USERNAME_VAL4` | VAL4 |
 | QA (Stage A) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_A` | qastagea |
 | QA (Stage B) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_B` | qastageb |
-| QA (Stage D) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_D` | qastaged |
+| QA (Stage D) | `CONSUMERKEY_QA_STAGE_D` | `USERNAME_QA_STAGE_D` | qastaged |
 | QA (Stage M) | `CONSUMERKEY_QA` | `USERNAME_QA_STAGE_M` | qastagem |
 | UAT | `CONSUMERKEY_UAT` | `USERNAME_UAT` | UAT |
 | Production | `CONSUMERKEY_PROD` | `USERNAME_PROD` | PROD |
