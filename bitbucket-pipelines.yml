@@ -99,7 +99,7 @@ definitions:
                   fi
         - step: &deploy-qa-stage-a
             name: Deploy to QA (qastagea)
-            deployment: QA
+            deployment: QA Stage A
             script:
                 - |
                   # Check if deployment is needed
@@ -130,7 +130,7 @@ definitions:
                   fi
         - step: &deploy-qa-stage-b
             name: Deploy to QA (qastageb)
-            deployment: QA
+            deployment: QA Stage B
             script:
                 - |
                   # Check if deployment is needed
@@ -161,7 +161,7 @@ definitions:
                   fi
         - step: &deploy-qa-stage-d
             name: Deploy to QA (qastaged)
-            deployment: QA
+            deployment: QA Stage D
             script:
                 - |
                   # Check if deployment is needed
@@ -192,7 +192,7 @@ definitions:
                   fi
         - step: &deploy-qa-stage-m
             name: Deploy to QA (qastagem)
-            deployment: QA
+            deployment: QA Stage M
             script:
                 - |
                   # Check if deployment is needed
@@ -357,9 +357,9 @@ pipelines:
                         fi
                         # Still need to check if org is busy
                         echo "Deploying with ${DEPLOY[@]}"
-                        echo Debug: sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c --dry-run -w 180
+                        echo Debug: sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180
                         set +e
-                        command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c --dry-run -w 180 2>&1)
+                        command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1)
                         exit_code=$?
                         echo "$command_output" > test_output1.txt
                         echo "Deployment Status: $exit_code"
@@ -416,11 +416,9 @@ pipelines:
                     - step: *cleanup-flows
             - stage:
                 name: Deploy to UAT
-                trigger: manual
                 steps:
                     - step: *deploy-uat-manual
             - stage:
                 name: Deploy to Production
-                trigger: manual
                 steps:
                     - step: *deploy-prod
