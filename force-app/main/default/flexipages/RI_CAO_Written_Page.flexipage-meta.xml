@@ -2987,7 +2987,7 @@
                     <name>relatedListFieldAliases</name>
                     <valueList>
                         <valueListItems>
-                            <value>VRNA__Coverage_Type__c</value>
+                            <value>VRNA__Coverage__c</value>
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Limit_1__c</value>
