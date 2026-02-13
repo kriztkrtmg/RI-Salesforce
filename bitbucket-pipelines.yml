@@ -224,7 +224,6 @@ definitions:
         - step: &deploy-uat-manual
             name: Deploy to UAT
             deployment: UAT
-            trigger: manual
             script:
                 - |
                   # Check if deployment is needed
@@ -273,7 +272,6 @@ definitions:
         - step: &deploy-prod
             name: Deploy to Production
             deployment: Production
-            trigger: manual
             script:
                 - |
                   # Use the same manifest generated from master for production
@@ -416,9 +414,11 @@ pipelines:
                     - step: *cleanup-flows
             - stage:
                 name: Deploy to UAT
+                trigger: manual
                 steps:
                     - step: *deploy-uat-manual
             - stage:
                 name: Deploy to Production
+                trigger: manual
                 steps:
                     - step: *deploy-prod
