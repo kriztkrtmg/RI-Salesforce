@@ -68,15 +68,15 @@ else
     log_info "Detected branch deployment - comparing against: origin/$BASE_BRANCH"
 fi
 
-# Check if this is a branch deployment that should deploy everything (qa, uat, master, develop)
+# Check if this is a branch deployment that should deploy everything (release/qa-*, master)
 IS_BRANCH_DEPLOYMENT=false
 # Debug: Log branch information
 log_info "Debug: BITBUCKET_PR_DESTINATION_BRANCH=${BITBUCKET_PR_DESTINATION_BRANCH:-empty}"
 log_info "Debug: BASE_BRANCH=$BASE_BRANCH"
 log_info "Debug: BITBUCKET_BRANCH=${BITBUCKET_BRANCH:-empty}"
 
-# Check if branch matches deployment branches (exact match) or starts with feature/
-if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(qa|uat|master|main|develop)$ ]]; then
+# Check if branch matches deployment branches (exact match) or matches release/qa-* patterns
+if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(master|release/qa-[^/]+/.*)$ ]]; then
     IS_BRANCH_DEPLOYMENT=true
     log_info "Detected branch deployment ($BASE_BRANCH) - will deploy all files"
     echo "DEPLOY_ALL_FILES" > manifest/deploy-all-flag.txt
