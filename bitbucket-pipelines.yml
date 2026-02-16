@@ -277,10 +277,6 @@ definitions:
                   sf project deploy start --target-org UAT --ignore-conflicts \
                     --manifest manifest/changed-components.xml \
                     -l "$TEST_LEVEL" $TESTS_FLAG -w 180
-
-        # =============================================================
-        # PRODUCTION DEPLOYMENT (Validate + Quick Deploy)
-        # =============================================================
         - step: &deploy-prod
             name: Deploy to Production
             deployment: Production
@@ -501,18 +497,20 @@ pipelines:
             - step: *deploy-qa-stage-m
 
         master:
-            - step: *diff-generator
-            - step: *generate-manifest
-
-    # ----- Independent Custom Pipelines (UAT & Production) -----
-    custom:
-        deploy-uat:
-            - step: *diff-generator
-            - step: *generate-manifest
-            - step: *deploy-uat
-
-        deploy-prod:
-            - step: *diff-generator
-            - step: *generate-manifest
-            - step: *cleanup-flows
-            - step: *deploy-prod
+            - stage:
+                name: Build & Prepare
+                steps:
+                    - step: *diff-generator
+                    - step: *generate-manifest
+                    - step: *cleanup-flows
+            - parallel:
+                - stage:
+                    name: Deploy to UAT
+                    trigger: manual
+                    steps:
+                        - step: *deploy-uat
+                - stage:
+                    name: Deploy to Production
+                    trigger: manual
+                    steps:
+                        - step: *deploy-prod
