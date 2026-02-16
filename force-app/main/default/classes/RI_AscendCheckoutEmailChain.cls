@@ -1,11 +1,14 @@
 /**
  * @description Invocable Apex class to send Ascend Checkout emails.
  *              Sends emails for Initiated, Completed, and Payment Successful events.
+ *              Uses 'without sharing' because this is a system-level notification
+ *              chain invoked by record-triggered flows. The billing record query
+ *              must succeed regardless of the running user's sharing access.
  * @author Sumee
  * @date 2026-01-21
  */
 @SuppressWarnings('PMD.ApexCRUDViolation')
-public with sharing class RI_AscendCheckoutEmailChain {
+public without sharing class RI_AscendCheckoutEmailChain {
     private static final String EMAIL_TYPE_INITIATED = 'Initiated';
     private static final String EMAIL_TYPE_COMPLETED = 'Completed';
     private static final String EMAIL_TYPE_PAYMENT_SUCCESSFUL = 'PaymentSuccessful';
@@ -81,7 +84,6 @@ public with sharing class RI_AscendCheckoutEmailChain {
         for (Id billingId : requestMap.keySet()) {
             RI_AscendCheckoutEmailRequest req = requestMap.get(billingId);
             AcctSeed__Billing__c billing = billingMap.get(billingId);
-
             if (billing == null) {
                 continue;
             }
@@ -112,7 +114,7 @@ public with sharing class RI_AscendCheckoutEmailChain {
     }
 
     /**
-     * @description Handles exceptions during email processing
+     * @description Handles exceptions during email processing.
      *              Logs errors but does not re-throw to avoid breaking
      *              flows that call this invocable action.
      * @param e Exception to handle

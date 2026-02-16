@@ -7,37 +7,6 @@ definitions:
             base64 -d <<< $SERVER_KEY > server.key
             chmod 600 server.key
     steps:
-        - step: &pmd-check
-            name: Code Quality - PMD Check
-            script:
-                - |
-                    echo "📦 Downloading and setting up PMD..."
-                    wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
-                    unzip -q pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
-                    echo "🔍 Running PMD Scan..."
-                    pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f csv -l apex > pmd_output.csv || true
-
-                    # Calculate the number of violations
-                    VIOLATION_COUNT=$(($(wc -l < pmd_output.csv) - 1))
-                    echo -e "\nVIOLATION_COUNT: $VIOLATION_COUNT"
-
-                    # If there are violations, exit with error
-                    if [ "$VIOLATION_COUNT" -gt 0 ]; then
-                        echo -e "\n\033[0;31mPMD Error Output:"
-                        echo -e "\n--------------------------------"
-                        tail -n +2 pmd_output.csv | awk -F',' '{
-                        gsub(/"/, "", $0);
-                        printf "File: \033[0;33m%s\033[0m\nLine: %s\nDescription: \033[0;31m%s\033[0m\n--------------------------------\n", $3, $5, $6
-                        }'
-                        echo -e "\n\033[0;31mPMD found issues. Please fix them before proceeding."
-                        exit 1
-                    # If there are no violations, exit with success
-                    else
-                        echo -e "\n\033[0;32mNo PMD issues found."
-                        exit 0
-                    fi
-
-
         - step: &diff-generator
             name: Diff Generator
             script:
@@ -99,15 +68,349 @@ definitions:
                     echo "🧹 Cleaning up old flow versions..."
                     chmod +x ./scripts/pipeline/cleanupOldFlows.sh
                     ./scripts/pipeline/cleanupOldFlows.sh $BITBUCKET_BRANCH
+        - step: &deploy-develop
+            name: Deploy to Dev (DEVORG)
+            deployment: Develop
+            script:
+                - |
+                  # Check if deployment is needed
+                  if [ -f "manifest/no-deployment-flag.txt" ]; then
+                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                    exit 0
+                  else
+                    # Only run this if no-deployment-flag.txt doesn't exist
+                    # Determine deployment method based on manifest and repo variable
+                    if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_DEV" != "true" ]; then
+                      DEPLOY_SOURCE="manifest/changed-components.xml"
+                      DEPLOY=(--manifest $DEPLOY_SOURCE)
+                      echo "📦 Deploying specific components from manifest file"
+                    else
+                      DEPLOY_SOURCE="force-app/main"
+                      DEPLOY=(-d $DEPLOY_SOURCE)
+                      echo "📦 Deploying all files (DEPLOY_ALL_FILES_DEV=true or no manifest)"
+                    fi
+                    # Extract server key
+                    base64 -d <<< $SERVER_KEY > server.key
+                    chmod 600 server.key
+                    # JWT Authentication to Dev org
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
+                    # Deploy changes in Dev org
+                    sf project deploy start --target-org DEVORG ${DEPLOY[@]} -c -w 180
+                  fi
+        - step: &deploy-qa-stage-a
+            name: Deploy to QA (qastagea)
+            deployment: QA Stage A
+            script:
+                - |
+                  # Check if deployment is needed
+                  if [ -f "manifest/no-deployment-flag.txt" ]; then
+                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                    exit 0
+                  else
+                    # Only run this if no-deployment-flag.txt doesn't exist
+                    # Determine deployment method based on manifest and repo variable
+                    if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
+                      DEPLOY_SOURCE="manifest/changed-components.xml"
+                      DEPLOY=(--manifest $DEPLOY_SOURCE)
+                      echo "📦 Deploying specific components from manifest file"
+                    else
+                      DEPLOY_SOURCE="force-app/main"
+                      DEPLOY=(-d $DEPLOY_SOURCE)
+                      echo "📦 Deploying all files (DEPLOY_ALL_FILES_QA=true or no manifest)"
+                    fi
+
+                    echo "✅ Skipping tests for QA branch deployment."
+                    # Extract server key
+                    base64 -d <<< $SERVER_KEY > server.key
+                    chmod 600 server.key
+                    # JWT Authentication to QA Environment
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_A --jwt-key-file server.key --username $USERNAME_QA_STAGE_A --alias qastagea
+                    # Deploy changes in QA org without tests
+                    sf project deploy start --target-org qastagea --ignore-conflicts ${DEPLOY[@]} -w 180
+                  fi
+        - step: &deploy-qa-stage-b
+            name: Deploy to QA (qastageb)
+            deployment: QA Stage B
+            script:
+                - |
+                  # Check if deployment is needed
+                  if [ -f "manifest/no-deployment-flag.txt" ]; then
+                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                    exit 0
+                  else
+                    # Only run this if no-deployment-flag.txt doesn't exist
+                    # Determine deployment method based on manifest and repo variable
+                    if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
+                      DEPLOY_SOURCE="manifest/changed-components.xml"
+                      DEPLOY=(--manifest $DEPLOY_SOURCE)
+                      echo "📦 Deploying specific components from manifest file"
+                    else
+                      DEPLOY_SOURCE="force-app/main"
+                      DEPLOY=(-d $DEPLOY_SOURCE)
+                      echo "📦 Deploying all files (DEPLOY_ALL_FILES_QA=true or no manifest)"
+                    fi
+
+                    echo "✅ Skipping tests for QA branch deployment."
+                    # Extract server key
+                    base64 -d <<< $SERVER_KEY > server.key
+                    chmod 600 server.key
+                    # JWT Authentication to QA Environment
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_B --jwt-key-file server.key --username $USERNAME_QA_STAGE_B --alias qastageb
+                    # Deploy changes in QA org without tests
+                    sf project deploy start --target-org qastageb --ignore-conflicts ${DEPLOY[@]} -w 180
+                  fi
+        - step: &deploy-qa-stage-d
+            name: Deploy to QA (qastaged)
+            deployment: QA Stage D
+            script:
+                - |
+                  # Check if deployment is needed
+                  if [ -f "manifest/no-deployment-flag.txt" ]; then
+                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                    exit 0
+                  else
+                    # Only run this if no-deployment-flag.txt doesn't exist
+                    # Determine deployment method based on manifest and repo variable
+                    if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
+                      DEPLOY_SOURCE="manifest/changed-components.xml"
+                      DEPLOY=(--manifest $DEPLOY_SOURCE)
+                      echo "📦 Deploying specific components from manifest file"
+                    else
+                      DEPLOY_SOURCE="force-app/main"
+                      DEPLOY=(-d $DEPLOY_SOURCE)
+                      echo "📦 Deploying all files (DEPLOY_ALL_FILES_QA=true or no manifest)"
+                    fi
+
+                    echo "✅ Skipping tests for QA branch deployment."
+                    # Extract server key
+                    base64 -d <<< $SERVER_KEY > server.key
+                    chmod 600 server.key
+                    # JWT Authentication to QA Environment
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_D --jwt-key-file server.key --username $USERNAME_QA_STAGE_D --alias qastaged
+                    # Deploy changes in QA org without tests
+                    sf project deploy start --target-org qastaged --ignore-conflicts ${DEPLOY[@]} -w 180
+                  fi
+        - step: &deploy-qa-stage-m
+            name: Deploy to QA (qastagem)
+            deployment: QA Stage M
+            script:
+                - |
+                  # Check if deployment is needed
+                  if [ -f "manifest/no-deployment-flag.txt" ]; then
+                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                    exit 0
+                  else
+                    # Only run this if no-deployment-flag.txt doesn't exist
+                    # Determine deployment method based on manifest and repo variable
+                    if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
+                      DEPLOY_SOURCE="manifest/changed-components.xml"
+                      DEPLOY=(--manifest $DEPLOY_SOURCE)
+                      echo "📦 Deploying specific components from manifest file"
+                    else
+                      DEPLOY_SOURCE="force-app/main"
+                      DEPLOY=(-d $DEPLOY_SOURCE)
+                      echo "📦 Deploying all files (DEPLOY_ALL_FILES_QA=true or no manifest)"
+                    fi
+
+                    echo "✅ Skipping tests for QA branch deployment."
+                    # Extract server key
+                    base64 -d <<< $SERVER_KEY > server.key
+                    chmod 600 server.key
+                    # JWT Authentication to QA Environment
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_M --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias qastagem
+                    # Deploy changes in QA org without tests
+                    sf project deploy start --target-org qastagem --ignore-conflicts ${DEPLOY[@]} -w 180
+                  fi
+        - step: &deploy-uat
+            name: Deploy to UAT
+            deployment: UAT
+            script:
+                - |
+                  set -e
+                  if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+                    echo "✅ No Salesforce files changed. Skipping UAT deployment."
+                    exit 0
+                  fi
+                  if [ ! -f "manifest/changed-components.xml" ]; then
+                    echo "❌ Missing manifest/changed-components.xml."
+                    exit 1
+                  fi
+
+                  # Authenticate to UAT
+                  base64 -d <<< $SERVER_KEY > server.key
+                  chmod 600 server.key
+                  sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
+
+                  # Cleanup old flow versions in UAT
+                  echo "🧹 Cleaning up old flow versions in UAT..."
+                  chmod +x ./scripts/pipeline/cleanupOldFlows.sh
+                  ./scripts/pipeline/cleanupOldFlows.sh uat
+
+                  # Determine test level
+                  if [ -f "manifest/no-test-flag.txt" ]; then
+                    TEST_LEVEL="NoTestRun"
+                    TESTS_FLAG=""
+                    echo "✅ No Apex changes. Skipping tests for UAT."
+                  elif [ -n "$UAT_TESTS" ]; then
+                    TEST_LEVEL="RunSpecifiedTests"
+                    TESTS_FLAG="--tests $UAT_TESTS"
+                    echo "🧪 Running specified tests: $UAT_TESTS"
+                  else
+                    echo "📋 Auto-generating test map and test list..."
+                    chmod +x ./scripts/pipeline/generateTestMap.sh
+                    ./scripts/pipeline/generateTestMap.sh
+                    chmod +x ./scripts/pipeline/generateTestList.sh
+                    AUTO_TESTS=$(./scripts/pipeline/generateTestList.sh)
+                    if [ -n "$AUTO_TESTS" ]; then
+                      TEST_LEVEL="RunSpecifiedTests"
+                      TESTS_FLAG="--tests $AUTO_TESTS"
+                      echo "🧪 Running auto-detected tests: $AUTO_TESTS"
+                    else
+                      TEST_LEVEL="RunLocalTests"
+                      TESTS_FLAG=""
+                      echo "🧪 Running all local tests for UAT."
+                    fi
+                  fi
+
+                  # Deploy changed metadata only
+                  echo "📦 Deploying changed components to UAT..."
+                  sf project deploy start --target-org UAT --ignore-conflicts \
+                    --manifest manifest/changed-components.xml \
+                    -l "$TEST_LEVEL" $TESTS_FLAG -w 180
+
+        # =============================================================
+        # PRODUCTION DEPLOYMENT (Validate + Quick Deploy)
+        # =============================================================
+        - step: &deploy-prod
+            name: Deploy to Production
+            deployment: Production
+            script:
+                - |
+                  set -e
+                  if [ ! -f "manifest/changed-components.xml" ]; then
+                    echo "❌ Missing manifest/changed-components.xml. Build artifact not found."
+                    exit 1
+                  fi
+
+                  # Authenticate to Production
+                  base64 -d <<< $SERVER_KEY > server.key
+                  chmod 600 server.key
+                  sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
+
+                  # ---- Auto-generate test map from codebase ----
+                  echo "📋 Auto-generating test map..."
+                  chmod +x ./scripts/pipeline/generateTestMap.sh
+                  ./scripts/pipeline/generateTestMap.sh
+
+                  # ---- Build test list (RunSpecifiedTests) ----
+                  if [ -z "$PROD_TESTS" ]; then
+                    chmod +x ./scripts/pipeline/generateTestList.sh
+                    PROD_TESTS=$(./scripts/pipeline/generateTestList.sh)
+                  fi
+
+                  # Production MUST run tests — NoTestRun is not allowed
+                  if [ -n "$PROD_TESTS" ]; then
+                    TEST_LEVEL="RunSpecifiedTests"
+                    TESTS_FLAG="--tests $PROD_TESTS"
+                    echo "🧪 Running specified tests for production: $PROD_TESTS"
+                  else
+                    TEST_LEVEL="RunLocalTests"
+                    TESTS_FLAG=""
+                    echo "🧪 No specific tests found. Falling back to RunLocalTests."
+                  fi
+
+                  # ---- Check if manifest should be split ----
+                  COMPONENT_COUNT=$(grep -c '<members>' manifest/changed-components.xml 2>/dev/null || echo "0")
+                  SPLIT_THRESHOLD=${SPLIT_THRESHOLD:-5000}
+                  echo "📊 Components: $COMPONENT_COUNT (split threshold: $SPLIT_THRESHOLD)"
+
+                  if [ "$COMPONENT_COUNT" -gt "$SPLIT_THRESHOLD" ]; then
+                    # ======== SPLIT DEPLOYMENT ========
+                    echo ""
+                    echo "=========================================="
+                    echo "📦 Large deployment — splitting manifest"
+                    echo "=========================================="
+                    chmod +x ./scripts/pipeline/splitManifest.sh
+                    ./scripts/pipeline/splitManifest.sh
+
+                    FIRST_BATCH=true
+                    for batch in manifest/batch-*.xml; do
+                      [ -f "$batch" ] || continue
+                      echo ""
+                      echo "--- Validating: $(basename $batch) ---"
+
+                      if [ "$FIRST_BATCH" = true ]; then
+                        BATCH_ARGS="-l $TEST_LEVEL $TESTS_FLAG"
+                        FIRST_BATCH=false
+                      else
+                        # Subsequent batches still require a test level in production
+                        if [ -n "$PROD_TESTS" ]; then
+                          FIRST_TEST=$(echo "$PROD_TESTS" | cut -d',' -f1)
+                          BATCH_ARGS="-l RunSpecifiedTests --tests $FIRST_TEST"
+                        else
+                          BATCH_ARGS="-l RunLocalTests"
+                        fi
+                      fi
+
+                      VALIDATE_RESULT=$(sf project deploy validate \
+                        --target-org PROD \
+                        --manifest "$batch" \
+                        $BATCH_ARGS \
+                        -w 180 --json 2>&1)
+
+                      VALIDATION_ID=$(echo "$VALIDATE_RESULT" | \
+                        python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('result',{}).get('id',''))" 2>/dev/null)
+
+                      if [ -z "$VALIDATION_ID" ]; then
+                        echo "❌ Validation failed for $(basename $batch)"
+                        echo "$VALIDATE_RESULT"
+                        exit 1
+                      fi
+
+                      echo "✅ Validated (ID: $VALIDATION_ID). Quick deploying..."
+                      sf project deploy quick --job-id "$VALIDATION_ID" --target-org PROD -w 60
+                      echo "✅ Deployed: $(basename $batch)"
+                    done
+
+                    echo ""
+                    echo "✅ All batches deployed to Production"
+
+                  else
+                    # ======== SINGLE DEPLOYMENT (Validate + Quick Deploy) ========
+                    echo ""
+                    echo "=========================================="
+                    echo "📦 Validating production deployment"
+                    echo "=========================================="
+                    VALIDATE_RESULT=$(sf project deploy validate \
+                      --target-org PROD \
+                      --manifest "manifest/changed-components.xml" \
+                      -l "$TEST_LEVEL" $TESTS_FLAG \
+                      -w 180 --json 2>&1)
+
+                    VALIDATION_ID=$(echo "$VALIDATE_RESULT" | \
+                      python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('result',{}).get('id',''))" 2>/dev/null)
+
+                    if [ -z "$VALIDATION_ID" ]; then
+                      echo "❌ Validation failed"
+                      echo "$VALIDATE_RESULT"
+                      exit 1
+                    fi
+
+                    echo "✅ Validation successful (ID: $VALIDATION_ID)"
+                    echo ""
+                    echo "=========================================="
+                    echo "⚡ Quick deploying to Production"
+                    echo "=========================================="
+                    sf project deploy quick --job-id "$VALIDATION_ID" --target-org PROD -w 60
+                    echo "✅ Production deployment complete"
+                  fi
 
 pipelines:
     pull-requests:
         "**":
-            # - step: *pmd-check
             - step: *diff-generator
             - step: *code-scanner
             - step: *generate-manifest
-            - step: *cleanup-flows
             - step:
                   name: Validate Pull Request
                   script:
@@ -137,13 +440,19 @@ pipelines:
                           DEPLOY=(-d force-app/main)
                           echo "📦 Deploying all files (DEPLOY_ALL_FILES_PR=true or no manifest)"
                         fi
-                        # Skip tests for pull requests - only validate deployment
-                        echo "✅ Skipping tests for pull request. Validating deployment only."
+                        # Determine if tests should run for pull request validation
+                        if [ -f "manifest/no-test-flag.txt" ]; then
+                          TEST_FLAG=""
+                          echo "✅ No tests needed for pull request validation."
+                        else
+                          TEST_FLAG="-l RunLocalTests"
+                          echo "🧪 Running tests for pull request validation."
+                        fi
                         # Still need to check if org is busy
                         echo "Deploying with ${DEPLOY[@]}"
-                        echo Debug: sf project deploy start --target-org PR ${DEPLOY[@]}  -c --dry-run -w 120
+                        echo Debug: sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180
                         set +e
-                        command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 120 2>&1)
+                        command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1)
                         exit_code=$?
                         echo "$command_output" > test_output1.txt
                         echo "Deployment Status: $exit_code"
@@ -166,153 +475,44 @@ pipelines:
 
     branches:
         develop:
-            # - step: *pmd-check
             - step: *diff-generator
-            - step: *code-scanner
             - step: *generate-manifest
             - step: *cleanup-flows
-            - step:
-                  name: Deploy Develop to Dev
-                  deployment: Develop
-                  script:
-                      - |
-                        # Check if deployment is needed
-                        if [ -f "manifest/no-deployment-flag.txt" ]; then
-                          echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
-                          exit 0
-                        else
-                          # Only run this if no-deployment-flag.txt doesn't exist
-                          # Determine deployment method based on manifest and repo variable
-                          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_DEV" != "true" ]; then
-                            DEPLOY_SOURCE="manifest/changed-components.xml"
-                            DEPLOY=(--manifest $DEPLOY_SOURCE)
-                            echo "📦 Deploying specific components from manifest file"
-                          else
-                            DEPLOY_SOURCE="force-app/main"
-                            DEPLOY=(-d $DEPLOY_SOURCE)
-                            echo "📦 Deploying all files (DEPLOY_ALL_FILES_DEV=true or no manifest)"
-                          fi
-                          # Extract server key
-                          base64 -d <<< $SERVER_KEY > server.key
-                          chmod 600 server.key
-                          # JWT Authentication to Dev org
-                          sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
-                          # Deploy changes in Dev org
-                          sf project deploy start --target-org DEVORG ${DEPLOY[@]} -c -w 120
-                        fi
-        qa:
-            # - step: *pmd-check
+            - step: *deploy-develop
+        release/qa-amardeep/*:
             - step: *diff-generator
-            - step: *code-scanner
             - step: *generate-manifest
             - step: *cleanup-flows
-            - step:
-                  name: Deploy to QA
-                  deployment: QA
-                  trigger: manual
-                  script:
-                      - |
-                        # Check if deployment is needed
-                        if [ -f "manifest/no-deployment-flag.txt" ]; then
-                          echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
-                          exit 0
-                        else
-                          # Only run this if no-deployment-flag.txt doesn't exist
-                          # Determine deployment method based on manifest and repo variable
-                          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
-                            DEPLOY_SOURCE="manifest/changed-components.xml"
-                            DEPLOY=(--manifest $DEPLOY_SOURCE)
-                            echo "📦 Deploying specific components from manifest file"
-                          else
-                            DEPLOY_SOURCE="force-app/main"
-                            DEPLOY=(-d $DEPLOY_SOURCE)
-                            echo "📦 Deploying all files (DEPLOY_ALL_FILES_QA=true or no manifest)"
-                          fi
-
-                          # Check if tests are needed
-                          if [ -f "manifest/no-test-flag.txt" ] || [ ! -f "manifest/changed-components.xml" ]; then
-                            echo "✅ No tests needed. Deploying without running tests."
-                            # Extract server key
-                            base64 -d <<< $SERVER_KEY > server.key
-                            chmod 600 server.key
-                            # JWT Authentication to QA Environment
-                            sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                            # Deploy changes in QA org without tests
-                            sf project deploy start --target-org QA --ignore-conflicts ${DEPLOY[@]} -w 120
-                          else
-                            echo "🧪 Tests needed. Running tests before deployment."
-                            # Extract server key
-                            base64 -d <<< $SERVER_KEY > server.key
-                            chmod 600 server.key
-                            # JWT Authentication to QA Environment
-                            sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                            # Deploy changes in QA org with tests
-                            sf project deploy start --target-org QA -l RunLocalTests --ignore-conflicts ${DEPLOY[@]}  -w 120
-                          fi
-                        fi
-        uat:
-            # - step: *pmd-check
+            - step: *deploy-qa-stage-a
+        release/qa-bijaya/*:
             - step: *diff-generator
-            - step: *code-scanner
             - step: *generate-manifest
             - step: *cleanup-flows
-            - step:
-                  name: Deploy to UAT
-                  deployment: UAT
-                  trigger: manual
-                  script:
-                      - |
-                        # Check if deployment is needed
-                        if [ -f "manifest/no-deployment-flag.txt" ]; then
-                          echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
-                          exit 0
-                        else
-                          # Only run this if no-deployment-flag.txt doesn't exist
-                          # Determine deployment method based on manifest and repo variable
-                          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_UAT" != "true" ]; then
-                            DEPLOY_SOURCE="manifest/changed-components.xml"
-                            DEPLOY=(--manifest $DEPLOY_SOURCE)
-                            echo "📦 Deploying specific components from manifest file"
-                          else
-                            DEPLOY_SOURCE="force-app/main"
-                            DEPLOY=(-d $DEPLOY_SOURCE)
-                            echo "📦 Deploying all files (DEPLOY_ALL_FILES_UAT=true or no manifest)"
-                          fi
-                          # Check if tests are needed
-                          if [ -f "manifest/no-test-flag.txt" ] || [ ! -f "manifest/changed-components.xml" ]; then
-                            echo "✅ No tests needed. Deploying without running tests."
-                            # Extract server key
-                            base64 -d <<< $SERVER_KEY > server.key
-                            chmod 600 server.key
-                            # JWT Authentication to UAT Environment
-                            sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-                            # Deploy changes in UAT org without tests
-                            sf project deploy start --target-org UAT --ignore-conflicts ${DEPLOY[@]}  -w 120
-                          else
-                            echo "🧪 Tests needed. Running tests before deployment."
-                            # Extract server key
-                            base64 -d <<< $SERVER_KEY > server.key
-                            chmod 600 server.key
-                            # JWT Authentication to UAT Environment
-                            sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-                            # Deploy changes in UAT org with tests
-                            sf project deploy start --target-org UAT -l RunLocalTests --ignore-conflicts ${DEPLOY[@]}  -w 120
-                          fi
-                        fi
+            - step: *deploy-qa-stage-b
+        release/qa-dipika/*:
+            - step: *diff-generator
+            - step: *generate-manifest
+            - step: *cleanup-flows
+            - step: *deploy-qa-stage-d
+        release/qa-monika/*:
+            - step: *diff-generator
+            - step: *generate-manifest
+            - step: *cleanup-flows
+            - step: *deploy-qa-stage-m
 
         master:
-            # - step: *pmd-check
             - step: *diff-generator
-            - step: *code-scanner
-            # - step: *generate-manifest
-            - step:
-                  name: Deploy to Production
-                  deployment: Production
-                  trigger: manual
-                  script:
-                      # Extract server key
-                      - *extract-server-key
-                      # JWT Authentication to Production Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
-                      # Deploy changes in Prod org
-                      - sf project deploy start --target-org PROD -d "force-app/main" -w 120
+            - step: *generate-manifest
+
+    # ----- Independent Custom Pipelines (UAT & Production) -----
+    custom:
+        deploy-uat:
+            - step: *diff-generator
+            - step: *generate-manifest
+            - step: *deploy-uat
+
+        deploy-prod:
+            - step: *diff-generator
+            - step: *generate-manifest
+            - step: *cleanup-flows
+            - step: *deploy-prod
