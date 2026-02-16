@@ -19,6 +19,8 @@ import NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.Name';
 import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
 import RECORD_TYPE_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordType.Name';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import PACKAGE_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Package_Type__c';
+import PARENT_POLICY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c';
 
 const MESSAGES = {
     STAGE_UPDATE_SUCCESS: 'Policy stage updated successfully',
@@ -46,6 +48,8 @@ export default class Ri_StageContinuityPath extends LightningElement {
     @track isRenewPolicyModalOpen = false;
     @track isMarkAsLostModalOpen = false;
     @track isMarkAsLostLoading = false;
+    @track packageType;
+    @track parentPolicyId;
 
     // wire result for refreshApex
     wiredPolicyResult;
@@ -55,6 +59,11 @@ export default class Ri_StageContinuityPath extends LightningElement {
         return this.policyId || this.recordId;
     }
 
+    // Getter to check if this policy is a child (Package LOB) policy
+    get isChildPolicy() {
+        return this.packageType === 'Package LOB' && this.parentPolicyId != null;
+    }
+
     // Getter to convert single policyId to array for days since status change method
     get policyIds() {
         return this.effectivePolicyId ? [this.effectivePolicyId] : [];
@@ -62,7 +71,7 @@ export default class Ri_StageContinuityPath extends LightningElement {
 
     @wire(getRecord, { 
         recordId: '$effectivePolicyId', 
-        fields: [STATUS_FIELD, RECORD_TYPE_FIELD, CREATED_DATE_FIELD, ACCOUNT_FIELD, NAME_FIELD, EXPIRATION_DATE_FIELD, RECORD_TYPE_NAME_FIELD] 
+        fields: [STATUS_FIELD, RECORD_TYPE_FIELD, CREATED_DATE_FIELD, ACCOUNT_FIELD, NAME_FIELD, EXPIRATION_DATE_FIELD, RECORD_TYPE_NAME_FIELD, PACKAGE_TYPE_FIELD, PARENT_POLICY_FIELD] 
     })
     wiredPolicy(result) {
         this.wiredPolicyResult = result;
@@ -75,8 +84,10 @@ export default class Ri_StageContinuityPath extends LightningElement {
             this.policyName = getFieldValue(data, NAME_FIELD);
             this.expirationDate = getFieldValue(data, EXPIRATION_DATE_FIELD);
             this.recordTypeName = getFieldValue(data, RECORD_TYPE_NAME_FIELD);
+            this.packageType = getFieldValue(data, PACKAGE_TYPE_FIELD);
+            this.parentPolicyId = getFieldValue(data, PARENT_POLICY_FIELD);
         } else if (error) {
-            console.error('Error fetching policy:', error);
+            // handle error
         }
     }
 
@@ -117,7 +128,7 @@ export default class Ri_StageContinuityPath extends LightningElement {
             const isActive = status.value === this.currentStatus;
             const isFirst = index === 0;
             const isLast = index === this.statusOptions.length - 1;
-            const isClickable = !isActive;
+            const isClickable = !isActive && !this.isChildPolicy;
 
             let stepClass = 'progress-step';
             if (isActive) {
@@ -225,6 +236,12 @@ export default class Ri_StageContinuityPath extends LightningElement {
         if (this.isLoading) {
             return;
         }
+
+        if (this.isChildPolicy) {
+            this.showToast('Stage cannot be changed for child policies', 'The stage of the child policy cannot be changed independently of the parent policy', 'warning');
+            return;
+        }
+
         const clickedStage = event.currentTarget.dataset.stage;
         if (clickedStage === this.currentStatus) {
             return;
