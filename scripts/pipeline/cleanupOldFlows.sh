@@ -42,6 +42,9 @@ BRANCH=$1
 
 # Map branch to org alias
 case "$BRANCH" in
+    develop)
+        ORG_ALIAS="DEVORG"
+        ;;
     release/qa-amardeep/*)
         ORG_ALIAS="qastagea"
         ;;
@@ -55,7 +58,7 @@ case "$BRANCH" in
         ORG_ALIAS="qastagem"
         ;;
     master)
-        ORG_ALIAS="UAT"
+        ORG_ALIAS="PROD"
         ;;
     *)
         ORG_ALIAS="PR"
@@ -128,7 +131,7 @@ case "$BRANCH" in
         sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_M --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias $ORG_ALIAS
         ;;
     master)
-        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias $ORG_ALIAS
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias $ORG_ALIAS
         ;;
     *)
         sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias $ORG_ALIAS
