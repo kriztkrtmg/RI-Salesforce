@@ -181,8 +181,13 @@ public with sharing class RI_PolicyPipelineQueryService {
         try {
             count = Database.countQuery(queryStr);
         } catch (QueryException e) {
-            // Handle case where count exceeds 50,000 records
-            count = 50000;
+            // Only handle case where count exceeds 50,000 records
+            // Re-throw other query exceptions (e.g., invalid SOQL syntax)
+            if (e.getMessage().contains('Too many query rows')) {
+                count = 50000;
+            } else {
+                throw e;
+            }
         }
 
         return count;
@@ -190,7 +195,7 @@ public with sharing class RI_PolicyPipelineQueryService {
 
     /**
      * @description Builds conditions for recently sold policies
-     * Shows all Active NB policies regardless of creation date
+     * Shows all Active NB/Rewrite policies that are truly new (not renewals of expired policies)
      * @return String Conditions for recently sold policies
      */
     private static String buildRecentlySoldConditions() {
@@ -203,19 +208,31 @@ public with sharing class RI_PolicyPipelineQueryService {
 
         return 'RecordType.DeveloperName IN ' +
             recordTypesInClause +
-            ' AND VRNA__Agency_Business_Type__c = \'New Business\'';
+            ' AND VRNA__Agency_Business_Type__c IN (\'New Business\', \'Rewrite\')' +
+            ' AND VRNA__Status__c = \'New\'' +
+            ' AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != \'Expired\' OR VRNA__Prior_Expired_Policy__c = null)' +
+            ' AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null';
     }
 
     /**
-     * @description Retrieves total opportunity data including initial premium sum, count, and tag distribution
-     * @param params RI_PolicyPipelineExtractorDto DTO containing all filtering parameters
-     * @return Map<String, Object> Contains totalPremium, totalOpportunities, and tagCounts
+     * @description Builds a quoted IN clause for record types
+     * @param recordTypes List of record type developer names
+     * @return String Quoted IN clause e.g. ('Type1', 'Type2')
      */
-    public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
-        Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
-        List<String> filteredStatuses = new List<String>(filteredStatusesSet);
+    private static String buildRecordTypeInClause(List<String> recordTypes) {
+        List<String> quotedTypes = new List<String>();
+        for (String rt : recordTypes) {
+            quotedTypes.add('\'' + String.escapeSingleQuotes(rt) + '\'');
+        }
+        return '(' + String.join(quotedTypes, ', ') + ')';
+    }
 
-        // Build common filter conditions (date, premium, search, additional filters)
+    /**
+     * @description Builds common filter conditions from params
+     * @param params Filter parameters
+     * @return String Common filter conditions
+     */
+    private static String buildCommonFilterConditions(RI_PolicyPipelineExtractorDto params) {
         String commonFilters = '';
         commonFilters += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         commonFilters += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
@@ -228,122 +245,198 @@ public with sharing class RI_PolicyPipelineQueryService {
         if (!additionalConditions.isEmpty()) {
             commonFilters += ' AND ' + String.join(additionalConditions, ' AND ');
         }
+        return commonFilters;
+    }
 
-        // Query 1: Total Opportunities (count of all policies with filtered statuses)
-        String baseWhereClause =
-            'VRNA__Status__c IN :filteredStatuses ' +
-            'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+    /**
+     * @description Returns the base WHERE clause for policy queries
+     * @return String Base WHERE clause
+     */
+    private static String getBaseWhereClause() {
+        return 'VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
             'AND CCV_Policy__c = false ' +
             'AND CreatedBy.Is_Test_User__c = false ' +
             'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
             'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
             'AND Customer_Service_Representative__r.Is_Test_User__c = false ';
+    }
 
-        String totalOpportunitiesQuery =
-            'SELECT Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' +
-            baseWhereClause +
-            commonFilters +
-            buildRecordTypeCondition(filteredStatuses);
-
+    /**
+     * @description Gets opportunity count excluding 'New' status (written policies)
+     * @param filteredStatuses List of filtered statuses
+     * @param baseWhereClause Base WHERE clause
+     * @param commonFilters Common filter conditions
+     * @return Map<String, Object> Contains count and exceeded flag
+     */
+    private static Map<String, Object> getOpportunityCount(
+        List<String> filteredStatuses,
+        String baseWhereClause,
+        String commonFilters
+    ) {
         Integer totalOpportunities = 0;
-        Boolean totalOpportunitiesExceeded = false;
-        try {
-            AggregateResult totalOppResult = Database.query(totalOpportunitiesQuery);
-            totalOpportunities = (Integer) totalOppResult.get('totalOpportunities');
-            if (totalOpportunities == null) {
-                totalOpportunities = 0;
-            }
-        } catch (QueryException e) {
-            // Handle case where count exceeds 50,000 records
-            totalOpportunities = 50000;
-            totalOpportunitiesExceeded = true;
-        }
+        Boolean exceeded = false;
 
-        // Query 2 & 3: Total Premium and Written Count (only if 'New' status is in filtered statuses)
-        Decimal totalPremiumAmount = 0;
-        Integer writtenCount = 0;
-
-        Boolean writtenCountExceeded = false;
-        if (filteredStatusesSet.contains('New')) {
-            List<String> writtenRecordTypes = RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES;
-            List<String> quotedWrittenTypes = new List<String>();
-            for (String rt : writtenRecordTypes) {
-                quotedWrittenTypes.add('\'' + String.escapeSingleQuotes(rt) + '\'');
-            }
-            String writtenTypesClause = '(' + String.join(quotedWrittenTypes, ', ') + ')';
-            String newStatusRecordTypeCondition =
-                '(' +
-                'RecordType.DeveloperName IN ' +
-                writtenTypesClause +
-                ' AND VRNA__Prior_Expired_Policy__c = null' +
-                ' AND VRNA__Status__c = \'New\'' +
-                ')';
-            // Query for total premium (SUM is safe - no 50k limit)
-            String totalPremiumQuery =
-                'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium FROM VRNA__Policy__c WHERE ' +
-                baseWhereClause +
-                commonFilters +
-                ' AND ' +
-                newStatusRecordTypeCondition;
-
-            AggregateResult totalPremiumResult = Database.query(totalPremiumQuery);
-            totalPremiumAmount = (Decimal) totalPremiumResult.get('totalPremium');
-
-            // Query for written count with 50k fallback
-            String writtenQuery =
-                'SELECT Count(Id) writtenCount FROM VRNA__Policy__c WHERE ' +
-                baseWhereClause +
-                commonFilters +
-                ' AND ' +
-                newStatusRecordTypeCondition;
-
-            try {
-                AggregateResult writtenResult = Database.query(writtenQuery);
-                writtenCount = (Integer) writtenResult.get('writtenCount');
-                if (writtenCount == null) {
-                    writtenCount = 0;
-                }
-            } catch (QueryException e) {
-                // Handle case where count exceeds 50,000 records
-                writtenCount = 50000;
-                writtenCountExceeded = true;
+        // Filter out 'New' status for opportunities count
+        List<String> opportunityStatuses = new List<String>();
+        for (String status : filteredStatuses) {
+            if (status != 'New') {
+                opportunityStatuses.add(status);
             }
         }
 
-        // Query 4: Lost Count (only if 'Not Written (Not Sold)' status is in filtered statuses)
-        Integer lostCount = 0;
-        Boolean lostCountExceeded = false;
-
-        if (filteredStatusesSet.contains('Not Written (Not Sold)')) {
-            List<String> validRecordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
-            List<String> quotedValidTypes = new List<String>();
-            for (String rt : validRecordTypes) {
-                quotedValidTypes.add('\'' + String.escapeSingleQuotes(rt) + '\'');
-            }
-            String validTypesClause = '(' + String.join(quotedValidTypes, ', ') + ')';
-
-            String lostQuery =
-                'SELECT Count(Id) lostCount FROM VRNA__Policy__c WHERE ' +
-                'VRNA__Status__c = \'Not Written (Not Sold)\' AND ' +
+        if (!opportunityStatuses.isEmpty()) {
+            String validTypesClause = buildRecordTypeInClause(RI_PolicyPipelineConstants.VALID_RECORD_TYPES);
+            String query =
+                'SELECT Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' +
+                'VRNA__Status__c IN :opportunityStatuses AND ' +
                 baseWhereClause +
                 commonFilters +
                 ' AND RecordType.DeveloperName IN ' +
                 validTypesClause;
 
             try {
-                AggregateResult lostResult = Database.query(lostQuery);
-                lostCount = (Integer) lostResult.get('lostCount');
-                if (lostCount == null) {
-                    lostCount = 0;
-                }
+                AggregateResult result = Database.query(query);
+                totalOpportunities = (Integer) result.get('totalOpportunities');
+                totalOpportunities = totalOpportunities != null ? totalOpportunities : 0;
             } catch (QueryException e) {
-                // Handle case where count exceeds 50,000 records
-                lostCount = 50000;
-                lostCountExceeded = true;
+                if (e.getMessage().contains('Too many query rows')) {
+                    totalOpportunities = 50000;
+                    exceeded = true;
+                } else {
+                    throw e;
+                }
             }
         }
 
-        // Build tagCounts map with exceeded flags
+        return new Map<String, Object>{ 'count' => totalOpportunities, 'exceeded' => exceeded };
+    }
+
+    /**
+     * @description Gets written policies count and premium
+     * @param baseWhereClause Base WHERE clause
+     * @param commonFilters Common filter conditions
+     * @return Map<String, Object> Contains writtenCount, writtenExceeded, and totalPremium
+     */
+    private static Map<String, Object> getWrittenPoliciesData(String baseWhereClause, String commonFilters) {
+        String writtenTypesClause = buildRecordTypeInClause(RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES);
+        String condition =
+            '(' +
+            'RecordType.DeveloperName IN ' +
+            writtenTypesClause +
+            ' AND VRNA__Agency_Business_Type__c IN (\'New Business\', \'Rewrite\')' +
+            ' AND VRNA__Status__c = \'New\'' +
+            ' AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != \'Expired\' OR VRNA__Prior_Expired_Policy__c = null)' +
+            ' AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null)';
+
+        // Get premium
+        String premiumQuery =
+            'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium FROM VRNA__Policy__c WHERE ' +
+            baseWhereClause +
+            commonFilters +
+            ' AND ' +
+            condition;
+        AggregateResult premiumResult = Database.query(premiumQuery);
+        Decimal totalPremium = (Decimal) premiumResult.get('totalPremium');
+
+        // Get count
+        Integer writtenCount = 0;
+        Boolean exceeded = false;
+        String countQuery =
+            'SELECT Count(Id) writtenCount FROM VRNA__Policy__c WHERE ' +
+            baseWhereClause +
+            commonFilters +
+            ' AND ' +
+            condition;
+
+        try {
+            AggregateResult countResult = Database.query(countQuery);
+            writtenCount = (Integer) countResult.get('writtenCount');
+            writtenCount = writtenCount != null ? writtenCount : 0;
+        } catch (QueryException e) {
+            if (e.getMessage().contains('Too many query rows')) {
+                writtenCount = 50000;
+                exceeded = true;
+            } else {
+                throw e;
+            }
+        }
+
+        return new Map<String, Object>{ 'count' => writtenCount, 'exceeded' => exceeded, 'premium' => totalPremium };
+    }
+
+    /**
+     * @description Gets lost policies count
+     * @param baseWhereClause Base WHERE clause
+     * @param commonFilters Common filter conditions
+     * @return Map<String, Object> Contains count and exceeded flag
+     */
+    private static Map<String, Object> getLostCount(String baseWhereClause, String commonFilters) {
+        Integer lostCount = 0;
+        Boolean exceeded = false;
+
+        String validTypesClause = buildRecordTypeInClause(RI_PolicyPipelineConstants.VALID_RECORD_TYPES);
+        String query =
+            'SELECT Count(Id) lostCount FROM VRNA__Policy__c WHERE ' +
+            'VRNA__Status__c = \'Not Written (Not Sold)\' AND ' +
+            baseWhereClause +
+            commonFilters +
+            ' AND RecordType.DeveloperName IN ' +
+            validTypesClause;
+
+        try {
+            AggregateResult result = Database.query(query);
+            lostCount = (Integer) result.get('lostCount');
+            lostCount = lostCount != null ? lostCount : 0;
+        } catch (QueryException e) {
+            if (e.getMessage().contains('Too many query rows')) {
+                lostCount = 50000;
+                exceeded = true;
+            } else {
+                throw e;
+            }
+        }
+
+        return new Map<String, Object>{ 'count' => lostCount, 'exceeded' => exceeded };
+    }
+
+    /**
+     * @description Retrieves total opportunity data including initial premium sum, count, and tag distribution
+     * @param params RI_PolicyPipelineExtractorDto DTO containing all filtering parameters
+     * @return Map<String, Object> Contains totalPremium, totalOpportunities, and tagCounts
+     */
+    public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
+        Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
+        List<String> filteredStatuses = new List<String>(filteredStatusesSet);
+
+        String commonFilters = buildCommonFilterConditions(params);
+        String baseWhereClause = getBaseWhereClause();
+
+        // Get opportunity count (excludes 'New' status)
+        Map<String, Object> oppData = getOpportunityCount(filteredStatuses, baseWhereClause, commonFilters);
+
+        // Get written policies data (only if 'New' status is selected)
+        Decimal totalPremiumAmount = 0;
+        Integer writtenCount = 0;
+        Boolean writtenCountExceeded = false;
+
+        if (filteredStatusesSet.contains('New')) {
+            Map<String, Object> writtenData = getWrittenPoliciesData(baseWhereClause, commonFilters);
+            writtenCount = (Integer) writtenData.get('count');
+            writtenCountExceeded = (Boolean) writtenData.get('exceeded');
+            totalPremiumAmount = (Decimal) writtenData.get('premium');
+        }
+
+        // Get lost count (only if 'Not Written (Not Sold)' status is selected)
+        Integer lostCount = 0;
+        Boolean lostCountExceeded = false;
+
+        if (filteredStatusesSet.contains('Not Written (Not Sold)')) {
+            Map<String, Object> lostData = getLostCount(baseWhereClause, commonFilters);
+            lostCount = (Integer) lostData.get('count');
+            lostCountExceeded = (Boolean) lostData.get('exceeded');
+        }
+
+        // Build response
         Map<String, Object> tagCounts = new Map<String, Object>{
             'written' => writtenCount,
             'writtenExceeded' => writtenCountExceeded,
@@ -353,8 +446,8 @@ public with sharing class RI_PolicyPipelineQueryService {
 
         return new Map<String, Object>{
             'totalPremium' => totalPremiumAmount != null ? totalPremiumAmount.setScale(2) : 0,
-            'totalOpportunities' => totalOpportunities,
-            'totalOpportunitiesExceeded' => totalOpportunitiesExceeded,
+            'totalOpportunities' => (Integer) oppData.get('count'),
+            'totalOpportunitiesExceeded' => (Boolean) oppData.get('exceeded'),
             'tagCounts' => tagCounts
         };
     }
