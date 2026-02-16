@@ -392,7 +392,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.automationType = automationData.automationType || 'Custom';
         this.targetAgencies = automationData.targetAgencies || '';
         this.targetProducers = automationData.targetProducers || '';
-        this.whereClause = automationData.whereClause || '';
+        const originalWhereClause = automationData.whereClause || '';
+        this.whereClause = originalWhereClause;
         
         // Reload field options for the target object (in case it's different from default)
         await this.loadPolicyFields(this.targetObject);
@@ -417,8 +418,11 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.updateConditionRowsWithFieldMetadata();
         }
         
-        // Sync the whereClause display after parsing
+        // Sync the condition rows to build a whereClause from the parsed rows
         this.syncConditionFromRows();
+        if (originalWhereClause && originalWhereClause.trim() !== '') {
+            this.whereClause = originalWhereClause;
+        }
 
         // Communication type toggles
         this.enableEmail = automationData.enableEmail || false;

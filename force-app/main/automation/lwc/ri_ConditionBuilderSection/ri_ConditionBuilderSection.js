@@ -227,6 +227,13 @@ export default class RI_ConditionBuilderSection extends LightningElement {
         }));
     }
     
+    handleWhereClauseChange(event) {
+        const newValue = event.target.value;
+        this.dispatchEvent(new CustomEvent('whereclausechange', {
+            detail: { value: newValue }
+        }));
+    }
+
     handleValidateCondition() {
         // Only allow validation if user has the custom permission
         // if (!hasGeneratedConditionAccess) {
