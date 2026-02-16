@@ -503,14 +503,13 @@ pipelines:
                     - step: *diff-generator
                     - step: *generate-manifest
                     - step: *cleanup-flows
-            - parallel:
-                - stage:
-                    name: Deploy to UAT
-                    trigger: manual
-                    steps:
-                        - step: *deploy-uat
-                - stage:
-                    name: Deploy to Production
-                    trigger: manual
-                    steps:
-                        - step: *deploy-prod
+            - stage:
+                name: Deploy to UAT
+                trigger: manual
+                steps:
+                    - step: *deploy-uat
+            - stage:
+                name: Deploy to Production
+                trigger: manual
+                steps:
+                    - step: *deploy-prod
