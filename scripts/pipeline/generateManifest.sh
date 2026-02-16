@@ -213,17 +213,15 @@ copy_file_to_temp() {
 get_deploy_flag() {
     local branch="$1"
     case "$branch" in
-        "develop")
-            echo "$DEPLOY_ALL_FILES_DEV"
-            ;;
-        "qa")
+        release/qa-*)
             echo "$DEPLOY_ALL_FILES_QA"
             ;;
-        "uat")
-            echo "$DEPLOY_ALL_FILES_UAT"
-            ;;
         "master")
-            echo "$DEPLOY_ALL_FILES_PROD"
+            if [ "$DEPLOY_ALL_FILES_UAT" = "true" ] || [ "$DEPLOY_ALL_FILES_PROD" = "true" ]; then
+                echo "true"
+            else
+                echo "false"
+            fi
             ;;
         *)
             # For PRs and other branches, use PR flag
