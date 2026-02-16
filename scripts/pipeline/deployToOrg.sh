@@ -186,8 +186,13 @@ log "Starting deployment to $ORG_ALIAS org..."
 # Set test flag if needed
 TEST_FLAG=""
 if [ "$RUN_TESTS" = "true" ] && [ "$ORG_ALIAS" != "DEVORG" ]; then
-    log "Tests will be run during deployment"
-    TEST_FLAG="-l RunLocalTests"
+    if [ -n "$TESTS_TO_RUN" ]; then
+        log "Running specified tests during deployment"
+        TEST_FLAG="-l RunSpecifiedTests --tests $TESTS_TO_RUN"
+    else
+        log "Running all local tests during deployment"
+        TEST_FLAG="-l RunLocalTests"
+    fi
 fi
 
 # Deploy based on flags
@@ -197,7 +202,7 @@ if [ "$DEPLOY_ALL_FILES" = "true" ]; then
     log "Deploying all files to $ORG_ALIAS..."
     
     # Run deployment and capture output
-    sf project deploy start --target-org "$ORG_ALIAS" -d "force-app/main" --ignore-conflicts $TEST_FLAG -w 120 --concise --json > "$DEPLOY_OUTPUT" 2>&1
+    sf project deploy start --target-org "$ORG_ALIAS" -d "force-app/main" --ignore-conflicts $TEST_FLAG -w 180 --concise --json > "$DEPLOY_OUTPUT" 2>&1
     
     DEPLOY_SUCCESS=$(validate_deployment_output "$DEPLOY_OUTPUT")
     
@@ -205,7 +210,7 @@ elif [ -f "./manifest/changed-components.xml" ]; then
     log "Deploying changed components to $ORG_ALIAS..."
     
     # Run deployment and capture output, filtering out warning messages
-    sf project deploy start --target-org "$ORG_ALIAS" --manifest ./manifest/changed-components.xml --ignore-conflicts $TEST_FLAG -w 120 --concise --json 2>&1 | grep -v "Warning:" > "$DEPLOY_OUTPUT"
+    sf project deploy start --target-org "$ORG_ALIAS" --manifest ./manifest/changed-components.xml --ignore-conflicts $TEST_FLAG -w 180 --concise --json 2>&1 | grep -v "Warning:" > "$DEPLOY_OUTPUT"
     
     DEPLOY_SUCCESS=$(validate_deployment_output "$DEPLOY_OUTPUT")
     
