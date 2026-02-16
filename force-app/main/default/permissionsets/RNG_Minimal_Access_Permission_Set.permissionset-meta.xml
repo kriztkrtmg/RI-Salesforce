@@ -1057,6 +1057,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_PolicyActionConfigController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyActionConfigController_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_PolicyActiveFlaggingHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1851,6 +1859,10 @@
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>Carrier_Mapper__mdt</name>
+    </customMetadataTypeAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>RI_Policy_Action__mdt</name>
     </customMetadataTypeAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
