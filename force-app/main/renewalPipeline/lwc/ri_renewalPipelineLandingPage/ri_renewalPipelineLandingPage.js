@@ -760,8 +760,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const expiringBillingCarrierName = policy?.VRNA__Billing_Company__r?.Name || '';
 			const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
 
-			// Payment Mode: From Expiring Policy details (current policy record)
-			const expiringPayMode = policy?.Pay_Mode__c || '';
+			// Payment Mode: From Superseding Policy (renewal shell) if it exists
+			const renewalPayMode = hasValidSupersededPolicy
+				? (policy.VRNA__Superseded_By__r.Pay_Mode__c || '')
+				: '';
 
 			// Producer/Account Manager: From Expiring Policy details (current policy record)
 			const expiringProducer = policy?.VRNA__Primary_Producer__r?.Name || '';
@@ -811,7 +813,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 					: '',
 				carrierPortalUrl,
 				policyNumber: expiringPolicyNumber,
-				payMode: expiringPayMode
+				payMode: renewalPayMode
 			};
 		});
 	}

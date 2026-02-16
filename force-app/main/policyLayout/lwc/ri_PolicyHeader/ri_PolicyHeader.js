@@ -495,7 +495,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get policyIconName() {
-        return 'action:new_custom18';
+        return 'custom:custom18';
     }
 
     get status() {
