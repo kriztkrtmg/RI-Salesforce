@@ -38,19 +38,36 @@ public with sharing class RI_PartnerShare_Helper {
      * @param partners The list of Partner records to share
      */
     public static void sharePartnersWithAgencyMembers(Partner__c[] partners) {
-        Set<Id> partnerOwnerIdsSet = collectPartnerOwnerIds(partners);
-        Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(partnerOwnerIdsSet);
-        Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
-        Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
-        Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getAgencyWiseAMSharingMapsWrapper(
-            allAgencyIds
-        );
+        try {
+            Set<Id> partnerOwnerIdsSet = collectPartnerOwnerIds(partners);
+            Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(partnerOwnerIdsSet);
+            Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
+            Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
+            Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getAgencyWiseAMSharingMapsWrapper(
+                allAgencyIds
+            );
 
-        AgencySharingContext context = new AgencySharingContext(agencyInfoMap, agencyWiseWrapper);
-        List<Partner__Share> partnerShares = processPartnersForAgencySharing(partners, agencyMemberAgencyMap, context);
+            AgencySharingContext context = new AgencySharingContext(agencyInfoMap, agencyWiseWrapper);
+            List<Partner__Share> partnerShares = processPartnersForAgencySharing(
+                partners,
+                agencyMemberAgencyMap,
+                context
+            );
 
-        if (!partnerShares.isEmpty()) {
-            new RI_Without_Sharing_Partner().insertPartnerShares(partnerShares);
+            if (!partnerShares.isEmpty()) {
+                new RI_Without_Sharing_Partner().insertPartnerShares(partnerShares);
+            }
+        } catch (Exception e) {
+            Logger.error(
+                'RI_PartnerShare_Helper.sharePartnersWithAgencyMembers() - Failed. Partners: ' +
+                    partners.size() +
+                    '. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+            throw e;
         }
     }
 
@@ -284,7 +301,22 @@ public with sharing class RI_PartnerShare_Helper {
          * @param partnerShares The list of partner shares to insert
          */
         private void insertPartnerShares(List<Partner__Share> partnerShares) {
-            Database.insert(partnerShares, false);
+            List<Database.SaveResult> results = Database.insert(partnerShares, false);
+            for (Integer i = 0; i < results.size(); i++) {
+                if (!results[i].isSuccess()) {
+                    for (Database.Error err : results[i].getErrors()) {
+                        Logger.error(
+                            'RI_PartnerShare_Helper.insertPartnerShares() - Failed at index ' +
+                                i +
+                                ': [' +
+                                err.getStatusCode() +
+                                '] ' +
+                                err.getMessage()
+                        );
+                    }
+                }
+            }
+            Logger.saveLog();
         }
     }
 }

@@ -38,19 +38,36 @@ public with sharing class RI_IBLFShare_Helper {
      * @param iblfs The list of IBLF records to share
      */
     public static void shareIBLFWithAgencyMembers(Inbound_Lead_Form__c[] iblfs) {
-        Set<Id> iblfOwnerIdsSet = collectIBLFOwnerIds(iblfs);
-        Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(iblfOwnerIdsSet);
-        Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
-        Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
-        Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getAgencyWiseAMSharingMapsWrapper(
-            allAgencyIds
-        );
+        try {
+            Set<Id> iblfOwnerIdsSet = collectIBLFOwnerIds(iblfs);
+            Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(iblfOwnerIdsSet);
+            Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
+            Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
+            Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getAgencyWiseAMSharingMapsWrapper(
+                allAgencyIds
+            );
 
-        AgencySharingContext context = new AgencySharingContext(agencyInfoMap, agencyWiseWrapper);
-        List<Inbound_Lead_Form__Share> iblfShares = processIBLFsForAgencySharing(iblfs, agencyMemberAgencyMap, context);
+            AgencySharingContext context = new AgencySharingContext(agencyInfoMap, agencyWiseWrapper);
+            List<Inbound_Lead_Form__Share> iblfShares = processIBLFsForAgencySharing(
+                iblfs,
+                agencyMemberAgencyMap,
+                context
+            );
 
-        if (!iblfShares.isEmpty()) {
-            new RI_Without_Sharing_IBLF().insertIBLFShares(iblfShares);
+            if (!iblfShares.isEmpty()) {
+                new RI_Without_Sharing_IBLF().insertIBLFShares(iblfShares);
+            }
+        } catch (Exception e) {
+            Logger.error(
+                'RI_IBLFShare_Helper.shareIBLFWithAgencyMembers() - Failed. IBLFs: ' +
+                    iblfs.size() +
+                    '. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+            throw e;
         }
     }
 
@@ -279,7 +296,22 @@ public with sharing class RI_IBLFShare_Helper {
          * @param iblfShares The list of IBLF shares to insert
          */
         private void insertIBLFShares(List<Inbound_Lead_Form__Share> iblfShares) {
-            Database.insert(iblfShares, false);
+            List<Database.SaveResult> results = Database.insert(iblfShares, false);
+            for (Integer i = 0; i < results.size(); i++) {
+                if (!results[i].isSuccess()) {
+                    for (Database.Error err : results[i].getErrors()) {
+                        Logger.error(
+                            'RI_IBLFShare_Helper.insertIBLFShares() - Failed at index ' +
+                                i +
+                                ': [' +
+                                err.getStatusCode() +
+                                '] ' +
+                                err.getMessage()
+                        );
+                    }
+                }
+            }
+            Logger.saveLog();
         }
     }
 }
