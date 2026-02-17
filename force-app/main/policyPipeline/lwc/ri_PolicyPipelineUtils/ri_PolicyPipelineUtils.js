@@ -6,7 +6,7 @@ export const tagColors = {
 	"Follow-up": { bg: '#fff9c4', text: '#f57f17' },
 	"Late": { bg: '#ffcdd2', text: '#c62828' },
 	"Win-back": { bg: '#bbdefb', text: '#1976d2' },
-	"Recently Sold": { bg: '#d4edda', text: '#155724' }
+	"New": { bg: '#d4edda', text: '#155724' }
 };
 
 export const statusColors = {
