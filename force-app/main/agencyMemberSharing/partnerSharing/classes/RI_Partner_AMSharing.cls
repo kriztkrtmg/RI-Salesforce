@@ -138,7 +138,10 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
             Set<Id> agencyManagers = sharingMaps.agencyMembersWithManagersRoles;
             if (!agencyManagers.isEmpty()) {
                 for (Id agencyManager : agencyManagers) {
-                    if (partnerOwnerId != agencyManager && sharingMaps.isAgencyMemberActiveUser.get(partnerOwnerId)) {
+                    if (
+                        partnerOwnerId != agencyManager &&
+                        sharingMaps.isAgencyMemberActiveUser.get(partnerOwnerId) == true
+                    ) {
                         partnerShares.add(getPartnerShare(partner, agencyManager));
                         sharingCreatedForIds.add(agencyManager);
                     }
@@ -149,7 +152,7 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
             if (
                 producerId != null &&
                 !sharingCreatedForIds.contains(producerId) &&
-                sharingMaps.isAgencyMemberActiveUser.get(producerId)
+                sharingMaps.isAgencyMemberActiveUser.get(producerId) == true
             ) {
                 partnerShares.add(getPartnerShare(partner, producerId));
             }
@@ -174,7 +177,7 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
                 if (
                     sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
                     RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
-                    sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
+                    sharingMaps.isAgencyMemberActiveUser.get(siblingUserId) == true
                 ) {
                     partnerShares.add(getPartnerShare(partner, siblingUserId));
                 }

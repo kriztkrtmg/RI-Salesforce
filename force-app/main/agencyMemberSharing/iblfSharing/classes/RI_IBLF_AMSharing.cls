@@ -130,7 +130,7 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
             Set<Id> agencyManagers = sharingMaps.agencyMembersWithManagersRoles;
             if (!agencyManagers.isEmpty()) {
                 for (Id agencyManager : agencyManagers) {
-                    if (iblfOwnerId != agencyManager && sharingMaps.isAgencyMemberActiveUser.get(iblfOwnerId)) {
+                    if (iblfOwnerId != agencyManager && sharingMaps.isAgencyMemberActiveUser.get(iblfOwnerId) == true) {
                         iblfShares.add(getIBLFShare(iblf, agencyManager));
                         sharingCreatedForIds.add(agencyManager);
                     }
@@ -141,7 +141,7 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
             if (
                 producerId != null &&
                 !sharingCreatedForIds.contains(producerId) &&
-                sharingMaps.isAgencyMemberActiveUser.get(producerId)
+                sharingMaps.isAgencyMemberActiveUser.get(producerId) == true
             ) {
                 iblfShares.add(getIBLFShare(iblf, producerId));
             }
@@ -166,7 +166,7 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
                 if (
                     sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
                     RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
-                    sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
+                    sharingMaps.isAgencyMemberActiveUser.get(siblingUserId) == true
                 ) {
                     iblfShares.add(getIBLFShare(iblf, siblingUserId));
                 }

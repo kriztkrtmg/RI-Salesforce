@@ -216,7 +216,10 @@ public with sharing class RI_AccountShare_Helper {
         List<Id> sharingCreatedForIds = new List<Id>();
 
         for (Id agencyManagerId : sharingMaps.agencyMembersWithManagersRoles) {
-            if (account.OwnerId != agencyManagerId && sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId)) {
+            if (
+                account.OwnerId != agencyManagerId &&
+                sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId) == true
+            ) {
                 accountShares.add(createAccountShare(account, agencyManagerId));
                 sharingCreatedForIds.add(agencyManagerId);
             }
@@ -226,7 +229,7 @@ public with sharing class RI_AccountShare_Helper {
         if (
             producerId != null &&
             !sharingCreatedForIds.contains(producerId) &&
-            sharingMaps.isAgencyMemberActiveUser.get(producerId)
+            sharingMaps.isAgencyMemberActiveUser.get(producerId) == true
         ) {
             accountShares.add(createAccountShare(account, producerId));
         }
@@ -251,7 +254,7 @@ public with sharing class RI_AccountShare_Helper {
                 siblingUserId != account.OwnerId &&
                 sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
                 RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
-                sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
+                sharingMaps.isAgencyMemberActiveUser.get(siblingUserId) == true
             ) {
                 accountShares.add(createAccountShare(account, siblingUserId));
             }

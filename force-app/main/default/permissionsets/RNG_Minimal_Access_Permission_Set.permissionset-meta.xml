@@ -1882,6 +1882,10 @@
     </customPermissions>
     <customSettingAccesses>
         <enabled>true</enabled>
+        <name>Customer_Default_Agent__c</name>
+    </customSettingAccesses>
+    <customSettingAccesses>
+        <enabled>true</enabled>
         <name>Google_Analytics__c</name>
     </customSettingAccesses>
     <customSettingAccesses>

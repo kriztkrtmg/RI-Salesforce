@@ -212,7 +212,10 @@ public with sharing class RI_PartnerShare_Helper {
         List<Id> sharingCreatedForIds = new List<Id>();
 
         for (Id agencyManagerId : sharingMaps.agencyMembersWithManagersRoles) {
-            if (partner.OwnerId != agencyManagerId && sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId)) {
+            if (
+                partner.OwnerId != agencyManagerId &&
+                sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId) == true
+            ) {
                 partnerShares.add(createPartnerShare(partner, agencyManagerId));
                 sharingCreatedForIds.add(agencyManagerId);
             }
@@ -222,7 +225,7 @@ public with sharing class RI_PartnerShare_Helper {
         if (
             producerId != null &&
             !sharingCreatedForIds.contains(producerId) &&
-            sharingMaps.isAgencyMemberActiveUser.get(producerId)
+            sharingMaps.isAgencyMemberActiveUser.get(producerId) == true
         ) {
             partnerShares.add(createPartnerShare(partner, producerId));
         }
@@ -247,7 +250,7 @@ public with sharing class RI_PartnerShare_Helper {
                 siblingUserId != partner.OwnerId &&
                 sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
                 RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
-                sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
+                sharingMaps.isAgencyMemberActiveUser.get(siblingUserId) == true
             ) {
                 partnerShares.add(createPartnerShare(partner, siblingUserId));
             }
