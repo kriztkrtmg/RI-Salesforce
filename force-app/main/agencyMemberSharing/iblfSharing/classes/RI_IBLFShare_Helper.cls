@@ -210,7 +210,7 @@ public with sharing class RI_IBLFShare_Helper {
         List<Id> sharingCreatedForIds = new List<Id>();
 
         for (Id agencyManagerId : sharingMaps.agencyMembersWithManagersRoles) {
-            if (iblf.OwnerId != agencyManagerId && sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId)) {
+            if (iblf.OwnerId != agencyManagerId && sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId) == true) {
                 iblfShares.add(createIBLFShare(iblf, agencyManagerId));
                 sharingCreatedForIds.add(agencyManagerId);
             }
@@ -220,7 +220,7 @@ public with sharing class RI_IBLFShare_Helper {
         if (
             producerId != null &&
             !sharingCreatedForIds.contains(producerId) &&
-            sharingMaps.isAgencyMemberActiveUser.get(producerId)
+            sharingMaps.isAgencyMemberActiveUser.get(producerId) == true
         ) {
             iblfShares.add(createIBLFShare(iblf, producerId));
         }
@@ -245,7 +245,7 @@ public with sharing class RI_IBLFShare_Helper {
                 siblingUserId != iblf.OwnerId &&
                 sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
                 RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
-                sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
+                sharingMaps.isAgencyMemberActiveUser.get(siblingUserId) == true
             ) {
                 iblfShares.add(createIBLFShare(iblf, siblingUserId));
             }
