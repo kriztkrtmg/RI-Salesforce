@@ -226,180 +226,85 @@ definitions:
             deployment: UAT
             script:
                 - |
-                  set -e
-                  if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
-                    echo "✅ No Salesforce files changed. Skipping UAT deployment."
+                  # Check if deployment is needed
+                  if [ -f "manifest/no-deployment-flag.txt" ]; then
+                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
                     exit 0
-                  fi
-                  if [ ! -f "manifest/changed-components.xml" ]; then
-                    echo "❌ Missing manifest/changed-components.xml."
-                    exit 1
-                  fi
-
-                  # Authenticate to UAT
-                  base64 -d <<< $SERVER_KEY > server.key
-                  chmod 600 server.key
-                  sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-
-                  # Cleanup old flow versions in UAT
-                  echo "🧹 Cleaning up old flow versions in UAT..."
-                  chmod +x ./scripts/pipeline/cleanupOldFlows.sh
-                  ./scripts/pipeline/cleanupOldFlows.sh uat
-
-                  # Determine test level
-                  if [ -f "manifest/no-test-flag.txt" ]; then
-                    TEST_LEVEL="NoTestRun"
-                    TESTS_FLAG=""
-                    echo "✅ No Apex changes. Skipping tests for UAT."
-                  elif [ -n "$UAT_TESTS" ]; then
-                    TEST_LEVEL="RunSpecifiedTests"
-                    TESTS_FLAG="--tests $UAT_TESTS"
-                    echo "🧪 Running specified tests: $UAT_TESTS"
                   else
-                    echo "📋 Auto-generating test map and test list..."
-                    chmod +x ./scripts/pipeline/generateTestMap.sh
-                    ./scripts/pipeline/generateTestMap.sh
-                    chmod +x ./scripts/pipeline/generateTestList.sh
-                    AUTO_TESTS=$(./scripts/pipeline/generateTestList.sh)
-                    if [ -n "$AUTO_TESTS" ]; then
+                    # Only run this if no-deployment-flag.txt doesn't exist
+                    # Use the manifest generated from master for UAT deployment
+                    if [ ! -f "manifest/changed-components.xml" ]; then
+                      echo "❌ Missing manifest/changed-components.xml. Build artifact not found."
+                      exit 1
+                    fi
+                    DEPLOY_SOURCE="manifest/changed-components.xml"
+                    DEPLOY=(--manifest $DEPLOY_SOURCE)
+                    echo "📦 Deploying components from manifest file"
+                    # Determine test level for UAT
+                    if [ -f "manifest/no-test-flag.txt" ]; then
+                      TEST_LEVEL="NoTestRun"
+                      TESTS_FLAG=""
+                      echo "✅ No Apex changes detected. Skipping tests for UAT."
+                    elif [ -n "$UAT_TESTS" ]; then
                       TEST_LEVEL="RunSpecifiedTests"
-                      TESTS_FLAG="--tests $AUTO_TESTS"
-                      echo "🧪 Running auto-detected tests: $AUTO_TESTS"
+                      TESTS_FLAG="--tests $UAT_TESTS"
+                      echo "🧪 Running specified tests for UAT: $UAT_TESTS"
                     else
                       TEST_LEVEL="RunLocalTests"
                       TESTS_FLAG=""
                       echo "🧪 Running all local tests for UAT."
                     fi
+                    # Extract server key
+                    base64 -d <<< $SERVER_KEY > server.key
+                    chmod 600 server.key
+                    # JWT Authentication to UAT Environment
+                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
+                    # Deploy changes in UAT org
+                    sf project deploy start --target-org UAT --ignore-conflicts ${DEPLOY[@]} -l "$TEST_LEVEL" $TESTS_FLAG -w 180
+                    # Mark tests validated for this build when tests were executed
+                    if [ "$TEST_LEVEL" != "NoTestRun" ]; then
+                      echo "TESTS_VALIDATED" > manifest/tests-validated.txt
+                    fi
                   fi
-
-                  # Deploy changed metadata only
-                  echo "📦 Deploying changed components to UAT..."
-                  sf project deploy start --target-org UAT --ignore-conflicts \
-                    --manifest manifest/changed-components.xml \
-                    -l "$TEST_LEVEL" $TESTS_FLAG -w 180
+            artifacts:
+                - manifest/changed-components.xml
+                - manifest/tests-validated.txt
         - step: &deploy-prod
             name: Deploy to Production
             deployment: Production
             script:
                 - |
-                  set -e
+                  # Use the same manifest generated from master for production
                   if [ ! -f "manifest/changed-components.xml" ]; then
                     echo "❌ Missing manifest/changed-components.xml. Build artifact not found."
                     exit 1
                   fi
-
-                  # Authenticate to Production
-                  base64 -d <<< $SERVER_KEY > server.key
-                  chmod 600 server.key
-                  sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
-
-                  # ---- Auto-generate test map from codebase ----
-                  echo "📋 Auto-generating test map..."
-                  chmod +x ./scripts/pipeline/generateTestMap.sh
-                  ./scripts/pipeline/generateTestMap.sh
-
-                  # ---- Build test list (RunSpecifiedTests) ----
+                  # Generate test list if not provided
                   if [ -z "$PROD_TESTS" ]; then
                     chmod +x ./scripts/pipeline/generateTestList.sh
                     PROD_TESTS=$(./scripts/pipeline/generateTestList.sh)
                   fi
-
-                  # Production MUST run tests — NoTestRun is not allowed
+                  # Determine test level for production
+                  # Salesforce requires tests for all production deployments.
+                  # NoTestRun is NOT permitted in production orgs.
+                  # RunSpecifiedTests is preferred; RunLocalTests is the safe fallback
+                  # to guarantee 75%+ org-wide code coverage.
                   if [ -n "$PROD_TESTS" ]; then
                     TEST_LEVEL="RunSpecifiedTests"
                     TESTS_FLAG="--tests $PROD_TESTS"
-                    echo "🧪 Running specified tests for production: $PROD_TESTS"
+                    echo "🧪 Running specified tests for production (75%+ coverage required): $PROD_TESTS"
                   else
                     TEST_LEVEL="RunLocalTests"
                     TESTS_FLAG=""
-                    echo "🧪 No specific tests found. Falling back to RunLocalTests."
+                    echo "🧪 No specific tests resolved. Running all local tests to ensure 75%+ coverage."
                   fi
-
-                  # ---- Check if manifest should be split ----
-                  COMPONENT_COUNT=$(grep -c '<members>' manifest/changed-components.xml 2>/dev/null || echo "0")
-                  SPLIT_THRESHOLD=${SPLIT_THRESHOLD:-5000}
-                  echo "📊 Components: $COMPONENT_COUNT (split threshold: $SPLIT_THRESHOLD)"
-
-                  if [ "$COMPONENT_COUNT" -gt "$SPLIT_THRESHOLD" ]; then
-                    # ======== SPLIT DEPLOYMENT ========
-                    echo ""
-                    echo "=========================================="
-                    echo "📦 Large deployment — splitting manifest"
-                    echo "=========================================="
-                    chmod +x ./scripts/pipeline/splitManifest.sh
-                    ./scripts/pipeline/splitManifest.sh
-
-                    FIRST_BATCH=true
-                    for batch in manifest/batch-*.xml; do
-                      [ -f "$batch" ] || continue
-                      echo ""
-                      echo "--- Validating: $(basename $batch) ---"
-
-                      if [ "$FIRST_BATCH" = true ]; then
-                        BATCH_ARGS="-l $TEST_LEVEL $TESTS_FLAG"
-                        FIRST_BATCH=false
-                      else
-                        # Subsequent batches still require a test level in production
-                        if [ -n "$PROD_TESTS" ]; then
-                          FIRST_TEST=$(echo "$PROD_TESTS" | cut -d',' -f1)
-                          BATCH_ARGS="-l RunSpecifiedTests --tests $FIRST_TEST"
-                        else
-                          BATCH_ARGS="-l RunLocalTests"
-                        fi
-                      fi
-
-                      VALIDATE_RESULT=$(sf project deploy validate \
-                        --target-org PROD \
-                        --manifest "$batch" \
-                        $BATCH_ARGS \
-                        -w 180 --json 2>&1)
-
-                      VALIDATION_ID=$(echo "$VALIDATE_RESULT" | \
-                        python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('result',{}).get('id',''))" 2>/dev/null)
-
-                      if [ -z "$VALIDATION_ID" ]; then
-                        echo "❌ Validation failed for $(basename $batch)"
-                        echo "$VALIDATE_RESULT"
-                        exit 1
-                      fi
-
-                      echo "✅ Validated (ID: $VALIDATION_ID). Quick deploying..."
-                      sf project deploy quick --job-id "$VALIDATION_ID" --target-org PROD -w 60
-                      echo "✅ Deployed: $(basename $batch)"
-                    done
-
-                    echo ""
-                    echo "✅ All batches deployed to Production"
-
-                  else
-                    # ======== SINGLE DEPLOYMENT (Validate + Quick Deploy) ========
-                    echo ""
-                    echo "=========================================="
-                    echo "📦 Validating production deployment"
-                    echo "=========================================="
-                    VALIDATE_RESULT=$(sf project deploy validate \
-                      --target-org PROD \
-                      --manifest "manifest/changed-components.xml" \
-                      -l "$TEST_LEVEL" $TESTS_FLAG \
-                      -w 180 --json 2>&1)
-
-                    VALIDATION_ID=$(echo "$VALIDATE_RESULT" | \
-                      python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('result',{}).get('id',''))" 2>/dev/null)
-
-                    if [ -z "$VALIDATION_ID" ]; then
-                      echo "❌ Validation failed"
-                      echo "$VALIDATE_RESULT"
-                      exit 1
-                    fi
-
-                    echo "✅ Validation successful (ID: $VALIDATION_ID)"
-                    echo ""
-                    echo "=========================================="
-                    echo "⚡ Quick deploying to Production"
-                    echo "=========================================="
-                    sf project deploy quick --job-id "$VALIDATION_ID" --target-org PROD -w 60
-                    echo "✅ Production deployment complete"
-                  fi
+                  # Extract server key
+                  base64 -d <<< $SERVER_KEY > server.key
+                  chmod 600 server.key
+                  # JWT Authentication to Production Environment
+                  sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
+                  # Deploy changes in Prod org using the same manifest
+                  sf project deploy start --target-org PROD --manifest "manifest/changed-components.xml" -l "$TEST_LEVEL" $TESTS_FLAG -w 180
 
 pipelines:
     pull-requests:
