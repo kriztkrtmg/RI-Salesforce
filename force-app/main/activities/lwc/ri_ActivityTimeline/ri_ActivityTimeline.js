@@ -32,6 +32,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     @track showCallModal = false;
     @track showEmailModal = false;
     @track showNoteModal = false;
+    @track showMoreButton = false;
     
     // Dropdown flag
     @track showDropdown = false;
@@ -42,11 +43,8 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
 
     connectedCallback() {
         this.loadActivities();
-        // Listen for refresh messages from ri_notes
         this.messageHandler = this.handleMessage.bind(this);
         window.addEventListener('message', this.messageHandler);
-        
-        // Start auto-refresh interval
         this.startAutoRefresh();
     }
 
@@ -117,7 +115,6 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     }
 
     async refreshIntervalActivities() {
-        this.allActivities = [];
         try {
             // Only get activities for the current record
             const activities = await getActivities({ recordId: this.recordId });
@@ -126,7 +123,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         } catch (e) {
             this.error = e;
         } finally {
-            this.isRefreshing = false; // Reset refreshing flag after load
+            this.isRefreshing = false;
         }
     }
 
@@ -221,6 +218,8 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             const dateB = this.getActivityDate(b);
             return dateB - dateA;
         });
+        // Update show more button based on total filtered count
+        this.showMoreButton = filtered.length > this.visibleCount;
         // Only show up to visibleCount
         filtered = filtered.slice(0, this.visibleCount);
         // Group by Month Year
@@ -250,7 +249,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     }
 
     get showMore() {
-        return this.allActivities.length > this.visibleCount;
+        return this.showMoreButton;
     }
 
     handleShowMore() {
