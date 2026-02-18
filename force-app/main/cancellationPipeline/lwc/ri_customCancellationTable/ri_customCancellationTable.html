@@ -4,7 +4,7 @@
   @group Cancellation Pipeline
 -->
 <template>
-    <div class="custom-table-container">
+    <div class={tableContainerClass}>
         <!-- Loading Spinner -->
         <template if:true={loading}>
             <div class="loading-container">
@@ -16,9 +16,11 @@
         <template if:false={loading}>
             <template if:true={hasPolicies}>
                 <div class="table-wrapper">
+                    <div class="table-scroll-container">
+                        <div class="table-content" style={tableContentStyle}>
                     <!-- Table Header -->
                     <div class="table-header-row">
-                        <div class={policyTypeHeaderClass} data-column="policyType" onclick={handleSort}>
+                        <div class={policyTypeHeaderClass} style={policyTypeColumnStyle} data-column="policyType" onclick={handleSort}>
                             <span class="header-label">Policy / Account Name</span>
                             <template lwc:if={showPolicyTypeSortIcon}>
                                 <span class="sort-icon-container" data-direction={policyTypeSortDirection}>
@@ -30,8 +32,9 @@
                                     </svg>
                                 </span>
                             </template>
+                            <div class="resize-handle" data-column="policyType" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class={policyNumberHeaderClass} data-column="policyNumber" onclick={handleSort}>
+                        <div class={policyNumberHeaderClass} style={policyNumberColumnStyle} data-column="policyNumber" onclick={handleSort}>
                             <span class="header-label">Policy Number / Carrier</span>
                             <template lwc:if={showPolicyNumberSortIcon}>
                                 <span class="sort-icon-container" data-direction={policyNumberSortDirection}>
@@ -43,8 +46,9 @@
                                     </svg>
                                 </span>
                             </template>
+                            <div class="resize-handle" data-column="policyNumber" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class={statusHeaderClass} data-column="status" onclick={handleSort}>
+                        <div class={statusHeaderClass} style={statusColumnStyle} data-column="status" onclick={handleSort}>
                             <span class="header-label">Status</span>
                             <template lwc:if={showStatusSortIcon}>
                                 <span class="sort-icon-container" data-direction={statusSortDirection}>
@@ -56,8 +60,9 @@
                                     </svg>
                                 </span>
                             </template>
+                            <div class="resize-handle" data-column="status" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class={cancellationDateHeaderClass} data-column="cancellationDate" onclick={handleSort}>
+                        <div class={cancellationDateHeaderClass} style={cancellationDateColumnStyle} data-column="cancellationDate" onclick={handleSort}>
                             <span class="header-label">Cancelled Date / Reason</span>
                             <template lwc:if={showCancellationDateSortIcon}>
                                 <span class="sort-icon-container" data-direction={cancellationDateSortDirection}>
@@ -69,8 +74,9 @@
                                     </svg>
                                 </span>
                             </template>
+                            <div class="resize-handle" data-column="cancellationDate" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class={premiumHeaderClass} data-column="cancelledPremium" onclick={handleSort}>
+                        <div class={premiumHeaderClass} style={cancelledPremiumColumnStyle} data-column="cancelledPremium" onclick={handleSort}>
                             <span class="header-label">Cancelled Premium</span>
                             <template lwc:if={showPremiumSortIcon}>
                                 <span class="sort-icon-container" data-direction={premiumSortDirection}>
@@ -82,8 +88,9 @@
                                     </svg>
                                 </span>
                             </template>
+                            <div class="resize-handle" data-column="cancelledPremium" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class={producerHeaderClass} data-column="producer" onclick={handleSort}>
+                        <div class={producerHeaderClass} style={producerColumnStyle} data-column="producer" onclick={handleSort}>
                             <span class="header-label">Producer / AM</span>
                             <template lwc:if={showProducerSortIcon}>
                                 <span class="sort-icon-container" data-direction={producerSortDirection}>
@@ -95,8 +102,9 @@
                                     </svg>
                                 </span>
                             </template>
+                            <div class="resize-handle" data-column="producer" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell actions-cell">
+                        <div class="header-cell actions-cell" style={actionsColumnStyle}>
                             <span class="header-label">Quick Actions</span>
                         </div>
                     </div>
@@ -107,7 +115,7 @@
                         <template for:each={formattedPolicies} for:item="policy">
                             <div class="table-data-row" key={policy.Id}>
                             <!-- Policy Type + Account Name -->
-                            <div class="data-cell checkbox-cell">
+                            <div class="data-cell checkbox-cell" style={policyTypeColumnStyle}>
                                 <div class="account-info">
                                     <div class="account-name" title={policy.displayPolicyType}>
                                         <template if:true={policy.policyLink}>
@@ -129,7 +137,7 @@
                             </div>
 
                             <!-- Policy Number + Carrier -->
-                            <div class="data-cell policy-number-cell">
+                            <div class="data-cell policy-number-cell" style={policyNumberColumnStyle}>
                                 <div class="policy-info">
                                     <div class="policy-number-row">
                                         <span class="policy-number">{policy.displayPolicyNumber}</span>
@@ -152,7 +160,7 @@
                             </div>
 
                             <!-- Status Badge -->
-                            <div class="data-cell status-cell">
+                            <div class="data-cell status-cell" style={statusColumnStyle}>
                                 <div class="status-wrapper">
                                     <div class={policy.statusClass} data-status={policy.displayStatus}>
                                         <span class="status-label" data-status={policy.displayStatus}>
@@ -164,7 +172,7 @@
                             </div>
 
                             <!-- Cancelled Date/Reason -->
-                            <div class="data-cell cancellation-cell">
+                            <div class="data-cell cancellation-cell" style={cancellationDateColumnStyle}>
                                 <div class="cancellation-info">
                                     <div class="cancellation-date">{policy.displayCancellationDate}</div>
                                     <div class="cancellation-reason">{policy.displayCancellationReason}</div>
@@ -172,12 +180,12 @@
                             </div>
 
                             <!-- Cancelled Premium -->
-                            <div class="data-cell premium-cell">
+                            <div class="data-cell premium-cell" style={cancelledPremiumColumnStyle}>
                                 <span class="premium-amount">{policy.displayCancelledPremium}</span>
                             </div>
 
                             <!-- Producer/AM -->
-                            <div class="data-cell producer-cell">
+                            <div class="data-cell producer-cell" style={producerColumnStyle}>
                                 <div class="producer-info">
                                     <div class="producer-name" title={policy.displayPrimaryProducer}>
                                         <template if:true={policy.producerLink}>
@@ -199,7 +207,7 @@
                             </div>
 
                             <!-- Actions Button -->
-                            <div class="data-cell actions-cell">
+                            <div class="data-cell actions-cell" style={actionsColumnStyle}>
                                 <!-- Case 1: Superseding policy exists - show Actions to open drawer (drawer detects access) -->
                                 <template lwc:if={policy.hasSupersededId}>
                                     <button 
@@ -252,6 +260,8 @@
                         </div>
                     </template>
                 </div>
+                        </div>
+                    </div>
 
                     <!-- Pagination -->
                     <div class="pagination-container">

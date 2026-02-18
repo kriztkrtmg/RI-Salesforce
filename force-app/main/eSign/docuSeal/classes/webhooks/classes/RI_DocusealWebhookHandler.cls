@@ -334,12 +334,20 @@ global without sharing class RI_DocusealWebhookHandler {
         }
 
         private void handleFormViewed() {
-            webhookEntry.Event_At__c = payload.data.opened_at;
+            if (payload.data != null && payload.data.opened_at != null) {
+                webhookEntry.Event_At__c = DateTime.valueOf(payload.data.opened_at);
+            } else {
+                webhookEntry.Event_At__c = DateTime.now();
+            }
             insertWebhookEntry(webhookEntry);
         }
 
         private void handleFormDeclined() {
-            webhookEntry.Event_At__c = payload.data.declined_at;
+            if (payload.data != null && payload.data.declined_at != null) {
+                webhookEntry.Event_At__c = DateTime.valueOf(payload.data.declined_at);
+            } else {
+                webhookEntry.Event_At__c = DateTime.now();
+            }
             webhookEntry.Comments__c = payload.data.decline_reason;
             insertWebhookEntry(webhookEntry);
         }
@@ -358,7 +366,11 @@ global without sharing class RI_DocusealWebhookHandler {
             webhookEntry.Status__c = payload.data.status;
             webhookEntry.Payload__c = req.requestBody.toString();
             webhookEntry.Submission_ID__c = payload.data.id;
-            webhookEntry.Event_At__c = payload.data.completed_at;
+            if (payload.data != null && payload.data.completed_at != null) {
+                webhookEntry.Event_At__c = DateTime.valueOf(payload.data.completed_at);
+            } else {
+                webhookEntry.Event_At__c = DateTime.now();
+            }
             webhookEntry.Combined_Document_URL__c = payload.data.combined_document_url;
             webhookEntry.Completed_Form_URL__c = payload.data.combined_document_url;
 
@@ -393,7 +405,11 @@ global without sharing class RI_DocusealWebhookHandler {
             webhookEntry.Status__c = 'Cancelled';
             webhookEntry.Submission_ID__c = payload.data.id;
             webhookEntry.Payload__c = req.requestBody.toString();
-            webhookEntry.Event_At__c = payload.data.archived_at;
+            if (payload.data != null && payload.data.archived_at != null) {
+                webhookEntry.Event_At__c = DateTime.valueOf(payload.data.archived_at);
+            } else {
+                webhookEntry.Event_At__c = DateTime.now();
+            }
 
             List<Map<String, String>> linkedRecordIdList = RI_DocuSealHelper.getLinkedRecordId(
                 webhookEntry.Submission_ID__c
@@ -413,7 +429,11 @@ global without sharing class RI_DocusealWebhookHandler {
             Logger.debug('processCompletedDocument document: ' + JSON.serialize(document));
             Logger.saveLog();
             webhookEntry.Id = null;
-            webhookEntry.Event_At__c = payload.data.completed_at;
+            if (payload.data != null && payload.data.completed_at != null) {
+                webhookEntry.Event_At__c = DateTime.valueOf(payload.data.completed_at);
+            } else {
+                webhookEntry.Event_At__c = DateTime.now();
+            }
             webhookEntry.Document_Type__c = document.name;
             webhookEntry.Document_URL__c = document.url;
             webhookEntry.Combined_Document_URL__c = payload.data.submission.combined_document_url;

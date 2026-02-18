@@ -41,25 +41,39 @@ public with sharing class RI_PolicyShare_Helper {
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static void sharePolicyRecordWithAccountOwner(VRNA__Policy__c[] policies) {
-        Map<Id, Id> accountToOwnerMap = new Map<Id, Id>();
-        for (Account account : [
-            SELECT Id, OwnerId
-            FROM Account
-            WHERE Id IN (SELECT VRNA__Account__c FROM VRNA__Policy__c WHERE Id IN :policies)
-        ]) {
-            accountToOwnerMap.put(account.Id, account.OwnerId);
-        }
-
-        List<VRNA__Policy__Share> policyShares = new List<VRNA__Policy__Share>();
-
-        for (VRNA__Policy__c policy : policies) {
-            if (accountToOwnerMap.get(policy.VRNA__Account__c) != policy.OwnerId) {
-                policyShares.add(createPolicyShare(policy, accountToOwnerMap.get(policy.VRNA__Account__c)));
+        try {
+            Map<Id, Id> accountToOwnerMap = new Map<Id, Id>();
+            for (Account account : [
+                SELECT Id, OwnerId
+                FROM Account
+                WHERE Id IN (SELECT VRNA__Account__c FROM VRNA__Policy__c WHERE Id IN :policies)
+            ]) {
+                accountToOwnerMap.put(account.Id, account.OwnerId);
             }
-        }
 
-        if (!policyShares.isEmpty()) {
-            new RI_Without_Sharing_Policy().insertPolicyShares(policyShares);
+            List<VRNA__Policy__Share> policyShares = new List<VRNA__Policy__Share>();
+
+            for (VRNA__Policy__c policy : policies) {
+                Id accountOwnerId = accountToOwnerMap.get(policy.VRNA__Account__c);
+                if (accountOwnerId != null && accountOwnerId != policy.OwnerId) {
+                    policyShares.add(createPolicyShare(policy, accountOwnerId));
+                }
+            }
+
+            if (!policyShares.isEmpty()) {
+                new RI_Without_Sharing_Policy().insertPolicyShares(policyShares);
+            }
+        } catch (Exception e) {
+            Logger.error(
+                'RI_PolicyShare_Helper.sharePolicyRecordWithAccountOwner() - Failed. Policies: ' +
+                    policies.size() +
+                    '. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+            throw e;
         }
     }
 
@@ -68,23 +82,36 @@ public with sharing class RI_PolicyShare_Helper {
      * @param policies The list of Policy records to share
      */
     public static void sharePoliciesWithAgencyMembers(VRNA__Policy__c[] policies) {
-        Set<Id> policyOwnerIdsSet = collectPolicyOwnerIds(policies);
-        Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(policyOwnerIdsSet);
-        Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
-        Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
-        Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getAgencyWiseAMSharingMapsWrapper(
-            allAgencyIds
-        );
+        try {
+            Set<Id> policyOwnerIdsSet = collectPolicyOwnerIds(policies);
+            Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(policyOwnerIdsSet);
+            Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
+            Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
+            Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getAgencyWiseAMSharingMapsWrapper(
+                allAgencyIds
+            );
 
-        AgencySharingContext context = new AgencySharingContext(agencyInfoMap, agencyWiseWrapper);
-        List<VRNA__Policy__Share> policyShares = processPoliciesForAgencySharing(
-            policies,
-            agencyMemberAgencyMap,
-            context
-        );
+            AgencySharingContext context = new AgencySharingContext(agencyInfoMap, agencyWiseWrapper);
+            List<VRNA__Policy__Share> policyShares = processPoliciesForAgencySharing(
+                policies,
+                agencyMemberAgencyMap,
+                context
+            );
 
-        if (!policyShares.isEmpty()) {
-            new RI_Without_Sharing_Policy().insertPolicyShares(policyShares);
+            if (!policyShares.isEmpty()) {
+                new RI_Without_Sharing_Policy().insertPolicyShares(policyShares);
+            }
+        } catch (Exception e) {
+            Logger.error(
+                'RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers() - Failed. Policies: ' +
+                    policies.size() +
+                    '. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+            throw e;
         }
     }
 
@@ -252,7 +279,10 @@ public with sharing class RI_PolicyShare_Helper {
         List<Id> sharingCreatedForIds = new List<Id>();
 
         for (Id agencyManagerId : sharingMaps.agencyMembersWithManagersRoles) {
-            if (policy.OwnerId != agencyManagerId && sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId)) {
+            if (
+                policy.OwnerId != agencyManagerId &&
+                sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId) == true
+            ) {
                 policyShares.add(createPolicyShare(policy, agencyManagerId));
                 sharingCreatedForIds.add(agencyManagerId);
             }
@@ -262,7 +292,7 @@ public with sharing class RI_PolicyShare_Helper {
         if (
             producerId != null &&
             !sharingCreatedForIds.contains(producerId) &&
-            sharingMaps.isAgencyMemberActiveUser.get(producerId)
+            sharingMaps.isAgencyMemberActiveUser.get(producerId) == true
         ) {
             policyShares.add(createPolicyShare(policy, producerId));
         }
@@ -287,7 +317,7 @@ public with sharing class RI_PolicyShare_Helper {
                 siblingUserId != policy.OwnerId &&
                 sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
                 RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
-                sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
+                sharingMaps.isAgencyMemberActiveUser.get(siblingUserId) == true
             ) {
                 policyShares.add(createPolicyShare(policy, siblingUserId));
             }
@@ -321,7 +351,22 @@ public with sharing class RI_PolicyShare_Helper {
          * @param policyShares The list of policy shares to insert
          */
         private void insertPolicyShares(List<VRNA__Policy__Share> policyShares) {
-            Database.insert(policyShares, false);
+            List<Database.SaveResult> results = Database.insert(policyShares, false);
+            for (Integer i = 0; i < results.size(); i++) {
+                if (!results[i].isSuccess()) {
+                    for (Database.Error err : results[i].getErrors()) {
+                        Logger.error(
+                            'RI_PolicyShare_Helper.insertPolicyShares() - Failed at index ' +
+                                i +
+                                ': [' +
+                                err.getStatusCode() +
+                                '] ' +
+                                err.getMessage()
+                        );
+                    }
+                }
+            }
+            Logger.saveLog();
         }
     }
 }
