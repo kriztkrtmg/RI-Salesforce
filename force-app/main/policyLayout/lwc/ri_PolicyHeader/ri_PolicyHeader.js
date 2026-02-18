@@ -87,7 +87,8 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Status__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
-    'VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c'
+    'VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c',
+    'VRNA__Policy__c.Payment_Type__c'
 ];
 
 // Status constants for button visibility
@@ -1219,6 +1220,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return this.isWritten && (hasEditComplianceTaskPermission || hasBypassObjectValidationRules);
     }
 
+    get showSendDecPageAndInvoiceToMortgagee() {
+        const paymentType = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Payment_Type__c');
+        return paymentType === 'Mortgagee Pay';
+    }
+
     get showClaimPolicy() {
         if (!this.isWritten) return false;
         const isClaimable = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Is_Claimable__c');
@@ -2183,6 +2189,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                 return this.showRemarket;
             case 'handleCreateComplianceTask':
                 return this.showCreateComplianceTask;
+            case 'handleSendDecPageAndInvoiceToMortgagee':
+                return this.showSendDecPageAndInvoiceToMortgagee;
             default:
                 // No edge conditions - action passes
                 return true;
