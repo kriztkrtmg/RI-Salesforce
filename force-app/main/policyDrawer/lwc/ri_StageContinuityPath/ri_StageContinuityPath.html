@@ -1,9 +1,24 @@
 <template>
     <div class="stage-continuity-container">
+        <!-- Loading Overlay -->
+        <template lwc:if={isLoading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Loading..." size="small"></lightning-spinner>
+            </div>
+        </template>
+
         <!-- Arrow Stepper -->
         <div class="progress-container">
             <template for:each={stages} for:item="stage">
-                <div key={stage.value} class={stage.stepClass} title={stage.label}>
+                <div 
+                    key={stage.value} 
+                    class={stage.stepClass} 
+                    title={stage.label}
+                    data-stage={stage.value}
+                    onclick={handleStageClick}
+                    role="button"
+                    tabindex="0"
+                    aria-label={stage.label}>
                     {stage.displayLabel}
                 </div>
             </template>
@@ -12,7 +27,7 @@
         <!-- Stage Details -->
         <div class="stage-details">
             <div class="stage-title">Stage: {currentStageLabel}</div>
-            <template if:true={hasDaysInStage}>
+            <template lwc:if={hasDaysInStage}>
                 <div class="stage-duration">
                     <svg class="clock-icon" width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="currentColor"/>
@@ -22,4 +37,106 @@
             </template>
         </div>
     </div>
+
+       <!-- Custom Confirmation Modal -->
+       <template lwc:if={isConfirmModalOpen}>
+        <div class="modal-overlay" onclick={handleConfirmCancel}>
+            <div class="modal-wrapper" onclick={handleModalContentClick}>
+                <!-- Close Button -->
+                <div class="modal-close-btn-row">
+                    <button class="modal-close-btn" onclick={handleConfirmCancel} aria-label="Close">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13 1L1 13M1 1L13 13" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Modal Card -->
+                <div class="modal-card">
+                    <!-- Header -->
+                    <div class="modal-header">
+                        <h2 class="modal-title">Move Stage</h2>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="modal-body">
+                        <!-- Stage Transition Card -->
+                        <div class="modal-icon-area">
+                            <div class="stage-transition-card">
+                                <div class="stage-transition-row">
+                                    <div class="stage-label-block">
+                                        <span class="stage-label-small">From</span>
+                                        <span class="stage-label-bold">{currentStageLabel}</span>
+                                    </div>
+                                    <div class="stage-arrow-line"></div>
+                                    <div class="stage-label-block">
+                                        <span class="stage-label-small">To</span>
+                                        <span class="stage-label-bold">{selectedStageLabel}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confirmation Text -->
+                        <div class="modal-confirm-text">
+                            <h3 class="modal-confirm-title">Move stage?</h3>
+                            <p class="modal-confirm-subtitle">You can undo or redo once again</p>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="modal-footer">
+                        <div class="modal-footer-actions">
+                            <button class="modal-btn-outline" onclick={handleConfirmCancel}>
+                                <span class="modal-btn-label">Don't Save</span>
+                            </button>
+                            <button class="modal-btn-brand" onclick={handleConfirmProceed}>
+                                <span class="modal-btn-label-white">Save Information</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template> 
+    
+    <!-- Submit Policy (Won) Modal -->
+        <c-popup-modal is-open={isSubmitPolicyModalOpen} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
+            <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
+                style="overflow-y: auto; max-height: calc(100vh - 4rem); height: 100%">
+                <template lwc:if={accountId}>
+                    <c-ri-_-quick-_-submission account-id={accountId} policy-id={effectivePolicyId} is-in-modal
+                        onsubmissioncomplete={handleSubmitPolicy}></c-ri-_-quick-_-submission>
+                </template>
+                <template lwc:else>
+                    <div class="slds-p-around_large">
+                        <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+                    </div>
+                </template>
+            </div>
+        </c-popup-modal>
+    
+        <!-- Renew Policy Modal -->
+        <c-popup-modal is-open={isRenewPolicyModalOpen} onclosemodal={handleCloseRenewPolicyModal} size="large">
+            <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
+                style="overflow-y: auto">
+                <div class="slds-text-align_center slds-m-bottom_medium">
+                    <h2 class="slds-text-heading_large slds-text-color_default">Policy Renewal</h2>
+                    <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                        Complete the policy details to renew to Written (Sold) status
+                    </p>
+                </div>
+                <div class="slds-card slds-p-around_large slds-m-top_medium">
+                    <c-ri-_renew-policy row-id={effectivePolicyId} onclose={handleCloseRenewPolicyModal}
+                        onpolicyrenewed={handlePolicyRenewed}></c-ri-_renew-policy>
+                </div>
+            </div>
+        </c-popup-modal>
+    
+        <!-- Mark as Lost Modal -->
+        <c-popup-modal is-open={isMarkAsLostModalOpen} onclosemodal={handleCloseMarkAsLostModal} size="large">
+            <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedPolicies} is-loading={isMarkAsLostLoading}
+                pipeline-type={markAsLostPipelineType}
+                onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost>
+        </c-popup-modal>
 </template>
