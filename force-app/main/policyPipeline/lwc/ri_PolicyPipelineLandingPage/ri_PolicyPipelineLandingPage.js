@@ -592,6 +592,16 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     }
 
     /**
+     * @description Resets column widths to defaults when Quick Filters Reset is clicked
+     */
+    handleResetColumnWidths() {
+        const customTable = this.template.querySelector('c-ri-_-policy-pipeline-custom-table');
+        if (customTable) {
+            customTable.resetColumnWidths();
+        }
+    }
+
+    /**
      * @description Handles search event from search bar component
      * @param {CustomEvent} event - Search event with searchTerm
      */

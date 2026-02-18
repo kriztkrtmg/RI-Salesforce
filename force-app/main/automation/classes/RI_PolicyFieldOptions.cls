@@ -29,7 +29,26 @@ public with sharing class RI_PolicyFieldOptions extends RI_FieldOptionsBase {
             'VRNA__Initial_Premium_Amount__c',
             'VRNA__Date_First_Written__c',
             'VRNA__Agency_Business_Type__c',
-            'VRNA__Carrier_Business_Type__c'
+            'VRNA__Carrier_Business_Type__c',
+            'VRNA__Billing_Type__c',
+            'Payment_Type__c',
+            'CCV_Policy__c',
+            // Superseded By Policy fields
+            'VRNA__Superseded_By__r.Name',
+            'VRNA__Superseded_By__r.VRNA__Agency_Code__c',
+            'VRNA__Superseded_By__r.VRNA__Annualized_Premium__c',
+            'VRNA__Superseded_By__r.VRNA__Billing_Type__c',
+            'VRNA__Superseded_By__r.VRNA__Branch__c',
+            'VRNA__Superseded_By__r.VRNA__Department__c',
+            'VRNA__Superseded_By__r.VRNA__Effective_Date__c',
+            'VRNA__Superseded_By__r.VRNA__Expiration_Date__c',
+            'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c',
+            'VRNA__Superseded_By__r.VRNA__Policy_Issuing_State_picklist__c',
+            'VRNA__Superseded_By__r.VRNA__Policy_Number__c',
+            'VRNA__Superseded_By__r.VRNA__Status__c',
+            'VRNA__Superseded_By__r.RecordTypeId',
+            'VRNA__Superseded_By__r.Payment_Type__c',
+            'VRNA__Superseded_By__r.CCV_Policy__c'
         };
     }
 

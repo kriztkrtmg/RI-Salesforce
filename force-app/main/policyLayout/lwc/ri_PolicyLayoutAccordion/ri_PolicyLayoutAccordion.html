@@ -36,6 +36,15 @@
             </template>
         </div>
 
+        <!-- Policies & Opportunities Wrapper -->
+        <c-ri_-policy-layout-left-sidebar 
+            record-id={recordId}
+            policies-collapsed={isOtherPoliciesCollapsed}
+            opportunities-collapsed={isOtherOpportunitiesCollapsed}
+            ontogglepolicies={handleTogglePolicies}
+            ontoggleopportunities={handleToggleOpportunities}>
+        </c-ri_-policy-layout-left-sidebar>
+
         <!-- Agency and Team Section -->
         <div class="accordion-section">
             <div class="section-header">
@@ -54,14 +63,6 @@
             </template>
         </div>
 
-        <!-- Policies & Opportunities Wrapper -->
-        <c-ri_-policy-layout-left-sidebar 
-            record-id={recordId}
-            policies-collapsed={isOtherPoliciesCollapsed}
-            opportunities-collapsed={isOtherOpportunitiesCollapsed}
-            ontogglepolicies={handleTogglePolicies}
-            ontoggleopportunities={handleToggleOpportunities}>
-        </c-ri_-policy-layout-left-sidebar>
 
         <!-- Contacts Section -->
         <div class="accordion-section">

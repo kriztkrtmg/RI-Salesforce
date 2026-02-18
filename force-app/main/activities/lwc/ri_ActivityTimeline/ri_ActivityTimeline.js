@@ -26,11 +26,13 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     isRefreshing = false; // Flag to prevent multiple rapid refreshes
     lastRefreshTime = 0; // Track last refresh time
     shouldScrollToBottom = false; // Flag to auto-scroll after "Show More"
+    expandedActivityIds = new Set(); // Track which activities are currently expanded
     
     // Modal flags
     @track showCallModal = false;
     @track showEmailModal = false;
     @track showNoteModal = false;
+    @track showMoreButton = false;
     
     // Dropdown flag
     @track showDropdown = false;
@@ -41,11 +43,8 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
 
     connectedCallback() {
         this.loadActivities();
-        // Listen for refresh messages from ri_notes
         this.messageHandler = this.handleMessage.bind(this);
         window.addEventListener('message', this.messageHandler);
-        
-        // Start auto-refresh interval
         this.startAutoRefresh();
     }
 
@@ -116,7 +115,6 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     }
 
     async refreshIntervalActivities() {
-        this.allActivities = [];
         try {
             // Only get activities for the current record
             const activities = await getActivities({ recordId: this.recordId });
@@ -125,7 +123,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         } catch (e) {
             this.error = e;
         } finally {
-            this.isRefreshing = false; // Reset refreshing flag after load
+            this.isRefreshing = false;
         }
     }
 
@@ -220,6 +218,8 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             const dateB = this.getActivityDate(b);
             return dateB - dateA;
         });
+        // Update show more button based on total filtered count
+        this.showMoreButton = filtered.length > this.visibleCount;
         // Only show up to visibleCount
         filtered = filtered.slice(0, this.visibleCount);
         // Group by Month Year
@@ -249,7 +249,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     }
 
     get showMore() {
-        return this.allActivities.length > this.visibleCount;
+        return this.showMoreButton;
     }
 
     handleShowMore() {
@@ -299,8 +299,8 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             isEvent: activity.activityType === 'Event',
             isEmail: activity.activityType === 'Email',
             isNote: activity.activityType === 'Note',
-            open: false,
-            chevronIcon: 'utility:chevronright',
+            open: this.expandedActivityIds.has(activity.id),
+            chevronIcon: this.expandedActivityIds.has(activity.id) ? 'utility:chevrondown' : 'utility:chevronright',
             policyName: activity.relatedToName || '',
             assignedToLink : activity.assignedToId ? `/${activity.assignedToId}` : '',
             assignedToName: activity.assignedTo || '',
@@ -333,6 +333,12 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
 
     toggleActivity(event) {
         const activityId = event.currentTarget.dataset.id;
+        // Update the persistent expanded state
+        if (this.expandedActivityIds.has(activityId)) {
+            this.expandedActivityIds.delete(activityId);
+        } else {
+            this.expandedActivityIds.add(activityId);
+        }
         this.groupedActivities = this.groupedActivities.map(group => {
             const updatedActivities = group.activities.map(activity => {
                 if (activity.id === activityId) {

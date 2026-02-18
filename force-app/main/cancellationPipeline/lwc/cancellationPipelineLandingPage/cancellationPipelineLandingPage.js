@@ -654,14 +654,22 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         // Clear persisted filters
         this.clearPersistedFilters();
         
-        // Reset table sort state
-        const tableComponent = this.template.querySelector('c-cancellation-pipeline-table');
+        // Reset table sort state and column widths
+        const tableComponent = this.template.querySelector('c-ri-_custom-cancellation-table');
         if (tableComponent) {
             tableComponent.resetSortState();
+            tableComponent.resetColumnWidths();
         }
 
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
+    }
+
+    handleResetColumnWidths() {
+        const tableComponent = this.template.querySelector('c-ri-_custom-cancellation-table');
+        if (tableComponent) {
+            tableComponent.resetColumnWidths();
+        }
     }
 
     async handleSearch(event) {

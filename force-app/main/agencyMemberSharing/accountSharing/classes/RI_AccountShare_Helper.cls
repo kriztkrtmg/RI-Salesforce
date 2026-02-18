@@ -38,19 +38,36 @@ public with sharing class RI_AccountShare_Helper {
      * @param accounts The list of accounts to share
      */
     public static void shareAccountsWithAgencyMembers(Account[] accounts) {
-        Set<Id> accountOwnerIdsSet = collectAccountOwnerIds(accounts);
-        Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(accountOwnerIdsSet);
-        Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
-        Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
-        Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getAgencyWiseAMSharingMapsWrapper(
-            allAgencyIds
-        );
+        try {
+            Set<Id> accountOwnerIdsSet = collectAccountOwnerIds(accounts);
+            Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(accountOwnerIdsSet);
+            Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
+            Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
+            Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getAgencyWiseAMSharingMapsWrapper(
+                allAgencyIds
+            );
 
-        AgencySharingContext context = new AgencySharingContext(agencyInfoMap, agencyWiseWrapper);
-        List<AccountShare> accountShares = processAccountsForAgencySharing(accounts, agencyMemberAgencyMap, context);
+            AgencySharingContext context = new AgencySharingContext(agencyInfoMap, agencyWiseWrapper);
+            List<AccountShare> accountShares = processAccountsForAgencySharing(
+                accounts,
+                agencyMemberAgencyMap,
+                context
+            );
 
-        if (!accountShares.isEmpty()) {
-            new RI_Without_Sharing_Account().insertAccountShares(accountShares);
+            if (!accountShares.isEmpty()) {
+                new RI_Without_Sharing_Account().insertAccountShares(accountShares);
+            }
+        } catch (Exception e) {
+            Logger.error(
+                'RI_AccountShare_Helper.shareAccountsWithAgencyMembers() - Failed. Accounts: ' +
+                    accounts.size() +
+                    '. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+            throw e;
         }
     }
 
@@ -216,7 +233,10 @@ public with sharing class RI_AccountShare_Helper {
         List<Id> sharingCreatedForIds = new List<Id>();
 
         for (Id agencyManagerId : sharingMaps.agencyMembersWithManagersRoles) {
-            if (account.OwnerId != agencyManagerId && sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId)) {
+            if (
+                account.OwnerId != agencyManagerId &&
+                sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId) == true
+            ) {
                 accountShares.add(createAccountShare(account, agencyManagerId));
                 sharingCreatedForIds.add(agencyManagerId);
             }
@@ -226,7 +246,7 @@ public with sharing class RI_AccountShare_Helper {
         if (
             producerId != null &&
             !sharingCreatedForIds.contains(producerId) &&
-            sharingMaps.isAgencyMemberActiveUser.get(producerId)
+            sharingMaps.isAgencyMemberActiveUser.get(producerId) == true
         ) {
             accountShares.add(createAccountShare(account, producerId));
         }
@@ -251,7 +271,7 @@ public with sharing class RI_AccountShare_Helper {
                 siblingUserId != account.OwnerId &&
                 sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
                 RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
-                sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
+                sharingMaps.isAgencyMemberActiveUser.get(siblingUserId) == true
             ) {
                 accountShares.add(createAccountShare(account, siblingUserId));
             }
@@ -286,7 +306,22 @@ public with sharing class RI_AccountShare_Helper {
          * @param accountShares The list of account shares to insert
          */
         private void insertAccountShares(List<AccountShare> accountShares) {
-            Database.insert(accountShares, false);
+            List<Database.SaveResult> results = Database.insert(accountShares, false);
+            for (Integer i = 0; i < results.size(); i++) {
+                if (!results[i].isSuccess()) {
+                    for (Database.Error err : results[i].getErrors()) {
+                        Logger.error(
+                            'RI_AccountShare_Helper.insertAccountShares() - Failed at index ' +
+                                i +
+                                ': [' +
+                                err.getStatusCode() +
+                                '] ' +
+                                err.getMessage()
+                        );
+                    }
+                }
+            }
+            Logger.saveLog();
         }
     }
 }
