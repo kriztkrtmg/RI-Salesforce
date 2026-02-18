@@ -41,6 +41,14 @@ public with sharing class RI_ActivityWrapper {
     public String toName;
     @AuraEnabled
     public String assignedToId;
+    @AuraEnabled
+    public Decimal premium;
+    @AuraEnabled
+    public String carrierName;
+    @AuraEnabled
+    public String term;
+    @AuraEnabled
+    public Date endorsementEffectiveDate;
     /**
      * @description       : Constructor for the Task wrapper
      * @param t           : The Task object
@@ -120,5 +128,45 @@ public with sharing class RI_ActivityWrapper {
         this.relatedToId = n.Policy__c;
         this.assignedTo = n.Owner.Name;
         this.assignedToId = n.OwnerId;
+    }
+
+    /**
+     * @description       : Constructor for the Proposed_Carrier__c wrapper (Quotes Uploaded)
+     * @param pc          : The Proposed_Carrier__c object
+     * @param priorPolicies : The map of prior policies
+     */
+    public RI_ActivityWrapper(Proposed_Carrier__c pc, Map<Id, VRNA__Policy__c> priorPolicies) {
+        this.id = pc.Id;
+        String carrier = pc.Carrier_Name__r != null ? pc.Carrier_Name__r.Name : pc.Name;
+        String formattedPremium = pc.Premium__c != null ? '$' + pc.Premium__c.setScale(2).format() : '';
+        this.subject = carrier + ' - ' + formattedPremium;
+        this.description = pc.Comments__c;
+        this.activityType = 'Quote';
+        this.createdDate = pc.CreatedDate;
+        this.type = 'Quote';
+        this.status = pc.Status__c;
+        this.premium = pc.Premium__c;
+        this.term = pc.Policy_Term__c;
+        this.carrierName = carrier;
+    }
+
+    /**
+     * @description       : Constructor for the VRNA__Change_Request_Endorsement__c wrapper (Policy Changes)
+     * @param cre         : The VRNA__Change_Request_Endorsement__c object
+     * @param priorPolicies : The map of prior policies
+     */
+    public RI_ActivityWrapper(VRNA__Change_Request_Endorsement__c cre, Map<Id, VRNA__Policy__c> priorPolicies) {
+        this.id = cre.Id;
+        this.subject = (cre.VRNA__Type__c != null ? cre.VRNA__Type__c + ' ' : '') + 'Policy Change';
+        this.description = cre.VRNA__Description__c;
+        this.activityType = 'PolicyChange';
+        this.createdDate = cre.CreatedDate;
+        this.type = 'PolicyChange';
+        this.status = cre.VRNA__Status__c;
+        this.endorsementEffectiveDate = cre.VRNA__Endorsement_Effective_Date__c;
+        this.relatedToName = priorPolicies != null ? priorPolicies.get(cre.VRNA__Policy__c)?.Name : 'Self';
+        this.relatedToId = cre.VRNA__Policy__c;
+        this.assignedTo = cre.CreatedBy.Name;
+        this.assignedToId = cre.CreatedById;
     }
 }

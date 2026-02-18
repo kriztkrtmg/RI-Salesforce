@@ -30,6 +30,10 @@ public with sharing class RI_ActivityTimelineController {
 
         getNotes(new Set<Id>{ recordId }, activities, null);
 
+        getQuotes(new Set<Id>{ recordId }, activities, null);
+
+        getPolicyChanges(new Set<Id>{ recordId }, activities, null);
+
         return activities;
     }
     /**
@@ -76,6 +80,10 @@ public with sharing class RI_ActivityTimelineController {
                 getEmails(priorPolicyIds, activities, priorPolicies);
 
                 getNotes(priorPolicyIds, activities, priorPolicies);
+
+                getQuotes(priorPolicyIds, activities, priorPolicies);
+
+                getPolicyChanges(priorPolicyIds, activities, priorPolicies);
             }
         }
         return activities;
@@ -216,6 +224,76 @@ public with sharing class RI_ActivityTimelineController {
             for (RI_Notes__c n : notes) {
                 System.debug('=== getNotes: Processing note: ' + n.Name + ' for policy: ' + n.Policy__c);
                 activities.add(new RI_ActivityWrapper(n, priorPolicies));
+            }
+        }
+    }
+
+    /**
+     * @description       : Get the proposed carriers (quotes uploaded) for the given policies
+     * @param policyIds   : The IDs of the policies to get the quotes for
+     * @param activities  : The list of activities to add the quotes to
+     * @param priorPolicies  : The map of prior policies
+     */
+    private static void getQuotes(
+        Set<Id> policyIds,
+        List<RI_ActivityWrapper> activities,
+        Map<Id, VRNA__Policy__c> priorPolicies
+    ) {
+        if (Schema.sObjectType.Proposed_Carrier__c.isAccessible()) {
+            List<Proposed_Carrier__c> carriers = [
+                SELECT
+                    Id,
+                    CreatedDate,
+                    CreatedBy.Name,
+                    CreatedById,
+                    Carrier_Name__c,
+                    Carrier_Name__r.Name,
+                    Billing_Company__c,
+                    Billing_Company__r.Name,
+                    Policy_Term__c,
+                    Status__c,
+                    Comments__c,
+                    Premium__c,
+                    Policy__c
+                FROM Proposed_Carrier__c
+                WHERE Policy__c IN :policyIds
+                ORDER BY CreatedDate DESC
+            ];
+            for (Proposed_Carrier__c pc : carriers) {
+                activities.add(new RI_ActivityWrapper(pc, priorPolicies));
+            }
+        }
+    }
+
+    /**
+     * @description       : Get the policy changes (endorsements) for the given policies
+     * @param policyIds   : The IDs of the policies to get the changes for
+     * @param activities  : The list of activities to add the changes to
+     * @param priorPolicies  : The map of prior policies
+     */
+    private static void getPolicyChanges(
+        Set<Id> policyIds,
+        List<RI_ActivityWrapper> activities,
+        Map<Id, VRNA__Policy__c> priorPolicies
+    ) {
+        if (Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
+            List<VRNA__Change_Request_Endorsement__c> endorsements = [
+                SELECT
+                    Id,
+                    CreatedDate,
+                    CreatedById,
+                    CreatedBy.Name,
+                    VRNA__Policy__c,
+                    VRNA__Description__c,
+                    VRNA__Endorsement_Effective_Date__c,
+                    VRNA__Type__c,
+                    VRNA__Status__c
+                FROM VRNA__Change_Request_Endorsement__c
+                WHERE VRNA__Policy__c IN :policyIds
+                ORDER BY CreatedDate DESC
+            ];
+            for (VRNA__Change_Request_Endorsement__c cre : endorsements) {
+                activities.add(new RI_ActivityWrapper(cre, priorPolicies));
             }
         }
     }

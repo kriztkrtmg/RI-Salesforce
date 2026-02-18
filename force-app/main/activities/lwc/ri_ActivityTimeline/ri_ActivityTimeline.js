@@ -9,7 +9,9 @@ const TYPE_ICONS = {
     Document: 'standard:drafts',
     Message: 'standard:sms',
     Call: 'standard:call',
-    Note: 'standard:note'
+    Note: 'standard:note',
+    Quote: 'standard:quotes',
+    PolicyChange: 'standard:endorsement'
 };
 const PAGE_SIZE = 5;
 
@@ -205,6 +207,10 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
                             return activity.activityType === 'Note'; // Only actual RI_Notes__c records, not Events with Type 'E&O Notes'
                         case 'SMS':
                             return activity.type === 'SMS';
+                        case 'Quotes':
+                            return activity.activityType === 'Quote';
+                        case 'PolicyChanges':
+                            return activity.activityType === 'PolicyChange';
                         default:
                             return false;
                     }
@@ -275,6 +281,12 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         } else if (activity.activityType === 'Note') {
             contextText = 'You had an ' + activity.type + ' Note';
             displayDateTime = activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '';
+        } else if (activity.activityType === 'Quote') {
+            contextText = 'Quote uploaded' + (activity.carrierName ? ' from ' + activity.carrierName : '');
+            displayDateTime = activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '';
+        } else if (activity.activityType === 'PolicyChange') {
+            contextText = activity.subject || 'Policy Change';
+            displayDateTime = activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '';
         }
         return {
             ...activity,
@@ -299,6 +311,10 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             isEvent: activity.activityType === 'Event',
             isEmail: activity.activityType === 'Email',
             isNote: activity.activityType === 'Note',
+            isQuote: activity.activityType === 'Quote',
+            isPolicyChange: activity.activityType === 'PolicyChange',
+            endorsementEffectiveDateFormatted: activity.endorsementEffectiveDate ? new Date(activity.endorsementEffectiveDate).toLocaleDateString() : '',
+            formattedPremium: activity.premium != null ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(activity.premium) : '',
             open: this.expandedActivityIds.has(activity.id),
             chevronIcon: this.expandedActivityIds.has(activity.id) ? 'utility:chevrondown' : 'utility:chevronright',
             policyName: activity.relatedToName || '',
