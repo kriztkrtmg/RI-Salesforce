@@ -3,11 +3,11 @@
     <fullName>Status__c</fullName>
     <description>Current status of the document item</description>
     <label>Status</label>
-    <required>true</required>
+    <required>false</required>
     <trackHistory>true</trackHistory>
     <type>Picklist</type>
     <valueSet>
-        <restricted>true</restricted>
+        <restricted>false</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
@@ -89,6 +89,11 @@
                 <fullName>Error</fullName>
                 <default>false</default>
                 <label>Error</label>
+            </value>
+            <value>
+                <fullName>Opened</fullName>
+                <default>false</default>
+                <label>Opened</label>
             </value>
         </valueSetDefinition>
     </valueSet>

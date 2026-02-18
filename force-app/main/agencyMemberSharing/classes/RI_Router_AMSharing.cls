@@ -21,6 +21,7 @@ public with sharing class RI_Router_AMSharing {
             invokePartnerBatch(recordId);
 
             Logger.info('RI_Router_AMSharing.invokeSharingBatch() - All sharing batches initiated successfully');
+            Logger.saveLog();
         } catch (Exception e) {
             Logger.error(
                 'RI_Router_AMSharing.invokeSharingBatch() - Failed to invoke sharing batches. Error: ' +
@@ -54,6 +55,7 @@ public with sharing class RI_Router_AMSharing {
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }
@@ -79,6 +81,7 @@ public with sharing class RI_Router_AMSharing {
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }
@@ -104,6 +107,7 @@ public with sharing class RI_Router_AMSharing {
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }
@@ -129,6 +133,7 @@ public with sharing class RI_Router_AMSharing {
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }

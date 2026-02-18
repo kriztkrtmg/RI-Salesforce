@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes the comprehensive CI/CD pipeline for Salesforce deployments using Bitbucket Pipelines. The pipeline implements intelligent conditional execution, manifest-based deployments, and robust error handling to ensure efficient and reliable deployments.
+This document describes the comprehensive CI/CD pipeline for Salesforce deployments using Bitbucket Pipelines. The pipeline implements intelligent conditional execution, manifest-based deployments, **Validate + Quick Deploy** for production, and independent UAT/Production deployment pipelines.
 
 ## Pipeline Architecture
 
@@ -10,15 +10,29 @@ This document describes the comprehensive CI/CD pipeline for Salesforce deployme
 
 1. **Diff Generator** - Identifies changed files across branches
 2. **Code Scanner** - Performs code quality analysis
-3. **Manifest Generator** - Creates deployment manifests
-4. **Flow Cleanup** - Manages flow version limits
-5. **Deployment Logic** - Handles conditional deployments and testing
+3. **Manifest Generator** - Creates deployment manifests for changed metadata
+4. **Test Map Generator** - Auto-maps source classes to their test classes
+5. **Test List Generator** - Builds targeted test lists from changed components
+6. **Manifest Splitter** - Splits large deployments into batches
+7. **Flow Cleanup** - Manages flow version limits
+8. **Deployment Logic** - Handles conditional deployments and testing
 
 ### Pipeline Triggers
 
 - **Pull Requests** → Validation only (dry-run)
-- **release/qa-*/*** → Deploy to dedicated QA org (auto)
-- **master branch** → UAT deploy (manual) and Production deploy (manual)
+- **develop** → Deploy to Dev org (auto)
+- **release/qa-\*/\*** → Deploy to dedicated QA org (auto)
+- **master branch** → Build only (auto); deployment via custom pipelines
+- **Custom: deploy-uat** → Independent UAT deployment (manual)
+- **Custom: deploy-prod** → Independent Production deployment with Validate + Quick Deploy (manual)
+
+### Key Design Decisions
+
+1. **UAT and Production are independent** — triggered via separate custom pipelines, not chained stages
+2. **Production uses Validate + Quick Deploy** — validates with `RunSpecifiedTests`, then quick deploys without re-running tests
+3. **Deploy only changed metadata** — master branch no longer forces full deployment
+4. **Auto-generated test map** — scans the codebase to find class→test relationships
+5. **Large deployment splitting** — manifests exceeding a threshold are split into Apex and metadata batches
 
 ## Detailed Workflow
 
@@ -30,7 +44,8 @@ This document describes the comprehensive CI/CD pipeline for Salesforce deployme
 - Robust base detection (PR destination → main → upstream)
 - Handles same-branch merges and missing remote references
 - Uses `git merge-base` for stable diffing
-- Fallback to `HEAD~1` if no base can be determined
+- HEAD~1 fallback for master when diff against origin is empty (custom pipelines)
+- QA branches (`release/qa-*`) force full deployment; master deploys only changed files
 
 **File Categories**:
 ```bash
@@ -51,6 +66,7 @@ TEST_FILES: .cls, .trigger, .apex only
 - `manifest/no-scan-flag.txt` - Flag when no scanning needed
 - `manifest/no-deployment-flag.txt` - Flag when no deployment needed
 - `manifest/no-test-flag.txt` - Flag when no tests needed
+- `manifest/deploy-all-flag.txt` - Flag for QA branch full deployments
 
 ### Step 2: Code Scanner (`codeScanner.sh`)
 
@@ -62,8 +78,6 @@ TEST_FILES: .cls, .trigger, .apex only
 - Fails on ApexDoc violations
 - Warns on complexity violations
 - Skips scanning when `no-scan-flag.txt` exists
-
-**Note**: PMD is run via Code Scanner; the standalone PMD pipeline step has been removed.
 
 **Engines Used**:
 - PMD (Apex)
@@ -82,50 +96,95 @@ TEST_FILES: .cls, .trigger, .apex only
 - Filters out non-Salesforce files
 - Creates artifact for deployment steps
 
-### Step 4: Flow Cleanup (`cleanupOldFlows.sh`)
+### Step 4: Test Map Generator (`generateTestMap.sh`)
+
+**Purpose**: Auto-generates `test-map.json` by scanning the codebase for class→test relationships.
+
+**How It Works**:
+1. Finds all `.cls` files and separates test classes (`@isTest`) from source classes
+2. Finds all `.trigger` files
+3. For each source class/trigger, scans every test class for word-boundary references
+4. Writes the mapping to `scripts/pipeline/test-map.json`
+
+**Usage**:
+```bash
+# Run locally to inspect mappings
+./scripts/pipeline/generateTestMap.sh
+cat scripts/pipeline/test-map.json
+```
+
+**Generated output example**:
+```json
+{
+  "PolicyService": ["PolicyServiceTest", "PolicyRatingTest"],
+  "QuoteTrigger": ["QuoteTriggerTest"]
+}
+```
+
+### Step 5: Test List Generator (`generateTestList.sh`)
+
+**Purpose**: Builds a comma-separated list of test classes for `RunSpecifiedTests`.
+
+**Sources** (in priority order):
+1. Explicit mappings in `scripts/pipeline/test-map.json` (auto-generated)
+2. Naming conventions: `{Name}Test`, `{Name}_Test`, `Test{Name}`, `{Name}Tests`, `{Name}_Tests`
+3. Changed Apex files that contain `@isTest`
+
+If no matching tests are found, production falls back to `RunLocalTests`.
+
+### Step 6: Manifest Splitter (`splitManifest.sh`)
+
+**Purpose**: Splits large manifests into batches for safer production deployments.
+
+**Split Strategy**:
+- **Batch 1 (batch-apex.xml)**: ApexClass + ApexTrigger types — runs full specified tests
+- **Batch 2 (batch-metadata.xml)**: All other metadata types — runs minimal tests
+
+**Threshold**: Configurable via `SPLIT_THRESHOLD` repo variable (default: 5000 components)
+
+### Step 7: Flow Cleanup (`cleanupOldFlows.sh`)
 
 **Purpose**: Prevents deployment failures due to flow version limits.
 
 **Features**:
-- Reads flow names from `manifest/changed-components.xml`
+- Queries all flows in the target org
 - Keeps most recent 25 versions of each flow
 - Only deletes inactive versions
-- Preserves active flow versions
-- Skips when no deployment needed
+- Supports all orgs: Dev, QA (A/B/D/M), UAT, Production
 
-### Step 5: Deployment Logic
+### Step 8: Deployment Logic
 
-**Conditional Execution Flow**:
+#### Production: Validate + Quick Deploy
 
-#### 5.1 Check if Deployment is Needed
+Production deployments use a two-phase approach:
+
+1. **Validate** (`sf project deploy validate`): Uploads metadata and runs `RunSpecifiedTests` in check-only mode. Nothing is deployed yet.
+2. **Quick Deploy** (`sf project deploy quick`): Uses the validated deployment ID to apply changes instantly without re-running tests.
+
+**Benefits**:
+- Tests run during validation; if they fail, nothing is deployed
+- Quick deploy is nearly instantaneous (no test re-execution)
+- Safer than a single deploy-with-tests
+
 ```bash
-if [ -f "manifest/no-deployment-flag.txt" ]; then
-    echo "✅ No Salesforce files changed. Skipping deployment."
-    exit 0
-fi
+# Phase 1: Validate with tests
+VALIDATE_RESULT=$(sf project deploy validate --target-org PROD \
+  --manifest manifest/changed-components.xml \
+  -l RunSpecifiedTests --tests TestA,TestB \
+  -w 180 --json)
+
+VALIDATION_ID=$(echo "$VALIDATE_RESULT" | python3 -c "...")
+
+# Phase 2: Quick deploy (no tests)
+sf project deploy quick --job-id "$VALIDATION_ID" --target-org PROD -w 60
 ```
 
-#### 5.2 Determine What to Deploy
-```bash
-if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_*" != "true" ]; then
-    DEPLOY_SOURCE="manifest/changed-components.xml"
-    echo "📦 Deploying specific components from manifest file"
-else
-    DEPLOY_SOURCE="force-app/main"
-    echo "📦 Deploying all files"
-fi
-```
+#### Large Deployment Splitting
 
-#### 5.3 Determine if Tests are Needed
-```bash
-if [ -f "manifest/no-test-flag.txt" ] || [ ! -f "manifest/changed-components.xml" ]; then
-    echo "✅ No tests needed. Deploying without tests."
-    sf project deploy start -d "$DEPLOY_SOURCE"
-else
-    echo "🧪 Tests needed. Running tests before deployment."
-    sf project deploy start -l RunLocalTests -d "$DEPLOY_SOURCE"
-fi
-```
+When the manifest exceeds `SPLIT_THRESHOLD` components:
+1. Split into `batch-apex.xml` (ApexClass + ApexTrigger) and `batch-metadata.xml` (everything else)
+2. Validate + Quick Deploy each batch sequentially
+3. First batch runs full specified tests; subsequent batches run minimal tests
 
 ## Environment-Specific Deployments
 
@@ -134,23 +193,21 @@ fi
 **Purpose**: Validates changes without deploying to production orgs.
 
 **Process**:
-1. Authenticate to VAL org
-2. Clean up old flow versions
-3. Check deployment flags
-4. Determine deployment source
-5. Run tests if needed
-6. Perform dry-run validation
-7. Fallback to VAL2/VAL3/VAL4 if VAL is busy
+1. Run diff generator, code scanner, manifest generator
+2. Authenticate to VAL org
+3. Determine deployment source and test level
+4. Perform dry-run validation (`-c` flag)
+5. Fallback to VAL2 → VAL3 → VAL4 if VAL is busy
 
-**Validation Org Fallback**:
-- Primary: VAL org
-- Fallback: VAL2 → VAL3 → VAL4
-- Each org uses same logic and flags
-- Exits on first successful validation
+### Develop → Dev Org
+
+**Trigger**: Automatic on push to `develop`
+
+**Process**: Diff → Manifest → Cleanup Flows → Deploy
 
 ### Release QA Branches → QA Orgs
 
-**Purpose**: Deploy to dedicated QA environments with conditional testing.
+**Trigger**: Automatic on push to `release/qa-*`
 
 **Branches and Orgs**:
 - `release/qa-amardeep/*` → `qastagea`
@@ -158,41 +215,44 @@ fi
 - `release/qa-dipika/*` → `qastaged`
 - `release/qa-monika/*` → `qastagem`
 
-**Process**:
-1. Run all pipeline steps
-2. Authenticate to the branch-mapped QA org
-3. Clean up old flow versions
-4. Check test flags
-5. Deploy with or without tests based on changes
-6. Auto trigger on push
+**Note**: QA branches deploy ALL files (full deployment) to keep orgs in sync.
 
-### Master Branch → UAT (Manual)
+### Master → Build Only
 
-**Purpose**: Deploy to UAT environment with conditional testing.
+**Trigger**: Automatic on push to `master`
 
-**Process**:
-1. Run all pipeline steps
-2. Generate a single master build manifest
-3. Authenticate to UAT org
-4. Clean up old flow versions
-5. Run tests (specified via `UAT_TESTS` or auto-generated)
-6. Deploy using the master build manifest
-7. Manual trigger required
+**Process**: Diff → Manifest (build artifacts only, no deployment)
 
-### Master Branch → Production (Manual)
+This validates the build on every push. Actual deployments to UAT and Production are triggered independently via custom pipelines.
 
-**Purpose**: Deploy to production environment.
+### Custom Pipeline: deploy-uat
+
+**Trigger**: Manual — Bitbucket UI → Pipelines → Run Pipeline → Custom: deploy-uat → Branch: master
 
 **Process**:
-1. Reuse the same master build manifest generated earlier
-2. Deploy to Production from that manifest
-3. Manual trigger required
-4. No flow cleanup (production stability)
-5. Test level:
-   - `NoTestRun` if no Apex changes
-   - `NoTestRun` if UAT already validated tests for this build
-   - `RunSpecifiedTests` if `PROD_TESTS` is set or generated
-   - `RunLocalTests` otherwise
+1. Diff Generator (detects changed files against HEAD~1)
+2. Generate Manifest (changed metadata only)
+3. Authenticate to UAT
+4. Cleanup old flow versions in UAT
+5. Auto-generate test map and test list
+6. Deploy with `RunSpecifiedTests` (or `NoTestRun` if no Apex changes)
+
+### Custom Pipeline: deploy-prod
+
+**Trigger**: Manual — Bitbucket UI → Pipelines → Run Pipeline → Custom: deploy-prod → Branch: master
+
+**Process**:
+1. Diff Generator (detects changed files against HEAD~1)
+2. Generate Manifest (changed metadata only)
+3. Authenticate to Production
+4. Auto-generate test map from codebase
+5. Auto-generate test list from changed components
+6. Check if manifest should be split (threshold-based)
+7. **Validate** with `RunSpecifiedTests` (or `RunLocalTests` as fallback)
+8. **Quick Deploy** using the validated deployment ID
+9. If split: validate + quick deploy each batch sequentially
+
+**Key**: `NoTestRun` is NEVER used for Production — Salesforce does not allow it.
 
 ## Configuration Variables
 
@@ -202,35 +262,10 @@ fi
 |----------|---------|---------|
 | `DEPLOY_ALL_FILES_PR` | Deploy all files for PR validation | `false` |
 | `DEPLOY_ALL_FILES_QA` | Deploy all files to QA | `false` |
-| `DEPLOY_ALL_FILES_UAT` | Deploy all files to UAT | `false` |
-| `DEPLOY_ALL_FILES_PROD` | Deploy all files to Production | `true` |
-| `RUN_CODE_SCANNER` | Enable/disable code scanning | `true` |
-| `PROD_TESTS` | Comma-separated test class list for prod (auto-generated if empty) | empty |
-| `UAT_TESTS` | Comma-separated test class list for UAT (auto-generated if empty) | empty |
-
-### Test List Generation
-
-The script `scripts/pipeline/generateTestList.sh` builds a comma-separated list of
-test classes based on:
-
-- Apex classes/triggers in `manifest/changed-components.xml`
-- Changed Apex classes that contain `@isTest`
-- Optional explicit mappings in `scripts/pipeline/test-map.json`
-
-If no matching tests are found, production falls back to `RunLocalTests`
-when Apex changes exist.
-
-### Test Mapping File
-
-Use `scripts/pipeline/test-map.json` to define explicit mappings from
-classes/triggers to test classes. Example:
-
-```json
-{
-  "PolicyService": ["PolicyServiceTest", "PolicyRatingTest"],
-  "QuoteTrigger": ["QuoteTriggerTest"]
-}
-```
+| `DEPLOY_ALL_FILES_DEV` | Deploy all files to Dev | `false` |
+| `PROD_TESTS` | Override: comma-separated test classes for prod | auto-generated |
+| `UAT_TESTS` | Override: comma-separated test classes for UAT | auto-generated |
+| `SPLIT_THRESHOLD` | Component count to trigger manifest splitting | `5000` |
 
 ### Org Credentials
 
@@ -255,48 +290,45 @@ classes/triggers to test classes. Example:
 1. **No Salesforce Files Changed**
    - Pipeline skips scanning, manifest generation, and deployment
    - Exits with success (exit 0)
-   - Clear logging indicates why steps were skipped
 
 2. **Validation Org Busy**
-   - Detects "This test is already in the execution queue" message
-   - Automatically falls back to next available validation org
-   - Tries VAL2 → VAL3 → VAL4 in sequence
+   - Detects "This test is already in the execution queue"
+   - Falls back to VAL2 → VAL3 → VAL4
 
-3. **Test Failures**
-   - Fails pipeline with clear error messages
-   - Shows test output for debugging
-   - Prevents deployment of failing code
+3. **Validation Failure (Production)**
+   - `sf project deploy validate` fails → step exits with error
+   - Quick deploy is NOT executed
+   - No changes are applied to production
 
-4. **Deployment Failures**
-   - Fails pipeline with deployment error details
-   - Shows specific error messages from Salesforce
-   - Prevents promotion of broken deployments
+4. **Large Deployment Batch Failure**
+   - If any batch validation fails, the pipeline stops
+   - Previously deployed batches remain (partial deployment)
+   - Re-run the full pipeline after fixing the issue
 
 ### Robust Git Diffing
 
-The pipeline handles various git scenarios:
-
 - **Pull Requests**: Compares against destination branch
-- **Same-branch merges**: Uses merge-base for stable comparison
+- **QA/Develop branches**: Compares against origin
+- **Master (custom pipeline)**: Falls back to HEAD~1 when origin diff is empty
 - **Missing remote refs**: Falls back to upstream or HEAD~1
-- **First commits**: Gracefully handles HEAD~1 not existing
 
-## Benefits
+## How to Trigger Deployments
 
-### Efficiency
-- **Targeted Deployments**: Only deploys changed components
-- **Conditional Execution**: Skips unnecessary steps
-- **Resource Optimization**: Reduces deployment time and org load
+### UAT Deployment
+1. Go to Bitbucket → Repository → Pipelines
+2. Click **Run pipeline**
+3. Select **Branch: master**
+4. Select **Pipeline: Custom: deploy-uat**
+5. Click **Run**
 
-### Reliability
-- **Robust Error Handling**: Handles edge cases gracefully
-- **Validation Fallback**: Multiple validation orgs prevent bottlenecks
-- **Flow Management**: Prevents version limit failures
+### Production Deployment
+1. Go to Bitbucket → Repository → Pipelines
+2. Click **Run pipeline**
+3. Select **Branch: master**
+4. Select **Pipeline: Custom: deploy-prod**
+5. Click **Run**
 
-### Maintainability
-- **Clear Logging**: Detailed output for debugging
-- **Modular Design**: Each step is independent and testable
-- **Configuration Driven**: Easy to modify behavior via variables
+Both can be triggered independently — deploying to Production does NOT require a prior UAT deployment.
 
 ## Monitoring and Debugging
 
@@ -304,8 +336,9 @@ The pipeline handles various git scenarios:
 
 1. **Check flag files**: Look for `no-*-flag.txt` files in manifest directory
 2. **Review diff output**: Verify correct files are identified
-3. **Examine scanner results**: Check for code quality issues
-4. **Monitor deployment logs**: Look for specific error messages
+3. **Check test map**: Review auto-generated `test-map.json` for accuracy
+4. **Examine scanner results**: Check for code quality issues
+5. **Monitor validation ID**: Confirm validation succeeded before quick deploy
 
 ### Common Debug Commands
 
@@ -319,8 +352,11 @@ ls -la manifest/no-*-flag.txt
 # Verify manifest contents
 cat manifest/changed-components.xml
 
-# Check scanner results
-cat scanner-results.json | jq '.'
+# Check auto-generated test map
+cat scripts/pipeline/test-map.json
+
+# Run test map generation locally
+./scripts/pipeline/generateTestMap.sh
 ```
 
 ## Best Practices
@@ -334,41 +370,28 @@ cat scanner-results.json | jq '.'
 5. **Monitor Pipeline**: Watch for validation results
 6. **Merge After Approval**: Only merge after successful validation
 
+### Test Optimization
+
+1. **Follow naming conventions**: `{ClassName}Test` or `{ClassName}_Test` for auto-detection
+2. **Keep tests focused**: One test class per source class for clear mapping
+3. **Review test map**: Periodically run `generateTestMap.sh` locally to verify mappings
+4. **Use PROD_TESTS override**: Set manually for critical deployments requiring specific tests
+
 ### Deployment Strategy
 
-1. **Use Feature Flags**: Implement feature toggles for gradual rollouts
-2. **Monitor Deployments**: Watch for errors in target orgs
-3. **Test in Lower Environments**: Validate in QA before UAT
-4. **Production Deployment**: Only deploy stable, tested code
-
-### Maintenance
-
-1. **Regular Cleanup**: Monitor flow versions in all orgs
-2. **Update Dependencies**: Keep Salesforce CLI and tools updated
-3. **Review Logs**: Regularly check pipeline logs for issues
-4. **Optimize Performance**: Adjust timeouts and limits as needed
+1. **Deploy to QA first**: Validate in QA environments
+2. **Deploy to UAT**: Use `Custom: deploy-uat` for independent UAT deployment
+3. **Deploy to Production**: Use `Custom: deploy-prod` with Validate + Quick Deploy
+4. **Monitor deployments**: Watch for errors in target orgs
 
 ## Troubleshooting
 
-### Pipeline Failures
-
 | Issue | Cause | Solution |
 |-------|-------|----------|
-| "No files changed" but pipeline runs | Git diff logic | Check base branch detection |
-| Scanner fails | Missing dependencies | Install required tools |
-| Deployment fails | Flow version limits | Run flow cleanup |
-| Validation org busy | Concurrent pipelines | Wait or use fallback orgs |
-| Tests fail | Code issues | Fix failing tests locally |
-
-### Common Fixes
-
-1. **Reset Pipeline**: Re-run failed pipeline steps
-2. **Check Variables**: Verify all required variables are set
-3. **Update Credentials**: Ensure org credentials are valid
-4. **Clear Artifacts**: Remove old manifest files if needed
-
-## Conclusion
-
-This CI/CD pipeline provides a robust, efficient, and maintainable solution for Salesforce deployments. It balances automation with safety, ensuring that only tested, quality code reaches production while minimizing unnecessary processing and resource usage.
-
-The pipeline's intelligent conditional execution and comprehensive error handling make it suitable for teams of any size, from small development groups to large enterprise organizations with complex deployment requirements.
+| "No files changed" in custom pipeline | HEAD~1 fallback not finding changes | Ensure the latest merge to master contains SF files |
+| Validation fails in Production | Test failures or metadata errors | Fix the issue and re-run `deploy-prod` |
+| Quick deploy fails | Validation expired (10 days max) | Re-run the full `deploy-prod` pipeline |
+| `NoTestRun` error in Production | Salesforce rejects NoTestRun | Pipeline now always uses RunSpecifiedTests/RunLocalTests |
+| Stage trigger error | `trigger: manual` on steps inside stages | Fixed: manual triggers are on stages, not steps |
+| Large deployment timeout | Too many components | Set `SPLIT_THRESHOLD` lower to split into batches |
+| Test map misses tests | Non-standard naming | Add entries to `test-map.json` manually or fix naming |

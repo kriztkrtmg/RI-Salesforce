@@ -388,6 +388,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__D_B_A__c</fieldItem>
+                <identifier>RecordVRNA_D_B_A_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.DOT_Number__c</fieldItem>
                 <identifier>RecordDOT_Number_cField</identifier>
             </fieldInstance>
@@ -2479,6 +2489,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Date_Business_Started__c</fieldItem>
                 <identifier>RecordVRNA__Date_Business_Started_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__D_B_A__c</fieldItem>
+                <identifier>RecordVRNA_D_B_A_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

@@ -526,11 +526,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get policyIconName() {
-        const dept = this.department;
-        if (dept === 'Personal') return 'standard:person_account';
-        if (dept === 'Commercial') return 'standard:account';
-        if (dept === 'Trucking') return 'custom:custom98';
-        return 'standard:custom';
+        return 'custom:custom18';
     }
 
     get status() {
