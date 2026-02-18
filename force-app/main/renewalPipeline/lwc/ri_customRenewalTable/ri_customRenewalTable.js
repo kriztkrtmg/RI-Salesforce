@@ -76,7 +76,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         'followUpReason': 'VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c',
         'producer': 'VRNA__Primary_Producer__r.Name',
         'accountManager': 'VRNA__Account_Manager__r.Name',
-        'payMode': 'VRNA__Superseded_By__r.Pay_Mode__c'
+        'payMode': 'Pay_Mode__c'
     };
 
     // Sortable columns configuration
@@ -373,7 +373,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 isTrendingUp: this.getIsTrendingUp(policy.premiumIncrease),
                 stageClass: this.getStageClass(status),
                 statusColor: this.getStatusColor(status),
-                payMode: hasSupersededPolicy ? getDisplayValue(policy.payMode || '') : '',
+                payMode: getDisplayValue(policy.payMode || ''),
                 hasSupersededId: hasSupersededId,
                 hasSupersededPolicy: hasSupersededPolicy,
                 hasMissingAccess: hasMissingAccess,
