@@ -95,11 +95,30 @@ public with sharing class RI_CalloutServicesUtil {
      */
     public static Map<String, Object> buildStatusTransactionNode(Quote_Request__c quoteRequest){
         Map<String, Object> statusOfTransaction = new Map<String, Object>();
-        statusOfTransaction.put('transactionId', quoteRequest.Policy__r.VRNA__Account__c);
+        statusOfTransaction.put('transactionId', generateXrefKey(quoteRequest));
         statusOfTransaction.put('effectiveDate', RI_PolicyHelper.determineEffectiveDate(quoteRequest));
         statusOfTransaction.put('businessPurposeTypeCode', 'NBQ');
         statusOfTransaction.put('lineOfBusiness', quoteRequest.Line_of_Business_Type__c);
         return statusOfTransaction;
     }
-   
+
+    public static String generateXrefKey(Quote_Request__c quoteRequest){
+
+        List<String> supersededPolicyIds = RI_ApplicantXrefCriteriaService.getSupersededPolicyIds(
+                quoteRequest.Policy__c, 
+                quoteRequest.Policy__r.VRNA__Account__c, 
+                quoteRequest.Policy__r.VRNA__Policy_Type__c
+        );
+
+        RI_ApplicantXrefCriteriaDto criteria = new RI_ApplicantXrefCriteriaDto.Builder()
+            .withAccountId(quoteRequest.Policy__r.VRNA__Account__c)
+            .addPolicyId(quoteRequest.Policy__c)
+            .addPolicyType(quoteRequest.Line_of_Business_Type__c)
+            .withSupersededPolicyIds(supersededPolicyIds)
+            .build();
+        RI_ApplicantXrefCriteriaService.OperationResult xref = 
+            RI_ApplicantXrefCriteriaService.getInstance().upsertXrefCriteria(criteria);
+
+        return xref.xrefId;
+    }
 }
