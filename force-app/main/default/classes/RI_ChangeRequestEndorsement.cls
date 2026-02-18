@@ -4,7 +4,8 @@
  * This class is called by TF_ChangeRequestEndorsementTriggerHandler which uses the factory pattern.
  *
  * Key features include:
- * - Updating the Latest_Cancellation_Reason__c, Latest_PCH_Type__c, and Ever_Cancelled__c fields on related Policy records
+ * - Updating Latest_Cancellation_Reason__c, Latest_PCH_Type__c, Ever_Cancelled__c, and
+ *   Cancellation_Notice_Received_Date__c fields on related Policy records
  * - Handling application updates for Change Request Endorsements
  *
  * @date
@@ -146,6 +147,8 @@ public with sharing class RI_ChangeRequestEndorsement {
         @TestVisible
         Map<Id, Boolean> policyToEverCancelled;
         @TestVisible
+        Map<Id, Date> policyToCancellationNoticeReceivedDate;
+        @TestVisible
         Set<Id> affectedPolicyIds;
 
         @TestVisible
@@ -154,6 +157,7 @@ public with sharing class RI_ChangeRequestEndorsement {
             this.policyToLatestCancellationReason = new Map<Id, String>();
             this.policyToLatestPCHType = new Map<Id, String>();
             this.policyToEverCancelled = new Map<Id, Boolean>();
+            this.policyToCancellationNoticeReceivedDate = new Map<Id, Date>();
 
             // Initialize Ever_Cancelled__c to false for all affected policies
             for (Id policyId : policyIds) {
@@ -164,17 +168,18 @@ public with sharing class RI_ChangeRequestEndorsement {
 
     /**
      * @description Inner class responsible for updating Policy records based on Change Request Endorsements.
-     * Handles all logic for calculating and updating Latest_Cancellation_Reason__c, Latest_PCH_Type__c, and Ever_Cancelled__c.
+     * Handles all logic for calculating and updating Latest_Cancellation_Reason__c, Latest_PCH_Type__c,
+     * Ever_Cancelled__c, and Cancellation_Notice_Received_Date__c.
      */
     @TestVisible
     @SuppressWarnings('PMD.CyclomaticComplexity')
     private with sharing class PolicyUpdater {
         /**
-         * @description Updates the Latest_Cancellation_Reason__c, Latest_PCH_Type__c, and Ever_Cancelled__c fields
-         * on related Policy records based on Change Request Endorsements.
-         * - Latest_Cancellation_Reason__c: Populated with the reason from the most recent Cancellation-type record
-         * - Latest_PCH_Type__c: Populated with the type of the most recent Change Request Endorsement overall
+         * @description Updates Policy fields based on Change Request Endorsements:
+         * - Latest_Cancellation_Reason__c: Reason from the most recent Cancellation-type record
+         * - Latest_PCH_Type__c: Type of the most recent Change Request Endorsement overall
          * - Ever_Cancelled__c: Boolean indicating if any Cancellation-type Change Request Endorsement exists
+         * - Cancellation_Notice_Received_Date__c: CreatedDate of the most recent Cancellation-type record
          *
          * @param newRecords List of new Change Request Endorsement records
          * @param oldRecords List of old Change Request Endorsement records (for updates/deletes)
@@ -356,6 +361,10 @@ public with sharing class RI_ChangeRequestEndorsement {
                         cre.VRNA__Cancellation_Reason__c
                     );
                 }
+
+                if (!updateData.policyToCancellationNoticeReceivedDate.containsKey(cre.VRNA__Policy__c)) {
+                    updateData.policyToCancellationNoticeReceivedDate.put(cre.VRNA__Policy__c, cre.CreatedDate.date());
+                }
             }
         }
 
@@ -478,7 +487,7 @@ public with sharing class RI_ChangeRequestEndorsement {
             Logger.info(
                 'Successfully updated ' +
                     count +
-                    ' Policy record(s) with Latest_Cancellation_Reason__c, Latest_PCH_Type__c, and Ever_Cancelled__c'
+                    ' Policy record(s) with Latest_Cancellation_Reason__c, Latest_PCH_Type__c, Ever_Cancelled__c, and Cancellation_Notice_Received_Date__c'
             );
         }
 
@@ -524,15 +533,15 @@ public with sharing class RI_ChangeRequestEndorsement {
                 String cancellationReason = updateData.policyToLatestCancellationReason.get(policyId);
                 String pchType = updateData.policyToLatestPCHType.get(policyId);
                 Boolean everCancelled = updateData.policyToEverCancelled.get(policyId);
+                Date cancellationNoticeDate = updateData.policyToCancellationNoticeReceivedDate.get(policyId);
 
-                // Only create update record if at least one field has a value
-                // This prevents unnecessary DML operations
                 if (cancellationReason != null || pchType != null || everCancelled != null) {
                     VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(
                         Id = policyId,
                         Latest_Cancellation_Reason__c = cancellationReason,
                         Latest_PCH_Type__c = pchType,
-                        Ever_Cancelled__c = everCancelled != null ? everCancelled : false
+                        Ever_Cancelled__c = everCancelled != null ? everCancelled : false,
+                        Cancellation_Notice_Received_Date__c = cancellationNoticeDate
                     );
                     policiesToUpdate.add(policyToUpdate);
                 }
