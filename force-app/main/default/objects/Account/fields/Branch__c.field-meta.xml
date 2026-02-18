@@ -34,6 +34,11 @@
                 <label>All-Star Insurance</label>
             </value>
             <value>
+                <fullName>Apex P&amp;C Insurance Agency LLC</fullName>
+                <default>false</default>
+                <label>Apex P&amp;C Insurance Agency LLC</label>
+            </value>
+            <value>
                 <fullName>ApexShield</fullName>
                 <default>false</default>
                 <label>ApexShield</label>
@@ -372,6 +377,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>All Coverage Insurance Solutions, Inc.</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Apex P&amp;C Insurance Agency LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
