@@ -21,11 +21,14 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
                 RI_AMSharing_Utility.getAgencyMembersOfAgency(agencyId)
             );
 
-            Agency__c agency = [SELECT Name, Agency_Type__c FROM Agency__c WHERE Id = :agencyId][0];
-            this.agencyType = agency.Agency_Type__c;
+            List<Agency__c> agencies = [SELECT Name, Agency_Type__c FROM Agency__c WHERE Id = :agencyId LIMIT 1];
+            if (agencies.isEmpty()) {
+                throw new IllegalArgumentException('Agency not found for ID: ' + agencyId);
+            }
+            this.agencyType = agencies[0].Agency_Type__c;
             Logger.info(
                 'RI_Partner_AMSharing() - Initialized. Agency: ' +
-                    agency.Name +
+                    agencies[0].Name +
                     ', Type: ' +
                     this.agencyType +
                     ', Agency Members: ' +
@@ -40,6 +43,7 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }
@@ -71,6 +75,7 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }
@@ -112,6 +117,7 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
                 Logger.error(
                     'RI_Partner_AMSharing.execute() - Invalid Agency Type: ' + agencyType + ', Agency ID: ' + agencyId
                 );
+                Logger.saveLog();
             }
         } catch (Exception e) {
             Logger.error(
@@ -120,6 +126,7 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }
@@ -140,7 +147,7 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
                 for (Id agencyManager : agencyManagers) {
                     if (
                         partnerOwnerId != agencyManager &&
-                        sharingMaps.isAgencyMemberActiveUser.get(partnerOwnerId) == true
+                        sharingMaps.isAgencyMemberActiveUser.get(agencyManager) == true
                     ) {
                         partnerShares.add(getPartnerShare(partner, agencyManager));
                         sharingCreatedForIds.add(agencyManager);

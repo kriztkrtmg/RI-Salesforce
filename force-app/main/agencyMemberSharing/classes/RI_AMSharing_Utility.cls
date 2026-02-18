@@ -86,6 +86,7 @@ public with sharing class RI_AMSharing_Utility {
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }
@@ -96,21 +97,39 @@ public with sharing class RI_AMSharing_Utility {
      * @return AMSharingMapsWrapper The wrapper with the sharing maps
      */
     public static AMSharingMapsWrapper getSharingMaps(List<Agency_Member__c> agencyMembersList) {
-        AMSharingMapsWrapper wrapper = new AMSharingMapsWrapper();
-        for (Agency_Member__c agencyMember : agencyMembersList) {
-            wrapper.agencyMembersOfAgency.add(agencyMember.User__c);
-            wrapper.agencyMemberRoleMap.put(agencyMember.User__c, agencyMember.Agency_Member_Role__c);
-            wrapper.isAgencyMemberActiveUser.put(agencyMember.User__c, agencyMember.User__r.IsActive);
+        try {
+            AMSharingMapsWrapper wrapper = new AMSharingMapsWrapper();
+            for (Agency_Member__c agencyMember : agencyMembersList) {
+                if (agencyMember.User__c == null) {
+                    Logger.warn(
+                        'RI_AMSharing_Utility.getSharingMaps() - Skipping Agency Member with null User__c. Agency Member ID: ' +
+                        agencyMember.Id
+                    );
+                    continue;
+                }
+                wrapper.agencyMembersOfAgency.add(agencyMember.User__c);
+                wrapper.agencyMemberRoleMap.put(agencyMember.User__c, agencyMember.Agency_Member_Role__c);
+                wrapper.isAgencyMemberActiveUser.put(agencyMember.User__c, agencyMember.User__r.IsActive);
 
-            if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
-                wrapper.subProducerProducerIdMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
+                if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
+                    wrapper.subProducerProducerIdMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
+                }
+                if (RI_Agency_Member.MANAGER_ROLES.contains(agencyMember.Agency_Member_Role__c)) {
+                    wrapper.agencyMembersWithManagersRoles.add(agencyMember.User__c);
+                }
             }
-            if (RI_Agency_Member.MANAGER_ROLES.contains(agencyMember.Agency_Member_Role__c)) {
-                wrapper.agencyMembersWithManagersRoles.add(agencyMember.User__c);
-            }
+
+            return wrapper;
+        } catch (Exception e) {
+            Logger.error(
+                'RI_AMSharing_Utility.getSharingMaps() - Failed to build sharing maps. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+            throw e;
         }
-
-        return wrapper;
     }
 
     /**
@@ -143,6 +162,7 @@ public with sharing class RI_AMSharing_Utility {
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }
@@ -188,6 +208,7 @@ public with sharing class RI_AMSharing_Utility {
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }
@@ -230,6 +251,7 @@ public with sharing class RI_AMSharing_Utility {
                     ', Stack Trace: ' +
                     e.getStackTraceString()
             );
+            Logger.saveLog();
             throw e;
         }
     }
