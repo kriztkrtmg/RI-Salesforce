@@ -825,12 +825,9 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         const value = event.target.value;
         this.localFilters.cancellationDateFromFilter = value;
         
-        // Validate: From date should not be greater than To date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.cancellationDateToFilter) {
-            const fromDate = new Date(value);
-            const toDate = new Date(this.localFilters.cancellationDateToFilter);
-            
-            if (fromDate > toDate) {
+            if (value > this.localFilters.cancellationDateToFilter) {
                 this.cancellationDateFromError = 'From date cannot be greater than To date';
                 event.target.setCustomValidity(this.cancellationDateFromError);
             } else {
@@ -850,7 +847,6 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         
         event.target.reportValidity();
         
-        // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
         } else {
@@ -862,12 +858,9 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         const value = event.target.value;
         this.localFilters.cancellationDateToFilter = value;
         
-        // Validate: To date should not be less than From date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.cancellationDateFromFilter) {
-            const fromDate = new Date(this.localFilters.cancellationDateFromFilter);
-            const toDate = new Date(value);
-            
-            if (toDate < fromDate) {
+            if (value < this.localFilters.cancellationDateFromFilter) {
                 this.cancellationDateToError = 'To date cannot be less than From date';
                 event.target.setCustomValidity(this.cancellationDateToError);
             } else {
@@ -887,7 +880,6 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         
         event.target.reportValidity();
         
-        // Update value attribute for CSS styling
         if (value) {
             event.target.setAttribute('value', value);
         } else {
@@ -899,10 +891,9 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         const value = event.target.value;
         this.localFilters.noticeReceivedDateFromFilter = value;
 
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.noticeReceivedDateToFilter) {
-            const fromDate = new Date(value);
-            const toDate = new Date(this.localFilters.noticeReceivedDateToFilter);
-            if (fromDate > toDate) {
+            if (value > this.localFilters.noticeReceivedDateToFilter) {
                 this.noticeReceivedDateFromError = 'From date cannot be greater than To date';
                 event.target.setCustomValidity(this.noticeReceivedDateFromError);
             } else {
@@ -931,10 +922,9 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         const value = event.target.value;
         this.localFilters.noticeReceivedDateToFilter = value;
 
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.noticeReceivedDateFromFilter) {
-            const fromDate = new Date(this.localFilters.noticeReceivedDateFromFilter);
-            const toDate = new Date(value);
-            if (toDate < fromDate) {
+            if (value < this.localFilters.noticeReceivedDateFromFilter) {
                 this.noticeReceivedDateToError = 'To date cannot be less than From date';
                 event.target.setCustomValidity(this.noticeReceivedDateToError);
             } else {
