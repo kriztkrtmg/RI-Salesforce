@@ -9,6 +9,31 @@ import { NavigationMixin } from 'lightning/navigation';
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 import getSupersededPolicyId from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.getSupersededPolicyId';
 
+// localStorage key for persisting column widths
+const COLUMN_WIDTHS_STORAGE_KEY = 'ri_renewalPipelineColumnWidths';
+
+const DEFAULT_COLUMN_WIDTHS = {
+    policyType: 200,
+    policyNumber: 170,
+    stage: 150,
+    renewalPremium: 170,
+    followUp: 200,
+    producer: 160,
+    payMode: 100,
+    actions: 130
+};
+
+const MIN_COLUMN_WIDTHS = {
+    policyType: 170,
+    policyNumber: 170,
+    stage: 130,
+    renewalPremium: 170,
+    followUp: 200,
+    producer: 140,
+    payMode: 100,
+    actions: 120
+};
+
 export default class Ri_customRenewalTable extends NavigationMixin(LightningElement) {
     @api policies = [];
     @api loading = false;
@@ -24,6 +49,19 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
     @track sortedBy = '';
     @track sortDirection = 'ASC';
 
+    // Column resize state
+    @track columnWidths = { ...DEFAULT_COLUMN_WIDTHS };
+    @track isResizing = false;
+    _currentResizeColumn = null;
+    _startX = 0;
+    _startWidth = 0;
+    _boundHandleResizeMove = null;
+    _boundHandleResizeEnd = null;
+    _resizeObserver = null;
+    _containerWidth = 0;
+    _justFinishedResizing = false;
+    _hasPersistedWidths = false;
+
     // Field mapping from UI column names to database field names
     // Note: Display values come from the superseding policy for renewal-specific data
     fieldMapping = {
@@ -31,24 +69,227 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         'accountName': 'VRNA__Account__r.Name',
         'policyNumber': 'VRNA__Policy_Number__c',
         'carrierName': 'VRNA__Billing_Company__r.Name',
-        'stage': 'VRNA__Superseded_By__r.VRNA__Status__c',
+        'stage': 'VRNA__Superseded_By__r.VRNA__Effective_Date__c',
         'expirationDate': 'VRNA__Expiration_Date__c',
         'renewalPremium': 'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c',
         'followUpDate': 'VRNA__Superseded_By__r.Policy_Follow_Up_Date__c',
         'followUpReason': 'VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c',
         'producer': 'VRNA__Primary_Producer__r.Name',
         'accountManager': 'VRNA__Account_Manager__r.Name',
-        'payMode': 'Pay_Mode__c'
+        'payMode': 'VRNA__Superseded_By__r.Pay_Mode__c'
     };
 
     // Sortable columns configuration
     sortableColumns = new Set([
         'policyType',
+        'stage',
         'renewalPremium',
         'followUpDate',
         'producer',
         'payMode'
     ]);
+
+    // ==========================================
+    // Lifecycle Hooks
+    // ==========================================
+
+    connectedCallback() {
+        this._boundHandleResizeMove = this.handleResizeMove.bind(this);
+        this._boundHandleResizeEnd = this.handleResizeEnd.bind(this);
+        this.loadColumnWidthsFromStorage();
+    }
+
+    renderedCallback() {
+        this.setupResizeObserver();
+    }
+
+    disconnectedCallback() {
+        this.cleanupResizeListeners();
+        this.teardownResizeObserver();
+    }
+
+    // ==========================================
+    // Column Width Style Getters
+    // ==========================================
+
+    get policyTypeColumnStyle() {
+        return `width: ${this.columnWidths.policyType}px; min-width: ${MIN_COLUMN_WIDTHS.policyType}px; flex: none;`;
+    }
+    get policyNumberColumnStyle() {
+        return `width: ${this.columnWidths.policyNumber}px; min-width: ${MIN_COLUMN_WIDTHS.policyNumber}px; flex: none;`;
+    }
+    get stageColumnStyle() {
+        return `width: ${this.columnWidths.stage}px; min-width: ${MIN_COLUMN_WIDTHS.stage}px; flex: none;`;
+    }
+    get renewalPremiumColumnStyle() {
+        return `width: ${this.columnWidths.renewalPremium}px; min-width: ${MIN_COLUMN_WIDTHS.renewalPremium}px; flex: none;`;
+    }
+    get followUpColumnStyle() {
+        return `width: ${this.columnWidths.followUp}px; min-width: ${MIN_COLUMN_WIDTHS.followUp}px; flex: none;`;
+    }
+    get producerColumnStyle() {
+        return `width: ${this.columnWidths.producer}px; min-width: ${MIN_COLUMN_WIDTHS.producer}px; flex: none;`;
+    }
+    get payModeColumnStyle() {
+        return `width: ${this.columnWidths.payMode}px; min-width: ${MIN_COLUMN_WIDTHS.payMode}px; flex: none;`;
+    }
+    get actionsColumnStyle() {
+        return `width: ${this.columnWidths.actions}px; min-width: ${MIN_COLUMN_WIDTHS.actions}px; flex: none;`;
+    }
+    get tableContainerClass() {
+        return this.isResizing ? 'custom-table-container resizing' : 'custom-table-container';
+    }
+    get tableContentStyle() {
+        const totalWidth = Object.values(this.columnWidths).reduce((sum, width) => sum + width, 0);
+        return `min-width: ${totalWidth}px; width: 100%;`;
+    }
+
+    // ==========================================
+    // Auto-Fit / Responsive Column Sizing
+    // ==========================================
+
+    setupResizeObserver() {
+        const scrollContainer = this.template.querySelector('.table-scroll-container');
+        if (!scrollContainer) {
+            this.teardownResizeObserver();
+            return;
+        }
+        if (this._resizeObserver) return;
+        this._resizeObserver = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+                const newWidth = entry.contentRect.width;
+                if (newWidth > 0 && Math.abs(newWidth - this._containerWidth) > 1) {
+                    this._containerWidth = newWidth;
+                    if (!this._hasPersistedWidths) {
+                        // No user-defined widths: always auto-fit
+                        this.fitColumnsToContainer();
+                    } else {
+                        // User has custom widths: only expand to fill extra space, never shrink
+                        const totalColumnWidth = Object.values(this.columnWidths).reduce((sum, w) => sum + w, 0);
+                        if (this._containerWidth > totalColumnWidth) {
+                            this.fitColumnsToContainer();
+                        }
+                    }
+                }
+            }
+        });
+        this._resizeObserver.observe(scrollContainer);
+    }
+
+    teardownResizeObserver() {
+        if (this._resizeObserver) {
+            this._resizeObserver.disconnect();
+            this._resizeObserver = null;
+        }
+    }
+
+    fitColumnsToContainer() {
+        if (this._containerWidth <= 0 || this.isResizing) return;
+        const columns = Object.keys(this.columnWidths);
+        const totalColumnWidth = columns.reduce((sum, col) => sum + this.columnWidths[col], 0);
+        if (totalColumnWidth <= 0) return;
+        if (Math.abs(this._containerWidth - totalColumnWidth) <= 2) return;
+        const scaleFactor = this._containerWidth / totalColumnWidth;
+        const newWidths = {};
+        let totalNewWidth = 0;
+        columns.forEach(col => {
+            const scaled = Math.round(this.columnWidths[col] * scaleFactor);
+            const minWidth = MIN_COLUMN_WIDTHS[col] || 100;
+            newWidths[col] = Math.max(minWidth, scaled);
+            totalNewWidth += newWidths[col];
+        });
+        const remainder = Math.round(this._containerWidth - totalNewWidth);
+        if (remainder !== 0) {
+            const adjustableCol = columns.reduce((best, col) => {
+                const room = newWidths[col] - (MIN_COLUMN_WIDTHS[col] || 100);
+                const bestRoom = newWidths[best] - (MIN_COLUMN_WIDTHS[best] || 100);
+                return room > bestRoom ? col : best;
+            });
+            newWidths[adjustableCol] = Math.max(
+                MIN_COLUMN_WIDTHS[adjustableCol] || 100,
+                newWidths[adjustableCol] + remainder
+            );
+        }
+        this.columnWidths = newWidths;
+    }
+
+    // ==========================================
+    // Column Resize Handlers
+    // ==========================================
+
+    handleResizeStart(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const column = event.currentTarget.dataset.column;
+        if (!column) return;
+        this.isResizing = true;
+        this._currentResizeColumn = column;
+        this._startX = event.clientX || (event.touches && event.touches[0]?.clientX) || 0;
+        this._startWidth = this.columnWidths[column];
+        document.addEventListener('mousemove', this._boundHandleResizeMove);
+        document.addEventListener('mouseup', this._boundHandleResizeEnd);
+        document.addEventListener('touchmove', this._boundHandleResizeMove, { passive: false });
+        document.addEventListener('touchend', this._boundHandleResizeEnd);
+    }
+
+    handleResizeMove(event) {
+        if (!this.isResizing || !this._currentResizeColumn) return;
+        event.preventDefault();
+        const currentX = event.clientX || (event.touches && event.touches[0]?.clientX) || 0;
+        const diff = currentX - this._startX;
+        const minWidth = MIN_COLUMN_WIDTHS[this._currentResizeColumn] || 100;
+        const newWidth = Math.max(minWidth, this._startWidth + diff);
+        this.columnWidths = { ...this.columnWidths, [this._currentResizeColumn]: newWidth };
+    }
+
+    handleResizeEnd() {
+        if (!this.isResizing) return;
+        this.cleanupResizeListeners();
+        this.isResizing = false;
+        this._currentResizeColumn = null;
+        this._startX = 0;
+        this._startWidth = 0;
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        this._justFinishedResizing = true;
+        setTimeout(() => { this._justFinishedResizing = false; }, 0);
+        this.saveColumnWidthsToStorage();
+    }
+
+    cleanupResizeListeners() {
+        document.removeEventListener('mousemove', this._boundHandleResizeMove);
+        document.removeEventListener('mouseup', this._boundHandleResizeEnd);
+        document.removeEventListener('touchmove', this._boundHandleResizeMove);
+        document.removeEventListener('touchend', this._boundHandleResizeEnd);
+    }
+
+    // ==========================================
+    // localStorage Persistence
+    // ==========================================
+
+    saveColumnWidthsToStorage() {
+        try {
+            localStorage.setItem(COLUMN_WIDTHS_STORAGE_KEY, JSON.stringify(this.columnWidths));
+            this._hasPersistedWidths = true;
+        } catch (e) { /* noop */ }
+    }
+
+    loadColumnWidthsFromStorage() {
+        try {
+            const saved = localStorage.getItem(COLUMN_WIDTHS_STORAGE_KEY);
+            if (saved) {
+                this.columnWidths = { ...DEFAULT_COLUMN_WIDTHS, ...JSON.parse(saved) };
+                this._hasPersistedWidths = true;
+            }
+        } catch (e) { this.columnWidths = { ...DEFAULT_COLUMN_WIDTHS }; }
+    }
+
+    @api
+    resetColumnWidths() {
+        this.columnWidths = { ...DEFAULT_COLUMN_WIDTHS };
+        this._hasPersistedWidths = false;
+        this.saveColumnWidthsToStorage();
+        this.fitColumnsToContainer();
+    }
 
     get hasPolicies() {
         return this.policies && this.policies.length > 0;
@@ -132,7 +373,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 isTrendingUp: this.getIsTrendingUp(policy.premiumIncrease),
                 stageClass: this.getStageClass(status),
                 statusColor: this.getStatusColor(status),
-                payMode: getDisplayValue(policy.payMode || ''),
+                payMode: hasSupersededPolicy ? getDisplayValue(policy.payMode || '') : '',
                 hasSupersededId: hasSupersededId,
                 hasSupersededPolicy: hasSupersededPolicy,
                 hasMissingAccess: hasMissingAccess,
@@ -487,6 +728,9 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
      * @param {Event} event - Click event from column header
      */
     handleSort(event) {
+        // Suppress sort if a column resize just finished
+        if (this._justFinishedResizing) return;
+
         const column = event.currentTarget.dataset.column;
         
         // Only handle sortable columns
