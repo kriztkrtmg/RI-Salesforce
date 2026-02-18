@@ -44,20 +44,38 @@ public class RI_ApplicantXrefCriteriaDto {
     public class Builder {
         private RI_ApplicantXrefCriteriaDto dto;
         
+        /**
+         * @description Initializes a new Builder instance with an empty DTO
+         */
         public Builder() {
             this.dto = new RI_ApplicantXrefCriteriaDto();
         }
         
+        /**
+         * @description Sets the Account ID for the criteria
+         * @param accountId The Account ID to set
+         * @return Builder The builder instance for method chaining
+         */
         public Builder withAccountId(String accountId) {
             this.dto.accountId = accountId;
             return this;
         }
         
+        /**
+         * @description Sets the list of Policy IDs for the criteria
+         * @param policyIds The list of Policy IDs to set
+         * @return Builder The builder instance for method chaining
+         */
         public Builder withPolicyIds(List<String> policyIds) {
             this.dto.policyIds = policyIds != null ? policyIds : new List<String>();
             return this;
         }
         
+        /**
+         * @description Adds a single Policy ID to the criteria
+         * @param policyId The Policy ID to add
+         * @return Builder The builder instance for method chaining
+         */
         public Builder addPolicyId(String policyId) {
             if (String.isNotBlank(policyId)) {
                 this.dto.policyIds.add(policyId);
@@ -65,11 +83,21 @@ public class RI_ApplicantXrefCriteriaDto {
             return this;
         }
         
+        /**
+         * @description Sets the list of Policy Types for the criteria
+         * @param policyTypes The list of Policy Types to set
+         * @return Builder The builder instance for method chaining
+         */
         public Builder withPolicyTypes(List<String> policyTypes) {
             this.dto.policyTypes = policyTypes != null ? policyTypes : new List<String>();
             return this;
         }
         
+        /**
+         * @description Adds a single Policy Type to the criteria
+         * @param policyType The Policy Type to add
+         * @return Builder The builder instance for method chaining
+         */
         public Builder addPolicyType(String policyType) {
             if (String.isNotBlank(policyType)) {
                 this.dto.policyTypes.add(policyType);
@@ -77,11 +105,21 @@ public class RI_ApplicantXrefCriteriaDto {
             return this;
         }
         
+        /**
+         * @description Sets the list of Superseded Policy IDs for the criteria
+         * @param supersededPolicyIds The list of Superseded Policy IDs to set
+         * @return Builder The builder instance for method chaining
+         */
         public Builder withSupersededPolicyIds(List<String> supersededPolicyIds) {
             this.dto.supersededPolicyIds = supersededPolicyIds != null ? supersededPolicyIds : new List<String>();
             return this;
         }
         
+        /**
+         * @description Adds a single Superseded Policy ID to the criteria
+         * @param supersededPolicyId The Superseded Policy ID to add
+         * @return Builder The builder instance for method chaining
+         */
         public Builder addSupersededPolicyId(String supersededPolicyId) {
             if (String.isNotBlank(supersededPolicyId)) {
                 this.dto.supersededPolicyIds.add(supersededPolicyId);
@@ -89,6 +127,10 @@ public class RI_ApplicantXrefCriteriaDto {
             return this;
         }
         
+        /**
+         * @description Builds and returns the DTO instance
+         * @return RI_ApplicantXrefCriteriaDto The constructed DTO
+         */
         public RI_ApplicantXrefCriteriaDto build() {
             return this.dto;
         }

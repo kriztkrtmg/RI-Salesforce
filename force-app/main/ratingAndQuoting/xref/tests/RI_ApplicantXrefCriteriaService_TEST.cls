@@ -5,13 +5,25 @@
 @isTest
 private class RI_ApplicantXrefCriteriaService_TEST {
     
-    private static final String TEST_ACCOUNT_ID = '001000000000001AAA';
-    private static final String TEST_ACCOUNT_ID_2 = '001000000000002AAA';
-    private static final String TEST_POLICY_ID_1 = 'a0J000000000001AAA';
-    private static final String TEST_POLICY_ID_2 = 'a0J000000000002AAA';
-    private static final String TEST_POLICY_ID_3 = 'a0J000000000003AAA';
+    private static final String TEST_ACCOUNT_ID = generateTestId(Account.SObjectType, 1);
+    private static final String TEST_ACCOUNT_ID_2 = generateTestId(Account.SObjectType, 2);
+    private static final String TEST_POLICY_ID_1 = generateTestId(VRNA__Policy__c.SObjectType, 1);
+    private static final String TEST_POLICY_ID_2 = generateTestId(VRNA__Policy__c.SObjectType, 2);
+    private static final String TEST_POLICY_ID_3 = generateTestId(VRNA__Policy__c.SObjectType, 3);
     private static final String POLICY_TYPE_AUTO = 'AUTO';
     private static final String POLICY_TYPE_HOME = 'HOME';
+    
+    /**
+     * @description Generates a synthetic test ID for a given SObject type
+     * @param sObjectType The SObject type to generate an ID for
+     * @param sequence A unique sequence number for the ID
+     * @return String A valid-format Salesforce ID for the given SObject type
+     */
+    private static String generateTestId(Schema.SObjectType sObjectType, Integer sequence) {
+        String keyPrefix = sObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix();
+        String sequencePadded = String.valueOf(sequence).leftPad(12, '0');
+        return keyPrefix + sequencePadded + 'AAA';
+    }
     
     // ============ DTO TESTS ============
     
@@ -166,7 +178,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     // ============ UPSERT TESTS ============
     
     @isTest
-    static void testUpsertXrefCriteria_CreateNew() {
+    static void testUpsertXrefCriteriaCreateNew() {
         // First upsert should CREATE
         RI_ApplicantXrefCriteriaDto criteria = new RI_ApplicantXrefCriteriaDto.Builder()
             .withAccountId(TEST_ACCOUNT_ID)
@@ -187,7 +199,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testUpsertXrefCriteria_PatchWithSuperseding() {
+    static void testUpsertXrefCriteriaPatchWithSuperseding() {
         // First create a record
         RI_ApplicantXrefCriteriaDto createCriteria = new RI_ApplicantXrefCriteriaDto.Builder()
             .withAccountId(TEST_ACCOUNT_ID)
@@ -219,7 +231,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testUpsertXrefCriteria_NoActionSameData() {
+    static void testUpsertXrefCriteriaNoActionSameData() {
         // First create a record
         RI_ApplicantXrefCriteriaDto criteria = new RI_ApplicantXrefCriteriaDto.Builder()
             .withAccountId(TEST_ACCOUNT_ID)
@@ -242,7 +254,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testUpsertXrefCriteria_PatchAddNewPolicyId() {
+    static void testUpsertXrefCriteriaPatchAddNewPolicyId() {
         // First create a record
         RI_ApplicantXrefCriteriaDto createCriteria = new RI_ApplicantXrefCriteriaDto.Builder()
             .withAccountId(TEST_ACCOUNT_ID)
@@ -270,7 +282,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testUpsertXrefCriteria_MultiplePolicyTypes() {
+    static void testUpsertXrefCriteriaMultiplePolicyTypes() {
         // Upsert with multiple policy types should create multiple records
         RI_ApplicantXrefCriteriaDto criteria = new RI_ApplicantXrefCriteriaDto.Builder()
             .withAccountId(TEST_ACCOUNT_ID)
@@ -289,7 +301,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testUpsertXrefCriteria_InvalidCriteria() {
+    static void testUpsertXrefCriteriaInvalidCriteria() {
         // Null criteria
         RI_ApplicantXrefCriteriaService.OperationResult result1 = 
             RI_ApplicantXrefCriteriaService.getInstance().upsertXrefCriteria(null);
@@ -303,7 +315,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testUpsertXrefCriteria_MixedCreateAndPatch() {
+    static void testUpsertXrefCriteriaMixedCreateAndPatch() {
         // First create a record for AUTO
         RI_ApplicantXrefCriteriaDto createCriteria = new RI_ApplicantXrefCriteriaDto.Builder()
             .withAccountId(TEST_ACCOUNT_ID)
@@ -335,6 +347,9 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     
     /**
      * @description Helper method to create a test Personal Lines policy using RI_TestUtility pattern
+     * @param accountId The Account ID to associate with the policy
+     * @param policyType The policy type to set on the policy
+     * @return VRNA__Policy__c The created test policy (not inserted)
      */
     private static VRNA__Policy__c createTestPolicyPL(Id accountId, String policyType) {
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountId, 'New', false);
@@ -344,6 +359,9 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     
     /**
      * @description Helper method to create a test Commercial Lines policy using RI_TestUtility pattern
+     * @param accountId The Account ID to associate with the policy
+     * @param policyType The policy type to set on the policy
+     * @return VRNA__Policy__c The created test policy (not inserted)
      */
     private static VRNA__Policy__c createTestPolicyCL(Id accountId, String policyType) {
         VRNA__Policy__c policy = RI_TestUtility.createPolicyCL(accountId, 'New', false);
@@ -352,7 +370,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testGetSupersededPolicyIds_NullInput() {
+    static void testGetSupersededPolicyIdsNullInput() {
         Test.startTest();
         List<String> result = RI_ApplicantXrefCriteriaService.getSupersededPolicyIds(null, null, null);
         Test.stopTest();
@@ -362,7 +380,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testGetSupersededPolicyIds_WithRealPolicies() {
+    static void testGetSupersededPolicyIdsWithRealPolicies() {
         // Create test Account
         Account testAccount = new Account(Name = 'Test Account for Superseding');
         insert testAccount;
@@ -391,7 +409,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testGetSupersededPolicyIds_WithAccountFilter() {
+    static void testGetSupersededPolicyIdsWithAccountFilter() {
         // Create test Accounts
         Account testAccount1 = new Account(Name = 'Test Account 1');
         Account testAccount2 = new Account(Name = 'Test Account 2');
@@ -426,7 +444,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testGetSupersededPolicyIds_WithPolicyTypeFilter() {
+    static void testGetSupersededPolicyIdsWithPolicyTypeFilter() {
         // Create test Account
         Account testAccount = new Account(Name = 'Test Account');
         insert testAccount;
@@ -460,7 +478,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testGetSupersededPolicyIds_WithBothFilters() {
+    static void testGetSupersededPolicyIdsWithBothFilters() {
         // Create test Accounts
         Account testAccount1 = new Account(Name = 'Test Account 1');
         Account testAccount2 = new Account(Name = 'Test Account 2');
@@ -498,7 +516,7 @@ private class RI_ApplicantXrefCriteriaService_TEST {
     }
     
     @isTest
-    static void testGetSupersededPolicyIds_NoMatches() {
+    static void testGetSupersededPolicyIdsNoMatches() {
         // Create test Account
         Account testAccount = new Account(Name = 'Test Account');
         insert testAccount;

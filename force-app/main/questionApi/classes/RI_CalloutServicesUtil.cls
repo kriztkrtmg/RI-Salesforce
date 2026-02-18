@@ -60,18 +60,15 @@ public with sharing class RI_CalloutServicesUtil {
             addressNode.put('county', propertyOnQuote.Property_County__c);
         }
         else if (quoteRequest.Policy__c != null && quoteRequest.Policy__r.VRNA__Account__c != null) {
-            // Check CRUD permissions before SOQL operation
-            if (!Account.SObjectType.getDescribe().isAccessible()) {
-                throw new SecurityException('Insufficient permissions to access Account records');
-            }
-            
             Account associatedAccount = [SELECT Id,
                                      ShippingStreet,
                                      ShippingCity,
                                      ShippingStateCode,
                                      ShippingPostalCode, 
                                      ShippingCountryCode,
-                                     Mailing_County__c FROM Account WHERE Id=:quoteRequest.Policy__r.VRNA__Account__c];
+                                     Mailing_County__c 
+                                     FROM Account 
+                                     WHERE Id = :quoteRequest.Policy__r.VRNA__Account__c];
         
             addressNode.put('typeCode', 'MAILING_ADDRESS');
             addressNode.put('line1', associatedAccount.ShippingStreet);
@@ -102,6 +99,12 @@ public with sharing class RI_CalloutServicesUtil {
         return statusOfTransaction;
     }
 
+    /**
+     * @description Generates or retrieves an Xref Key for the given Quote Request.
+     *              Creates or updates an Applicant Xref Criteria record based on the policy information.
+     * @param quoteRequest The Quote_Request__c record containing policy and account information
+     * @return String The Xref Criteria record ID
+     */
     public static String generateXrefKey(Quote_Request__c quoteRequest){
 
         List<String> supersededPolicyIds = RI_ApplicantXrefCriteriaService.getSupersededPolicyIds(

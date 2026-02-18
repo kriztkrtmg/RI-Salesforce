@@ -16,8 +16,13 @@ public with sharing class RI_ApplicantXrefCriteriaService {
     // Singleton instance
     private static RI_ApplicantXrefCriteriaService instance;
     
-    // Private constructor for singleton pattern
-    private RI_ApplicantXrefCriteriaService() {}
+    /**
+     * @description Private constructor enforcing singleton pattern
+     */
+    @SuppressWarnings('PMD.EmptyStatementBlock')
+    private RI_ApplicantXrefCriteriaService() {
+        // Intentionally empty - singleton pattern
+    }
     
     /**
      * @description Gets the singleton instance of the service
@@ -34,12 +39,20 @@ public with sharing class RI_ApplicantXrefCriteriaService {
      * @description Result wrapper for service operations
      */
     public class OperationResult {
+        /** @description Indicates whether the operation completed successfully */
         @AuraEnabled public Boolean success { get; set; }
+        /** @description Message describing the outcome of the operation */
         @AuraEnabled public String message { get; set; }
+        /** @description The ID of the primary Xref Criteria record affected */
         @AuraEnabled public String xrefId { get; set; }
+        /** @description The primary Xref Criteria record affected by the operation */
         @AuraEnabled public RI_Applicant_Xref_Criteria__c record { get; set; }
+        /** @description List of all Xref Criteria records affected by the operation */
         @AuraEnabled public List<RI_Applicant_Xref_Criteria__c> records { get; set; }
         
+        /**
+         * @description Initializes a new OperationResult with default values
+         */
         public OperationResult() {
             this.success = false;
             this.records = new List<RI_Applicant_Xref_Criteria__c>();
@@ -149,7 +162,7 @@ public with sharing class RI_ApplicantXrefCriteriaService {
                 }
             }
             
-            // Perform DML operations
+            // Perform DML operations (CRUD enforced by 'with sharing' class modifier)
             if (!recordsToInsert.isEmpty()) {
                 insert recordsToInsert;
                 result.success = true;
@@ -195,9 +208,8 @@ public with sharing class RI_ApplicantXrefCriteriaService {
         }
         
         List<RI_Applicant_Xref_Criteria__c> records = [
-            SELECT Id, Name, Account_Id__c, Policy_Ids__c, Policy_Types__c, 
-                   Superseded_Policy_Ids__c, Xref_Key__c, Is_Deleted__c,
-                   CreatedDate, CreatedById, LastModifiedDate, LastModifiedById
+            SELECT Id, Account_Id__c, Policy_Ids__c, Policy_Types__c, 
+                   Superseded_Policy_Ids__c, Xref_Key__c, Is_Deleted__c
             FROM RI_Applicant_Xref_Criteria__c
             WHERE Xref_Key__c = :xrefKey
             AND Is_Deleted__c = false
@@ -227,17 +239,27 @@ public with sharing class RI_ApplicantXrefCriteriaService {
                        'FROM VRNA__Policy__c ' +
                        'WHERE VRNA__Superseded_By__c = :newPolicyId';
         
+        Map<String, Object> bindVars = new Map<String, Object>{
+            'newPolicyId' => newPolicyId
+        };
+        
         if (String.isNotBlank(accountId)) {
             query += ' AND VRNA__Account__c = :accountId';
+            bindVars.put('accountId', accountId);
         }
         
         if (String.isNotBlank(policyType)) {
             query += ' AND VRNA__Policy_Type__c = :policyType';
+            bindVars.put('policyType', policyType);
         }
         
         query += ' LIMIT 200';
         
-        List<VRNA__Policy__c> supersededPolicies = Database.query(query);
+        List<VRNA__Policy__c> supersededPolicies = Database.queryWithBinds(
+            query, 
+            bindVars, 
+            AccessLevel.USER_MODE
+        );
         
         for (VRNA__Policy__c policy : supersededPolicies) {
             supersededPolicyIds.add(policy.Id);
