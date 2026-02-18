@@ -52,6 +52,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     // Validation errors for date ranges
     @track cancellationDateFromError = '';
     @track cancellationDateToError = '';
+    @track noticeReceivedDateFromError = '';
+    @track noticeReceivedDateToError = '';
     
     // Pending record IDs for wire service
     @track pendingRecordId = null;
@@ -280,6 +282,10 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             // Cancellation Date
             const cancellationDateFromFilter = this._filters.cancellationDateFromFilter || '';
             const cancellationDateToFilter = this._filters.cancellationDateToFilter || '';
+
+            // Notice Received Date
+            const noticeReceivedDateFromFilter = this._filters.noticeReceivedDateFromFilter || '';
+            const noticeReceivedDateToFilter = this._filters.noticeReceivedDateToFilter || '';
             
             // Department and LOB
             let departmentFilter = this._filters.departmentFilter || [];
@@ -320,6 +326,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
                 house: house,
                 cancellationDateFromFilter: cancellationDateFromFilter,
                 cancellationDateToFilter: cancellationDateToFilter,
+                noticeReceivedDateFromFilter: noticeReceivedDateFromFilter,
+                noticeReceivedDateToFilter: noticeReceivedDateToFilter,
                 billingCompanyFilter: this._filters.billingCompanyFilter || [],
                 branchFilter: branchFilter,
                 departmentFilter: departmentFilter,
@@ -381,6 +389,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
                 house: 'All',
                 cancellationDateFromFilter: '',
                 cancellationDateToFilter: '',
+                noticeReceivedDateFromFilter: '',
+                noticeReceivedDateToFilter: '',
                 billingCompanyFilter: [],
                 branchFilter: [],
                 departmentFilter: [],
@@ -885,6 +895,70 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         }
     }
 
+    handleNoticeReceivedDateFromChange(event) {
+        const value = event.target.value;
+        this.localFilters.noticeReceivedDateFromFilter = value;
+
+        if (value && this.localFilters.noticeReceivedDateToFilter) {
+            const fromDate = new Date(value);
+            const toDate = new Date(this.localFilters.noticeReceivedDateToFilter);
+            if (fromDate > toDate) {
+                this.noticeReceivedDateFromError = 'From date cannot be greater than To date';
+                event.target.setCustomValidity(this.noticeReceivedDateFromError);
+            } else {
+                this.noticeReceivedDateFromError = '';
+                this.noticeReceivedDateToError = '';
+                event.target.setCustomValidity('');
+                const toDateInput = this.template.querySelector('[data-id="noticeReceivedDateToFilter"]');
+                if (toDateInput) {
+                    toDateInput.setCustomValidity('');
+                    toDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.noticeReceivedDateFromError = '';
+            event.target.setCustomValidity('');
+        }
+        event.target.reportValidity();
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
+    }
+
+    handleNoticeReceivedDateToChange(event) {
+        const value = event.target.value;
+        this.localFilters.noticeReceivedDateToFilter = value;
+
+        if (value && this.localFilters.noticeReceivedDateFromFilter) {
+            const fromDate = new Date(this.localFilters.noticeReceivedDateFromFilter);
+            const toDate = new Date(value);
+            if (toDate < fromDate) {
+                this.noticeReceivedDateToError = 'To date cannot be less than From date';
+                event.target.setCustomValidity(this.noticeReceivedDateToError);
+            } else {
+                this.noticeReceivedDateFromError = '';
+                this.noticeReceivedDateToError = '';
+                event.target.setCustomValidity('');
+                const fromDateInput = this.template.querySelector('[data-id="noticeReceivedDateFromFilter"]');
+                if (fromDateInput) {
+                    fromDateInput.setCustomValidity('');
+                    fromDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.noticeReceivedDateToError = '';
+            event.target.setCustomValidity('');
+        }
+        event.target.reportValidity();
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
+    }
+
     handleBillingCompanyChange(event) {
         const recordId = event.detail.recordId;
         this.pendingRecordId = recordId;
@@ -1053,13 +1127,17 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
 
     handleApplyFilters() {
         // Validate date ranges before applying
-        if (this.cancellationDateFromError || this.cancellationDateToError) {
-            // Show validation errors
+        if (this.cancellationDateFromError || this.cancellationDateToError ||
+            this.noticeReceivedDateFromError || this.noticeReceivedDateToError) {
             const fromInput = this.template.querySelector('[data-id="cancellationDateFromFilter"]');
             const toInput = this.template.querySelector('[data-id="cancellationDateToFilter"]');
+            const noticeFromInput = this.template.querySelector('[data-id="noticeReceivedDateFromFilter"]');
+            const noticeToInput = this.template.querySelector('[data-id="noticeReceivedDateToFilter"]');
             if (fromInput) fromInput.reportValidity();
             if (toInput) toInput.reportValidity();
-            return; // Don't apply filters if there's a validation error
+            if (noticeFromInput) noticeFromInput.reportValidity();
+            if (noticeToInput) noticeToInput.reportValidity();
+            return;
         }
         
         // Build quickFilters object from localFilters
@@ -1174,6 +1252,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             houseFilter: this.localFilters.house === 'Yes' ? true : (this.localFilters.house === 'No' ? false : null),
             cancellationDateFromFilter: this.localFilters.cancellationDateFromFilter || '',
             cancellationDateToFilter: this.localFilters.cancellationDateToFilter || '',
+            noticeReceivedDateFromFilter: this.localFilters.noticeReceivedDateFromFilter || '',
+            noticeReceivedDateToFilter: this.localFilters.noticeReceivedDateToFilter || '',
             lobFilter: lobFilter,
             branchFilter: branchFilter,
             departmentFilter: departmentFilter,
@@ -1201,6 +1281,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             house: 'All',
             cancellationDateFromFilter: '',
             cancellationDateToFilter: '',
+            noticeReceivedDateFromFilter: '',
+            noticeReceivedDateToFilter: '',
             billingCompanyFilter: [],
             branchFilter: [],
             departmentFilter: [],
@@ -1213,10 +1295,14 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         // Clear validation errors
         this.cancellationDateFromError = '';
         this.cancellationDateToError = '';
+        this.noticeReceivedDateFromError = '';
+        this.noticeReceivedDateToError = '';
         
         // Clear custom validity on date inputs and remove value attribute
         const fromInput = this.template.querySelector('[data-id="cancellationDateFromFilter"]');
         const toInput = this.template.querySelector('[data-id="cancellationDateToFilter"]');
+        const noticeFromInput = this.template.querySelector('[data-id="noticeReceivedDateFromFilter"]');
+        const noticeToInput = this.template.querySelector('[data-id="noticeReceivedDateToFilter"]');
         
         if (fromInput) {
             fromInput.setCustomValidity('');
@@ -1227,6 +1313,16 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             toInput.setCustomValidity('');
             toInput.reportValidity();
             toInput.removeAttribute('value');
+        }
+        if (noticeFromInput) {
+            noticeFromInput.setCustomValidity('');
+            noticeFromInput.reportValidity();
+            noticeFromInput.removeAttribute('value');
+        }
+        if (noticeToInput) {
+            noticeToInput.setCustomValidity('');
+            noticeToInput.reportValidity();
+            noticeToInput.removeAttribute('value');
         }
         
         this.selectedBillingCompanies = [];

@@ -48,6 +48,20 @@
                             </template>
                             <div class="resize-handle" data-column="policyNumber" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
+                        <div class={noticeReceivedDateHeaderClass} style={noticeReceivedDateColumnStyle} data-column="noticeReceivedDate" onclick={handleSort}>
+                            <span class="header-label">Notice Received</span>
+                            <template lwc:if={showNoticeReceivedDateSortIcon}>
+                                <span class="sort-icon-container" data-direction={noticeReceivedDateSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="noticeReceivedDate" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
+                        </div>
                         <div class={statusHeaderClass} style={statusColumnStyle} data-column="status" onclick={handleSort}>
                             <span class="header-label">Status</span>
                             <template lwc:if={showStatusSortIcon}>
@@ -155,6 +169,16 @@
                                     </template>
                                     <template if:false={policy.displayCarrierLink}>
                                         <span class="carrier-text" title={policy.displayCarrierName}>{policy.displayCarrierName}</span>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- Notice Received Date -->
+                            <div class="data-cell notice-received-cell" style={noticeReceivedDateColumnStyle}>
+                                <div class="notice-received-info">
+                                    <span class="notice-received-date">{policy.displayNoticeReceivedDate}</span>
+                                    <template lwc:if={policy.showNoRemarketIndicator}>
+                                        <span class="no-remarket-badge">No Re-market Shell</span>
                                     </template>
                                 </div>
                             </div>

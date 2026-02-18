@@ -7,7 +7,8 @@
 **/
 export const tagColors = {
 	"Not Started": "#e0f7fa",
-	"In Progress": "#a1d2fa", 
+	"In Progress": "#a1d2fa",
+	"Remarket Policy": "#FEF3C7",
 	"Saved": "#a8e8d4",
 	"Lost": "#f8bbd0"
 };
@@ -68,7 +69,8 @@ export const statusColors = {
 export const filterColors = {
 	tag: {
 		"Not Started": { bg: "#e0f7fa", text: "#00796b" },
-		"In Progress": { bg: "#a1d2fa", text: "#0056b3" }, 
+		"In Progress": { bg: "#a1d2fa", text: "#0056b3" },
+		"Remarket Policy": { bg: "#FEF3C7", text: "#92400E" },
 		"Saved": { bg: "#a8e8d4", text: "#218c5a" },
 		"Lost": { bg: "#f8bbd0", text: "#b71c5a" }
 	},

@@ -102,24 +102,28 @@
     order: 1;
 }
 
-.header-cell.status-cell {
+.header-cell.notice-received-cell {
     order: 2;
 }
 
-.header-cell.cancellation-cell {
+.header-cell.status-cell {
     order: 3;
 }
 
-.header-cell.premium-cell {
+.header-cell.cancellation-cell {
     order: 4;
 }
 
-.header-cell.producer-cell {
+.header-cell.premium-cell {
     order: 5;
 }
 
-.header-cell.actions-cell {
+.header-cell.producer-cell {
     order: 6;
+}
+
+.header-cell.actions-cell {
+    order: 7;
 }
 
 /* Resize Handle */
@@ -285,13 +289,23 @@
     align-self: stretch;
 }
 
-.data-cell.status-cell {
+.data-cell.notice-received-cell {
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
     padding: 5px 10px;
     gap: 4px;
     order: 2;
+    align-self: stretch;
+}
+
+.data-cell.status-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 3;
 }
 
 .data-cell.cancellation-cell {
@@ -300,7 +314,7 @@
     align-items: flex-start;
     padding: 5px 10px;
     gap: 4px;
-    order: 3;
+    order: 4;
     align-self: stretch;
 }
 
@@ -310,7 +324,7 @@
     align-items: center;
     padding: 8px 12px;
     gap: 6px;
-    order: 4;
+    order: 5;
     align-self: stretch;
 }
 
@@ -320,7 +334,7 @@
     align-items: flex-start;
     padding: 5px 10px;
     gap: 4px;
-    order: 5;
+    order: 6;
     align-self: stretch;
 }
 
@@ -328,7 +342,7 @@
     flex-direction: row;
     padding: 5px 10px;
     gap: 10px;
-    order: 6;
+    order: 7;
     align-self: stretch;
 }
 
@@ -665,6 +679,45 @@
     font-size: 12px;
     line-height: 16px;
     color: #58C070; /* Green for negative values (decrease) */
+    white-space: nowrap;
+}
+
+/* Notice Received Date */
+.notice-received-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.notice-received-date {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.no-remarket-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #FEF3C7;
+    border: 1px solid #F59E0B;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 11px;
+    line-height: 16px;
+    color: #92400E;
     white-space: nowrap;
 }
 

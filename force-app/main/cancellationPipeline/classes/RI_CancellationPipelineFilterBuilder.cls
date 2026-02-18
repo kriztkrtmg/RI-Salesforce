@@ -2,10 +2,10 @@
  * @description       : Utility class for building filter conditions for Cancellation Pipeline queries
  * @author            : Kishan
  * @group             : Cancellation Pipeline
- * @last modified on  : 09-17-2025
+ * @last modified on  : 02-18-2026
  * @last modified by  : Ranjan Koirala
  **/
-@SuppressWarnings('PMD.CyclomaticComplexity')
+@SuppressWarnings('PMD.CyclomaticComplexity, PMD.CognitiveComplexity')
 public class RI_CancellationPipelineFilterBuilder {
     /**
      * @description Builds all filter conditions from the DTO parameters
@@ -41,6 +41,9 @@ public class RI_CancellationPipelineFilterBuilder {
 
         // Add cancellation date range filter
         addCancellationDateRangeCondition(params, conditions);
+
+        // Add notice received date range filter
+        addNoticeReceivedDateRangeCondition(params, conditions);
 
         return conditions;
     }
@@ -218,6 +221,42 @@ public class RI_CancellationPipelineFilterBuilder {
                 } catch (TypeException e) {
                     // Skip invalid date format - log error but don't break the query
                     Logger.error('Invalid cancellation date to filter: ' + params.cancellationDateToFilter);
+                    Logger.saveLog();
+                }
+            }
+        }
+    }
+
+    /**
+     * @description Adds notice received date range filter condition
+     * @param params RI_CancellationPipelineExtractorDto containing date filter parameters
+     * @param conditions List to add the condition to
+     */
+    private static void addNoticeReceivedDateRangeCondition(
+        RI_CancellationPipelineExtractorDto params,
+        List<String> conditions
+    ) {
+        if (
+            String.isNotBlank(params.noticeReceivedDateFromFilter) ||
+            String.isNotBlank(params.noticeReceivedDateToFilter)
+        ) {
+            if (String.isNotBlank(params.noticeReceivedDateFromFilter)) {
+                try {
+                    Date noticeFrom = Date.valueOf(params.noticeReceivedDateFromFilter);
+                    String formattedDate = formatDateForSOQL(noticeFrom);
+                    conditions.add('Cancellation_Notice_Received_Date__c >= ' + formattedDate);
+                } catch (TypeException e) {
+                    Logger.error('Invalid notice received date from filter: ' + params.noticeReceivedDateFromFilter);
+                    Logger.saveLog();
+                }
+            }
+            if (String.isNotBlank(params.noticeReceivedDateToFilter)) {
+                try {
+                    Date noticeTo = Date.valueOf(params.noticeReceivedDateToFilter);
+                    String formattedDate = formatDateForSOQL(noticeTo);
+                    conditions.add('Cancellation_Notice_Received_Date__c <= ' + formattedDate);
+                } catch (TypeException e) {
+                    Logger.error('Invalid notice received date to filter: ' + params.noticeReceivedDateToFilter);
                     Logger.saveLog();
                 }
             }

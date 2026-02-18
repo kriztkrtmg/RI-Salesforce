@@ -2,8 +2,8 @@
  * @description       : Constants class for Cancellation Pipeline
  * @author            : Sankalpa KC
  * @group             : Cancellation Pipeline
- * @last modified on  : 01-12-2026
- * @last modified by  : AI Assistant
+ * @last modified on  : 02-18-2026
+ * @last modified by  : Ranjan Koirala
  *
  * Base Inclusion Criteria for Cancellation Pipeline:
  * - Record Type: Written_PL, Written_P_and_C, or Written_Benefits
@@ -61,6 +61,7 @@ public class RI_CancellationPipelineConstants {
     public static final List<String> VALID_TAG_TYPES = new List<String>{
         'Not Started',
         'In Progress',
+        'Remarket Policy',
         'Saved',
         'Lost'
     };
@@ -140,7 +141,7 @@ public class RI_CancellationPipelineConstants {
         'VRNA__Superseded_By__r.Id, VRNA__Policy_Issuing_State_picklist__c, ' +
         'VRNA__Agency_Business_Type__c, Days_Between_Effective_and_Cancellation__c, VRNA__Expiration_Date__c, VRNA__Department__c, ' +
         'VRNA__Policy_Number__c, VRNA__Branch__c, Customer_Service_Representative__c, Customer_Service_Representative__r.Name, ' +
-        'Customer_Service_Representative__r.Is_Test_User__c, Pay_Mode__c';
+        'Customer_Service_Representative__r.Is_Test_User__c, Pay_Mode__c, Cancellation_Notice_Received_Date__c';
 
     /**
      * @description Mapping from UI Type filters to actual Latest_Cancellation_Reason__c values

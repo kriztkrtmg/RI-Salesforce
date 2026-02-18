@@ -227,6 +227,14 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         if (filters.cancellationDateToFilter && typeof filters.cancellationDateToFilter === 'string' && filters.cancellationDateToFilter.trim() !== '') {
             return true;
         }
+
+        // Check notice received date filters
+        if (filters.noticeReceivedDateFromFilter && typeof filters.noticeReceivedDateFromFilter === 'string' && filters.noticeReceivedDateFromFilter.trim() !== '') {
+            return true;
+        }
+        if (filters.noticeReceivedDateToFilter && typeof filters.noticeReceivedDateToFilter === 'string' && filters.noticeReceivedDateToFilter.trim() !== '') {
+            return true;
+        }
         
         // Check effective date filters - only return true if non-empty
         if (filters.effectiveDateFromFilter && typeof filters.effectiveDateFromFilter === 'string' && filters.effectiveDateFromFilter.trim() !== '') {
@@ -454,7 +462,8 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             sortDirection: filters?.sortDirection || 'ASC',
             cancellationDateFromFilter: filters?.cancellationDateFromFilter || '',
             cancellationDateToFilter: filters?.cancellationDateToFilter || '',
-            // Add the missing advanced filter parameters
+            noticeReceivedDateFromFilter: filters?.noticeReceivedDateFromFilter || '',
+            noticeReceivedDateToFilter: filters?.noticeReceivedDateToFilter || '',
             billingCompanyFilter: filters?.billingCompanyFilter || [],
             houseFilter: filters?.houseFilter || false,
             lobFilter: filters?.lobFilter || [],

@@ -12,6 +12,7 @@ const COLUMN_WIDTHS_STORAGE_KEY = 'ri_cancellationPipelineColumnWidths';
 const DEFAULT_COLUMN_WIDTHS = {
     policyType: 200,
     policyNumber: 180,
+    noticeReceivedDate: 180,
     status: 150,
     cancellationDate: 190,
     cancelledPremium: 160,
@@ -22,6 +23,7 @@ const DEFAULT_COLUMN_WIDTHS = {
 const MIN_COLUMN_WIDTHS = {
     policyType: 180,
     policyNumber: 170,
+    noticeReceivedDate: 160,
     status: 130,
     cancellationDate: 190,
     cancelledPremium: 160,
@@ -64,6 +66,7 @@ export default class Ri_customCancellationTable extends LightningElement {
         'accountName': 'VRNA__Account__r.Name',
         'policyNumber': 'VRNA__Policy_Number__c',
         'carrierName': 'VRNA__Billing_Company__r.Name',
+        'noticeReceivedDate': 'Cancellation_Notice_Received_Date__c',
         'status': 'VRNA__Status__c',
         'cancellationDate': 'VRNA__Cancellation_Date__c',
         'cancellationReason': 'Latest_Cancellation_Reason__c',
@@ -75,6 +78,7 @@ export default class Ri_customCancellationTable extends LightningElement {
     // Sortable columns configuration
     sortableColumns = new Set([
         'policyType',
+        'noticeReceivedDate',
         'cancellationDate',
         'cancelledPremium',
         'producer'
@@ -126,6 +130,9 @@ export default class Ri_customCancellationTable extends LightningElement {
     }
     get policyNumberColumnStyle() {
         return `width: ${this.columnWidths.policyNumber}px; min-width: ${MIN_COLUMN_WIDTHS.policyNumber}px; flex: none;`;
+    }
+    get noticeReceivedDateColumnStyle() {
+        return `width: ${this.columnWidths.noticeReceivedDate}px; min-width: ${MIN_COLUMN_WIDTHS.noticeReceivedDate}px; flex: none;`;
     }
     get statusColumnStyle() {
         return `width: ${this.columnWidths.status}px; min-width: ${MIN_COLUMN_WIDTHS.status}px; flex: none;`;
@@ -357,6 +364,13 @@ export default class Ri_customCancellationTable extends LightningElement {
                 ? `${policyType} - ${expirationDate}`
                 : policyType;
             
+            const noticeReceivedDate = policy.Cancellation_Notice_Received_Date__c
+                ? this.formatDate(policy.Cancellation_Notice_Received_Date__c)
+                : '';
+
+            const showNoRemarketIndicator = !hasSupersededId &&
+                (status === 'Cancelled' || status === 'Flat Cancelled');
+
             return {
                 ...policy,
                 displayPolicyType: displayPolicyTypeWithDate,
@@ -364,6 +378,7 @@ export default class Ri_customCancellationTable extends LightningElement {
                 displayPolicyNumber: policy.VRNA__Policy_Number__c || '',
                 displayCarrierName: policy.billingCompany || policy.VRNA__Billing_Company__r?.Name || '',
                 displayCarrierLink: policy.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '',
+                displayNoticeReceivedDate: noticeReceivedDate,
                 displayStatus: status,
                 displayCancellationDate: cancellationDateDisplay,
                 displayCancellationReason: policy.cancellationType || policy.Latest_Cancellation_Reason__c || '',
@@ -380,6 +395,7 @@ export default class Ri_customCancellationTable extends LightningElement {
                 hasSupersededId: hasSupersededId,
                 hasSupersedingPolicy: hasSupersedingPolicy,
                 hasMissingAccess: hasMissingAccess,
+                showNoRemarketIndicator: showNoRemarketIndicator,
                 showDropdown: this.openDropdownId === policy.Id
             };
         });
@@ -692,6 +708,10 @@ export default class Ri_customCancellationTable extends LightningElement {
         return this.sortableColumns.has('policyNumber') ? 'header-cell policy-number-cell sortable' : 'header-cell policy-number-cell';
     }
 
+    get noticeReceivedDateHeaderClass() {
+        return this.sortableColumns.has('noticeReceivedDate') ? 'header-cell notice-received-cell sortable' : 'header-cell notice-received-cell';
+    }
+
     get statusHeaderClass() {
         return this.sortableColumns.has('status') ? 'header-cell status-cell sortable' : 'header-cell status-cell';
     }
@@ -717,6 +737,10 @@ export default class Ri_customCancellationTable extends LightningElement {
         return this.sortableColumns.has('policyNumber');
     }
 
+    get showNoticeReceivedDateSortIcon() {
+        return this.sortableColumns.has('noticeReceivedDate');
+    }
+
     get showStatusSortIcon() {
         return this.sortableColumns.has('status');
     }
@@ -740,6 +764,10 @@ export default class Ri_customCancellationTable extends LightningElement {
 
     get policyNumberSortDirection() {
         return this.sortedBy === 'policyNumber' ? this.sortDirection : 'NONE';
+    }
+
+    get noticeReceivedDateSortDirection() {
+        return this.sortedBy === 'noticeReceivedDate' ? this.sortDirection : 'NONE';
     }
 
     get statusSortDirection() {
