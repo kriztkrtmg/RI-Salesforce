@@ -5027,7 +5027,29 @@
                 </visibilityRule>
             </componentInstance>
         </itemInstances>
-        
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_NAICSLookupHandler</componentName>
+                <identifier>c_ri_NAICSLookupHandler</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written CL</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Business_NAICS__c}</leftValue>
+                        <operator>EQUAL</operator>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
         <name>rightsidebar</name>
         <type>Region</type>
     </flexiPageRegions>

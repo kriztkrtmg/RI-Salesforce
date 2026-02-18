@@ -6743,6 +6743,24 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_NAICSLookupHandler</componentName>
+                <identifier>c_ri_NAICSLookupHandler</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Remarket CL</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Business_NAICS__c}</leftValue>
+                        <operator>EQUAL</operator>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_FollowUpActionWrapper</componentName>
                 <identifier>c_ri_FollowUpActionWrapper</identifier>
             </componentInstance>

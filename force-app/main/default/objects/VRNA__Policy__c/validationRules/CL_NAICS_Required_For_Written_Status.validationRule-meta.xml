@@ -10,5 +10,5 @@
   $RecordType.Name = &quot;Written CL&quot;,
   NOT(ISPICKVAL(VRNA__Package_Type__c, &quot;Package LOB&quot;))
 )</errorConditionFormula>
-    <errorMessage>NAICS code is required for all Commercial Lines (CL) policies. Please use the NAICS Lookup utility on the Account record to add it before proceeding.</errorMessage>
+    <errorMessage>NAICS code is required for all Commercial Lines (CL) policies. Please use the NAICS Lookup utlitiy on the sidebar to add it before proceeding.</errorMessage>
 </ValidationRule>

@@ -14,23 +14,23 @@ const COLUMN_WIDTHS_STORAGE_KEY = 'ri_renewalPipelineColumnWidths';
 
 const DEFAULT_COLUMN_WIDTHS = {
     policyType: 200,
-    policyNumber: 160,
+    policyNumber: 170,
     stage: 150,
-    renewalPremium: 140,
-    followUp: 180,
+    renewalPremium: 170,
+    followUp: 200,
     producer: 160,
-    payMode: 90,
+    payMode: 100,
     actions: 130
 };
 
 const MIN_COLUMN_WIDTHS = {
-    policyType: 150,
-    policyNumber: 140,
+    policyType: 170,
+    policyNumber: 170,
     stage: 130,
-    renewalPremium: 120,
-    followUp: 160,
+    renewalPremium: 170,
+    followUp: 200,
     producer: 140,
-    payMode: 90,
+    payMode: 100,
     actions: 120
 };
 
@@ -76,7 +76,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         'followUpReason': 'VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c',
         'producer': 'VRNA__Primary_Producer__r.Name',
         'accountManager': 'VRNA__Account_Manager__r.Name',
-        'payMode': 'Pay_Mode__c'
+        'payMode': 'VRNA__Superseded_By__r.Pay_Mode__c'
     };
 
     // Sortable columns configuration
@@ -373,7 +373,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 isTrendingUp: this.getIsTrendingUp(policy.premiumIncrease),
                 stageClass: this.getStageClass(status),
                 statusColor: this.getStatusColor(status),
-                payMode: getDisplayValue(policy.payMode || ''),
+                payMode: hasSupersededPolicy ? getDisplayValue(policy.payMode || '') : '',
                 hasSupersededId: hasSupersededId,
                 hasSupersededPolicy: hasSupersededPolicy,
                 hasMissingAccess: hasMissingAccess,

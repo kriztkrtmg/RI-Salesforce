@@ -92,7 +92,8 @@ public class RI_PipelineSortingUtils {
                         'VRNA__Target_Premium__c',
                         'VRNA__Primary_Producer__r.Name',
                         'VRNA__Account_Manager__r.Name',
-                        'Pay_Mode__c'
+                        'Pay_Mode__c',
+                        'VRNA__Superseded_By__r.Pay_Mode__c'
                     }
                 );
             }

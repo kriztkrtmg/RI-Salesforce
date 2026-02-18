@@ -24,9 +24,9 @@ const DEFAULT_COLUMN_WIDTHS = {
 const MIN_COLUMN_WIDTHS = {
     policyName: 180,
     status: 140,
-    addedDate: 140,
+    addedDate: 160,
     targetPremium: 140,
-    effectiveDate: 100,
+    effectiveDate: 130,
     producer: 140,
     actions: 100
 };

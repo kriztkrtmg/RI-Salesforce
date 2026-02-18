@@ -10,21 +10,21 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 const COLUMN_WIDTHS_STORAGE_KEY = 'ri_cancellationPipelineColumnWidths';
 
 const DEFAULT_COLUMN_WIDTHS = {
-    policyType: 180,
-    policyNumber: 160,
+    policyType: 200,
+    policyNumber: 180,
     status: 150,
-    cancellationDate: 180,
-    cancelledPremium: 140,
+    cancellationDate: 190,
+    cancelledPremium: 160,
     producer: 160,
     actions: 130
 };
 
 const MIN_COLUMN_WIDTHS = {
-    policyType: 150,
-    policyNumber: 140,
+    policyType: 180,
+    policyNumber: 170,
     status: 130,
-    cancellationDate: 160,
-    cancelledPremium: 120,
+    cancellationDate: 190,
+    cancelledPremium: 160,
     producer: 140,
     actions: 120
 };
