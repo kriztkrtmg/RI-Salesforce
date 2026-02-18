@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Deleted__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Soft delete flag to mark records as deleted without actually removing them</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Check this to mark the record as deleted (soft delete)</inlineHelpText>
+    <label>Is Deleted</label>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

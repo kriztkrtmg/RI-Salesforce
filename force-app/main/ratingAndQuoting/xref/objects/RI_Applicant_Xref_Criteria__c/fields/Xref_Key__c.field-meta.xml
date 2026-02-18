@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Xref_Key__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>Unique key generated from AccountId and PolicyType for fast lookups</description>
+    <externalId>true</externalId>
+    <inlineHelpText>Format: AccountId_PolicyType (e.g., 001XX000003DGWQYA4_AUTO)</inlineHelpText>
+    <label>Xref Key</label>
+    <length>100</length>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>
