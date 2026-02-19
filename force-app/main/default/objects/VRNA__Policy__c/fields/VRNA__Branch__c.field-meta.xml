@@ -213,6 +213,11 @@
                 <label>Morning Star Insurance Agency</label>
             </value>
             <value>
+                <fullName>Munoz &amp; Munoz LLC</fullName>
+                <default>false</default>
+                <label>Munoz &amp; Munoz LLC</label>
+            </value>
+            <value>
                 <fullName>Pari Business Group</fullName>
                 <default>false</default>
                 <label>Pari Business Group</label>
@@ -464,6 +469,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Moarefdoust Insurance Agency LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Munoz &amp; Munoz LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
