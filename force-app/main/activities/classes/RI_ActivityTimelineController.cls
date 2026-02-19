@@ -108,6 +108,7 @@ public with sharing class RI_ActivityTimelineController {
                     Subject,
                     Description,
                     ActivityDate,
+                    CreatedDate,
                     Status,
                     Priority,
                     Type,

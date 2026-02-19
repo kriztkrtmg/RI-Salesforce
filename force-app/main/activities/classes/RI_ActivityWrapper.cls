@@ -60,6 +60,7 @@ public with sharing class RI_ActivityWrapper {
         this.description = t.Description;
         this.activityType = 'Task';
         this.dueDate = t.ActivityDate;
+        this.createdDate = t.CreatedDate;
         this.type = t.Type;
         this.status = t.Status;
         this.priority = t.Priority;
