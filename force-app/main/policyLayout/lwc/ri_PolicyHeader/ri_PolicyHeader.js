@@ -12,6 +12,8 @@ import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.ge
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
+import getActionsForPolicy from '@salesforce/apex/RI_PolicyActionConfigController.getActionsForPolicy';
+import updateFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.updateFollowUp';
 import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
 import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
 import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
@@ -37,10 +39,6 @@ import TARGET_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Targe
 import CANCELLATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Cancellation_Date__c';
 import QUOTERUSH_LEADID_FIELD from '@salesforce/schema/VRNA__Policy__c.QuoteRush_LeadId__c';
 
-// Account fields
-import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
-import ACCOUNT_OWNER_FIELD from '@salesforce/schema/Account.Owner.Name';
-
 // ==================== CONSTANTS ====================
 const POLICY_FIELDS = [
     POLICY_TYPE_FIELD,
@@ -59,9 +57,12 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Account__r.VRNA__Referral_Source__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__r.Name',
+    'VRNA__Policy__c.VRNA__Account__r.Customer_Name__c',
+    'VRNA__Policy__c.VRNA__Account__r.Customer_Name__r.Name',
     'VRNA__Policy__c.VRNA__Account__r.RecordType.Name',
     'VRNA__Policy__c.VRNA__Account__r.CreatedDate',
     'VRNA__Policy__c.RecordType.Name',
+    'VRNA__Policy__c.RecordType.DeveloperName',
     'VRNA__Policy__c.Risk_Address__Street__s',
     BILLING_TYPE_FIELD,
     BILLING_FREQUENCY_FIELD,
@@ -69,6 +70,9 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.Is_Claimable__c',
     'VRNA__Policy__c.Is_Policy_Claimed__c',
     'VRNA__Policy__c.VRNA__Superseded_By__c',
+    'VRNA__Policy__c.VRNA__Superseded_By__r.Policy_Follow_Up_Date__c',
+    'VRNA__Policy__c.VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c',
+    'VRNA__Policy__c.VRNA__Superseded_By__r.VRNA__Effective_Date__c',
     'VRNA__Policy__c.VRNA__Billing_Company__c',
     'VRNA__Policy__c.VRNA__Billing_Company__r.Name',
     'VRNA__Policy__c.VRNA__Billing_Company__r.Carrier_Portal_URL__c',
@@ -77,9 +81,14 @@ const POLICY_FIELDS = [
     CANCELLATION_DATE_FIELD,
     QUOTERUSH_LEADID_FIELD,
     'VRNA__Policy__c.VRNA__Annualized_Premium__c',
+    'VRNA__Policy__c.Policy_Follow_Up_Date__c',
+    'VRNA__Policy__c.Policy_Follow_Up_Reason__c',
+    'VRNA__Policy__c.Policy_Follow_Up_Notes__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__c',
+    'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Status__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
-    'VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c'
+    'VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c',
+    'VRNA__Policy__c.Payment_Type__c'
 ];
 
 // Status constants for button visibility
@@ -171,8 +180,20 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isChangeRecordTypeLoading = false;
     selectedRecordTypeId = null;
     policyRecordTypes = [];
+    isAddOpportunityModalOpen = false;
+    addOpportunityFlowInputVariables = [];
+    isUpdateFollowUpModalOpen = false;
+    followUpLoading = false;
+    isEsignModalOpen = false;
+    isWaiverModalOpen = false;
+    isMortgageEmailModalOpen = false;
 
     changeRequestRecordTypeIds = { pl: null, cl: null };
+
+    // Dynamic More Actions
+    moreActions = [];
+    moreActionsLoading = false;
+    moreActionsError = null;
 
     // ==================== WIRE ADAPTERS ====================
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
@@ -188,6 +209,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             const newAccountId = getFieldValue(this.policyRecord, ACCOUNT_FIELD);
             const accountIdChanged = this.accountId !== newAccountId;
             this.accountId = newAccountId;
+
+            // Load dynamic More Actions configuration
+            this.loadMoreActions();
             
             // Refresh data on initial load or when recordId changes to ensure fresh data
             if (isNewRecord && !this._hasRefreshed) {
@@ -494,6 +518,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
     }
 
+    get addOpportunityFlowApiName() {
+        const accountRecordTypeName = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.RecordType?.value?.fields?.Name?.value || '';
+        return accountRecordTypeName.toLowerCase().includes('business')
+            ? 'Veruna_Commercial_Track'
+            : 'Veruna_Personal_Track';
+    }
+
     get policyIconName() {
         return 'custom:custom18';
     }
@@ -586,6 +617,14 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return this.policyRecord?.fields?.RecordType?.value?.fields?.Name?.value || '';
     }
 
+    get recordTypeDeveloperName() {
+        return this.policyRecord?.fields?.RecordType?.value?.fields?.DeveloperName?.value || '';
+    }
+
+    get basePolicyType() {
+        return getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || '';
+    }
+
     get currentRecordTypeId() {
         return this.policyRecord?.fields?.RecordTypeId?.value || null;
     }
@@ -617,6 +656,22 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     get partnerUrl() {
         return this.partnerId ? `/${this.partnerId}` : '#';
+    }
+
+    get isCustomerReferral() {
+        return this.leadSource === 'Customer Referral';
+    }
+    
+    get customerName() {
+        return this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Customer_Name__r?.value?.fields?.Name?.value || '';
+    }
+    
+    get customerId() {
+        return this.getAccountFieldValue('Customer_Name__c');
+    }
+    
+    get customerUrl() {
+        return this.customerId ? `/${this.customerId}` : '#';
     }
 
     get accountUrl() {
@@ -1161,6 +1216,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return this.isWritten && (hasEditComplianceTaskPermission || hasBypassObjectValidationRules);
     }
 
+    get showSendDecPageAndInvoiceToMortgagee() {
+        const paymentType = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Payment_Type__c');
+        return paymentType === 'Mortgagee Pay';
+    }
+
     get showClaimPolicy() {
         if (!this.isWritten) return false;
         const isClaimable = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Is_Claimable__c');
@@ -1387,7 +1447,76 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
     }
 
-    // ==================== PROSPECTIVE BUTTON HANDLERS ====================
+    // ==================== ACTION HANDLERS ====================
+    // -------------------- Dynamic Action Dispatcher --------------------
+    /**
+     * Handles dynamic action button clicks from the More Actions dropdown.
+     * Dispatches to the appropriate handler method based on metadata config.
+     */
+    handleDynamicAction(event) {
+        const handlerMethod = event.currentTarget.dataset.handler;
+        if (handlerMethod && typeof this[handlerMethod] === 'function') {
+            this[handlerMethod]();
+        } else {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: `Action handler '${handlerMethod}' is not implemented`,
+                variant: 'error'
+            }));
+        }
+    }
+
+    // -------------------- Shared Action Handlers (Primary & Dynamic) --------------------
+    // These methods can be invoked directly by primary buttons OR via dynamic action metadata
+
+    handleStartQuoting() {
+        this.isExploreMarketsModalOpen = true;
+    }
+
+    handleQuoteAssist() {
+        if (this.isDropdownOpen) this.isDropdownOpen = false;
+        this.invokeQuickAction('Quote_Assist');
+    }
+
+    handleSendProposal() {
+        this.isSendProposalModalOpen = true;
+    }
+
+    handleAcordApplication() {
+        this.isDropdownOpen = false;
+        this[NavigationMixin.Navigate]({
+            type: 'standard__webPage',
+            attributes: { url: `/apex/VRNA__Veruna_AcordApplication?id=${this.recordId}` }
+        });
+    }
+
+    handleAcordCancellation() {
+        this.isDropdownOpen = false;
+        this[NavigationMixin.Navigate]({
+            type: 'standard__webPage',
+            attributes: { url: `/apex/VRNA__VerunaAcordCancellationPage?id=${this.recordId}` }
+        });
+    }
+
+    handleInsertBilling() {
+        this.isDropdownOpen = false;
+        this[NavigationMixin.Navigate]({
+            type: 'standard__webPage',
+            attributes: { url: `/apex/VRAS__InsertBilling?id=${this.recordId}` }
+        });
+    }
+
+    handleRequestDocument() {
+        this.isRequestDocumentModalOpen = true;
+    }
+
+    handleSetXDate() {
+        this.isDropdownOpen = false;
+        this.nextXDateValue = getFieldValue(this.policyRecord, NEXT_X_DATE_FIELD);
+        this.isSetXDateModalOpen = true;
+    }
+
+    // -------------------- Prospective Button Handlers --------------------
     handleSendIntakeForm() {
         if (this.accountId) {
             this[NavigationMixin.Navigate]({
@@ -1397,14 +1526,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                 }
             });
         }
-    }
-
-    handleSendProposal() {
-        this.isSendProposalModalOpen = true;
-    }
-
-    handleStartQuoting() {
-        this.isExploreMarketsModalOpen = true;
     }
 
     handleWon() {
@@ -1417,12 +1538,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleLost() {
         this.isMarkAsLostModalOpen = true;
-    }
-
-    handleSetXDate() {
-        this.isDropdownOpen = false;
-        this.nextXDateValue = getFieldValue(this.policyRecord, NEXT_X_DATE_FIELD);
-        this.isSetXDateModalOpen = true;
     }
 
     handleCloseSetXDateModal() {
@@ -1465,7 +1580,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
     }
 
-    // ==================== REMARKET BUTTON HANDLERS ====================
+    // -------------------- Remarket Button Handlers --------------------
     handleRenewalPrepForm() {
         this.isReviewRenewalMode = false;
         this.isRenewalPrepFormModalOpen = true;
@@ -1487,10 +1602,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isExploreMarketsModalOpen = true;
     }
 
-    handleRequestDocument() {
-        this.isRequestDocumentModalOpen = true;
-    }
-
     handleCloseRequestDocumentModal() {
         this.isRequestDocumentModalOpen = false;
     }
@@ -1506,12 +1617,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isRenewPolicyModalOpen = true;
     }
 
-    handleQuoteAssist() {
-        if (this.isDropdownOpen) this.isDropdownOpen = false;
-        this.invokeQuickAction('Quote_Assist');
-    }
-
-    // ==================== WRITTEN BUTTON HANDLERS ====================
+    // -------------------- Written Button Handlers --------------------
     handleRenewPolicy() {
         checkPolicyAndRedirect({ policyId: this.recordId })
             .then((result) => {
@@ -1613,7 +1719,194 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         });
     }
 
-    // ==================== MORE ACTIONS HANDLERS ====================
+    // -------------------- More Actions Only Handlers --------------------
+    // These handlers are only called from the More Actions dropdown menu
+
+    handleAddOpportunity() {
+        this.isDropdownOpen = false;
+        if (!this.accountId) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: 'Unable to access Account information. Please ensure you have the necessary permissions.',
+                variant: 'error'
+            }));
+            return;
+        }
+        this.addOpportunityFlowInputVariables = [
+            { name: 'varAccountID', type: 'String', value: this.accountId },
+            { name: 'varAccountRecord', type: 'SObject', value: this.accountId },
+            { name: 'trigger_source', type: 'String', value: 'PolicyQuickAdd' }
+        ];
+        this.isAddOpportunityModalOpen = true;
+    }
+
+    handleAddOpportunityFlowStatusChange(event) {
+        if (event.detail.status === 'FINISHED' || event.detail.status === 'FINISHED_SCREEN') {
+            this.isAddOpportunityModalOpen = false;
+            this.refreshData();
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Policy Added',
+                message: 'The policy has been added successfully.',
+                variant: 'success'
+            }));
+        }
+    }
+
+    handleCloseAddOpportunityModal() {
+        this.isAddOpportunityModalOpen = false;
+    }
+
+    /**
+     * Builds follow-up policy data from the wired policy record.
+     * Mirrors the mapping in ri_FollowUpActionWrapper.
+     */
+    get followUpPolicyData() {
+        const data = this.policyRecord;
+        if (!data) return [];
+        return [{
+            Id: this.recordId,
+            Name: data.fields.Name?.value,
+            VRNA__Status__c: data.fields.VRNA__Status__c?.value,
+            Policy_Follow_Up_Date__c: data.fields.Policy_Follow_Up_Date__c?.value,
+            Policy_Follow_Up_Reason__c: data.fields.Policy_Follow_Up_Reason__c?.value,
+            Policy_Follow_Up_Notes__c: data.fields.Policy_Follow_Up_Notes__c?.value,
+            VRNA__Effective_Date__c: data.fields.VRNA__Effective_Date__c?.value,
+            VRNA__Expiration_Date__c: data.fields.VRNA__Expiration_Date__c?.value,
+            VRNA__Superseded_By__c: data.fields.VRNA__Superseded_By__c?.value,
+            VRNA__Superseded_By__r: data.fields.VRNA__Superseded_By__r?.value ? {
+                Policy_Follow_Up_Date__c: data.fields.VRNA__Superseded_By__r.value.fields?.Policy_Follow_Up_Date__c?.value,
+                Policy_Follow_Up_Reason__c: data.fields.VRNA__Superseded_By__r.value.fields?.Policy_Follow_Up_Reason__c?.value,
+                VRNA__Effective_Date__c: data.fields.VRNA__Superseded_By__r.value.fields?.VRNA__Effective_Date__c?.value
+            } : null,
+            VRNA__Prior_Expired_Policy__c: data.fields.VRNA__Prior_Expired_Policy__c?.value,
+            VRNA__Prior_Expired_Policy__r: data.fields.VRNA__Prior_Expired_Policy__r?.value ? {
+                VRNA__Status__c: data.fields.VRNA__Prior_Expired_Policy__r.value.fields?.VRNA__Status__c?.value,
+                VRNA__Expiration_Date__c: data.fields.VRNA__Prior_Expired_Policy__r.value.fields?.VRNA__Expiration_Date__c?.value
+            } : null
+        }];
+    }
+
+    handleUpdateFollowUp() {
+        this.isDropdownOpen = false;
+        if (!this.policyRecord) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: 'Failed to load policy data. Please try again later.',
+                variant: 'error'
+            }));
+            return;
+        }
+        this.isUpdateFollowUpModalOpen = true;
+    }
+
+    async handleFollowUpSave(event) {
+        this.followUpLoading = true;
+        const updateFollowUpData = event.detail.updateFollowUpData;
+        try {
+            await updateFollowUp({ requestDto: updateFollowUpData });
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'Follow up updated successfully.',
+                variant: 'success'
+            }));
+            this.isUpdateFollowUpModalOpen = false;
+            this.refreshData();
+        } catch (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: 'Error updating follow up: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                variant: 'error'
+            }));
+        } finally {
+            this.followUpLoading = false;
+        }
+    }
+
+    handleCloseUpdateFollowUpModal() {
+        this.isUpdateFollowUpModalOpen = false;
+    }
+
+    handleRequestEsign() {
+        this.isDropdownOpen = false;
+        this.isEsignModalOpen = true;
+    }
+
+    handleEsignCompleted(event) {
+        const { success, error } = event.detail || {};
+
+        // Close inner modal if available
+        const eSignComponent = this.template.querySelector('c-ri-_-docu-seal-template-builder');
+        if (eSignComponent && typeof eSignComponent.closeModal === 'function') {
+            eSignComponent.closeModal();
+        }
+
+        this.isEsignModalOpen = false;
+
+        if (success) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'E-sign request sent successfully.',
+                variant: 'success'
+            }));
+            this.refreshData();
+        } else if (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: `E-sign request failed: ${error}`,
+                variant: 'error'
+            }));
+        }
+    }
+
+    handleCloseEsignModal() {
+        this.isEsignModalOpen = false;
+    }
+
+    handleRequestWaiver() {
+        this.isDropdownOpen = false;
+        this.isWaiverModalOpen = true;
+    }
+
+    handleWaiverCompleted(event) {
+        const { success, error } = event.detail || {};
+
+        // Stop inner component loading
+        const waiverComponent = this.template.querySelector('c-ri-_-docu-seal-submission-handler');
+        if (waiverComponent && typeof waiverComponent.stopLoading === 'function') {
+            waiverComponent.stopLoading();
+        }
+
+        this.isWaiverModalOpen = false;
+
+        if (success) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'Waiver request sent successfully.',
+                variant: 'success'
+            }));
+            this.refreshData();
+        } else if (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: `Waiver request failed: ${error}`,
+                variant: 'error'
+            }));
+        }
+    }
+
+    handleCloseWaiverModal() {
+        this.isWaiverModalOpen = false;
+    }
+
+    handleSendDecPageAndInvoiceToMortgagee() {
+        this.isDropdownOpen = false;
+        this.isMortgageEmailModalOpen = true;
+    }
+
+    handleCloseMortgageEmailModal() {
+        this.isMortgageEmailModalOpen = false;
+    }
+
     handlePolicySubmissionRequest() {
         this.isDropdownOpen = false;
         this.invokeQuickAction('Policy_Submission_Request');
@@ -1632,30 +1925,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     handleClaimPolicy() {
         this.isDropdownOpen = false;
         this.invokeQuickAction('Claim_this_Policy');
-    }
-
-    handleAcordApplication() {
-        this.isDropdownOpen = false;
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: { url: `/apex/VRNA__Veruna_AcordApplication?id=${this.recordId}` }
-        });
-    }
-
-    handleAcordCancellation() {
-        this.isDropdownOpen = false;
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: { url: `/apex/VRNA__VerunaAcordCancellationPage?id=${this.recordId}` }
-        });
-    }
-
-    handleInsertBilling() {
-        this.isDropdownOpen = false;
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: { url: `/apex/VRAS__InsertBilling?id=${this.recordId}` }
-        });
     }
 
     handleQuoteViaQuoteRush() {
@@ -1843,5 +2112,100 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     handleCloseRenewalPrepFormModal() {
         this.isRenewalPrepFormModalOpen = false;
         this.isReviewRenewalMode = false;
+    }
+
+    // ==================== DYNAMIC MORE ACTIONS CONFIGURATION ====================
+    /**
+     * Loads More Actions configuration from Custom Metadata.
+     * Called when policy record data is loaded.
+     * Filters actions by edge conditions that can't be configured in metadata.
+     */
+    async loadMoreActions() {
+        const recordTypeDev = this.recordTypeDeveloperName;
+        const stat = this.status;
+        const policyTypeName = this.basePolicyType;
+
+        // Skip if required data is not yet available
+        if (!recordTypeDev || !stat) {
+            return;
+        }
+
+        this.moreActionsLoading = true;
+        this.moreActionsError = null;
+
+        try {
+            const actions = await getActionsForPolicy({
+                request: {
+                    recordType: recordTypeDev,
+                    status: stat,
+                    policyType: policyTypeName
+                }
+            });
+            
+            // Filter actions by edge conditions (field-based checks not in metadata)
+            const filteredActions = (actions || []).filter(action => 
+                this.passesEdgeConditions(action.handlerMethod)
+            );
+            
+            this.moreActions = filteredActions;
+        } catch (error) {
+            console.error('Error loading More Actions:', error);
+            this.moreActionsError = error?.body?.message || error?.message || 'Failed to load actions';
+            this.moreActions = [];
+        } finally {
+            this.moreActionsLoading = false;
+        }
+    }
+
+    /**
+     * Checks if an action passes its edge conditions (field-based checks).
+     * Returns true if no edge conditions exist or all conditions are met.
+     * @param {string} handlerMethod - The handler method name
+     * @returns {boolean} - Whether the action should be shown
+     */
+    passesEdgeConditions(handlerMethod) {
+        // Map of handlers to their edge condition getters
+        // Only handlers with field-based edge conditions are listed here
+        switch (handlerMethod) {
+            case 'handleCarrierLogin':
+                return this.showCarrierLogin;
+            case 'handleInsertBilling':
+                // Check based on record type
+                if (this.isProspective) return this.showInsertBillingPrimary;
+                if (this.isRemarket) return this.showInsertBillingRemarket;
+                if (this.isWritten) return this.showInsertBillingDropdown;
+                return false;
+            case 'handleClaimPolicy':
+                return this.showClaimPolicy;
+            case 'handleSyncQuoteRush':
+                return this.showSyncQuoteRush;
+            case 'handleRenewPolicy':
+                return this.showRenewPolicy;
+            case 'handleRemarket':
+                return this.showRemarket;
+            case 'handleCreateComplianceTask':
+                return this.showCreateComplianceTask;
+            case 'handleSendDecPageAndInvoiceToMortgagee':
+                return this.showSendDecPageAndInvoiceToMortgagee;
+            default:
+                // No edge conditions - action passes
+                return true;
+        }
+    }
+
+    /**
+     * Getter to determine if the More Actions button should be visible.
+     * Shows button while loading or when actions are available.
+     * Hides button completely if no actions configured for this policy context.
+     */
+    get showMoreActionsButton() {
+        return this.moreActionsLoading || this.hasMoreActions;
+    }
+
+    /**
+     * Getter to check if there are any More Actions available.
+     */
+    get hasMoreActions() {
+        return this.moreActions && this.moreActions.length > 0;
     }
 }
