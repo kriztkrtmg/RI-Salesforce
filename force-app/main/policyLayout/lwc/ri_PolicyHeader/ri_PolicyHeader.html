@@ -523,7 +523,7 @@
 
     <!-- Set X-Date Modal -->
     <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small"
-        disable-close={isSetXDateLoading}>
+        disable-close={isSetXDateLoading} allow-overflow>
         <div class="slds-p-around_medium set-x-date-modal-container">
             <template lwc:if={isSetXDateLoading}>
                 <div class="loading-overlay">
