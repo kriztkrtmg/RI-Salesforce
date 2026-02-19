@@ -92,7 +92,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             { label: 'Proposal', value: 'Proposal' },
             { label: 'Pending', value: 'Pending' },
             { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)' },
-            { label: 'Recently Sold', value: 'New' }
+            { label: 'New', value: 'New' }
         ];
         
         this.resetLocalFilters();
@@ -276,7 +276,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             { label: 'Follow-up', value: 'Follow-up', color: tagColors['Follow-up'], count: tagCounts['Follow-up'] || 0 },
             { label: 'Win-back', value: 'Win-back', color: tagColors['Win-back'], count: tagCounts['Win-back'] || 0 },
             { label: 'Late', value: 'Late', color: tagColors['Late'], count: tagCounts['Late'] || 0 },
-            { label: 'Recently Sold', value: 'New', color: tagColors['Recently Sold'], count: tagCounts['Recently Sold'] || 0 }
+            { label: 'New', value: 'New', color: tagColors['New'], count: tagCounts['New'] || 0 }
         ].map(filter => ({
             ...filter,
             buttonStyle: selectedTags.includes(filter.value)

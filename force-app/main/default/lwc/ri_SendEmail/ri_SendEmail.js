@@ -16,6 +16,7 @@ import { convertToParagraphBasedHtml } from 'c/ri_SendEmailUtils';
 export default class EmailSender extends LightningElement {
     @api recordId;
     @api embeddedMode; // When true, show form directly without modal wrapper
+    @api defaultFolderName; // When set, auto-selects the matching folder on load
     @track toAddress = '';
     fromAddress = '';
     bccAddress = '';
@@ -123,6 +124,17 @@ export default class EmailSender extends LightningElement {
                 this.renderEmailBodyPreview();
                 this.emailTemplateOptions = [{ label: 'None', value: '' }];
                 this.emailTemplateAlert = '';
+
+                // Auto-select folder if defaultFolderName is provided
+                if (this.defaultFolderName) {
+                    const matchingFolder = this.folderOptions.find(
+                        opt => opt.label === this.defaultFolderName
+                    );
+                    if (matchingFolder) {
+                        this.selectedFolderId = matchingFolder.value;
+                        this.applyFolderSelection(matchingFolder.label);
+                    }
+                }
             })
             .catch(error => {
                 console.error('Error fetching email folders:', error);
@@ -131,10 +143,18 @@ export default class EmailSender extends LightningElement {
 
     handleFolderChange(event) {
         this.selectedFolderId = event.detail.value;
-        const RENEWALS_EMAIL = 'renewals@renegadeinsurance.com';
-        const selectedFolderLabel = this.folderOptions.find(opt => opt.value === this.selectedFolderId);
+        const selectedFolder = this.folderOptions.find(opt => opt.value === this.selectedFolderId);
+        this.applyFolderSelection(selectedFolder?.label);
+    }
 
-        if (selectedFolderLabel.label === 'Mortgage Email Template') {
+    /**
+     * Shared folder selection logic used by both handleFolderChange and auto-select.
+     * @param {String} folderLabel - The label of the selected folder
+     */
+    applyFolderSelection(folderLabel) {
+        const RENEWALS_EMAIL = 'renewals@renegadeinsurance.com';
+
+        if (folderLabel === 'Mortgage Email Template') {
             this.isMortgageContactVisible = true;
             this.fetchMortgageContacts();
 

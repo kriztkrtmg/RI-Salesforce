@@ -103,7 +103,7 @@ public class RI_RenewalPipelineConstants {
         'VRNA__Account_Manager__c, VRNA__Account_Manager__r.Name, VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Name, ' +
         'VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, VRNA__Account__r.Customer_Tier__c, ' +
         'Renewal_Stage__c, VRNA__House__c, Policy_Summary__c, Comparison_Summary__c, Renewal_Summary_Received__c, ' +
-        'VRNA__Billing_Company__r.Name, VRNA__Billing_Company__r.Carrier_Portal_URL__c, Pay_Mode__c, VRNA__Superseded_By__r.Pay_Mode__c, ' +
+        'VRNA__Billing_Company__r.Name, VRNA__Billing_Company__r.Carrier_Portal_URL__c, Pay_Mode__c, ' +
         'Policy_Follow_Up_Date__c, VRNA__Superseded_By__r.Policy_Follow_Up_Date__c, Policy_Follow_Up_Reason__c, VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c, Policy_Follow_Up_Notes__c';
 
     /**

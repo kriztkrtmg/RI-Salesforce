@@ -32,11 +32,6 @@
                         Send Intake Form
                     </button>
                 </template>
-                <template lwc:if={showSyncQuoteRush}>
-                    <button class={syncQuoteRushClass} onclick={handleSyncQuoteRush}>
-                        Sync with QuoteRush
-                    </button>
-                </template>
 
                 <!-- Start Quoting (Pre-Qual, Quoting, Submission to Carrier(s), Proposal) -->
                 <template lwc:if={showStartQuotingNonProposal}>
@@ -206,75 +201,39 @@
                     </div>
                 </template>
 
-                <!-- More Actions Dropdown -->
-                <div class="more-actions">
-                    <button class="btn-more-actions" onclick={toggleDropdown}>
-                        More Actions
-                        <lightning-icon icon-name="utility:down" size="xx-small"></lightning-icon>
-                    </button>
+                <!-- More Actions Dropdown (only show if we have actions or still loading) -->
+                <template lwc:if={showMoreActionsButton}>
+                    <div class="more-actions">
+                        <button class="btn-more-actions" onclick={toggleDropdown}>
+                            More Actions
+                            <lightning-icon icon-name="utility:down" size="xx-small"></lightning-icon>
+                        </button>
 
-                    <template lwc:if={isDropdownOpen}>
-                        <div class="dropdown-menu">
-                            <!-- Prospective More Actions -->
-                            <template lwc:if={showQuoteAssistDropdown}>
-                                <button class="dropdown-item" onclick={handleQuoteAssist}>
-                                    Quote Assist
-                                </button>
-                            </template>
-                            <template lwc:if={showSendProposalDropdown}>
-                                <button class="dropdown-item" onclick={handleSendProposal}>
-                                    Send Proposal
-                                </button>
-                            </template>
+                        <template lwc:if={isDropdownOpen}>
+                            <div class="dropdown-menu">
+                                <!-- Loading State -->
+                                <template lwc:if={moreActionsLoading}>
+                                    <div class="dropdown-item loading-item">
+                                        <lightning-spinner size="small" alternative-text="Loading actions..."></lightning-spinner>
+                                    </div>
+                                </template>
 
-                            <!-- Written More Actions -->
-                            <template lwc:if={showInsertBillingDropdown}>
-                                <button class="dropdown-item" onclick={handleInsertBilling}>
-                                    Insert Billings
-                                </button>
-                            </template>
-                            <template lwc:if={showCreateComplianceTask}>
-                                <button class="dropdown-item" onclick={handleCreateComplianceTask}>
-                                    Create Compliance Task
-                                </button>
-                            </template>
-                            <template lwc:if={showClaimPolicy}>
-                                <button class="dropdown-item" onclick={handleClaimPolicy}>
-                                    Claim this Policy
-                                </button>
-                            </template>
-
-                            <!-- Remarket More Actions -->
-                            <template lwc:if={showRenewalPrepFormDropdown}>
-                                <button class="dropdown-item" onclick={handleRenewalPrepForm}>
-                                    Renewal Prep Form
-                                </button>
-                            </template>
-
-                            <!-- Common Actions -->
-                            <template lwc:if={showAcordApplication}>
-                                <button class="dropdown-item" onclick={handleAcordApplication}>
-                                    ACORD Application
-                                </button>
-                            </template>
-                            <template lwc:if={showAcordCancellation}>
-                                <button class="dropdown-item" onclick={handleAcordCancellation}>
-                                    ACORD Cancellation
-                                </button>
-                            </template>
-                            <template lwc:if={showChangeRecordType}>
-                                <button class="dropdown-item" onclick={handleChangeRecordType}>
-                                    Change Record Type
-                                </button>
-                            </template>
-                            <template lwc:if={showDelete}>
-                                <button class="dropdown-item" onclick={handleDelete}>
-                                    Delete
-                                </button>
-                            </template>
-                        </div>
-                    </template>
-                </div>
+                                <!-- Dynamic Actions from Custom Metadata -->
+                                <template lwc:else>
+                                    <template for:each={moreActions} for:item="action">
+                                        <button 
+                                            key={action.actionName} 
+                                            class="dropdown-item" 
+                                            data-handler={action.handlerMethod}
+                                            onclick={handleDynamicAction}>
+                                            {action.actionName}
+                                        </button>
+                                    </template>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
             </div>
             </template>
         </div>
@@ -342,9 +301,11 @@
                     <div class="detail-label">Lead Source</div>
                     <div class="detail-value">
                         <template lwc:if={isReferralPartner}>
-                            Partner:
-                            <a href={partnerUrl} target="_blank" class="partner-link">{partnerName}</a>
-                        </template>
+                            <span>Partner:&nbsp;<a href={partnerUrl} target="_blank" class="partner-link">{partnerName}</a></span> 
+                         </template>
+                         <template lwc:elseif={isCustomerReferral}>
+                            <span>Customer:&nbsp;<a href={customerUrl} target="_blank" class="partner-link">{customerName}</a></span> 
+                         </template>
                         <template lwc:else>{leadSource}</template>
                     </div>
                 </div>
@@ -460,6 +421,18 @@
         </div>
     </c-popup-modal>
 
+    <!-- Mortgage Email Modal (Dec Page & Invoice to Mortgagee) -->
+    <c-popup-modal is-open={isMortgageEmailModalOpen} onclosemodal={handleCloseMortgageEmailModal} size="large">
+        <div class="slds-p-around_medium">
+            <c-ri_-send-email
+                record-id={recordId}
+                embedded-mode="true"
+                default-folder-name="Mortgage Email Template"
+                oncloseparentmodal={handleCloseMortgageEmailModal}>
+            </c-ri_-send-email>
+        </div>
+    </c-popup-modal>
+
     <!-- Explore Markets Modal -->
     <c-popup-modal is-open={isExploreMarketsModalOpen} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
         <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
@@ -550,7 +523,7 @@
 
     <!-- Set X-Date Modal -->
     <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small"
-        disable-close={isSetXDateLoading}>
+        disable-close={isSetXDateLoading} allow-overflow>
         <div class="slds-p-around_medium set-x-date-modal-container">
             <template lwc:if={isSetXDateLoading}>
                 <div class="loading-overlay">
@@ -580,7 +553,7 @@
     <c-popup-modal 
         is-open={isChangeRecordTypeModalOpen} 
         onclosemodal={handleCloseChangeRecordTypeModal} 
-        size="small"
+        size="medium"
         disable-close={isChangeRecordTypeLoading}>
         
         <template lwc:if={isChangeRecordTypeLoading}>
@@ -655,6 +628,54 @@
             </div>
         </div>
     </c-popup-modal>
+    <!-- Add Opportunity/Policy Modal (Flow) -->
+    <c-popup-modal is-open={isAddOpportunityModalOpen} onclosemodal={handleCloseAddOpportunityModal} size="medium">
+        <div class="slds-p-around_medium" style="max-height: 70vh; overflow-y: auto;">
+            <lightning-flow
+                flow-api-name={addOpportunityFlowApiName}
+                flow-input-variables={addOpportunityFlowInputVariables}
+                onstatuschange={handleAddOpportunityFlowStatusChange}>
+            </lightning-flow>
+        </div>
+    </c-popup-modal>
+
+    <!-- Update Follow Up Modal -->
+    <c-popup-modal is-open={isUpdateFollowUpModalOpen} onclosemodal={handleCloseUpdateFollowUpModal} size="large">
+        <div class="slds-p-around_medium">
+            <c-ri-_-policy-update-follow-up
+                selected-policies={followUpPolicyData}
+                is-loading={followUpLoading}
+                onupdatefollowup={handleFollowUpSave}>
+            </c-ri-_-policy-update-follow-up>
+        </div>
+    </c-popup-modal>
+
+    <!-- E-Sign Modal -->
+    <template lwc:if={isEsignModalOpen}>
+        <c-popup-modal is-open={isEsignModalOpen} onclosemodal={handleCloseEsignModal} size="large">
+            <c-ri-_-docu-seal-template-builder
+                record-id={recordId}
+                object-api-name="VRNA__Policy__c"
+                folder-name="OneTime"
+                onesignrequested={handleEsignCompleted}>
+            </c-ri-_-docu-seal-template-builder>
+        </c-popup-modal>
+    </template>
+
+    <!-- Waiver Modal -->
+    <template lwc:if={isWaiverModalOpen}>
+        <c-popup-modal is-open={isWaiverModalOpen} onclosemodal={handleCloseWaiverModal} size="large">
+            <c-ri-_-docu-seal-submission-handler
+                record-id={recordId}
+                object-api-name="VRNA__Policy__c"
+                folder-name="Waivers"
+                widget-title="Create an E-Sign Submission"
+                widget-icon="custom:custom55"
+                onwaiverrequested={handleWaiverCompleted}>
+            </c-ri-_-docu-seal-submission-handler>
+        </c-popup-modal>
+    </template>
+
     <template lwc:if={showSyncQuoteRush}>
         <c-ri_-sync-quote-rush-lead record-id={recordId}></c-ri_-sync-quote-rush-lead>
     </template>

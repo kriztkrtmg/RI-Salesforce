@@ -46,7 +46,8 @@ public class RI_PolicyPipelineConstants {
         'Follow-up',
         'Win-back',
         'Late',
-        'Recently Sold'
+        'New'
+        // 'Recently Sold'
     };
 
     /**
