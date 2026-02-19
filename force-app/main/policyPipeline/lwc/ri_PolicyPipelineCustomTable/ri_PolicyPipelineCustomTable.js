@@ -418,13 +418,13 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             const dropDownActions = nextActions.slice(1);
             
             // Display "Recently Sold" for "New" status, otherwise use the status as-is
-            const displayStatus = status === 'New' ? 'Recently Sold' : status;
-            
+            // const displayStatus = status === 'New' ? 'Recently Sold' : status;
+            const displayStatus = status;
             // Format days in stage text
             const daysInStage = policy.daysInStage;
             let daysText = '';
             let hasDaysInStage = false;
-            if (displayStatus !== 'Recently Sold') {
+            if (displayStatus !== 'New') {
                 if (daysInStage !== null && daysInStage !== undefined) {
                     hasDaysInStage = true;
                     if (daysInStage === 0) {
