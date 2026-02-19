@@ -118,6 +118,11 @@ private class RI_PolicyPipelineQueryService_TEST {
             return this;
         }
 
+        /**
+         * @description Setter for primary producer filter
+         * @param producers List of primary producers
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withPrimaryProducerFilter(
             List<RI_PolicyPipelineExtractorDto.PrimaryProducerFilter> producers
         ) {
@@ -125,6 +130,11 @@ private class RI_PolicyPipelineQueryService_TEST {
             return this;
         }
 
+        /**
+         * @description Setter for account manager filter
+         * @param managers List of account managers
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withAccountManagerFilter(
             List<RI_PolicyPipelineExtractorDto.AccountManagerFilter> managers
         ) {
@@ -132,26 +142,51 @@ private class RI_PolicyPipelineQueryService_TEST {
             return this;
         }
 
+        /**
+         * @description Setter for CSR filter
+         * @param csrs List of CSRs
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withCSRFilter(List<RI_PolicyPipelineExtractorDto.CSRFilter> csrs) {
             params.csrFilter = csrs;
             return this;
         }
 
+        /**
+         * @description Setter for LOB filter
+         * @param lobs List of lines of business
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withLobFilter(List<String> lobs) {
             params.lobFilter = lobs;
             return this;
         }
 
+        /**
+         * @description Setter for agency business type filter
+         * @param types List of agency business types
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withAgencyBusinessTypeFilter(List<String> types) {
             params.agencyBusinessTypeFilter = types;
             return this;
         }
 
+        /**
+         * @description Setter for lead source filter
+         * @param sources List of lead sources
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withLeadSourceFilter(List<String> sources) {
             params.leadSourceFilter = sources;
             return this;
         }
 
+        /**
+         * @description Setter for referral partner filter
+         * @param partners List of referral partners
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withReferralPartnerFilter(
             List<RI_PolicyPipelineExtractorDto.ReferralPartnerFilter> partners
         ) {
