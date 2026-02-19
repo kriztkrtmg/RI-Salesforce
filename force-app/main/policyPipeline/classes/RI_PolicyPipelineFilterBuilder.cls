@@ -35,6 +35,15 @@ public class RI_PolicyPipelineFilterBuilder {
         // Add LOB filter
         addLobCondition(params.lobFilter, conditions);
 
+        // Add agency business type filter
+        addAgencyBusinessTypeCondition(params.agencyBusinessTypeFilter, conditions);
+
+        // Add source of lead filter
+        addSourceOfLeadCondition(params.leadSourceFilter, conditions);
+
+        // Add referral partner filter
+        addReferralPartnerCondition(params.referralPartnerFilter, conditions);
+
         return conditions;
     }
 
@@ -157,6 +166,54 @@ public class RI_PolicyPipelineFilterBuilder {
                 quotedLobs.add('\'' + escapedLob + '\'');
             }
             conditions.add('VRNA__Policy_Type__c IN (' + String.join(quotedLobs, ',') + ')');
+        }
+    }
+
+    /**
+     * @description Adds agency business type filter condition
+     * @param agencyBusinessTypes List of selected agency business types
+     * @param conditions List to add the condition to
+     */
+    private static void addAgencyBusinessTypeCondition(List<String> agencyBusinessTypes, List<String> conditions) {
+        if (agencyBusinessTypes != null && !agencyBusinessTypes.isEmpty()) {
+            List<String> quotedValues = new List<String>();
+            for (String abt : agencyBusinessTypes) {
+                quotedValues.add('\'' + String.escapeSingleQuotes(abt) + '\'');
+            }
+            conditions.add('VRNA__Agency_Business_Type__c IN (' + String.join(quotedValues, ', ') + ')');
+        }
+    }
+
+    /**
+     * @description Adds source of lead filter condition (crosses to Account via relationship)
+     * @param leadSources List of selected lead sources
+     * @param conditions List to add the condition to
+     */
+    private static void addSourceOfLeadCondition(List<String> leadSources, List<String> conditions) {
+        if (leadSources != null && !leadSources.isEmpty()) {
+            List<String> quotedValues = new List<String>();
+            for (String source : leadSources) {
+                quotedValues.add('\'' + String.escapeSingleQuotes(source) + '\'');
+            }
+            conditions.add('VRNA__Account__r.VRNA__Referral_Source__c IN (' + String.join(quotedValues, ', ') + ')');
+        }
+    }
+
+    /**
+     * @description Adds referral partner filter condition (crosses to Account via relationship)
+     * @param referralPartners List of selected referral partners
+     * @param conditions List to add the condition to
+     */
+    private static void addReferralPartnerCondition(
+        List<RI_PolicyPipelineExtractorDto.ReferralPartnerFilter> referralPartners,
+        List<String> conditions
+    ) {
+        if (referralPartners != null && !referralPartners.isEmpty()) {
+            List<String> partnerIds = new List<String>();
+            for (RI_PolicyPipelineExtractorDto.ReferralPartnerFilter partner : referralPartners) {
+                partnerIds.add('\'' + partner.id + '\'');
+            }
+            conditions.add('VRNA__Account__r.Partner__c IN (' + String.join(partnerIds, ', ') + ')');
         }
     }
 }

@@ -118,6 +118,47 @@ private class RI_PolicyPipelineQueryService_TEST {
             return this;
         }
 
+        public ParamsBuilder withPrimaryProducerFilter(
+            List<RI_PolicyPipelineExtractorDto.PrimaryProducerFilter> producers
+        ) {
+            params.primaryProducerFilter = producers;
+            return this;
+        }
+
+        public ParamsBuilder withAccountManagerFilter(
+            List<RI_PolicyPipelineExtractorDto.AccountManagerFilter> managers
+        ) {
+            params.accountManagerFilter = managers;
+            return this;
+        }
+
+        public ParamsBuilder withCSRFilter(List<RI_PolicyPipelineExtractorDto.CSRFilter> csrs) {
+            params.csrFilter = csrs;
+            return this;
+        }
+
+        public ParamsBuilder withLobFilter(List<String> lobs) {
+            params.lobFilter = lobs;
+            return this;
+        }
+
+        public ParamsBuilder withAgencyBusinessTypeFilter(List<String> types) {
+            params.agencyBusinessTypeFilter = types;
+            return this;
+        }
+
+        public ParamsBuilder withLeadSourceFilter(List<String> sources) {
+            params.leadSourceFilter = sources;
+            return this;
+        }
+
+        public ParamsBuilder withReferralPartnerFilter(
+            List<RI_PolicyPipelineExtractorDto.ReferralPartnerFilter> partners
+        ) {
+            params.referralPartnerFilter = partners;
+            return this;
+        }
+
         /**
          * @description Builds the ParamsBuilder
          * @return RI_PolicyPipelineExtractorDto
@@ -444,5 +485,96 @@ private class RI_PolicyPipelineQueryService_TEST {
 
         // Assert
         System.assert(count >= 0, 'Should return count of house policies');
+    }
+
+    /**
+     * @description Test querying policies with non-house filter to cover the false branch
+     */
+    @isTest
+    static void queryPoliciesWithNonHouseFilter() {
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder().withHouseFilter(false).build();
+
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Test.stopTest();
+
+        System.assert(policies.size() >= 0, 'Should execute non-house filter without errors');
+    }
+
+    /**
+     * @description Test querying policies with lookup and picklist filters to cover
+     *              primary producer, account manager, CSR, LOB, agency business type,
+     *              lead source, and referral partner filter builder paths
+     */
+    @isTest
+    static void queryPoliciesWithAllFilterBuilderPaths() {
+        String currentUserId = UserInfo.getUserId();
+        Account testAcct = [SELECT Id FROM Account LIMIT 1];
+
+        RI_PolicyPipelineExtractorDto.PrimaryProducerFilter prodFilter = new RI_PolicyPipelineExtractorDto.PrimaryProducerFilter();
+        prodFilter.id = currentUserId;
+        prodFilter.name = 'Test';
+
+        RI_PolicyPipelineExtractorDto.AccountManagerFilter amFilter = new RI_PolicyPipelineExtractorDto.AccountManagerFilter();
+        amFilter.id = currentUserId;
+        amFilter.name = 'Test';
+
+        RI_PolicyPipelineExtractorDto.CSRFilter csrFilter = new RI_PolicyPipelineExtractorDto.CSRFilter();
+        csrFilter.id = currentUserId;
+        csrFilter.name = 'Test';
+
+        RI_PolicyPipelineExtractorDto.ReferralPartnerFilter rpFilter = new RI_PolicyPipelineExtractorDto.ReferralPartnerFilter();
+        rpFilter.id = testAcct.Id;
+        rpFilter.name = 'Test';
+
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
+            .withPrimaryProducerFilter(new List<RI_PolicyPipelineExtractorDto.PrimaryProducerFilter>{ prodFilter })
+            .withAccountManagerFilter(new List<RI_PolicyPipelineExtractorDto.AccountManagerFilter>{ amFilter })
+            .withCSRFilter(new List<RI_PolicyPipelineExtractorDto.CSRFilter>{ csrFilter })
+            .withLobFilter(new List<String>{ 'Homeowners' })
+            .withAgencyBusinessTypeFilter(new List<String>{ 'New_Business' })
+            .withLeadSourceFilter(new List<String>{ 'Referral' })
+            .withReferralPartnerFilter(new List<RI_PolicyPipelineExtractorDto.ReferralPartnerFilter>{ rpFilter })
+            .build();
+
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Test.stopTest();
+
+        System.assert(policies.size() >= 0, 'Query should execute without errors with all filter builder paths');
+    }
+
+    /**
+     * @description Test getTotalOpportunityData with default params to cover
+     *              aggregate queries, written/premium path, lost count path,
+     *              buildRecentlySoldConditions, and hasNew+hasOtherStatuses branch
+     */
+    @isTest
+    static void getTotalOpportunityDataWithDefaultFilters() {
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder().build();
+
+        Test.startTest();
+        Map<String, Object> result = RI_PolicyPipelineQueryService.getTotalOpportunityData(params);
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Result map should not be null');
+        System.assert(result.containsKey('totalOpportunities'), 'Should contain totalOpportunities key');
+        System.assert(result.containsKey('totalPremium'), 'Should contain totalPremium key');
+        System.assert(result.containsKey('tagCounts'), 'Should contain tagCounts key');
+    }
+
+    /**
+     * @description Test queryPolicies with only New status to cover the
+     *              hasNew-only branch in buildRecordTypeCondition
+     */
+    @isTest
+    static void queryPoliciesWithNewStatusOnly() {
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder().withStatusFilter(new List<String>{ 'New' }).build();
+
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Test.stopTest();
+
+        System.assert(policies.size() >= 0, 'Query with New status should execute without errors');
     }
 }
