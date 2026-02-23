@@ -30,7 +30,7 @@ const DEFAULT_FILTERS = {
     quickFilters: {
         Tag: ["Not Started", "In Progress"]
     },
-    sortBy: 'VRNA__Cancellation_Date__c',
+    sortBy: 'Cancellation_Notice_Received_Date__c',
     sortDirection: 'ASC'
 };
 
@@ -458,7 +458,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             expirationDateFromFilter: filters?.expirationDateFromFilter || '',
             expirationDateToFilter: filters?.expirationDateToFilter || '',
             // Add sorting parameters
-            sortBy: filters?.sortBy || 'VRNA__Cancellation_Date__c',
+            sortBy: filters?.sortBy || 'Cancellation_Notice_Received_Date__c',
             sortDirection: filters?.sortDirection || 'ASC',
             cancellationDateFromFilter: filters?.cancellationDateFromFilter || '',
             cancellationDateToFilter: filters?.cancellationDateToFilter || '',

@@ -122,8 +122,12 @@
     order: 6;
 }
 
-.header-cell.actions-cell {
+.header-cell.remarket-status-cell {
     order: 7;
+}
+
+.header-cell.actions-cell {
+    order: 8;
 }
 
 /* Resize Handle */
@@ -338,11 +342,21 @@
     align-self: stretch;
 }
 
+.data-cell.remarket-status-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 7;
+    align-self: stretch;
+}
+
 .data-cell.actions-cell {
     flex-direction: row;
     padding: 5px 10px;
     gap: 10px;
-    order: 7;
+    order: 8;
     align-self: stretch;
 }
 
@@ -705,7 +719,20 @@
     white-space: nowrap;
 }
 
-.no-remarket-badge {
+/* Remarket Status Column */
+.remarket-status-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.remarket-no-shell-badge {
     display: inline-flex;
     align-items: center;
     padding: 2px 8px;

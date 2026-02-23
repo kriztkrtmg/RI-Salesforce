@@ -64,12 +64,14 @@ public class RI_PipelineSortingUtils {
                 pipelineSpecificFields.addAll(
                     new Set<String>{
                         'VRNA__Cancellation_Date__c',
+                        'Cancellation_Notice_Received_Date__c',
                         'Cancellation_Tag__c',
                         'Cancellation_Tag_Priority__c',
                         'Latest_Cancellation_Reason__c',
                         'VRNA__Policy_Type__c',
                         'VRNA__Primary_Producer__r.Name',
-                        'VRNA__Account_Manager__r.Name'
+                        'VRNA__Account_Manager__r.Name',
+                        'VRNA__Superseded_By__r.VRNA__Status__c'
                     }
                 );
             }

@@ -12,22 +12,24 @@ const COLUMN_WIDTHS_STORAGE_KEY = 'ri_cancellationPipelineColumnWidths';
 const DEFAULT_COLUMN_WIDTHS = {
     policyType: 200,
     policyNumber: 180,
-    noticeReceivedDate: 180,
+    noticeReceivedDate: 150,
     status: 150,
     cancellationDate: 190,
     cancelledPremium: 160,
     producer: 160,
+    remarketStatus: 150,
     actions: 130
 };
 
 const MIN_COLUMN_WIDTHS = {
     policyType: 180,
     policyNumber: 170,
-    noticeReceivedDate: 160,
+    noticeReceivedDate: 130,
     status: 130,
     cancellationDate: 190,
     cancelledPremium: 160,
     producer: 140,
+    remarketStatus: 130,
     actions: 120
 };
 
@@ -41,6 +43,8 @@ export default class Ri_customCancellationTable extends LightningElement {
     @track selectedRows = new Set();
     @track selectAll = false;
     @track supersededPolicyId = '';
+    @track drawerContext = '';
+    @track drawerOriginalPolicyName = '';
     @track openDropdownId = null;
 
     // Sorting state
@@ -72,7 +76,8 @@ export default class Ri_customCancellationTable extends LightningElement {
         'cancellationReason': 'Latest_Cancellation_Reason__c',
         'cancelledPremium': 'VRNA__Initial_Premium_Amount__c',
         'producer': 'VRNA__Primary_Producer__r.Name',
-        'accountManager': 'VRNA__Account_Manager__r.Name'
+        'accountManager': 'VRNA__Account_Manager__r.Name',
+        'remarketStatus': 'VRNA__Superseded_By__r.VRNA__Status__c',
     };
 
     // Sortable columns configuration
@@ -139,6 +144,9 @@ export default class Ri_customCancellationTable extends LightningElement {
     }
     get cancellationDateColumnStyle() {
         return `width: ${this.columnWidths.cancellationDate}px; min-width: ${MIN_COLUMN_WIDTHS.cancellationDate}px; flex: none;`;
+    }
+    get remarketStatusColumnStyle() {
+        return `width: ${this.columnWidths.remarketStatus}px; min-width: ${MIN_COLUMN_WIDTHS.remarketStatus}px; flex: none;`;
     }
     get cancelledPremiumColumnStyle() {
         return `width: ${this.columnWidths.cancelledPremium}px; min-width: ${MIN_COLUMN_WIDTHS.cancelledPremium}px; flex: none;`;
@@ -371,6 +379,28 @@ export default class Ri_customCancellationTable extends LightningElement {
             const showNoRemarketIndicator = !hasSupersededId &&
                 (status === 'Cancelled' || status === 'Flat Cancelled');
 
+            // Remarket Status column logic
+            // hasRemarketShell: true only when a non-CCV superseding policy exists
+            // Priority order: no ID → no shell | missing access → Access Restricted | CCV → no shell | else → show status
+            let hasRemarketShell;
+            let remarketStatusValue;
+
+            if (!hasSupersededId) {
+                hasRemarketShell = false;
+                remarketStatusValue = null;
+            } else if (hasMissingAccess) {
+                hasRemarketShell = true;
+                remarketStatusValue = 'Access Restricted';
+            } else if (isCCV) {
+                hasRemarketShell = false;
+                remarketStatusValue = null;
+            } else {
+                hasRemarketShell = true;
+                remarketStatusValue = policy.VRNA__Superseded_By__r?.VRNA__Status__c || 'Status Unknown';
+            }
+
+            const displayRemarketStatus = hasRemarketShell ? remarketStatusValue : 'No Remarket Shell';
+
             return {
                 ...policy,
                 displayPolicyType: displayPolicyTypeWithDate,
@@ -396,6 +426,8 @@ export default class Ri_customCancellationTable extends LightningElement {
                 hasSupersedingPolicy: hasSupersedingPolicy,
                 hasMissingAccess: hasMissingAccess,
                 showNoRemarketIndicator: showNoRemarketIndicator,
+                hasRemarketShell: hasRemarketShell,
+                displayRemarketStatus: displayRemarketStatus,
                 showDropdown: this.openDropdownId === policy.Id
             };
         });
@@ -609,20 +641,26 @@ export default class Ri_customCancellationTable extends LightningElement {
     handleActions(event) {
         const policyId = event.currentTarget.dataset.id;
         const policy = this.policies.find(p => p.Id === policyId);
-        
-        if (policy && policy.VRNA__Superseded_By__c) {
-            // Open drawer with superseded policy ID - drawer will detect access errors
+
+        if (!policy) {
+            return;
+        }
+
+        if (policy.VRNA__Superseded_By__c) {
             this.supersededPolicyId = policy.VRNA__Superseded_By__c;
+            this.drawerContext = 'remarket';
+            this.drawerOriginalPolicyName = policy.VRNA__Policy_Number__c || '';
         } else {
-            // If no superseded policy, dispatch the event as before
-            this.dispatchEvent(new CustomEvent('actionclick', {
-                detail: { policyId }
-            }));
+            this.supersededPolicyId = policyId;
+            this.drawerContext = 'cancelled-no-remarket';
+            this.drawerOriginalPolicyName = '';
         }
     }
 
     handleCloseDrawer() {
         this.supersededPolicyId = '';
+        this.drawerContext = '';
+        this.drawerOriginalPolicyName = '';
     }
 
     handleReinstate(event) {
@@ -720,6 +758,10 @@ export default class Ri_customCancellationTable extends LightningElement {
         return this.sortableColumns.has('cancellationDate') ? 'header-cell cancellation-cell sortable' : 'header-cell cancellation-cell';
     }
 
+    get remarketStatusHeaderClass() {
+        return this.sortableColumns.has('remarketStatus') ? 'header-cell remarket-status-cell sortable' : 'header-cell remarket-status-cell';
+    }
+
     get premiumHeaderClass() {
         return this.sortableColumns.has('cancelledPremium') ? 'header-cell premium-cell sortable' : 'header-cell premium-cell';
     }
@@ -776,6 +818,10 @@ export default class Ri_customCancellationTable extends LightningElement {
 
     get cancellationDateSortDirection() {
         return this.sortedBy === 'cancellationDate' ? this.sortDirection : 'NONE';
+    }
+
+    get remarketStatusSortDirection() {
+        return this.sortedBy === 'remarketStatus' ? this.sortDirection : 'NONE';
     }
 
     get premiumSortDirection() {

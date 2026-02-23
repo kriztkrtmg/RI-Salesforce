@@ -23,34 +23,50 @@
             <!-- Normal Policy View -->
             <template lwc:else>
                 <div class="drawer-header">
-                    <!-- Policy Header -->
                     <div class="drawer-header-section">
                         <c-ri-_-policy-header record-id={policyId} is-dashboard-view="true"></c-ri-_-policy-header>
                     </div>                
                 </div>
+
+                <!-- Cancelled — No Remarket Shell Banner -->
+                <template lwc:if={showCancelledBanner}>
+                    <div class="drawer-context-banner banner-cancelled" role="status">
+                        <svg class="banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 12.5c-3.03 0-5.5-2.47-5.5-5.5S4.97 2.5 8 2.5s5.5 2.47 5.5 5.5-2.47 5.5-5.5 5.5z" fill="currentColor"/>
+                            <path d="M7.25 5h1.5v4h-1.5V5zm0 5h1.5v1.5h-1.5V10z" fill="currentColor"/>
+                        </svg>
+                        <span class="banner-text">This policy is cancelled and does not have a remarket opportunity.</span>
+                    </div>
+                </template>
+
+                <!-- Remarket Context Banner -->
+                <template lwc:if={showRemarketBanner}>
+                    <div class="drawer-context-banner banner-remarket" role="status">
+                        <svg class="banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 12.5c-3.03 0-5.5-2.47-5.5-5.5S4.97 2.5 8 2.5s5.5 2.47 5.5 5.5-2.47 5.5-5.5 5.5z" fill="currentColor"/>
+                            <path d="M7.25 5h1.5v1.5h-1.5V5zm0 2.5h1.5V11h-1.5V7.5z" fill="currentColor"/>
+                        </svg>
+                        <span class="banner-text">{remarketBannerMessage}</span>
+                    </div>
+                </template>
+
                 <div class="drawer-content">
                     <template lwc:if={showPolicyContent}>
-                        <!-- Main Content Area with Sidebar -->
                         <div class="drawer-body">
-                            <!-- Left Column: Main Content -->
                             <div class="drawer-main-column">
-                                <!-- Stage Continuity Path -->
                                 <div class="drawer-section">
                                     <c-ri-_-stage-continuity-path policy-id={policyId}></c-ri-_-stage-continuity-path>
                                 </div>
-
-                                <!-- Tabbed Content -->
                                 <div class="drawer-section">
                                     <c-ri-_-policy-tabs record-id={policyId}></c-ri-_-policy-tabs>
                                 </div>
                             </div>
 
-                            <!-- Right Column: Sidebar -->
                             <div class="drawer-sidebar-column">
                                 <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
                                 
-                                <!-- Follow Up Section - Only for Remarket policies -->
-                                <template lwc:if={isRemarketPolicy}>
+                                <!-- Follow Up Section — only when viewing a remarket policy (not cancelled-no-remarket) -->
+                                <template lwc:if={showFollowUpSection}>
                                     <div class="accordion-section">
                                         <div class="section-header" onclick={handleToggleFollowUp}>
                                             <div class="section-header-left">
@@ -73,7 +89,7 @@
                     </template>
                     <template lwc:elseif={showEmptyState}>
                         <div class="drawer-empty-state">
-                            <p>No superseded policy available</p>
+                            <p>No policy details available</p>
                         </div>
                     </template>
                 </div>

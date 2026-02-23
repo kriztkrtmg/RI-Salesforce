@@ -21,7 +21,18 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     _policyId;
 
     @api hasNoAccess = false;
-    @api errorType = ''; // '403', '404', '500' or empty for default
+    @api errorType = '';
+
+    /**
+     * Drawer viewing context set by the parent table:
+     *   'cancelled-no-remarket' — viewing the cancelled policy itself (no remarket shell)
+     *   'remarket'              — viewing the remarket shell policy (superseded_by record)
+     *   ''                      — default / legacy behavior
+     */
+    @api drawerContext = '';
+
+    /** Original cancelled policy number shown in the remarket banner */
+    @api originalPolicyName = '';
 
     @track isOpen = false;
     @track recordTypeName;
@@ -29,8 +40,29 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     @track accessDeniedFromWire = false;
     @track wireErrorType = '';
 
+    get isCancelledNoRemarket() {
+        return this.drawerContext === 'cancelled-no-remarket';
+    }
+
+    get isViewingRemarketPolicy() {
+        return this.drawerContext === 'remarket';
+    }
+
+    get showCancelledBanner() {
+        return this.isCancelledNoRemarket && !this.showAccessRestricted;
+    }
+
+    get showRemarketBanner() {
+        return this.isViewingRemarketPolicy && !this.showAccessRestricted;
+    }
+
+    get remarketBannerMessage() {
+        return this.originalPolicyName
+            ? `Viewing Remarket Policy for Cancelled Policy ${this.originalPolicyName}`
+            : 'Viewing Remarket Policy for Cancelled Policy';
+    }
+
     get showAccessRestricted() {
-        // Show access restricted if explicitly set OR if wire call detected access denied
         if (this.hasNoAccess === true || this.hasNoAccess === 'true') {
             return true;
         }
@@ -38,7 +70,6 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     }
 
     get effectiveErrorType() {
-        // Use the passed errorType or the one detected from wire error
         return this.errorType || this.wireErrorType || '403';
     }
 
@@ -52,6 +83,10 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
 
     get showFollowUpContent() {
         return !this.followUpCollapsed;
+    }
+
+    get showFollowUpSection() {
+        return this.isRemarketPolicy && !this.isCancelledNoRemarket;
     }
 
     get showEmptyState() {
@@ -107,6 +142,8 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
         this._policyId = null;
         this.accessDeniedFromWire = false;
         this.wireErrorType = '';
+        this.drawerContext = '';
+        this.originalPolicyName = '';
         this.dispatchEvent(new CustomEvent('close'));
     }
 
