@@ -328,11 +328,15 @@ export default class Ri_StageContinuityPath extends LightningElement {
             fields[STATUS_FIELD.fieldApiName] = this.selectedStage;
 
             await updateRecord({ fields });
+
             this.showToast('Success', MESSAGES.STAGE_UPDATE_SUCCESS, 'success');
-            await Promise.all([
-                refreshApex(this.wiredPolicyResult),
-                refreshApex(this.wiredDaysInStageResult)
-            ]);
+            
+            //stop spinner before reloading
+            this.isLoading = false;
+
+            //reload immediately after successful update
+            setTimeout(() => window.location.reload(), 300); // small delay so toast renders
+            
         } catch (error) {
             this.handleError(error);
             this.resetState();
