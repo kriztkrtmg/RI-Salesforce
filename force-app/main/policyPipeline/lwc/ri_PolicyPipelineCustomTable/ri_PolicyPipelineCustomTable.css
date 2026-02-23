@@ -441,7 +441,7 @@
     color: #B91C1C !important;
 }
 
-.status-days span[data-status="Recently Sold"] {
+.status-days span[data-status="New"] {
     color: #0A5E0E !important;
 }
 
@@ -496,10 +496,10 @@
 }
 
 /* Recently Sold (New) - matches Written (Sold) from renewal */
-.stage-badge[data-status="Recently Sold"] {
+.stage-badge[data-status="New"] {
     background: #D4FAD4 !important;
 }
-.stage-label[data-status="Recently Sold"] {
+.stage-label[data-status="New"] {
     color: #0A5E0E !important;
 }
 

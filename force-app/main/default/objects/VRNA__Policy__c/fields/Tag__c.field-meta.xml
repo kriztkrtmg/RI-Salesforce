@@ -3,7 +3,7 @@
     <fullName>Tag__c</fullName>
     <description>Returns a tag based on key engagement conditions:
 
-1. Recently Sold: Written policies with Status = 'New', EffectiveDate within last 30 days, ABT = 'New Business'
+1. New: Written policies with Status = 'New', EffectiveDate within last 30 days, ABT = 'New Business'
 2. Win-back: VRNA__Status__c = "Not Written (Not Sold)" and VRNA__Next_X_Date__c is not blank, falls on today or within the next 7 days, policies with a superseding shell are excluded
 3. Follow-up: When a policy has a Follow_Up_Task_Id__c, has an active status, and the Follow_Up_Task_Due_Date__c is in the future or today
 4. Late: Policy with Follow_Up_Task_Id__c and Follow_Up_Task_Due_Date__c earlier than today (overdue)
@@ -14,7 +14,7 @@
 The conditions are prioritized in the above order. If none match, the field returns a blank value.
     </description>
     <externalId>false</externalId>
-    <formula>/* Check Recently Sold condition first */
+    <formula>/* Check New condition first */
 IF(
     AND(
         OR(
@@ -28,7 +28,7 @@ IF(
         VRNA__Effective_Date__c &gt;= (TODAY() - 30),
         CCV_Policy__c = false
     ),
-    &quot;Recently Sold&quot;,
+    &quot;New&quot;,
     
     /* Check Win-back condition */
     IF(
