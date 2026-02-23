@@ -595,13 +595,10 @@ export default class Ri_customCancellationTable extends LightningElement {
         const policy = this.policies.find(p => p.Id === policyId);
         
         if (policy && policy.VRNA__Superseded_By__c) {
-            // Open drawer with superseded policy ID - drawer will detect access errors
             this.supersededPolicyId = policy.VRNA__Superseded_By__c;
         } else {
-            // If no superseded policy, dispatch the event as before
-            this.dispatchEvent(new CustomEvent('actionclick', {
-                detail: { policyId }
-            }));
+            // No remarket shell — open the cancelled policy itself in the drawer
+            this.supersededPolicyId = policyId;
         }
     }
 
