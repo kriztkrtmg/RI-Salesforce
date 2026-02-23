@@ -424,6 +424,62 @@ private class RI_ActivityTimelineController_TEST {
     }
 
     /**
+     * @description Test that getActivities includes activities from 2 levels of prior expired policies
+     */
+    @IsTest
+    static void testGetActivitiesWithTwoPriorExpiredPolicies() {
+        User testUser = getTestUser();
+
+        System.runAs(testUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+
+            // Level 2 prior expired policy (oldest)
+            VRNA__Policy__c level2Policy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+            level2Policy.VRNA__Effective_Date__c = Date.today().addDays(-395);
+            level2Policy.VRNA__Expiration_Date__c = Date.today().addDays(-30);
+            insert level2Policy;
+
+            // Level 1 prior expired policy, linked to level 2
+            VRNA__Policy__c level1Policy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+            level1Policy.VRNA__Effective_Date__c = Date.today().addDays(-30);
+            level1Policy.VRNA__Expiration_Date__c = Date.today().addDays(335);
+            level1Policy.VRNA__Prior_Expired_Policy__c = level2Policy.Id;
+            insert level1Policy;
+
+            // Current policy, linked to level 1
+            VRNA__Policy__c currentPolicy = [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE VRNA__Prior_Expired_Policy__c = NULL AND Id != :level1Policy.Id AND Id != :level2Policy.Id
+                LIMIT 1
+            ];
+            currentPolicy.VRNA__Prior_Expired_Policy__c = level1Policy.Id;
+            update currentPolicy;
+
+            // Create one task per prior policy to verify both levels are included
+            insert RI_TestUtility.createTask(level1Policy.Id);
+            insert RI_TestUtility.createTask(level2Policy.Id);
+
+            Test.startTest();
+            List<RI_ActivityWrapper> activities = RI_ActivityTimelineController.getActivities(currentPolicy.Id);
+            Test.stopTest();
+
+            // Count tasks from prior policies
+            Integer priorTaskCount = 0;
+            for (RI_ActivityWrapper activity : activities) {
+                if (
+                    activity.activityType == 'Task' &&
+                    (activity.relatedToId == level1Policy.Id ||
+                    activity.relatedToId == level2Policy.Id)
+                ) {
+                    priorTaskCount++;
+                }
+            }
+            System.assertEquals(2, priorTaskCount, 'Should include tasks from both prior expired policies');
+        }
+    }
+
+    /**
      * @description Test method for handling invalid record ID
      */
     @IsTest

@@ -64,7 +64,9 @@ public with sharing class RI_ActivityWrapper {
         this.type = t.Type;
         this.status = t.Status;
         this.priority = t.Priority;
-        this.relatedToName = priorPolicies != null ? priorPolicies.get(t.WhatId).Name : 'Self';
+        this.relatedToName = (priorPolicies != null && priorPolicies.containsKey(t.WhatId))
+            ? priorPolicies.get(t.WhatId).Name
+            : 'Self';
         this.relatedToId = t.WhatId;
         this.assignedTo = t.Owner.Name;
         this.assignedToId = t.OwnerId;
@@ -84,7 +86,9 @@ public with sharing class RI_ActivityWrapper {
         this.type = e.Type;
         this.status = e.EndDateTime > System.now() ? 'Upcoming' : 'Completed';
         this.priority = 'Medium';
-        this.relatedToName = priorPolicies != null ? priorPolicies.get(e.WhatId).Name : 'Self';
+        this.relatedToName = (priorPolicies != null && priorPolicies.containsKey(e.WhatId))
+            ? priorPolicies.get(e.WhatId).Name
+            : 'Self';
         this.relatedToId = e.WhatId;
         this.docLink = e.Document_E_O_Checked__c && e.Type == 'E&O Notes' ? e.Document_Download_URL__c : null;
         this.assignedTo = e.Owner.Name;
@@ -104,7 +108,9 @@ public with sharing class RI_ActivityWrapper {
         this.createdDate = e.MessageDate;
         this.type = 'Email';
         this.priority = 'Medium';
-        this.relatedToName = priorPolicies != null ? priorPolicies.get(e.RelatedToId).Name : 'Self';
+        this.relatedToName = (priorPolicies != null && priorPolicies.containsKey(e.RelatedToId))
+            ? priorPolicies.get(e.RelatedToId).Name
+            : 'Self';
         this.relatedToId = e.RelatedToId;
         this.fromName = e.FromName;
         this.toName = e.ToAddress;
@@ -125,7 +131,9 @@ public with sharing class RI_ActivityWrapper {
         this.createdDate = n.CreatedDate;
         this.type = 'E&O';
         this.priority = n.Priority__c;
-        this.relatedToName = priorPolicies != null ? priorPolicies.get(n.Policy__c).Name : 'Self';
+        this.relatedToName = (priorPolicies != null && priorPolicies.containsKey(n.Policy__c))
+            ? priorPolicies.get(n.Policy__c).Name
+            : 'Self';
         this.relatedToId = n.Policy__c;
         this.assignedTo = n.Owner.Name;
         this.assignedToId = n.OwnerId;
@@ -165,7 +173,9 @@ public with sharing class RI_ActivityWrapper {
         this.type = 'PolicyChange';
         this.status = cre.VRNA__Status__c;
         this.endorsementEffectiveDate = cre.VRNA__Endorsement_Effective_Date__c;
-        this.relatedToName = priorPolicies != null ? priorPolicies.get(cre.VRNA__Policy__c)?.Name : 'Self';
+        this.relatedToName = (priorPolicies != null && priorPolicies.containsKey(cre.VRNA__Policy__c))
+            ? priorPolicies.get(cre.VRNA__Policy__c).Name
+            : 'Self';
         this.relatedToId = cre.VRNA__Policy__c;
         this.assignedTo = cre.CreatedBy.Name;
         this.assignedToId = cre.CreatedById;

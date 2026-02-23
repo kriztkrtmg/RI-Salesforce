@@ -12,7 +12,7 @@ const TYPE_ICONS = {
     Call: 'standard:call',
     Note: 'standard:note',
     Quote: 'standard:quotes',
-    PolicyChange: 'standard:endorsement'
+    PolicyChange: 'custom:custom56'
 };
 const PAGE_SIZE = 5;
 
