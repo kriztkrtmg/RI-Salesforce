@@ -1,0 +1,161 @@
+<template>
+    <div class="asset-related-list-container">
+
+        <!-- Header -->
+        <div class="list-header">
+            <div class="header-left">
+                <lightning-icon icon-name="standard:asset_object" size="small" class="header-icon"></lightning-icon>
+                <h2 class="header-title">Assets</h2>
+            </div>
+            <div class="header-right">
+                <button class="manage-btn" onclick={handleManageAssets} title="Assets can only be managed from the Account page.">
+                    <lightning-icon icon-name="utility:new_window" size="xx-small" class="manage-btn-icon"></lightning-icon>
+                    <span>Manage on Account</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Helper text -->
+        <div class="helper-text">
+            <lightning-icon icon-name="utility:info" size="xx-small" class="info-icon" alternative-text="Info"></lightning-icon>
+            <span>Assets are read-only in this view. To add, edit, or delete assets, go to the Account page.</span>
+        </div>
+
+        <!-- Loading -->
+        <template lwc:if={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Loading assets" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Error -->
+        <template lwc:if={error}>
+            <div class="error-banner">
+                <lightning-icon icon-name="utility:error" size="x-small" variant="error" alternative-text="Error"></lightning-icon>
+                <span class="error-text">{error}</span>
+            </div>
+        </template>
+
+        <!-- Content -->
+        <template lwc:if={hasAnyAssets}>
+
+            <!-- Drivers Section -->
+            <template lwc:if={hasDrivers}>
+                <div class="asset-section">
+                    <div class="section-header" onclick={handleToggleDrivers}>
+                        <div class="section-header-left">
+                            <lightning-button-icon
+                                icon-name={driversChevron}
+                                variant="bare"
+                                alternative-text="Toggle drivers"
+                                class="chevron-icon">
+                            </lightning-button-icon>
+                            <lightning-icon icon-name="standard:person_name" size="x-small" class="section-icon"></lightning-icon>
+                            <h3 class="section-title">Drivers</h3>
+                            <span class="badge">{driverCount}</span>
+                        </div>
+                    </div>
+                    <template lwc:if={showDriversContent}>
+                        <div class="section-body">
+                            <div class="datatable-scroll-container">
+                                <lightning-datatable
+                                    key-field="assetId"
+                                    data={drivers}
+                                    columns={driverColumns}
+                                    hide-checkbox-column
+                                    resize-column-disabled
+                                    enable-infinite-loading={enableDriversInfiniteLoading}
+                                    onloadmore={handleLoadMoreDrivers}>
+                                </lightning-datatable>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Vehicles Section -->
+            <template lwc:if={hasVehicles}>
+                <div class="asset-section">
+                    <div class="section-header" onclick={handleToggleVehicles}>
+                        <div class="section-header-left">
+                            <lightning-button-icon
+                                icon-name={vehiclesChevron}
+                                variant="bare"
+                                alternative-text="Toggle vehicles"
+                                class="chevron-icon">
+                            </lightning-button-icon>
+                            <lightning-icon icon-name="standard:work_order" size="x-small" class="section-icon"></lightning-icon>
+                            <h3 class="section-title">Vehicles</h3>
+                            <span class="badge">{vehicleCount}</span>
+                        </div>
+                    </div>
+                    <template lwc:if={showVehiclesContent}>
+                        <div class="section-body">
+                            <div class="datatable-scroll-container">
+                                <lightning-datatable
+                                    key-field="assetId"
+                                    data={vehicles}
+                                    columns={vehicleColumns}
+                                    hide-checkbox-column
+                                    resize-column-disabled
+                                    enable-infinite-loading={enableVehiclesInfiniteLoading}
+                                    onloadmore={handleLoadMoreVehicles}>
+                                </lightning-datatable>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Properties Section -->
+            <template lwc:if={hasProperties}>
+                <div class="asset-section">
+                    <div class="section-header" onclick={handleToggleProperties}>
+                        <div class="section-header-left">
+                            <lightning-button-icon
+                                icon-name={propertiesChevron}
+                                variant="bare"
+                                alternative-text="Toggle properties"
+                                class="chevron-icon">
+                            </lightning-button-icon>
+                            <lightning-icon icon-name="standard:home" size="x-small" class="section-icon"></lightning-icon>
+                            <h3 class="section-title">Properties</h3>
+                            <span class="badge">{propertyCount}</span>
+                        </div>
+                    </div>
+                    <template lwc:if={showPropertiesContent}>
+                        <div class="section-body">
+                            <div class="datatable-scroll-container">
+                                <lightning-datatable
+                                    key-field="assetId"
+                                    data={properties}
+                                    columns={propertyColumns}
+                                    hide-checkbox-column
+                                    resize-column-disabled
+                                    enable-infinite-loading={enablePropertiesInfiniteLoading}
+                                    onloadmore={handleLoadMoreProperties}>
+                                </lightning-datatable>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+        </template>
+
+        <!-- Empty State -->
+        <template lwc:elseif={isLoaded}>
+            <template lwc:if={hasNoError}>
+                <div class="empty-state">
+                    <lightning-icon icon-name="utility:asset_object" size="large" class="empty-icon"></lightning-icon>
+                    <p class="empty-title">No Assets Found</p>
+                    <p class="empty-description">There are no properties, vehicles, or drivers linked to this account.</p>
+                    <button class="manage-account-btn" onclick={handleManageAssets}>
+                        Go to Account
+                    </button>
+                </div>
+            </template>
+        </template>
+
+    </div>
+</template>

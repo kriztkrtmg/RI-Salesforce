@@ -76,6 +76,11 @@
                 <c-ri-_-linked-contacts-summary record-id={recordId}></c-ri-_-linked-contacts-summary>
             </template>
 
+            <!-- Assets Tab (read-only) -->
+            <template if:true={isAssetsActive}>
+                <c-ri-_-asset-related-list record-id={recordId}></c-ri-_-asset-related-list>
+            </template>
+
             <!-- Documents Tab -->
             <template if:true={isDocumentsActive}>
                 <c-ri-_document-manager record-id={recordId} object-api-name="VRNA__Policy__c"></c-ri-_document-manager>

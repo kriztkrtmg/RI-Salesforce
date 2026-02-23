@@ -116,7 +116,8 @@
 /* Target the LWC host elements */
 .tabs-content c-ri-_-activity-timeline,
 .tabs-content c-ri-_quick-proposal,
-.tabs-content c-ri-_document-manager {
+.tabs-content c-ri-_document-manager,
+.tabs-content c-ri-_-asset-related-list {
     display: block;
     width: 100%;
     margin-bottom: 150px;

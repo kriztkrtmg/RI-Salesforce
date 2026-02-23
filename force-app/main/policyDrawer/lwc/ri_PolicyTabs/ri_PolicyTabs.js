@@ -61,6 +61,7 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
         baseTabs.push({ id: 'activities', label: 'Activities' });
         baseTabs.push({ id: 'quotesProposals', label: 'Quotes and Proposals' });
         baseTabs.push({ id: 'contacts', label: 'Contacts' });
+        baseTabs.push({ id: 'assets', label: 'Assets' });
         baseTabs.push({ id: 'documents', label: 'Documents' });
         baseTabs.push({ id: 'coa', label: 'Go to Policy' });
 
@@ -115,6 +116,10 @@ export default class Ri_PolicyTabs extends NavigationMixin(LightningElement) {
 
     get isContactsActive() {
         return this.activeTab === 'contacts';
+    }
+
+    get isAssetsActive() {
+        return this.activeTab === 'assets';
     }
 
     get isDocumentsActive() {
