@@ -103,7 +103,6 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
     }
 
     handleCompleteSubmission() {
-        console.log('Complete Submission button clicked');
         // This is called from ri_DocumentManager's Complete Submission button
         this.handleSaveAndContinue();
     }
@@ -116,16 +115,12 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
     async handleSaveAndContinue() {
         try {
 
-            console.log('handleSaveAndContinue called');
             // Validate documents first
             const documentManager = this.template.querySelector('c-ri_document-manager');
-            console.log('documentManager', documentManager);
             if (documentManager && typeof documentManager.validateDocuments === 'function') {
                 const validation = documentManager.validateDocuments();
-                console.log('validation result', validation);
 
                 if (!validation.isValid) {
-                    console.log('validation failed', validation.message);
                     // Show error banner only, no toast
                     this.dispatchEvent(new CustomEvent('showerror', {
                         bubbles: true,
@@ -135,8 +130,6 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                     return;
                 }
             }
-
-            console.log('Passed validation');
 
             // Agency billing: move policy to Pending and direct agent to Policy page for binding consent
             if (this.isAgencyBilling) {
@@ -175,8 +168,6 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                 }
                 return;
             }
-
-            console.log('Calling handleDocumentsComplete');
 
             // Proceed with completion logic
             await this.handleDocumentsComplete();
