@@ -325,11 +325,9 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
     }
 
     handleApplyFilters() {
-        // Validate date ranges
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (this.localFilters.addedDateFromFilter && this.localFilters.addedDateToFilter) {
-            const fromDate = new Date(this.localFilters.addedDateFromFilter);
-            const toDate = new Date(this.localFilters.addedDateToFilter);
-            if (fromDate > toDate) {
+            if (this.localFilters.addedDateFromFilter > this.localFilters.addedDateToFilter) {
                 this.dispatchEvent(new CustomEvent('error', {
                     detail: {
                         message: 'From date cannot be greater than To date'
@@ -340,9 +338,7 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
         }
 
         if (this.localFilters.expirationDateFromFilter && this.localFilters.expirationDateToFilter) {
-            const fromDate = new Date(this.localFilters.expirationDateFromFilter);
-            const toDate = new Date(this.localFilters.expirationDateToFilter);
-            if (fromDate > toDate) {
+            if (this.localFilters.expirationDateFromFilter > this.localFilters.expirationDateToFilter) {
                 this.dispatchEvent(new CustomEvent('error', {
                     detail: {
                         message: 'Expiration From date cannot be greater than To date'
@@ -353,9 +349,7 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
         }
 
         if (this.localFilters.effectiveDateFromFilter && this.localFilters.effectiveDateToFilter) {
-            const fromDate = new Date(this.localFilters.effectiveDateFromFilter);
-            const toDate = new Date(this.localFilters.effectiveDateToFilter);
-            if (fromDate > toDate) {
+            if (this.localFilters.effectiveDateFromFilter > this.localFilters.effectiveDateToFilter) {
                 this.dispatchEvent(new CustomEvent('error', {
                     detail: {
                         message: 'Effective From date cannot be greater than To date'

@@ -7,7 +7,8 @@
 **/
 export const tagColors = {
 	"Not Started": "#e0f7fa",
-	"In Progress": "#a1d2fa", 
+	"In Progress": "#a1d2fa",
+	"Remarket Policy": "#FEF3C7",
 	"Saved": "#a8e8d4",
 	"Lost": "#f8bbd0"
 };
@@ -45,30 +46,36 @@ export const termColors = {
 	"Renewal - First 90 days": "#fff3e0"
 };
 
-// Status colors using exact same stageColors from renewal pipeline
+// Status colors matching renewal pipeline's statusColorMap
 export const statusColors = {
-	'Pre-Qualification': { bg: '#e0f7fa', text: '#00796b' },
-	'Renewal Prep': { bg: '#e0f7fa', text: '#00796b' },
-	'Quoting': { bg: '#e6f7b2', text: '#7a9a01' },
-	'Proposal': { bg: '#c8f7c5', text: '#218c5a' },
-	'Pending': { bg: '#d0f5e8', text: '#218c5a' },
-	'Expired': { bg: '#5f5f5f', text: '#f5f5f5' },
-	'Cancelled': { bg: '#f8bbd0', text: '#b71c5a' },
-	'Not Written (Not Sold)': { bg: '#f8bbd0', text: '#b71c5a' },
-	'Flat Cancelled': { bg: '#f8bbd0', text: '#b71c5a' },
-	'Pending Cancellation': { bg: '#ffe0ec', text: '#b71c5a' },
-	'Non-Renewed': { bg: '#ffe0ec', text: '#b71c5a' },
-	'New': { bg: '#d0f5e8', text: '#218c5a' },
-	'Policy Review': { bg: '#a1d2fa', text: '#0056b3' },
-	'Renewed': { bg: '#98d0dc', text: '#423838' },
-	'Lost': { bg: '#f8bbd0', text: '#b71c5a' }
+	'Pre-Qualification': { bg: '#DEF9F3', text: '#0B827C' },
+	'Renewal Prep': { bg: '#DEF9F3', text: '#0B827C' },
+	'Quoting': { bg: '#FCF2CF', text: '#914123' },
+	'Proposal': { bg: '#F6F2FB', text: '#7526E3' },
+	'Pending': { bg: '#FEF1ED', text: '#D83A00' },
+	'Expired': { bg: '#FEE2E2', text: '#991B1B' },
+	'Cancelled': { bg: '#FEE2E2', text: '#991B1B' },
+	'Not Written (Not Sold)': { bg: '#FFE5E5', text: '#B91C1C' },
+	'Flat Cancelled': { bg: '#edb09c', text: '#923c0a' },
+	'Pending Cancellation': { bg: '#FEE2E2', text: '#991B1B' },
+	'Non-Renewed': { bg: '#E6E9F0', text: '#191919' },
+	'New': { bg: '#D0F5E8', text: '#218C5A' },
+	'Policy Review': { bg: '#D4FAD4', text: '#0A5E0E' },
+	'Renewed': { bg: '#C8F4E8', text: '#006B54' },
+	'Renewal': { bg: '#C8F4E8', text: '#006B54' },
+	'Lost': { bg: '#D1412A', text: '#FFFFFF' },
+	'Written (Sold)': { bg: '#D4FAD4', text: '#0A5E0E' },
+	'Submission To Carrier': { bg: '#EAF5FE', text: '#107CAD' },
+	'Submission to Carrier(s)': { bg: '#EAF5FE', text: '#107CAD' },
+	'No Remarket Shell': { bg: '#E6E9F0', text: '#191919' }
 };
 
 // Standard filter colors with background and text combinations (using exact renewal pipeline hex codes)
 export const filterColors = {
 	tag: {
 		"Not Started": { bg: "#e0f7fa", text: "#00796b" },
-		"In Progress": { bg: "#a1d2fa", text: "#0056b3" }, 
+		"In Progress": { bg: "#a1d2fa", text: "#0056b3" },
+		"Remarket Policy": { bg: "#FEF3C7", text: "#92400E" },
 		"Saved": { bg: "#a8e8d4", text: "#218c5a" },
 		"Lost": { bg: "#f8bbd0", text: "#b71c5a" }
 	},
