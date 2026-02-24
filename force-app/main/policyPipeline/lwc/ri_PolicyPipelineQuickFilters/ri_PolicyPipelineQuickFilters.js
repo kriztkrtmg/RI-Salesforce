@@ -601,12 +601,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.addedDateFromFilter = value;
         
-        // Validate: From date should not be greater than To date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.addedDateToFilter) {
-            const fromDate = new Date(value);
-            const toDate = new Date(this.localFilters.addedDateToFilter);
-            
-            if (fromDate > toDate) {
+            if (value > this.localFilters.addedDateToFilter) {
                 this.addedDateFromError = 'From date cannot be greater than To date';
                 event.target.setCustomValidity(this.addedDateFromError);
             } else {
@@ -638,12 +635,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.addedDateToFilter = value;
         
-        // Validate: To date should not be less than From date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.addedDateFromFilter) {
-            const fromDate = new Date(this.localFilters.addedDateFromFilter);
-            const toDate = new Date(value);
-            
-            if (toDate < fromDate) {
+            if (value < this.localFilters.addedDateFromFilter) {
                 this.addedDateToError = 'To date cannot be less than From date';
                 event.target.setCustomValidity(this.addedDateToError);
             } else {
@@ -675,12 +669,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.expirationDateFromFilter = value;
         
-        // Validate: From date should not be greater than To date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.expirationDateToFilter) {
-            const fromDate = new Date(value);
-            const toDate = new Date(this.localFilters.expirationDateToFilter);
-            
-            if (fromDate > toDate) {
+            if (value > this.localFilters.expirationDateToFilter) {
                 this.expirationDateFromError = 'From date cannot be greater than To date';
                 event.target.setCustomValidity(this.expirationDateFromError);
             } else {
@@ -712,12 +703,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.expirationDateToFilter = value;
         
-        // Validate: To date should not be less than From date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.expirationDateFromFilter) {
-            const fromDate = new Date(this.localFilters.expirationDateFromFilter);
-            const toDate = new Date(value);
-            
-            if (toDate < fromDate) {
+            if (value < this.localFilters.expirationDateFromFilter) {
                 this.expirationDateToError = 'To date cannot be less than From date';
                 event.target.setCustomValidity(this.expirationDateToError);
             } else {
@@ -749,12 +737,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.effectiveDateFromFilter = value;
         
-        // Validate: From date should not be greater than To date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.effectiveDateToFilter) {
-            const fromDate = new Date(value);
-            const toDate = new Date(this.localFilters.effectiveDateToFilter);
-            
-            if (fromDate > toDate) {
+            if (value > this.localFilters.effectiveDateToFilter) {
                 this.effectiveDateFromError = 'From date cannot be greater than To date';
                 event.target.setCustomValidity(this.effectiveDateFromError);
             } else {
@@ -786,12 +771,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.effectiveDateToFilter = value;
         
-        // Validate: To date should not be less than From date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.effectiveDateFromFilter) {
-            const fromDate = new Date(this.localFilters.effectiveDateFromFilter);
-            const toDate = new Date(value);
-            
-            if (toDate < fromDate) {
+            if (value < this.localFilters.effectiveDateFromFilter) {
                 this.effectiveDateToError = 'To date cannot be less than From date';
                 event.target.setCustomValidity(this.effectiveDateToError);
             } else {

@@ -2,8 +2,8 @@
  * @description       : Service class for cancellation pipeline query operations
  * @author            : Sankalpa KC
  * @group             : Cancellation Pipeline
- * @last modified on  : 08-07-2025
- * @last modified by  : Sumee
+ * @last modified on  : 02-24-2026
+ * @last modified by  : Ranjan Koirala
  **/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
 public with sharing class RI_CancellationPipelineQueryService {
@@ -56,8 +56,7 @@ public with sharing class RI_CancellationPipelineQueryService {
             // Uses Cancellation_Status_Priority__c formula field (CASE statement on Status)
             // Secondary sort: Cancellation Date ASC
             // NULLS LAST pushes null values to the end of results
-            orderByClause =
-                'Cancellation_Status_Priority__c ASC NULLS LAST, ' + 'VRNA__Cancellation_Date__c ASC NULLS LAST';
+            orderByClause = 'Cancellation_Notice_Received_Date__c ASC NULLS LAST';
         } else {
             // User explicitly clicked a column header (including cancellation date) - sort purely by that field
             // Falls back to cancellation date as secondary sort field via utility
@@ -307,7 +306,9 @@ public with sharing class RI_CancellationPipelineQueryService {
 
         // Add all other filters
         queryBuilder.addAllFilters(params);
-        queryBuilder.conditions.add('Cancellation_Tag__c IN (\'Not Started\', \'In Progress\', \'Saved\', \'Lost\')');
+        queryBuilder.conditions.add(
+            'Cancellation_Tag__c IN (\'Not Started\', \'In Progress\', \'Remarket Policy\', \'Saved\', \'Lost\')'
+        );
 
         String query = queryBuilder.build();
         return Database.countQuery(query);

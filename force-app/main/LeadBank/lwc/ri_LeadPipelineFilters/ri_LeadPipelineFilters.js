@@ -217,20 +217,16 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
     }
 
     handleApplyFilters() {
-        // Validate date ranges
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (this.localFilters.effectiveDateFromFilter && this.localFilters.effectiveDateToFilter) {
-            const fromDate = new Date(this.localFilters.effectiveDateFromFilter);
-            const toDate = new Date(this.localFilters.effectiveDateToFilter);
-            if (fromDate > toDate) {
+            if (this.localFilters.effectiveDateFromFilter > this.localFilters.effectiveDateToFilter) {
                 this.errorMessage = 'Effective Date: From date cannot be greater than To date';
                 return;
             }
         }
 
         if (this.localFilters.addedDateFromFilter && this.localFilters.addedDateToFilter) {
-            const fromDate = new Date(this.localFilters.addedDateFromFilter);
-            const toDate = new Date(this.localFilters.addedDateToFilter);
-            if (fromDate > toDate) {
+            if (this.localFilters.addedDateFromFilter > this.localFilters.addedDateToFilter) {
                 this.errorMessage = 'Added Date: From date cannot be greater than To date';
                 return;
             }
