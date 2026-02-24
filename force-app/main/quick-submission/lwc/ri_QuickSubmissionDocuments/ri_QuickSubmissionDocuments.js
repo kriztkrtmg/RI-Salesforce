@@ -1,14 +1,20 @@
 import { LightningElement, api, track } from 'lwc';
 import { updateRecord } from 'lightning/uiRecordApi';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import BINDING_CONSENT_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.Binding_Consent_Provided__c';
+
 export default class RiQuickSubmissionDocuments extends LightningElement {
     @api account;
     @api policy;
     @api isInModal = false;
+    @api hasBillingRecord = false; // Passed from parent to indicate if billing exists
 
     isProposalCreated = false;
     @track isSubmitting = false;
+    
+    // Binding Consent Modal
+    @track showConsentModal = false;
+    @track consentConfirmed = false; // Track if user clicked "I Agree"
 
     async handleDocumentsComplete() {
         try {
@@ -69,6 +75,11 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                 'VRNA__Billing_Company__c': this.policy.VRNA__Billing_Company__c
             };
             
+            // Add binding consent if user confirmed
+            if (this.consentConfirmed) {
+                fields[BINDING_CONSENT_PROVIDED_FIELD.fieldApiName] = true;
+            }
+            
             await updateRecord({ fields });
 
             // Return only the status change, parent will update its policy object
@@ -86,6 +97,9 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             };
 
             await updateRecord({ fields: fallbackFields });
+            
+            // Reset consent flag so user has to confirm again on next attempt
+            this.consentConfirmed = false;
             
             // Return status as Pending with the error message to show to user
             return { 
@@ -107,19 +121,16 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
         this.handleSaveAndContinue();
     }
 
-    // Check if Agency Billing
-    get isAgencyBilling() {
+    // Check if binding consent is required (Agency)
+    get requiresBindingConsent() {
         return this.policy?.VRNA__Billing_Type__c === 'Agency';
-    }
-
+    }   
     async handleSaveAndContinue() {
         try {
-
             // Validate documents first
             const documentManager = this.template.querySelector('c-ri_document-manager');
             if (documentManager && typeof documentManager.validateDocuments === 'function') {
                 const validation = documentManager.validateDocuments();
-
                 if (!validation.isValid) {
                     // Show error banner only, no toast
                     this.dispatchEvent(new CustomEvent('showerror', {
@@ -131,41 +142,10 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                 }
             }
 
-            // Agency billing: move policy to Pending and direct agent to Policy page for binding consent
-            if (this.isAgencyBilling) {
-                const pendingMessage = 'Agency billing policies must be finalized from the Policy page after binding consent is captured.';
-                this.isSubmitting = true;
-                try {
-                    await updateRecord({
-                        fields: {
-                            Id: this.policy.Id,
-                            [STATUS_FIELD.fieldApiName]: 'Pending',
-                            'VRNA__Billing_Company__c': this.policy.VRNA__Billing_Company__c
-                        }
-                    });
-                    this.dispatchEvent(
-                        new CustomEvent('documentscomplete', {
-                            detail: {
-                                success: true,
-                                message: pendingMessage,
-                                statusUpdate: { status: 'Pending' },
-                                isPending: true
-                            }
-                        })
-                    );
-                } catch (err) {
-                    console.error('Failed to move Agency policy to Pending:', err);
-                    this.dispatchEvent(new CustomEvent('showerror', {
-                        bubbles: true,
-                        composed: true,
-                        detail: {
-                            title: 'Error',
-                            message: this.extractErrorMessage(err) || 'Failed to update policy status.'
-                        }
-                    }));
-                } finally {
-                    this.isSubmitting = false;
-                }
+            // Check if binding consent is required and not yet confirmed
+            if (this.requiresBindingConsent && !this.consentConfirmed) {
+                // Show consent modal before proceeding
+                this.showConsentModal = true;
                 return;
             }
 
@@ -234,5 +214,21 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
 
         // Last fallback
         return 'An unknown error occurred';
+    }
+
+    // Binding Consent Modal Handlers
+    handleConsentConfirmed(event) {
+        // User confirmed consent, set flag and proceed with save
+        this.consentConfirmed = true;
+        this.showConsentModal = false;
+        // Call handleSaveAndContinue again - this time it will proceed since consentConfirmed is true
+        this.handleSaveAndContinue();
+    }
+
+    handleConsentCancelled() {
+        // User cancelled consent, close modal and don't proceed
+        this.consentConfirmed = false;
+        this.showConsentModal = false;
+        this.isSubmitting = false;
     }
 }

@@ -54,8 +54,12 @@ export default class RiRenewPolicy extends LightningElement {
     @track billingCompanyName = ''; // Store Billing Company name for display
     @track selectedNaicsData = null; // Store selected NAICS data
     @track existingNaicsData = null; // Store existing NAICS data from account
-
+    
+    // Binding Consent Modal
+    @track showConsentModal = false;
+    @track pendingSaveData = null; // Store save data while waiting for consent
     @track policyHasBilling = false; // Track if policy has billing record
+    @track consentConfirmed = false; // Track if user clicked "I Agree"
     
     // Wire to get policy record updates (for agency code, UW contact, billing company, and billed via broker changes from ri_AgencyCodeInput)
     @wire(getRecord, { 
@@ -770,8 +774,8 @@ export default class RiRenewPolicy extends LightningElement {
         }, 100);
     }
 
-    // Check if Agency Billing
-    get isAgencyBilling() {
+    // Check if binding consent is required (Agency +  billing record exists)
+    get requiresBindingConsent() {
         return this.formData.billingType === 'Agency';
     }
 
@@ -796,6 +800,13 @@ export default class RiRenewPolicy extends LightningElement {
             return;
         }
 
+        // Check if binding consent is required and not yet confirmed
+        if (this.requiresBindingConsent && !this.consentConfirmed) {
+            // Store the save request and show consent modal
+            this.showConsentModal = true;
+            return;
+        }
+
         this.isSaving = true;
 
         try {
@@ -806,10 +817,6 @@ export default class RiRenewPolicy extends LightningElement {
             if (this.showAgencyBillingWarning) {
                 finalStatus = 'Pending';
                 statusMessage = 'Policy moved to Pending status due to Agency billing with Annual frequency. Billing must be completed before moving to Written (Sold).';
-            } else if (this.isAgencyBilling) {
-                // Agency (non-Annual or Annual with billing): save as Pending; agent must finalize from Policy page
-                finalStatus = 'Pending';
-                statusMessage = 'Agency billing policies must be finalized from the Policy page after binding consent is captured.';
             }
 
             // Prepare the data for the Apex method as a Map
@@ -836,6 +843,9 @@ export default class RiRenewPolicy extends LightningElement {
                 agencyCode: this.formData.agencyCode || '',
                 uwContactId: this.formData.uwContactId || '',
                 billedViaBroker: this.formData.billedViaBroker || false,
+
+                // Binding Consent (set when user clicked "I Agree" in consent modal)
+                bindingConsentProvided: this.consentConfirmed,
 
                 // Status
                 status: finalStatus
@@ -864,6 +874,8 @@ export default class RiRenewPolicy extends LightningElement {
             } else {
                 this.submitError = 'Failed to update policy. Please try again.';
                 console.error('Save failed: No result returned');
+                // Reset consent flag so user has to confirm again on next attempt
+                this.consentConfirmed = false;
                 // Scroll to the error element
                 this.scrollToSubmitError();
             }
@@ -880,6 +892,8 @@ export default class RiRenewPolicy extends LightningElement {
             }
 
             this.submitError = errorMessage;
+            // Reset consent flag so user has to confirm again on next attempt
+            this.consentConfirmed = false;
             // Scroll to the error element
             this.scrollToSubmitError();
         } finally {
@@ -980,5 +994,21 @@ export default class RiRenewPolicy extends LightningElement {
         if (this.errors.naicsCode) {
             delete this.errors.naicsCode;
         }
+    }
+
+    // Binding Consent Modal Handlers
+    handleConsentConfirmed(event) {
+        // User confirmed consent, set flag and proceed with save
+        this.consentConfirmed = true;
+        this.showConsentModal = false;
+        // Call handleSave again - this time it will proceed since consentConfirmed is true
+        this.handleSave();
+    }
+
+    handleConsentCancelled() {
+        // User cancelled consent, close modal and don't proceed
+        this.consentConfirmed = false;
+        this.showConsentModal = false;
+        this.isSaving = false;
     }
 }
