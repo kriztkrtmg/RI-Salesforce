@@ -101,7 +101,7 @@ private class RI_PolicyActionConfigController_TEST {
             // All 3 configs pass - admin user has the required permission
             Assert.areEqual(3, results.size(), 'Should return all 3 actions for admin with permission');
 
-            // Verify sort order and action names
+            // Verify sort order, action names, and primary/secondary flags
             Assert.areEqual('Start Quoting', results[0].actionName, 'First action should be Start Quoting');
             Assert.areEqual(
                 'handleStartQuoting',
@@ -109,6 +109,8 @@ private class RI_PolicyActionConfigController_TEST {
                 'First handler should be handleStartQuoting'
             );
             Assert.areEqual(1, results[0].sortOrder, 'First action sort order should be 1');
+            Assert.areEqual(true, results[0].isPrimary, 'Start Quoting should be primary');
+            Assert.areEqual(false, results[0].isSecondary, 'Start Quoting should not be secondary');
 
             Assert.areEqual('Send Intake Form', results[1].actionName, 'Second action should be Send Intake Form');
             Assert.areEqual(
@@ -117,6 +119,8 @@ private class RI_PolicyActionConfigController_TEST {
                 'Second handler should be handleSendIntakeForm'
             );
             Assert.areEqual(2, results[1].sortOrder, 'Second action sort order should be 2');
+            Assert.areEqual(false, results[1].isPrimary, 'Send Intake Form should not be primary');
+            Assert.areEqual(true, results[1].isSecondary, 'Send Intake Form should be secondary');
 
             Assert.areEqual('Change Record Type', results[2].actionName, 'Third action should be Change Record Type');
             Assert.areEqual(
@@ -125,6 +129,8 @@ private class RI_PolicyActionConfigController_TEST {
                 'Third handler should be handleChangeRecordType'
             );
             Assert.areEqual(3, results[2].sortOrder, 'Third action sort order should be 3');
+            Assert.areEqual(false, results[2].isPrimary, 'Change Record Type should not be primary');
+            Assert.areEqual(false, results[2].isSecondary, 'Change Record Type should not be secondary');
         }
     }
 
