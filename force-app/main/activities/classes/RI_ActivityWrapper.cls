@@ -49,6 +49,8 @@ public with sharing class RI_ActivityWrapper {
     public String term;
     @AuraEnabled
     public Date endorsementEffectiveDate;
+    @AuraEnabled
+    public Boolean appUpdated;
     /**
      * @description       : Constructor for the Task wrapper
      * @param t           : The Task object
@@ -166,13 +168,14 @@ public with sharing class RI_ActivityWrapper {
      */
     public RI_ActivityWrapper(VRNA__Change_Request_Endorsement__c cre, Map<Id, VRNA__Policy__c> priorPolicies) {
         this.id = cre.Id;
-        this.subject = (cre.VRNA__Type__c != null ? cre.VRNA__Type__c + ' ' : '') + 'Policy Change';
+        this.subject = 'Policy Change - ' + cre.Name + (cre.VRNA__Type__c != null ? ' - ' + cre.VRNA__Type__c : '');
         this.description = cre.VRNA__Description__c;
         this.activityType = 'PolicyChange';
         this.createdDate = cre.CreatedDate;
         this.type = 'PolicyChange';
         this.status = cre.VRNA__Status__c;
         this.endorsementEffectiveDate = cre.VRNA__Endorsement_Effective_Date__c;
+        this.appUpdated = cre.VRNA__Is_Pushed__c == true;
         this.relatedToName = (priorPolicies != null && priorPolicies.containsKey(cre.VRNA__Policy__c))
             ? priorPolicies.get(cre.VRNA__Policy__c).Name
             : 'Self';

@@ -258,7 +258,7 @@
                                                                 </a>
                                                             </div> -->
                                                             <div>
-                                                                <b>Assigned To:</b>
+                                                                <b>Uploaded By:</b>
                                                                 <a
                                                                     href={activity.assignedToLink}
                                                                     target="_blank"
@@ -267,7 +267,7 @@
                                                                 </a>
                                                             </div>
                                                             <div>
-                                                                <b>Description:</b>
+                                                                <b>Note:</b>
                                                                 &nbsp;{activity.description}
                                                             </div>
                                                             <template if:true={activity.docLink}>
@@ -362,16 +362,16 @@
                                                                 <b>Status:</b>
                                                                 &nbsp;{activity.status}
                                                             </div>
-                                                            <div>
-                                                                <b>Created:</b>
-                                                                &nbsp;{activity.CreatedDateFormatted}
-                                                            </div>
                                                             <template if:true={activity.sanitizedDescription}>
                                                                 <div>
                                                                     <b>Description:</b>
                                                                     &nbsp;{activity.sanitizedDescription}
                                                                 </div>
                                                             </template>
+                                                            <div>
+                                                                <b>App Updated:</b>
+                                                                &nbsp;{activity.appUpdatedDisplay}
+                                                            </div>
                                                         </template>
                                                     </div>
                                                 </template>

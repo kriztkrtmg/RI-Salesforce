@@ -330,6 +330,7 @@ public with sharing class RI_ActivityTimelineController {
             List<VRNA__Change_Request_Endorsement__c> endorsements = [
                 SELECT
                     Id,
+                    Name,
                     CreatedDate,
                     CreatedById,
                     CreatedBy.Name,
@@ -337,7 +338,8 @@ public with sharing class RI_ActivityTimelineController {
                     VRNA__Description__c,
                     VRNA__Endorsement_Effective_Date__c,
                     VRNA__Type__c,
-                    VRNA__Status__c
+                    VRNA__Status__c,
+                    VRNA__Is_Pushed__c
                 FROM VRNA__Change_Request_Endorsement__c
                 WHERE VRNA__Policy__c IN :policyIds
                 ORDER BY CreatedDate DESC

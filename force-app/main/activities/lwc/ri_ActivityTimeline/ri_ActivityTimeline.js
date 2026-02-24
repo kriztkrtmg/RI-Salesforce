@@ -317,6 +317,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             isQuote: activity.activityType === 'Quote',
             isPolicyChange: activity.activityType === 'PolicyChange',
             endorsementEffectiveDateFormatted: this.formatDate(activity.endorsementEffectiveDate),
+            appUpdatedDisplay: activity.activityType === 'PolicyChange' ? (activity.appUpdated ? 'Yes' : 'No') : '',
             formattedPremium: activity.premium != null ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(activity.premium) : '',
             open: this.expandedActivityIds.has(activity.id),
             chevronIcon: this.expandedActivityIds.has(activity.id) ? 'utility:chevrondown' : 'utility:chevronright',

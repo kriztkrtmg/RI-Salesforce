@@ -425,7 +425,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
     async handleCreateEvent(documentId, fileName, notes, documentTypeName) {
         const eventData = {
             whatId: this.recordId,
-            subject: (documentTypeName ? documentTypeName + ' - ' : '') + 'Document Uploaded - ' + fileName,
+            subject: (documentTypeName ? documentTypeName + ' - ' : '') + fileName,
             description: notes ? notes : 'Document Name: ' + fileName,
             documentId: documentId
         };
