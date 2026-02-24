@@ -3,9 +3,10 @@
  * @author Sumee
  * @date 2025-07-23
  */
-@isTest
+@SuppressWarnings('PMD.ApexUnitTestClassShouldHaveRunAs')
+@IsTest
 private class RI_ChangeRequestEndorsement_TEST {
-    @testSetup
+    @TestSetup
     static void setupTestData() {
         // Create minimal test data for reference
         Account testAccount = RI_TestUtility.createAccount('Test Account');
@@ -23,7 +24,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         insert testPolicy;
     }
 
-    @isTest
+    @IsTest
     static void testCollectAffectedPolicyIds() {
         // Test data setup
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
@@ -82,7 +83,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assertEquals(0, result4.size(), 'Should not collect null policy IDs');
     }
 
-    @isTest
+    @IsTest
     static void testProcessLatestPCHType() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -129,7 +130,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         );
     }
 
-    @isTest
+    @IsTest
     static void testProcessCancellationData() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -187,7 +188,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         );
     }
 
-    @isTest
+    @IsTest
     static void testProcessChangeRequestEndorsements() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -233,7 +234,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         );
     }
 
-    @isTest
+    @IsTest
     static void testBuildPolicyUpdateList() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -265,7 +266,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assertEquals(true, policyUpdate.Ever_Cancelled__c, 'Should have correct ever cancelled flag');
     }
 
-    @isTest
+    @IsTest
     static void testBuildPolicyUpdateData() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -319,7 +320,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         RI_ChangeRequestEndorsement.testMode = false;
     }
 
-    @isTest
+    @IsTest
     static void testBuildTriggerKey() {
         // Test trigger key building - this would normally be tested in integration tests
         // but we can test the logic by simulating different trigger contexts
@@ -330,7 +331,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assert(true, 'Trigger key building would be tested in integration tests');
     }
 
-    @isTest
+    @IsTest
     static void testEmptyInputs() {
         // Create PolicyUpdater instance
         RI_ChangeRequestEndorsement.PolicyUpdater updater = new RI_ChangeRequestEndorsement.PolicyUpdater();
@@ -347,7 +348,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assertEquals(0, emptyListResult.size(), 'Should return empty set for empty lists');
     }
 
-    @isTest
+    @IsTest
     static void testMultiplePolicies() {
         // Test with multiple policies
         List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c];
@@ -421,7 +422,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         );
     }
 
-    @isTest
+    @IsTest
     static void testUpdatePolicyLatestCancellationReasonWithEmptyInputs() {
         // Test the main method with empty inputs to cover early return
         RI_ChangeRequestEndorsement.handleAfterInsert(null);
@@ -431,7 +432,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assert(true, 'Should handle empty inputs gracefully');
     }
 
-    @isTest
+    @IsTest
     static void testUpdatePolicyLatestCancellationReasonWithNoAffectedPolicies() {
         // Test with records that have null policy IDs
         List<VRNA__Change_Request_Endorsement__c> recordsWithNullPolicy = new List<VRNA__Change_Request_Endorsement__c>{
@@ -450,7 +451,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assert(true, 'Should handle null policy IDs gracefully');
     }
 
-    @isTest
+    @IsTest
     static void testUpdatePolicyRecords() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -493,7 +494,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         }
     }
 
-    @isTest
+    @IsTest
     static void testUpdatePolicyRecordsWithEmptyList() {
         // Test updatePolicyRecords with empty data
         RI_ChangeRequestEndorsement.PolicyUpdateData emptyUpdateData = new RI_ChangeRequestEndorsement.PolicyUpdateData(
@@ -508,7 +509,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assert(true, 'Should handle empty update data gracefully');
     }
 
-    @isTest
+    @IsTest
     static void testQueryLatestChangeRequestEndorsements() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -544,7 +545,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assertEquals('Cancellation', result[0].VRNA__Type__c, 'Should return the pushed cancellation record');
     }
 
-    @isTest
+    @IsTest
     static void testQueryLatestChangeRequestEndorsementsWithNoResults() {
         // Create PolicyUpdater instance
         RI_ChangeRequestEndorsement.PolicyUpdater updater = new RI_ChangeRequestEndorsement.PolicyUpdater();
@@ -555,7 +556,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assertEquals(0, result.size(), 'Should return empty list for empty policy set');
     }
 
-    @isTest
+    @IsTest
     static void testBuildPolicyUpdateListWithNullValues() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -579,7 +580,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assertEquals(false, policyUpdate.Ever_Cancelled__c, 'Should have false ever cancelled flag');
     }
 
-    @isTest
+    @IsTest
     static void testProcessCancellationDataWithNonCancellationType() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -615,7 +616,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         );
     }
 
-    @isTest
+    @IsTest
     static void testProcessLatestPCHTypeWithExistingValue() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -648,7 +649,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         );
     }
 
-    @isTest
+    @IsTest
     static void testProcessCancellationDataWithExistingCancellation() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -688,7 +689,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         );
     }
 
-    @isTest
+    @IsTest
     static void testIntegrationWithTestModeDisabled() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -729,7 +730,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         }
     }
 
-    @isTest
+    @IsTest
     static void testTriggerHandlerMethods() {
         // Test the trigger handler methods
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
@@ -772,7 +773,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assertEquals(true, updatedPolicy.Ever_Cancelled__c, 'Should have updated ever cancelled flag');
     }
 
-    @isTest
+    @IsTest
     static void testUpdatePolicyRecordsWithException() {
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
@@ -801,7 +802,154 @@ private class RI_ChangeRequestEndorsement_TEST {
         }
     }
 
-    @isTest
+    @IsTest
+    static void testCancellationNoticeReceivedDateSetOnCancellationPCH() {
+        Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
+
+        VRNA__Change_Request_Endorsement__c creCancellation = new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = testPolicyId,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Cancellation_Reason__c = 'Non-Payment',
+            VRNA__Is_Pushed__c = true,
+            VRNA__Endorsement_Effective_Date__c = Date.today()
+        );
+
+        RI_ChangeRequestEndorsement.PolicyUpdateData updateData = new RI_ChangeRequestEndorsement.PolicyUpdateData(
+            new Set<Id>{ testPolicyId }
+        );
+
+        RI_ChangeRequestEndorsement.PolicyUpdater updater = new RI_ChangeRequestEndorsement.PolicyUpdater();
+
+        // Simulate a CreatedDate by using a real inserted record
+        insert creCancellation;
+        VRNA__Change_Request_Endorsement__c inserted = [
+            SELECT Id, VRNA__Policy__c, VRNA__Type__c, VRNA__Cancellation_Reason__c, CreatedDate
+            FROM VRNA__Change_Request_Endorsement__c
+            WHERE Id = :creCancellation.Id
+        ];
+
+        updater.processCancellationData(inserted, updateData);
+
+        System.assertEquals(
+            inserted.CreatedDate.date(),
+            updateData.policyToCancellationNoticeReceivedDate.get(testPolicyId),
+            'Cancellation PCH should populate Cancellation_Notice_Received_Date__c from CreatedDate'
+        );
+    }
+
+    @IsTest
+    static void testCancellationNoticeReceivedDateNotSetOnNonCancellationPCH() {
+        Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
+
+        RI_ChangeRequestEndorsement.PolicyUpdateData updateData = new RI_ChangeRequestEndorsement.PolicyUpdateData(
+            new Set<Id>{ testPolicyId }
+        );
+
+        RI_ChangeRequestEndorsement.PolicyUpdater updater = new RI_ChangeRequestEndorsement.PolicyUpdater();
+
+        VRNA__Change_Request_Endorsement__c creEndorsement = new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = testPolicyId,
+            VRNA__Type__c = 'Endorsement',
+            VRNA__Is_Pushed__c = true,
+            VRNA__Endorsement_Effective_Date__c = Date.today()
+        );
+        insert creEndorsement;
+
+        VRNA__Change_Request_Endorsement__c inserted = [
+            SELECT Id, VRNA__Policy__c, VRNA__Type__c, VRNA__Cancellation_Reason__c, CreatedDate
+            FROM VRNA__Change_Request_Endorsement__c
+            WHERE Id = :creEndorsement.Id
+        ];
+
+        updater.processCancellationData(inserted, updateData);
+
+        System.assertEquals(
+            null,
+            updateData.policyToCancellationNoticeReceivedDate.get(testPolicyId),
+            'Non-cancellation PCH should not populate Cancellation_Notice_Received_Date__c'
+        );
+    }
+
+    @IsTest
+    static void testCancellationNoticeReceivedDateIncludedInPolicyUpdate() {
+        Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
+        Date testDate = Date.today().addDays(-3);
+
+        RI_ChangeRequestEndorsement.PolicyUpdateData updateData = new RI_ChangeRequestEndorsement.PolicyUpdateData(
+            new Set<Id>{ testPolicyId }
+        );
+        updateData.policyToLatestCancellationReason.put(testPolicyId, 'Non-Payment');
+        updateData.policyToLatestPCHType.put(testPolicyId, 'Cancellation');
+        updateData.policyToEverCancelled.put(testPolicyId, true);
+        updateData.policyToCancellationNoticeReceivedDate.put(testPolicyId, testDate);
+
+        RI_ChangeRequestEndorsement.PolicyUpdater updater = new RI_ChangeRequestEndorsement.PolicyUpdater();
+        List<VRNA__Policy__c> policiesToUpdate = updater.buildPolicyUpdateList(updateData);
+
+        System.assertEquals(1, policiesToUpdate.size(), 'Should create one policy update record');
+        System.assertEquals(
+            testDate,
+            policiesToUpdate[0].Cancellation_Notice_Received_Date__c,
+            'Policy update should include Cancellation_Notice_Received_Date__c'
+        );
+    }
+
+    @IsTest
+    static void testCancellationNoticeReceivedDateNullWhenNoCancellation() {
+        Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
+
+        RI_ChangeRequestEndorsement.PolicyUpdateData updateData = new RI_ChangeRequestEndorsement.PolicyUpdateData(
+            new Set<Id>{ testPolicyId }
+        );
+        updateData.policyToLatestPCHType.put(testPolicyId, 'Endorsement');
+        updateData.policyToEverCancelled.put(testPolicyId, false);
+
+        RI_ChangeRequestEndorsement.PolicyUpdater updater = new RI_ChangeRequestEndorsement.PolicyUpdater();
+        List<VRNA__Policy__c> policiesToUpdate = updater.buildPolicyUpdateList(updateData);
+
+        System.assertEquals(1, policiesToUpdate.size(), 'Should create one policy update record');
+        System.assertEquals(
+            null,
+            policiesToUpdate[0].Cancellation_Notice_Received_Date__c,
+            'Cancellation_Notice_Received_Date__c should be null when no cancellation PCH exists'
+        );
+    }
+
+    @IsTest
+    static void testCancellationNoticeReceivedDateIntegrationWithDML() {
+        Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
+        Date testDate = Date.today();
+
+        RI_ChangeRequestEndorsement.PolicyUpdateData updateData = new RI_ChangeRequestEndorsement.PolicyUpdateData(
+            new Set<Id>{ testPolicyId }
+        );
+        updateData.policyToLatestCancellationReason.put(testPolicyId, 'Non-Payment');
+        updateData.policyToLatestPCHType.put(testPolicyId, 'Cancellation');
+        updateData.policyToEverCancelled.put(testPolicyId, true);
+        updateData.policyToCancellationNoticeReceivedDate.put(testPolicyId, testDate);
+
+        RI_ChangeRequestEndorsement.testMode = false;
+
+        try {
+            RI_ChangeRequestEndorsement.PolicyUpdater updater = new RI_ChangeRequestEndorsement.PolicyUpdater();
+            updater.executeUpdate(updateData);
+
+            VRNA__Policy__c updatedPolicy = [
+                SELECT Id, Cancellation_Notice_Received_Date__c
+                FROM VRNA__Policy__c
+                WHERE Id = :testPolicyId
+            ];
+            System.assertEquals(
+                testDate,
+                updatedPolicy.Cancellation_Notice_Received_Date__c,
+                'Policy Cancellation_Notice_Received_Date__c should be persisted via DML'
+            );
+        } finally {
+            RI_ChangeRequestEndorsement.testMode = true;
+        }
+    }
+
+    @IsTest
     static void testBuildTriggerKeyLogic() {
         // Test the buildTriggerKey method logic (lines 65-66)
         // Note: This method uses Trigger context variables which are only available during actual trigger execution
@@ -811,7 +959,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         System.assert(true, 'Trigger key building logic would be tested in integration tests');
     }
 
-    @isTest
+    @IsTest
     static void testUpdatePolicyRecordsWithPermissionCheck() {
         // Test the permission check in updatePolicyRecords method
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
@@ -841,7 +989,7 @@ private class RI_ChangeRequestEndorsement_TEST {
         }
     }
 
-    @isTest
+    @IsTest
     static void testExecuteMethod() {
         // Test the main execute method to cover any remaining lines
         Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
