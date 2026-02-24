@@ -5,7 +5,6 @@
  */
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-
 // localStorage key for persisting column widths
 const COLUMN_WIDTHS_STORAGE_KEY = 'ri_cancellationPipelineColumnWidths';
 
@@ -47,9 +46,9 @@ export default class Ri_customCancellationTable extends LightningElement {
     @track drawerOriginalPolicyName = '';
     @track openDropdownId = null;
 
-    // Sorting state
+    // Sorting state — default matches parent's initial sort (notice received date ascending)
     @track sortedBy = '';
-    @track sortDirection = 'ASC';
+    @track sortDirection = '';
 
     // Column resize state
     @track columnWidths = { ...DEFAULT_COLUMN_WIDTHS };
@@ -124,6 +123,32 @@ export default class Ri_customCancellationTable extends LightningElement {
         'Pending Cancellation': { background: '#FCF2CF', color: '#914123' },
         'Flat Cancelled': { background: '#F9E4D2', color: '#D1412A' },
         'Cancelled': { background: '#FEE2E2', color: '#991B1B' }
+    };
+
+    // Remarket status color map matching renewal pipeline's statusColorMap
+    remarketStatusColorMap = {
+        'Renewal Prep': { color: '#0B827C' },
+        'No Remarket Shell': { color: '#191919' },
+        'Access Restricted': { color: '#191919' },
+        'Status Unknown': { color: '#191919' },
+        'Policy Review': { color: '#0A5E0E' },
+        'Cancelled': { color: '#991B1B' },
+        'Quoting': { color: '#914123' },
+        'Submission To Carrier': { color: '#107CAD' },
+        'Submission to Carrier(s)': { color: '#107CAD' },
+        'Proposal': { color: '#7526E3' },
+        'Pending': { color: '#D83A00' },
+        'Pending Cancellation': { color: '#991B1B' },
+        'Lost': { color: '#FFFFFF' },
+        'Non-Renewed': { color: '#191919' },
+        'Renewal': { color: '#006B54' },
+        'Renewed': { color: '#006B54' },
+        'Written (Sold)': { color: '#0A5E0E' },
+        'Not Written (Not Sold)': { color: '#B91C1C' },
+        'Flat Cancelled': { color: '#923c0a' },
+        'New': { color: '#218C5A' },
+        'Expired': { color: '#991B1B' },
+        'Pre-Qualification': { color: '#0B827C' }
     };
 
     // ==========================================
@@ -400,6 +425,9 @@ export default class Ri_customCancellationTable extends LightningElement {
             }
 
             const displayRemarketStatus = hasRemarketShell ? remarketStatusValue : 'No Remarket Shell';
+            const remarketEffectiveDate = hasRemarketShell && policy.remarketEffectiveDate
+                ? this.formatRemarketStatusDate(policy.remarketEffectiveDate, displayRemarketStatus)
+                : '';
 
             return {
                 ...policy,
@@ -428,6 +456,8 @@ export default class Ri_customCancellationTable extends LightningElement {
                 showNoRemarketIndicator: showNoRemarketIndicator,
                 hasRemarketShell: hasRemarketShell,
                 displayRemarketStatus: displayRemarketStatus,
+                displayRemarketEffectiveDate: remarketEffectiveDate,
+                remarketStatusColor: this.getRemarketStatusColor(displayRemarketStatus),
                 showDropdown: this.openDropdownId === policy.Id
             };
         });
@@ -445,6 +475,11 @@ export default class Ri_customCancellationTable extends LightningElement {
         };
 
         return statusMap[status] || 'status-badge status-default';
+    }
+
+    getRemarketStatusColor(status) {
+        const color = this.remarketStatusColorMap[status]?.color || '#5A5F70';
+        return `color: ${color}`;
     }
 
     getStatusColor(status) {
@@ -536,6 +571,47 @@ export default class Ri_customCancellationTable extends LightningElement {
             month: 'short',
             day: '2-digit'
         });
+    }
+
+    /**
+     * @description Formats a remarket effective date with contextual text (matching renewal pipeline's formatStatusDate)
+     * @param {string} dateString - The date string in YYYY-MM-DD format
+     * @param {string} status - The remarket status value
+     * @returns {string} Formatted date with contextual suffix
+     */
+    formatRemarketStatusDate(dateString, status) {
+        if (!dateString) return '';
+
+        // Parse YYYY-MM-DD directly to avoid timezone conversion
+        const [year, month, day] = dateString.split('-').map(Number);
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const formattedDate = `${months[month - 1]} ${String(day).padStart(2, '0')}, ${year}`;
+
+        // For terminal statuses: show date only
+        if (status === 'Lost' || status === 'Not Written (Not Sold)' || status === 'Cancelled' ||
+            status === 'Flat Cancelled' || status === 'Expired') {
+            return formattedDate;
+        }
+
+        // For renewed/written/non-renewed statuses: show date only
+        if (status === 'Renewal' || status === 'Renewed' || status === 'New' ||
+            status === 'Non-Renewed' || status === 'Pending Cancellation') {
+            return formattedDate;
+        }
+
+        // Calculate diff in days using UTC to avoid DST issues
+        const dateUtc = Date.UTC(year, month - 1, day);
+        const now = new Date();
+        const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = Math.round((dateUtc - todayUtc) / (1000 * 60 * 60 * 24));
+
+        // For active statuses: show date with time context
+        if (diffDays > 0) {
+            return `${formattedDate} | Effective In ${diffDays} D`;
+        } else if (diffDays < 0) {
+            return `${formattedDate} | Overdue`;
+        }
+        return `${formattedDate} | Today`;
     }
 
     get totalPages() {
@@ -838,7 +914,7 @@ export default class Ri_customCancellationTable extends LightningElement {
     @api
     resetSortState() {
         this.sortedBy = '';
-        this.sortDirection = 'ASC';
+        this.sortDirection = '';
     }
 }
 

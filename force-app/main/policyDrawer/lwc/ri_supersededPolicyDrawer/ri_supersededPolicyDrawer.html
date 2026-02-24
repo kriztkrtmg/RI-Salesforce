@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 02-24-2026
+  @last modified by  : Ranjan Koirala
+-->
 <template>
     <template lwc:if={isOpen}>
         <div class="drawer-backdrop" onclick={handleBackdropClick}></div>
@@ -28,35 +35,15 @@
                     </div>                
                 </div>
 
-                <!-- Cancelled — No Remarket Shell Banner -->
-                <template lwc:if={showCancelledBanner}>
-                    <div class="drawer-context-banner banner-cancelled" role="status">
-                        <svg class="banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 12.5c-3.03 0-5.5-2.47-5.5-5.5S4.97 2.5 8 2.5s5.5 2.47 5.5 5.5-2.47 5.5-5.5 5.5z" fill="currentColor"/>
-                            <path d="M7.25 5h1.5v4h-1.5V5zm0 5h1.5v1.5h-1.5V10z" fill="currentColor"/>
-                        </svg>
-                        <span class="banner-text">This policy is cancelled and does not have a remarket opportunity.</span>
-                    </div>
-                </template>
-
-                <!-- Remarket Context Banner -->
-                <template lwc:if={showRemarketBanner}>
-                    <div class="drawer-context-banner banner-remarket" role="status">
-                        <svg class="banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 12.5c-3.03 0-5.5-2.47-5.5-5.5S4.97 2.5 8 2.5s5.5 2.47 5.5 5.5-2.47 5.5-5.5 5.5z" fill="currentColor"/>
-                            <path d="M7.25 5h1.5v1.5h-1.5V5zm0 2.5h1.5V11h-1.5V7.5z" fill="currentColor"/>
-                        </svg>
-                        <span class="banner-text">{remarketBannerMessage}</span>
-                    </div>
-                </template>
-
                 <div class="drawer-content">
                     <template lwc:if={showPolicyContent}>
                         <div class="drawer-body">
                             <div class="drawer-main-column">
-                                <div class="drawer-section">
-                                    <c-ri-_-stage-continuity-path policy-id={policyId}></c-ri-_-stage-continuity-path>
-                                </div>
+                                <template lwc:if={showStageContinuityPath}>
+                                    <div class="drawer-section">
+                                        <c-ri-_-stage-continuity-path policy-id={policyId}></c-ri-_-stage-continuity-path>
+                                    </div>
+                                </template>
                                 <div class="drawer-section">
                                     <c-ri-_-policy-tabs record-id={policyId}></c-ri-_-policy-tabs>
                                 </div>

@@ -2,7 +2,7 @@
  * @description       : Service class for cancellation pipeline query operations
  * @author            : Sankalpa KC
  * @group             : Cancellation Pipeline
- * @last modified on  : 02-18-2026
+ * @last modified on  : 02-24-2026
  * @last modified by  : Ranjan Koirala
  **/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
@@ -56,10 +56,7 @@ public with sharing class RI_CancellationPipelineQueryService {
             // Uses Cancellation_Status_Priority__c formula field (CASE statement on Status)
             // Secondary sort: Cancellation Date ASC
             // NULLS LAST pushes null values to the end of results
-            orderByClause =
-                'Cancellation_Status_Priority__c ASC NULLS LAST, ' +
-                'Cancellation_Notice_Received_Date__c DESC NULLS LAST, ' +
-                'VRNA__Cancellation_Date__c ASC NULLS LAST';
+            orderByClause = 'Cancellation_Notice_Received_Date__c ASC NULLS LAST';
         } else {
             // User explicitly clicked a column header (including cancellation date) - sort purely by that field
             // Falls back to cancellation date as secondary sort field via utility

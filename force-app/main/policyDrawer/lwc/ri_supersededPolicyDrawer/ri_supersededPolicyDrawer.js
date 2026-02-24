@@ -44,22 +44,12 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
         return this.drawerContext === 'cancelled-no-remarket';
     }
 
-    get isViewingRemarketPolicy() {
-        return this.drawerContext === 'remarket';
+    get isWrittenPolicy() {
+        return this.recordTypeName?.startsWith('Written');
     }
 
-    get showCancelledBanner() {
-        return this.isCancelledNoRemarket && !this.showAccessRestricted;
-    }
-
-    get showRemarketBanner() {
-        return this.isViewingRemarketPolicy && !this.showAccessRestricted;
-    }
-
-    get remarketBannerMessage() {
-        return this.originalPolicyName
-            ? `Viewing Remarket Policy for Cancelled Policy ${this.originalPolicyName}`
-            : 'Viewing Remarket Policy for Cancelled Policy';
+    get showStageContinuityPath() {
+        return !this.isWrittenPolicy;
     }
 
     get showAccessRestricted() {

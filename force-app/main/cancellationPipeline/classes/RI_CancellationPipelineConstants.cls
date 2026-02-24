@@ -132,7 +132,7 @@ public class RI_CancellationPipelineConstants {
         'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__r.Is_Test_User__c, ' +
         'VRNA__Billing_Company__r.Name, VRNA__Billing_Company__r.Carrier_Portal_URL__c, ' +
         'VRNA__Superseded_By__r.VRNA__Billing_Company__r.Name, VRNA__Superseded_By__r.VRNA__Billing_Company__r.Carrier_Portal_URL__c, ' +
-        'VRNA__Superseded_By__r.VRNA__Policy_Number__c, VRNA__Superseded_By__r.Name, VRNA__Superseded_By__r.VRNA__Expiration_Date__c, ' +
+        'VRNA__Superseded_By__r.VRNA__Policy_Number__c, VRNA__Superseded_By__r.Name, VRNA__Superseded_By__r.VRNA__Expiration_Date__c, VRNA__Superseded_By__r.VRNA__Effective_Date__c, ' +
         'Cancellation_Tag__c, Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, ' +
         'VRNA__Superseded_By__r.RecordType.DeveloperName, VRNA__Superseded_By__r.CreatedBy.Is_Test_User__c, ' +
         'VRNA__Superseded_By__r.VRNA__Primary_Producer__r.Is_Test_User__c, VRNA__Superseded_By__r.VRNA__Account_Manager__r.Is_Test_User__c, ' +

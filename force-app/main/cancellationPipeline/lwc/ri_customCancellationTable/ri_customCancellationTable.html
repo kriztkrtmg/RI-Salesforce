@@ -243,12 +243,12 @@
 
                             <!-- Remarket Status -->
                             <div class="data-cell remarket-status-cell" style={remarketStatusColumnStyle}>
-                                <template lwc:if={policy.hasRemarketShell}>
-                                    <span class="remarket-status-text">{policy.displayRemarketStatus}</span>
-                                </template>
-                                <template lwc:else>
-                                    <span class="remarket-no-shell-badge">No Remarket Shell</span>
-                                </template>
+                                <div class="remarket-status-wrapper">
+                                    <div class="remarket-status-badge" data-status={policy.displayRemarketStatus} title={policy.displayRemarketStatus}>
+                                        <span class="remarket-status-label" data-status={policy.displayRemarketStatus} title={policy.displayRemarketStatus}>{policy.displayRemarketStatus}</span>
+                                    </div>
+                                    <div class="remarket-status-date" style={policy.remarketStatusColor} title={policy.displayRemarketEffectiveDate}>{policy.displayRemarketEffectiveDate}</div>
+                                </div>
                             </div>
 
                             <!-- Actions Button — always opens drawer with appropriate context -->

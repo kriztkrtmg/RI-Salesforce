@@ -720,32 +720,235 @@
 }
 
 /* Remarket Status Column */
-.remarket-status-text {
+.remarket-status-wrapper {
+    display: flex;
+    flex-direction: column;
+    padding: 0px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.remarket-status-badge {
+    display: inline-flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 16px;
+    gap: 10px;
+    max-width: 100%;
+    width: auto;
+    height: 20px;
+    border-radius: 38px;
+    flex: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    position: relative;
+}
+
+.remarket-status-label {
+    font-family: 'Instrument Sans', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.remarket-status-date {
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 400;
     font-size: 12px;
     line-height: 16px;
-    color: #191919;
+    color: #5A5F70;
+    width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-align: center;
 }
 
-.remarket-no-shell-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    border-radius: 4px;
-    background: #FEF3C7;
-    border: 1px solid #F59E0B;
-    font-family: 'Archivo', Arial, sans-serif;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 11px;
-    line-height: 16px;
-    color: #92400E;
-    white-space: nowrap;
+/* Remarket Status Badge Styles using data attributes */
+
+/* Renewal Prep */
+.remarket-status-badge[data-status="Renewal Prep"] {
+    background: #DEF9F3 !important;
+}
+.remarket-status-label[data-status="Renewal Prep"] {
+    color: #0B827C !important;
+}
+
+/* Pre-Qualification */
+.remarket-status-badge[data-status="Pre-Qualification"] {
+    background: #DEF9F3 !important;
+}
+.remarket-status-label[data-status="Pre-Qualification"] {
+    color: #0B827C !important;
+}
+
+/* No Remarket Shell */
+.remarket-status-badge[data-status="No Remarket Shell"] {
+    background: #E6E9F0 !important;
+}
+.remarket-status-label[data-status="No Remarket Shell"] {
+    color: #191919 !important;
+}
+
+/* Access Restricted */
+.remarket-status-badge[data-status="Access Restricted"] {
+    background: #E6E9F0 !important;
+}
+.remarket-status-label[data-status="Access Restricted"] {
+    color: #191919 !important;
+}
+
+/* Status Unknown */
+.remarket-status-badge[data-status="Status Unknown"] {
+    background: #E6E9F0 !important;
+}
+.remarket-status-label[data-status="Status Unknown"] {
+    color: #191919 !important;
+}
+
+/* Policy Review */
+.remarket-status-badge[data-status="Policy Review"] {
+    background: #D4FAD4 !important;
+}
+.remarket-status-label[data-status="Policy Review"] {
+    color: #0A5E0E !important;
+}
+
+/* Cancelled */
+.remarket-status-badge[data-status="Cancelled"] {
+    background: #FEE2E2 !important;
+}
+.remarket-status-label[data-status="Cancelled"] {
+    color: #991B1B !important;
+}
+
+/* Quoting */
+.remarket-status-badge[data-status="Quoting"] {
+    background: #FCF2CF !important;
+}
+.remarket-status-label[data-status="Quoting"] {
+    color: #914123 !important;
+}
+
+/* Submission To Carrier */
+.remarket-status-badge[data-status="Submission To Carrier"] {
+    background: #EAF5FE !important;
+}
+.remarket-status-label[data-status="Submission To Carrier"] {
+    color: #107CAD !important;
+}
+.remarket-status-badge[data-status="Submission to Carrier(s)"] {
+    background: #EAF5FE !important;
+}
+.remarket-status-label[data-status="Submission to Carrier(s)"] {
+    color: #107CAD !important;
+}
+
+/* Proposal */
+.remarket-status-badge[data-status="Proposal"] {
+    background: #F6F2FB !important;
+}
+.remarket-status-label[data-status="Proposal"] {
+    color: #7526E3 !important;
+}
+
+/* Pending */
+.remarket-status-badge[data-status="Pending"] {
+    background: #FEF1ED !important;
+}
+.remarket-status-label[data-status="Pending"] {
+    color: #D83A00 !important;
+}
+
+/* Pending Cancellation */
+.remarket-status-badge[data-status="Pending Cancellation"] {
+    background: #FEE2E2 !important;
+}
+.remarket-status-label[data-status="Pending Cancellation"] {
+    color: #991B1B !important;
+}
+
+/* Lost */
+.remarket-status-badge[data-status="Lost"] {
+    background: #D1412A !important;
+}
+.remarket-status-label[data-status="Lost"] {
+    color: #FFFFFF !important;
+}
+
+/* Non-Renewed */
+.remarket-status-badge[data-status="Non-Renewed"] {
+    background: #E6E9F0 !important;
+}
+.remarket-status-label[data-status="Non-Renewed"] {
+    color: #191919 !important;
+}
+
+/* Renewal */
+.remarket-status-badge[data-status="Renewal"] {
+    background: #C8F4E8 !important;
+}
+.remarket-status-label[data-status="Renewal"] {
+    color: #006B54 !important;
+}
+
+/* Renewed */
+.remarket-status-badge[data-status="Renewed"] {
+    background: #C8F4E8 !important;
+}
+.remarket-status-label[data-status="Renewed"] {
+    color: #006B54 !important;
+}
+
+/* Written (Sold) */
+.remarket-status-badge[data-status="Written (Sold)"] {
+    background: #D4FAD4 !important;
+}
+.remarket-status-label[data-status="Written (Sold)"] {
+    color: #0A5E0E !important;
+}
+
+/* Not Written (Not Sold) */
+.remarket-status-badge[data-status="Not Written (Not Sold)"] {
+    background: #FFE5E5 !important;
+}
+.remarket-status-label[data-status="Not Written (Not Sold)"] {
+    color: #B91C1C !important;
+}
+
+/* Flat Cancelled */
+.remarket-status-badge[data-status="Flat Cancelled"] {
+    background: #edb09c !important;
+}
+.remarket-status-label[data-status="Flat Cancelled"] {
+    color: #923c0a !important;
+}
+
+/* New */
+.remarket-status-badge[data-status="New"] {
+    background: #D0F5E8 !important;
+}
+.remarket-status-label[data-status="New"] {
+    color: #218C5A !important;
+}
+
+/* Expired */
+.remarket-status-badge[data-status="Expired"] {
+    background: #FEE2E2 !important;
+}
+.remarket-status-label[data-status="Expired"] {
+    color: #991B1B !important;
 }
 
 /* Follow-up Info */

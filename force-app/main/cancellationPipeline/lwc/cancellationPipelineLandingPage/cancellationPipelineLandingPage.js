@@ -310,6 +310,12 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             // Load filters from different sources using cross-browser loading
             const crossBrowserFilters = await this.cacheUtils.loadFiltersCrossBrowser(userId);
 
+            // Remove sort params from cached filters so default sort always applies on page load
+            if (crossBrowserFilters) {
+                delete crossBrowserFilters.sortBy;
+                delete crossBrowserFilters.sortDirection;
+            }
+
             // Merge filters with priority
             this.filters = this.cacheUtils.mergeFilters(DEFAULT_FILTERS, crossBrowserFilters);
 
@@ -578,6 +584,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
                         !policy.VRNA__Superseded_By__r.CCV_Policy__c
                         ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || ""
                         : "",
+                    remarketEffectiveDate: policy?.VRNA__Superseded_By__r?.VRNA__Effective_Date__c || '',
                     // Ensure Pay_Mode__c and VRNA__Initial_Premium_Amount__c are properly included
                     Pay_Mode__c: policy?.Pay_Mode__c || '',
                     VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || '0'
@@ -660,9 +667,9 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
     async handleResetFilters() {
         this.filters = { ...DEFAULT_FILTERS };
 
-        // Clear persisted filters
-        this.clearPersistedFilters();
-        
+        // Clear persisted filters (await to ensure cache is cleared before reload)
+        await this.clearPersistedFilters();
+
         // Reset table sort state and column widths
         const tableComponent = this.template.querySelector('c-ri-_custom-cancellation-table');
         if (tableComponent) {
