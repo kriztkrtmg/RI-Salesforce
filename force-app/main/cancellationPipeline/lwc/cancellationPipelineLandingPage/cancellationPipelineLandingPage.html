@@ -61,7 +61,6 @@
                page-size={pageSize}
                page-number={pageNumber}
                onpagenavigate={handlePageNavigate}
-               onrowselection={handleRowSelection}
                onactionclick={handleActionClick}
                onreinstate={handleReinstate}
                onremarket={handleRemarket}
@@ -77,19 +76,5 @@
          </template>
       </div>
       
-      <!-- Bulk Action Modal -->
-      <c-sliding-modal is-open={modals.bulkAction} onclosemodal={handleCloseBulkActionModal}>
-         <c-ri-_-cancellation-pipeline-bulk-actions onsendportallink={handleSendPortalLink}>
-         </c-ri-_-cancellation-pipeline-bulk-actions>
-      </c-sliding-modal>
-
-      <!-- Bulk Action Result Modal -->
-      <template if:true={showBulkResultModal}>
-         <c-ri-_-bulk-action-result-modal 
-             is-open={showBulkResultModal} 
-             result={bulkActionResult}
-             onclose={handleBulkResultModalClose}>
-         </c-ri-_-bulk-action-result-modal>
-      </template>
    </div>
 </template>
