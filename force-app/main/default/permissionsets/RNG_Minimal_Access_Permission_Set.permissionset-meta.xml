@@ -573,10 +573,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_EmailHandler</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_EngagementRelatedRiskFlaggingHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1105,10 +1101,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_PolicyUpsertException</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_Policy_Check_Duplicate_Renewal</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1233,10 +1225,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_QuoteCarrier</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_QuoteDriver</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1269,10 +1257,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_QuoteHomePolicyData</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_QuoteHomePriorLoss</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1282,10 +1266,6 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_QuoteInsured</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_QuotePolicyData</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
