@@ -774,13 +774,11 @@ export default class RiRenewPolicy extends LightningElement {
         }, 100);
     }
 
-    // Check if binding consent is required (Agency + Annual billing + billing record exists)
-    // Consent popup only makes sense when billing is already created
-    // If billing doesn't exist, policy goes to Pending status with a warning message
+    // Show consent when Agency AND (non-Annual OR Annual with billing record)
     get requiresBindingConsent() {
-        return this.policyHasBilling && 
-               this.formData.billingType === 'Agency' && 
-               this.formData.billingFrequency === 'Annual';
+        const isAgency = this.formData?.billingType === 'Agency';
+        const isAnnual = this.formData?.billingFrequency === 'Annual';
+        return isAgency && (!isAnnual || this.policyHasBilling);
     }
 
     /**
