@@ -774,9 +774,11 @@ export default class RiRenewPolicy extends LightningElement {
         }, 100);
     }
 
-    // Check if binding consent is required (Agency +  billing record exists)
+    // Show consent when Agency AND (non-Annual OR Annual with billing record)
     get requiresBindingConsent() {
-        return this.formData.billingType === 'Agency';
+        const isAgency = this.formData?.billingType === 'Agency';
+        const isAnnual = this.formData?.billingFrequency === 'Annual';
+        return isAgency && (!isAnnual || this.policyHasBilling);
     }
 
     /**

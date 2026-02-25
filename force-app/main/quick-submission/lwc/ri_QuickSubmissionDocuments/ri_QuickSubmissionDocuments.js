@@ -121,10 +121,13 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
         this.handleSaveAndContinue();
     }
 
-    // Check if binding consent is required (Agency)
+    // Show consent when Agency AND (non-Annual OR Annual with billing record)
     get requiresBindingConsent() {
-        return this.policy?.VRNA__Billing_Type__c === 'Agency';
-    }   
+        const isAgency = this.policy?.VRNA__Billing_Type__c === 'Agency';
+        const isAnnual = this.policy?.VRNA__Billing_Frequency__c === 'Annual';
+        return isAgency && (!isAnnual || this.hasBillingRecord);
+    }
+    
     async handleSaveAndContinue() {
         try {
             // Validate documents first
