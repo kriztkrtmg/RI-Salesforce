@@ -1,7 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getActivities from '@salesforce/apex/RI_ActivityTimelineController.getActivities';
-import TIMEZONE from '@salesforce/i18n/timeZone';
 
 const TYPE_ICONS = {
     Task: 'standard:task',
@@ -10,9 +9,7 @@ const TYPE_ICONS = {
     Document: 'standard:drafts',
     Message: 'standard:sms',
     Call: 'standard:call',
-    Note: 'standard:note',
-    Quote: 'standard:quotes',
-    PolicyChange: 'custom:custom56'
+    Note: 'standard:note'
 };
 const PAGE_SIZE = 5;
 
@@ -208,10 +205,6 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
                             return activity.activityType === 'Note'; // Only actual RI_Notes__c records, not Events with Type 'E&O Notes'
                         case 'SMS':
                             return activity.type === 'SMS';
-                        case 'Quotes':
-                            return activity.activityType === 'Quote';
-                        case 'PolicyChanges':
-                            return activity.activityType === 'PolicyChange';
                         default:
                             return false;
                     }
@@ -272,23 +265,16 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         let displayDateTime = '';
         if (activity.activityType === 'Task') {
             contextText = date < now ? 'You had a ' + activity.type + ' Task' : 'You have a ' + activity.type + ' Task';
-            // Task.ActivityDate is a Date-only field, use formatDateOnly to avoid timezone shift
-            displayDateTime = this.formatDateOnly(activity.dueDate);
+            displayDateTime = activity.dueDate ? new Date(activity.dueDate).toLocaleString() : '';
         } else if (activity.activityType === 'Event') {
             contextText = date < now ? 'You had a ' + activity.type + ' Event' : 'You have a ' + activity.type + ' Event';
-            displayDateTime = this.formatDateTime(activity.startDateTime);
+            displayDateTime = activity.startDateTime ? new Date(activity.startDateTime).toLocaleString() : '';
         } else if (activity.activityType === 'Email') {
             contextText = 'You had a ' + activity.status + ' email';
-            displayDateTime = this.formatDateTime(activity.createdDate);
+            displayDateTime = activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '';
         } else if (activity.activityType === 'Note') {
             contextText = 'You had an ' + activity.type + ' Note';
-            displayDateTime = this.formatDateTime(activity.createdDate);
-        } else if (activity.activityType === 'Quote') {
-            contextText = 'Quote uploaded' + (activity.carrierName ? ' from ' + activity.carrierName : '');
-            displayDateTime = this.formatDateTime(activity.createdDate);
-        } else if (activity.activityType === 'PolicyChange') {
-            contextText = activity.subject || 'Policy Change';
-            displayDateTime = this.formatDateTime(activity.createdDate);
+            displayDateTime = activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '';
         }
         return {
             ...activity,
@@ -301,11 +287,10 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
                     : activity.type == 'Call' 
                         ? TYPE_ICONS['Call'] 
                         : TYPE_ICONS[activity.activityType] || 'standard:log_a_call',
-            // Task.ActivityDate is Date-only, don't apply timezone conversion
-            DueDateFormatted: this.formatDateOnly(activity.dueDate),
-            StartDateTimeFormatted: this.formatDateTime(activity.startDateTime),
-            EndDateTimeFormatted: this.formatDateTime(activity.endDateTime),
-            CreatedDateFormatted: this.formatDateTime(activity.createdDate),
+            DueDateFormatted: activity.dueDate ? new Date(activity.dueDate).toLocaleString() : '',
+            StartDateTimeFormatted: activity.startDateTime ? new Date(activity.startDateTime).toLocaleString() : '',
+            EndDateTimeFormatted: activity.endDateTime ? new Date(activity.endDateTime).toLocaleString() : '',
+            CreatedDateFormatted: activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '',
             contextText,
             displayDateTime,
             link: `/${activity.id}`,
@@ -314,11 +299,6 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             isEvent: activity.activityType === 'Event',
             isEmail: activity.activityType === 'Email',
             isNote: activity.activityType === 'Note',
-            isQuote: activity.activityType === 'Quote',
-            isPolicyChange: activity.activityType === 'PolicyChange',
-            endorsementEffectiveDateFormatted: this.formatDate(activity.endorsementEffectiveDate),
-            appUpdatedDisplay: activity.activityType === 'PolicyChange' ? (activity.appUpdated ? 'Yes' : 'No') : '',
-            formattedPremium: activity.premium != null ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(activity.premium) : '',
             open: this.expandedActivityIds.has(activity.id),
             chevronIcon: this.expandedActivityIds.has(activity.id) ? 'utility:chevrondown' : 'utility:chevronright',
             policyName: activity.relatedToName || '',
@@ -333,60 +313,6 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         let result = html.replace(/<\/p>/gi, '.');
         result = result.replace(/<[^>]*>/g, '');
         return result.trim();
-    }
-
-    /**
-     * Format a datetime string to user's Salesforce timezone
-     * @param {string} dateTimeStr - ISO datetime string from Apex
-     * @returns {string} Formatted datetime in user's timezone
-     */
-    formatDateTime(dateTimeStr) {
-        if (!dateTimeStr) return '';
-        return new Intl.DateTimeFormat('en-US', {
-            year: 'numeric',
-            month: 'numeric',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: 'numeric',
-            second: 'numeric',
-            timeZone: TIMEZONE
-        }).format(new Date(dateTimeStr));
-    }
-
-    /**
-     * Format a date string to user's Salesforce timezone (date only)
-     * @param {string} dateStr - ISO date string from Apex
-     * @returns {string} Formatted date in user's timezone
-     */
-    formatDate(dateStr) {
-        if (!dateStr) return '';
-        return new Intl.DateTimeFormat('en-US', {
-            year: 'numeric',
-            month: 'numeric',
-            day: 'numeric',
-            timeZone: TIMEZONE
-        }).format(new Date(dateStr));
-    }
-
-    /**
-     * Format a date-only value WITHOUT timezone conversion.
-     * Use this for Salesforce Date fields (not DateTime) like Task.ActivityDate.
-     * These fields have no time component and should not be shifted by timezone.
-     * @param {string} dateStr - Date string from Apex (YYYY-MM-DD format)
-     * @returns {string} Formatted date without timezone shift
-     */
-    formatDateOnly(dateStr) {
-        if (!dateStr) return '';
-        // For date-only strings (YYYY-MM-DD), parse without timezone conversion
-        // by using UTC interpretation to avoid local timezone shift
-        const dateOnly = typeof dateStr === 'string' && !dateStr.includes('T') 
-            ? dateStr + 'T00:00:00' // Treat as local midnight, not UTC
-            : dateStr;
-        return new Intl.DateTimeFormat('en-US', {
-            year: 'numeric',
-            month: 'numeric',
-            day: 'numeric'
-        }).format(new Date(dateOnly));
     }
     
     getActivityDate(activity) {
