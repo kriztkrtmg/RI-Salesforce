@@ -426,6 +426,11 @@ public with sharing class RI_NotesController {
      * @description Handler for Partner object type
      */
     private with sharing class PartnerNoteHandler implements NoteDataHandler {
+        /**
+         * @description Get the note data for the Partner object type
+         * @param parentId The Id of the parent record
+         * @return Map of field names and values to populate the note record
+         */
         public Map<String, Object> getNoteData(Id parentId) {
             return new Map<String, Object>{ 'Partner__c' => parentId };
         }
