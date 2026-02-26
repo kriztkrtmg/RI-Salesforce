@@ -59,7 +59,7 @@ img { border:0; height:auto; line-height:100%; outline:none; text-decoration:non
 <td align="center" style="font-family:NoirNo1,sans-serif;font-size:15px;font-weight:700;line-height:20px;color:#232A40;padding-bottom:8px;">Quote Request Submitted!</td>
 </tr>
 <tr>
-<td align="center" style="font-family:NoirNo1,sans-serif;font-size:14px;font-weight:400;line-height:20px;color:#232A40;padding:0 8px;">I am currently working on your request and will provide you with best quotes personalized just for you.</td>
+<td align="center" style="font-family:NoirNo1,sans-serif;font-size:14px;font-weight:400;line-height:20px;color:#232A40;padding:0 8px;">Our agent will be reviewing your information and will be in touch with your quote options.</td>
 </tr>
 </table>
 </div>

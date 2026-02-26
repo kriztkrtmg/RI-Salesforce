@@ -67,9 +67,12 @@ global with sharing class RI_QuoteRequestNotificationAPI {
                 Name,
                 VRNA__First_Name__c,
                 OwnerId,
+                VRNA__Account_Manager__c,
+                VRNA__Account_Manager__r.FirstName,
                 VRNA__Primary_Producer__c,
                 VRNA__Primary_Producer__r.Name,
                 VRNA__Primary_Producer__r.FirstName,
+                VRNA__Primary_Producer__r.IsActive,
                 Insured_App_Link__c
             FROM Account
             WHERE Id = :accountId
@@ -91,16 +94,18 @@ global with sharing class RI_QuoteRequestNotificationAPI {
         String policyTypesDisplay = String.join(policyTypes, ', ');
         String sfBaseUrl = URL.getOrgDomainURL().toExternalForm();
         String accountUrl = sfBaseUrl + '/' + acc.Id;
-        String agentFirstName = acc.VRNA__Primary_Producer__r != null
+        Boolean producerIsActive = acc.VRNA__Primary_Producer__c != null && acc.VRNA__Primary_Producer__r.IsActive;
+        Id recipientUserId = producerIsActive
+            ? acc.VRNA__Primary_Producer__c
+            : (acc.VRNA__Account_Manager__c != null ? acc.VRNA__Account_Manager__c : acc.OwnerId);
+        String agentFirstName = producerIsActive
             ? safe(acc.VRNA__Primary_Producer__r.FirstName)
-            : '';
+            : (acc.VRNA__Account_Manager__c != null ? safe(acc.VRNA__Account_Manager__r.FirstName) : '');
         String clientName = String.isNotBlank(acc.VRNA__First_Name__c) ? acc.VRNA__First_Name__c : acc.Name;
         String customerPortalLink = String.isNotBlank(acc.Insured_App_Link__c)
             ? acc.Insured_App_Link__c
             : 'https://customer.renegadeinsurance.com/auth/login';
         String submittedDate = Datetime.now().format('MMMM dd, yyyy');
-
-        Id recipientUserId = acc.VRNA__Primary_Producer__c != null ? acc.VRNA__Primary_Producer__c : acc.OwnerId;
         Id contactId = getContactIdForAccount(accountId);
 
         List<Messaging.SingleEmailMessage> allEmails = new List<Messaging.SingleEmailMessage>();
