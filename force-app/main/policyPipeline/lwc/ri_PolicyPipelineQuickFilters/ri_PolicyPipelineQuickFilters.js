@@ -1,11 +1,15 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_NAME_FIELD from '@salesforce/schema/User.Name';
-import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
+import ACCOUNT_OBJECT from '@salesforce/schema/Account';
 import BRANCH_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Branch__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import { tagColors, statusColors } from 'c/ri_PolicyPipelineUtils';
+import AGENCY_BUSINESS_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Business_Type__c';
+import LEAD_SOURCE_FIELD from '@salesforce/schema/Account.VRNA__Referral_Source__c';
+import PARTNER_NAME_FIELD from '@salesforce/schema/Partner__c.Name';
 
 export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @api totalOpportunities = {};
@@ -20,6 +24,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @track pendingUserRecordId = null;
     @track pendingUserType = null;
     @track pendingUserQueue = [];
+    @track pendingPartnerRecordId = null;
     
     // Validation errors for date ranges
     @track effectiveDateFromError = '';
@@ -36,6 +41,11 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @track branchOptions = [];
     @track departmentOptions = [];
     @track lobOptions = [];
+    @track agencyBusinessTypeOptions = [];
+    @track sourceOfLeadOptions = [];
+    @track selectedReferralPartners = [];
+    allAgencyBusinessTypeOptions = [];
+    allSourceOfLeadOptions = [];
     allBranchOptions = [];
     allDepartmentOptions = [];
     allLobOptions = [];
@@ -49,6 +59,14 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @track isMoreFiltersOpen = false;
     
     static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
+    @track accountRecordTypeId;
+
+    @wire(getObjectInfo, { objectApiName: ACCOUNT_OBJECT })
+    wiredAccountObjectInfo({ error, data }) {
+        if (data) {
+            this.accountRecordTypeId = data.defaultRecordTypeId;
+        }
+    }
 
     _filters = {};
 
@@ -118,6 +136,32 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
                 .sort((a, b) => a.label.localeCompare(b.label));
         } else if (error) {
             console.error('Error getting picklist values for VRNA__Policy_Type__c:', error);
+        }
+    }
+
+    static ALLOWED_AGENCY_BUSINESS_TYPES = new Set(['New Business', 'Rewrite']);
+
+    @wire(getPicklistValues, { recordTypeId: Ri_PolicyPipelineQuickFilters.MASTER_RECORD_TYPE_ID, fieldApiName: AGENCY_BUSINESS_TYPE_FIELD })
+    wiredAgencyBusinessTypePicklistValues({ error, data }) {
+        if (data) {
+            const filtered = data.values
+                .filter(({ value }) => Ri_PolicyPipelineQuickFilters.ALLOWED_AGENCY_BUSINESS_TYPES.has(value))
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+            this.allAgencyBusinessTypeOptions = this.agencyBusinessTypeOptions = filtered;
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Agency_Business_Type__c:', error);
+        }
+    }
+
+    @wire(getPicklistValues, { recordTypeId: '$accountRecordTypeId', fieldApiName: LEAD_SOURCE_FIELD })
+    wiredLeadSourcePicklistValues({ error, data }) {
+        if (data) {
+            this.allSourceOfLeadOptions = this.sourceOfLeadOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Referral_Source__c:', error);
         }
     }
 
@@ -198,6 +242,26 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.pendingUserQueue.push({ recordId, type });
         if (!this.pendingUserRecordId) {
             this.processNextUserInQueue();
+        }
+    }
+
+    @wire(getRecord, { recordId: '$pendingPartnerRecordId', fields: [PARTNER_NAME_FIELD] })
+    wiredPartner({ error, data }) {
+        if (data) {
+            const recordId = this.pendingPartnerRecordId;
+            const partnerName = data.fields.Name.value;
+            const isAlreadySelected = this.selectedReferralPartners.some(p => p.name === recordId);
+            if (!isAlreadySelected) {
+                this.selectedReferralPartners = [...this.selectedReferralPartners, { label: partnerName, name: recordId }];
+                this.localFilters.referralPartnerFilter = this.selectedReferralPartners.map(p => ({
+                    id: p.name,
+                    name: p.label
+                }));
+            }
+            this.pendingPartnerRecordId = null;
+        } else if (error) {
+            console.error('Error fetching partner:', error);
+            this.pendingPartnerRecordId = null;
         }
     }
 
@@ -307,7 +371,10 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             houseFilter: filters.houseFilter !== undefined && filters.houseFilter !== null ? filters.houseFilter : null,
             branchFilter: normalizeFilterArray(filters.branchFilter),
             departmentFilter: normalizeFilterArray(filters.departmentFilter),
-            lobFilter: normalizeFilterArray(filters.lobFilter)
+            lobFilter: normalizeFilterArray(filters.lobFilter),
+            agencyBusinessTypeFilter: normalizeFilterArray(filters.agencyBusinessTypeFilter),
+            leadSourceFilter: normalizeFilterArray(filters.leadSourceFilter),
+            referralPartnerFilter: filters.referralPartnerFilter || []
         };
 
         // Initialize selected arrays
@@ -332,6 +399,14 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
                 typeof csr === 'object'
                     ? { label: csr.name, name: csr.id }
                     : { label: csr, name: csr }
+            );
+        }
+
+        if (filters.referralPartnerFilter) {
+            this.selectedReferralPartners = filters.referralPartnerFilter.map(partner =>
+                typeof partner === 'object'
+                    ? { label: partner.name, name: partner.id }
+                    : { label: partner, name: partner }
             );
         }
 
@@ -430,6 +505,50 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
         );
         return this.lobOptions.filter(option => !selectedStringValues.includes(option.value));
+    }
+
+    get availableAgencyBusinessTypeOptions() {
+        const selectedValues = this.localFilters.agencyBusinessTypeFilter || [];
+        const selectedStringValues = selectedValues.map(val =>
+            typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
+        );
+        return this.agencyBusinessTypeOptions.filter(option => !selectedStringValues.includes(option.value));
+    }
+
+    get availableSourceOfLeadOptions() {
+        const selectedValues = this.localFilters.leadSourceFilter || [];
+        const selectedStringValues = selectedValues.map(val =>
+            typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
+        );
+        return this.sourceOfLeadOptions.filter(option => !selectedStringValues.includes(option.value));
+    }
+
+    get selectedAgencyBusinessTypePills() {
+        if (!Array.isArray(this.localFilters.agencyBusinessTypeFilter)) {
+            return [];
+        }
+        return this.localFilters.agencyBusinessTypeFilter.map(item => {
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            const option = this.allAgencyBusinessTypeOptions.find(opt => opt.value === value);
+            return { label: option ? option.label : value, name: value };
+        });
+    }
+
+    get selectedSourceOfLeadPills() {
+        if (!Array.isArray(this.localFilters.leadSourceFilter)) {
+            return [];
+        }
+        return this.localFilters.leadSourceFilter.map(item => {
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            const option = this.allSourceOfLeadOptions.find(opt => opt.value === value);
+            return { label: option ? option.label : value, name: value };
+        });
+    }
+
+    get referralPartnerRecordPickerFilter() {
+        return {
+            criteria: [{ fieldPath: 'Claim_Status__c', operator: 'eq', value: 'Claimed' }]
+        };
     }
 
     // Tag Filter Handlers
@@ -846,6 +965,86 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         }
     }
 
+    // Agency Business Type Handlers
+    handleAgencyBusinessTypeChange(event) {
+        const value = event.target.value;
+        if (value && value !== '') {
+            if (!Array.isArray(this.localFilters.agencyBusinessTypeFilter)) {
+                this.localFilters.agencyBusinessTypeFilter = [];
+            }
+            const exists = this.localFilters.agencyBusinessTypeFilter.some(item => {
+                const itemValue = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return itemValue === value;
+            });
+            if (!exists) {
+                this.localFilters.agencyBusinessTypeFilter = [...this.localFilters.agencyBusinessTypeFilter, value];
+            }
+            event.target.value = '';
+        }
+    }
+
+    handleRemoveAgencyBusinessType(event) {
+        const itemToRemove = event.detail.item.name;
+        if (Array.isArray(this.localFilters.agencyBusinessTypeFilter)) {
+            this.localFilters.agencyBusinessTypeFilter = this.localFilters.agencyBusinessTypeFilter.filter(item => {
+                const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return value !== itemToRemove;
+            });
+        }
+    }
+
+    // Source of Lead Handlers
+    handleSourceOfLeadChange(event) {
+        const value = event.target.value;
+        if (value && value !== '') {
+            if (!Array.isArray(this.localFilters.leadSourceFilter)) {
+                this.localFilters.leadSourceFilter = [];
+            }
+            const exists = this.localFilters.leadSourceFilter.some(item => {
+                const itemValue = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return itemValue === value;
+            });
+            if (!exists) {
+                this.localFilters.leadSourceFilter = [...this.localFilters.leadSourceFilter, value];
+            }
+            event.target.value = '';
+        }
+    }
+
+    handleRemoveSourceOfLead(event) {
+        const itemToRemove = event.detail.item.name;
+        if (Array.isArray(this.localFilters.leadSourceFilter)) {
+            this.localFilters.leadSourceFilter = this.localFilters.leadSourceFilter.filter(item => {
+                const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return value !== itemToRemove;
+            });
+        }
+    }
+
+    // Referral Partner Handlers
+    handleReferralPartnerChange(event) {
+        const recordId = event.detail.recordId;
+        if (recordId) {
+            const isAlreadySelected = this.selectedReferralPartners.some(p => p.name === recordId);
+            if (!isAlreadySelected) {
+                this.pendingPartnerRecordId = recordId;
+            }
+        }
+        const recordPicker = this.template.querySelector('[data-id="referralPartnerPicker"]');
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
+    }
+
+    handleRemoveReferralPartner(event) {
+        const partnerId = event.detail.item.name;
+        this.selectedReferralPartners = this.selectedReferralPartners.filter(p => p.name !== partnerId);
+        this.localFilters.referralPartnerFilter = this.selectedReferralPartners.map(p => ({
+            id: p.name,
+            name: p.label
+        }));
+    }
+
     // User Lookup Handlers
     handlePrimaryProducerChange(event) {
         const recordId = event.detail.recordId;
@@ -987,6 +1186,10 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             id: csr.name,
             name: csr.label
         }));
+        this.localFilters.referralPartnerFilter = this.selectedReferralPartners.map(partner => ({
+            id: partner.name,
+            name: partner.label
+        }));
 
         // Convert branch and department filters to objects - ensure ALL items are objects
         if (this.localFilters.branchFilter && Array.isArray(this.localFilters.branchFilter)) {
@@ -1055,7 +1258,10 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             houseFilter: null,
             branchFilter: [],
             departmentFilter: [],
-            lobFilter: []
+            lobFilter: [],
+            agencyBusinessTypeFilter: [],
+            leadSourceFilter: [],
+            referralPartnerFilter: []
         };
         
         // Clear validation errors
@@ -1126,6 +1332,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.selectedCSRs = [];
         this.selectedBranchPills = [];
         this.selectedDepartmentPills = [];
+        this.selectedReferralPartners = [];
 
         // Notify parent that filters were reset (distinct from a regular filter change)
         this.dispatchEvent(new CustomEvent('resetfilters'));
