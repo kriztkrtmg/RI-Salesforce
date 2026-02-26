@@ -191,6 +191,14 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             );
         }
 
+        // Filter out hidden activity types
+        if (!this.showQuotes) {
+            filtered = filtered.filter(a => a.activityType !== 'Quote');
+        }
+        if (!this.showPolicyChanges) {
+            filtered = filtered.filter(a => a.activityType !== 'PolicyChange');
+        }
+
         // Apply tag filters
         if (this.selectedTags.length > 0) {
             filtered = filtered.filter(activity => {
@@ -257,6 +265,14 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
 
     get showMore() {
         return this.showMoreButton;
+    }
+
+    get showQuotes() {
+        return this.objectApiName !== 'Partner__c';
+    }
+
+    get showPolicyChanges() {
+        return this.objectApiName !== 'Partner__c';
     }
 
     handleShowMore() {

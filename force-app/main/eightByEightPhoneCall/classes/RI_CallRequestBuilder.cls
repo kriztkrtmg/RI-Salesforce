@@ -32,8 +32,10 @@ public with sharing class RI_CallRequestBuilder {
             processPolicyRecord(recordId, request);
         } else if (objectType == Schema.Account.SObjectType) {
             processAccountRecord(recordId, request);
+        } else if (objectType == Schema.Partner__c.SObjectType) {
+            processPartnerRecord(recordId, request);
         } else {
-            throwException('Call Functionality is only available for Accounts, Policies and Tasks.');
+            throwException('Call Functionality is only available for Accounts, Policies, Tasks and Partners.');
         }
 
         return request;
@@ -187,6 +189,30 @@ public with sharing class RI_CallRequestBuilder {
         } else {
             throwException('Outbound calling is not set up for your agency. Please contact Product Support Team.');
         }
+    }
+
+    /**
+     * @description
+     * Processes a Partner record for call initiation
+     *
+     * @param partnerId - ID of the Partner record
+     * @param request - The call request object to update
+     * @throws AuraHandledException - if processing fails
+     */
+    private static void processPartnerRecord(Id partnerId, RI_CallRequestDTO request) {
+        Partner__c partner = [
+            SELECT Id, Name, Phone__c
+            FROM Partner__c
+            WHERE Id = :partnerId
+            LIMIT 1
+        ];
+
+        request.accountName = partner.Name;
+
+        if (String.isBlank(partner.Phone__c)) {
+            throwException('Phone number not found for the partner. Call cannot be initiated.');
+        }
+        request.contactNumber = partner.Phone__c;
     }
 
     /**

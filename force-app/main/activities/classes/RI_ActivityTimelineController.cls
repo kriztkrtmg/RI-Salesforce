@@ -267,9 +267,9 @@ public with sharing class RI_ActivityTimelineController {
         // Get Notes
         if (Schema.sObjectType.RI_Notes__c.isAccessible()) {
             List<RI_Notes__c> notes = [
-                SELECT Id, Name, Content__c, CreatedDate, Owner.Name, Owner.Id, Policy__c, Priority__c
+                SELECT Id, Name, Content__c, CreatedDate, Owner.Name, Owner.Id, Policy__c, Partner__c, Priority__c
                 FROM RI_Notes__c
-                WHERE Policy__c IN :policyIds
+                WHERE Policy__c IN :policyIds OR Partner__c IN :policyIds
                 ORDER BY CreatedDate DESC
             ];
             for (RI_Notes__c n : notes) {

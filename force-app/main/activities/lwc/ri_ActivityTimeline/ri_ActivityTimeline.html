@@ -121,12 +121,16 @@
                         <span class="filter-tag note-tag" data-type="Notes" onclick={filterByTags}>
                             Notes
                         </span>
-                        <span class="filter-tag quote-tag" data-type="Quotes" onclick={filterByTags}>
-                            Quotes
-                        </span>
-                        <span class="filter-tag policychange-tag" data-type="PolicyChanges" onclick={filterByTags}>
-                            Policy Changes
-                        </span>
+                        <template if:true={showQuotes}>
+                            <span class="filter-tag quote-tag" data-type="Quotes" onclick={filterByTags}>
+                                Quotes
+                            </span>
+                        </template>
+                        <template if:true={showPolicyChanges}>
+                            <span class="filter-tag policychange-tag" data-type="PolicyChanges" onclick={filterByTags}>
+                                Policy Changes
+                            </span>
+                        </template>
                     </span>
                 </div>
             </div>
