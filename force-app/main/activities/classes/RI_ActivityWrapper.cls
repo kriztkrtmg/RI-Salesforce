@@ -20,6 +20,8 @@ public with sharing class RI_ActivityWrapper {
     @AuraEnabled
     public DateTime startDateTime;
     @AuraEnabled
+    public DateTime endDateTime;
+    @AuraEnabled
     public DateTime createdDate;
     @AuraEnabled
     public String type;
@@ -85,6 +87,7 @@ public with sharing class RI_ActivityWrapper {
         this.description = e.Description;
         this.activityType = 'Event';
         this.startDateTime = e.StartDateTime;
+        this.endDateTime = e.EndDateTime;
         this.type = e.Type;
         this.status = e.EndDateTime > System.now() ? 'Upcoming' : 'Completed';
         this.priority = 'Medium';
@@ -105,7 +108,11 @@ public with sharing class RI_ActivityWrapper {
     public RI_ActivityWrapper(EmailMessage e, Map<Id, VRNA__Policy__c> priorPolicies) {
         this.id = e.Id;
         this.subject = e.Subject;
-        this.description = e.TextBody;
+        String body = e.TextBody;
+        if (String.isNotBlank(e.Subject) && String.isNotBlank(body) && body.startsWith(e.Subject)) {
+            body = body.substring(e.Subject.length()).trim();
+        }
+        this.description = body;
         this.activityType = 'Email';
         this.createdDate = e.MessageDate;
         this.type = 'Email';

@@ -426,7 +426,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
         const eventData = {
             whatId: this.recordId,
             subject: (documentTypeName ? documentTypeName + ' - ' : '') + fileName,
-            description: notes ? notes : 'Document Name: ' + fileName,
+            description: notes ? notes : '',
             documentId: documentId
         };
 
