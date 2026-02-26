@@ -240,37 +240,22 @@
                                                             </div>
                                                         </template>
                                                         <template if:true={activity.isEvent}>
-                                                            <!-- <div>
-                                                                <b>Start:</b>
-                                                                &nbsp;{activity.StartDateTimeFormatted}
-                                                            </div>
-                                                            <div>
-                                                                <b>End:</b>
-                                                                &nbsp;{activity.EndDateTimeFormatted}
-                                                            </div>
-                                                            <div>
-                                                                <b>Related To:</b>
-                                                                <a
-                                                                    href={activity.relatedToLink}
-                                                                    target="_blank"
-                                                                >
-                                                                    &nbsp;{activity.relatedToName}
-                                                                </a>
-                                                            </div> -->
-                                                            <div>
-                                                                <b>Uploaded By:</b>
-                                                                <a
-                                                                    href={activity.assignedToLink}
-                                                                    target="_blank"
-                                                                >
-                                                                    &nbsp;{activity.assignedToName}
-                                                                </a>
-                                                            </div>
-                                                            <div>
-                                                                <b>Note:</b>
-                                                                &nbsp;{activity.description}
-                                                            </div>
                                                             <template if:true={activity.docLink}>
+                                                                <div>
+                                                                    <b>Uploaded By:</b>
+                                                                    <a
+                                                                        href={activity.assignedToLink}
+                                                                        target="_blank"
+                                                                    >
+                                                                        &nbsp;{activity.assignedToName}
+                                                                    </a>
+                                                                </div>
+                                                                <template if:true={activity.description}>
+                                                                    <div>
+                                                                        <b>Note:</b>
+                                                                        &nbsp;{activity.description}
+                                                                    </div>
+                                                                </template>
                                                                 <div>
                                                                     <b>Document:</b>
                                                                     <a
@@ -281,12 +266,37 @@
                                                                     </a>
                                                                 </div>
                                                             </template>
+                                                            <template if:false={activity.docLink}>
+                                                                <div>
+                                                                    <b>Start:</b>
+                                                                    &nbsp;{activity.StartDateTimeFormatted}
+                                                                </div>
+                                                                <div>
+                                                                    <b>End:</b>
+                                                                    &nbsp;{activity.EndDateTimeFormatted}
+                                                                </div>
+                                                                <div>
+                                                                    <b>Assigned To:</b>
+                                                                    <a
+                                                                        href={activity.assignedToLink}
+                                                                        target="_blank"
+                                                                    >
+                                                                        &nbsp;{activity.assignedToName}
+                                                                    </a>
+                                                                </div>
+                                                                <template if:true={activity.description}>
+                                                                    <div>
+                                                                        <b>Description:</b>
+                                                                        &nbsp;{activity.description}
+                                                                    </div>
+                                                                </template>
+                                                            </template>
                                                         </template>
                                                         <template if:true={activity.isEmail}>
-                                                            <div>
+                                                            <!-- <div>
                                                                 <b>Sent:</b>
                                                                 &nbsp;{activity.CreatedDateFormatted}
-                                                            </div>
+                                                            </div> -->
                                                             <div>
                                                                 <b>From:</b>
                                                                 &nbsp;{activity.fromName}
