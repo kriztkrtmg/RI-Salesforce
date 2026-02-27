@@ -574,6 +574,12 @@
 .stage-label[data-status="No Renewal Shell"] {
     color: #191919 !important;
 }
+.stage-badge[data-status="CCV Renewal Shell"] {
+    background: #E6E9F0 !important;
+}
+.stage-label[data-status="CCV Renewal Shell"] {
+    color: #191919 !important;
+}
 .stage-badge[data-status="stage-default"] {
     background: #E6E9F0 !important;
 }
