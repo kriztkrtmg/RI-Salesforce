@@ -198,6 +198,9 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         if (!this.showPolicyChanges) {
             filtered = filtered.filter(a => a.activityType !== 'PolicyChange');
         }
+        if (!this.showCalls) {
+            filtered = filtered.filter(a => a.type !== 'Call');
+        }
 
         // Apply tag filters
         if (this.selectedTags.length > 0) {
@@ -272,6 +275,10 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     }
 
     get showPolicyChanges() {
+        return this.objectApiName !== 'Partner__c';
+    }
+
+    get showCalls() {
         return this.objectApiName !== 'Partner__c';
     }
 

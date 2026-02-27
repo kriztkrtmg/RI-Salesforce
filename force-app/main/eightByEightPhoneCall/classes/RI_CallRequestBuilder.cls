@@ -200,6 +200,8 @@ public with sharing class RI_CallRequestBuilder {
      * @throws AuraHandledException - if processing fails
      */
     private static void processPartnerRecord(Id partnerId, RI_CallRequestDTO request) {
+        request.partnerId = partnerId;
+
         Partner__c partner = [
             SELECT Id, Name, Phone__c
             FROM Partner__c
@@ -213,6 +215,30 @@ public with sharing class RI_CallRequestBuilder {
             throwException('Phone number not found for the partner. Call cannot be initiated.');
         }
         request.contactNumber = partner.Phone__c;
+
+        // Get current user's branch and resolve Agency_Meta__c for callerId/queueId
+        User currentUser = [SELECT VRNA__Branch__c FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+        if (String.isBlank(currentUser.VRNA__Branch__c)) {
+            throwException('Branch not configured for your user. Please contact Product Support Team.');
+        }
+
+        List<Agency_Meta__c> agencyMetas = [
+            SELECT Phone__c, OB_Queue_Id__c
+            FROM Agency_Meta__c
+            WHERE Agency_Name__c = :currentUser.VRNA__Branch__c
+            LIMIT 1
+        ];
+
+        if (
+            agencyMetas.isEmpty() ||
+            String.isBlank(agencyMetas[0].Phone__c) ||
+            String.isBlank(agencyMetas[0].OB_Queue_Id__c)
+        ) {
+            throwException('Outbound calling is not set up for your agency. Please contact Product Support Team.');
+        }
+
+        request.callerId = '1' + agencyMetas[0].Phone__c;
+        request.queueId = agencyMetas[0].OB_Queue_Id__c;
     }
 
     /**
