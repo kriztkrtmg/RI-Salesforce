@@ -67,6 +67,11 @@ export default class RI_Notes extends LightningElement {
         return this.objectApiName === 'VRNA__Policy__c';
     }
 
+    // Detect if we're on a partner page
+    get isPartnerPage() {
+        return this.objectApiName === 'Partner__c';
+    }
+
     get cleanedNoteContent() {
         if (!this.newNoteContent) {
             return '';
