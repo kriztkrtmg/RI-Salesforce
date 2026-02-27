@@ -202,23 +202,25 @@
                     </template>
                 </div>
 
-                <!-- Document Upload Section -->
-                <div class="document-section">
-                    <h4 class="slds-text-heading_small slds-m-bottom_small slds-text-color_weak">Attach Documents</h4>
-                    <c-ri_document-uploader
-                        record-id={recordId}
-                        document-type=""
-                        comments={cleanedNoteContent}
-                        custom-document-type-name="Custom"
-                        show-upload-button={showUploadButton}
-                        show-document-type={showDocumentType}
-                        object-api-name={objectApiName}
-                        is-multiple={isMultiple}
-                        is-upload-required={isUploadRequired}
-                        show-uploaded-documents="false"
-                        ref="documentUploader"
-                    ></c-ri_document-uploader>
-                </div>
+                <!-- Document Upload Section - Hidden on Partner pages -->
+                <template if:false={isPartnerPage}>
+                    <div class="document-section">
+                        <h4 class="slds-text-heading_small slds-m-bottom_small slds-text-color_weak">Attach Documents</h4>
+                        <c-ri_document-uploader
+                            record-id={recordId}
+                            document-type=""
+                            comments={cleanedNoteContent}
+                            custom-document-type-name="Custom"
+                            show-upload-button={showUploadButton}
+                            show-document-type={showDocumentType}
+                            object-api-name={objectApiName}
+                            is-multiple={isMultiple}
+                            is-upload-required={isUploadRequired}
+                            show-uploaded-documents="false"
+                            ref="documentUploader"
+                        ></c-ri_document-uploader>
+                    </div>
+                </template>
 
                 <!-- Action Buttons -->
                 <div class="slds-grid slds-grid_align-end slds-m-top_medium">

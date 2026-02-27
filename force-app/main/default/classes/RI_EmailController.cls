@@ -151,7 +151,22 @@ public with sharing class RI_EmailController {
                 return [SELECT Id, Name, Email FROM Contact WHERE Id = :recordId AND Email != NULL];
             }
             when 'Partner__c' {
-                return [SELECT Id, Name, Email FROM Contact WHERE Partner_ID__c = :recordId AND Email != NULL];
+                List<Partner__c> partners = [
+                    SELECT Contact__c
+                    FROM Partner__c
+                    WHERE Id = :recordId AND Contact__c != NULL
+                    LIMIT 1
+                ];
+                Set<Id> contactIds = new Set<Id>();
+                if (!partners.isEmpty()) {
+                    contactIds.add(partners[0].Contact__c);
+                }
+                List<Contact> contacts = [
+                    SELECT Id, Name, Email
+                    FROM Contact
+                    WHERE Email != NULL AND (Partner_ID__c = :recordId OR Id IN :contactIds)
+                ];
+                return contacts;
             }
             when 'VRNA__Change_Request_Endorsement__c' {
                 return RI_EmailControllerUtils.getContactsForPolicyChangeEndorsement(recordId);
