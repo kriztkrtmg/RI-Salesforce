@@ -129,6 +129,7 @@ export default class Ri_customCancellationTable extends LightningElement {
     remarketStatusColorMap = {
         'Renewal Prep': { color: '#0B827C' },
         'No Remarket Shell': { color: '#191919' },
+        'CCV Remarket Shell': { color: '#191919' },
         'Access Restricted': { color: '#191919' },
         'Status Unknown': { color: '#191919' },
         'Policy Review': { color: '#0A5E0E' },
@@ -418,13 +419,13 @@ export default class Ri_customCancellationTable extends LightningElement {
                 remarketStatusValue = 'Access Restricted';
             } else if (isCCV) {
                 hasRemarketShell = false;
-                remarketStatusValue = null;
+                remarketStatusValue = 'CCV Remarket Shell';
             } else {
                 hasRemarketShell = true;
                 remarketStatusValue = policy.VRNA__Superseded_By__r?.VRNA__Status__c || 'Status Unknown';
             }
 
-            const displayRemarketStatus = hasRemarketShell ? remarketStatusValue : 'No Remarket Shell';
+            const displayRemarketStatus = hasRemarketShell ? remarketStatusValue : (remarketStatusValue || 'No Remarket Shell');
             const remarketEffectiveDate = hasRemarketShell && policy.remarketEffectiveDate
                 ? this.formatRemarketStatusDate(policy.remarketEffectiveDate, displayRemarketStatus)
                 : '';
