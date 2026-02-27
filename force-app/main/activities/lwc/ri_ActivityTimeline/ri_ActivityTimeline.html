@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 02-27-2026
+  @last modified by  : Ranjan Koirala
+-->
 <template>
     <lightning-card>
         <c-loading-status is-loading={isLoading} message="Loading activities..."></c-loading-status>
@@ -51,17 +58,19 @@
                                     ></lightning-icon>
                                     <span>Event</span>
                                 </div>
-                                <div
-                                    class="dropdown-item"
-                                    data-value="call"
-                                    onclick={handleMenuSelect}
-                                >
-                                    <lightning-icon
-                                        icon-name="standard:voice_call"
-                                        size="small"
-                                    ></lightning-icon>
-                                    <span>Call</span>
-                                </div>
+                                <template if:true={showQuotes}>
+                                    <div
+                                        class="dropdown-item"
+                                        data-value="call"
+                                        onclick={handleMenuSelect}
+                                    >
+                                        <lightning-icon
+                                            icon-name="standard:voice_call"
+                                            size="small"
+                                        ></lightning-icon>
+                                        <span>Call</span>
+                                    </div>
+                                </template>
                                 <div
                                     class="dropdown-item"
                                     data-value="email"
@@ -108,9 +117,11 @@
                         >
                             Events
                         </span>
-                        <span class="filter-tag call-tag" data-type="Calls" onclick={filterByTags}>
-                            Calls
-                        </span>
+                        <template if:true={showCalls}>
+                            <span class="filter-tag call-tag" data-type="Calls" onclick={filterByTags}>
+                                Calls
+                            </span>
+                        </template>
                         <span
                             class="filter-tag email-tag"
                             data-type="Emails"
@@ -121,12 +132,16 @@
                         <span class="filter-tag note-tag" data-type="Notes" onclick={filterByTags}>
                             Notes
                         </span>
-                        <span class="filter-tag quote-tag" data-type="Quotes" onclick={filterByTags}>
-                            Quotes
-                        </span>
-                        <span class="filter-tag policychange-tag" data-type="PolicyChanges" onclick={filterByTags}>
-                            Policy Changes
-                        </span>
+                        <template if:true={showQuotes}>
+                            <span class="filter-tag quote-tag" data-type="Quotes" onclick={filterByTags}>
+                                Quotes
+                            </span>
+                        </template>
+                        <template if:true={showPolicyChanges}>
+                            <span class="filter-tag policychange-tag" data-type="PolicyChanges" onclick={filterByTags}>
+                                Policy Changes
+                            </span>
+                        </template>
                     </span>
                 </div>
             </div>
