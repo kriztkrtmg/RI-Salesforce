@@ -1,0 +1,176 @@
+<template>
+    <!-- Main Card Container -->
+    <article class="note-card">
+        <!-- Card Header -->
+        <div class="card-header">
+            <header class="header-content">
+                <div class="header-icon">
+                    <lightning-icon icon-name="standard:note" size="small"></lightning-icon>
+                </div>
+                <div class="header-title">
+                    <h2>
+                        <span class="title-text">{cardTitle}</span>
+                    </h2>
+                </div>
+                <div class="header-action">
+                    <lightning-button
+                        label="New"
+                        variant="neutral"
+                        onclick={handleNewNote}
+                    ></lightning-button>
+                </div>
+            </header>
+        </div>
+
+        <!-- Card Body - Only show when there are notes -->
+        <template if:true={hasNotes}>
+            <div class="card-body">
+                <div class="notes-list-container">
+                    <template for:each={notes} for:item="note">
+                        <div key={note.id} class="note-item">
+                            <div class="note-item-content">
+                                <div class="note-title">
+                                    <a href="#" data-id={note.id} onclick={handleViewNote} class="note-link">{note.title}</a>
+                                </div>
+                                <div class="note-meta">
+                                    {note.formattedDate} by <a href={note.modifiedByLink} target="_blank" class="user-link">{note.modifiedByName}</a>
+                                </div>
+                                <div class="note-content">
+                                    {note.contentPreview}
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </article>
+
+    <!-- Modal for Creating Note -->
+    <c-popup-modal is-open={showModal} size="medium" is-loading={isLoading} loading-message="Saving note..." onclosemodal={handleCloseModal}>
+        <div class="modal-note-content">
+            <!-- Modal Header with Icon -->
+            <div class="modal-note-header">
+                <lightning-icon icon-name="standard:note" size="small"></lightning-icon>
+            </div>
+
+            <!-- Title Input -->
+            <div class="form-element form-element-spacing">
+                <div class="form-label-row">
+                    <label class="form-label" for="note-title">Title</label>
+                    <span class="character-count">{titleCharacterCount}</span>
+                </div>
+                <div class="form-control">
+                    <lightning-input
+                        type="text"
+                        value={noteTitle}
+                        onchange={handleTitleChange}
+                        placeholder="Untitled Note"
+                        variant="label-hidden"
+                        class="title-input"
+                        maxlength="80"
+                    ></lightning-input>
+                </div>
+                <template if:true={hasTitleError}>
+                    <div class="title-error">{titleError}</div>
+                </template>
+            </div>
+
+            <!-- Rich Text Editor with Related To -->
+            <div class="form-element rich-text-wrapper">
+                <label class="form-label">Compose text</label>
+                <div class="rich-text-container">
+                    <lightning-input-rich-text
+                        value={noteContent}
+                        onchange={handleContentChange}
+                        placeholder="Enter a note..."
+                        formats={richTextFormats}
+                        class="rich-text-editor"
+                    ></lightning-input-rich-text>
+                </div>
+            </div>
+
+            <!-- Footer with Related To and Buttons -->
+            <div class="modal-note-footer">
+                <div class="footer-left">
+                    <template if:true={hasRecordName}>
+                        <span class="related-to-label">Related to</span>
+                        <span class="related-to-record">
+                            <lightning-icon icon-name={recordIcon} size="x-small" class="related-to-icon"></lightning-icon>
+                            <span class="related-to-name">{recordName}</span>
+                        </span>
+                    </template>
+                </div>
+                <div class="footer-right">
+                    <lightning-button
+                        label="Cancel"
+                        onclick={handleCloseModal}
+                        class="cancel-btn"
+                    ></lightning-button>
+                    <lightning-button
+                        label="Save"
+                        variant="brand"
+                        onclick={handleSave}
+                    ></lightning-button>
+                </div>
+            </div>
+        </div>
+    </c-popup-modal>
+
+    <!-- Modal for Viewing/Editing Note -->
+    <c-popup-modal is-open={showViewModal} size="medium" is-loading={isLoading} loading-message="Updating note..." onclosemodal={handleCloseViewModal}>
+        <template if:true={viewingNote}>
+            <div class="modal-note-content">
+                <!-- Modal Header with Icon -->
+                <div class="modal-note-header">
+                    <lightning-icon icon-name="standard:note" size="small"></lightning-icon>
+                </div>
+
+                <!-- Title Display (Read-only in edit mode) -->
+                <div class="form-element form-element-spacing">
+                    <label class="form-label" for="edit-note-title">Title</label>
+                    <div class="title-readonly">{editNoteTitle}</div>
+                </div>
+
+                <!-- Rich Text Editor with Related To -->
+                <div class="form-element rich-text-wrapper">
+                    <label class="form-label">Compose text</label>
+                    <div class="rich-text-container">
+                        <lightning-input-rich-text
+                            value={editNoteContent}
+                            onchange={handleEditContentChange}
+                            placeholder="Enter a note..."
+                            formats={richTextFormats}
+                            class="rich-text-editor"
+                        ></lightning-input-rich-text>
+                    </div>
+                </div>
+
+                <!-- Footer with Related To and Buttons -->
+                <div class="modal-note-footer">
+                    <div class="footer-left">
+                        <template if:true={hasRecordName}>
+                            <span class="related-to-label">Related to</span>
+                            <span class="related-to-record">
+                                <lightning-icon icon-name={recordIcon} size="x-small" class="related-to-icon"></lightning-icon>
+                                <span class="related-to-name">{recordName}</span>
+                            </span>
+                        </template>
+                    </div>
+                    <div class="footer-right">
+                        <lightning-button
+                            label="Cancel"
+                            onclick={handleCloseViewModal}
+                            class="cancel-btn"
+                        ></lightning-button>
+                        <lightning-button
+                            label="Save"
+                            variant="brand"
+                            onclick={handleUpdateNote}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </c-popup-modal>
+</template>

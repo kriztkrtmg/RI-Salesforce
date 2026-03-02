@@ -3,11 +3,10 @@
     <fullName>Personal_Split_Percentage__c</fullName>
     <description>Percentage split of Personal line of business in total premium</description>
     <externalId>false</externalId>
-    <label>Personal Split Percentage</label>
+    <label>Personal</label>
     <precision>5</precision>
     <required>false</required>
     <scale>2</scale>
-    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Percent</type>
 </CustomField>

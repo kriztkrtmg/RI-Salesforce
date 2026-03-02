@@ -47,7 +47,8 @@
         </template>
 
         <c-ri-_-market-access-table record-id={recordId} rater-available={isRaterAvailable}
-          onratercountfound={handleRaterCountFound} show-table-by-default={showTableByDefault}>
+          onratercountfound={handleRaterCountFound} show-table-by-default={showTableByDefault}
+          show-empty-state-message="true">
         </c-ri-_-market-access-table>
       </div>
 
@@ -65,8 +66,7 @@
     </template>
     <template if:false={isRiskStateAvailable}>
       <div class="warning-text">
-        <p>The Risk State is missing from this policy, so we're unable to show available carriers. <br />
-          Please update the Risk State on the policy to explore carrier options, quoting access, and commissions.</p>
+        <p>Please update the Risk State on the policy to explore carrier options, quoting access, and commissions.</p>
       </div>
     </template>
   </div>

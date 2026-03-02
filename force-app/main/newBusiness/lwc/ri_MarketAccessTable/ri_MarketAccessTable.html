@@ -28,6 +28,12 @@
 		</div>
 	</template>
 
+	<template if:true={showCarrierNotAvailableMessage}>
+		<div class="warning-text">
+			No carriers are currently available for this policy under this state.
+		</div>
+	</template>
+
 	<!-- Table is conditionally shown -->
     <div class={showCarriersClass}>
         <div class="slds-p-around_small policy-share">

@@ -25,9 +25,12 @@
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
     width: 90%;
     max-width: 480px;
+    max-height: 90vh;
     z-index: 9001;
     overflow: hidden;
     animation: slideIn 0.3s ease-out;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Modal Header */
@@ -39,6 +42,7 @@
     align-items: flex-start;
     justify-content: space-between;
     position: relative;
+    flex-shrink: 0;
 }
 
 .header-content {
@@ -88,7 +92,9 @@
     background: white;
     width: 100%;
     box-sizing: border-box;
-    overflow: hidden;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
 }
 
 /* Lightning Textarea */
@@ -220,7 +226,7 @@ lightning-textarea {
     line-height: 1.6;
     white-space: pre-wrap;
     word-wrap: break-word;
-    max-height: 300px;
+    max-height: 200px;
     overflow-y: auto;
 }
 
@@ -233,6 +239,7 @@ lightning-textarea {
     justify-content: flex-end;
     align-items: center;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 /* Loading Overlay */

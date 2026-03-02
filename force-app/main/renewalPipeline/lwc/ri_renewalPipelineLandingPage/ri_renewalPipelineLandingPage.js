@@ -19,15 +19,42 @@ import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheS
 
 // Constants
 const DEFAULT_PAGE_SIZE = 25;
+
+// Helper function to format date as YYYY-MM-DD
+function formatDate(date) {
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, '0');
+	const day = String(date.getDate()).padStart(2, '0');
+	return `${year}-${month}-${day}`;
+}
+
+// Calculate default expiration date range: Last 60 Days to Today, Today to Next 90 Days
+// This means: from 60 days ago to 90 days from today
+function getDefaultExpirationDateRange() {
+	const today = new Date();
+	const fromDate = new Date(today);
+	fromDate.setDate(fromDate.getDate() - 60);
+	
+	const toDate = new Date(today);
+	toDate.setDate(toDate.getDate() + 90);
+	
+	return {
+		expirationDateFromFilter: formatDate(fromDate),
+		expirationDateToFilter: formatDate(toDate)
+	};
+}
+
+const defaultExpirationDates = getDefaultExpirationDateRange();
+
 const DEFAULT_FILTERS = {
 	limitSize: null,
 	offsetSize: null,
 	searchTerm: "",
-	quickFilters: {
-		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending", "Submission to Carrier(s)"]
-	},
-	sortBy: 'Policy_Follow_Up_Date__c',
-	sortDirection: 'ASC'
+	quickFilters: {},
+	sortBy: 'VRNA__Expiration_Date__c',
+	sortDirection: 'ASC',
+	expirationDateFromFilter: '',
+	expirationDateToFilter: ''
 };
 
 export default class RI_RenewalPipelineLandingPage extends LightningElement {
@@ -43,13 +70,25 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	futureDue = [];
 	overDue = [];
 	renewedData = [];
+	@track allPolicies = [];
 	error;
 	loading = true;
 	pageSize = DEFAULT_PAGE_SIZE;
 	pageNumber = 1;
+	totalDueTodayCount = 0;
+	totalFutureDueCount = 0;
+	totalOverDueCount = 0;
+	totalRenewedCount = 0;
+	_totalPolicyCount = undefined;
 	stayTunedImageUrl = imageUrl;
 	isModalOpen = false;
 	picklistLabelMap = {};
+	@track isSidebarVisible = true;
+	
+	get mainContentClass() {
+		return this.isSidebarVisible ? 'main-content' : 'main-content main-content-full';
+	}
+	
 	riskFlagFields = [
 		'Carrier_Related_Risk__c',
 		'Claims_Related_Risk__c',
@@ -79,6 +118,33 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		return this.hasFiltersFromMoreFilters ? 'filter-button active' : 'filter-button';
 	}
 
+	get hasActiveFilters() {
+		return this.checkHasActiveFilters();
+	}
+
+	get totalPolicyCount() {
+		// Use the accurate total count from single query (matches data query) if available
+		// Otherwise fall back to sum of individual category counts
+		return this._totalPolicyCount !== undefined 
+			? this._totalPolicyCount 
+			: (this.totalDueTodayCount + this.totalFutureDueCount + this.totalOverDueCount + this.totalRenewedCount);
+	}
+
+	handleToggleFilters() {
+		// Toggle sidebar visibility
+		this.isSidebarVisible = !this.isSidebarVisible;
+	}
+
+	handleRowSelection(event) {
+		// Handle row selection from table
+	}
+
+	handleActionClick(event) {
+		// Handle actions button click
+		const policyId = event.detail.policyId;
+		// You can open a modal or navigate to a different page here
+	}
+
 	/**
 	 * @description Loads and merges filters from multiple sources (URL, Platform Cache, localStorage, defaults)
 	 * Priority: URL > Platform Cache > localStorage > defaults
@@ -94,13 +160,15 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			this.filters = this.cacheUtils.mergeFilters(DEFAULT_FILTERS, crossBrowserFilters);
 			
 			// Update active filter sections if we have filters
-			if (this.hasActiveFilters()) {
+			if (this.checkHasActiveFilters()) {
 				this.activeFilterSections = this.getActiveFilterSections();
 				this.hasFiltersFromMoreFilters = this.activeFilterSections.length > 0;
 			}
 			
 		} catch (error) {
 			console.error('Error loading persisted filters:', error);
+			const errorMessage = this.extractErrorMessage(error);
+			console.error('Error loading persisted filters:', errorMessage);
 			// Fallback to default filters
 			this.filters = { ...DEFAULT_FILTERS };
 		}
@@ -108,29 +176,71 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 	/**
 	 * @description Checks if there are any active filters
-	 * @returns {boolean} True if any filters are active
+	 * @returns {boolean} True if any filters are active (different from defaults)
 	 */
-	hasActiveFilters() {
-		const { quickFilters, ...otherFilters } = this.filters;
+	checkHasActiveFilters() {
+		if (!this.filters) {
+			return false;
+		}
 		
-		// Check quick filters
-		if (quickFilters && Object.keys(quickFilters).length > 0) {
-			for (const [, value] of Object.entries(quickFilters)) {
+		const filters = this.filters;
+		
+		// Check searchTerm
+		if (filters.searchTerm && typeof filters.searchTerm === 'string' && filters.searchTerm.trim() !== '') {
+			return true;
+		}
+		
+		// Check quickFilters - must have at least one key with non-empty array
+		if (filters.quickFilters && typeof filters.quickFilters === 'object' && !Array.isArray(filters.quickFilters)) {
+			const quickFilterEntries = Object.entries(filters.quickFilters);
+			if (quickFilterEntries.length > 0) {
+				for (const [, value] of quickFilterEntries) {
 				if (Array.isArray(value) && value.length > 0) {
 					return true;
 				}
 			}
 		}
+		}
 		
-		// Check other filters
-		for (const [, value] of Object.entries(otherFilters)) {
-			if (value !== null && value !== undefined && value !== '' && value !== false) {
+		// Check all array filters - only return true if array has items
+		const arrayFilters = [
+			'billingCompanyFilter',
+			'primaryProducerFilter',
+			'accountManagerFilter',
+			'csrFilter',
+			'lobFilter',
+			'branchFilter',
+			'departmentFilter'
+		];
+		
+		for (const filterKey of arrayFilters) {
+			const value = filters[filterKey];
 				if (Array.isArray(value) && value.length > 0) {
 					return true;
-				} else if (!Array.isArray(value)) {
-					return true;
-				}
 			}
+		}
+		
+		// Check boolean filters - only return true if boolean is true
+		if (filters.houseFilter === true) {
+			return true;
+		}
+		
+		// Check expiration date filters - only return true if different from defaults
+		if (filters.expirationDateFromFilter && 
+			filters.expirationDateFromFilter !== DEFAULT_FILTERS.expirationDateFromFilter) {
+			return true;
+		}
+		if (filters.expirationDateToFilter && 
+			filters.expirationDateToFilter !== DEFAULT_FILTERS.expirationDateToFilter) {
+			return true;
+		}
+		
+		// Check follow-up date filters - only return true if non-empty
+		if (filters.followUpDateFromFilter && typeof filters.followUpDateFromFilter === 'string' && filters.followUpDateFromFilter.trim() !== '') {
+			return true;
+		}
+		if (filters.followUpDateToFilter && typeof filters.followUpDateToFilter === 'string' && filters.followUpDateToFilter.trim() !== '') {
+			return true;
 		}
 		
 		return false;
@@ -221,9 +331,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		const filterChanges = event.detail;
 
 		// Create a new filters object to trigger reactivity
+		// Merge with existing filters but ensure quickFilters is properly set
 		this.filters = {
 			...this.filters,
-			...filterChanges
+			...filterChanges,
+			// Ensure quickFilters is properly set (can be empty object)
+			quickFilters: filterChanges.quickFilters !== undefined ? filterChanges.quickFilters : (this.filters.quickFilters || {})
 		};
 
 		// Check if there are any active filters from More Filters section
@@ -245,14 +358,22 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		// Clear persisted filters
 		this.clearPersistedFilters();
 
-		// Reset table sort state
-        const tableComponent = this.template.querySelector('c-ri-_renewal-pipeline-table');
-        if (tableComponent) {
-            tableComponent.resetSortState();
-        }
+		// Reset table sort state and column widths
+		const tableComponent = this.template.querySelector('c-ri-_custom-renewal-table');
+		if (tableComponent) {
+			tableComponent.resetSortState();
+			tableComponent.resetColumnWidths();
+		}
 		
 		this.pageNumber = 1;
 		await this.init();
+	}
+
+	handleResetColumnWidths() {
+		const tableComponent = this.template.querySelector('c-ri-_custom-renewal-table');
+		if (tableComponent) {
+			tableComponent.resetColumnWidths();
+		}
 	}
 
 	/**
@@ -261,11 +382,31 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleSearch(event) {
 		this.filters.searchTerm = event.detail.searchTerm;
-		
+
 		// Persist filters
 		this.persistFilters();
-		
+
 		await this.resetToFirstPageAndRefresh();
+	}
+
+	/**
+	 * @description Refreshes the data while maintaining current filters and page
+	 */
+	async handleRefresh() {
+		await this.init();
+	}
+
+	/**
+	 * @description Handles renewal created event and shows refresh confirmation
+	 */
+	handleRenewalCreated(event) {
+		console.log('Renewal created event received:', event.detail);
+		const message = event.detail.message || 'Renewal created successfully. Please refresh to see the changes.';
+		
+		// Show confirmation dialog
+		if (confirm(message + '\n\nClick OK to refresh the page.')) {
+			this.handleRefresh();
+		}
 	}
 
 	/**
@@ -307,14 +448,25 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async fetchTotalCount() {
 		try {
 			const countParams = this.buildApexParams(this.filters);
+			
+			// Get individual category counts for display purposes
 			const dueTodayCount = await getRenewalPipelineCount({ params: countParams , category: 'dueToday'});
 			const futureDueCount = await getRenewalPipelineCount({ params: countParams , category: 'futureDue'});
 			const overDueCount = await getRenewalPipelineCount({ params: countParams , category: 'overDue'});
 			const renewedCount = await getRenewalPipelineCount({ params: countParams , category: 'renewed'});
+			
+			// Get total count using same category as data query ('') to ensure accuracy
+			const totalCount = await getRenewalPipelineCount({ params: countParams , category: ''});
+			
+			const sumOfCategories = (dueTodayCount || 0) + (futureDueCount || 0) + (overDueCount || 0) + (renewedCount || 0);
+			
 			this.totalDueTodayCount = dueTodayCount;
 			this.totalFutureDueCount = futureDueCount;
 			this.totalOverDueCount = overDueCount;
 			this.totalRenewedCount = renewedCount;
+			
+			// Store the accurate total count that matches the data query
+			this._totalPolicyCount = totalCount;
 		} catch (err) {
 			const errorMessage = this.extractErrorMessage(err);
 			console.error("Error fetching count:", errorMessage);
@@ -329,28 +481,95 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @returns {Object} Properly formatted parameters object
 	 */
 	buildApexParams(filters = {}, additionalParams = {}) {
-		return {
-			limitSize: filters?.limitSize || null,
-			offsetSize: filters?.offsetSize || null,
-			searchTerm: filters?.searchTerm || '',
-			quickFilters: filters?.quickFilters || {},
-			billingCompanyFilter: filters?.billingCompanyFilter || [],
-			primaryProducerFilter: filters?.primaryProducerFilter || [],
-			accountManagerFilter: filters?.accountManagerFilter || [],
-			houseFilter: filters?.houseFilter || false,
-			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
-			expirationDateToFilter: filters?.expirationDateToFilter || '',
-			followUpDateFromFilter: filters?.followUpDateFromFilter || '',
-			followUpDateToFilter: filters?.followUpDateToFilter || '',
-			lobFilter: filters?.lobFilter || [],
-			branchFilter: filters?.branchFilter || [],
-			departmentFilter: filters?.departmentFilter || [],
-			csrFilter: filters?.csrFilter || [],
-			// Add sorting parameters
-			sortBy: filters?.sortBy || 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
-			sortDirection: filters?.sortDirection || 'ASC',
-			...additionalParams
+		// Ensure filters is an object
+		if (!filters || typeof filters !== 'object') {
+			filters = {};
+		}
+		
+		// Transform branchFilter and departmentFilter arrays to objects if needed
+		// Apex expects List<BranchFilter> and List<DepartmentFilter> where each item has {value, label}
+		let branchFilter = filters?.branchFilter || [];
+		if (Array.isArray(branchFilter) && branchFilter.length > 0) {
+			// If it's a string array, convert to object array
+			if (typeof branchFilter[0] === 'string') {
+				branchFilter = branchFilter.map(value => ({ value, label: value }));
+			} else if (typeof branchFilter[0] === 'object') {
+				// If it's already an object array, ensure it has value and label properties
+				branchFilter = branchFilter.map(item => {
+					if (item.value) {
+						return { value: String(item.value), label: item.label || String(item.value) };
+					} else if (typeof item === 'string') {
+						return { value: String(item), label: String(item) };
+					}
+					return item;
+				}).filter(item => item && item.value); // Filter out invalid items
+			}
+		} else if (!Array.isArray(branchFilter)) {
+			branchFilter = [];
+		}
+		
+		let departmentFilter = filters?.departmentFilter || [];
+		if (Array.isArray(departmentFilter) && departmentFilter.length > 0) {
+			// If it's a string array, convert to object array
+			if (typeof departmentFilter[0] === 'string') {
+				departmentFilter = departmentFilter.map(value => ({ value, label: value }));
+			} else if (typeof departmentFilter[0] === 'object') {
+				// If it's already an object array, ensure it has value and label properties
+				departmentFilter = departmentFilter.map(item => {
+					if (item.value) {
+						return { value: String(item.value), label: item.label || String(item.value) };
+					} else if (typeof item === 'string') {
+						return { value: String(item), label: String(item) };
+					}
+					return item;
+				}).filter(item => item && item.value); // Filter out invalid items
+			}
+		} else if (!Array.isArray(departmentFilter)) {
+			departmentFilter = [];
+		}
+		
+		// Ensure lobFilter is an array
+		let lobFilter = filters?.lobFilter || [];
+		if (!Array.isArray(lobFilter)) {
+			lobFilter = [];
+		}
+		
+		// Ensure quickFilters is an object (Map)
+		let quickFilters = filters?.quickFilters;
+		if (!quickFilters || typeof quickFilters !== 'object' || Array.isArray(quickFilters)) {
+			quickFilters = {};
+		}
+		
+		// Ensure all filter arrays are properly initialized
+		const billingCompanyFilter = Array.isArray(filters?.billingCompanyFilter) ? filters.billingCompanyFilter : [];
+		const primaryProducerFilter = Array.isArray(filters?.primaryProducerFilter) ? filters.primaryProducerFilter : [];
+		const accountManagerFilter = Array.isArray(filters?.accountManagerFilter) ? filters.accountManagerFilter : [];
+		const csrFilter = Array.isArray(filters?.csrFilter) ? filters.csrFilter : [];
+		
+		// Build params object with only DTO-compatible properties
+		// Match exact DTO property names and types - all properties must be present
+		const params = {
+			limitSize: additionalParams?.limitSize !== undefined ? additionalParams.limitSize : (filters?.limitSize !== undefined && filters.limitSize !== null ? filters.limitSize : null),
+			offsetSize: additionalParams?.offsetSize !== undefined ? additionalParams.offsetSize : (filters?.offsetSize !== undefined && filters.offsetSize !== null ? filters.offsetSize : null),
+			searchTerm: filters?.searchTerm !== undefined ? (filters.searchTerm || '') : '',
+			quickFilters: quickFilters || {},
+			billingCompanyFilter: billingCompanyFilter || [],
+			primaryProducerFilter: primaryProducerFilter || [],
+			accountManagerFilter: accountManagerFilter || [],
+			houseFilter: filters?.houseFilter === true ? true : (filters?.houseFilter === false ? false : null),
+			expirationDateFromFilter: filters?.expirationDateFromFilter !== undefined ? (filters.expirationDateFromFilter || '') : '',
+			expirationDateToFilter: filters?.expirationDateToFilter !== undefined ? (filters.expirationDateToFilter || '') : '',
+			followUpDateFromFilter: filters?.followUpDateFromFilter !== undefined ? (filters.followUpDateFromFilter || '') : '',
+			followUpDateToFilter: filters?.followUpDateToFilter !== undefined ? (filters.followUpDateToFilter || '') : '',
+			lobFilter: lobFilter || [],
+			branchFilter: branchFilter || [],
+			departmentFilter: departmentFilter || [],
+			csrFilter: csrFilter || [],
+			sortBy: filters?.sortBy || 'VRNA__Expiration_Date__c',
+			sortDirection: filters?.sortDirection || 'ASC'
 		};
+		
+		return params;
 	}
 
 	/**
@@ -359,28 +578,13 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async loadData(category) {
 		try {
 			const params = this.buildQueryParams();
-			if (category === 'dueToday') {
-				const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
-				this.dueToday = this.transformPolicyData(dueTodayData);
-			} else if (category === 'futureDue') {
-				const futureDueData = await getRenewalPipelineData({ params: params, category: 'futureDue' });
-				this.futureDue = this.transformPolicyData(futureDueData);
-			} else if (category === 'overDue') {
-				const overDueData = await getRenewalPipelineData({ params: params, category: 'overDue' });
-				this.overDue = this.transformPolicyData(overDueData);
-			} else if (category === 'renewed') {
-				const renewedData = await getRenewalPipelineData({ params: params, category: 'renewed' });
-				this.renewedData = this.transformPolicyData(renewedData);
-			} else {
-				const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
-				const futureDueData = await getRenewalPipelineData({ params: params, category: 'futureDue' });
-				const overDueData = await getRenewalPipelineData({ params: params, category: 'overDue' });
-				const renewedData = await getRenewalPipelineData({ params: params, category: 'renewed' });
-				this.dueToday = this.transformPolicyData(dueTodayData);
-				this.futureDue = this.transformPolicyData(futureDueData);
-				this.overDue = this.transformPolicyData(overDueData);
-				this.renewedData = this.transformPolicyData(renewedData);
-			}
+			
+			// Combine all policies for the table view
+			const rawPolicies = await getRenewalPipelineData({ params: params, category: '' });
+			
+			// Transform the data to include all necessary fields
+			this.allPolicies = this.transformPolicyData(rawPolicies);
+
 		} catch (err) {
 			console.error("Error loading data:", err);
 			throw err;
@@ -419,11 +623,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	buildQueryParams() {
 		const offset = (this.pageNumber - 1) * this.pageSize;
-		const params = {
-			...this.filters,
+		// Use buildApexParams to ensure only DTO-compatible properties are sent
+		const params = this.buildApexParams(this.filters, {
 			limitSize: this.pageSize,
 			offsetSize: offset
-		};
+		});
 		return params;
 	}
 
@@ -442,25 +646,71 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
+	 * @description Formats effective date with "Effective In X days" or "Overdue" logic
+	 * @param {string} dateString - The date string to format
+	 * @param {string} status - The status to determine date display logic
+	 * @returns {string} Formatted date string
+	 */
+	formatStatusDate(dateString, status) {
+		if (!dateString) return "";
+		
+		const date = new Date(dateString + 'T00:00:00');
+		const today = new Date();
+		today.setHours(0, 0, 0, 0);
+		date.setHours(0, 0, 0, 0);
+		
+		const diffTime = date - today;
+		const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+		
+		const formattedDate = this.formatDate(dateString);
+		
+		// For Lost status: show date if available
+		if (status === 'Lost' || status === 'Not Written (Not Sold)' || status === 'Cancelled' || status === 'Flat Cancelled' || status === 'Expired') {
+			return formattedDate;
+		}
+		
+		// For renewed, new and other written policy: only show effective date
+		if (status === 'Renewal' || status === 'New' || status === 'Rewritten' || status === 'Non-Renewed' || status === 'Pending Cancellation') {
+			return formattedDate;
+		}
+		
+		// For other statuses: show date with "Effective In X days" or "Overdue"
+		if (diffDays > 0) {
+			return `${formattedDate} | Effective In ${diffDays} D`;
+		} else if (diffDays < 0) {
+			return `${formattedDate} | Overdue`;
+		} else {
+			return `${formattedDate} | Today`;
+		}
+	}
+
+	/**
 	 * @description Transforms raw policy data into component-friendly format
+	 * Field Mapping:
+	 * - Policy/Account Name: From Expiring Policy (current policy record - Name, VRNA__Account__r.Name)
+	 * - Policy Number/Carrier: From Expiring Policy (current policy record - VRNA__Policy_Number__c, VRNA__Billing_Company__r.Name)
+	 * - Renewal Status/Date: Status from Superseding Policy (VRNA__Superseded_By__r) if available, otherwise from current policy (Renewal_Stage__c or VRNA__Status__c), Date from VRNA__Effective_Date__c
+	 * - Renewal Premium: From Superseding Policy (VRNA__Initial_Premium_Amount__c on current policy)
+	 * - Payment Mode: From Expiring Policy (Pay_Mode__c on current policy record)
+	 * - Producer/AM: From Expiring Policy (VRNA__Primary_Producer__r.Name, VRNA__Account_Manager__r.Name on current policy record)
+	 * - Follow-Up Date/Reason: From Superseding Policy (Policy_Follow_Up_Date__c, Policy_Follow_Up_Reason__c on current policy)
 	 * @param {Array} data - Raw policy data from Apex
 	 * @returns {Array} Transformed policy data
 	 */
 	transformPolicyData(data) {
 		return data.map(policy => {
-			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Current_Annual_Premium__c || 0;
-			const renewalPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
+		// Use current policy for expiring premium (going from current to superseded)
+		const expiringPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
+		const renewalPremium = policy?.VRNA__Superseded_By__r?.VRNA__Initial_Premium_Amount__c || 0;
 
-			// Calculate percentage increase using formula: (RP-EP)/EP * 100
-			let premiumIncrease = 0;
-			if (expiringPremium > 0) {
-				premiumIncrease = ((renewalPremium - expiringPremium) / expiringPremium);
-			}
+		// Calculate percentage increase using formula: (RP-EP)/EP * 100
+		let premiumIncrease = 0;
+		if (expiringPremium > 0 && renewalPremium > 0) {
+			premiumIncrease = ((renewalPremium - expiringPremium) / expiringPremium) * 100;
+		}
 
-			// Collect all risk flag fields from prior expired policy or current policy and map API values to labels
-			const prior = policy?.VRNA__Status__c === 'Non-Renewed' 
-				? policy 
-				: (policy?.VRNA__Prior_Expired_Policy__r || {});
+		// Collect all risk flag fields from current policy and map API values to labels
+		const prior = policy || {};
 			let allFlags = [];
 			this.riskFlagFields.forEach(field => {
 				if (prior[field]) {
@@ -479,54 +729,89 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const email = policy?.VRNA__Account__r?.VRNA__Email__c || "";
 			const phone = policy?.VRNA__Account__r?.Phone || "";
 
-			// Only show 'Person Account - Personal Auto' (no expiration date)
-			const name = `${policy?.VRNA__Account__r?.Name || ''} - ${policy?.VRNA__Policy_Type__c || ''}`;
+			// Renewal Status: Check if superseded policy exists AND is not a CCV
+			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
+			const hasValidSupersededPolicy = !!(policy?.VRNA__Superseded_By__c) && !isCCV;
+			const displayStatus = hasValidSupersededPolicy 
+				? policy?.VRNA__Superseded_By__r?.VRNA__Status__c
+				: 'No Renewal Shell';
+			
+			// Date: Superseding Effective Date (VRNA__Superseded_By__r.VRNA__Effective_Date__c) with "Effective In" logic
+			const effectiveDate = hasValidSupersededPolicy 
+				? policy?.VRNA__Superseded_By__r?.VRNA__Effective_Date__c
+				: null;
+			const displayDate = effectiveDate 
+				? this.formatStatusDate(effectiveDate, displayStatus)
+				: '';
+				const expirationDate = policy?.VRNA__Expiration_Date__c;
+			const displayExpirationDate = expirationDate 
+				? this.formatStatusDate(expirationDate, displayStatus)
+				: '';
 
-			// Carrier display logic
-			const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
-			const policyNumber = policy?.VRNA__Policy_Number__c || '';
+			// Policy/Account Name: From Expiring Policy details (current policy record)
+			const expiringPolicyName = policy?.VRNA__Policy_Type__c || '';
+			const expiringAccountName = policy?.VRNA__Account__r?.Name || '';
+			const expiringPolicyExpirationDate = policy?.VRNA__Expiration_Date__c 
+				? this.formatDate(policy.VRNA__Expiration_Date__c)
+				: '';
+			
+			// Policy Number/Carrier: From Expiring Policy details (current policy record)
+			const expiringPolicyNumber = policy?.VRNA__Policy_Number__c || '';
+			const expiringBillingCarrierName = policy?.VRNA__Billing_Company__r?.Name || '';
 			const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
-			let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
+
+			// Payment Mode: From Expiring Policy details (current policy record)
+			const expiringPayMode = policy?.Pay_Mode__c || '';
+
+			// Producer/Account Manager: From Expiring Policy details (current policy record)
+			const expiringProducer = policy?.VRNA__Primary_Producer__r?.Name || '';
+			const expiringAccountManager = policy?.VRNA__Account_Manager__r?.Name || '';
+
+
+			const followUpDate = hasValidSupersededPolicy 
+				? this.formatDate(policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c)
+				: '';
+			const followUpReason = hasValidSupersededPolicy
+				? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Reason__c || '')
+				: '';
 
 			return {
 				...policy,
 				email,
 				phone,
-				name,
-				accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
-				accountName: policy?.VRNA__Account__r?.Name || '',
+				name: `${expiringPolicyName} - ${expiringAccountName}`,
+				accountLink: policy?.VRNA__Account__c 
+					? `/lightning/r/Account/${policy.VRNA__Account__c}/view` 
+					: '',
+				accountName: expiringAccountName,
 				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
-				priorExpiredPolicyExpirationDate: policy?.VRNA__Status__c === 'Non-Renewed' 
-					? this.formatDate(policy?.VRNA__Expiration_Date__c)
-					: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
-				
-				followUpDate: (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
-					? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c
-						? this.formatDate(policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c) : "")
-					: (policy?.Policy_Follow_Up_Date__c ? this.formatDate(policy?.Policy_Follow_Up_Date__c) : ""),
-					
-				followUpReason: (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
-					? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Reason__c || "")
-					: (policy?.Policy_Follow_Up_Reason__c || ""),
-				
-				priorExpiredPolicyPremium: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c,
-				premiumIncrease: premiumIncrease.toFixed(2),
-				priorRiskFlags,
-				riskCategory: policy?.VRNA__Prior_Expired_Policy__r?.Risk_Category__c || "",
-				tagValue,
-				primaryProducer: policy?.VRNA__Status__c === 'Non-Renewed' 
-					? (policy?.VRNA__Primary_Producer__r?.Name || "")
-					: (policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || ""),
-				accountManager: policy?.VRNA__Status__c === 'Non-Renewed' 
-					? (policy?.VRNA__Account_Manager__r?.Name || "")
-					: (policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Account_Manager__r?.Name || ""),
-				policySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
+				policyType: expiringPolicyExpirationDate 
+					? `${expiringPolicyName} - ${expiringPolicyExpirationDate}`
+					: expiringPolicyName,
+				policyStatus: displayStatus,
+				carrierName: expiringBillingCarrierName,
+				carrierLink: carrierPortalUrl,
+				priorExpiredPolicyExpirationDate: displayDate,
+				expirationDate: displayExpirationDate,
+				followUpDate: followUpDate,
+				followUpReason: followUpReason,
+			// Renewal Premium: From Superseding Policy (the renewed policy)
+			renewalPremium: renewalPremium,
+			premiumIncrease: premiumIncrease.toFixed(2),
+			priorRiskFlags,
+			riskCategory: policy?.Risk_Category__c || "",
+			tagValue,
+			primaryProducer: expiringProducer,
+			accountManager: expiringAccountManager,
+			policySummary: policy?.Policy_Summary__c || "",
 				comparisonSummary: policy?.Comparison_Summary__c || "",
 				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,
-				carrierDisplay,
+				carrierDisplay: expiringBillingCarrierName && expiringPolicyNumber 
+					? `${expiringBillingCarrierName} - ${expiringPolicyNumber}` 
+					: '',
 				carrierPortalUrl,
-				policyNumber,
-				payMode: policy?.Pay_Mode__c || ""
+				policyNumber: expiringPolicyNumber,
+				payMode: expiringPayMode
 			};
 		});
 	}
@@ -560,10 +845,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handlePageNavigate(event) {
 		try {
-			const { category, pageNumber } = event.detail;
+			const { pageNumber } = event.detail;
 			await this.executeWithLoading(async () => {
 				this.pageNumber = pageNumber;
-				await this.loadData(category);
+				await this.loadData('all');
 			});
 		} catch (error) {
 			console.error('Error in handlePageNavigate:', error);
@@ -617,20 +902,28 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @returns {string} The extracted error message
 	 */
 	extractErrorMessage(err) {
-		return (err && err.body && err.body.message) ||
-			(err && err.message) ||
-			"An error occurred while loading data";
+		if (!err) return "An unknown error occurred";
+		if (err.body && err.body.message) return err.body.message;
+		if (err.body && typeof err.body === 'string') return err.body;
+		if (err.message) return err.message;
+		if (typeof err === 'string') return err;
+		return JSON.stringify(err) || "An error occurred while loading data";
 	}
 
 	/**
 	 * @description Persists current filters to Platform Cache, localStorage
+	 * Sort state is excluded from persistence so the default sort is always
+	 * applied on fresh page loads.
 	 */
 	async persistFilters() {
 		try {
 			const userId = getCurrentUserId();
 			
+			// Strip sort-related keys — sort state should not survive across sessions
+			const { sortBy, sortDirection, sortFields, ...filtersToCache } = this.filters;
+			
 			// Use cross-browser persistence (Platform Cache + localStorage)
-			await this.cacheUtils.persistFiltersCrossBrowser(this.filters, userId);
+			await this.cacheUtils.persistFiltersCrossBrowser(filtersToCache, userId);
 		} catch (error) {
 			console.error('Error persisting filters:', error);
 		}

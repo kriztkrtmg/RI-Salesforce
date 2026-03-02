@@ -5,8 +5,11 @@
  * @last modified on  : 09-23-2025
  * @last modified by  : Ranjan Koirala
 **/
-import { LightningElement, track } from 'lwc';
+import { LightningElement, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { NavigationMixin } from 'lightning/navigation';
+import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
+import { getObjectInfo } from 'lightning/uiObjectInfoApi';
 import getCancellationPipelineData from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineData';
 import getCancellationPipelineCount from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineCount';
 import getCancellationPipelineCounterData from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineCounterData';
@@ -16,6 +19,7 @@ import saveUserFilters from '@salesforce/apex/RI_PipelineCacheController.saveUse
 import loadUserFilters from '@salesforce/apex/RI_PipelineCacheController.loadUserFilters';
 import clearUserFilters from '@salesforce/apex/RI_PipelineCacheController.clearUserFilters';
 import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheStats';
+import CHANGE_REQUEST_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
 
 // Constants
 const DEFAULT_PAGE_SIZE = 25;
@@ -30,7 +34,7 @@ const DEFAULT_FILTERS = {
     sortDirection: 'ASC'
 };
 
-export default class CancellationPipelineLandingPage extends LightningElement {
+export default class CancellationPipelineLandingPage extends NavigationMixin(LightningElement) {
     // Create cache utilities for this pipeline
     cacheUtils = createCacheUtils({
         saveUserFilters,
@@ -57,6 +61,35 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     };
     @track bulkActionResult = null;
     @track showBulkResultModal = false;
+    @track isSidebarVisible = true;
+    changeRequestRecordTypeIds = {};
+
+    // Wire to get Change Request Endorsement object info for record types
+    @wire(getObjectInfo, { objectApiName: CHANGE_REQUEST_OBJECT })
+    handleChangeRequestObjectInfo({ data, error }) {
+        if (data) {
+            const recordTypes = data.recordTypeInfos;
+            
+            for (let rtId in recordTypes) {
+                const rt = recordTypes[rtId];
+                const rtName = rt.name || '';
+                const rtDevName = rt.developerName || '';
+                
+                // Match PL record types (starts with "PL" or contains "Personal")
+                if (rtName.startsWith('PL') || rtDevName.startsWith('PL') || 
+                    rtName.includes('Personal') || rtDevName.includes('Personal')) {
+                    this.changeRequestRecordTypeIds.pl = rt.recordTypeId;
+                }
+                // Match CL record types (starts with "CL" or contains "Commercial")
+                else if (rtName.startsWith('CL') || rtDevName.startsWith('CL') || 
+                         rtName.includes('Commercial') || rtDevName.includes('Commercial')) {
+                    this.changeRequestRecordTypeIds.cl = rt.recordTypeId;
+                }
+            }
+        } else if (error) {
+            console.error('Error fetching Change Request record types:', error);
+        }
+    }
     timeoutId;
 
     async connectedCallback() {
@@ -113,8 +146,119 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         return this.policies.length;
     }
 
+    get mainContentClass() {
+        return this.isSidebarVisible ? 'main-content' : 'main-content main-content-full';
+    }
+
+    get hasActiveFilters() {
+        return this.checkHasActiveFilters();
+    }
+
+    handleToggleFilters() {
+        this.isSidebarVisible = !this.isSidebarVisible;
+    }
+
     handleToggleQuickFilters() {
         this.isQuickFiltersCollapsed = !this.isQuickFiltersCollapsed;
+    }
+
+    /**
+     * @description Checks if there are any active filters (different from defaults)
+     * @returns {boolean} True if any filters are active
+     */
+    checkHasActiveFilters() {
+        if (!this.filters) {
+            return false;
+        }
+        
+        const filters = this.filters;
+        
+        // Check searchTerm
+        if (filters.searchTerm && typeof filters.searchTerm === 'string' && filters.searchTerm.trim() !== '') {
+            return true;
+        }
+        
+        // Check quickFilters - must have at least one key with non-empty array
+        // Compare against default quickFilters to exclude default Tag values
+        if (filters.quickFilters && typeof filters.quickFilters === 'object' && !Array.isArray(filters.quickFilters)) {
+            const defaultQuickFilters = DEFAULT_FILTERS.quickFilters || {};
+            const quickFilterEntries = Object.entries(filters.quickFilters);
+            
+            if (quickFilterEntries.length > 0) {
+                for (const [key, value] of quickFilterEntries) {
+                    if (Array.isArray(value) && value.length > 0) {
+                        // Check if this filter differs from default
+                        const defaultValue = defaultQuickFilters[key];
+                        if (!defaultValue || !this.arraysEqual(value, defaultValue)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Check all array filters - only return true if array has items
+        const arrayFilters = [
+            'billingCompanyFilter',
+            'primaryProducerFilter',
+            'accountManagerFilter',
+            'csrFilter',
+            'lobFilter',
+            'branchFilter',
+            'departmentFilter'
+        ];
+        
+        for (const filterKey of arrayFilters) {
+            const value = filters[filterKey];
+            if (Array.isArray(value) && value.length > 0) {
+                return true;
+            }
+        }
+        
+        // Check boolean filters - only return true if boolean is true
+        if (filters.houseFilter === true) {
+            return true;
+        }
+        
+        // Check cancellation date filters - only return true if non-empty
+        if (filters.cancellationDateFromFilter && typeof filters.cancellationDateFromFilter === 'string' && filters.cancellationDateFromFilter.trim() !== '') {
+            return true;
+        }
+        if (filters.cancellationDateToFilter && typeof filters.cancellationDateToFilter === 'string' && filters.cancellationDateToFilter.trim() !== '') {
+            return true;
+        }
+        
+        // Check effective date filters - only return true if non-empty
+        if (filters.effectiveDateFromFilter && typeof filters.effectiveDateFromFilter === 'string' && filters.effectiveDateFromFilter.trim() !== '') {
+            return true;
+        }
+        if (filters.effectiveDateToFilter && typeof filters.effectiveDateToFilter === 'string' && filters.effectiveDateToFilter.trim() !== '') {
+            return true;
+        }
+        
+        // Check premium filters - only return true if non-empty
+        if (filters.initialPremiumMinimumFilter && typeof filters.initialPremiumMinimumFilter === 'string' && filters.initialPremiumMinimumFilter.trim() !== '') {
+            return true;
+        }
+        if (filters.initialPremiumMaximumFilter && typeof filters.initialPremiumMaximumFilter === 'string' && filters.initialPremiumMaximumFilter.trim() !== '') {
+            return true;
+        }
+        
+        return false;
+    }
+
+    /**
+     * @description Helper method to compare two arrays for equality
+     * @param {Array} arr1 - First array
+     * @param {Array} arr2 - Second array
+     * @returns {boolean} True if arrays are equal
+     */
+    arraysEqual(arr1, arr2) {
+        if (!arr1 || !arr2) return false;
+        if (arr1.length !== arr2.length) return false;
+        const sorted1 = [...arr1].sort();
+        const sorted2 = [...arr2].sort();
+        return sorted1.every((val, index) => val === sorted2[index]);
     }
 
     /**
@@ -162,7 +306,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
             this.filters = this.cacheUtils.mergeFilters(DEFAULT_FILTERS, crossBrowserFilters);
 
             // Update active filter sections if we have filters
-            if (this.hasActiveFilters()) {
+            if (this.hasActiveFilters) {
                 this.activeFilterSections = this.getActiveFilterSections();
             }
 
@@ -173,35 +317,6 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         }
     }
 
-    /**
-     * @description Checks if there are any active filters
-     * @returns {boolean} True if any filters are active
-     */
-    hasActiveFilters() {
-        const { quickFilters, ...otherFilters } = this.filters;
-
-        // Check quick filters
-        if (quickFilters && Object.keys(quickFilters).length > 0) {
-            for (const [, value] of Object.entries(quickFilters)) {
-                if (Array.isArray(value) && value.length > 0) {
-                    return true;
-                }
-            }
-        }
-
-        // Check other filters
-        for (const [, value] of Object.entries(otherFilters)) {
-            if (value !== null && value !== undefined && value !== '' && value !== false) {
-                if (Array.isArray(value) && value.length > 0) {
-                    return true;
-                } else if (!Array.isArray(value)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
 
     /**
      * @description Determines which filter sections should be open based on active filters
@@ -467,29 +582,19 @@ export default class CancellationPipelineLandingPage extends LightningElement {
 
     /**
      * @description Loads the counter data for quick filters summary
+     * Uses buildApexParams to ensure all filters (including quickFilters) are applied
      */
     async loadCounterData() {
         try {
-            const counterParams = {
-                searchTerm: this.filters.searchTerm,
-                tagFilter: this.filters.tagFilter,
-                lobFilter: this.filters.lobFilter,
-                statusFilter: this.filters.statusFilter,
-                addedDateFromFilter: this.filters.addedDateFromFilter,
-                addedDateToFilter: this.filters.addedDateToFilter,
-                expirationDateFromFilter: this.filters.expirationDateFromFilter,
-                expirationDateToFilter: this.filters.expirationDateToFilter,
-                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
-                effectiveDateToFilter: this.filters.effectiveDateToFilter,
-                cancellationDateFromFilter: this.filters.cancellationDateFromFilter,
-                cancellationDateToFilter: this.filters.cancellationDateToFilter,
-                initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter,
-                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter
-            };
+            // Use buildApexParams to ensure consistency with other queries and include all filters
+            const counterParams = this.buildApexParams(this.filters);
+            console.log('loadCounterData - params being sent to Apex:', JSON.stringify(counterParams, null, 2));
+            
             const counterData = await getCancellationPipelineCounterData({
                 params: counterParams
             });
             this.counterData = counterData;
+            console.log('loadCounterData - counterData received:', JSON.stringify(counterData, null, 2));
         } catch (err) {
             console.error('Error loading counter data:', err);
             this.counterData = {};
@@ -549,14 +654,22 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         // Clear persisted filters
         this.clearPersistedFilters();
         
-        // Reset table sort state
-        const tableComponent = this.template.querySelector('c-cancellation-pipeline-table');
+        // Reset table sort state and column widths
+        const tableComponent = this.template.querySelector('c-ri-_custom-cancellation-table');
         if (tableComponent) {
             tableComponent.resetSortState();
+            tableComponent.resetColumnWidths();
         }
 
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
+    }
+
+    handleResetColumnWidths() {
+        const tableComponent = this.template.querySelector('c-ri-_custom-cancellation-table');
+        if (tableComponent) {
+            tableComponent.resetColumnWidths();
+        }
     }
 
     async handleSearch(event) {
@@ -577,8 +690,11 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     }
 
     handleRowSelection(event) {
-        try {            
-            if (event.detail && event.detail.dispatchedRows) {
+        try {
+            if (event.detail && event.detail.selectedRows) {
+                this.selectedRows = event.detail.selectedRows;
+            } else if (event.detail && event.detail.dispatchedRows) {
+                // Legacy support for old table component
                 this.selectedRows = event.detail.dispatchedRows;
             } else {
                 console.error('Invalid row selection event structure in landing page:', event.detail);
@@ -586,6 +702,85 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         } catch (error) {
             console.error('Error in landing page handleRowSelection:', error);
         }
+    }
+
+    handlePageNavigate(event) {
+        const newPageNumber = event.detail.pageNumber;
+        if (newPageNumber !== this.pageNumber) {
+            this.pageNumber = newPageNumber;
+            this.init();
+        }
+    }
+
+    handleActionClick(event) {
+        const policyId = event.detail.policyId;
+        // Handle action click - you can open a modal or navigate here
+        // For now, we'll keep the existing table's action handling logic
+        console.log('Action clicked for policy:', policyId);
+    }
+
+    handleReinstate(event) {
+        const policyId = event.detail.policyId;
+        
+        // Find the policy to get department information
+        const policy = this.policies.find(p => p.Id === policyId);
+        
+        if (!policy) {
+            console.error('Policy not found for Reinstate');
+            return;
+        }
+
+        // Determine record type based on department
+        const department = policy.VRNA__Department__c || '';
+        
+        // Check if department contains 'Personal' (handles 'Personal', 'Personal Lines', etc.)
+        const isPersonal = department.toLowerCase().includes('personal');
+        const recordTypeId = isPersonal
+            ? this.changeRequestRecordTypeIds.pl
+            : this.changeRequestRecordTypeIds.cl;
+
+        if (!recordTypeId) {
+            console.error('Unable to determine record type for Reinstate. Department:', department, 'Available RT IDs:', this.changeRequestRecordTypeIds);
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: `Unable to determine Change Request record type for department: ${department || 'Not specified'}. Please try again.`,
+                    variant: 'error'
+                })
+            );
+            return;
+        }
+
+        const defaultValues = encodeDefaultFieldValues({
+            VRNA__Policy__c: policyId,
+            VRNA__Type__c: 'Reinstatement',
+            VRNA__Status__c: 'Finished'
+        });
+
+        // Navigate to new Change Request Endorsement page
+        this[NavigationMixin.Navigate]({
+            type: 'standard__objectPage',
+            attributes: {
+                objectApiName: 'VRNA__Change_Request_Endorsement__c',
+                actionName: 'new'
+            },
+            state: {
+                defaultFieldValues: defaultValues,
+                recordTypeId: recordTypeId
+            }
+        });
+    }
+
+    handleRemarket(event) {
+        const policyId = event.detail.policyId;
+        
+        // Navigate to Remarket quick action in the same tab
+        this[NavigationMixin.Navigate]({
+            type: 'standard__webPage',
+            attributes: {
+                url: `/lightning/action/quick/VRNA__Policy__c.Remarket?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${policyId}`
+            }
+        });
     }
 
     handleOpenBulkActionModal() {
@@ -637,6 +832,13 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         
         // Reset to first page when sorting changes
         this.pageNumber = 1;
+        await this.init();
+    }
+
+    /**
+     * @description Handles refresh button click
+     */
+    async handleRefresh() {
         await this.init();
     }
 
@@ -718,9 +920,14 @@ export default class CancellationPipelineLandingPage extends LightningElement {
      */
     clearTableSelection() {
         try {
-            const tableComponent = this.template.querySelector('c-cancellation-pipeline-table');
+            const tableComponent = this.template.querySelector('c-ri-_custom-cancellation-table');
             if (tableComponent && typeof tableComponent.clearSelection === 'function') {
                 tableComponent.clearSelection();
+            }
+            // Also try legacy table component for backward compatibility
+            const legacyTableComponent = this.template.querySelector('c-cancellation-pipeline-table');
+            if (legacyTableComponent && typeof legacyTableComponent.clearSelection === 'function') {
+                legacyTableComponent.clearSelection();
             }
         } catch (error) {
             console.error('Error clearing table selection:', error);

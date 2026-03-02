@@ -1,0 +1,433 @@
+<template>
+    <div class="filters-container">
+        <!-- Quick Filters Section -->
+        <div class="filter-section">
+            <!-- Heading -->
+            <div class="section-heading">
+                <div class="heading-icon">
+                    <svg width="18" height="28" viewBox="0 0 18 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7.9125 18.65L11.7938 14H8.79375L9.3375 9.74375L5.86875 14.75H8.475L7.9125 18.65ZM6 21.5L6.75 16.25H3L9.75 6.5H11.25L10.5 12.5H15L7.5 21.5H6Z" fill="#5A5F70"/>
+                    </svg>
+                </div>
+                <span class="heading-text">QUICK FILTERS</span>
+                <!-- Action Buttons -->
+                <div class="filter-actions">
+                    <button class="filter-action-button reset-button" onclick={handleResetFilters}>
+                        Reset
+                    </button>
+                    <button class="filter-action-button apply-button" onclick={handleApplyFilters} disabled={isApplyButtonDisabled}>
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters Content -->
+            <div class="filters-content">
+                <!-- Status Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <div class="dropdown-container">
+                        <select 
+                            name="statusFilter"
+                            onchange={handleStatusChange}
+                            value=""
+                            class="custom-select">
+                            <option value="">Select Status</option>
+                            <template for:each={availableStatusOptions} for:item="option">
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            </template>
+                        </select>
+                    </div>
+                    <template if:true={selectedStatusPills.length}>
+                        <lightning-pill-container
+                            items={selectedStatusPills}
+                            onitemremove={handleRemoveStatus}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
+                </div>
+
+                <!-- Cancellation Reason Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Cancellation Reason</label>
+                    <div class="dropdown-container">
+                        <select 
+                            name="cancellationReasonFilter"
+                            onchange={handleCancellationReasonChange}
+                            value={selectedCancellationReasonValue}
+                            class="custom-select">
+                            <option value="">Select Cancellation Reason</option>
+                            <template for:each={availableCancellationReasonOptions} for:item="option">
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            </template>
+                        </select>
+                    </div>
+                    <template if:true={selectedCancellationReasonPills.length}>
+                        <lightning-pill-container
+                            items={selectedCancellationReasonPills}
+                            onitemremove={handleRemoveCancellationReason}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
+                </div>
+
+                <!-- Pay Mode (Segmented Control) -->
+                <div class="filter-group">
+                    <label class="filter-label">Pay Mode</label>
+                    <div class="button-group">
+                        <button 
+                            type="button" 
+                            class={payModeButtonClassAll} 
+                            data-value="All" 
+                            onclick={handlePayModeChange}>
+                            All
+                        </button>
+                        <button 
+                            type="button" 
+                            class={payModeButtonClassAuto} 
+                            data-value="Autopay" 
+                            onclick={handlePayModeChange}>
+                            Auto
+                        </button>
+                        <button 
+                            type="button" 
+                            class={payModeButtonClassManual} 
+                            data-value="Manual" 
+                            onclick={handlePayModeChange}>
+                            Manual
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Billing Type Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Billing Type</label>
+                    <div class="dropdown-container">
+                        <select 
+                            name="billingTypeFilter"
+                            onchange={handleBillingTypeChange}
+                            value={selectedBillingTypeValue}
+                            class="custom-select">
+                            <option value="">Select Billing Type</option>
+                            <template for:each={availableBillingTypeOptions} for:item="option">
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            </template>
+                        </select>
+                    </div>
+                    <template if:true={selectedBillingTypePills.length}>
+                        <lightning-pill-container
+                            items={selectedBillingTypePills}
+                            onitemremove={handleRemoveBillingType}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
+                </div>
+
+                <!-- Customer Tier Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Customer Tier</label>
+                    <div class="dropdown-container">
+                        <select 
+                            name="customerTierFilter"
+                            onchange={handleCustomerTierChange}
+                            value={selectedCustomerTierValue}
+                            class="custom-select">
+                            <option value="">All Tiers</option>
+                            <template for:each={availableCustomerTierOptions} for:item="option">
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                            </template>
+                        </select>
+                    </div>
+                    <template if:true={selectedCustomerTierPills.length}>
+                        <lightning-pill-container
+                            items={selectedCustomerTierPills}
+                            onitemremove={handleRemoveCustomerTier}
+                            class="slds-m-top_x-small">
+                        </lightning-pill-container>
+                    </template>
+                </div>
+            </div>
+
+            <!-- More Filters Section -->
+            <div class="more-filters-section">
+                <!-- Horizontal Divider -->
+                <div class="horizontal-divider"></div>
+                
+                <div class="more-filters-header" onclick={handleMoreFiltersToggle}>
+                    <div class="heading-left">
+                        <div class="heading-icon">
+                            <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8.25 17.75V13.25H9.75V14.75H15.75V16.25H9.75V17.75H8.25ZM2.25 16.25V14.75H6.75V16.25H2.25ZM5.25 13.25V11.75H2.25V10.25H5.25V8.75H6.75V13.25H5.25ZM8.25 11.75V10.25H15.75V11.75H8.25ZM11.25 8.75V4.25H12.75V5.75H15.75V7.25H12.75V8.75H11.25ZM2.25 7.25V5.75H9.75V7.25H2.25Z" fill="#5A5F70"/>
+                            </svg>
+                        </div>
+                        <span class="heading-text">MORE FILTERS</span>
+                    </div>
+                    <lightning-icon 
+                        icon-name={moreFiltersToggleIcon} 
+                        size="x-small" 
+                        class="toggle-icon">
+                    </lightning-icon>
+                </div>
+
+                <template if:true={moreFiltersExpanded}>
+                <div class="more-filters-content">
+                    <!-- Term Filter (Checkboxes) -->
+                    <div class="filter-group">
+                        <label class="filter-label">Term</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input 
+                                    type="checkbox" 
+                                    class="checkbox-input" 
+                                    checked={isRenewalFirst90Checked} 
+                                    data-term="Renewal First 90"
+                                    onchange={handleTermChange} />
+                                <span class="checkbox-text">Renewal First 90</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input 
+                                    type="checkbox" 
+                                    class="checkbox-input" 
+                                    checked={isNewBusinessFirst90Checked} 
+                                    data-term="New Business First 90"
+                                    onchange={handleTermChange} />
+                                <span class="checkbox-text">New Business First 90</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Cancellation Date Filter -->
+                    <div class="filter-group">
+                        <label class="filter-label">Cancellation Date</label>
+                        <div class="date-range-group">
+                            <div class="date-inputs-row">
+                                <div class="date-input-wrapper">
+                                    <label class="date-input-label">From</label>
+                                    <input
+                                        type="date"
+                                        name="cancellationDateFromFilter" data-id="cancellationDateFromFilter"
+                                        value={localFilters.cancellationDateFromFilter}
+                                        onchange={handleCancellationDateFromChange}
+                                        class="date-input"
+                                        placeholder="dd/mm/yyyy" />
+                                </div>
+                                <div class="date-input-wrapper">
+                                    <label class="date-input-label">To</label>
+                                    <input
+                                        type="date"
+                                        name="cancellationDateToFilter" data-id="cancellationDateToFilter"
+                                        value={localFilters.cancellationDateToFilter}
+                                        onchange={handleCancellationDateToChange}
+                                        class="date-input"
+                                        placeholder="dd/mm/yyyy" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lookup Fields -->
+                    <div class="lookup-fields-group">
+                        <!-- Branch -->
+                        <div class="filter-group">
+                            <label class="filter-label">Branch</label>
+                            <div class="dropdown-container">
+                                <select 
+                                    name="branchFilter"
+                                    onchange={handleBranchChange}
+                                    value={selectedBranchValue}
+                                    class="custom-select branch-select">
+                                    <option value="">Select Branch</option>
+                                    <template for:each={availableBranchOptions} for:item="option">
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    </template>
+                                </select>
+                                <div class="branch-icon-wrapper">
+                                    <svg width="15" height="14" viewBox="0 0 15 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M0 13.5V-9.53674e-07H7.5V3H15V13.5H0ZM1.5 12H3V10.5H1.5V12ZM1.5 9H3V7.5H1.5V9ZM1.5 6H3V4.5H1.5V6ZM1.5 3H3V1.5H1.5V3ZM4.5 12H6V10.5H4.5V12ZM4.5 9H6V7.5H4.5V9ZM4.5 6H6V4.5H4.5V6ZM4.5 3H6V1.5H4.5V3ZM7.5 12H13.5V4.5H7.5V6H9V7.5H7.5V9H9V10.5H7.5V12ZM10.5 7.5V6H12V7.5H10.5ZM10.5 10.5V9H12V10.5H10.5Z" fill="#5A5F70"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <template if:true={selectedBranchPills.length}>
+                                <lightning-pill-container
+                                    items={selectedBranchPills}
+                                    onitemremove={handleRemoveBranch}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Department -->
+                        <div class="filter-group">
+                            <label class="filter-label">Select Department</label>
+                            <div class="dropdown-container">
+                                <select 
+                                    name="departmentFilter"
+                                    onchange={handleDepartmentChange}
+                                    value={selectedDepartmentValue}
+                                    class="custom-select">
+                                    <option value="">Select Department</option>
+                                    <template for:each={availableDepartmentOptions} for:item="option">
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    </template>
+                                </select>
+                            </div>
+                            <template if:true={selectedDepartmentPills.length}>
+                                <lightning-pill-container
+                                    items={selectedDepartmentPills}
+                                    onitemremove={handleRemoveDepartment}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Line of Business -->
+                        <div class="filter-group">
+                            <label class="filter-label">Select Line of Business</label>
+                            <div class="dropdown-container">
+                                <select 
+                                    name="lobFilter"
+                                    onchange={handleLobChange}
+                                    value={selectedLobValue}
+                                    class="custom-select">
+                                    <option value="">Select Line of Business</option>
+                                    <template for:each={availableLobOptions} for:item="option">
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    </template>
+                                </select>
+                            </div>
+                            <template if:true={selectedLobPills.length}>
+                                <lightning-pill-container
+                                    items={selectedLobPills}
+                                    onitemremove={handleRemoveLob}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Billing Company -->
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="billingCompanyPicker"
+                                name="billingCompanyFilter"
+                                label="Billing Company"
+                                placeholder="Search Billing Companies..."
+                                object-api-name="Account"
+                                onchange={handleBillingCompanyChange}
+                                filter={billingCompanyFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedBillingCompanies.length}>
+                                <lightning-pill-container
+                                    items={selectedBillingCompanies}
+                                    onitemremove={handleRemoveBillingCompany}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- House Filter (Segmented Control) -->
+                        <div class="filter-group">
+                            <label class="filter-label">House</label>
+                            <div class="button-group">
+                                <button 
+                                    type="button" 
+                                    class={houseButtonClassAll} 
+                                    data-value="All" 
+                                    onclick={handleHouseChange}>
+                                    All
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class={houseButtonClassYes} 
+                                    data-value="Yes" 
+                                    onclick={handleHouseChange}>
+                                    Yes
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class={houseButtonClassNo} 
+                                    data-value="No" 
+                                    onclick={handleHouseChange}>
+                                    No
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Primary Producer -->
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="primaryProducerPicker"
+                                name="primaryProducerFilter"
+                                label="Primary Producer"
+                                placeholder="Search Primary Producers..."
+                                object-api-name="User"
+                                onchange={handlePrimaryProducerChange}
+                                filter={primaryProducerFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedProducers.length}>
+                                <lightning-pill-container
+                                    items={selectedProducers}
+                                    onitemremove={handleRemoveProducer}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Account Manager -->
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="accountManagerPicker"
+                                name="accountManagerFilter"
+                                label="Account Manager"
+                                placeholder="Search Account Managers..."
+                                object-api-name="User"
+                                onchange={handleAccountManagerChange}
+                                filter={accountManagerFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedAccountManagers.length}>
+                                <lightning-pill-container
+                                    items={selectedAccountManagers}
+                                    onitemremove={handleRemoveAccountManager}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Customer Service Rep -->
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="csrPicker"
+                                name="csrFilter"
+                                label="Customer Service Rep"
+                                placeholder="Search CSRs..."
+                                object-api-name="User"
+                                onchange={handleCSRChange}
+                                filter={csrFilter}
+                                multiple>
+                            </lightning-record-picker>
+                            <template if:true={selectedCSRs.length}>
+                                <lightning-pill-container
+                                    items={selectedCSRs}
+                                    onitemremove={handleRemoveCSR}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="filter-action-button reset-button" onclick={handleResetFilters}>
+                            Reset
+                        </button>
+                        <button class="filter-action-button apply-button" onclick={handleApplyFilters} disabled={isApplyButtonDisabled}>
+                            Apply Filters
+                        </button>
+                    </div>
+                </div>
+                </template>
+            </div>
+        </div>
+    </div>
+</template>
+

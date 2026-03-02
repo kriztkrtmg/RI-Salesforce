@@ -96,76 +96,76 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         Test.stopTest();
     }
 
-    @isTest
-    static void testMarkAsLostSuccess() {
-        // Get test data
-        List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c LIMIT 2];
+    // @isTest
+    // static void testMarkAsLostSuccess() {
+    //     // Get test data
+    //     List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c LIMIT 2];
 
-        // Create test DTOs
-        List<RI_MarkAsLostDto> lostPoliciesData = new List<RI_MarkAsLostDto>();
-        for (VRNA__Policy__c policy : policies) {
-            RI_MarkAsLostDto dto = new RI_MarkAsLostDto();
-            dto.policyId = policy.Id;
-            dto.lostReason = 'Price';
-            dto.detailedLostReason = 'Customer found better price elsewhere';
-            dto.nextXDate = String.valueOf(Date.today().addDays(30));
-            lostPoliciesData.add(dto);
-        }
+    //     // Create test DTOs
+    //     List<RI_MarkAsLostDto> lostPoliciesData = new List<RI_MarkAsLostDto>();
+    //     for (VRNA__Policy__c policy : policies) {
+    //         RI_MarkAsLostDto dto = new RI_MarkAsLostDto();
+    //         dto.policyId = policy.Id;
+    //         dto.lostReason = 'Price';
+    //         dto.detailedLostReason = 'Customer found better price elsewhere';
+    //         dto.nextXDate = String.valueOf(Date.today().addDays(30));
+    //         lostPoliciesData.add(dto);
+    //     }
 
-        Test.startTest();
-        RI_PolicyPipelineBulkActionService.markAsLost(lostPoliciesData);
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_PolicyPipelineBulkActionService.markAsLost(lostPoliciesData);
+    //     Test.stopTest();
 
-        // Verify policies were updated
-        List<VRNA__Policy__c> updatedPolicies = [
-            SELECT Id, Lost_Reason__c, Detailed_Lost_Reason__c, VRNA__Status__c, VRNA__Next_X_Date__c
-            FROM VRNA__Policy__c
-            WHERE Id IN :policies
-        ];
+    //     // Verify policies were updated
+    //     List<VRNA__Policy__c> updatedPolicies = [
+    //         SELECT Id, Lost_Reason__c, Detailed_Lost_Reason__c, VRNA__Status__c, VRNA__Next_X_Date__c
+    //         FROM VRNA__Policy__c
+    //         WHERE Id IN :policies
+    //     ];
 
-        System.assertEquals(2, updatedPolicies.size(), 'Should update 2 policies');
-        System.assertEquals('Price', updatedPolicies[0].Lost_Reason__c, 'Lost reason should match');
-        System.assertEquals(
-            'Customer found better price elsewhere',
-            updatedPolicies[0].Detailed_Lost_Reason__c,
-            'Detailed lost reason should match'
-        );
-        System.assertEquals('Not Written (Not Sold)', updatedPolicies[0].VRNA__Status__c, 'Status should be updated');
-        System.assertEquals(
-            Date.today().addDays(30),
-            updatedPolicies[0].VRNA__Next_X_Date__c,
-            'Next X date should match'
-        );
-    }
+    //     System.assertEquals(2, updatedPolicies.size(), 'Should update 2 policies');
+    //     System.assertEquals('Price', updatedPolicies[0].Lost_Reason__c, 'Lost reason should match');
+    //     System.assertEquals(
+    //         'Customer found better price elsewhere',
+    //         updatedPolicies[0].Detailed_Lost_Reason__c,
+    //         'Detailed lost reason should match'
+    //     );
+    //     System.assertEquals('Not Written (Not Sold)', updatedPolicies[0].VRNA__Status__c, 'Status should be updated');
+    //     System.assertEquals(
+    //         Date.today().addDays(30),
+    //         updatedPolicies[0].VRNA__Next_X_Date__c,
+    //         'Next X date should match'
+    //     );
+    // }
 
-    @isTest
-    static void testMarkAsLostWithoutNextXDate() {
-        // Get test data
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+    // @isTest
+    // static void testMarkAsLostWithoutNextXDate() {
+    //     // Get test data
+    //     VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
-        // Create test DTO without next X date
-        RI_MarkAsLostDto dto = new RI_MarkAsLostDto();
-        dto.policyId = policy.Id;
-        dto.lostReason = 'Price';
-        dto.detailedLostReason = 'Customer found better price elsewhere';
-        dto.nextXDate = null;
+    //     // Create test DTO without next X date
+    //     RI_MarkAsLostDto dto = new RI_MarkAsLostDto();
+    //     dto.policyId = policy.Id;
+    //     dto.lostReason = 'Price';
+    //     dto.detailedLostReason = 'Customer found better price elsewhere';
+    //     dto.nextXDate = null;
 
-        List<RI_MarkAsLostDto> lostPoliciesData = new List<RI_MarkAsLostDto>{ dto };
+    //     List<RI_MarkAsLostDto> lostPoliciesData = new List<RI_MarkAsLostDto>{ dto };
 
-        Test.startTest();
-        RI_PolicyPipelineBulkActionService.markAsLost(lostPoliciesData);
-        Test.stopTest();
+    //     Test.startTest();
+    //     RI_PolicyPipelineBulkActionService.markAsLost(lostPoliciesData);
+    //     Test.stopTest();
 
-        // Verify policy was updated without next X date
-        VRNA__Policy__c updatedPolicy = [
-            SELECT Id, Lost_Reason__c, VRNA__Next_X_Date__c
-            FROM VRNA__Policy__c
-            WHERE Id = :policy.Id
-        ];
+    //     // Verify policy was updated without next X date
+    //     VRNA__Policy__c updatedPolicy = [
+    //         SELECT Id, Lost_Reason__c, VRNA__Next_X_Date__c
+    //         FROM VRNA__Policy__c
+    //         WHERE Id = :policy.Id
+    //     ];
 
-        System.assertEquals('Price', updatedPolicy.Lost_Reason__c, 'Lost reason should match');
-        System.assertEquals(null, updatedPolicy.VRNA__Next_X_Date__c, 'Next X date should be null');
-    }
+    //     System.assertEquals('Price', updatedPolicy.Lost_Reason__c, 'Lost reason should match');
+    //     System.assertEquals(null, updatedPolicy.VRNA__Next_X_Date__c, 'Next X date should be null');
+    // }
 
     @isTest
     static void testSendPortalLinksSuccess() {

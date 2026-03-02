@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.NcssMethodCount')
-@isTest
+@IsTest
 private class RI_Account_AMSharing_TEST {
     // Create Admin User
     private static User adminUser = RI_TestUtility.createAdminUser();
@@ -7,7 +7,7 @@ private class RI_Account_AMSharing_TEST {
     // Create User Profile
     private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 
-    @isTest
+    @IsTest
     static void shareAccountOwnedByPlatformAgencyMembersToMembersOfSameAgency() {
         Id platformAgencyId;
 
@@ -157,7 +157,7 @@ private class RI_Account_AMSharing_TEST {
         }
     }
 
-    @isTest
+    @IsTest
     static void shareAccountOwnedByHiveAgencyMembersToMembersOfSameAgency() {
         Id hiveAgencyId;
 
@@ -301,7 +301,7 @@ private class RI_Account_AMSharing_TEST {
         }
     }
 
-    @isTest
+    @IsTest
     static void shareAccountOwnedByRetailAgencyMembersToMembersOfSameAgency() {
         Id retailAgencyId;
 

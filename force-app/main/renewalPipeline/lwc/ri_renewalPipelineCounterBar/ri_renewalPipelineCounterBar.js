@@ -6,29 +6,28 @@ export default class Ri_RenewalPipelineCounterBar extends LightningElement {
     get counterBarItems() {
         return [
             { 
-                label: 'Saved Percentage', 
-                value: this.formatPercentage(this.counterData.savedPercentage || 0) 
-            },
-            { 
-                label: 'Total Expiring Policies',
+                label: 'Expiring Policies', 
                 value: this.counterData.expiringLobs || 0,
-                value2: this.currencyFormat(Number(this.counterData.expiringPremium))
-            },
-            // { 
-            //     label: 'Needs Attention', 
-            //     value: this.counterData.needsAttention || 0 
-            // },
-            // { 
-            //     label: 'Late', 
-            //     value: this.counterData.late || 0 
-            // },
-            { 
-                label: 'Renewed', 
-                value: this.counterData.renewed || 0 
+                icon: 'utility:clock',
+                type: 'expiring'
             },
             { 
-                label: 'Lost', 
-                value: this.counterData.lost || 0 
+                label: 'Renewed Policies', 
+                value: this.counterData.renewed || 0,
+                icon: 'utility:success',
+                type: 'renewed'
+            },
+            { 
+                label: 'Pending Renewals', 
+                value: this.counterData.needsAttention || 0,
+                icon: 'utility:warning',
+                type: 'pending'
+            },
+            { 
+                label: 'Lost Policies', 
+                value: this.counterData.lost || 0,
+                icon: 'utility:close',
+                type: 'lost'
             },
         ];
     }

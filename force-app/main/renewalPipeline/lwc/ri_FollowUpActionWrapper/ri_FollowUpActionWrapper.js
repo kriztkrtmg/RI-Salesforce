@@ -25,6 +25,7 @@ export default class Ri_FollowUpActionWrapper extends LightningElement {
 
     loading = false;
     @api recordId;
+    @api hideCard = false;
     policyDataReady = false;
     @track openFollowUpModal = false;
     @track policyData = [];

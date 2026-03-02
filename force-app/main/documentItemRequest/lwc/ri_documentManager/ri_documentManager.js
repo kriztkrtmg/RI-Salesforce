@@ -2048,8 +2048,8 @@ export default class Ri_documentManager extends LightningElement {
             case 'request_esign': {
                 // Open e-sign modal with document type preselected
                 const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
-                if (documentData && documentData.name) {
-                    this.preselectedEsignDocumentType = documentData.name;
+                if (documentData && documentData.genCode) {
+                    this.preselectedEsignDocumentType = documentData.genCode;
                     this.disableEsignDocumentTypeSelection = true;
                 } else {
                     this.preselectedEsignDocumentType = null;
@@ -2471,6 +2471,9 @@ export default class Ri_documentManager extends LightningElement {
                 // Success message is already shown by the document request page component
                 this.isLoading = false;
                 this.showRequestModal = false;
+                
+                // Clear the item selection after successful document request
+                this.selectedDocumentIds = [];
             }, 0);
         } catch (error) {
             console.error('Error refreshing document items:', error);

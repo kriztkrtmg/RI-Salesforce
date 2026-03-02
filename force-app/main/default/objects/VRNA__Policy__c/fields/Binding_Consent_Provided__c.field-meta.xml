@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Binding_Consent_Provided__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Required checkbox to confirm binding consent before moving policy to Written (Sold) status. Must be checked along with consent details for Agency billed Annual policies.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Check this box to confirm that billing, minimum earned premium (25%), and all required documents(invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified before moving to Written (Sold) status.</inlineHelpText>
+    <label>I agree to (1), (2), and (3) above</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

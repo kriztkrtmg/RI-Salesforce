@@ -5,6 +5,7 @@
  * @last modified on  : 09-17-2025
  * @last modified by  : Ranjan Koirala
  **/
+@SuppressWarnings('PMD.CyclomaticComplexity')
 public class RI_CancellationPipelineFilterBuilder {
     /**
      * @description Builds all filter conditions from the DTO parameters
@@ -199,7 +200,9 @@ public class RI_CancellationPipelineFilterBuilder {
             if (String.isNotBlank(params.cancellationDateFromFilter)) {
                 try {
                     Date cancellationDateFrom = Date.valueOf(params.cancellationDateFromFilter);
-                    conditions.add('VRNA__Cancellation_Date__c >= ' + String.valueOf(cancellationDateFrom));
+                    // Format date for SOQL: YYYY-MM-DD
+                    String formattedDate = formatDateForSOQL(cancellationDateFrom);
+                    conditions.add('VRNA__Cancellation_Date__c >= ' + formattedDate);
                 } catch (TypeException e) {
                     // Skip invalid date format - log error but don't break the query
                     Logger.error('Invalid cancellation date from filter: ' + params.cancellationDateFromFilter);
@@ -209,7 +212,9 @@ public class RI_CancellationPipelineFilterBuilder {
             if (String.isNotBlank(params.cancellationDateToFilter)) {
                 try {
                     Date cancellationDateTo = Date.valueOf(params.cancellationDateToFilter);
-                    conditions.add('VRNA__Cancellation_Date__c <= ' + String.valueOf(cancellationDateTo));
+                    // Format date for SOQL: YYYY-MM-DD
+                    String formattedDate = formatDateForSOQL(cancellationDateTo);
+                    conditions.add('VRNA__Cancellation_Date__c <= ' + formattedDate);
                 } catch (TypeException e) {
                     // Skip invalid date format - log error but don't break the query
                     Logger.error('Invalid cancellation date to filter: ' + params.cancellationDateToFilter);
@@ -217,5 +222,18 @@ public class RI_CancellationPipelineFilterBuilder {
                 }
             }
         }
+    }
+
+    /**
+     * @description Formats a Date value into a string literal for use in dynamic SOQL queries
+     * @param dt Date The date value to format
+     * @return String The formatted date literal in YYYY-MM-DD format
+     */
+    private static String formatDateForSOQL(Date dt) {
+        if (dt == null) {
+            return '';
+        }
+        // String.valueOf() on Date formats as YYYY-MM-DD which is correct for SOQL
+        return String.valueOf(dt);
     }
 }

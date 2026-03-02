@@ -13,106 +13,8 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_PolicyBasicDetails</componentName>
-                <identifier>c_ri_PolicyBasicDetails</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-5cf00190-9417-4bbd-bdd4-cbbc0c7011f5</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_AccountBasicDetails</componentName>
-                <identifier>c_ri_AccountBasicDetails</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-eacbb5b3-a925-4914-80bc-1f61fecc26bc</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_LinkedContactsSummary</componentName>
-                <identifier>c_ri_LinkedContactsSummary</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-e961b5f7-bcf5-4260-8959-40671d8ffef6</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-5cf00190-9417-4bbd-bdd4-cbbc0c7011f5</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Policy Information</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>name</name>
-                    <value>accordionSection1</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:accordionSection</componentName>
-                <identifier>flexipage_accordionSection</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-eacbb5b3-a925-4914-80bc-1f61fecc26bc</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Account Information</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>name</name>
-                    <value>accordionSection2</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:accordionSection</componentName>
-                <identifier>flexipage_accordionSection2</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-e961b5f7-bcf5-4260-8959-40671d8ffef6</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Contacts</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>name</name>
-                    <value>accordionSection--g58ybj0nv3g</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:accordionSection</componentName>
-                <identifier>flexipage_accordionSection3</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-2e79b7d3-5dde-4c2c-8379-40b81c3b9550</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_PolicyLayoutLeftSidebar</componentName>
-                <identifier>c_ri_PolicyLayoutLeftSidebar</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>accordionSections</name>
-                    <value>Facet-2e79b7d3-5dde-4c2c-8379-40b81c3b9550</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:accordion</componentName>
-                <identifier>flexipage_accordion</identifier>
+                <componentName>ri_PolicyLayoutAccordion</componentName>
+                <identifier>c_ri_PolicyLayoutAccordion</identifier>
             </componentInstance>
         </itemInstances>
         <name>leftsidebar</name>
@@ -296,7 +198,7 @@
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Old_Producer__c</fieldItem>
-                <identifier>RecordOld_Producer_cField</identifier>
+                <identifier>RecordOld_Producer_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -407,10 +309,51 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Effective_Date__c</fieldItem>
                 <identifier>RecordVRNA_Effective_Date_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Effective_Date__c</fieldItem>
+                <identifier>RecordVRNA_Effective_Date_cField3</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Expiration_Date__c</fieldItem>
+                <identifier>RecordVRNA_Expiration_Date_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -420,7 +363,14 @@
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Expiration_Date__c</fieldItem>
-                <identifier>RecordVRNA_Expiration_Date_cField</identifier>
+                <identifier>RecordVRNA_Expiration_Date_cField3</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -454,21 +404,21 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2</booleanFilter>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
+                        <rightValue>Written (Sold)</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <leftValue>{!Record.Billed_Via_Broker__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -482,10 +432,16 @@
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField3</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Billed_Via_Broker__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>false</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -826,7 +782,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Offered_300K_Personal_Liability_limit__c</fieldItem>
                 <identifier>RecordOffered_300K_Personal_Liability_limit_cField</identifier>
@@ -1103,7 +1059,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cFiel9</identifier>
@@ -1345,22 +1301,23 @@
                 <fieldItem>Record.VRNA__Policy_Number__c</fieldItem>
                 <identifier>RecordVRNA_Policy_Number_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
-                    </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
                     </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
-                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Policy_Number__c</fieldItem>
+                <identifier>RecordVRNA_Policy_Number_cField3</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1388,31 +1345,33 @@
                 <fieldItem>Record.VRNA__Initial_Premium_Amount__c</fieldItem>
                 <identifier>RecordVRNA_Initial_Premium_Amount_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
-                    </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
                     </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Initial_Premium_Amount__c</fieldItem>
+                <identifier>RecordVRNA_Initial_Premium_Amount_cField4</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
+                        <rightValue>Proposal</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Proposal</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1555,7 +1514,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Rate_Increase_Reason__c</fieldItem>
                 <identifier>RecordRate_Increase_Reason_cField</identifier>
@@ -1577,32 +1536,24 @@
                 <fieldItem>Record.VRNA__Issuing_Carrier__c</fieldItem>
                 <identifier>RecordVRNA_Issuing_Carrier_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
-                    </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
                     </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Flat Cancelled</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Issuing_Carrier__c</fieldItem>
+                <identifier>RecordVRNA_Issuing_Carrier_cField3</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1611,7 +1562,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Submission to Carrier(s)</rightValue>
+                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1723,12 +1674,7 @@
                 <fieldItem>Record.VRNA__Billing_Company__c</fieldItem>
                 <identifier>RecordVRNA_Billing_Company_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
-                    </criteria>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1739,11 +1685,18 @@
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
                     </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
-                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Billing_Company__c</fieldItem>
+                <identifier>RecordVRNA_Billing_Company_cField3</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1799,7 +1752,7 @@
                 <fieldItem>Record.VRNA__Billing_Type__c</fieldItem>
                 <identifier>RecordVRNA_Billing_Type_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1810,6 +1763,18 @@
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
                     </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Billing_Type__c</fieldItem>
+                <identifier>RecordVRNA_Billing_Type_cField3</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1850,7 +1815,7 @@
                 <fieldItem>Record.VRNA__Billing_Frequency__c</fieldItem>
                 <identifier>RecordVRNA_Billing_Frequency_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1861,6 +1826,18 @@
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
                     </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Billing_Frequency__c</fieldItem>
+                <identifier>RecordVRNA_Billing_Frequency_cField3</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1877,23 +1854,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.How_To_Access__c</fieldItem>
                 <identifier>RecordHow_To_Access_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Billing_Company_Fee_Commissionable__c</fieldItem>
-                <identifier>RecordVRNA_Billing_Company_Fee_Commissionable_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Written (Sold)</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2da9cc03-f93f-45c5-af55-9b3618b1b44d</name>
@@ -1921,6 +1881,80 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-10d39cfa-793a-403a-9820-cfd455daa3d3</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Consent_Details__c</fieldItem>
+                <identifier>RecordConsent_Details_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Billing_Frequency__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Annual</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Binding_Consent_Provided__c</fieldItem>
+                <identifier>RecordBinding_Consent_Provided_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Billing_Frequency__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Annual</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Agency</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-f3de883c-e0bd-4e6f-ac37-b811477e8bbb</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-f3de883c-e0bd-4e6f-ac37-b811477e8bbb</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-175ed6a2-a2f4-4145-bbc7-0fff65a82290</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2177,7 +2211,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Carrier_requested_photos__c</fieldItem>
                 <identifier>RecordCarrier_requested_photos_cField</identifier>
@@ -2586,6 +2620,24 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
+                    <value>Facet-175ed6a2-a2f4-4145-bbc7-0fff65a82290</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Consent Details</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
                     <value>Facet-d205ccd1-d2e6-4172-b467-f79eaf9a4855</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -2850,7 +2902,7 @@
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Old_Producer__c</fieldItem>
-                <identifier>RecordOld_Producer_cField2</identifier>
+                <identifier>RecordOld_Producer_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2860,7 +2912,7 @@
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Account_Manager__c</fieldItem>
-                <identifier>RecordVRNA_Account_Manager_cField2</identifier>
+                <identifier>RecordVRNA_Account_Manager_cField5</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!$User.UserRole.DeveloperName}</leftValue>
@@ -2961,10 +3013,51 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Effective_Date__c</fieldItem>
                 <identifier>RecordVRNA_Effective_Date_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Effective_Date__c</fieldItem>
+                <identifier>RecordVRNA_Effective_Date_cField4</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Expiration_Date__c</fieldItem>
+                <identifier>RecordVRNA_Expiration_Date_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2974,7 +3067,14 @@
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Expiration_Date__c</fieldItem>
-                <identifier>RecordVRNA_Expiration_Date_cField2</identifier>
+                <identifier>RecordVRNA_Expiration_Date_cField4</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -3018,21 +3118,21 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2</booleanFilter>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <leftValue>{!Record.Billed_Via_Broker__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
+                        <rightValue>true</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
+                        <rightValue>Written (Sold)</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3046,10 +3146,16 @@
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField4</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Billed_Via_Broker__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>false</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3572,7 +3678,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField5</identifier>
@@ -3620,7 +3726,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField6</identifier>
@@ -3668,7 +3774,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField7</identifier>
@@ -3769,22 +3875,23 @@
                 <fieldItem>Record.VRNA__Policy_Number__c</fieldItem>
                 <identifier>RecordVRNA_Policy_Number_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
-                    </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
                     </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
-                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Policy_Number__c</fieldItem>
+                <identifier>RecordVRNA_Policy_Number_cField4</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3802,27 +3909,24 @@
                 <fieldItem>Record.VRNA__Initial_Premium_Amount__c</fieldItem>
                 <identifier>RecordVRNA_Initial_Premium_Amount_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
-                    </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
                     </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Initial_Premium_Amount__c</fieldItem>
+                <identifier>RecordVRNA_Initial_Premium_Amount_cField3</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3832,6 +3936,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Submission to Carrier(s)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3926,7 +4035,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Rate_Increase_Reason__c</fieldItem>
                 <identifier>RecordRate_Increase_Reason_cField2</identifier>
@@ -3945,15 +4054,27 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Issuing_Carrier__c</fieldItem>
-                <identifier>RecordVRNA_Issuing_Carrier_cField2</identifier>
+                <fieldItem>Record.Rate_Increase_Reason__c</fieldItem>
+                <identifier>RecordRate_Increase_Reason_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
+                        <rightValue>Written (Sold)</rightValue>
                     </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Issuing_Carrier__c</fieldItem>
+                <identifier>RecordVRNA_Issuing_Carrier_cField2</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3964,15 +4085,23 @@
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
                     </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Issuing_Carrier__c</fieldItem>
+                <identifier>RecordVRNA_Issuing_Carrier_cField4</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
+                        <rightValue>Submission to Carrier(s)</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -3982,7 +4111,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Submission to Carrier(s)</rightValue>
+                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4094,12 +4223,7 @@
                 <fieldItem>Record.VRNA__Billing_Company__c</fieldItem>
                 <identifier>RecordVRNA_Billing_Company_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
-                    </criteria>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4110,11 +4234,18 @@
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
                     </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
-                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Billing_Company__c</fieldItem>
+                <identifier>RecordVRNA_Billing_Company_cField4</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4170,7 +4301,7 @@
                 <fieldItem>Record.VRNA__Billing_Type__c</fieldItem>
                 <identifier>RecordVRNA_Billing_Type_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4181,6 +4312,18 @@
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
                     </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Billing_Type__c</fieldItem>
+                <identifier>RecordVRNA_Billing_Type_cField4</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4221,7 +4364,7 @@
                 <fieldItem>Record.VRNA__Billing_Frequency__c</fieldItem>
                 <identifier>RecordVRNA_Billing_Frequency_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4232,6 +4375,18 @@
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
                     </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Billing_Frequency__c</fieldItem>
+                <identifier>RecordVRNA_Billing_Frequency_cField4</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4347,6 +4502,80 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-d7423ecd-0af2-465b-b4d2-67860e3e20fd</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Consent_Details__c</fieldItem>
+                <identifier>RecordConsent_Details_cField2</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Billing_Frequency__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Annual</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Binding_Consent_Provided__c</fieldItem>
+                <identifier>RecordBinding_Consent_Provided_cField2</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Billing_Frequency__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Annual</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-f7a8d176-26c2-4867-abb6-8e83189bee7e</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-f7a8d176-26c2-4867-abb6-8e83189bee7e</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-f79bf667-485a-4790-91eb-495be2b155df</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -4748,6 +4977,24 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection10</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-f79bf667-485a-4790-91eb-495be2b155df</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Consent Details</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection7</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -5298,13 +5545,121 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>actionNames</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>New</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>maxRecordsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>VRNA__Policy__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>VRNA__Coverages__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListDisplayType</name>
+                    <value>ADVGRID</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListFieldAliases</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>NAME</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Coverage__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Limit_1__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Deductible_1__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>LAST_UPDATE</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>UPDATEDBY_USER</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListLabel</name>
+                    <value>Coverages</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldAlias</name>
+                    <value>LAST_UPDATE</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldOrder</name>
+                    <value>Descending</value>
+                </componentInstanceProperties>
+                <componentName>lst:dynamicRelatedList</componentName>
+                <identifier>lst_dynamicRelatedList5</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Physical Damage</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Motor Truck Cargo</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Occupational Accident</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>VRNA:Coverages</componentName>
                 <identifier>Coverages2</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3 AND 4 AND 5</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
                         <rightValue>PL</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Occupational Accident</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Physical Damage</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Non-Trucking Liability</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Motor Truck Cargo</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -5314,10 +5669,31 @@
                 <componentName>VRNA:CommercialPropertyCoverage</componentName>
                 <identifier>CommercialPropertyCoverage2</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3 AND 4 AND 5</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
                         <rightValue>CL</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Occupational Accident</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Motor Truck Cargo</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Non-Trucking Liability</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Physical Damage</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -5327,12 +5703,6 @@
                 <componentName>VRNA:newPolicyLevelCoverage</componentName>
                 <identifier>VRNA_newPolicyLevelCoverage2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Physical Damage</rightValue>
-                    </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -5600,6 +5970,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_ActivityTimeline</componentName>
+                <identifier>c_ri_ActivityTimeline2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-61ec57ca-fa9c-46cc-8693-85f7032764c9</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentName>force:detailPanel</componentName>
                 <identifier>force_detailPanel</identifier>
             </componentInstance>
@@ -5608,6 +5988,20 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-61ec57ca-fa9c-46cc-8693-85f7032764c9</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Activities</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab4</identifier>
+            </componentInstance>
+        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -6189,16 +6583,21 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentInstanceProperties>
-                    <name>hideUpdateButton</name>
-                    <value>true</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>variant</name>
-                    <value>linear</value>
-                </componentInstanceProperties>
-                <componentName>runtime_sales_pathassistant:pathAssistant</componentName>
-                <identifier>runtime_sales_pathassistant_pathAssistant</identifier>
+                <componentName>ri_PolicyAgencyBilledToast</componentName>
+                <identifier>c_ri_PolicyAgencyBilledToast</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_StageContinuityPath</componentName>
+                <identifier>c_ri_StageContinuityPath</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -6220,11 +6619,11 @@
                 <componentName>flexipage:tabset</componentName>
                 <identifier>flexipage_tabset3</identifier>
                 <visibilityRule>
-                    <booleanFilter>NOT(1) AND NOT(2)</booleanFilter>
+                    <booleanFilter>1 AND (NOT 2)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
-                        <rightValue>LOB</rightValue>
+                        <rightValue>Remarket</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
@@ -6243,6 +6642,12 @@
                 <componentName>flexipage:tabset</componentName>
                 <identifier>flexipage_tabset</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Remarket</rightValue>
+                    </criteria>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
@@ -6420,7 +6825,7 @@
                 <componentName>ri_AgencyCodeInput</componentName>
                 <identifier>c_ri_AgencyCodeInput</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5) AND (NOT 6)</booleanFilter>
+                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 or 7) AND (NOT 6)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -6451,6 +6856,11 @@
                         <operator>CONTAINS</operator>
                         <rightValue>LOB</rightValue>
                     </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submission to Carrier(s)</rightValue>
+                    </criteria>
                 </visibilityRule>
             </componentInstance>
         </itemInstances>
@@ -6459,10 +6869,15 @@
                 <componentName>ri_NAICSLookupHandler</componentName>
                 <identifier>c_ri_NAICSLookupHandler</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Remarket CL</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Business_NAICS__c}</leftValue>
+                        <operator>EQUAL</operator>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -6497,35 +6912,6 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer3</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>VRNA:AddNameInsureds</componentName>
-                <identifier>VRNA_AddNameInsureds</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND (NOT 2) AND (3 OR 4)</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>Remarket</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>LOB</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Commercial</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Trucking</rightValue>
-                    </criteria>
-                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <name>rightsidebar</name>

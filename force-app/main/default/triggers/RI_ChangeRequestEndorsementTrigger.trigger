@@ -1,4 +1,10 @@
 /**
+ * @description       : Trigger to handle VRNA__Change_Request_Endorsement__c object.
+ * @author            : Auto-generated
+ * @group             : Trigger Framework
+ * @last modified on  : 01-08-2026
+ * @last modified by  : Ranjan Koirala
+ *
  * AFTER:
  * 		INSERT:
  * 			a. [updatePolicyLatestCancellationReason] - Method to update Latest Cancellation Reason on related Policy
@@ -13,5 +19,5 @@ trigger RI_ChangeRequestEndorsementTrigger on VRNA__Change_Request_Endorsement__
     after update,
     after delete
 ) {
-    RI_ChangeRequestEndorsement.execute(Trigger.old, Trigger.new);
+    TF_TriggerHandlerFactory.execute(new TF_ChangeRequestTriggerHandler());
 }

@@ -342,9 +342,9 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         }
 
         // Add Post-Bind Inspection Required to required fields only if it should be shown
-        if (this.showPostBindInspectionRequired) {
-            requiredFields.postBindInspectionRequired = 'Post Bind Inspection Required';
-        }
+        // if (this.showPostBindInspectionRequired) {
+        //     requiredFields.postBindInspectionRequired = 'Post Bind Inspection Required';
+        // }
 
         // Validate each required field
         Object.entries(requiredFields).forEach(([fieldName, label]) => {
@@ -375,16 +375,16 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         }
 
         // Validate conditional fields
-        if (
-            this.show300KPersonalLiability &&
-            !this.offered300KPersonalLiabilityLimit
-        ) {
-            this.showErrorMessage(
-                'offered300KPersonalLiabilityLimit',
-                'Offered $300K Personal Liability limit is required'
-            );
-            isValid = false;
-        }
+        // if (
+        //     this.show300KPersonalLiability &&
+        //     !this.offered300KPersonalLiabilityLimit
+        // ) {
+        //     this.showErrorMessage(
+        //         'offered300KPersonalLiabilityLimit',
+        //         'Offered $300K Personal Liability limit is required'
+        //     );
+        //     isValid = false;
+        // }
 
         if (
             this.showInsuredPrefer100K &&
@@ -896,14 +896,15 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         let allQuestionsAnswered = true;
         for (const [question, answer] of Object.entries(this.questionAnswers)) {
             if (!answer) {
-                allQuestionsAnswered = false;
-                isValid = false;
-                this.showToast(
-                    'Error',
-                    `Please answer all compliance questions`,
-                    'error'
-                );
-                break;
+                continue;
+                // allQuestionsAnswered = false;
+                // isValid = false;
+                // this.showToast(
+                //     'Error',
+                //     `Please answer all compliance questions`,
+                //     'error'
+                // );
+                // break;
             }
             if (answer === 'Need to Send for eSign') {
                 hasESignRequired = true;

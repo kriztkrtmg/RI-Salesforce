@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>RI Error Page</masterLabel>
+    <description>Reusable error page component for displaying 403, 404, 500 and other error states with customizable messaging and illustrations.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage,lightning__AppPage,lightning__HomePage,lightning__FlowScreen">
+            <property name="errorType" type="String" label="Error Type" description="Error type: 403, 404, 500, or empty for default"/>
+            <property name="customLabel" type="String" label="Custom Label" description="Custom error label (optional)"/>
+            <property name="customTitle" type="String" label="Custom Title" description="Custom error title (optional)"/>
+            <property name="customMessage" type="String" label="Custom Message" description="Custom error message (optional)"/>
+            <property name="buttonLabel" type="String" label="Button Label" default="Back to Pipeline" description="Label for the action button"/>
+            <property name="hideButton" type="Boolean" label="Hide Button" default="false" description="Whether to hide the action button"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

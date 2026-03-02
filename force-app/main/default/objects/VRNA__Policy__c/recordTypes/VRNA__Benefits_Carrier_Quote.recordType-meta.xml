@@ -1993,10 +1993,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Flat Cancelled</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Information Gathering</fullName>
             <default>false</default>
         </values>

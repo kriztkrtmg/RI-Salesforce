@@ -1467,11 +1467,11 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			missingFields.push("Policy Coverage Type");
 			this.showErrorMessage("policyCoverageType", "Policy Coverage Type is required");
 		}
-		if (!this.effectiveDate) {
-			isValid = false;
-			missingFields.push("Effective Date");
-			this.showErrorMessage("effectiveDate", "Effective Date is required");
-		}
+		// if (!this.effectiveDate) {
+		// 	isValid = false;
+		// 	missingFields.push("Effective Date");
+		// 	this.showErrorMessage("effectiveDate", "Effective Date is required");
+		// }
 		// If validation fails, show a toast and return false
 		if (!isValid) {
 			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");

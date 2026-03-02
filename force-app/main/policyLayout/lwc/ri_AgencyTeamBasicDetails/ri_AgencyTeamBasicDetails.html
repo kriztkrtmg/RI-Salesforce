@@ -1,0 +1,79 @@
+<!--
+  @description       : Agency & Team Basic Details
+  @author            : Kishan
+  @group             : Policy Management
+  @last modified on  : 10-01-2026
+  @last modified by  : Kishan
+-->
+<template>
+    <div class="policy-container">
+        <div class="fields-grid">
+            <!-- Agency -->
+            <div class="field-group">
+                <span class="field-label">Agency</span>
+                <div class="field-value-bold">{getDisplayAgency}</div>
+            </div>
+
+            <!-- Branch -->
+            <div class="field-group">
+                <span class="field-label">Branch</span>
+                <div class="field-value-bold">{getDisplayBranch}</div>
+            </div>
+
+            <!-- Department -->
+            <div class="field-group">
+                <span class="field-label">Department</span>
+                <div class="field-value-bold">{getDisplayDepartment}</div>
+            </div>
+
+            <!-- Primary Producer / House Policy -->
+            <div class="field-group">
+                <template if:true={isHousePolicy}>
+                    <span class="field-label">House Policy</span>
+                    <div class="field-value-bold">Yes</div>
+                </template>
+                <template if:false={isHousePolicy}>
+                    <span class="field-label">Primary Producer</span>
+                    <div class="field-value">
+                        <template if:true={primaryProducerUrl}>
+                            <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
+                            <a href={primaryProducerUrl} target="_blank">{getDisplayPrimaryProducer}</a>
+                        </template>
+                        <template if:false={primaryProducerUrl}>
+                            {getDisplayPrimaryProducer}
+                        </template>
+                    </div>
+                </template>
+            </div>
+            
+            <!-- Account Manager -->
+            <div class="field-group">
+                <span class="field-label">Account Manager</span>
+                <div class="field-value">
+                    <template if:true={accountManagerUrl}>
+                        <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={accountManagerUrl} target="_blank">{getDisplayAccountManager}</a>
+                    </template>
+                    <template if:false={accountManagerUrl}>
+                        {getDisplayAccountManager}
+                    </template>
+                </div>
+            </div>
+            
+            <!-- CSR -->
+            <div class="field-group">
+                <span class="field-label">CSR</span>
+                <div class="field-value">
+                    <template if:true={csrUrl}>
+                        <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={csrUrl} target="_blank">{getDisplayCsr}</a>
+                    </template>
+                    <template if:false={csrUrl}>
+                        {getDisplayCsr}
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+

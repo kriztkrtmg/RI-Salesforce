@@ -58,7 +58,8 @@ public with sharing class TFS_SLAConfiguration {
         'Change Request',
         'Renewals Related',
         'Add / Remove Vehicles',
-        'Add / Remove Drivers'
+        'Add / Remove Drivers',
+        'Beat the Premium'
     };
 
     /**

@@ -1,93 +1,56 @@
 <template>
     <template if:true={accountId}>
         <div class="left-sidebar">
-            <!-- Policies in Account Card -->
-            <div class="slds-card">
-                <header class="slds-card__header slds-grid slds-m-left_x-small slds-m-right_x-small slds-m-top_small">
-                    <div class="slds-media slds-media_center slds-has-flexi-truncate">
-                        <div class="slds-media__body">
-                            <h2 class="slds-card__header-title">
-                                <span>Policies in Account</span>
-                            </h2>
-                        </div>
+            <!-- Other Policies Section -->
+            <div class="accordion-section">
+                <div class="section-header" onclick={handleTogglePolicies}>
+                    <div class="section-header-left">
+                        <lightning-button-icon
+                            icon-name={policiesChevron}
+                            variant="bare"
+                            alternative-text="Toggle section"
+                            class="chevron-icon">
+                        </lightning-button-icon>
+                        <h3 class="section-title">Other Policies</h3>
+                        <span class="section-count">{policiesCount}</span>
                     </div>
-                </header>
-                <div class={policiesCardBodyClass}>
-                    <template if:true={policies.length}>
-                        <template for:each={policies} for:item="policy">
-                            <div key={policy.id} class="policy-item">
-                                <div class="policy-name policy-name-link" data-policy-id={policy.id} onclick={handlePolicyTypeClick}>
-                                    {policy.displayPolicyType}
-                                </div>
-                                <div class="policy-meta-row">
-                                    <span class="status-tag" style={policy.statusTagStyle}>
-                                        <span class="status-tag-text">{policy.statusTag.label}</span>
-                                    </span>
-                                    <span class="expiration-text">{policy.expirationText}</span>
-                                </div>
-                            </div>
-                        </template>
-                    </template>
-                    <template if:false={policies.length}>
-                        <div class="empty-state">No policies found</div>
-                    </template>
                 </div>
-                <template if:true={hasMorePolicies}>
-                    <footer class="slds-card__footer" onclick={handleViewMorePolicies}>
-                        <span class="view-more">{policiesViewMoreText}</span>
-                    </footer>
+                <template if:false={_policiesCollapsed}>
+                    <c-ri_-policies-widget
+                        record-id={recordId}
+                        policies={policies}>
+                    </c-ri_-policies-widget>
                 </template>
             </div>
 
-            <!-- Opportunities in Account Card -->
-            <div class="slds-card">
-                <header class="slds-card__header slds-grid slds-m-left_x-small slds-m-right_x-small slds-m-top_small">
-                    <div class="slds-media slds-media_center slds-has-flexi-truncate">
-                        <div class="slds-media__body">
-                            <h2 class="slds-card__header-title">
-                                <span>Opportunities in Account</span>
-                            </h2>
-                        </div>
+            <!-- Other Opportunities Section -->
+            <div class="accordion-section">
+                <div class="section-header">
+                    <div class="section-header-left" onclick={handleToggleOpportunities}>
+                        <lightning-button-icon
+                            icon-name={opportunitiesChevron}
+                            variant="bare"
+                            alternative-text="Toggle section"
+                            class="chevron-icon">
+                        </lightning-button-icon>
+                        <h3 class="section-title">Other Opportunities</h3>
+                        <span class="section-count">{opportunitiesCount}</span>
                     </div>
-                    <div class="slds-no-flex slds-m-left_auto">
+                    <div class="section-header-right" onclick={handleAddOpportunity}>
                         <lightning-button-icon 
                             icon-name="utility:add" 
                             variant="border-filled"
-                            alternative-text="Add Policy/Opportunity"
-                            title="Add Policy/Opportunity"
-                            onclick={handleAddPolicyClick}>
+                            alternative-text="Add Policy"
+                            title="Add Policy">
                         </lightning-button-icon>
                     </div>
-                </header>
-                <div class={opportunitiesCardBodyClass}>
-                    <template if:true={opportunities.length}>
-                        <template for:each={opportunities} for:item="opportunity">
-                            <div key={opportunity.id} class="policy-item">
-                                <div class="policy-name policy-name-link" data-policy-id={opportunity.id} onclick={handlePolicyTypeClick}>
-                                    {opportunity.displayPolicyType}
-                                </div>
-                                <div class="policy-meta-row">
-                                    <span class="status-tag" style={opportunity.statusTagStyle}>
-                                        <span class="status-tag-text">{opportunity.statusTag.label}</span>
-                                    </span>
-                                    <template if:true={opportunity.crossSellTag}>
-                                        <span class="status-tag" style={opportunity.crossSellTagStyle}>
-                                            <span class="status-tag-text">{opportunity.crossSellTag.label}</span>
-                                        </span>
-                                    </template>
-                                    <span class="expiration-text">{opportunity.effectiveText}</span>
-                                </div>
-                            </div>
-                        </template>
-                    </template>
-                    <template if:false={opportunities.length}>
-                        <div class="empty-state">No opportunities found</div>
-                    </template>
                 </div>
-                <template if:true={hasMoreOpportunities}>
-                    <footer class="slds-card__footer" onclick={handleViewMoreOpportunities}>
-                        <span class="view-more">{opportunitiesViewMoreText}</span>
-                    </footer>
+                <template if:false={_opportunitiesCollapsed}>
+                    <c-ri_-opportunities-widget
+                        record-id={recordId}
+                        account-id={accountId}
+                        opportunities={opportunities}>
+                    </c-ri_-opportunities-widget>
                 </template>
             </div>
         </div>
@@ -96,5 +59,27 @@
         <div class="slds-p-around_medium">
             <lightning-spinner if:true={isLoading} alternative-text="Loading"></lightning-spinner>
         </div>
+    </template>
+
+    <!-- Modal for Adding New Policy via Flow -->
+    <template if:true={isAddPolicyModalOpen}>
+        <div class="slds-modal slds-fade-in-open slds-modal_medium">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close" onclick={handleAddPolicyModalClose}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">Add Policy</h2>
+                </header>
+                <div class="slds-modal__content" style="max-height: 70vh; overflow-y: auto;">
+                    <lightning-flow
+                        flow-api-name={flowApiName}
+                        flow-input-variables={flowInputVariables}
+                        onstatuschange={handleFlowStatusChange}>
+                    </lightning-flow>
+                </div>
+            </div>
+        </div>
+        <div class="slds-backdrop slds-backdrop_open"></div>
     </template>
 </template>

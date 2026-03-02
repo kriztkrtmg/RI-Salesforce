@@ -6,176 +6,71 @@
     width: 100%;
 }
 
-/* Override SLDS Card styles to match design */
-.left-sidebar .slds-card {
-    margin-bottom: 0;
+/* Accordion Section */
+.accordion-section {
     background: #FFFFFF;
     border: 1px solid #E5E7EB;
-    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05);
     border-radius: 8px;
+    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-/* Card Header */
-.left-sidebar .slds-card__header {
-    background: #F5F7FC;
-    border-radius: 4px;
-    margin: 0 !important;
-    padding: 0px 16px !important;
-}
-
-.left-sidebar .slds-card__header-title {
-    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-style: normal;
-    font-weight: 600;
-    font-size: 16px;
-    line-height: 40px;
-    color: #191919;
-}
-
-/* Override SLDS margin classes */
-.left-sidebar .slds-card__header.slds-grid,
-.left-sidebar .slds-card__header .slds-m-left_x-small,
-.left-sidebar .slds-card__header .slds-m-right_x-small,
-.left-sidebar .slds-card__header .slds-m-top_small {
-    margin: 0 !important;
-}
-
-.left-sidebar .slds-card__footer {
-    border-top: 1px solid #E6E9F0;
-    padding: 0.75rem 1rem;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.left-sidebar .slds-card__footer:hover {
-    background-color: #F5F7FC;
-}
-
-/* Policy Item */
-.policy-item {
+/* Section Header */
+.section-header {
     display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid #E5E7EB;
-}
-
-.policy-item:last-child {
-    border-bottom: none;
-}
-
-.policy-name {
-    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 14px;
-    line-height: 20px;
-    color: #111827;
-}
-
-.policy-name-link {
-    cursor: pointer;
-    color: #111827;
-    text-decoration: none;
-    transition: color 0.2s ease, text-decoration 0.2s ease;
-}
-
-.policy-name-link:hover {
-    color: #0176D3;
-    text-decoration: underline;
-}
-
-.policy-meta-row {
-    display: flex;
-    flex-direction: row;
     align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #eff2f8;
+    border-bottom: 1px solid #e6e9f0;
+    border-radius: 8px 8px 0 0;
 }
 
-/* Status Tag */
-.status-tag {
+.section-header-left {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.section-header-left:hover {
+    opacity: 0.7;
+}
+
+.section-header-right {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+/* Chevron Icon */
+.chevron-icon {
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+/* Section Title */
+.section-title {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    color: #111827;
+    margin: 0;
+}
+
+/* Section Count Badge */
+.section-count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 4px 16px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    background: #E5E7EB;
     border-radius: 12px;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 12px;
     font-weight: 600;
-    line-height: 16px;
-    text-transform: capitalize;
-    white-space: nowrap;
-}
-
-.status-tag-text {
-    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-style: normal;
-    font-weight: 600;
-    font-size: 12px;
-    line-height: 16px;
-    text-align: center;
-}
-
-/* Expiration/Effective Text */
-.expiration-text,
-.effective-text {
-    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-style: normal;
-    font-weight: 400;
-    font-size: 12px;
-    line-height: 16px;
-    color: #6B7280;
-}
-
-.view-more {
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 20px;
-    color: #5A5F70;
-    text-align: center;
-    width: 100%;
-    display: block;
-    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-
-/* Empty State */
-.empty-state {
-    padding: 1rem;
-    text-align: center;
-    color: #6B7280;
-    font-size: 14px;
-    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-
-/* Add Policy Button Icon */
-.left-sidebar .slds-no-flex {
-    display: flex;
-    align-items: center;
-    margin: 0 !important;
-}
-
-/* Scrollable list when expanded */
-.left-sidebar .scrollable-list {
-    max-height: 400px;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-/* Custom scrollbar styling for better UX */
-.left-sidebar .scrollable-list::-webkit-scrollbar {
-    width: 6px;
-}
-
-.left-sidebar .scrollable-list::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 3px;
-}
-
-.left-sidebar .scrollable-list::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
-    border-radius: 3px;
-}
-
-.left-sidebar .scrollable-list::-webkit-scrollbar-thumb:hover {
-    background: #a8a8a8;
+    color: #374151;
+    margin-left: 8px;
 }

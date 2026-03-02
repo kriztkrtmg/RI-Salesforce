@@ -2,47 +2,17 @@
   @description       : Policy Basic Details
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 08-05-2025
-  @last modified by  : Arijeet
+  @last modified on  : 10-01-2026
+  @last modified by  : Kishan
 -->
 <template>
-    <lightning-card>
-    <div class="policy-container slds-p-around_medium">
-        <!-- Section 1: Policy Information + Producer Info -->
-        <div class="headers-row">
-            <div class="section-header">Agency & Team</div>
-            <div class="section-header">Policy Information</div>
-        </div>
+    <div class="policy-container">
         <div class="fields-grid">
-            <!-- Row 1: Agency | Status -->
+            <!-- Current Premium -->
             <div class="field-group">
-                <span class="field-label">Agency</span>
-                <div class="field-value-bold">{getDisplayAgency}</div>
-            </div>
-            <div class="field-group">
-                <span class="field-label">Record Type</span>
-                <div class="field-value-bold">{getDisplayRecordType}</div>
-            </div>
-
-            <!-- Row 2: Branch | Current Premium -->
-            <div class="field-group">
-                <span class="field-label">Branch</span>
-                <div class="field-value-bold">{getDisplayBranch}</div>
-            </div>
-            <div class="field-group">
-                <span class="field-label">Status</span>
-                <div class="field-value-bold">{getDisplayStatus}</div>
-            </div>
-
-            <!-- Row 3: Department | Policy Number -->
-            <div class="field-group">
-                <span class="field-label">Department</span>
-                <div class="field-value-bold">{getDisplayDepartment}</div>
-            </div>
-            <div class="field-group">
-                <span class="field-label">Current Premium</span>
+                <span class="field-label premium-label">Current Premium</span>
                 <template if:true={hasCurrentAnnualPremium}>
-                    <div class="premium-highlight">
+                    <div class="premium-value-container">
                         <lightning-formatted-number
                             value={currentAnnualPremium}
                             format-style="currency"
@@ -52,33 +22,15 @@
                     </div>
                 </template>
                 <template if:false={hasCurrentAnnualPremium}>
-                    <div class="field-value">--</div>
+                    <div class="field-value">{emptyValue}</div>
                 </template>
             </div>
 
-            <!-- Row 4: Primary Producer | House Policy | Effective Date -->
-            <div class="field-group">
-                <template if:true={isHousePolicy}>
-                    <span class="field-label">House Policy</span>
-                    <div class="field-value-bold">Yes</div>
-                </template>
-                <template if:false={isHousePolicy}>
-                    <span class="field-label">Primary Producer</span>
-                    <div class="field-value">
-                        <template if:true={primaryProducerUrl}>
-                            <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
-                            <a href={primaryProducerUrl} target="_blank">{getDisplayPrimaryProducer}</a>
-                        </template>
-                        <template if:false={primaryProducerUrl}>
-                            {getDisplayPrimaryProducer}
-                        </template>
-                    </div>
-                </template>
-            </div>
-            <div class="field-group">
+            <!-- Policy Number -->
+            <div class="field-group policy-number-group">
                 <span class="field-label">Policy Number</span>
-                <div class="policy-number-section">
-                    <div class="policy-number-value" title={policyNumber}>{getDisplayPolicyNumberTruncated}</div>
+                <div class="policy-number-row">
+                    <div class="policy-number-value" title={policyNumber}>{getDisplayPolicyNumber}</div>
                     <template if:true={hasPolicyNumber}>
                         <div class="copy-button-container">
                             <lightning-button-icon
@@ -94,59 +46,19 @@
                 </div>
             </div>
             
-            <!-- Row 5: Account Manager | Expiration Date -->
-            <div class="field-group">
-                <span class="field-label">Account Manager</span>
-                <div class="field-value">
-                    <template if:true={accountManagerUrl}>
-                        <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
-                        <a href={accountManagerUrl} target="_blank">{getDisplayAccountManager}</a>
-                    </template>
-                    <template if:false={accountManagerUrl}>
-                        {getDisplayAccountManager}
-                    </template>
-                </div>
-            </div>
+            <!-- Effective Date -->
             <div class="field-group">
                 <span class="field-label">Effective Date</span>
                 <div class="field-value-bold">{getDisplayEffectiveDate}</div>
             </div>
             
-            <!-- Row 3: CSR | Record Type -->
-            <div class="field-group">
-                <span class="field-label">CSR</span>
-                <div class="field-value">
-                    <template if:true={csrUrl}>
-                        <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
-                        <a href={csrUrl} target="_blank">{getDisplayCsr}</a>
-                    </template>
-                    <template if:false={csrUrl}>
-                        {getDisplayCsr}
-                    </template>
-                </div>
-            </div>
+            <!-- Expiration Date -->
             <div class="field-group">
                 <span class="field-label">Expiration Date</span>
                 <div class="field-value-bold">{getDisplayExpiry}</div>
             </div>
-        </div>
-
-        <hr class="section-divider">
-
-        <!-- Section 2: Prior Policy | Superseded By -->
-        <div class="fields-grid">
-            <div class="field-group">
-                <span class="field-label">Prior Policy</span>
-                <div class="field-value">
-                    <template if:true={priorPolicyUrl}>
-                        <lightning-icon icon-name="standard:file" size="xx-small" class="link-icon"></lightning-icon>
-                        <a href={priorPolicyUrl} target="_blank">{getDisplayPriorPolicyName}</a>
-                    </template>
-                    <template if:false={priorPolicyUrl}>
-                        {emptyValue}
-                    </template>
-                </div>
-            </div>
+            
+            <!-- Superseded By -->
             <div class="field-group">
                 <span class="field-label">Superseded By</span>
                 <div class="field-value">
@@ -159,55 +71,20 @@
                     </template>
                 </div>
             </div>
-        </div>
-
-        <hr class="section-divider">
-
-        <!-- Section 3: Location | Issuing & Billing -->
-        <div class="headers-row">
-            <div class="section-header">Location</div>
-            <div class="section-header">Issuing & Billing</div>
-        </div>
-        
-        <div class="fields-grid">
-            <!-- Row 1: Risk Address | Issuing Carrier -->
-            <div class="field-group">
-                <span class="field-label">Risk Address</span>
-                <div class="field-value-bold address-section">
-                    {getRiskAddress}
-                </div>
-            </div>
-            <div class="field-group">
-                <span class="field-label">Issuing Carrier</span>
-                <div class="field-value">
-                    <template if:true={issuingCarrierUrl}>
-                        <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
-                        <a href={issuingCarrierUrl} target="_blank">{getDisplayIssuingCarrier}</a>
-                    </template>
-                    <template if:false={issuingCarrierUrl}>
-                        {getDisplayIssuingCarrier}
-                    </template>
-                </div>
-            </div>
             
-            <!-- Row 2: Risk State | Billing Company -->
+            <!-- Prior Policy -->
             <div class="field-group">
-                <!-- <span class="field-label">Risk State</span>
-                <div class="field-value-bold">{getDisplayRiskState}</div> -->                
-            </div>
-            <div class="field-group">
-                <span class="field-label">Billing Company</span>
+                <span class="field-label">Prior Policy</span>
                 <div class="field-value">
-                    <template if:true={billingCompanyUrl}>
-                        <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
-                        <a href={billingCompanyUrl} target="_blank">{getDisplayBillingCompany}</a>
+                    <template if:true={priorPolicyUrl}>
+                        <lightning-icon icon-name="standard:file" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={priorPolicyUrl} target="_blank">{getDisplayPriorPolicyName}</a>
                     </template>
-                    <template if:false={billingCompanyUrl}>
-                        {getDisplayBillingCompany}
+                    <template if:false={priorPolicyUrl}>
+                        {emptyValue}
                     </template>
                 </div>
             </div>
         </div>
     </div>
-    </lightning-card>
 </template>

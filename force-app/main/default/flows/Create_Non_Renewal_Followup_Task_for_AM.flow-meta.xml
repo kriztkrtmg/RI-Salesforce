@@ -1,11 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Renew_Policy</name>
+        <label>Renew Policy</label>
+        <locationX>1106</locationX>
+        <locationY>492</locationY>
+        <actionName>RI_RenewPolicy</actionName>
+        <actionType>apex</actionType>
+        <faultConnector>
+            <targetReference>Empty_Renewal_Log_for_the_Prior_Policy</targetReference>
+        </faultConnector>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.VRNA__Policy__c</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>RI_RenewPolicy</nameSegment>
+    </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
         <name>Add_All_Other_Carrier_Related_Risk_Flags_to_a_Variable</name>
         <label>Add All Other Carrier Related Risk Flags to a Variable</label>
         <locationX>578</locationX>
-        <locationY>539</locationY>
+        <locationY>492</locationY>
         <assignmentItems>
             <assignToReference>carrierRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -35,7 +54,7 @@
         <name>Add_Carrier_Non_Renewal_Flag_to_a_Variable</name>
         <label>Add Carrier Non Renewal Flag to a Variable</label>
         <locationX>314</locationX>
-        <locationY>539</locationY>
+        <locationY>492</locationY>
         <assignmentItems>
             <assignToReference>carrierRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -51,7 +70,7 @@
         <name>Assign_the_existing_Carrier_Related_Risk_Flags_to_a_Variable</name>
         <label>Assign the existing Carrier Related Risk Flags to a Variable</label>
         <locationX>50</locationX>
-        <locationY>431</locationY>
+        <locationY>384</locationY>
         <assignmentItems>
             <assignToReference>carrierRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -67,7 +86,7 @@
         <name>Carrier_Non_Renewal_Risk_Flagged</name>
         <label>Carrier Non Renewal Risk Flagged?</label>
         <locationX>248</locationX>
-        <locationY>323</locationY>
+        <locationY>276</locationY>
         <defaultConnector>
             <targetReference>Is_Carrier_Related_Risks_Empty</targetReference>
         </defaultConnector>
@@ -92,7 +111,7 @@
         <name>Does_Non_Renewal_Followup_Task_Already_Exists</name>
         <label>Does Non-Renewal Followup Task Already Exists?</label>
         <locationX>248</locationX>
-        <locationY>1139</locationY>
+        <locationY>1092</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
             <name>No</name>
@@ -111,10 +130,39 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Does_the_policy_have_renewal_shell</name>
+        <label>Does the policy have renewal shell?</label>
+        <locationX>974</locationX>
+        <locationY>276</locationY>
+        <defaultConnector>
+            <targetReference>Update_Renewal_Log_for_the_Prior_Policy</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No, create renewal shell</defaultConnectorLabel>
+        <rules>
+            <name>Yes_has_renewal_shell</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Policy__r.VRNA__Superseded_By__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Policy__r.VRNA__Superseded_By__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Is_Carrier_Related_Risks_Empty</name>
         <label>Is Carrier Related Risks Empty?</label>
         <locationX>446</locationX>
-        <locationY>431</locationY>
+        <locationY>384</locationY>
         <defaultConnector>
             <targetReference>Add_All_Other_Carrier_Related_Risk_Flags_to_a_Variable</targetReference>
         </defaultConnector>
@@ -169,7 +217,7 @@
         <name>Create_Non_Renewal_Follow_Up_Task</name>
         <label>Create Non Renewal Follow Up Task</label>
         <locationX>116</locationX>
-        <locationY>1247</locationY>
+        <locationY>1200</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -231,7 +279,7 @@
         <name>Get_Non_Renewal_Task_Related_to_the_Policy</name>
         <label>Get Non Renewal Task Related to the Policy</label>
         <locationX>248</locationX>
-        <locationY>1031</locationY>
+        <locationY>984</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Does_Non_Renewal_Followup_Task_Already_Exists</targetReference>
@@ -261,7 +309,7 @@
         <name>Get_Record_Type_For_Non_Renewal_Followup_Task</name>
         <label>Get Record Type For Non-Renewal Followup Task</label>
         <locationX>248</locationX>
-        <locationY>923</locationY>
+        <locationY>876</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Non_Renewal_Task_Related_to_the_Policy</targetReference>
@@ -288,10 +336,52 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
+        <name>Empty_Renewal_Log_for_the_Prior_Policy</name>
+        <label>Empty Renewal Log for the Prior Policy</label>
+        <locationX>1370</locationX>
+        <locationY>600</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Policy__c</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Renewal_Log__c</field>
+        </inputAssignments>
+        <object>VRNA__Policy__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Renewal_Log_for_the_Prior_Policy</name>
+        <label>Update Renewal Log for the Prior Policy</label>
+        <locationX>1106</locationX>
+        <locationY>384</locationY>
+        <connector>
+            <targetReference>Renew_Policy</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Policy__c</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Renewal_Log__c</field>
+            <value>
+                <stringValue>Created For Non Renewal PCH</stringValue>
+            </value>
+        </inputAssignments>
+        <object>VRNA__Policy__c</object>
+    </recordUpdates>
+    <recordUpdates>
         <name>Update_the_Policy_s_Status_and_Carrier_Related_Risk</name>
         <label>Update the Policy&apos;s Status and Carrier Related Risk</label>
         <locationX>248</locationX>
-        <locationY>815</locationY>
+        <locationY>768</locationY>
         <connector>
             <targetReference>Get_Record_Type_For_Non_Renewal_Followup_Task</targetReference>
         </connector>
@@ -310,7 +400,7 @@
         <inputReference>$Record.VRNA__Policy__r</inputReference>
     </recordUpdates>
     <start>
-        <locationX>122</locationX>
+        <locationX>485</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Carrier_Non_Renewal_Risk_Flagged</targetReference>
@@ -360,6 +450,12 @@
         </filters>
         <object>VRNA__Change_Request_Endorsement__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <connector>
+                <targetReference>Does_the_policy_have_renewal_shell</targetReference>
+            </connector>
+            <pathType>AsyncAfterCommit</pathType>
+        </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>

@@ -79,15 +79,32 @@
                                 ></lightning-helptext>
                             </div>
 
-                            <!-- Read-only Billing Company Display -->
-                            <lightning-input
-                                label="Billing Company"
-                                value={localFormData.billingCompanyName}
-                                readonly
-                                data-id="billingCompanyId"
-                                class="readonly-field-display"
-                                placeholder="Auto-populated when Agency Code/UW Contact is set via the Lookup."
-                            ></lightning-input>
+                            <!-- Conditional Billing Company: Editable lookup when Billed via Broker is checked -->
+                            <template if:true={localFormData.billedViaBroker}>
+                                <lightning-record-picker
+                                    label="Billing Company"
+                                    object-api-name="Account"
+                                    placeholder="Search Billing Company"
+                                    value={localFormData.billingCompanyId}
+                                    filter={billingCompanyFilter}
+                                    onchange={handleBillingCompanyChange}
+                                    data-id="billingCompanyId"
+                                    required
+                                    message-when-value-missing="Billing Company is required when Billed via Broker is checked"
+                                ></lightning-record-picker>
+                            </template>
+                            
+                            <!-- Read-only Billing Company Display when Billed via Broker is not checked -->
+                            <template if:false={localFormData.billedViaBroker}>
+                                <lightning-input
+                                    label="Billing Company"
+                                    value={localFormData.billingCompanyName}
+                                    readonly
+                                    data-id="billingCompanyId"
+                                    class="readonly-field-display"
+                                    placeholder="Auto-populated when Agency Code/UW Contact is set via the Lookup."
+                                ></lightning-input>
+                            </template>
 
                             <lightning-combobox
                                 label="Payment Method"
@@ -141,9 +158,9 @@
                                             name="postBindInspectionRequired"
                                             value={localFormData.postBindInspectionRequired}
                                             options={postBindInspectionRequiredOptions}
-                                            required
                                             onchange={handleFieldChange}
                                             data-id="postBindInspectionRequired"
+                                            placeholder="Select an option"
                                         ></lightning-combobox>
                                     </div>
                                     <div class="form-col">
@@ -161,7 +178,6 @@
                                             value={localFormData.offered300KPersonalLiabilityLimit}
                                             options={offered300KPersonalLiabilityLimitOptions}
                                             onchange={handleFieldChange}
-                                            required
                                             data-id="offered300KPersonalLiabilityLimit"
                                         ></lightning-combobox>
                                     </div>
@@ -304,6 +320,12 @@
         </div>
 
         <div class={bottomNavigationClass}>
+            <template if:true={shouldShowAgencyBilledMessage}>
+                <div class="selected-policy-message-bottom">
+                    <lightning-icon icon-name="utility:info" size="x-small" class="info-icon"></lightning-icon>
+                    <span>{agencyBilledMessage}</span>
+                </div>
+            </template>
             <div class="navigation-buttons">
                 <button
                     type="button"

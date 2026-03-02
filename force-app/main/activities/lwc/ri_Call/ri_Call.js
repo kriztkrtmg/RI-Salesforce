@@ -385,9 +385,9 @@ export default class RiCall extends LightningElement {
 				return {
 					...call,
 					callLog: call.Call_Log__r ,
-					agentNames: call.Call_Log__r.Agent_Names__c ,
-					callReason: call.Call_Log__r.Call_Reason__c ,
-					callOutcome: call.Call_Log__r.Outcome__c ,
+					agentNames: call.Call_Log__r?.Agent_Names__c ,
+					callReason: call.Call_Log__r?.Call_Reason__c ,
+					callOutcome: call.Call_Log__r?.Outcome__c ,
 					linkName: `/lightning/r/${call.Call_Log__c}/view`,
 					formattedDate: call.CreatedDate
 						? new Date(call.CreatedDate).toLocaleString('en-US', {
@@ -398,7 +398,7 @@ export default class RiCall extends LightningElement {
 							minute: '2-digit'
 						})
 						: '',
-					summary: call.Call_Log__r.Summary__c 
+					summary: call.Call_Log__r?.Summary__c 
 				};
 			});
 			this.isRecentCallsLoaded = this.recentCalls.length > 0;

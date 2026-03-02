@@ -8,106 +8,223 @@
 <template>
    <template if:true={hasBetaPermission}>
       <div class="pipeline-container">
-         <!-- Header Section Container - Groups heading, quick filters, and bulk actions -->
-         <div>
-            <!--  Search Bar, Filter Button, Quick Filters, -->
-            <div class="heading-container">
-               <div class="search-filter-container">
-                  <div class="search-filter-left-container">
-                     <button class="quick-filters-toggle" onclick={handleToggleQuickFilters}>
-                        <span class="toggle-label">{quickFiltersToggleLabel}</span>
-                        <lightning-icon icon-name={getQuickFiltersIconName} size="x-small"
-                           class="toggle-icon"></lightning-icon>
+         <!-- Left Sidebar Filter -->
+         <template if:true={isSidebarVisible}>
+            <div class="sidebar-filter">
+               <c-ri-_-policy-pipeline-quick-filters 
+                  filters={filters}
+                  selected-quick-filter={selectedQuickFilters}
+                  onquickfilterchange={handleQuickFilterChange} 
+                  total-opportunities={totalOpportunities}
+                  onfilterchange={handleFilterChange}
+                  onresetfilters={handleResetColumnWidths}
+                  active-filter-sections={activeFilterSections}
+                  onactivesectionschange={handleActiveSectionsChange}
+                  >
+               </c-ri-_-policy-pipeline-quick-filters>
+            </div>
+         </template>
+
+         <!-- Main Content Area -->
+         <div class={mainContentClass}>
+            <!-- Header Section Container -->
+            <div class="header-container">
+               <div class="filter-container">
+                  <div class="search-filter-group">
+                     <button class="filter-toggle-button" onclick={handleToggleFilters}>
+                        <lightning-icon
+                           icon-name="utility:filterList"
+                           size="x-small"
+                           class="filter-icon">
+                        </lightning-icon>
+                        <template if:true={hasActiveFilters}>
+                           <span class="filter-badge"></span>
+                        </template>
                      </button>
+                     <c-ri-_-policy-pipeline-search-bar 
+                        search-term={filters.searchTerm} 
+                        onsearch={handleSearch}
+                        class="search-bar">
+                     </c-ri-_-policy-pipeline-search-bar>
+                     <button class="refresh-button" onclick={handleRefresh} title="Refresh">
+                        <lightning-icon
+                            icon-name="utility:refresh"
+                            size="x-small"
+                            class="refresh-icon">
+                        </lightning-icon>
+                    </button>
                   </div>
-                  <div class="search-filter-right-container">
-                     <c-ri-_-policy-pipeline-search-bar search-term={filters.searchTerm} onsearch={handleSearch}
-                        class="search-bar"></c-ri-_-policy-pipeline-search-bar>
-                     <lightning-button label="Filter" icon-name="utility:filterList" onclick={handleOpenFilterModal}
-                        isopen={modals.filter} class="filter-button" variant="Brand Outline"></lightning-button>
-                     <lightning-button label="Reset Filters" onclick={handleResetFilters} variant="destructive-text"
-                        class="filter-button"></lightning-button>
-                  </div>
-            </div>
-            </div>
-            <div class="quick-filters-container" style={quickFiltersContainerStyle}>
-               <div class="quick-filters-left-container" style={quickFiltersStyle}>
-                  <c-ri-_-policy-pipeline-quick-filters selected-quick-filter={selectedQuickFilters}
-                     onquickfilterchange={handleQuickFilterChange} total-opportunities={totalOpportunities}
-                     is-collapsed={isQuickFiltersCollapsed}>
-                  </c-ri-_-policy-pipeline-quick-filters>
-                  <template if:true={policies}>
-                     <div class="bulk-action-container">
-                        <div class="bulk-action-info">
-                           Selected Rows: <strong>{selectedPoliciesLength}/{totalPolicies}</strong>
+                  <!-- <div class="filter-button-wrapper">
+                     <template if:true={policies}>
+                        <div class="bulk-action-container">
+                           <div class="bulk-action-info">
+                              Selected Rows: <strong>{selectedPoliciesLength}/{totalPolicies}</strong>
+                           </div>
+                           <lightning-button 
+                              label="Actions" 
+                              disabled={isActionButtonDisabled}
+                              onclick={handleOpenBulkActionModal} 
+                              variant={actionButtonVariant}
+                              class="bulk-action-button">
+                           </lightning-button>
                         </div>
-                        <lightning-button label="Actions" disabled={isActionButtonDisabled}
-                           onclick={handleOpenBulkActionModal} variant="brand-outline"></lightning-button>
-                     </div>
-                  </template>
+                     </template>
+                  </div> -->
                </div>
-               <template if:false={isQuickFiltersCollapsed}>
-                  <c-ri-_-policy-pipeline-counter-bar
-                     total-opportunities={totalOpportunities}></c-ri-_-policy-pipeline-counter-bar>
-               </template>
-
+               <c-ri-_-policy-pipeline-counter-bar
+                  total-opportunities={totalOpportunities}>
+               </c-ri-_-policy-pipeline-counter-bar>
             </div>
 
+            <!-- Table Container -->
+            <div class="table-container-wrapper">
+               <c-ri-_-policy-pipeline-custom-table
+                  policies={policies}
+                  loading={loading}
+                  total-count={totalRecords}
+                  page-size={pageSize}
+                  page-number={pageNumber}
+                  onpagenavigate={handlePageNavigate}
+                  onrowselection={handleRowSelection}
+                  onactionclick={handleActionClick}
+                  onsortchange={handleSortChange}>
+               </c-ri-_-policy-pipeline-custom-table>
+            </div>
+
+            <!-- Error Handling -->
+            <template if:true={error}>
+               <div class="slds-text-color_error slds-p-around_medium">
+                  Error loading policies: {error.body.message}
+               </div>
+            </template>
          </div>
-         <!-- Content -->
-         <template if:true={policies}>
-            <c-ri-_-policy-pipeline-table policies={policies} loading={loading} onrowselected={handleRowSelection}
-               onsavedocumentrequest={handleDocumentRequest} onsortchange={handleSortChange} class="table"
-               is-quick-filters-collapsed={isQuickFiltersCollapsed} onrefresh={init} ></c-ri-_-policy-pipeline-table>
-
-            <div class="slds-p-around_medium slds-align_absolute-center">
-               <lightning-button
-                  label="Previous"
-                  onclick={handlePreviousPage}
-                  disabled={isPreviousPageDisabled}
-                  class="slds-m-right_small">
-               </lightning-button>
-               <span>Page {pageNumber} of {totalPages}</span>
-               <lightning-button
-                  label="Next"
-                  onclick={handleNextPage}
-                  disabled={isNextPageDisabled}
-                  class="slds-m-left_small">
-               </lightning-button>
-            </div>
-         </template>
-         <!-- Error -->
-         <template if:true={error}>
-            <div class="slds-text-color_error slds-p-around_medium">
-               Error loading policies: {error.body.message}
-            </div>
-         </template>
-         <!-- Filter Modal -->
-         <c-sliding-modal is-open={modals.filter} onclosemodal={handleCloseFilterModal}>
-            <c-ri-_-policy-pipeline-filters filters={filters} active-filter-sections={activeFilterSections}
-               onfilterchange={handleFilterChange} onclosemodal={handleCloseFilterModal}
-               onactivesectionschange={handleActiveSectionsChange}>
-            </c-ri-_-policy-pipeline-filters>
-         </c-sliding-modal>
-         <!-- Bulk Action Modal -->
-         <c-sliding-modal is-open={modals.bulkAction} onclosemodal={handleCloseBulkActionModal}>
-            <c-ri-_-policy-pipeline-bulk-actions onopenfollowupmodal={handleOpenFollowUpModal}
-               onopenmarkaslostmodal={handleOpenMarkAsLostModal} onsendportallink={handleSendPortalLink}>
-            </c-ri-_-policy-pipeline-bulk-actions>
-         </c-sliding-modal>
-         <!-- Follow Up Modal -->
-         <c-popup-modal is-open={modals.followUp} onclosemodal={handleCloseFollowUpModal}>
-            <c-ri-_-policy-pipeline-create-follow-up selected-policies={selectedRows}
-               onclosemodal={handleCloseFollowUpModal} oncreatefollowup={handleCreateFollowUp}>
-            </c-ri-_-policy-pipeline-create-follow-up>
-         </c-popup-modal>
-         <!-- Mark as Lost Modal -->
-         <c-popup-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="large">
-            <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedRows}
-               onclosemodal={handleCloseMarkAsLostModal} onmarkaslost={handleMarkAsLost}>
-            </c-ri-_-policy-pipeline-mark-as-lost>
-         </c-popup-modal>
       </div>
+
+      <!-- Bulk Action Modal -->
+      <c-sliding-modal is-open={modals.bulkAction} onclosemodal={handleCloseBulkActionModal}>
+         <c-ri-_-policy-pipeline-bulk-actions 
+            onopenfollowupmodal={handleOpenFollowUpModal}
+            onopenmarkaslostmodal={handleOpenMarkAsLostModal} 
+            onsendportallink={handleSendPortalLink}>
+         </c-ri-_-policy-pipeline-bulk-actions>
+      </c-sliding-modal>
+      <!-- Follow Up Modal -->
+      <c-popup-modal is-open={modals.followUp} onclosemodal={handleCloseFollowUpModal}>
+         <c-ri-_-policy-pipeline-create-follow-up 
+            selected-policies={selectedRows}
+            onclosemodal={handleCloseFollowUpModal} 
+            oncreatefollowup={handleCreateFollowUp}>
+         </c-ri-_-policy-pipeline-create-follow-up>
+      </c-popup-modal>
+      <!-- Mark as Lost Modal (Bulk) -->
+      <c-popup-modal 
+         is-open={isMarkAsLostBulkModalOpen} 
+         onclosemodal={handleCloseMarkAsLostModal} 
+         size="large">
+         <c-ri-_-policy-pipeline-mark-as-lost 
+            selected-policies={selectedRows}
+            onmarkaslost={handleMarkAsLost}>
+         </c-ri-_-policy-pipeline-mark-as-lost>
+      </c-popup-modal>
+      <!-- Mark as Lost Modal (Single) -->
+      <c-sliding-modal 
+         is-open={isMarkAsLostSingleModalOpen} 
+         onclosemodal={handleCloseMarkAsLostModal} 
+         size="xlarge">
+         <div class="slds-p-around_medium">
+            <c-ri-_-policy-pipeline-mark-as-lost
+               selected-policies={selectedPolicies}
+               is-loading={loading}
+               onmarkaslost={handleMarkAsLostSingle}>
+            </c-ri-_-policy-pipeline-mark-as-lost>
+         </div>
+      </c-sliding-modal>
+      <!-- Explore Markets Modal -->
+      <c-sliding-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
+         <c-ri-_-policy-pipeline-market-access 
+            record-id={rowId} 
+            action-row={actionRow} 
+            onclosemodal={handleCloseExploreMarketsModal} 
+            source="policyPipeline">
+         </c-ri-_-policy-pipeline-market-access>
+      </c-sliding-modal>
+      <!-- Explore Esign Modal -->
+      <c-sliding-modal is-open={modals.esign} onclosemodal={handleCloseEsignModal} size="medium">
+         <c-ri-_-policy-pipeline-esign record-id={rowId}>
+         </c-ri-_-policy-pipeline-esign>
+      </c-sliding-modal>
+      <!-- Submit Policy Modal -->
+      <c-sliding-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
+         <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
+            style="overflow-y: auto; max-height: calc(100vh - 4rem); height: 100%;">
+            <template if:true={accountId}>
+               <c-ri-_-quick-_-submission 
+                  account-id={accountId}
+                  policy-id={rowId}
+                  is-in-modal
+                  onsubmissioncomplete={handleCloseSubmitPolicyModal}>
+               </c-ri-_-quick-_-submission>
+            </template>
+            <template if:false={accountId}>
+               <div class="slds-p-around_large slds-text-align_center">
+                  <lightning-spinner alternative-text="Loading account information..." size="medium"></lightning-spinner>
+                  <p class="slds-m-top_medium">Loading account information...</p>
+               </div>
+            </template>
+         </div>
+      </c-sliding-modal>
+      <!-- Add Quote Modal -->
+      <c-sliding-modal is-open={modals.addQuote} onclosemodal={handleCloseAddQuoteModal} size="xlarge">
+         <div class="slds-modal__content slds-p-around_large" style="padding: 25px">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+               <h2 class="slds-text-heading_large slds-text-color_default">
+                  Add New Quotes
+               </h2>
+               <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                  Fill in the details below to quickly add quotes for the policy.
+               </p>
+            </div>
+            <div class="slds-card slds-p-around_large slds-m-top_medium">
+               <c-ri-_quick-proposal record-id={rowId} is-new-business-flow="true"></c-ri-_quick-proposal>
+            </div>
+         </div>
+      </c-sliding-modal>
+      <!-- Quote Assist Modal -->
+      <c-sliding-modal is-open={modals.quoteAssist} onclosemodal={handleCloseQuoteAssistModal} size="medium">
+         <div class="slds-p-around_medium">
+            <c-ri-_quote-assist record-id={rowId} onclose={handleCloseQuoteAssistModal}>
+            </c-ri-_quote-assist>
+         </div>
+      </c-sliding-modal>
+      <!-- Product Offerings Modal -->
+      <c-sliding-modal is-open={modals.productOfferings} onclosemodal={handleCloseProductOfferingsModal} size="xlarge">
+         <div class="slds-modal__content slds-p-around_large"
+            style="padding: 25px; max-height: 80vh; overflow-y: auto">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+               <h2 class="slds-text-heading_large slds-text-color_default">
+                  Cross-Sell Opportunities
+               </h2>
+               <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                  Manage cross-sell opportunities for this policy
+               </p>
+            </div>
+            <div class="slds-card slds-p-around_large slds-m-top_medium">
+               <c-ri-_-show-product-offerings record-id={rowId}
+                  onclose={handleCloseProductOfferingsModal}></c-ri-_-show-product-offerings>
+            </div>
+         </div>
+      </c-sliding-modal>
+      <!-- Activities Modal -->
+      <c-ri-_-pipeline-communication-modal
+         is-open={modals.activities}
+         row-id={rowId}
+         onclose={handleCloseActivitiesModal}>
+      </c-ri-_-pipeline-communication-modal>
+      <!-- Document Request Modal -->
+      <c-sliding-modal is-open={modals.documentRequest} onclosemodal={handleCloseDocumentRequestModal} size="large">
+         <c-ri-_-policy-pipeline-document-request row-id={rowId} action-row={actionRow}>
+         </c-ri-_-policy-pipeline-document-request>
+      </c-sliding-modal>
    </template>
    <template if:false={hasBetaPermission}>
       <div class="image-container">

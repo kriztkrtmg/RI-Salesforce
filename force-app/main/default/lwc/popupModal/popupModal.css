@@ -208,11 +208,10 @@
 
 .close-button {
     position: absolute;
-    top: 0;
-    right: 0;
-    background: white;
+    right: 2px;
+    background: transparent;
     border: none;
-    font-size: 1.5rem;
+    font-size: 1.75rem;
     cursor: pointer;
     color: #555;
     padding: 0.25rem;

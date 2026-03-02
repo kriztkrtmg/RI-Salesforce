@@ -6,6 +6,7 @@
  * @last modified by  : Ranjan Koirala
  **/
 @isTest
+@SuppressWarnings('PMD.CyclomaticComplexity')
 private class RI_CancellationPipelineQueryService_TEST {
     private static Id getProfileId(String name) {
         Profile profile = [SELECT Id, Name FROM Profile WHERE Name = :name LIMIT 1];
@@ -200,6 +201,8 @@ private class RI_CancellationPipelineQueryService_TEST {
         policies[0].Ever_Cancelled__c = true; // Ensure it doesn't trigger "Saved" logic
         policies[0].Latest_PCH_Type__c = null; // Ensure it doesn't trigger "Saved" logic
         policies[0].VRNA__Superseded_By__c = null; // Ensure no superseding policy
+        policies[0].CCV_Policy__c = false;
+        policies[0].VRNA__Package_Type__c = 'Monoline';
 
         // Policy 2: "In Progress" tag - Cancellation Task Status = "In Progress"
         policies[1].VRNA__Policy_Type__c = 'Homeowners';
@@ -214,19 +217,24 @@ private class RI_CancellationPipelineQueryService_TEST {
         policies[1].Ever_Cancelled__c = true; // Ensure it doesn't trigger "Saved" logic
         policies[1].Latest_PCH_Type__c = null; // Ensure it doesn't trigger "Saved" logic
         policies[1].VRNA__Superseded_By__c = null; // Ensure no superseding policy
+        policies[1].CCV_Policy__c = false;
+        policies[1].VRNA__Package_Type__c = 'Monoline';
 
-        // Policy 3: "Lost" tag - Policy status = "Not Written (Not Sold)"
+        // Policy 3: "Lost" tag - Cancellation date more than 15 days ago (will get "Lost" tag)
         policies[2].VRNA__Policy_Type__c = 'Homeowners';
         policies[2].RecordTypeId = writtenPL;
-        policies[2].VRNA__Status__c = 'Not Written (Not Sold)';
-        policies[2].VRNA__Cancellation_Date__c = Date.today().addDays(-15);
+        policies[2].VRNA__Status__c = 'Pending Cancellation'; // Use valid status
+        policies[2].VRNA__Cancellation_Date__c = Date.today().addDays(-16); // More than 15 days ago = "Lost" tag
         policies[2].VRNA__Initial_Premium_Amount__c = 3000;
         policies[2].VRNA__Expiration_Date__c = Date.today().addDays(90);
         policies[2].VRNA__Effective_Date__c = Date.today().addDays(-90);
         policies[2].VRNA__Department__c = 'Personal';
         policies[2].Ever_Cancelled__c = true;
-        policies[2].Latest_PCH_Type__c = 'Reinstatement';
+        policies[2].Latest_PCH_Type__c = null;
         policies[2].VRNA__Superseded_By__c = null; // Ensure no superseding policy
+        policies[2].CCV_Policy__c = false;
+        policies[2].VRNA__Package_Type__c = 'Monoline';
+        policies[2].Cancellation_Task_Status__c = null; // Not "In Progress" so it will be "Lost" (not "In Progress")
 
         // Set billing types for testing billing type filters
         policies[0].VRNA__Billing_Type__c = 'Direct';
@@ -712,15 +720,19 @@ private class RI_CancellationPipelineQueryService_TEST {
 
         // Then
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
-        System.assert(counterData.containsKey('savedPremiumTotal'), 'Should contain savedPremiumTotal');
         System.assert(
             counterData.containsKey('pendingCancellationPolicyCount'),
             'Should contain pendingCancellationPolicyCount'
         );
-        System.assert(counterData.containsKey('lostPolicyCount'), 'Should contain lostPolicyCount');
-        System.assert(counterData.containsKey('lostPremiumTotal'), 'Should contain lostPremiumTotal');
+        System.assert(
+            counterData.containsKey('pendingCancellationPremiumTotal'),
+            'Should contain pendingCancellationPremiumTotal'
+        );
+        System.assert(counterData.containsKey('flatCancelledPolicyCount'), 'Should contain flatCancelledPolicyCount');
+        System.assert(counterData.containsKey('flatCancelledPremiumTotal'), 'Should contain flatCancelledPremiumTotal');
+        System.assert(counterData.containsKey('cancelledPolicyCount'), 'Should contain cancelledPolicyCount');
+        System.assert(counterData.containsKey('cancelledPremiumTotal'), 'Should contain cancelledPremiumTotal');
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 
     /**
@@ -735,8 +747,15 @@ private class RI_CancellationPipelineQueryService_TEST {
 
         // Then
         System.assertNotEquals(null, counterData, 'Counter data should not be null even with null params');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assertEquals(0, counterData.get('savedPercentage'), 'Should have 0% saved percentage with null params');
+        System.assert(
+            counterData.containsKey('pendingCancellationPolicyCount'),
+            'Should contain pendingCancellationPolicyCount'
+        );
+        System.assertEquals(
+            0,
+            counterData.get('pendingCancellationPolicyCount'),
+            'Should have 0 pending cancellation policies with null params'
+        );
     }
 
     /**
@@ -757,16 +776,29 @@ private class RI_CancellationPipelineQueryService_TEST {
 
         // Then - Should return default values
         System.assertNotEquals(null, counterData, 'Counter data should not be null even on error');
-        System.assertEquals(0, counterData.get('savedPolicyCount'), 'Should have 0 saved policies on error');
-        System.assertEquals(0, counterData.get('lostPolicyCount'), 'Should have 0 lost policies on error');
         System.assertEquals(
             0,
             counterData.get('pendingCancellationPolicyCount'),
             'Should have 0 pending cancellation policies on error'
         );
-        System.assertEquals(0, counterData.get('savedPremiumTotal'), 'Should have 0 saved premium on error');
-        System.assertEquals(0, counterData.get('lostPremiumTotal'), 'Should have 0 lost premium on error');
-        System.assertEquals(0, counterData.get('savedPercentage'), 'Should have 0% saved percentage on error');
+        System.assertEquals(
+            0,
+            counterData.get('flatCancelledPolicyCount'),
+            'Should have 0 flat cancelled policies on error'
+        );
+        System.assertEquals(0, counterData.get('cancelledPolicyCount'), 'Should have 0 cancelled policies on error');
+        System.assertEquals(
+            0,
+            counterData.get('pendingCancellationPremiumTotal'),
+            'Should have 0 pending cancellation premium on error'
+        );
+        System.assertEquals(
+            0,
+            counterData.get('flatCancelledPremiumTotal'),
+            'Should have 0 flat cancelled premium on error'
+        );
+        System.assertEquals(0, counterData.get('cancelledPremiumTotal'), 'Should have 0 cancelled premium on error');
+        System.assertEquals(0, counterData.get('totalPremium'), 'Should have 0 total premium on error');
     }
 
     /**
@@ -785,37 +817,36 @@ private class RI_CancellationPipelineQueryService_TEST {
         Test.stopTest();
 
         // Then - Verify the calculation logic
-        Integer savedCount = (Integer) counterData.get('savedPolicyCount');
         Integer pendingCount = (Integer) counterData.get('pendingCancellationPolicyCount');
-        Integer lostCount = (Integer) counterData.get('lostPolicyCount');
-        Decimal savedPercentage = (Decimal) counterData.get('savedPercentage');
+        Integer flatCancelledCount = (Integer) counterData.get('flatCancelledPolicyCount');
+        Integer cancelledCount = (Integer) counterData.get('cancelledPolicyCount');
 
         // Verify we have some data
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
-        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
         System.assert(
             counterData.containsKey('pendingCancellationPolicyCount'),
             'Should contain pendingCancellationPolicyCount'
         );
-        System.assert(counterData.containsKey('lostPolicyCount'), 'Should contain lostPolicyCount');
+        System.assert(counterData.containsKey('flatCancelledPolicyCount'), 'Should contain flatCancelledPolicyCount');
+        System.assert(counterData.containsKey('cancelledPolicyCount'), 'Should contain cancelledPolicyCount');
 
         // Verify counts are non-negative
-        System.assert(savedCount >= 0, 'Saved count should be non-negative');
-        System.assert(pendingCount >= 0, 'Pending count should be non-negative');
-        System.assert(lostCount >= 0, 'Lost count should be non-negative');
+        System.assert(pendingCount >= 0, 'Pending cancellation count should be non-negative');
+        System.assert(flatCancelledCount >= 0, 'Flat cancelled count should be non-negative');
+        System.assert(cancelledCount >= 0, 'Cancelled count should be non-negative');
 
         // Verify total calculation
-        Integer total = savedCount + pendingCount + lostCount;
+        Integer total = pendingCount + flatCancelledCount + cancelledCount;
         System.assert(total >= 0, 'Total should be non-negative');
 
-        // Verify percentage calculation
-        Decimal expectedPercentage = total > 0 ? (savedCount * 100.0 / total).setScale(1) : 0;
-        System.assertEquals(expectedPercentage, savedPercentage, 'Saved percentage should match calculation');
-
         // Verify premium totals are present
-        System.assert(counterData.containsKey('savedPremiumTotal'), 'Should contain savedPremiumTotal');
-        System.assert(counterData.containsKey('lostPremiumTotal'), 'Should contain lostPremiumTotal');
+        System.assert(
+            counterData.containsKey('pendingCancellationPremiumTotal'),
+            'Should contain pendingCancellationPremiumTotal'
+        );
+        System.assert(counterData.containsKey('flatCancelledPremiumTotal'), 'Should contain flatCancelledPremiumTotal');
+        System.assert(counterData.containsKey('cancelledPremiumTotal'), 'Should contain cancelledPremiumTotal');
+        System.assert(counterData.containsKey('totalPremium'), 'Should contain totalPremium');
     }
 
     /**

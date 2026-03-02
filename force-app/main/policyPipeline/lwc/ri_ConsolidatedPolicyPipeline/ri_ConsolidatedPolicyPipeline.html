@@ -6,8 +6,7 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <lightning-card hide-header="true">
-        <div class="slds-p-around_xxx-small">
+        <div class="no-padding">
             <!-- Loading spinner -->
             <template if:true={isLoading}>
                 <div class="slds-is-relative slds-p-around_medium">
@@ -29,31 +28,24 @@
                     <!-- New Business Tab - Available to all-->
                     <template if:true={showNewBusinessTab}>
                         <lightning-tab label="Prospects" value="new-business" id="new-business" icon-name="utility:lead">
-                            <div class="slds-p-around_medium">
-                                <c-ri-_-policy-pipeline-landing-page></c-ri-_-policy-pipeline-landing-page>
-                            </div>
+                            <c-ri-_-policy-pipeline-landing-page></c-ri-_-policy-pipeline-landing-page>
                         </lightning-tab>
                     </template>
 
                     <!-- Renewals Tab - Available to all -->
                     <template if:true={showRenewalsTab}>
                         <lightning-tab label="Renewals" value="renewals" id="renewals" icon-name="utility:high_velocity_sales">
-                            <div class="slds-p-around_medium">
-                                <c-ri-_renewal-pipeline-landing-page></c-ri-_renewal-pipeline-landing-page>
-                            </div>
+                            <c-ri-_renewal-pipeline-landing-page></c-ri-_renewal-pipeline-landing-page>
                         </lightning-tab>
                     </template>
 
                     <!-- Cancellations Tab - Available only to Renegade Admin -->
                     <template if:true={showCancellationsTab}>
                         <lightning-tab label="Cancellations" value="cancellations" id="cancellations" icon-name="utility:cancel_transfer">
-                            <div class="slds-p-around_medium">
-                                <c-cancellation-pipeline-landing-page></c-cancellation-pipeline-landing-page>
-                            </div>
+                            <c-cancellation-pipeline-landing-page></c-cancellation-pipeline-landing-page>
                         </lightning-tab>
                     </template>
                 </lightning-tabset>
             </template>
         </div>
-    </lightning-card>
 </template>

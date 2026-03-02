@@ -8,11 +8,10 @@
 <template>
     <div class="search-container">
         <div class="search-input-wrapper">
-            <lightning-icon icon-name="utility:search" size="x-small" class="search-icon"></lightning-icon>
             <input 
                 type="search" 
                 class="search-input" 
-                placeholder="Search by name, email, phone, or policy number" 
+                placeholder="Search by Name, Email, Phone, Policy Number..." 
                 value={searchTerm}
                 onkeyup={handleSearch}
             />
@@ -26,6 +25,13 @@
                         class="clear-button"
                     ></lightning-button>
                 </div>
+            </template>
+            <template if:false={searchTerm}>
+                <lightning-icon
+                    icon-name="utility:search"
+                    size="x-small"
+                    class="search-icon">
+                </lightning-icon>
             </template>
         </div>
     </div>

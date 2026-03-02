@@ -65,6 +65,9 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
         AS_ObjectSharingService.shareAccountsWithAgencyMembers(newAccounts, oldAccountsMap);
         TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, oldAccountsMap);
         TF_AccountFieldUpdateService.syncNIPR(newAccounts, oldAccountsMap);
+        
+        // Sync Account to Primary Contact
+        RI_AccountContactSyncHandler.syncAccountToPrimaryContact(newAccounts, oldAccountsMap);
     }
 
     /**

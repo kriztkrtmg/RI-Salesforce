@@ -1,0 +1,64 @@
+<!--
+  @description       : Renewal Pipeline Table Component
+  @author            : Renegade
+  @group             : Renewal Pipeline
+  @last modified on  : 01-09-2026
+  @last modified by  : Renegade
+-->
+<template>
+    <div class="table-container">
+        <!-- Loading Spinner -->
+        <template if:true={loading}>
+            <div class="loading-container">
+                <lightning-spinner
+                    alternative-text="Loading policies"
+                    size="medium">
+                </lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Data Table -->
+        <template if:false={loading}>
+            <template if:true={hasPolicies}>
+                <lightning-datatable
+                    key-field="Id"
+                    data={policies}
+                    columns={columns}
+                    selected-rows={selectedRows}
+                    onrowselection={handleRowSelection}
+                    onsort={handleSort}
+                    class="custom-datatable">
+                </lightning-datatable>
+
+                <!-- Pagination -->
+                <div class="pagination-container">
+                    <div class="pagination-left">
+                        <span class="showing-text">Showing {startRecord} to {endRecord} of {totalCount}</span>
+                    </div>
+                    <div class="pagination-right">
+                        <button
+                            class="pagination-button"
+                            onclick={handlePreviousPage}
+                            disabled={disablePrevious}>
+                            Previous
+                        </button>
+                        <span class="page-info">Page {pageNumber} of {totalPages}</span>
+                        <button
+                            class="pagination-button"
+                            onclick={handleNextPage}
+                            disabled={disableNext}>
+                            Next
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- No Data Message -->
+            <template if:false={hasPolicies}>
+                <div class="no-data-message">
+                    <p>No policies found matching the current filters.</p>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

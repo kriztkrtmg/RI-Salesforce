@@ -22,7 +22,7 @@ public with sharing class RI_WholesaleSubmission {
         }
 
         insertSubmissions(submissionsToInsert);
-        return buildSubmissionList(submissionsToInsert);
+        return buildSubmissionList(submissionsToInsert, policies);
     }
 
     /**
@@ -87,14 +87,27 @@ public with sharing class RI_WholesaleSubmission {
     /**
      * @description Builds a list of maps containing policy ID and submission ID
      * @param submissions List of inserted submission records
-     * @return List of maps with 'policyId' and 'underwritingSubmissionId' keys
+     * @param policies List of policy records
+     * @return List of maps with 'policyId', 'underwritingSubmissionId' and 'legacyPolicyId' keys
      */
-    private static List<Map<String, String>> buildSubmissionList(List<Underwriting_Submission__c> submissions) {
+    private static List<Map<String, String>> buildSubmissionList(
+        List<Underwriting_Submission__c> submissions,
+        List<VRNA__Policy__c> policies
+    ) {
         List<Map<String, String>> submissionList = new List<Map<String, String>>();
+
+        Map<Id, String> policyLegacyIdMap = new Map<Id, String>();
+        for (VRNA__Policy__c policy : policies) {
+            if (policy != null && policy.Id != null) {
+                policyLegacyIdMap.put(policy.Id, policy.Legacy_PolicyId__c);
+            }
+        }
+
         for (Underwriting_Submission__c submission : submissions) {
             Map<String, String> submissionMap = new Map<String, String>();
             submissionMap.put('policyId', submission.Policy__c);
             submissionMap.put('underwritingSubmissionId', submission.Id);
+            submissionMap.put('legacyPolicyId', policyLegacyIdMap.get(submission.Policy__c));
             submissionList.add(submissionMap);
         }
         return submissionList;

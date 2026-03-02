@@ -1,0 +1,90 @@
+<template>
+    <div class="tabs-container">
+        <!-- Tab Navigation -->
+        <div class="tabs-header">
+            <template for:each={tabsWithClasses} for:item="tab">
+                <button
+                    key={tab.id}
+                    class={tab.tabClass}
+                    onclick={handleTabClick}
+                    data-tab-id={tab.id}>
+                    {tab.label}
+                </button>
+            </template>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tabs-content">
+            <!-- Details Tab -->
+            <template if:true={isDetailsActive}>
+                <div class="details-tab-content">
+                    <lightning-record-form
+                        record-id={recordId}
+                        object-api-name="VRNA__Policy__c"
+                        fields={detailFields}
+                        columns="2"
+                        density="comfy">
+                    </lightning-record-form>
+                </div>
+            </template>
+
+            <!-- Activities Tab -->
+            <template if:true={isActivitiesActive}>
+                <c-ri-_-activity-timeline record-id={recordId}></c-ri-_-activity-timeline>
+            </template>
+
+            <!-- Outreaches Tab 
+            <template if:true={isOutreachesActive}>
+                <div class="tab-placeholder">
+                    <p>Outreaches content coming soon</p>
+                </div>
+            </template>
+-->
+            <!-- Quotes and Proposals Tab -->
+            <template if:true={isQuotesProposalsActive}>
+                <c-ri-_quick-proposal record-id={recordId}></c-ri-_quick-proposal>
+            </template>
+
+            <!-- Coverages Tab -->
+            <template if:true={isCoveragesActive}>
+                <div class="coverage-tab-content">
+                    <div class="coverage-action-container">
+                        <lightning-icon icon-name="utility:shield" size="large" class="coverage-icon"></lightning-icon>
+                        <p class="coverage-description">Click to view and manage policy coverages</p>
+                        <button class="coverage-button" onclick={handleViewCoverages}>
+                            <span>View Coverages</span>
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Schedules Tab -->
+            <template if:true={isSchedulesActive}>
+                <div class="coverage-tab-content">
+                    <div class="coverage-action-container">
+                        <lightning-icon icon-name="utility:date_input" size="large" class="coverage-icon"></lightning-icon>
+                        <p class="coverage-description">Click to view and manage policy schedules</p>
+                        <button class="coverage-button" onclick={handleViewSchedules}>
+                            <span>View Schedules</span>
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Contacts Tab -->
+            <template if:true={isContactsActive}>
+                <c-ri-_-linked-contacts-summary record-id={recordId}></c-ri-_-linked-contacts-summary>
+            </template>
+
+            <!-- Documents Tab -->
+            <template if:true={isDocumentsActive}>
+                <c-ri-_document-manager record-id={recordId} object-api-name="VRNA__Policy__c"></c-ri-_document-manager>
+            </template>
+
+            <!-- Renewal Comparison Tab (only for Remarket policies) -->
+            <template if:true={isRenewalComparisonActive}>
+                <c-ri-_-renewal-comparison-summary record-id={recordId}></c-ri-_-renewal-comparison-summary>
+            </template>
+        </div>
+    </div>
+</template>

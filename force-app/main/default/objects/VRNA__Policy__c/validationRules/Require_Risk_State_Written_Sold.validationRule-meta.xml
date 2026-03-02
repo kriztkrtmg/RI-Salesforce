@@ -28,10 +28,7 @@
                 RecordTypeDeveloperName__c = &apos;Written_PL&apos;,
                 RecordTypeDeveloperName__c = &apos;Written_P_and_C&apos;
             ),
-            NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
-            NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
-            NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
+            NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;))
         )</errorConditionFormula>
-    <errorDisplayField>Risk_Address__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Risk Address Street, Risk Address City, Risk Address Postal Code, Risk Address State</errorMessage>
+    <errorMessage>Risk Address is missing</errorMessage>
 </ValidationRule>

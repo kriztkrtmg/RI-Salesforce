@@ -259,7 +259,7 @@ public with sharing class RI_ProposedCarrier {
         public void process() {
             buildRecordTypeMap();
             processProposalPolicies();
-            validateProposalPolicies();
+            // validateProposalPolicies();
         }
 
         /**
@@ -309,14 +309,14 @@ public with sharing class RI_ProposedCarrier {
                 recordTypeIdMap.containsKey(policy.RecordTypeId);
         }
 
-        private void validateProposalPolicies() {
-            if (policyIdsToCheck.isEmpty()) {
-                return;
-            }
+        // private void validateProposalPolicies() {
+        //     if (policyIdsToCheck.isEmpty()) {
+        //         return;
+        //     }
 
-            Set<Id> policiesValidForProposalStage = getValidProposalPolicies();
-            addErrorsToInvalidPolicies(policiesValidForProposalStage);
-        }
+        //     Set<Id> policiesValidForProposalStage = getValidProposalPolicies();
+        //     addErrorsToInvalidPolicies(policiesValidForProposalStage);
+        // }
 
         /**
          * @description Gets the valid proposal policies.
@@ -324,36 +324,36 @@ public with sharing class RI_ProposedCarrier {
          * It returns the policy IDs that have at least one proposed carrier with a "Won", "Proposed to Insured", or "Rejected by Insured" status.
          * @return Set<Id>
          */
-        private Set<Id> getValidProposalPolicies() {
-            if (!Schema.sObjectType.Proposed_Carrier__c.isAccessible()) {
-                return new Set<Id>();
-            }
-            List<AggregateResult> results = [
-                SELECT Policy__c
-                FROM Proposed_Carrier__c
-                WHERE
-                    Policy__c IN :policyIdsToCheck
-                    AND Status__c IN ('Won', 'Proposed to Insured', 'Rejected by Insured')
-                GROUP BY Policy__c
-            ];
+        // private Set<Id> getValidProposalPolicies() {
+        //     if (!Schema.sObjectType.Proposed_Carrier__c.isAccessible()) {
+        //         return new Set<Id>();
+        //     }
+        //     List<AggregateResult> results = [
+        //         SELECT Policy__c
+        //         FROM Proposed_Carrier__c
+        //         WHERE
+        //             Policy__c IN :policyIdsToCheck
+        //             AND Status__c IN ('Won', 'Proposed to Insured', 'Rejected by Insured')
+        //         GROUP BY Policy__c
+        //     ];
 
-            Set<Id> policiesValidForProposalStage = new Set<Id>();
-            for (AggregateResult result : results) {
-                policiesValidForProposalStage.add((Id) result.get('Policy__c'));
-            }
-            return policiesValidForProposalStage;
-        }
+        //     Set<Id> policiesValidForProposalStage = new Set<Id>();
+        //     for (AggregateResult result : results) {
+        //         policiesValidForProposalStage.add((Id) result.get('Policy__c'));
+        //     }
+        //     return policiesValidForProposalStage;
+        // }
 
-        private void addErrorsToInvalidPolicies(Set<Id> policiesValidForProposalStage) {
-            for (VRNA__Policy__c policy : proposalPolicies) {
-                String developerName = recordTypeIdMap.get(policy.RecordTypeId);
-                if (developerName != null && developerName.contains('Remarket')) {
-                    continue;
-                }
-                if (!policiesValidForProposalStage.contains(policy.Id)) {
-                    policy.addError(proposalPolicyErrorMessage);
-                }
-            }
-        }
+        // private void addErrorsToInvalidPolicies(Set<Id> policiesValidForProposalStage) {
+        //     for (VRNA__Policy__c policy : proposalPolicies) {
+        //         String developerName = recordTypeIdMap.get(policy.RecordTypeId);
+        //         if (developerName != null && developerName.contains('Remarket')) {
+        //             continue;
+        //         }
+        //         if (!policiesValidForProposalStage.contains(policy.Id)) {
+        //             policy.addError(proposalPolicyErrorMessage);
+        //         }
+        //     }
+        // }
     }
 }

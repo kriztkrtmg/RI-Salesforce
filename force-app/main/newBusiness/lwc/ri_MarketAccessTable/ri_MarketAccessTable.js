@@ -99,6 +99,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	@api recordId;
 	@api raterAvailable; // This will be string true or false
 	@api showTableByDefault = false;
+	@api showEmptyStateMessage = false; // Only show "no carriers" message when true (in Explore Markets modal)
 	@track carrierData = [];
 	@track showHeaderInfo = false;
 	@track showCarriers;
@@ -314,6 +315,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
     }
 
 	get showCarrierNotAvailableMessage() {
-		return this.carrierData.length === 0;
+		const showMessage = String(this.showEmptyStateMessage).toLowerCase() === "true";
+		return showMessage && !this.isLoading && Boolean(this.riskState) && this.carrierData.length === 0;
 	}
 }

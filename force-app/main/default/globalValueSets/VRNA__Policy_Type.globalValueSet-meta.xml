@@ -96,6 +96,11 @@
         <label>Cancer Policy</label>
     </customValue>
     <customValue>
+        <fullName>Church/Religious Organization</fullName>
+        <default>false</default>
+        <label>Church/Religious Organization</label>
+    </customValue>
+    <customValue>
         <fullName>COBRA</fullName>
         <default>false</default>
         <label>COBRA</label>

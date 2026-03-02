@@ -14,11 +14,38 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
      * @param agencyId The ID of the agency to share inbound lead forms for
      */
     public RI_IBLF_AMSharing(Id agencyId) {
-        this.agencyId = agencyId;
-        this.sharingMaps = RI_AMSharing_Utility.getSharingMaps(RI_AMSharing_Utility.getAgencyMembersOfAgency(agencyId));
+        try {
+            Logger.info('RI_IBLF_AMSharing() - Initializing batch for Agency ID: ' + agencyId);
+            this.agencyId = agencyId;
+            this.sharingMaps = RI_AMSharing_Utility.getSharingMaps(
+                RI_AMSharing_Utility.getAgencyMembersOfAgency(agencyId)
+            );
 
-        Agency__c agency = [SELECT Name, Agency_Type__c FROM Agency__c WHERE Id = :agencyId][0];
-        this.agencyType = agency.Agency_Type__c;
+            List<Agency__c> agencies = [SELECT Name, Agency_Type__c FROM Agency__c WHERE Id = :agencyId LIMIT 1];
+            if (agencies.isEmpty()) {
+                throw new IllegalArgumentException('Agency not found for ID: ' + agencyId);
+            }
+            this.agencyType = agencies[0].Agency_Type__c;
+            Logger.info(
+                'RI_IBLF_AMSharing() - Initialized. Agency: ' +
+                    agencies[0].Name +
+                    ', Type: ' +
+                    this.agencyType +
+                    ', Agency Members: ' +
+                    this.sharingMaps.agencyMembersOfAgency.size()
+            );
+        } catch (Exception e) {
+            Logger.error(
+                'RI_IBLF_AMSharing() - Failed to initialize. Agency ID: ' +
+                    agencyId +
+                    '. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+            throw e;
+        }
     }
 
     /**
@@ -27,13 +54,27 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
      * @return Database.QueryLocator The query locator for the inbound lead forms to share
      */
     public Database.QueryLocator start(Database.BatchableContext bc) {
-        return Database.getQueryLocator(
-            [
-                SELECT Id, OwnerId
-                FROM Inbound_Lead_Form__c
-                WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency
-            ]
-        );
+        try {
+            Logger.info(
+                'RI_IBLF_AMSharing.start() - Starting batch. Job ID: ' + bc.getJobId() + ', Agency Type: ' + agencyType
+            );
+            return Database.getQueryLocator(
+                [
+                    SELECT Id, OwnerId
+                    FROM Inbound_Lead_Form__c
+                    WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency
+                ]
+            );
+        } catch (Exception e) {
+            Logger.error(
+                'RI_IBLF_AMSharing.start() - Failed to start batch. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+            throw e;
+        }
     }
 
     /**
@@ -42,20 +83,43 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
      * @param scope The list of inbound lead forms to share
      */
     public void execute(Database.BatchableContext bc, List<Inbound_Lead_Form__c> scope) {
-        if (
-            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM ||
-            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE
-        ) {
-            List<Inbound_Lead_Form__Share> iblfShares = generateIBLFSharesForPlatformOrHive(scope);
-            insertIBLFShares(iblfShares);
-        } else if (
-            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
-            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
-        ) {
-            List<Inbound_Lead_Form__Share> iblfShares = generateIBLFSharesForRetail(scope);
-            insertIBLFShares(iblfShares);
-        } else {
-            Logger.error('Invalid Agency Type - Id : ' + agencyId);
+        try {
+            Logger.info(
+                'RI_IBLF_AMSharing.execute() - Processing batch. Job ID: ' + bc.getJobId() + ', IBLFs: ' + scope.size()
+            );
+            if (
+                agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM ||
+                agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE
+            ) {
+                List<Inbound_Lead_Form__Share> iblfShares = generateIBLFSharesForPlatformOrHive(scope);
+                Logger.info(
+                    'RI_IBLF_AMSharing.execute() - Generated ' + iblfShares.size() + ' shares for Platform/Hive'
+                );
+                insertIBLFShares(iblfShares);
+            } else if (
+                agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+                agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
+            ) {
+                List<Inbound_Lead_Form__Share> iblfShares = generateIBLFSharesForRetail(scope);
+                Logger.info(
+                    'RI_IBLF_AMSharing.execute() - Generated ' + iblfShares.size() + ' shares for Retail/Franchise'
+                );
+                insertIBLFShares(iblfShares);
+            } else {
+                Logger.error(
+                    'RI_IBLF_AMSharing.execute() - Invalid Agency Type: ' + agencyType + ', Agency ID: ' + agencyId
+                );
+                Logger.saveLog();
+            }
+        } catch (Exception e) {
+            Logger.error(
+                'RI_IBLF_AMSharing.execute() - Failed to execute batch. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+            throw e;
         }
     }
 
@@ -73,7 +137,10 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
             Set<Id> agencyManagers = sharingMaps.agencyMembersWithManagersRoles;
             if (!agencyManagers.isEmpty()) {
                 for (Id agencyManager : agencyManagers) {
-                    if (iblfOwnerId != agencyManager && sharingMaps.isAgencyMemberActiveUser.get(iblfOwnerId)) {
+                    if (
+                        iblfOwnerId != agencyManager &&
+                        sharingMaps.isAgencyMemberActiveUser.get(agencyManager) == true
+                    ) {
                         iblfShares.add(getIBLFShare(iblf, agencyManager));
                         sharingCreatedForIds.add(agencyManager);
                     }
@@ -84,7 +151,7 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
             if (
                 producerId != null &&
                 !sharingCreatedForIds.contains(producerId) &&
-                sharingMaps.isAgencyMemberActiveUser.get(producerId)
+                sharingMaps.isAgencyMemberActiveUser.get(producerId) == true
             ) {
                 iblfShares.add(getIBLFShare(iblf, producerId));
             }
@@ -109,7 +176,7 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
                 if (
                     sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
                     RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
-                    sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
+                    sharingMaps.isAgencyMemberActiveUser.get(siblingUserId) == true
                 ) {
                     iblfShares.add(getIBLFShare(iblf, siblingUserId));
                 }
@@ -150,10 +217,41 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
      * @param results The list of save results
      */
     private void logSaveResults(List<Database.SaveResult> results) {
-        for (Database.SaveResult result : results) {
-            if (!result.isSuccess()) {
-                Logger.error('Failed to save record. Errors: ' + result.getErrors());
+        Integer successCount = 0;
+        Integer failureCount = 0;
+        for (Integer i = 0; i < results.size(); i++) {
+            Database.SaveResult result = results[i];
+            if (result.isSuccess()) {
+                successCount++;
+            } else {
+                failureCount++;
+                List<String> errorDetails = new List<String>();
+                for (Database.Error err : result.getErrors()) {
+                    errorDetails.add(
+                        '[' +
+                            err.getStatusCode() +
+                            '] ' +
+                            err.getMessage() +
+                            ' (Fields: ' +
+                            String.join(err.getFields(), ', ') +
+                            ')'
+                    );
+                }
+                Logger.error(
+                    'RI_IBLF_AMSharing.logSaveResults() - Failed to insert share at index ' +
+                        i +
+                        '. Errors: ' +
+                        String.join(errorDetails, '; ')
+                );
             }
+        }
+        if (failureCount > 0) {
+            Logger.warn(
+                'RI_IBLF_AMSharing.logSaveResults() - Insert results. Success: ' +
+                    successCount +
+                    ', Failed: ' +
+                    failureCount
+            );
         }
     }
 
@@ -162,7 +260,19 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
      * @param bc The batchable context
      */
     public void finish(Database.BatchableContext bc) {
-        Logger.info('RI_IBLF_AMSharing Batch Completed');
-        Logger.saveLog();
+        try {
+            Logger.info(
+                'RI_IBLF_AMSharing.finish() - Batch completed. Job ID: ' + bc.getJobId() + ', Agency ID: ' + agencyId
+            );
+            Logger.saveLog();
+        } catch (Exception e) {
+            Logger.error(
+                'RI_IBLF_AMSharing.finish() - Error during finish. Error: ' +
+                    e.getMessage() +
+                    ', Stack Trace: ' +
+                    e.getStackTraceString()
+            );
+            Logger.saveLog();
+        }
     }
 }

@@ -602,10 +602,16 @@
                 <identifier>RecordExpertise_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-3c535bd5-46a2-420c-b0f2-74a7862390df</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Certifications__c</fieldItem>
+                <identifier>RecordCertifications_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -624,16 +630,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Allowed_LOBs__c</fieldItem>
                 <identifier>RecordAllowed_LOBs_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Certifications__c</fieldItem>
-                <identifier>RecordCertifications_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -681,6 +677,20 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.What_Makes_You_a_Great_Insurance_Agent__c</fieldItem>
                 <identifier>RecordWhat_Makes_You_a_Great_Insurance_Agent_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-3c535bd5-46a2-420c-b0f2-74a7862390df</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Agent_Bio__c</fieldItem>
+                <identifier>RecordAgent_Bio_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-d71f4fe8-4a6d-4553-803d-48e757cb83f1</name>
@@ -1313,6 +1323,16 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection7</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>isEmbedded</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>ri_agentBioAction</componentName>
+                <identifier>c_ri_agentBioAction</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

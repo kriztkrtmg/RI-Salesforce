@@ -234,10 +234,14 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
         const reader = new FileReader();
         reader.onload = () => {
+            // Use label for display, fall back to GenCode if label not available
+            const docTypeForTemplate = this.documentType === 'Multiple' 
+                ? file.name.split('.')[0] 
+                : (this.documentTypeLabel || this.documentType);
             this.uploadFileToAPI(
                 this.recordId,
                 this.signerName,
-                (this.documentType === 'Multiple'? file.name.split('.')[0] : this.documentType),
+                docTypeForTemplate,
                 file);
         };
         reader.onerror = () => {
@@ -454,7 +458,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 submissionId:   submissionDetails.id,
                 templateName:   submissionDetails.template.name,
                 externalId:     this.recordId,
-                documentType:   this.documentType,
+                documentType:   this.documentTypeLabel || this.documentType,
                 submitters:     JSON.stringify(submissionDetails.submitters)}
             );
             if (result) console.log('@@Submission logged successfully');

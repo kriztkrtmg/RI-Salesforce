@@ -4,6 +4,7 @@
     <active>true</active>
     <description>Make Pay Plan default to  Full Payment  if Amount Collected  = Initial Premium Amount</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     OR(
        CONTAINS(RecordType.Name, &quot;Prospective&quot;),
        CONTAINS(RecordType.Name, &quot;Written&quot;)
@@ -14,8 +15,7 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;)),
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;)
     ),
     IF(
         Initial_Amount_Collected__c = VRNA__Initial_Premium_Amount__c,

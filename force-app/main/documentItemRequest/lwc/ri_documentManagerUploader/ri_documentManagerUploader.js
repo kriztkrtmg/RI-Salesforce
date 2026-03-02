@@ -328,7 +328,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
         if (this.eAndO && successfulUploads.length > 0) {
             const eAndOPromises = successfulUploads
                 .filter(upload => upload.docId)
-                .map(upload => this.handleCreateEvent(upload.docId, upload.fileName, upload.notes));
+                .map(upload => this.handleCreateEvent(upload.docId, upload.fileName, upload.notes, upload.documentName));
             
             if (eAndOPromises.length > 0) {
                 await Promise.all(eAndOPromises);
@@ -422,11 +422,11 @@ export default class RiDocumentManagerUploader extends LightningElement {
         }
     }
 
-    async handleCreateEvent(documentId, fileName, notes) {
+    async handleCreateEvent(documentId, fileName, notes, documentTypeName) {
         const eventData = {
             whatId: this.recordId,
-            subject: 'Document Uploaded - ' + fileName,
-            description: notes ? notes : 'Document Name: ' + fileName,
+            subject: (documentTypeName ? documentTypeName + ' - ' : '') + fileName,
+            description: notes ? notes : '',
             documentId: documentId
         };
 

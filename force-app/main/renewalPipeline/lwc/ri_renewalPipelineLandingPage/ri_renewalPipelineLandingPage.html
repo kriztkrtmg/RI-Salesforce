@@ -2,78 +2,84 @@
    @description       : Landing page for renewal pipeline with filters and data table
    @author            : Christopher
    @group             : Renewal Pipeline
-   @last modified on  : 06-24-2025
-   @last modified by  : Christopher
+   @last modified on  : 01-09-2026
+   @last modified by  : Renegade
 -->
 <template>
     <div class="pipeline-container">
-        <!-- Header Section Container - Groups heading, quick filters, and bulk actions -->
-        <div class="header-container">
-            <div class="filter-container">
-                <c-ri-_renewal-pipeline-search-bar
-                    search-term={filters.searchTerm}
-                    onsearch={handleSearch}
-                    class="search-bar">
-                </c-ri-_renewal-pipeline-search-bar>
-                <div class="quick-filter-container">
-                    <c-ri-_renewal-pipeline-quick-filters
-                        selected-quick-filter={filters.quickFilters}
-                        onquickfilterchange={handleQuickFilterChange}
-                        is-collapsed={isQuickFiltersCollapsed}
-                        counter-data={counterData}>
-                    </c-ri-_renewal-pipeline-quick-filters>
-                    <div class="filter-button-wrapper">
-                        <button
-                            class={moreFiltersStyle}
-                            onclick={handleOpenModal}>
-                            <lightning-icon
-                                icon-name="utility:filterList"
-                                size="x-small">
-                            </lightning-icon>
-                            More Filters
-                        </button>
-                        <button
-                            class="filter-button reset"
-                            onclick={handleResetFilters}>
-                            Reset Filters
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <c-ri-_renewal-pipeline-counter-bar counter-data={counterData}></c-ri-_renewal-pipeline-counter-bar>
-        </div>
-        <c-ri-_-renewal-accordion
-            loading={loading}
-            due-today={dueToday}
-            future-due={futureDue}
-            over-due={overDue}
-            renewed-data={renewedData}
-            total-due-today-count={totalDueTodayCount}
-            total-future-due-count={totalFutureDueCount}
-            total-over-due-count={totalOverDueCount}
-            total-renewed-count={totalRenewedCount}
-            page-size={pageSize}
-            onpagenavigate={handlePageNavigate}
-            onrefreshdata={handleRefreshData}
-            onsortchange={handleSortChange}>
-        </c-ri-_-renewal-accordion>
-
-        <!-- Error Handling -->
-        <template if:true={error}>
-            <div class="slds-text-color_error slds-p-around_medium">
-                Error loading policies: {error.body.message}
+        <!-- Left Sidebar Filter -->
+        <template if:true={isSidebarVisible}>
+            <div class="sidebar-filter">
+                <c-ri-_quick-filter
+                    filters={filters}
+                    onfilterchange={handleFilterChange}
+                    onresetfilters={handleResetColumnWidths}>
+                </c-ri-_quick-filter>
             </div>
         </template>
 
-        <!-- Filter Modal -->
-        <c-sliding-modal is-open={isModalOpen} onclosemodal={handleCloseModal}>
-            <c-ri-_renewal-pipeline-filters
-                filters={filters}
-                active-filter-sections={activeFilterSections}
-                onfilterchange={handleFilterChange}
-                onclosemodal={handleCloseModal}
-                onactivesectionschange={handleActiveSectionsChange}>
-            </c-ri-_renewal-pipeline-filters>
-        </c-sliding-modal>
+        <!-- Main Content Area -->
+        <div class={mainContentClass}>
+            <!-- Header Section Container -->
+            <div class="header-container">
+                <div class="filter-container">
+                    <div class="search-filter-group">
+                        <button class="filter-toggle-button" onclick={handleToggleFilters}>
+                            <lightning-icon
+                                icon-name="utility:filterList"
+                                size="x-small"
+                                class="filter-icon">
+                            </lightning-icon>
+                            <template if:true={hasActiveFilters}>
+                                <span class="filter-badge"></span>
+                            </template>
+                        </button>
+                        <c-ri-_renewal-pipeline-search-bar
+                            search-term={filters.searchTerm}
+                            onsearch={handleSearch}
+                            class="search-bar">
+                        </c-ri-_renewal-pipeline-search-bar>
+                        <button class="refresh-button" onclick={handleRefresh} title="Refresh">
+                            <lightning-icon
+                                icon-name="utility:refresh"
+                                size="x-small"
+                                class="refresh-icon">
+                            </lightning-icon>
+                        </button>
+                    </div>
+                    <div class="filter-button-wrapper">
+                        <!-- <button
+                            class="filter-button reset"
+                            onclick={handleResetFilters}>
+                            Reset Filters
+                        </button> -->
+                    </div>
+                </div>
+                <c-ri-_counter-banner counter-data={counterData}></c-ri-_counter-banner>
+            </div>
+
+            <!-- Custom Renewal Table -->
+            <div class="table-container-wrapper">
+                <c-ri-_custom-renewal-table
+                    policies={allPolicies}
+                    loading={loading}
+                    total-count={totalPolicyCount}
+                    page-size={pageSize}
+                    page-number={pageNumber}
+                    onpagenavigate={handlePageNavigate}
+                    onrowselection={handleRowSelection}
+                    onactionclick={handleActionClick}
+                    onrenewalcreated={handleRenewalCreated}
+                    onsortchange={handleSortChange}>
+                </c-ri-_custom-renewal-table>
+            </div>
+
+            <!-- Error Handling -->
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-p-around_medium">
+                    Error loading policies: {error.body.message}
+                </div>
+            </template>
+        </div>
     </div>
 </template>

@@ -1,7 +1,7 @@
 <template>
 	<lightning-card title={cardTitle} icon-name="standard:custom">
 		<template if:true={appointmentsData}>
-			<lightning-datatable key-field="Id" data={appointmentsData} columns={columns} hide-checkbox-column>
+			<lightning-datatable key-field="Id" data={appointmentsData} columns={columns} onsort={handleSort} sorted-by={sortedBy} sorted-direction={sortDirection} hide-checkbox-column>
 			</lightning-datatable>
 		</template>
 		<template if:false={appointmentsData}>

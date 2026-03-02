@@ -6,14 +6,22 @@
   @last modified by  : Sankalpa KC
 -->
 <template>
-    <div class="counter-bar-container">
-        <template for:each={counterBarItems} for:item="item">
-            <div class="counter-bar-item" key={item.label}>
-                <span class="counter-bar-item-label">{item.label}</span>
-                <span class="counter-bar-item-value-container">
-                    <span class="counter-bar-item-value">{item.value}</span>
-                    <span class="counter-bar-item-value2">{item.value2}</span>
-                </span>
+    <div class="counter-banner-container">
+        <template for:each={counterCards} for:item="card">
+            <div class="counter-card" key={card.type} data-card-type={card.type}>
+                <div class="icon-wrapper" style={card.iconStyle} data-icon-size={card.iconSize}>
+                    <div class="card-icon"></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-label">{card.label}</div>
+                    <div class="card-value">
+                        {card.value}
+                        <!-- <template if:true={card.value2}>
+                            <span class="card-value-separator">|</span>
+                            <span class="card-value-2">{card.value2}</span>
+                        </template> -->
+                    </div>
+                </div>
             </div>
         </template>
     </div>

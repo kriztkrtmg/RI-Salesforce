@@ -2,8 +2,8 @@
  * @description Service class for determining policy eligibility for remarketing
  */
 public class RI_RenewPolicyEligibilityService {
-    private static final Integer PERSONAL_BENEFITS_THRESHOLD = 90;
-    private static final Integer COMMERCIAL_TRUCKING_THRESHOLD = 120;
+    private static final Integer PERSONAL_BENEFITS_THRESHOLD = 25;
+    private static final Integer COMMERCIAL_TRUCKING_THRESHOLD = 60;
 
     private static final Set<String> PERSONAL_BENEFITS_DEPARTMENTS = new Set<String>{ 'Personal', 'Benefits' };
 

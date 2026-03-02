@@ -1691,6 +1691,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Apex P&amp;C Insurance Agency LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>ApexShield</fullName>
             <default>false</default>
         </values>
@@ -1707,11 +1711,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Bound Insurance Agency, INC.</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Charleston</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Chowdhury Coverage Services LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Collins3 Squared</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1743,10 +1755,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Harun Ciplak</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>HIG Advisors LLC</fullName>
             <default>false</default>
         </values>
@@ -1755,7 +1763,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Harun Ciplak</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Hello Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hithkari, Inc</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1767,7 +1783,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Janus Insurance Group</fullName>
+            <fullName>JMH Enterprise LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1779,7 +1795,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Janus Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Lauderdale Lakes</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Laurene Roberts Agency</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1791,6 +1815,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Loyalty Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Maximum Value Insurance</fullName>
             <default>false</default>
         </values>
@@ -1799,11 +1827,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Morning Star Insurance Agency</fullName>
+            <fullName>Moarefdoust Insurance Agency LLC</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Nic Schwarz</fullName>
+            <fullName>Morning Star Insurance Agency</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1828,6 +1856,10 @@
         </values>
         <values>
             <fullName>Savannah</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Share Insurance LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1860,6 +1892,10 @@
         </values>
         <values>
             <fullName>Windi Attales</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wisco Insurance Group LLC</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -2894,10 +2930,6 @@
         </values>
         <values>
             <fullName>Not Written %28Not Sold%29</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Flat Cancelled</fullName>
             <default>false</default>
         </values>
         <values>

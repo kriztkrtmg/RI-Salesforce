@@ -2,8 +2,8 @@
  * @description       : Helper class for Policy operations including cloning and date adjustments
  * @author            : Sumee
  * @group             :
- * @last modified on  : 06-27-2025
- * @last modified by  : Sumee
+ * @last modified on  : 01-27-2026
+ * @last modified by  : Ranjan Koirala
  **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
 @TestVisible
@@ -33,41 +33,39 @@ public with sharing class RI_PolicyHelper {
         WRITTEN_BENIFITS => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_BENIFITS).getRecordTypeId()
     };
 
+    private static final Map<Id, Id> WRITTEN_TO_REMARKET_RT_MAP = new Map<Id, Id>{
+        PL_TO_RTID.get(WRITTEN_COMMERCIAL) => PL_TO_RTID.get(REMARKET_COMMERCIAL),
+        PL_TO_RTID.get(WRITTEN_PL) => PL_TO_RTID.get(REMARKET_PL),
+        PL_TO_RTID.get(WRITTEN_COMMERCIAL_LOB) => PL_TO_RTID.get(REMARKET_COMMERCIAL_LOB),
+        PL_TO_RTID.get(WRITTEN_PL_LOB) => PL_TO_RTID.get(REMARKET_PL_LOB),
+        PL_TO_RTID.get(WRITTEN_BENIFITS) => PL_TO_RTID.get(REMARKET_BENEFITS)
+    };
+
+    private static final Integer MAX_NAME_LENGTH = 80;
+
     /**
      * @description Clones a policy for remarket with appropriate record type mapping and date adjustments
      * @param originalPolicy The original policy to clone
      * @return VRNA__Policy__c The cloned policy configured for remarket
      */
     public static VRNA__Policy__c getPolicyClonedForRemarket(VRNA__Policy__c originalPolicy) {
-        String finalRecordTypeId;
-        if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL)) {
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL)) {
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL_LOB)) {
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL_LOB);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL_LOB)) {
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL_LOB);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_BENIFITS)) {
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_BENEFITS);
-        }
-
         VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
-        clonedPolicy.RecordTypeId = finalRecordTypeId;
+        clonedPolicy.RecordTypeId = WRITTEN_TO_REMARKET_RT_MAP.get(originalPolicy.RecordTypeId);
         clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
+
         if (originalPolicy.VRNA__Effective_Date__c != null && originalPolicy.VRNA__Expiration_Date__c != null) {
             Date expiryDate = adjustClonedPolicyExpiration(
                 originalPolicy.VRNA__Effective_Date__c,
                 originalPolicy.VRNA__Expiration_Date__c
             );
             clonedPolicy.VRNA__Expiration_Date__c = expiryDate;
-            clonedPolicy.Name =
-                originalPolicy.VRNA__First_Named_Insured__c +
-                ' - ' +
-                originalPolicy.VRNA__Policy_Type__c +
-                ' Exp: ' +
-                RI_Utils.convertDateToStringDDMMYYYY(expiryDate);
+            clonedPolicy.Name = buildPolicyName(
+                originalPolicy.VRNA__First_Named_Insured__c,
+                originalPolicy.VRNA__Policy_Type__c,
+                expiryDate
+            );
         }
+
         clonedPolicy.VRNA__Prior_Expired_Policy__c = originalPolicy.Id;
         clonedPolicy.OwnerId = originalPolicy.OwnerId;
         clonedPolicy.VRNA__Status__c = 'Renewal Prep';
@@ -76,12 +74,36 @@ public with sharing class RI_PolicyHelper {
         clonedPolicy.VRNA__Package_Type__c = originalPolicy.VRNA__Package_Type__c;
         clonedPolicy.VRNA__Agency_Business_Type__c = 'Renewal';
         clonedPolicy.VRNA__Carrier_Business_Type__c = 'Renewal';
-        clonedPolicy.VRNA__Billing_Company__c = null;
-        clonedPolicy.VRNA__Billing_Frequency__c = null;
-        clonedPolicy.VRNA__Billing_Type__c = null;
+        clonedPolicy.VRNA__Billing_Company__c = originalPolicy.VRNA__Billing_Company__c;
+        clonedPolicy.VRNA__Billing_Frequency__c = originalPolicy.VRNA__Billing_Frequency__c;
+        clonedPolicy.VRNA__Billing_Type__c = originalPolicy.VRNA__Billing_Type__c;
         clonedPolicy.Lookup_Source__c = null;
 
         return clonedPolicy;
+    }
+
+    /**
+     * @description Builds the policy name ensuring it doesn't exceed 80 characters
+     * @param firstNamedInsured The first named insured value
+     * @param policyType The policy type value
+     * @param expiryDate The expiration date
+     * @return String The formatted policy name trimmed to 80 characters if needed
+     */
+    private static String buildPolicyName(String firstNamedInsured, String policyType, Date expiryDate) {
+        String dateString = RI_Utils.convertDateToStringDDMMYYYY(expiryDate);
+        String safePolicyType = policyType != null ? policyType : '';
+        String safeFirstNamedInsured = firstNamedInsured != null ? firstNamedInsured : '';
+        String fixedPart = ' - ' + safePolicyType + ' Exp: ' + dateString;
+        Integer maxFirstNamedInsuredLength = MAX_NAME_LENGTH - fixedPart.length();
+
+        if (maxFirstNamedInsuredLength > 0 && safeFirstNamedInsured.length() > maxFirstNamedInsuredLength) {
+            safeFirstNamedInsured = safeFirstNamedInsured.substring(0, maxFirstNamedInsuredLength);
+        } else if (maxFirstNamedInsuredLength <= 0) {
+            safeFirstNamedInsured = '';
+        }
+
+        String finalName = safeFirstNamedInsured + fixedPart;
+        return finalName.length() > MAX_NAME_LENGTH ? finalName.substring(0, MAX_NAME_LENGTH) : finalName;
     }
 
     /**

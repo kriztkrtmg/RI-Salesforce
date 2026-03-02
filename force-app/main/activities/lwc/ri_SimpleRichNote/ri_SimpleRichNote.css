@@ -1,0 +1,264 @@
+/* ========================================
+   Card Styling
+   ======================================== */
+.note-card {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    background-color: #fff;
+}
+
+/* Card Header */
+.card-header {
+    padding: 0.5rem 0.75rem 0.75rem 0.75rem;
+    border-bottom: 1px solid #dddbda;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.header-icon {
+    flex-shrink: 0;
+    margin-right: 0.75rem;
+}
+
+.header-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.header-title h2 {
+    margin: 0;
+}
+
+.title-text {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #080707;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+.header-action {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+/* Card Body */
+.card-body {
+    padding: 0;
+}
+
+/* ========================================
+   Notes List
+   ======================================== */
+.notes-list-container {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.note-item {
+    border-bottom: 1px solid #dddbda;
+}
+
+.note-item:last-child {
+    border-bottom: none;
+}
+
+.note-item-content {
+    padding: 0.75rem 1rem;
+}
+
+/* Note Title Link */
+.note-link {
+    font-size: 0.75rem;
+    color: #0070d2;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.note-link:hover {
+    text-decoration: underline;
+}
+
+/* Note Meta */
+.note-meta {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: #706e6b;
+}
+
+/* User Link */
+.user-link {
+    color: #0070d2;
+    text-decoration: none;
+}
+
+.user-link:hover {
+    text-decoration: underline;
+}
+
+/* Note Content Preview */
+.note-content {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: #000000;
+    line-height: 1.4;
+}
+
+/* Scrollbar Styling */
+.notes-list-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.notes-list-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.notes-list-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.notes-list-container::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+}
+
+/* ========================================
+   Modal Content Styling
+   ======================================== */
+.modal-note-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 500px;
+    flex: 1;
+}
+
+.modal-note-header {
+    margin-bottom: 1rem;
+    flex-shrink: 0;
+}
+
+/* Form Elements */
+.form-element {
+    margin-bottom: 0;
+}
+
+.form-element-spacing {
+    margin-bottom: 1rem;
+    flex-shrink: 0;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #3e3e3c;
+    margin-bottom: 0.25rem;
+}
+
+.form-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.25rem;
+}
+
+.character-count {
+    font-size: 0.7rem;
+    color: #706e6b;
+}
+
+.title-error {
+    color: #c23934;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+.form-control {
+    width: 100%;
+    height: 100%;
+}
+
+/* Title Input */
+.title-input {
+    font-size: 0.875rem;
+}
+
+/* Read-only Title (Edit Mode) */
+.title-readonly {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #080707;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #dddbda;
+}
+
+/* Rich Text Editor Wrapper */
+.rich-text-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.rich-text-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.rich-text-editor {
+    flex: 1;
+    min-height: 280px;
+    height: 280px;
+}
+
+/* Modal Footer */
+.modal-note-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    flex-shrink: 0;
+}
+
+.footer-left {
+    display: flex;
+    align-items: center;
+}
+
+.footer-right {
+    display: flex;
+    align-items: center;
+}
+
+.related-to-label {
+    font-size: 0.75rem;
+    color: #706e6b;
+    margin-right: 0.5rem;
+}
+
+.related-to-record {
+    display: inline-flex;
+    align-items: center;
+}
+
+.related-to-icon {
+    margin-right: 0.25rem;
+}
+
+.related-to-name {
+    color: #0070d2;
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.cancel-btn {
+    margin-right: 0.5rem;
+}
