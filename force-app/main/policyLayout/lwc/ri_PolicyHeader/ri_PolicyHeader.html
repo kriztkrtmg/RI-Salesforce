@@ -407,6 +407,15 @@
     </div>
 
     <!-- ========== MODALS ========== -->
+    <!-- Send Outreach / Send Intake Form Modal -->
+    <c-ri-send-outreach-modal
+        policy-id={recordId}
+        account-id={accountId}
+        is-open={isSendOutreachModalOpen}
+        onclose={handleCloseSendOutreachModal}
+        onsuccess={handleCloseSendOutreachModal}>
+    </c-ri-send-outreach-modal>
+
     <!-- Call Modal -->
     <c-popup-modal is-open={isCallModalOpen} onclosemodal={handleCloseCallModal} size="medium">
         <div class="slds-p-around_medium">

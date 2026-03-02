@@ -1,0 +1,106 @@
+<template>
+    <template lwc:if={isOpen}>
+        <section class="send-outreach-modal-overlay" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="send-outreach-title" onclick={handleOverlayClick}>
+            <div class="send-outreach-modal-container" onclick={handleContainerClick}>
+                <div class="send-outreach-content">
+                    <div class="send-outreach-close-row">
+                        <button type="button" class="send-outreach-close-btn" onclick={handleClose} aria-label="Close">
+                            <lightning-icon icon-name="utility:close" alternative-text="Close" size="x-small"></lightning-icon>
+                        </button>
+                    </div>
+                    <div class="send-outreach-card">
+                        <header class="send-outreach-header">
+                            <h2 id="send-outreach-title" class="send-outreach-title">Send Intake Form</h2>
+                        </header>
+                        <div class="send-outreach-body">
+                            <template lwc:if={isLoading}>
+                                <div class="send-outreach-loading">
+                                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <div class="send-outreach-form">
+                                    <!-- Policy / Coverage Type -->
+                                    <div class="send-outreach-field">
+                                        <label class="send-outreach-label">
+                                            <span class="send-outreach-required">*</span>
+                                            <span>Policy / Coverage Type</span>
+                                        </label>
+                                        <lightning-combobox
+                                            name="coverageType"
+                                            value={selectedCoverageType}
+                                            options={coverageTypeOptions}
+                                            onchange={handleCoverageTypeChange}
+                                            class="send-outreach-combobox"
+                                            required>
+                                        </lightning-combobox>
+                                    </div>
+
+                                    <!-- Insurance Type - Dueling Picklist -->
+                                    <div class="send-outreach-field">
+                                        <label class="send-outreach-label send-outreach-label-lob">
+                                            <span class="send-outreach-required">*</span>
+                                            <span>Insurance Type</span>
+                                            <lightning-icon icon-name="utility:info" size="xx-small" class="send-outreach-info-icon" alternative-text="Info"></lightning-icon>
+                                        </label>
+                                        <div class="send-outreach-dueling-row">
+                                            <div class="send-outreach-listbox-wrap">
+                                                <label class="send-outreach-sublabel">Available Lob's</label>
+                                                <select class="send-outreach-listbox available-lobs-list" multiple size="5">
+                                                    <template for:each={displayAvailableLobs} for:item="opt">
+                                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                    </template>
+                                                </select>
+                                            </div>
+                                            <div class="send-outreach-transfer-btns">
+                                                <button type="button" class="send-outreach-transfer-btn" onclick={handleAddLobs} aria-label="Add selected">
+                                                    <lightning-icon icon-name="utility:right" size="x-small"></lightning-icon>
+                                                </button>
+                                                <button type="button" class="send-outreach-transfer-btn" onclick={handleRemoveLobs} aria-label="Remove selected">
+                                                    <lightning-icon icon-name="utility:left" size="x-small"></lightning-icon>
+                                                </button>
+                                            </div>
+                                            <div class="send-outreach-listbox-wrap">
+                                                <label class="send-outreach-sublabel">Selected Lob's</label>
+                                                <select class="send-outreach-listbox selected-lobs-list" multiple size="5">
+                                                    <template for:each={displaySelectedLobs} for:item="opt">
+                                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                    </template>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Select Contact -->
+                                    <div class="send-outreach-field">
+                                        <label class="send-outreach-label">
+                                            <span class="send-outreach-required">*</span>
+                                            <span>Select Contact</span>
+                                        </label>
+                                        <lightning-combobox
+                                            name="contact"
+                                            value={selectedContactId}
+                                            options={contactOptions}
+                                            onchange={handleContactChange}
+                                            class="send-outreach-combobox"
+                                            required>
+                                        </lightning-combobox>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                        <footer class="send-outreach-footer">
+                            <div class="send-outreach-footer-actions">
+                                <button type="button" class="send-outreach-btn send-outreach-btn-cancel" onclick={handleClose}>Cancel</button>
+                                <button type="button" class="send-outreach-btn send-outreach-btn-primary" onclick={handleSend} disabled={sendDisabled}>
+                                    <template lwc:if={isSaving}>Sending...</template>
+                                    <template lwc:else>Send Intake Form</template>
+                                </button>
+                            </div>
+                        </footer>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+</template>

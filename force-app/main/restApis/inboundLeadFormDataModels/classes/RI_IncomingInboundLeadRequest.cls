@@ -73,6 +73,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
     private String objectName;
     private Id policyId;
 
+    /** Map of factTransactionId -> opportunityId (policy Id) for response when processing opportunities. */
+    public Map<String, String> factTransactionOpportunityIds = new Map<String, String>();
+
     public class NaicsCodeInfo {
         public String code, description, title;
     }
@@ -130,6 +133,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
         if (null == account) {
             throw new InboundLeadRequestException(ACCOUNT_MISSING_MESSAGE);
         }
+
+        factTransactionOpportunityIds = new Map<String, String>();
 
         if (flowType == 'AGENT_ACQUISITION') {
             account = RI_AgentAcquisitionMapper.mapAgentAcquisitionForm(account, this);
@@ -394,6 +399,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
                     account.Type = 'Prospect';
                     account.Has_Assets__c = true;
                     policyId = mapAndSavePolicy(account, opportunityDetail);
+                    if (String.isNotBlank(opportunityDetail.factTransactionId) && policyId != null) {
+                        factTransactionOpportunityIds.put(
+                            opportunityDetail.factTransactionId,
+                            String.valueOf(policyId)
+                        );
+                    }
                     switch on (opportunityDetail.productType) {
                         when 'AUTO' {
                             if (
@@ -585,9 +596,36 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
     private Id mapAndSavePolicy(Account account, RI_OpportunityDetail opportunityDetail) {
         try {
-            VRNA__Policy__c policy = new VRNA__Policy__c(
-                RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType)
-            );
+            VRNA__Policy__c policy;
+            Boolean isUpdate = false;
+
+            if (String.isNotBlank(opportunityDetail.opportunityId)) {
+                List<VRNA__Policy__c> existing = [
+                    SELECT Id, VRNA__Account__c
+                    FROM VRNA__Policy__c
+                    WHERE Id = :opportunityDetail.opportunityId
+                    LIMIT 1
+                ];
+                if (existing.isEmpty()) {
+                    throw new InboundLeadRequestException(
+                        'Policy not found for opportunityId: ' + opportunityDetail.opportunityId
+                    );
+                }
+                policy = existing[0];
+                if (policy.VRNA__Account__c != account.Id) {
+                    throw new InboundLeadRequestException('Policy does not belong to the lead account');
+                }
+                isUpdate = true;
+            } else if (objectName == 'VRNA__Policy__c') {
+                policy = new VRNA__Policy__c(Id = leadId);
+                isUpdate = true;
+            } else {
+                policy = new VRNA__Policy__c(RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType));
+            }
+
+            if (!isUpdate) {
+                policy.RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType);
+            }
             policy.VRNA__Policy_Type__c = RI_LOBHelper.getLOB(opportunityDetail.productType);
             if (!String.isBlank(opportunityDetail.effectiveDate)) {
                 policy.VRNA__Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(
@@ -600,7 +638,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
                         opportunityDetail.effectiveDate
                     )
                     .addDays(365);
-            } else {
+            } else if (!isUpdate) {
                 policy.VRNA__Effective_Date__c = Date.today();
                 policy.VRNA__Expiration_Date__c = Date.today().addDays(365);
             }
@@ -635,14 +673,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
             policy.OwnerId = account.OwnerId;
             policy.Is_Lead_Bank__c = this.forLeadBankIdentifier != null ? this.forLeadBankIdentifier : false;
 
-            switch on objectName {
-                when 'Account' {
-                    insert policy;
-                }
-                when 'VRNA__Policy__c' {
-                    policy.Id = leadId;
-                    update policy;
-                }
+            if (isUpdate) {
+                update policy;
+            } else {
+                insert policy;
             }
             return policy.Id;
         } catch (Exception ex) {

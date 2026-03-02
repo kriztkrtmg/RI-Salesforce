@@ -187,6 +187,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isEsignModalOpen = false;
     isWaiverModalOpen = false;
     isMortgageEmailModalOpen = false;
+    isSendOutreachModalOpen = false;
 
     changeRequestRecordTypeIds = { pl: null, cl: null };
 
@@ -1518,14 +1519,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // -------------------- Prospective Button Handlers --------------------
     handleSendIntakeForm() {
-        if (this.accountId) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__webPage',
-                attributes: {
-                    url: `/lightning/action/quick/Account.Send_Outreach?objectApiName=Account&context=RECORD_DETAIL&recordId=${this.accountId}`
-                }
-            });
-        }
+        this.isSendOutreachModalOpen = true;
+    }
+
+    handleCloseSendOutreachModal() {
+        this.isSendOutreachModalOpen = false;
     }
 
     handleWon() {

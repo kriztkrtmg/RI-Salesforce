@@ -78,13 +78,22 @@ public with sharing class RI_OutreachFormService {
     }
 
     /**
-     * @description Creates a new outreach record for a policy
-     * @param productType The product type for the outreach
-     * @param insuranceType The insurance type for the outreach
-     * @param policyId The ID of the policy to create outreach for
+     * @description Creates a new outreach record for a policy (uses primary/first account contact).
      */
     @AuraEnabled
     public static void createOutreach(String productType, String insuranceType, Id policyId) {
+        createOutreachWithContact(productType, insuranceType, policyId, null);
+    }
+
+    /**
+     * @description Creates a new outreach record for a policy with optional contact
+     * @param productType The product type for the outreach (semicolon-separated for multiple, e.g. HOME;AUTO)
+     * @param insuranceType The insurance type for the outreach
+     * @param policyId The ID of the policy to create outreach for
+     * @param contactId Optional contact ID; when null, first account contact is used
+     */
+    @AuraEnabled
+    public static void createOutreachWithContact(String productType, String insuranceType, Id policyId, Id contactId) {
         VRNA__Policy__c policy;
         List<Contact> accountContacts = new List<Contact>();
 
@@ -100,13 +109,15 @@ public with sharing class RI_OutreachFormService {
             WHERE Id = :policyId
             LIMIT 1
         ];
-        accountContacts = [
-            SELECT Id, Email
-            FROM Contact
-            WHERE AccountId = :policy.VRNA__Account__c
-            ORDER BY CreatedDate DESC
-            LIMIT 1
-        ];
+        if (contactId == null) {
+            accountContacts = [
+                SELECT Id, Email
+                FROM Contact
+                WHERE AccountId = :policy.VRNA__Account__c
+                ORDER BY IsPrimaryContact__c DESC NULLS LAST, CreatedDate DESC
+                LIMIT 1
+            ];
+        }
 
         // Create the Outreach record regardless of email matching
         Outreach__c newOutreach = new Outreach__c();
@@ -123,8 +134,9 @@ public with sharing class RI_OutreachFormService {
             newOutreach.OwnerId = policy.VRNA__Primary_Producer__c;
         }
 
-        // If there are contacts, associate the first one
-        if (!accountContacts.isEmpty()) {
+        if (contactId != null) {
+            newOutreach.Contact__c = contactId;
+        } else if (!accountContacts.isEmpty()) {
             newOutreach.Contact__c = accountContacts[0].Id;
         }
 

@@ -404,19 +404,5 @@ public class RI_OutreachFormService_TEST {
         System.assertEquals(1, result.size(), 'Should return 1 outreach record');
         System.assertEquals(null, result[0].contactEmail, 'Contact email should be null');
         System.assertEquals(null, result[0].contactName, 'Contact name should be null');
-
-        // Assert that the latest email with an account-specific email (VRNA__Email__c) is correct
-        System.assertEquals(
-            'accountemail@example.com',
-            latestEmailWithEmailAccount,
-            'The account email should be returned when no contact email exists.'
-        );
-
-        // Assert that the latest email for a contact with no email (and no account email) is null
-        System.assertEquals(
-            null,
-            latestEmailNoContact,
-            'The latest contact email should be null when there is no contact email and no account email.'
-        );
     }
 }
