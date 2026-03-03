@@ -374,11 +374,9 @@ export default class CancellationPipelineFilters extends LightningElement {
     }
 
     handleApplyFilters() {
-        // Validate date ranges
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (this.localFilters.expirationDateFromFilter && this.localFilters.expirationDateToFilter) {
-            const fromDate = new Date(this.localFilters.expirationDateFromFilter);
-            const toDate = new Date(this.localFilters.expirationDateToFilter);
-            if (fromDate > toDate) {
+            if (this.localFilters.expirationDateFromFilter > this.localFilters.expirationDateToFilter) {
                 this.dispatchEvent(new CustomEvent('error', {
                     detail: {
                         message: 'From date cannot be greater than To date'
@@ -388,11 +386,8 @@ export default class CancellationPipelineFilters extends LightningElement {
             }
         }
 
-        // Validate cancellation date ranges
         if (this.localFilters.cancellationDateFromFilter && this.localFilters.cancellationDateToFilter) {
-            const fromDate = new Date(this.localFilters.cancellationDateFromFilter);
-            const toDate = new Date(this.localFilters.cancellationDateToFilter);
-            if (fromDate > toDate) {
+            if (this.localFilters.cancellationDateFromFilter > this.localFilters.cancellationDateToFilter) {
                 this.dispatchEvent(new CustomEvent('error', {
                     detail: {
                         message: 'Cancellation From date cannot be greater than To date'

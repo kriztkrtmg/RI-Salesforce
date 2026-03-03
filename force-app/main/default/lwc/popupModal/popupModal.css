@@ -160,6 +160,15 @@
 }
 
 
+/* Allow dropdowns/datepickers to overflow the modal boundary */
+.modal-container.overflow-visible {
+    overflow: visible;
+}
+
+.modal-container.overflow-visible .modal-content {
+    overflow: visible;
+}
+
 .modal-container.closing {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.8);

@@ -493,9 +493,10 @@ public with sharing class RI_RenewalPipelineQueryService {
             staticPendingQueryBuilder.addAllFilters(params);
         }
 
-        // Build OR condition: (superseded by is null) OR (superseded by status is in pending statuses)
+        // Build OR condition: (superseded by is null) OR (superseded by is CCV) OR (superseded by status is in pending statuses)
         List<String> pendingConditions = new List<String>();
         pendingConditions.add('VRNA__Superseded_By__c = null');
+        pendingConditions.add('VRNA__Superseded_By__r.CCV_Policy__c = true');
 
         if (pendingStatuses != null && !pendingStatuses.isEmpty()) {
             List<String> quotedPendingStatuses = new List<String>();

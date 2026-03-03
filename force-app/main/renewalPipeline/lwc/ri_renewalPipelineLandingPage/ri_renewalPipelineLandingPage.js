@@ -731,10 +731,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 			// Renewal Status: Check if superseded policy exists AND is not a CCV
 			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-			const hasValidSupersededPolicy = !!(policy?.VRNA__Superseded_By__c) && !isCCV;
-			const displayStatus = hasValidSupersededPolicy 
+			const hasSupersededId = !!(policy?.VRNA__Superseded_By__c);
+			const hasValidSupersededPolicy = hasSupersededId && !isCCV;
+			const displayStatus = hasValidSupersededPolicy
 				? policy?.VRNA__Superseded_By__r?.VRNA__Status__c
-				: 'No Renewal Shell';
+				: (hasSupersededId && isCCV ? 'CCV Renewal Shell' : 'No Renewal Shell');
 			
 			// Date: Superseding Effective Date (VRNA__Superseded_By__r.VRNA__Effective_Date__c) with "Effective In" logic
 			const effectiveDate = hasValidSupersededPolicy 
