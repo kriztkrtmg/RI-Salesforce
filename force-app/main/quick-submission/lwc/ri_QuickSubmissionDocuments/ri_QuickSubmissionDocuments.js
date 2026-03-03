@@ -121,11 +121,12 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
         this.handleSaveAndContinue();
     }
 
-    // Show consent when Agency AND (non-Annual OR Annual with billing record)
+    // Check if binding consent is required (Agency + Annual billing + billing record exists)
+    // Consent popup only makes sense when billing is already created
+    // If billing doesn't exist, policy goes to Pending status with a warning message
     get requiresBindingConsent() {
-        const isAgency = this.policy?.VRNA__Billing_Type__c === 'Agency';
-        const isAnnual = this.policy?.VRNA__Billing_Frequency__c === 'Annual';
-        return isAgency && (!isAnnual || this.hasBillingRecord);
+        return this.hasBillingRecord && 
+               this.policy?.VRNA__Billing_Type__c === 'Agency';
     }
     
     async handleSaveAndContinue() {
