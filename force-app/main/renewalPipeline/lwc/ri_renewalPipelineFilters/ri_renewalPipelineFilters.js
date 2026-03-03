@@ -368,11 +368,9 @@ export default class RiRenewalPipelineFilters extends LightningElement {
     }
 
     handleApplyFilters() {
-        // Validate date ranges
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (this.localFilters.expirationDateFromFilter && this.localFilters.expirationDateToFilter) {
-            const fromDate = new Date(this.localFilters.expirationDateFromFilter);
-            const toDate = new Date(this.localFilters.expirationDateToFilter);
-            if (fromDate > toDate) {
+            if (this.localFilters.expirationDateFromFilter > this.localFilters.expirationDateToFilter) {
                 this.dispatchEvent(new CustomEvent('error', {
                     detail: {
                         message: 'From date cannot be greater than To date'
@@ -382,11 +380,8 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             }
         }
 
-        // Validate follow up date ranges
         if (this.localFilters.followUpDateFromFilter && this.localFilters.followUpDateToFilter) {
-            const fromDate = new Date(this.localFilters.followUpDateFromFilter);
-            const toDate = new Date(this.localFilters.followUpDateToFilter);
-            if (fromDate > toDate) {
+            if (this.localFilters.followUpDateFromFilter > this.localFilters.followUpDateToFilter) {
                 this.dispatchEvent(new CustomEvent('error', {
                     detail: {
                         message: 'From date cannot be greater than To date'

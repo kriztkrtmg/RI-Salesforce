@@ -40,9 +40,10 @@ public class RI_RenewalPipelineQueryFilters {
         }
 
         Boolean hasNoRenewalShell = stageFilters.contains('No Renewal Shell');
+        Boolean hasCCVRenewalShell = stageFilters.contains('CCV Renewal Shell');
         List<String> otherStages = new List<String>();
         for (String stage : stageFilters) {
-            if (stage != 'No Renewal Shell') {
+            if (stage != 'No Renewal Shell' && stage != 'CCV Renewal Shell') {
                 otherStages.add(stage);
             }
         }
@@ -52,6 +53,11 @@ public class RI_RenewalPipelineQueryFilters {
         // Handle "No Renewal Shell" - policies without Superseding Policy
         if (hasNoRenewalShell) {
             orConditions.add('VRNA__Superseded_By__c = null');
+        }
+
+        // Handle "CCV Renewal Shell" - policies with a CCV Superseding Policy
+        if (hasCCVRenewalShell) {
+            orConditions.add('(VRNA__Superseded_By__c != null AND VRNA__Superseded_By__r.CCV_Policy__c = true)');
         }
 
         // Handle other stages - filter on Superseding Policy
