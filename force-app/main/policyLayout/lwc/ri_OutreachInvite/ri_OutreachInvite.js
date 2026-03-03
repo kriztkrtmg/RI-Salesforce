@@ -34,7 +34,10 @@ export default class RiOutreachInvite extends LightningElement {
         if (data) {
             this.outreaches = Array.isArray(data) ? data : [];
             if (this.outreaches.length > 0 && this.recordId) {
-                this.loadProgress();
+                const status = (this.outreaches[0].status || '').toUpperCase();
+                if (status !== 'COMPLETED') {
+                    this.loadProgress();
+                }
             }
         } else if (error) {
             console.error('Error fetching outreaches:', error);
@@ -60,12 +63,15 @@ export default class RiOutreachInvite extends LightningElement {
     get outreachCards() {
         if (!this.outreaches.length) return [];
         const o = this.outreaches[0];
-        const pct = this.progress != null && this.progress.completionPercentage != null
-            ? Math.round(Number(this.progress.completionPercentage))
-            : 0;
-        const progressBarStyle = `width: ${Math.min(100, Math.max(0, pct))}%;`;
         const status = (o.status || 'Created').trim();
-        const statusLabel = status === 'SENT' ? 'Sent' : status === 'Created' ? 'Created' : status;
+        const statusUpper = status.toUpperCase();
+        const pct = statusUpper === 'COMPLETED'
+            ? 100
+            : (this.progress != null && this.progress.completionPercentage != null
+                ? Math.round(Number(this.progress.completionPercentage))
+                : 0);
+        const progressBarStyle = `width: ${Math.min(100, Math.max(0, pct))}%;`;
+        const statusLabel = statusUpper === 'SENT' ? 'Sent' : statusUpper === 'CREATED' ? 'Created' : status;
         const productType = (o.productType || '').trim();
         const productTypeBadges = productType ? productType.split(';').map((s) => s.trim()).filter(Boolean) : [];
         return [{
@@ -74,7 +80,7 @@ export default class RiOutreachInvite extends LightningElement {
             statusLabel,
             productTypeBadges,
             sentDateLabel: this.formatSentDate(o.createdDate),
-            openedLabel: status === 'SENT' ? 'Not Opened Yet' : 'Opened',
+            openedLabel: statusUpper === 'SENT' ? 'Not Opened Yet' : 'Opened',
             lastRemindedLabel: '1 day ago',
             currentStepLabel: 'Contact Info',
             percentageComplete: pct,
