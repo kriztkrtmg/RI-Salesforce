@@ -407,14 +407,16 @@
     </div>
 
     <!-- ========== MODALS ========== -->
-    <!-- Send Outreach / Send Intake Form Modal -->
-    <c-ri_send-outreach-modal
-        policy-id={recordId}
-        account-id={accountId}
-        is-open={isSendOutreachModalOpen}
-        onclose={handleCloseSendOutreachModal}
-        onsuccess={handleCloseSendOutreachModal}>
-    </c-ri_send-outreach-modal>
+    <!-- Send Outreach / Send Intake Form Modal (lazy-rendered to avoid flexipage render issues) -->
+    <template lwc:if={isSendOutreachModalOpen}>
+        <c-ri_-send-outreach-modal
+            policy-id={recordId}
+            account-id={accountId}
+            is-open={isSendOutreachModalOpen}
+            onclose={handleCloseSendOutreachModal}
+            onsuccess={handleCloseSendOutreachModal}>
+        </c-ri_-send-outreach-modal>
+    </template>
 
     <!-- Call Modal -->
     <c-popup-modal is-open={isCallModalOpen} onclosemodal={handleCloseCallModal} size="medium">

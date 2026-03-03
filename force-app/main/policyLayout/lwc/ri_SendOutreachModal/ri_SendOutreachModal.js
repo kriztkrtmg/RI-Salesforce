@@ -1,8 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import getAvailableLobsForDepartment from '@salesforce/apex/RI_SendOutreachController.getAvailableLobsForDepartment';
-import getLobCodeFromPolicyType from '@salesforce/apex/RI_SendOutreachController.getLobCodeFromPolicyType';
 import getContactsOnAccount from '@salesforce/apex/RI_LinkedContactsController.getContactsOnAccount';
 import createOutreachWithContact from '@salesforce/apex/RI_OutreachFormService.createOutreachWithContact';
 
@@ -12,11 +11,37 @@ import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_T
 
 const POLICY_FIELDS = [ACCOUNT_FIELD, DEPARTMENT_FIELD, POLICY_TYPE_FIELD];
 
-const COVERAGE_TYPE_OPTIONS = [
-    { value: 'Personal', label: 'Personal' },
-    { value: 'Commercial', label: 'Commercial' },
-    { value: 'Trucking', label: 'Trucking' }
-];
+const OUTREACH_OBJECT = 'Outreach__c';
+const OUTREACH_INSURANCE_TYPE_FIELD = 'Outreach__c.Insurance_Type__c';
+const OUTREACH_PRODUCT_TYPE_FIELD = 'Outreach__c.Product_Type__c';
+
+/** Which Product_Type__c values are valid per Insurance_Type__c (matches Outreach__c dependent picklist). */
+const DEPENDENT_LOBS_BY_COVERAGE = {
+    Personal: ['HOME', 'AUTO'],
+    Trucking: ['TRUCKING']
+};
+
+/** Policy type (label) → Outreach Product_Type__c value; aligned with ri_OutreachInvite and RI_LOBHelper. */
+const POLICY_TYPE_TO_PRODUCT_TYPE = {
+    'Homeowners': 'HOME',
+    'Personal Auto': 'AUTO',
+    'Flood': 'FLOOD',
+    'Wind Policies': 'WIND',
+    'Personal Umbrella': 'UMBRELLA',
+    'Motorcycle': 'MOTORCYCLE',
+    'Renters': 'RENTER',
+    'Pet Insurance': 'PET',
+    'Condominium': 'CONDO',
+    'Truckers': 'TRUCKING',
+    'Business Owners': 'BUSINESS_OWNERS_POLICY',
+    'General Liability': 'GENERAL_LIABILITY',
+    'Commercial Property': 'PROPERTY',
+    'Errors And Omissions': 'ERRORS_AND_OMISSIONS',
+    "Worker's Compensation": 'WORKERS_COMPENSATION',
+    'Commercial Cyber And Privacy Liability': 'CYBER_LIABILITY',
+    'Commercial Umbrella': 'COMMERCIAL_UMBRELLA',
+    'Business Automobile': 'COMMERCIAL_AUTO'
+};
 
 export default class RiSendOutreachModal extends LightningElement {
     @api policyId;
@@ -27,17 +52,70 @@ export default class RiSendOutreachModal extends LightningElement {
     department;
     policyType;
     contacts = [];
-    availableLobs = [];
+    allOutreachLobs = [];
     selectedLobValues = [];
-    coverageTypeOptions = COVERAGE_TYPE_OPTIONS;
+    coverageTypeOptions = [];
     selectedCoverageType = '';
     selectedContactId = '';
     contactOptions = [];
-    availableLobOptions = [];
-    selectedLobOptions = [];
+    outreachDefaultRecordTypeId;
     isLoading = true;
     isSaving = false;
     _lobCodeFromPolicyType = null;
+
+    @wire(getObjectInfo, { objectApiName: OUTREACH_OBJECT })
+    wiredOutreachObjectInfo({ error, data }) {
+        if (data && data.defaultRecordTypeId) {
+            this.outreachDefaultRecordTypeId = data.defaultRecordTypeId;
+        } else if (error) {
+            this.outreachDefaultRecordTypeId = undefined;
+        }
+    }
+
+    @wire(getPicklistValues, {
+        recordTypeId: '$outreachDefaultRecordTypeId',
+        fieldApiName: OUTREACH_INSURANCE_TYPE_FIELD
+    })
+    wiredCoverageTypeOptions({ error, data }) {
+        if (data && data.values) {
+            this.coverageTypeOptions = data.values.map((item) => ({
+                label: item.label,
+                value: item.value
+            }));
+            if (this.policyRecord && this.department != null) {
+                const valid = this.coverageTypeOptions.some((opt) => opt.value === this.department);
+                if (!valid && this.coverageTypeOptions.length) {
+                    this.selectedCoverageType = this.coverageTypeOptions[0].value;
+                }
+            }
+        } else if (error) {
+            this.coverageTypeOptions = [];
+        }
+    }
+
+    @wire(getPicklistValues, {
+        recordTypeId: '$outreachDefaultRecordTypeId',
+        fieldApiName: OUTREACH_PRODUCT_TYPE_FIELD
+    })
+    wiredProductTypeOptions({ error, data }) {
+        if (data && data.values) {
+            this.allOutreachLobs = data.values.map((item) => ({
+                label: item.label,
+                value: item.value
+            }));
+        } else if (error) {
+            this.allOutreachLobs = [];
+        }
+    }
+
+    get availableLobs() {
+        const coverage = this.selectedCoverageType;
+        const allowed = DEPENDENT_LOBS_BY_COVERAGE[coverage];
+        if (!allowed || !this.allOutreachLobs.length) {
+            return [];
+        }
+        return this.allOutreachLobs.filter((opt) => allowed.includes(opt.value));
+    }
 
     @wire(getRecord, { recordId: '$policyId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
@@ -47,13 +125,11 @@ export default class RiSendOutreachModal extends LightningElement {
             this.department = getFieldValue(data, DEPARTMENT_FIELD) || 'Personal';
             this.policyType = getFieldValue(data, POLICY_TYPE_FIELD) || '';
             this.selectedCoverageType = this.department;
-            this.loadLobsForDepartment(this.department);
             this.prefillSelectedLobFromPolicyType();
         }
         if (error) {
             this.department = 'Personal';
             this.selectedCoverageType = 'Personal';
-            this.loadLobsForDepartment('Personal');
         }
         this.isLoading = false;
     }
@@ -75,28 +151,14 @@ export default class RiSendOutreachModal extends LightningElement {
         }
     }
 
-    loadLobsForDepartment(department) {
-        if (!department) return;
-        getAvailableLobsForDepartment({ department })
-            .then(result => {
-                this.availableLobs = result || [];
-            })
-            .catch(err => {
-                console.error('Error loading LOBs:', err);
-                this.availableLobs = [];
-            });
-    }
-
     prefillSelectedLobFromPolicyType() {
         if (!this.policyType) return;
-        getLobCodeFromPolicyType({ policyType: this.policyType })
-            .then(code => {
-                this._lobCodeFromPolicyType = code;
-                if (code && !this.selectedLobValues.includes(code)) {
-                    this.selectedLobValues = [code];
-                }
-            })
-            .catch(() => {});
+        const code = POLICY_TYPE_TO_PRODUCT_TYPE[this.policyType] || 'HOME';
+        this._lobCodeFromPolicyType = code;
+        const allowed = DEPENDENT_LOBS_BY_COVERAGE[this.selectedCoverageType];
+        if (code && allowed && allowed.includes(code) && !this.selectedLobValues.includes(code)) {
+            this.selectedLobValues = [code];
+        }
     }
 
     get displayAvailableLobs() {
@@ -113,10 +175,12 @@ export default class RiSendOutreachModal extends LightningElement {
 
     handleCoverageTypeChange(event) {
         this.selectedCoverageType = event.detail.value;
-        this.loadLobsForDepartment(this.selectedCoverageType);
         this.selectedLobValues = [];
         if (this._lobCodeFromPolicyType && this.selectedCoverageType === this.department) {
-            this.selectedLobValues = [this._lobCodeFromPolicyType];
+            const allowed = DEPENDENT_LOBS_BY_COVERAGE[this.selectedCoverageType];
+            if (allowed && allowed.includes(this._lobCodeFromPolicyType)) {
+                this.selectedLobValues = [this._lobCodeFromPolicyType];
+            }
         }
     }
 
