@@ -1,65 +1,83 @@
 <template>
-        <!-- Header with Icon -->
-        <div class="outreach-header">
-            <lightning-icon icon-name="utility:send" size="x-small" class="outreach-icon"></lightning-icon>
-            <h3 class="outreach-title">Invite user to intake form</h3>
+    <!-- No outreaches: show send CTA only -->
+    <template lwc:if={showSendOnly}>
+        <div class="send-intake send-intake-single">
+            <div class="send-intake-actions">
+                <button type="button" class="send-intake-btn-outline" onclick={handleSendNewOutreach} disabled={isLoading}>
+                    <template lwc:if={isLoading}>Sending...</template>
+                    <template lwc:else>Send Outreach</template>
+                </button>
+            </div>
         </div>
+    </template>
 
-        <!-- Description -->
-        <div class="outreach-description">
-            Invite customer to review, collaborate and provide self-servicing options for your customer.
-        </div>
+    <!-- One card per outreach (Intake Form design) -->
+    <template lwc:if={hasOutreaches}>
+        <template for:each={outreachCards} for:item="card">
+            <div key={card.id} class="send-intake">
+                <div class="send-intake-frame">
+                    <!-- Header: Intake Form + status badge + product type badges -->
+                    <div class="send-intake-header-row">
+                        <div class="send-intake-title-wrap">
+                            <h3 class="send-intake-title">Intake Form</h3>
+                            <span class="send-intake-badge send-intake-badge-status" data-status={card.status}>{card.statusLabel}</span>
+                        </div>
+                        <div class="send-intake-badges">
+                            <template for:each={card.productTypeBadges} for:item="badge">
+                                <span key={badge} class="send-intake-badge send-intake-badge-light">{badge}</span>
+                            </template>
+                        </div>
+                    </div>
 
-        <!-- Divider Line -->
-        <div class="divider-line"></div>
+                    <!-- Status indicators: Sent on, Not Opened Yet, Last Reminded -->
+                    <div class="send-intake-status-row">
+                        <div class="send-intake-status-item">
+                            <lightning-icon icon-name="utility:send" size="x-small" class="send-intake-status-icon"></lightning-icon>
+                            <span class="send-intake-status-text">Sent on {card.sentDateLabel}</span>
+                        </div>
+                        <div class="send-intake-status-item">
+                            <lightning-icon icon-name="utility:preview" size="x-small" class="send-intake-status-icon"></lightning-icon>
+                            <span class="send-intake-status-text">{card.openedLabel}</span>
+                        </div>
+                        <div class="send-intake-status-item">
+                            <lightning-icon icon-name="utility:clock" size="x-small" class="send-intake-status-icon"></lightning-icon>
+                            <span class="send-intake-status-text">Last Reminded: {card.lastRemindedLabel}</span>
+                        </div>
+                    </div>
 
-        <!-- Content -->
-        <div class="outreach-content">
-            <!-- Outreach History -->
-            <template if:true={hasOutreaches}>
-                <div class="outreach-history">
-                    <h4 class="history-title">Invites</h4>
-                    <div class="outreach-list">
-                        <template for:each={outreaches} for:item="outreach">
-                            <div key={outreach.id} class="outreach-item">
-                                <div class="outreach-avatar">
-                                    <lightning-icon icon-name="utility:user" size="xx-small"></lightning-icon>
-                                </div>
-                                <div class="outreach-details">
-                                    <div class="outreach-info-row">
-                                        <div class="outreach-info-left">
-                                            <div class="outreach-contact">{outreach.contactEmail}</div>
-                                            <div class="outreach-date">Invited {outreach.formattedDate} | {outreach.status}</div>
-                                        </div>
-                                        <template if:true={outreach.outreachUrl}>
-                                            <div class="outreach-url-container">
-                                                <input 
-                                                    type="text" 
-                                                    class="outreach-url-input" 
-                                                    value={outreach.outreachUrl} 
-                                                    readonly
-                                                />
-                                                <template if:false={outreach.isCompleted}>
-                                                    <button class="copy-btn-small" onclick={handleCopyUrl} data-url={outreach.outreachUrl} title="Copy URL">
-                                                        <lightning-icon icon-name="utility:copy" size="xx-small"></lightning-icon>
-                                                        Copy
-                                                    </button>
-                                                </template>
-                                            </div>
-                                        </template>
-                                    </div>
-                                </div>
-                            </div>
-                        </template>
+                    <!-- Progress: current step + % + bar -->
+                    <div class="send-intake-progress-wrap">
+                        <div class="send-intake-progress-labels">
+                            <span class="send-intake-progress-step">Current step: {card.currentStepLabel}</span>
+                            <span class="send-intake-progress-pct">{card.percentageComplete}% Complete</span>
+                        </div>
+                        <div class="send-intake-progress-bar-track">
+                            <div class="send-intake-progress-bar-fill" style={card.progressBarStyle}></div>
+                        </div>
+                    </div>
+
+                    <!-- Actions: View All Activity, Fill Intake Form, Send Reminder -->
+                    <div class="send-intake-actions-row">
+                        <a href="#" class="send-intake-link" onclick={handleViewAllActivity}>View All Activity</a>
+                        <div class="send-intake-actions">
+                            <button type="button" class="send-intake-btn-outline" onclick={handleFillIntakeForm} data-url={card.outreachUrl}>
+                                Fill Intake Form
+                            </button>
+                            <button type="button" class="send-intake-btn-brand" onclick={handleSendReminder}>
+                                Send Reminder
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </template>
+            </div>
+        </template>
 
-            <!-- Send New Outreach Button -->
-            <button class="send-link-btn" onclick={handleSendNewOutreach} disabled={isLoading}>
-                <span class="btn-text">{buttonText}</span>
-                <lightning-icon icon-name="utility:forward" size="xx-small" class="btn-icon"></lightning-icon>
+        <!-- Send another (link again) -->
+        <div class="send-intake send-intake-single">
+            <button type="button" class="send-intake-btn-outline" onclick={handleSendNewOutreach} disabled={isLoading}>
+                <template lwc:if={isLoading}>Sending...</template>
+                <template lwc:else>Send Link Again</template>
             </button>
         </div>
+    </template>
 </template>
-

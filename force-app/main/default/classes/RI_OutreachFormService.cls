@@ -197,6 +197,8 @@ public with sharing class RI_OutreachFormService {
         public DateTime createdDate;
         @AuraEnabled
         public String status;
+        @AuraEnabled
+        public String productType;
     }
 
     /**
@@ -217,9 +219,21 @@ public with sharing class RI_OutreachFormService {
             ];
 
             List<Outreach__c> outreaches = [
-                SELECT Id, Name, Outreach_URL__c, Contact__r.Name, Contact__r.Email, CreatedDate, Status__c
+                SELECT
+                    Id,
+                    Name,
+                    Outreach_URL__c,
+                    Contact__r.Name,
+                    Contact__r.Email,
+                    CreatedDate,
+                    Status__c,
+                    Product_Type__c
                 FROM Outreach__c
-                WHERE Account__c = :policy.VRNA__Account__c AND FlowType__c = 'OUTREACH' AND IsRemoved__c = FALSE
+                WHERE
+                    (Policy__c = :policyId
+                    OR Account__c = :policy.VRNA__Account__c)
+                    AND FlowType__c = 'OUTREACH'
+                    AND IsRemoved__c = FALSE
                 ORDER BY CreatedDate DESC
             ];
 
@@ -232,6 +246,7 @@ public with sharing class RI_OutreachFormService {
                 info.contactEmail = outreach.Contact__r?.Email;
                 info.createdDate = outreach.CreatedDate;
                 info.status = outreach.Status__c;
+                info.productType = outreach.Product_Type__c;
                 outreachList.add(info);
             }
         } catch (Exception e) {

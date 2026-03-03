@@ -1,331 +1,299 @@
-:host {
-    display: block;
-}
-
-.outreach-container {
+/* Send Intake - card container */
+.send-intake {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: flex-end;
     padding: 20px;
-    gap: 8px;
+    gap: 16px;
     width: 100%;
+    max-width: 796px;
+    min-height: 188px;
     background: #FFFFFF;
     border: 1px solid #E6E9F0;
     border-radius: 8px;
+    flex: none;
+    order: 0;
+    flex-grow: 0;
 }
 
-/* Header */
-.outreach-header {
+.send-intake-single {
+    min-height: auto;
+}
+
+.send-intake-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 12px;
+    width: 100%;
+}
+
+/* Header row: title + status badge + product badges */
+.send-intake-header-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0;
+    gap: 10px;
+    width: 100%;
+    min-height: 20px;
+}
+
+.send-intake-title-wrap {
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 0px;
-    gap: 6px;
-    width: 100%;
-    height: 24px;
+    padding: 0;
+    gap: 10px;
 }
 
-.outreach-icon {
-    --sds-c-icon-color-foreground-default: #000000;
-}
-
-.outreach-title {
-    width: 100%;
-    height: 17px;
+.send-intake-title {
+    width: auto;
+    height: 20px;
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 700;
     font-size: 16px;
-    line-height: 17px;
+    line-height: 20px;
+    display: flex;
+    align-items: center;
     color: #000000;
     margin: 0;
 }
 
-/* Description */
-.outreach-description {
-    width: 100%;
-    font-family: 'Archivo', Arial, sans-serif;
+/* Badge - status (Sent = pink) */
+.send-intake-badge {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 8px;
+    gap: 4px;
+    height: 20px;
+    border-radius: 4px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
     font-style: normal;
     font-weight: 400;
     font-size: 12px;
+    line-height: 17px;
+    flex: none;
+}
+
+.send-intake-badge-status[data-status="Sent"],
+.send-intake-badge-status[data-status="SENT"] {
+    background: #FDDDE3;
+    color: #B60554;
+}
+
+.send-intake-badge-status[data-status="Created"] {
+    background: #E6E9F0;
+    color: #5A5F70;
+}
+
+.send-intake-badge-status[data-status="ERROR"],
+.send-intake-badge-status[data-status="Error"] {
+    background: #FDDDE3;
+    color: #B60554;
+}
+
+/* Badge - light (product types) */
+.send-intake-badge-light {
+    box-sizing: border-box;
+    background: #FFFFFF;
+    border: 1px solid #C9C9C9;
+    color: #5C5C5C;
+}
+
+.send-intake-badges {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 8px;
+}
+
+/* Status row: Sent on, Not Opened, Last Reminded */
+.send-intake-status-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0;
+    gap: 16px;
+    width: 100%;
+    min-height: 16px;
+}
+
+.send-intake-status-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 4px;
+}
+
+.send-intake-status-icon {
+    --sds-c-icon-color-foreground-default: #747474;
+}
+
+.send-intake-status-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
     line-height: 16px;
     color: #5A5F70;
-    margin: 0;
-    padding: 0;
 }
 
-/* Divider Line */
-.divider-line {
-    width: 100%;
-    height: 1px;
-    background: #E6E9F0;
-    margin: 8px 0;
-}
-
-/* Content */
-.outreach-content {
+/* Progress section */
+.send-intake-progress-wrap {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    padding: 0px;
-    gap: 16px;
+    padding: 0;
+    gap: 8px;
     width: 100%;
 }
 
-
-/* Outreach History */
-.outreach-history {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.outreach-list {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    max-height: 300px;
-    overflow-y: auto;
-    padding-right: 4px;
-}
-
-.outreach-list::-webkit-scrollbar {
-    width: 6px;
-}
-
-.outreach-list::-webkit-scrollbar-track {
-    background: #F8F9FA;
-    border-radius: 3px;
-}
-
-.outreach-list::-webkit-scrollbar-thumb {
-    background: #E6E9F0;
-    border-radius: 3px;
-}
-
-.outreach-list::-webkit-scrollbar-thumb:hover {
-    background: #d5d9e0;
-}
-
-.history-title {
-    font-family: 'Archivo', Arial, sans-serif;
-    font-style: normal;
-    font-weight: 600;
-    font-size: 14px;
-    line-height: 16px;
-    color: #232A40;
-    margin: 0;
-}
-
-.outreach-item {
+.send-intake-progress-labels {
     display: flex;
     flex-direction: row;
+    justify-content: space-between;
     align-items: center;
-    padding: 12px;
-    gap: 12px;
-    background: #F8F9FA;
-    border: 1px solid #E6E9F0;
-    border-radius: 8px;
-}
-
-.outreach-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: #E6E9F0;
-    border-radius: 50%;
-}
-
-.outreach-details {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.outreach-info-row {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
     width: 100%;
+    min-height: 20px;
 }
 
-.outreach-info-left {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-}
-
-.outreach-contact {
-    font-family: 'Archivo', Arial, sans-serif;
-    font-style: normal;
-    font-weight: 600;
-    font-size: 13px;
-    line-height: 16px;
-    color: #232A40;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.outreach-date {
-    font-family: 'Archivo', Arial, sans-serif;
+.send-intake-progress-step {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
     font-style: normal;
     font-weight: 400;
-    font-size: 11px;
-    line-height: 14px;
-    color: #5A5F70;
-    white-space: nowrap;
+    font-size: 13px;
+    line-height: 18px;
+    color: #5C5C5C;
 }
 
-.outreach-url-container {
-    display: flex;
-    flex-direction: row;
-    gap: 6px;
-    align-items: center;
-    flex: 1;
-    min-width: 0;
+.send-intake-progress-pct {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: right;
+    color: #5C5C5C;
 }
 
-.outreach-url-input {
-    flex: 1;
-    min-width: 200px;
-    padding: 6px 10px;
-    background: #FFFFFF;
-    border: 1px solid #E6E9F0;
+/* Progress bar track + fill */
+.send-intake-progress-bar-track {
+    width: 100%;
+    height: 8px;
+    background: #E5E5E5;
     border-radius: 4px;
-    font-family: 'Archivo', Arial, sans-serif;
-    font-size: 11px;
-    color: #5A5F70;
-    white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
 }
 
-.copy-btn-small {
+.send-intake-progress-bar-fill {
+    height: 100%;
+    min-width: 0;
+    background: #232A40;
+    border-radius: 4px;
+    transition: width 0.2s ease;
+}
+
+/* Actions row */
+.send-intake-actions-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0;
+    gap: 8px;
+    width: 100%;
+    min-height: 32px;
+}
+
+.send-intake-link {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    color: #232A40;
+    text-decoration: none;
+}
+
+.send-intake-link:hover {
+    text-decoration: underline;
+}
+
+.send-intake-actions {
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 6px 12px;
-    gap: 4px;
-    background: #E6E9F0;
-    border: 1px solid #E6E9F0;
-    border-radius: 4px;
-    cursor: pointer;
-    font-family: 'Archivo', Arial, sans-serif;
-    font-weight: 600;
-    font-size: 11px;
-    color: #232A40;
-    transition: background-color 0.2s ease;
-    white-space: nowrap;
+    padding: 0;
+    gap: 8px;
 }
 
-.copy-btn-small:hover {
-    background: #d5d9e0;
-}
-
-
-/* Send Link Button */
-.send-link-btn {
+/* Outline button */
+.send-intake-btn-outline {
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    padding: 8px 20px;
+    padding: 6px 16px;
     gap: 8px;
-    width: 100%;
     height: 32px;
-    background: #E6E9F0;
-    border: 1px solid #E6E9F0;
-    border-radius: 8px;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #232A40;
     cursor: pointer;
-    transition: background-color 0.2s ease;
 }
 
-.send-link-btn:hover:not(:disabled) {
-    background: #d5d9e0;
+.send-intake-btn-outline:hover:not(:disabled) {
+    background: #F3F3F3;
 }
 
-.send-link-btn:disabled {
+.send-intake-btn-outline:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
-.btn-text {
-    font-family: 'Archivo', Arial, sans-serif;
-    font-style: normal;
-    font-weight: 600;
-    font-size: 14px;
-    line-height: 16px;
-    display: flex;
-    align-items: center;
-    color: #232A40;
-}
-
-.btn-icon {
-    --sds-c-icon-color-foreground-default: #232A40;
-}
-
-/* Modal Content */
-.modal-content-wrapper {
-    display: flex;
-    flex-direction: column;
-    padding: 1.5rem;
-    gap: 1rem;
-}
-
-.form-field {
-    width: 100%;
-}
-
-.modal-actions {
+/* Brand button */
+.send-intake-btn-brand {
     display: flex;
     flex-direction: row;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 1rem;
-}
-
-.cancel-btn,
-.submit-btn {
-    padding: 8px 20px;
-    border-radius: 6px;
-    font-family: 'Archivo', Arial, sans-serif;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.cancel-btn {
-    background: #FFFFFF;
-    border: 1px solid #E6E9F0;
-    color: #232A40;
-}
-
-.cancel-btn:hover {
-    background: #F8F9FA;
-}
-
-.submit-btn {
+    justify-content: center;
+    align-items: center;
+    padding: 6px 16px;
+    gap: 8px;
+    height: 32px;
     background: #232A40;
-    border: 1px solid #232A40;
+    border: none;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
     color: #FFFFFF;
+    cursor: pointer;
 }
 
-.submit-btn:hover:not(:disabled) {
-    background: #1a1f30;
+.send-intake-btn-brand:hover:not(:disabled) {
+    background: #1a2030;
 }
 
-.submit-btn:disabled {
+.send-intake-btn-brand:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
-

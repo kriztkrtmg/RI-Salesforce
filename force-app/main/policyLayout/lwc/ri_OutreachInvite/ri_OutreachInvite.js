@@ -3,9 +3,9 @@ import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { refreshApex } from '@salesforce/apex';
 import getOutreachesForPolicy from '@salesforce/apex/RI_OutreachFormService.getOutreachesForPolicy';
+import getProgressByOpportunityId from '@salesforce/apex/RI_ProgressService.getProgressByOpportunityId';
 import createOutreach from '@salesforce/apex/RI_OutreachFormService.createOutreach';
 
-// Policy fields
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
@@ -13,11 +13,12 @@ import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Departmen
 const POLICY_FIELDS = [ACCOUNT_FIELD, POLICY_TYPE_FIELD, DEPARTMENT_FIELD];
 
 export default class RiOutreachInvite extends LightningElement {
-    @api recordId; // Policy ID
+    @api recordId;
     accountId;
     policyType;
     department;
     outreaches = [];
+    progress = null;
     wiredOutreachResult;
     isLoading = false;
 
@@ -37,106 +38,71 @@ export default class RiOutreachInvite extends LightningElement {
         this.wiredOutreachResult = result;
         const { error, data } = result;
         if (data) {
-            this.outreaches = data.map(outreach => {
-                const status = outreach.status || 'Created';
-                const statusLower = status.toLowerCase();
-                return {
-                    ...outreach,
-                    formattedDate: this.formatDate(outreach.createdDate),
-                    status: status,
-                    isCompleted: statusLower === 'completed' || statusLower === 'error'
-                };
-            });
+            this.outreaches = Array.isArray(data) ? data : [];
+            if (this.outreaches.length > 0 && this.recordId) {
+                this.loadProgress();
+            }
         } else if (error) {
             console.error('Error fetching outreaches:', error);
             this.outreaches = [];
         }
     }
 
+    loadProgress() {
+        if (!this.recordId) return;
+        getProgressByOpportunityId({ opportunityId: this.recordId })
+            .then((data) => {
+                this.progress = data || null;
+            })
+            .catch(() => {
+                this.progress = null;
+            });
+    }
 
     get hasOutreaches() {
         return this.outreaches && this.outreaches.length > 0;
     }
 
-    get buttonText() {
-        if (this.isLoading) {
-            return 'Sending...';
-        }
-        return this.hasOutreaches ? 'Send Link Again' : 'Send Outreach';
+    get showSendOnly() {
+        return !this.hasOutreaches;
     }
 
-    formatDate(dateTimeString) {
-        if (!dateTimeString) return '';
-        
+    get outreachCards() {
+        if (!this.outreaches.length) return [];
+        const o = this.outreaches[0];
+        const pct = this.progress != null && this.progress.completionPercentage != null
+            ? Math.round(Number(this.progress.completionPercentage))
+            : 0;
+        const progressBarStyle = `width: ${Math.min(100, Math.max(0, pct))}%;`;
+        const status = (o.status || 'Created').trim();
+        const statusLabel = status === 'SENT' ? 'Sent' : status === 'Created' ? 'Created' : status;
+        const productType = (o.productType || '').trim();
+        const productTypeBadges = productType ? productType.split(';').map((s) => s.trim()).filter(Boolean) : [];
+        return [{
+            id: o.id,
+            status,
+            statusLabel,
+            productTypeBadges,
+            sentDateLabel: this.formatSentDate(o.createdDate),
+            openedLabel: status === 'SENT' ? 'Not Opened Yet' : 'Opened',
+            lastRemindedLabel: '1 day ago',
+            currentStepLabel: 'Contact Info',
+            percentageComplete: pct,
+            progressBarStyle,
+            outreachUrl: o.outreachUrl || ''
+        }];
+    }
+
+    formatSentDate(dateTimeString) {
+        if (!dateTimeString) return '—';
         const date = new Date(dateTimeString);
-        const now = new Date();
-        const diffTime = Math.abs(now - date);
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-        
-        if (diffDays === 0) {
-            return 'today';
-        } else if (diffDays === 1) {
-            return '1 day ago';
-        } else if (diffDays < 7) {
-            return `${diffDays} days ago`;
-        } else {
-            const month = date.toLocaleString('en-US', { month: 'short' });
-            const day = date.getDate();
-            const year = date.getFullYear();
-            return `${month} ${day}, ${year}`;
-        }
-    }
-
-    handleCopyUrl(event) {
-        const url = event.currentTarget.dataset.url;
-        if (url) {
-            navigator.clipboard.writeText(url)
-                .then(() => {
-                    this.showToast('Success', 'URL copied to clipboard', 'success');
-                })
-                .catch(error => {
-                    console.error('Error copying URL:', error);
-                    this.showToast('Error', 'Failed to copy URL', 'error');
-                });
-        }
-    }
-
-    handleSendNewOutreach() {
-        if (!this.accountId) {
-            this.showToast('Error', 'Account ID not found', 'error');
-            return;
-        }
-
-        this.handleCreateOutreach();
-    }
-
-
-    handleCreateOutreach() {
-        this.isLoading = true;
-
-        // Get product type from policy type using reverse LOB mapping
-        const productType = this.getProductTypeFromPolicyType();
-
-        createOutreach({
-            productType: productType,
-            insuranceType: this.department,
-            policyId: this.recordId
-        })
-        .then(() => {
-            this.showToast('Success', 'Outreach created successfully', 'success');
-            this.isLoading = false;
-            // Refresh the outreach list
-            return refreshApex(this.wiredOutreachResult);
-        })
-        .catch(error => {
-            console.error('Error creating outreach:', error);
-            this.showToast('Error', error.body?.message || 'Failed to create outreach', 'error');
-            this.isLoading = false;
-        });
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const day = date.getDate();
+        const year = date.getFullYear();
+        return `${month} ${day}, ${year}`;
     }
 
     getProductTypeFromPolicyType() {
-        // Reverse mapping from policy type to product type
         const reverseMap = {
             'Homeowners': 'HOME',
             'Personal Auto': 'AUTO',
@@ -152,22 +118,57 @@ export default class RiOutreachInvite extends LightningElement {
             'General Liability': 'GENERAL_LIABILITY',
             'Commercial Property': 'PROPERTY',
             'Errors And Omissions': 'ERRORS_AND_OMISSIONS',
-            'Worker\'s Compensation': 'WORKERS_COMPENSATION',
+            "Worker's Compensation": 'WORKERS_COMPENSATION',
             'Commercial Cyber And Privacy Liability': 'CYBER_LIABILITY',
             'Commercial Umbrella': 'COMMERCIAL_UMBRELLA',
             'Business Automobile': 'COMMERCIAL_AUTO'
         };
-
         return reverseMap[this.policyType] || 'HOME';
     }
 
+    handleViewAllActivity(event) {
+        event.preventDefault();
+    }
+
+    handleFillIntakeForm(event) {
+        const url = event.currentTarget?.dataset?.url;
+        if (url) {
+            window.open(url, '_blank');
+        }
+    }
+
+    handleSendReminder() {
+        this.showToast('Info', 'Send Reminder is not yet implemented.', 'info');
+    }
+
+    handleSendNewOutreach() {
+        if (!this.accountId) {
+            this.showToast('Error', 'Account ID not found', 'error');
+            return;
+        }
+        this.isLoading = true;
+        const productType = this.getProductTypeFromPolicyType();
+        createOutreach({
+            productType,
+            insuranceType: this.department,
+            policyId: this.recordId
+        })
+            .then(() => {
+                this.showToast('Success', 'Outreach created successfully', 'success');
+                this.isLoading = false;
+                return refreshApex(this.wiredOutreachResult);
+            })
+            .then(() => {
+                if (this.recordId) this.loadProgress();
+            })
+            .catch((error) => {
+                console.error('Error creating outreach:', error);
+                this.showToast('Error', error.body?.message || 'Failed to create outreach', 'error');
+                this.isLoading = false;
+            });
+    }
+
     showToast(title, message, variant) {
-        const event = new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant
-        });
-        this.dispatchEvent(event);
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
     }
 }
-
