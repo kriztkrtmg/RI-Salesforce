@@ -1,17 +1,5 @@
 <template>
-    <!-- No outreaches: show send CTA only -->
-    <template lwc:if={showSendOnly}>
-        <div class="send-intake send-intake-single">
-            <div class="send-intake-actions">
-                <button type="button" class="send-intake-btn-outline" onclick={handleSendNewOutreach} disabled={isLoading}>
-                    <template lwc:if={isLoading}>Sending...</template>
-                    <template lwc:else>Send Outreach</template>
-                </button>
-            </div>
-        </div>
-    </template>
-
-    <!-- One card per outreach (Intake Form design) -->
+    <!-- Only render when there is at least one outreach -->
     <template lwc:if={hasOutreaches}>
         <template for:each={outreachCards} for:item="card">
             <div key={card.id} class="send-intake">
@@ -71,13 +59,5 @@
                 </div>
             </div>
         </template>
-
-        <!-- Send another (link again) -->
-        <div class="send-intake send-intake-single">
-            <button type="button" class="send-intake-btn-outline" onclick={handleSendNewOutreach} disabled={isLoading}>
-                <template lwc:if={isLoading}>Sending...</template>
-                <template lwc:else>Send Link Again</template>
-            </button>
-        </div>
     </template>
 </template>
