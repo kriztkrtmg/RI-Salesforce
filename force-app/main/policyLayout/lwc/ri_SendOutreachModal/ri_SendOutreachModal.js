@@ -62,6 +62,19 @@ export default class RiSendOutreachModal extends LightningElement {
     isLoading = true;
     isSaving = false;
     _lobCodeFromPolicyType = null;
+    _policyLoaded = false;
+    _contactsLoaded = false;
+    _coverageOptionsLoaded = false;
+    _productTypeOptionsLoaded = false;
+
+    _updateIsLoading() {
+        this.isLoading = !(
+            this._policyLoaded &&
+            this._contactsLoaded &&
+            this._coverageOptionsLoaded &&
+            this._productTypeOptionsLoaded
+        );
+    }
 
     @wire(getObjectInfo, { objectApiName: OUTREACH_OBJECT })
     wiredOutreachObjectInfo({ error, data }) {
@@ -91,6 +104,8 @@ export default class RiSendOutreachModal extends LightningElement {
         } else if (error) {
             this.coverageTypeOptions = [];
         }
+        this._coverageOptionsLoaded = true;
+        this._updateIsLoading();
     }
 
     @wire(getPicklistValues, {
@@ -106,6 +121,8 @@ export default class RiSendOutreachModal extends LightningElement {
         } else if (error) {
             this.allOutreachLobs = [];
         }
+        this._productTypeOptionsLoaded = true;
+        this._updateIsLoading();
     }
 
     get availableLobs() {
@@ -131,7 +148,8 @@ export default class RiSendOutreachModal extends LightningElement {
             this.department = 'Personal';
             this.selectedCoverageType = 'Personal';
         }
-        this.isLoading = false;
+        this._policyLoaded = true;
+        this._updateIsLoading();
     }
 
     @wire(getContactsOnAccount, { accountId: '$accountId' })
@@ -149,6 +167,8 @@ export default class RiSendOutreachModal extends LightningElement {
             this.contacts = [];
             this.contactOptions = [];
         }
+        this._contactsLoaded = true;
+        this._updateIsLoading();
     }
 
     prefillSelectedLobFromPolicyType() {
