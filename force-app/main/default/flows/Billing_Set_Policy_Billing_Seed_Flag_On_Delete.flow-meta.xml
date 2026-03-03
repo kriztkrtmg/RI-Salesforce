@@ -138,12 +138,14 @@
         <label>Update Policy - Billing Seed Available True</label>
         <locationX>50</locationX>
         <locationY>539</locationY>
-        <inputAssignments>
+        <filterLogic>and</filterLogic>
+        <filters>
             <field>Id</field>
+            <operator>EqualTo</operator>
             <value>
                 <elementReference>Get_Policy_For_Update_True.Id</elementReference>
             </value>
-        </inputAssignments>
+        </filters>
         <inputAssignments>
             <field>Billing_Seed_Available_For_Consent__c</field>
             <value>
@@ -157,12 +159,14 @@
         <label>Update Policy - Billing Seed Available False</label>
         <locationX>314</locationX>
         <locationY>539</locationY>
-        <inputAssignments>
+        <filterLogic>and</filterLogic>
+        <filters>
             <field>Id</field>
+            <operator>EqualTo</operator>
             <value>
                 <elementReference>Get_Policy_For_Update_False.Id</elementReference>
             </value>
-        </inputAssignments>
+        </filters>
         <inputAssignments>
             <field>Billing_Seed_Available_For_Consent__c</field>
             <value>
