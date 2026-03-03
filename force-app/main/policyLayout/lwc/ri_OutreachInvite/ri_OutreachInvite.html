@@ -1,4 +1,57 @@
 <template>
+    <!-- Intake Form Activity modal (layout matches Send Intake Form modal) -->
+    <template lwc:if={isActivityModalOpen}>
+        <section class="activity-modal-overlay" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="activity-modal-title" onclick={handleActivityOverlayClick}>
+            <div class="activity-modal-container" onclick={handleActivityModalClick}>
+                <div class="activity-modal-content">
+                    <div class="activity-modal-close-row">
+                        <button type="button" class="activity-modal-close-btn" onclick={closeActivityModal} aria-label="Close">
+                            <lightning-icon icon-name="utility:close" alternative-text="Close" size="x-small"></lightning-icon>
+                        </button>
+                    </div>
+                    <div class="activity-modal-card">
+                        <header class="activity-modal-header">
+                            <h2 id="activity-modal-title" class="activity-modal-title">Intake Form Activity</h2>
+                        </header>
+                        <div class="activity-modal-body">
+                            <div class="activity-timeline">
+                                <template for:each={activityTimelineItems} for:item="item">
+                                    <div key={item.key} class="activity-timeline-item">
+                                        <div class="activity-timeline-marker">
+                                            <span class={item.iconVariantClass} title={item.title}>
+                                                <template lwc:if={item.isSuccess}>
+                                                    <lightning-icon icon-name="utility:success" size="x-small" class="activity-icon-inner"></lightning-icon>
+                                                </template>
+                                                <template lwc:if={item.isEmail}>
+                                                    <lightning-icon icon-name="utility:email" size="x-small" class="activity-icon-inner"></lightning-icon>
+                                                </template>
+                                            </span>
+                                            <template lwc:if={item.hasBar}>
+                                                <div class="activity-timeline-bar"></div>
+                                            </template>
+                                        </div>
+                                        <div class="activity-timeline-details">
+                                            <div class="activity-timeline-row">
+                                                <span class="activity-title">{item.title}</span>
+                                                <span class="activity-timestamp">{item.timestamp}</span>
+                                            </div>
+                                            <div class="activity-description">{item.description}</div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <footer class="activity-modal-footer">
+                            <div class="activity-modal-footer-actions">
+                                <button type="button" class="activity-modal-btn activity-modal-btn-primary" onclick={handleActivityModalDone}>Done</button>
+                            </div>
+                        </footer>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
     <!-- Only render when there is at least one outreach -->
     <template lwc:if={hasOutreaches}>
         <template for:each={outreachCards} for:item="card">
@@ -8,7 +61,7 @@
                     <div class="send-intake-header-row">
                         <div class="send-intake-title-wrap">
                             <h3 class="send-intake-title">Intake Form</h3>
-                            <span class="send-intake-badge send-intake-badge-status" data-status={card.status}>{card.statusLabel}</span>
+                            <span class="send-intake-badge send-intake-badge-status" data-status={card.status} data-status-variant={card.statusVariant}>{card.statusLabel}</span>
                         </div>
                         <div class="send-intake-badges">
                             <template for:each={card.productTypeBadges} for:item="badge">

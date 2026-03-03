@@ -19,6 +19,7 @@ export default class RiOutreachInvite extends LightningElement {
     outreaches = [];
     progress = null;
     _wiredOutreachesResult;
+    isActivityModalOpen = false;
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
@@ -95,13 +96,23 @@ export default class RiOutreachInvite extends LightningElement {
                 ? Math.round(Number(this.progress.completionPercentage))
                 : 0);
         const progressBarStyle = `width: ${Math.min(100, Math.max(0, pct))}%;`;
-        const statusLabel = statusUpper === 'SENT' ? 'Sent' : statusUpper === 'CREATED' ? 'Created' : status;
+        const statusLabel = statusUpper === 'COMPLETED'
+            ? 'Completed'
+            : pct > 1
+                ? 'In-Progress'
+                : statusUpper === 'SENT'
+                    ? 'Sent'
+                    : statusUpper === 'CREATED'
+                        ? 'Created'
+                        : status;
         const productType = (o.productType || '').trim();
         const productTypeBadges = productType ? productType.split(';').map((s) => s.trim()).filter(Boolean) : [];
+        const statusVariant = statusUpper === 'COMPLETED' ? 'completed' : pct > 1 ? 'inprogress' : 'default';
         return [{
             id: o.id,
             status,
             statusLabel,
+            statusVariant,
             productTypeBadges,
             sentDateLabel: this.formatSentDate(o.createdDate),
             openedLabel: statusUpper === 'SENT' ? 'Not Opened Yet' : 'Opened',
@@ -133,6 +144,88 @@ export default class RiOutreachInvite extends LightningElement {
 
     handleViewAllActivity(event) {
         event.preventDefault();
+        this.isActivityModalOpen = true;
+    }
+
+    closeActivityModal() {
+        this.isActivityModalOpen = false;
+    }
+
+    handleActivityModalDone() {
+        this.closeActivityModal();
+    }
+
+    handleActivityOverlayClick(event) {
+        if (event.target === event.currentTarget) {
+            this.closeActivityModal();
+        }
+    }
+
+    handleActivityModalClick(event) {
+        event.stopPropagation();
+    }
+
+    /**
+     * Builds timeline activities for the modal: intake sent, reminder, customer opened link, intake submitted (completed).
+     * Newest first. Completed shows last modified date.
+     */
+    get activityTimelineItems() {
+        if (!this.outreaches.length) return [];
+        const o = this.outreaches[0];
+        const statusUpper = (o.status || '').toUpperCase();
+        const contactName = o.contactName || 'Customer';
+        const contactDisplay = contactName.trim() || 'Customer';
+        const items = [];
+
+        const pct = this.progress != null && this.progress.completionPercentage != null
+            ? Math.round(Number(this.progress.completionPercentage))
+            : 0;
+
+        const addItem = (key, iconVariant, title, description, timestamp, isLast) => {
+            items.push({
+                key,
+                iconVariantClass: iconVariant === 'green' ? 'activity-icon activity-icon-green' : 'activity-icon activity-icon-grey',
+                isSuccess: iconVariant === 'green',
+                isEmail: iconVariant === 'grey',
+                hasBar: !isLast,
+                title,
+                description,
+                timestamp
+            });
+        };
+
+        // 1. Intake form sent to the customer (always, createdDate)
+        addItem('sent', 'grey', 'Intake form sent to the customer', `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(o.createdDate), false);
+
+        // 2. You've sent a reminder (placeholder - no reminder API)
+        addItem('reminder', 'grey', "You've sent a reminder to customer", `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(o.createdDate), false);
+
+        // 3. Customer opened the link (when not "Not Opened" - e.g. in progress or completed)
+        if (statusUpper === 'COMPLETED' || pct > 0) {
+            const openedDate = o.lastModifiedDate || o.createdDate;
+            addItem('opened', 'grey', 'Customer opened the link', `${contactDisplay} dropped-off on Contact Details`, this.formatActivityTimestamp(openedDate), false);
+        }
+
+        // 4. Intake form submitted (when completed) - show last modified date, green check
+        if (statusUpper === 'COMPLETED') {
+            addItem('submitted', 'green', 'Intake form submitted', `${contactDisplay} completed the Intake form`, this.formatActivityTimestamp(o.lastModifiedDate || o.createdDate), false);
+        }
+
+        // Newest first (submitted first, then opened, reminder, sent)
+        const ordered = items.reverse();
+        if (ordered.length > 0) ordered[ordered.length - 1].hasBar = false;
+        return ordered;
+    }
+
+    formatActivityTimestamp(dateTimeValue) {
+        if (!dateTimeValue) return '—';
+        const d = new Date(dateTimeValue);
+        const hours = d.getHours();
+        const ampm = hours >= 12 ? 'pm' : 'am';
+        const hour12 = hours % 12 || 12;
+        const time = `${hour12}:${String(d.getMinutes()).padStart(2, '0')}${ampm}`;
+        const date = `${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(-2)}`;
+        return `${time} | ${date}`;
     }
 
     handleFillIntakeForm(event) {

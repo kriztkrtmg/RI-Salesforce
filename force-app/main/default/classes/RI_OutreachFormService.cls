@@ -199,6 +199,8 @@ public with sharing class RI_OutreachFormService {
         public String status;
         @AuraEnabled
         public String productType;
+        @AuraEnabled
+        public DateTime lastModifiedDate;
     }
 
     /**
@@ -226,6 +228,7 @@ public with sharing class RI_OutreachFormService {
                     Contact__r.Name,
                     Contact__r.Email,
                     CreatedDate,
+                    LastModifiedDate,
                     Status__c,
                     Product_Type__c
                 FROM Outreach__c
@@ -245,6 +248,7 @@ public with sharing class RI_OutreachFormService {
                 info.contactName = outreach.Contact__r?.Name;
                 info.contactEmail = outreach.Contact__r?.Email;
                 info.createdDate = outreach.CreatedDate;
+                info.lastModifiedDate = outreach.LastModifiedDate;
                 info.status = outreach.Status__c;
                 info.productType = outreach.Product_Type__c;
                 outreachList.add(info);
