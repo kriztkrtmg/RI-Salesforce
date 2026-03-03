@@ -9386,6 +9386,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Billing_Seed_Available_For_Consent__c</field>
+        <readable>true</readable>
+    </fieldPermissions>    
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Briza_IsQuoteCreated__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -9427,6 +9432,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Cancellation_Status_Priority__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Cancellation_Notice_Received_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

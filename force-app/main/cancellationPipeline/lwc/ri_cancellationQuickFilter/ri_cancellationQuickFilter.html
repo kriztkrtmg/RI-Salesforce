@@ -225,6 +225,35 @@
                         </div>
                     </div>
 
+                    <!-- Notice Received Date Range -->
+                    <div class="filter-group">
+                        <label class="filter-label">Notice Received Date</label>
+                        <div class="date-range-group">
+                            <div class="date-inputs-row">
+                                <div class="date-input-wrapper">
+                                    <label class="date-input-label">From</label>
+                                    <input
+                                        type="date"
+                                        name="noticeReceivedDateFromFilter" data-id="noticeReceivedDateFromFilter"
+                                        value={localFilters.noticeReceivedDateFromFilter}
+                                        onchange={handleNoticeReceivedDateFromChange}
+                                        class="date-input"
+                                        placeholder="dd/mm/yyyy" />
+                                </div>
+                                <div class="date-input-wrapper">
+                                    <label class="date-input-label">To</label>
+                                    <input
+                                        type="date"
+                                        name="noticeReceivedDateToFilter" data-id="noticeReceivedDateToFilter"
+                                        value={localFilters.noticeReceivedDateToFilter}
+                                        onchange={handleNoticeReceivedDateToChange}
+                                        class="date-input"
+                                        placeholder="dd/mm/yyyy" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Lookup Fields -->
                     <div class="lookup-fields-group">
                         <!-- Branch -->
