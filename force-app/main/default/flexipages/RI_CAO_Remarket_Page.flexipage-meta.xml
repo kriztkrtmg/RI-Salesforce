@@ -1893,7 +1893,7 @@
                 <fieldItem>Record.Consent_Details__c</fieldItem>
                 <identifier>RecordConsent_Details_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1903,6 +1903,11 @@
                         <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Billing_Seed_Available_For_Consent__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1916,7 +1921,7 @@
                 <fieldItem>Record.Binding_Consent_Provided__c</fieldItem>
                 <identifier>RecordBinding_Consent_Provided_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1926,6 +1931,11 @@
                         <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Billing_Seed_Available_For_Consent__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4504,7 +4514,7 @@
                 <fieldItem>Record.Consent_Details__c</fieldItem>
                 <identifier>RecordConsent_Details_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4514,6 +4524,11 @@
                         <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Billing_Seed_Available_For_Consent__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4527,7 +4542,7 @@
                 <fieldItem>Record.Binding_Consent_Provided__c</fieldItem>
                 <identifier>RecordBinding_Consent_Provided_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4537,6 +4552,11 @@
                         <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Billing_Seed_Available_For_Consent__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>

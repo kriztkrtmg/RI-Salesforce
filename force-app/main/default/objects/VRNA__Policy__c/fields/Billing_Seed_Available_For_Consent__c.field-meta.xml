@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Billing_Seed_Available_For_Consent__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Check if at least one Billing Seed is available for consent.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Check if at least one Billing Seed is available for consent.</inlineHelpText>
+    <label>Billing Seed Available for Consent</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
