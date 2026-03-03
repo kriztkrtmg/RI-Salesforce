@@ -292,7 +292,7 @@
 }
 
 .custom-dropdown-menu {
-    position: absolute;
+    position: fixed;
     top: 100%;
     left: 0;
     margin-top: 0.25rem;
@@ -301,7 +301,7 @@
     border-radius: 0.25rem;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     min-width: 12rem;
-    z-index: 1000;
+    z-index: 9999;
 }
 
 .dropdown-item {

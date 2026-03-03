@@ -39,6 +39,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     
     // Dropdown flag
     @track showDropdown = false;
+    @track dropdownMenuStyle = '';
 
     // Auto-refresh interval (3 seconds)
     AUTO_REFRESH_INTERVAL = 3000;
@@ -48,16 +49,29 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         this.loadActivities();
         this.messageHandler = this.handleMessage.bind(this);
         window.addEventListener('message', this.messageHandler);
+
+        this.globalClickHandler = (event) => {
+            if (!this.showDropdown) return;
+            const dropdown = this.template.querySelector('.custom-dropdown');
+            const menu = this.template.querySelector('.custom-dropdown-menu');
+            const clickedInsideDropdown = dropdown && dropdown.contains(event.target);
+            const clickedInsideMenu = menu && menu.contains(event.target);
+            if (!clickedInsideDropdown && !clickedInsideMenu) {
+                this.showDropdown = false;
+            }
+        };
+        window.addEventListener('click', this.globalClickHandler);
+
         this.startAutoRefresh();
     }
 
     disconnectedCallback() {
-        // Clean up event listener
         if (this.messageHandler) {
             window.removeEventListener('message', this.messageHandler);
         }
-        
-        // Clean up auto-refresh interval
+        if (this.globalClickHandler) {
+            window.removeEventListener('click', this.globalClickHandler);
+        }
         this.stopAutoRefresh();
     }
 
@@ -191,6 +205,17 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             );
         }
 
+        // Filter out hidden activity types
+        if (!this.showQuotes) {
+            filtered = filtered.filter(a => a.activityType !== 'Quote');
+        }
+        if (!this.showPolicyChanges) {
+            filtered = filtered.filter(a => a.activityType !== 'PolicyChange');
+        }
+        if (!this.showCalls) {
+            filtered = filtered.filter(a => a.type !== 'Call');
+        }
+
         // Apply tag filters
         if (this.selectedTags.length > 0) {
             filtered = filtered.filter(activity => {
@@ -257,6 +282,18 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
 
     get showMore() {
         return this.showMoreButton;
+    }
+
+    get showQuotes() {
+        return this.objectApiName !== 'Partner__c';
+    }
+
+    get showPolicyChanges() {
+        return this.objectApiName !== 'Partner__c';
+    }
+
+    get showCalls() {
+        return this.objectApiName !== 'Partner__c';
     }
 
     handleShowMore() {
@@ -429,8 +466,22 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         });
     }
 
-    toggleDropdown() {
+    toggleDropdown(event) {
+        event.stopPropagation();
         this.showDropdown = !this.showDropdown;
+
+        if (this.showDropdown) {
+            const btn = this.template.querySelector('.custom-dropdown-button');
+            if (btn) {
+                const rect = btn.getBoundingClientRect();
+                const menuHeight = 200;
+                const spaceBelow = window.innerHeight - rect.bottom;
+                const top = spaceBelow < menuHeight
+                    ? rect.top - menuHeight     // flip upward
+                    : rect.bottom;             // drop downward
+                this.dropdownMenuStyle = `top: ${top}px; left: ${rect.left}px;`;
+            }
+        }
     }
 
     handleRootClick(event) {
