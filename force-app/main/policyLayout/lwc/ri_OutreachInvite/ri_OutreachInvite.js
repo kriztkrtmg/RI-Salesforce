@@ -92,6 +92,15 @@ export default class RiOutreachInvite extends LightningElement {
         return `${month} ${day}, ${year}`;
     }
 
+    handleCopyLink(event) {
+        const url = event.currentTarget?.dataset?.url;
+        if (url && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url)
+                .then(() => this.showToast('Success', 'Link copied to clipboard', 'success'))
+                .catch(() => this.showToast('Error', 'Failed to copy link', 'error'));
+        }
+    }
+
     handleViewAllActivity(event) {
         event.preventDefault();
     }

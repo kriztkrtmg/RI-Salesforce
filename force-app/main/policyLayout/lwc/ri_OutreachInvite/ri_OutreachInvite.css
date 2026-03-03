@@ -7,7 +7,6 @@
     padding: 20px;
     gap: 16px;
     width: 100%;
-    max-width: 796px;
     min-height: 188px;
     background: #FFFFFF;
     border: 1px solid #E6E9F0;
@@ -64,7 +63,7 @@
     margin: 0;
 }
 
-/* Badge - status (Sent = pink) */
+/* Badge - status: default pill, Sent = pink */
 .send-intake-badge {
     display: flex;
     flex-direction: row;
@@ -79,6 +78,12 @@
     font-size: 12px;
     line-height: 17px;
     flex: none;
+}
+
+/* Default status pill (Created, Completed, etc.) */
+.send-intake-badge-status {
+    background: #E6E9F0;
+    color: #5A5F70;
 }
 
 .send-intake-badge-status[data-status="Sent"],
@@ -145,6 +150,28 @@
     font-size: 12px;
     line-height: 16px;
     color: #5A5F70;
+}
+
+.send-intake-copy-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    margin: 0;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #5A5F70;
+}
+
+.send-intake-copy-icon:hover {
+    background: #E6E9F0;
+    color: #232A40;
+}
+
+.send-intake-copy-icon-svg {
+    --sds-c-icon-color-foreground-default: currentColor;
 }
 
 /* Progress section */

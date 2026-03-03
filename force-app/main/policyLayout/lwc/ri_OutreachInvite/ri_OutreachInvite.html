@@ -31,6 +31,11 @@
                             <lightning-icon icon-name="utility:clock" size="x-small" class="send-intake-status-icon"></lightning-icon>
                             <span class="send-intake-status-text">Last Reminded: {card.lastRemindedLabel}</span>
                         </div>
+                        <template lwc:if={card.outreachUrl}>
+                            <button type="button" class="send-intake-copy-icon" onclick={handleCopyLink} data-url={card.outreachUrl} title="Copy link" aria-label="Copy link">
+                                <lightning-icon icon-name="utility:copy" size="x-small" class="send-intake-copy-icon-svg"></lightning-icon>
+                            </button>
+                        </template>
                     </div>
 
                     <!-- Progress: current step + % + bar -->
