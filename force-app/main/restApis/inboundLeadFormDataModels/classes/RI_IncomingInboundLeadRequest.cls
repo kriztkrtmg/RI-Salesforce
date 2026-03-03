@@ -187,7 +187,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.Outreach__c = outreachRequestId;
         }
 
-        update account;
+        try {
+            update account;
+        } catch (DmlException e) {
+            String msg = e.getMessage();
+            Logger.error(msg);
+            Logger.saveLog();
+        }
 
         if (String.isNotBlank(outreachRequestId)) {
             updateOutreachRequest();

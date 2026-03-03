@@ -207,8 +207,7 @@ export default class RiOutreachInvite extends LightningElement {
             ? Math.round(Number(this.progress.completionPercentage))
             : 0;
 
-        const SORT_ORDER = { sent: 0, reminder: 1, opened: 2, submitted: 3 };
-        const addItem = (key, iconName, iconVariant, title, description, timestamp, sortDate, sortOrder) => {
+        const addItem = (key, iconName, iconVariant, title, description, timestamp) => {
             items.push({
                 key,
                 iconName,
@@ -216,46 +215,34 @@ export default class RiOutreachInvite extends LightningElement {
                 hasBar: true,
                 title,
                 description,
-                timestamp,
-                sortDate: sortDate || null,
-                sortOrder: sortOrder != null ? sortOrder : 99
+                timestamp
             });
         };
 
-        // Email activities from actual EmailMessage dates: first = intake sent (email), rest = reminders (reminder icon)
+        // Build order: sent, opened, reminded, submitted — then reverse so display is bottom→top: sent at bottom, submitted at top
         const emailDates = Array.isArray(o.emailSentDates) ? o.emailSentDates : [];
-        if (emailDates.length > 0) {
-            addItem('sent', 'utility:email', 'grey', 'Intake form sent to the customer', `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(emailDates[0]), emailDates[0], SORT_ORDER.sent);
-            for (let i = 1; i < emailDates.length; i++) {
-                addItem(`reminder-${i}`, 'utility:reminder', 'grey', "You've sent a reminder to customer", `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(emailDates[i]), emailDates[i], SORT_ORDER.reminder);
-            }
-        } else {
-            const firstDate = o.firstEmailSentDate || o.createdDate;
-            addItem('sent', 'utility:email', 'grey', 'Intake form sent to the customer', `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(firstDate), firstDate, SORT_ORDER.sent);
-            if (o.lastReminderSentDate) {
-                addItem('reminder', 'utility:reminder', 'grey', "You've sent a reminder to customer", `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(o.lastReminderSentDate), o.lastReminderSentDate, SORT_ORDER.reminder);
-            }
-        }
+        const firstDate = emailDates.length > 0 ? emailDates[0] : (o.firstEmailSentDate || o.createdDate);
+        addItem('sent', 'utility:email', 'grey', 'Intake form sent to the customer', `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(firstDate));
 
-        // Customer opened the link → email_open icon
         if (statusUpper === 'COMPLETED' || pct > 0) {
             const openedDate = o.lastModifiedDate || o.createdDate;
-            addItem('opened', 'utility:email_open', 'grey', 'Customer opened the link', `${contactDisplay} dropped-off on Contact Details`, this.formatActivityTimestamp(openedDate), openedDate, SORT_ORDER.opened);
+            addItem('opened', 'utility:email_open', 'grey', 'Customer opened the link', `${contactDisplay} dropped-off on Contact Details`, this.formatActivityTimestamp(openedDate));
         }
 
-        // Intake form submitted (when completed)
+        if (emailDates.length > 1) {
+            for (let i = 1; i < emailDates.length; i++) {
+                addItem(`reminder-${i}`, 'utility:reminder', 'grey', "You've sent a reminder to customer", `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(emailDates[i]));
+            }
+        } else if (o.lastReminderSentDate) {
+            addItem('reminder', 'utility:reminder', 'grey', "You've sent a reminder to customer", `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(o.lastReminderSentDate));
+        }
+
         if (statusUpper === 'COMPLETED') {
             const submittedDate = o.lastModifiedDate || o.createdDate;
-            addItem('submitted', 'utility:success', 'green', 'Intake form submitted', `${contactDisplay} completed the Intake form`, this.formatActivityTimestamp(submittedDate), submittedDate, SORT_ORDER.submitted);
+            addItem('submitted', 'utility:success', 'green', 'Intake form submitted', `${contactDisplay} completed the Intake form`, this.formatActivityTimestamp(submittedDate));
         }
 
-        // Sort by date/time latest at top; when same date, sent first then reminder, opened, submitted
-        const ordered = items.sort((a, b) => {
-            const dateA = new Date(a.sortDate);
-            const dateB = new Date(b.sortDate);
-            if (dateB - dateA !== 0) return dateB - dateA;
-            return (a.sortOrder ?? 99) - (b.sortOrder ?? 99);
-        });
+        const ordered = items.reverse();
         if (ordered.length > 0) ordered[ordered.length - 1].hasBar = false;
         return ordered;
     }
