@@ -201,6 +201,13 @@ public with sharing class RI_OutreachFormService {
         public String productType;
         @AuraEnabled
         public DateTime lastModifiedDate;
+        @AuraEnabled
+        public DateTime firstEmailSentDate;
+        @AuraEnabled
+        public DateTime lastReminderSentDate;
+        /** All email sent dates in chronological order (first = intake sent, rest = reminders) for activity timeline */
+        @AuraEnabled
+        public List<DateTime> emailSentDates;
     }
 
     /**
@@ -225,8 +232,10 @@ public with sharing class RI_OutreachFormService {
                     Id,
                     Name,
                     Outreach_URL__c,
+                    Contact__c,
                     Contact__r.Name,
                     Contact__r.Email,
+                    Policy__c,
                     CreatedDate,
                     LastModifiedDate,
                     Status__c,
@@ -240,6 +249,8 @@ public with sharing class RI_OutreachFormService {
                 ORDER BY CreatedDate DESC
             ];
 
+            Map<String, EmailDateInfo> emailDatesByPolicyContact = getEmailDatesByPolicyAndContact(outreaches);
+
             for (Outreach__c outreach : outreaches) {
                 OutreachInfo info = new OutreachInfo();
                 info.id = outreach.Id;
@@ -249,6 +260,13 @@ public with sharing class RI_OutreachFormService {
                 info.contactEmail = outreach.Contact__r?.Email;
                 info.createdDate = outreach.CreatedDate;
                 info.lastModifiedDate = outreach.LastModifiedDate;
+                String key = buildPolicyEmailKey(outreach.Policy__c, outreach.Contact__r?.Email);
+                EmailDateInfo emailDates = emailDatesByPolicyContact.get(key);
+                if (emailDates != null) {
+                    info.firstEmailSentDate = emailDates.firstEmailSentDate;
+                    info.lastReminderSentDate = emailDates.lastReminderSentDate;
+                    info.emailSentDates = emailDates.allSentDates;
+                }
                 info.status = outreach.Status__c;
                 info.productType = outreach.Product_Type__c;
                 outreachList.add(info);
@@ -260,5 +278,87 @@ public with sharing class RI_OutreachFormService {
         }
 
         return outreachList;
+    }
+
+    /**
+     * @description Sends a reminder email (same template and link as first email). Tracked via email activities only.
+     */
+    @AuraEnabled
+    public static void sendReminderEmail(Id outreachId) {
+        RI_Outreach_EmailLinkToClient.sendReminderEmail(outreachId);
+    }
+
+    private static String buildPolicyContactKey(Id policyId, Id contactId) {
+        return (policyId != null ? String.valueOf(policyId) : '') +
+            '_' +
+            (contactId != null ? String.valueOf(contactId) : '');
+    }
+
+    private static String buildPolicyEmailKey(Id policyId, String contactEmail) {
+        String email = (contactEmail != null && contactEmail.length() > 0) ? contactEmail.toLowerCase().trim() : '';
+        return (policyId != null ? String.valueOf(policyId) : '') + '_' + email;
+    }
+
+    /**
+     * @description Derives first email sent and last reminder from EmailMessage (no custom fields).
+     *              First = earliest outbound email; last reminder = latest when count > 1.
+     */
+    private static Map<String, EmailDateInfo> getEmailDatesByPolicyAndContact(List<Outreach__c> outreaches) {
+        Map<String, EmailDateInfo> result = new Map<String, EmailDateInfo>();
+        Set<Id> policyIds = new Set<Id>();
+        for (Outreach__c o : outreaches) {
+            if (o.Policy__c != null) {
+                policyIds.add(o.Policy__c);
+            }
+        }
+        if (policyIds.isEmpty()) {
+            return result;
+        }
+        if (!Schema.sObjectType.EmailMessage.isAccessible()) {
+            return result;
+        }
+        List<EmailMessage> messages = [
+            SELECT Id, RelatedToId, ToAddress, MessageDate, CreatedDate
+            FROM EmailMessage
+            WHERE RelatedToId IN :policyIds
+            ORDER BY CreatedDate ASC
+        ];
+        Map<String, List<DateTime>> datesByKey = new Map<String, List<DateTime>>();
+        for (EmailMessage em : messages) {
+            String toAddr = (em.ToAddress != null &&
+                em.ToAddress.length() > 0)
+                ? em.ToAddress.toLowerCase().trim()
+                : '';
+            String key = (em.RelatedToId != null ? String.valueOf(em.RelatedToId) : '') + '_' + toAddr;
+            List<DateTime> dates = datesByKey.get(key);
+            if (dates == null) {
+                dates = new List<DateTime>();
+                datesByKey.put(key, dates);
+            }
+            DateTime msgDate = em.MessageDate != null ? em.MessageDate : em.CreatedDate;
+            if (msgDate != null) {
+                dates.add(msgDate);
+            }
+        }
+        for (String key : datesByKey.keySet()) {
+            List<DateTime> dates = datesByKey.get(key);
+            if (dates.isEmpty()) {
+                continue;
+            }
+            EmailDateInfo info = new EmailDateInfo();
+            info.firstEmailSentDate = dates[0];
+            if (dates.size() > 1) {
+                info.lastReminderSentDate = dates[dates.size() - 1];
+            }
+            info.allSentDates = dates;
+            result.put(key, info);
+        }
+        return result;
+    }
+
+    private class EmailDateInfo {
+        DateTime firstEmailSentDate;
+        DateTime lastReminderSentDate;
+        List<DateTime> allSentDates;
     }
 }

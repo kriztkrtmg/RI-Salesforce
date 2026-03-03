@@ -3,6 +3,7 @@ import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getOutreachesForPolicy from '@salesforce/apex/RI_OutreachFormService.getOutreachesForPolicy';
+import sendReminderEmail from '@salesforce/apex/RI_OutreachFormService.sendReminderEmail';
 import getProgressByOpportunityId from '@salesforce/apex/RI_ProgressService.getProgressByOpportunityId';
 
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
@@ -20,6 +21,7 @@ export default class RiOutreachInvite extends LightningElement {
     progress = null;
     _wiredOutreachesResult;
     isActivityModalOpen = false;
+    isSendingReminder = false;
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
@@ -114,9 +116,9 @@ export default class RiOutreachInvite extends LightningElement {
             statusLabel,
             statusVariant,
             productTypeBadges,
-            sentDateLabel: this.formatSentDate(o.createdDate),
+            sentDateLabel: this.formatSentDate(o.firstEmailSentDate || o.createdDate),
             openedLabel: statusUpper === 'SENT' ? 'Not Opened Yet' : 'Opened',
-            lastRemindedLabel: '1 day ago',
+            lastRemindedLabel: this.formatLastRemindedRelative(o.lastReminderSentDate),
             currentStepLabel: 'Contact Info',
             percentageComplete: pct,
             progressBarStyle,
@@ -131,6 +133,20 @@ export default class RiOutreachInvite extends LightningElement {
         const day = date.getDate();
         const year = date.getFullYear();
         return `${month} ${day}, ${year}`;
+    }
+
+    formatLastRemindedRelative(dateTimeValue) {
+        if (!dateTimeValue) return '—';
+        const d = new Date(dateTimeValue);
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const thenStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const diffMs = todayStart - thenStart;
+        const diffDays = Math.floor(diffMs / (24 * 60 * 60 * 1000));
+        if (diffDays === 0) return 'Today';
+        if (diffDays === 1) return '1 day ago';
+        if (diffDays > 1 && diffDays <= 31) return `${diffDays} days ago`;
+        return this.formatSentDate(dateTimeValue);
     }
 
     handleCopyLink(event) {
@@ -166,8 +182,9 @@ export default class RiOutreachInvite extends LightningElement {
     }
 
     /**
-     * Builds timeline activities for the modal: intake sent, reminder, customer opened link, intake submitted (completed).
-     * Newest first. Completed shows last modified date.
+     * Builds timeline activities for the modal from actual EmailMessage data:
+     * First email = intake form sent; each later email = reminder. Then opened + submitted if applicable.
+     * Newest first.
      */
     get activityTimelineItems() {
         if (!this.outreaches.length) return [];
@@ -181,38 +198,48 @@ export default class RiOutreachInvite extends LightningElement {
             ? Math.round(Number(this.progress.completionPercentage))
             : 0;
 
-        const addItem = (key, iconVariant, title, description, timestamp, isLast) => {
+        const addItem = (key, iconName, iconVariant, title, description, timestamp, sortDate) => {
             items.push({
                 key,
+                iconName,
                 iconVariantClass: iconVariant === 'green' ? 'activity-icon activity-icon-green' : 'activity-icon activity-icon-grey',
-                isSuccess: iconVariant === 'green',
-                isEmail: iconVariant === 'grey',
-                hasBar: !isLast,
+                hasBar: true,
                 title,
                 description,
-                timestamp
+                timestamp,
+                sortDate: sortDate || null
             });
         };
 
-        // 1. Intake form sent to the customer (always, createdDate)
-        addItem('sent', 'grey', 'Intake form sent to the customer', `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(o.createdDate), false);
+        // Email activities from actual EmailMessage dates: first = intake sent (email), rest = reminders (reminder icon)
+        const emailDates = Array.isArray(o.emailSentDates) ? o.emailSentDates : [];
+        if (emailDates.length > 0) {
+            addItem('sent', 'utility:email', 'grey', 'Intake form sent to the customer', `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(emailDates[0]), emailDates[0]);
+            for (let i = 1; i < emailDates.length; i++) {
+                addItem(`reminder-${i}`, 'utility:reminder', 'grey', "You've sent a reminder to customer", `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(emailDates[i]), emailDates[i]);
+            }
+        } else {
+            const firstDate = o.firstEmailSentDate || o.createdDate;
+            addItem('sent', 'utility:email', 'grey', 'Intake form sent to the customer', `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(firstDate), firstDate);
+            if (o.lastReminderSentDate) {
+                addItem('reminder', 'utility:reminder', 'grey', "You've sent a reminder to customer", `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(o.lastReminderSentDate), o.lastReminderSentDate);
+            }
+        }
 
-        // 2. You've sent a reminder (placeholder - no reminder API)
-        addItem('reminder', 'grey', "You've sent a reminder to customer", `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(o.createdDate), false);
-
-        // 3. Customer opened the link (when not "Not Opened" - e.g. in progress or completed)
+        // Customer opened the link → email_open icon
         if (statusUpper === 'COMPLETED' || pct > 0) {
             const openedDate = o.lastModifiedDate || o.createdDate;
-            addItem('opened', 'grey', 'Customer opened the link', `${contactDisplay} dropped-off on Contact Details`, this.formatActivityTimestamp(openedDate), false);
+            addItem('opened', 'utility:email_open', 'grey', 'Customer opened the link', `${contactDisplay} dropped-off on Contact Details`, this.formatActivityTimestamp(openedDate), openedDate);
         }
 
-        // 4. Intake form submitted (when completed) - show last modified date, green check
+        // Intake form submitted (when completed)
         if (statusUpper === 'COMPLETED') {
-            addItem('submitted', 'green', 'Intake form submitted', `${contactDisplay} completed the Intake form`, this.formatActivityTimestamp(o.lastModifiedDate || o.createdDate), false);
+            const submittedDate = o.lastModifiedDate || o.createdDate;
+            addItem('submitted', 'utility:success', 'green', 'Intake form submitted', `${contactDisplay} completed the Intake form`, this.formatActivityTimestamp(submittedDate), submittedDate);
         }
 
-        // Newest first (submitted first, then opened, reminder, sent)
-        const ordered = items.reverse();
+        // Sort by date/time, latest at top; remove bar on last item
+        const ordered = items.sort((a, b) => new Date(b.sortDate) - new Date(a.sortDate));
         if (ordered.length > 0) ordered[ordered.length - 1].hasBar = false;
         return ordered;
     }
@@ -235,8 +262,22 @@ export default class RiOutreachInvite extends LightningElement {
         }
     }
 
-    handleSendReminder() {
-        this.showToast('Info', 'Send Reminder is not yet implemented.', 'info');
+    async handleSendReminder() {
+        if (!this.outreaches.length || this.isSendingReminder) return;
+        const outreachId = this.outreaches[0].id;
+        this.isSendingReminder = true;
+        try {
+            await sendReminderEmail({ outreachId });
+            this.showToast('Success', 'Reminder email sent.', 'success');
+            if (this._wiredOutreachesResult) {
+                await refreshApex(this._wiredOutreachesResult);
+            }
+        } catch (error) {
+            const message = error?.body?.message || error?.message || 'Failed to send reminder.';
+            this.showToast('Error', message, 'error');
+        } finally {
+            this.isSendingReminder = false;
+        }
     }
 
     showToast(title, message, variant) {

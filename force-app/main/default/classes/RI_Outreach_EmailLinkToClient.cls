@@ -189,4 +189,54 @@ public with sharing class RI_Outreach_EmailLinkToClient {
             Logger.saveLog();
         }
     }
+
+    /**
+     * @description Sends a reminder email for an outreach using the same template and link (Outreach_Link_to_Client). For FlowType OUTREACH only.
+     *              Tracked via email activities (Task); no custom fields.
+     * @param outreachId The outreach record Id
+     */
+    @AuraEnabled
+    public static void sendReminderEmail(Id outreachId) {
+        if (outreachId == null) {
+            throw new AuraHandledException('Outreach Id is required.');
+        }
+        List<Outreach__c> outreachList = [
+            SELECT Id, Contact__c, Policy__c, FlowType__c, Outreach_URL__c
+            FROM Outreach__c
+            WHERE Id = :outreachId
+            LIMIT 1
+        ];
+        if (outreachList.isEmpty()) {
+            throw new AuraHandledException('Outreach not found.');
+        }
+        Outreach__c outreach = outreachList[0];
+        if (outreach.FlowType__c != 'OUTREACH') {
+            throw new AuraHandledException('Reminder is only supported for intake form outreach.');
+        }
+        if (String.isBlank(outreach.Outreach_URL__c)) {
+            throw new AuraHandledException('Outreach link is not available yet.');
+        }
+        if (outreach.Contact__c == null) {
+            throw new AuraHandledException('No contact associated with this outreach.');
+        }
+        EmailTemplate template = emailTemplatesMap.get(EMAIL_TEMPLATE_NAME_OUTREACH);
+        if (template == null) {
+            throw new AuraHandledException('Email template not found.');
+        }
+        List<Contact> contacts = [
+            SELECT Id, Email
+            FROM Contact
+            WHERE Id = :outreach.Contact__c AND Email != NULL
+            LIMIT 1
+        ];
+        if (contacts.isEmpty()) {
+            throw new AuraHandledException('Contact has no email address.');
+        }
+        Messaging.SingleEmailMessage email = createEmail(template, outreach);
+        if (owea != null) {
+            email.setOrgWideEmailAddressId(owea.Id);
+        }
+        email.setToAddresses(new List<String>{ contacts[0].Email });
+        sendEmails(new List<Messaging.SingleEmailMessage>{ email });
+    }
 }

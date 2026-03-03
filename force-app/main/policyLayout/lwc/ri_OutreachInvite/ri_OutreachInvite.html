@@ -19,12 +19,7 @@
                                     <div key={item.key} class="activity-timeline-item">
                                         <div class="activity-timeline-marker">
                                             <span class={item.iconVariantClass} title={item.title}>
-                                                <template lwc:if={item.isSuccess}>
-                                                    <lightning-icon icon-name="utility:success" size="x-small" class="activity-icon-inner"></lightning-icon>
-                                                </template>
-                                                <template lwc:if={item.isEmail}>
-                                                    <lightning-icon icon-name="utility:email" size="x-small" class="activity-icon-inner"></lightning-icon>
-                                                </template>
+                                                <lightning-icon icon-name={item.iconName} size="x-small" class="activity-icon-inner"></lightning-icon>
                                             </span>
                                             <template lwc:if={item.hasBar}>
                                                 <div class="activity-timeline-bar"></div>
@@ -106,10 +101,10 @@
                     <div class="send-intake-actions-row">
                         <a href="#" class="send-intake-link" onclick={handleViewAllActivity}>View All Activity</a>
                         <div class="send-intake-actions">
-                            <button type="button" class="send-intake-btn-outline" onclick={handleFillIntakeForm} data-url={card.outreachUrl}>
+                            <!-- <button type="button" class="send-intake-btn-outline" onclick={handleFillIntakeForm} data-url={card.outreachUrl}>
                                 Fill Intake Form
-                            </button>
-                            <button type="button" class="send-intake-btn-brand" onclick={handleSendReminder}>
+                            </button> -->
+                            <button type="button" class="send-intake-btn-brand" onclick={handleSendReminder} disabled={isSendingReminder}>
                                 Send Reminder
                             </button>
                         </div>
