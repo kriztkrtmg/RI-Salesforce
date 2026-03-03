@@ -3,6 +3,7 @@
     <fullName>Detailed_Lost_Reason_Required</fullName>
     <active>true</active>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     ISPICKVAL(VRNA__Status__c, &apos;Not Written (Not Sold)&apos;),
     OR(
         ISPICKVAL(Lost_Reason__c, &apos;Agent Not Providing Docs&apos;),

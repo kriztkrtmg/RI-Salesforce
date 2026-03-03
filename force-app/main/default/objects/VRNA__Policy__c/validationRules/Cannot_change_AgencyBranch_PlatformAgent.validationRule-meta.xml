@@ -4,6 +4,7 @@
     <active>true</active>
     <description>Agency and Branch field read only access for Platform Agent</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     OR(
         ISCHANGED(VRNA__Agency__c),
         ISCHANGED(VRNA__Branch__c)
