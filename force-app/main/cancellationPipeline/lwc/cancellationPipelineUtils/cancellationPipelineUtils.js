@@ -67,7 +67,8 @@ export const statusColors = {
 	'Written (Sold)': { bg: '#D4FAD4', text: '#0A5E0E' },
 	'Submission To Carrier': { bg: '#EAF5FE', text: '#107CAD' },
 	'Submission to Carrier(s)': { bg: '#EAF5FE', text: '#107CAD' },
-	'No Remarket Shell': { bg: '#E6E9F0', text: '#191919' }
+	'No Remarket Shell': { bg: '#E6E9F0', text: '#191919' },
+	'CCV Remarket Shell': { bg: '#E6E9F0', text: '#191919' }
 };
 
 // Standard filter colors with background and text combinations (using exact renewal pipeline hex codes)

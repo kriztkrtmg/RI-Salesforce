@@ -20,17 +20,73 @@ public with sharing class RI_ActivityTimelineController {
             throw new AuraHandledException('Record ID is required');
         }
 
+        Set<Id> recordIds = new Set<Id>{ recordId };
+        Map<Id, VRNA__Policy__c> priorPolicies = new Map<Id, VRNA__Policy__c>();
+
+        if (
+            recordId.getSObjectType() == VRNA__Policy__c.SObjectType &&
+            Schema.sObjectType.VRNA__Policy__c.isAccessible()
+        ) {
+            priorPolicies = fetchPriorPolicies(recordId);
+            recordIds.addAll(priorPolicies.keySet());
+        }
+
         List<RI_ActivityWrapper> activities = new List<RI_ActivityWrapper>();
-
-        getTasks(new Set<Id>{ recordId }, activities, null);
-
-        getEvents(new Set<Id>{ recordId }, activities, null);
-
-        getEmails(new Set<Id>{ recordId }, activities, null);
-
-        getNotes(new Set<Id>{ recordId }, activities, null);
+        getTasks(recordIds, activities, priorPolicies);
+        getEvents(recordIds, activities, priorPolicies);
+        getEmails(recordIds, activities, priorPolicies);
+        getNotes(recordIds, activities, priorPolicies);
+        getQuotes(recordIds, activities, priorPolicies);
+        getPolicyChanges(recordIds, activities, priorPolicies);
 
         return activities;
+    }
+
+    /**
+     * @description Fetches up to 2 levels of prior expired policies for the given policy.
+     * @param recordId : The ID of the current policy
+     * @return         : A map of prior policy IDs to policy records (empty if none)
+     */
+    private static Map<Id, VRNA__Policy__c> fetchPriorPolicies(Id recordId) {
+        Map<Id, VRNA__Policy__c> priorPolicies = new Map<Id, VRNA__Policy__c>();
+
+        VRNA__Policy__c current = [
+            SELECT
+                Id,
+                VRNA__Prior_Expired_Policy__c,
+                VRNA__Prior_Expired_Policy__r.Name,
+                VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c,
+                VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__r.Name
+            FROM VRNA__Policy__c
+            WHERE Id = :recordId
+            WITH SECURITY_ENFORCED
+            LIMIT 1
+        ];
+
+        if (current.VRNA__Prior_Expired_Policy__c == null) {
+            return priorPolicies;
+        }
+
+        Id level1Id = current.VRNA__Prior_Expired_Policy__c;
+        priorPolicies.put(
+            level1Id,
+            new VRNA__Policy__c(Id = level1Id, Name = current.VRNA__Prior_Expired_Policy__r.Name)
+        );
+
+        if (current.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c == null) {
+            return priorPolicies;
+        }
+
+        Id level2Id = current.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c;
+        priorPolicies.put(
+            level2Id,
+            new VRNA__Policy__c(
+                Id = level2Id,
+                Name = current.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__r.Name
+            )
+        );
+
+        return priorPolicies;
     }
     /**
      * @description       : Get the activities for the given policy
@@ -76,6 +132,10 @@ public with sharing class RI_ActivityTimelineController {
                 getEmails(priorPolicyIds, activities, priorPolicies);
 
                 getNotes(priorPolicyIds, activities, priorPolicies);
+
+                getQuotes(priorPolicyIds, activities, priorPolicies);
+
+                getPolicyChanges(priorPolicyIds, activities, priorPolicies);
             }
         }
         return activities;
@@ -100,6 +160,7 @@ public with sharing class RI_ActivityTimelineController {
                     Subject,
                     Description,
                     ActivityDate,
+                    CreatedDate,
                     Status,
                     Priority,
                     Type,
@@ -211,11 +272,80 @@ public with sharing class RI_ActivityTimelineController {
                 WHERE Policy__c IN :policyIds
                 ORDER BY CreatedDate DESC
             ];
-            System.debug('=== getNotes: Found ' + notes.size() + ' notes for policyIds: ' + policyIds);
-            // Process Notes
             for (RI_Notes__c n : notes) {
-                System.debug('=== getNotes: Processing note: ' + n.Name + ' for policy: ' + n.Policy__c);
                 activities.add(new RI_ActivityWrapper(n, priorPolicies));
+            }
+        }
+    }
+
+    /**
+     * @description       : Get the proposed carriers (quotes uploaded) for the given policies
+     * @param policyIds   : The IDs of the policies to get the quotes for
+     * @param activities  : The list of activities to add the quotes to
+     * @param priorPolicies  : The map of prior policies
+     */
+    private static void getQuotes(
+        Set<Id> policyIds,
+        List<RI_ActivityWrapper> activities,
+        Map<Id, VRNA__Policy__c> priorPolicies
+    ) {
+        if (Schema.sObjectType.Proposed_Carrier__c.isAccessible()) {
+            List<Proposed_Carrier__c> carriers = [
+                SELECT
+                    Id,
+                    CreatedDate,
+                    CreatedBy.Name,
+                    CreatedById,
+                    Carrier_Name__c,
+                    Carrier_Name__r.Name,
+                    Billing_Company__c,
+                    Billing_Company__r.Name,
+                    Policy_Term__c,
+                    Status__c,
+                    Comments__c,
+                    Premium__c,
+                    Policy__c
+                FROM Proposed_Carrier__c
+                WHERE Policy__c IN :policyIds
+                ORDER BY CreatedDate DESC
+            ];
+            for (Proposed_Carrier__c pc : carriers) {
+                activities.add(new RI_ActivityWrapper(pc, priorPolicies));
+            }
+        }
+    }
+
+    /**
+     * @description       : Get the policy changes (endorsements) for the given policies
+     * @param policyIds   : The IDs of the policies to get the changes for
+     * @param activities  : The list of activities to add the changes to
+     * @param priorPolicies  : The map of prior policies
+     */
+    private static void getPolicyChanges(
+        Set<Id> policyIds,
+        List<RI_ActivityWrapper> activities,
+        Map<Id, VRNA__Policy__c> priorPolicies
+    ) {
+        if (Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
+            List<VRNA__Change_Request_Endorsement__c> endorsements = [
+                SELECT
+                    Id,
+                    Name,
+                    CreatedDate,
+                    CreatedById,
+                    CreatedBy.Name,
+                    VRNA__Policy__c,
+                    VRNA__Description__c,
+                    VRNA__Endorsement_Effective_Date__c,
+                    VRNA__Type__c,
+                    VRNA__Status__c,
+                    VRNA__Is_Pushed__c
+                FROM VRNA__Change_Request_Endorsement__c
+                WHERE VRNA__Policy__c IN :policyIds
+                ORDER BY CreatedDate DESC
+            ];
+            for (VRNA__Change_Request_Endorsement__c cre : endorsements) {
+                activities.add(new RI_ActivityWrapper(cre, priorPolicies));
             }
         }
     }

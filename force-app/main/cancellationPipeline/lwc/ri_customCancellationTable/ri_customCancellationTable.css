@@ -800,6 +800,13 @@
 .remarket-status-label[data-status="No Remarket Shell"] {
     color: #191919 !important;
 }
+/* CCV Remarket Shell */
+.remarket-status-badge[data-status="CCV Remarket Shell"] {
+    background: #E6E9F0 !important;
+}
+.remarket-status-label[data-status="CCV Remarket Shell"] {
+    color: #191919 !important;
+}
 
 /* Access Restricted */
 .remarket-status-badge[data-status="Access Restricted"] {

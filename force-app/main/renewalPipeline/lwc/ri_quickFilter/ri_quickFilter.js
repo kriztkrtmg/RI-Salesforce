@@ -89,7 +89,8 @@ export default class Ri_quickFilter extends LightningElement {
             { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)' },
             { label: 'Renewal', value: 'Renewal' },
             { label: 'Non-Renewed', value: 'Non-Renewed' },
-            { label: 'No Renewal Shell', value: 'No Renewal Shell' }
+            { label: 'No Renewal Shell', value: 'No Renewal Shell' },
+            { label: 'CCV Renewal Shell', value: 'CCV Renewal Shell' }
         ];
     }
 
