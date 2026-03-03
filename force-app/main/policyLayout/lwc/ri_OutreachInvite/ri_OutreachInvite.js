@@ -1,5 +1,6 @@
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getOutreachesForPolicy from '@salesforce/apex/RI_OutreachFormService.getOutreachesForPolicy';
 import getProgressByOpportunityId from '@salesforce/apex/RI_ProgressService.getProgressByOpportunityId';
@@ -17,6 +18,7 @@ export default class RiOutreachInvite extends LightningElement {
     department;
     outreaches = [];
     progress = null;
+    _wiredOutreachesResult;
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
@@ -30,7 +32,9 @@ export default class RiOutreachInvite extends LightningElement {
     }
 
     @wire(getOutreachesForPolicy, { policyId: '$recordId' })
-    wiredOutreaches({ error, data }) {
+    wiredOutreaches(result) {
+        this._wiredOutreachesResult = result;
+        const { error, data } = result;
         if (data) {
             this.outreaches = Array.isArray(data) ? data : [];
             if (this.outreaches.length > 0 && this.recordId) {
@@ -42,6 +46,26 @@ export default class RiOutreachInvite extends LightningElement {
         } else if (error) {
             console.error('Error fetching outreaches:', error);
             this.outreaches = [];
+        }
+    }
+
+    connectedCallback() {
+        this._handleRefreshMessage = this.handleRefreshMessage.bind(this);
+        window.addEventListener('message', this._handleRefreshMessage);
+    }
+
+    disconnectedCallback() {
+        if (this._handleRefreshMessage) {
+            window.removeEventListener('message', this._handleRefreshMessage);
+        }
+    }
+
+    handleRefreshMessage(event) {
+        const payload = event.data;
+        if (payload && payload.source === 'ri_sendoutreach' && payload.action === 'refreshOutreachInvite' && payload.recordId === this.recordId) {
+            if (this._wiredOutreachesResult) {
+                refreshApex(this._wiredOutreachesResult);
+            }
         }
     }
 

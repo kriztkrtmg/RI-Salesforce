@@ -242,6 +242,12 @@ export default class RiSendOutreachModal extends LightningElement {
                 message: 'Outreach created successfully.',
                 variant: 'success'
             }));
+            window.postMessage({
+                source: 'ri_sendoutreach',
+                action: 'refreshOutreachInvite',
+                recordId: this.policyId,
+                timestamp: Date.now()
+            }, '*');
             this.dispatchEvent(new CustomEvent('success'));
             this.handleClose();
         } catch (err) {
