@@ -362,7 +362,10 @@ public with sharing class RI_ChangeRequestEndorsement {
                     );
                 }
 
-                if (!updateData.policyToCancellationNoticeReceivedDate.containsKey(cre.VRNA__Policy__c)) {
+                if (
+                    !updateData.policyToCancellationNoticeReceivedDate.containsKey(cre.VRNA__Policy__c) &&
+                    cre.CreatedDate != null
+                ) {
                     updateData.policyToCancellationNoticeReceivedDate.put(cre.VRNA__Policy__c, cre.CreatedDate.date());
                 }
             }
