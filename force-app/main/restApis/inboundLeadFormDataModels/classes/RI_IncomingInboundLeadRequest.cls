@@ -105,6 +105,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
         Account insertedAccount = insertOrHandleDuplicateAccount(account);
 
+        if (null != opportunities && !opportunities.isEmpty()) {
+            mapAssets(insertedAccount);
+            update insertedAccount;
+        }
+
         return insertedAccount;
     }
 
@@ -332,6 +337,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
             if (accountId != null) {
                 account = RI_AccountHelper.getAccountByAccountId(accountId);
                 account.Has_Inbound_Lead_Submitted__c = false;
+                if (String.isNotBlank(leadDetailsLink)) {
+                    account.Summary_Download_Link__c = leadDetailsLink;
+                }
                 update account;
                 return account;
             }
@@ -406,6 +414,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
                     account.Has_Assets__c = true;
                     policyId = mapAndSavePolicy(account, opportunityDetail);
                     if (String.isNotBlank(opportunityDetail.factTransactionId) && policyId != null) {
+                        if (factTransactionOpportunityIds == null) {
+                            factTransac tionOpportunityIds = new Map<String, String>();
+                        }
                         factTransactionOpportunityIds.put(
                             opportunityDetail.factTransactionId,
                             String.valueOf(policyId)
