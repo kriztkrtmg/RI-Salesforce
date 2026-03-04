@@ -171,7 +171,8 @@ public with sharing class RI_Outreach_EmailLinkToClient {
         email.setSaveAsActivity(true);
         email.setUseSignature(false);
         email.setTargetObjectId(outreach.Contact__c);
-        email.setWhatId(outreach.Policy__c != null ? outreach.Policy__c : outreach.Id);
+        // Template relatedToType is Outreach__c; whatId must be Outreach so merge fields (Account__r, Owner, Product_Type__c, etc.) resolve
+        email.setWhatId(outreach.Id);
         return email;
     }
 

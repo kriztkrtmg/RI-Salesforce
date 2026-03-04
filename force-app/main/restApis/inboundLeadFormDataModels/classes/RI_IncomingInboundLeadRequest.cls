@@ -415,7 +415,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
                     policyId = mapAndSavePolicy(account, opportunityDetail);
                     if (String.isNotBlank(opportunityDetail.factTransactionId) && policyId != null) {
                         if (factTransactionOpportunityIds == null) {
-                            factTransac tionOpportunityIds = new Map<String, String>();
+                            factTransactionOpportunityIds = new Map<String, String>();
                         }
                         factTransactionOpportunityIds.put(
                             opportunityDetail.factTransactionId,
