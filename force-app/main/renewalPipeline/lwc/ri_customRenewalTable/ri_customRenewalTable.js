@@ -391,6 +391,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
     statusColorMap = {
         'Renewal Prep': { background: '#DEF9F3', color: '#0B827C' },
         'No Renewal Shell': { background: '#E6E9F0', color: '#191919' },
+        'CCV Renewal Shell': { background: '#E6E9F0', color: '#191919' },
         'Policy Review': { background: '#D4FAD4', color: '#0A5E0E' },
         'Cancelled': { background: '#FEE2E2', color: '#991B1B' },
         'Quoting': { background: '#FCF2CF', color: '#914123' },
@@ -428,6 +429,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             'Not Written (Not Sold)': 'stage-badge stage-not-written',
             'Flat Cancelled': 'stage-badge stage-flat-cancelled',
             'No Renewal Shell': 'stage-badge stage-no-renewal-shell',
+            'CCV Renewal Shell': 'stage-badge stage-no-renewal-shell',
             'Expired': 'stage-badge stage-expired',
             'Cancelled': 'stage-badge stage-cancelled',
             'New': 'stage-badge stage-new',

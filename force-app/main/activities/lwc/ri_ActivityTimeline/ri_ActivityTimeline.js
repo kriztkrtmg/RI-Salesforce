@@ -1,6 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getActivities from '@salesforce/apex/RI_ActivityTimelineController.getActivities';
+import TIMEZONE from '@salesforce/i18n/timeZone';
 
 const TYPE_ICONS = {
     Task: 'standard:task',
@@ -9,7 +10,9 @@ const TYPE_ICONS = {
     Document: 'standard:drafts',
     Message: 'standard:sms',
     Call: 'standard:call',
-    Note: 'standard:note'
+    Note: 'standard:note',
+    Quote: 'standard:quotes',
+    PolicyChange: 'custom:custom56'
 };
 const PAGE_SIZE = 5;
 
@@ -36,6 +39,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     
     // Dropdown flag
     @track showDropdown = false;
+    @track dropdownMenuStyle = '';
 
     // Auto-refresh interval (3 seconds)
     AUTO_REFRESH_INTERVAL = 3000;
@@ -45,16 +49,29 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         this.loadActivities();
         this.messageHandler = this.handleMessage.bind(this);
         window.addEventListener('message', this.messageHandler);
+
+        this.globalClickHandler = (event) => {
+            if (!this.showDropdown) return;
+            const dropdown = this.template.querySelector('.custom-dropdown');
+            const menu = this.template.querySelector('.custom-dropdown-menu');
+            const clickedInsideDropdown = dropdown && dropdown.contains(event.target);
+            const clickedInsideMenu = menu && menu.contains(event.target);
+            if (!clickedInsideDropdown && !clickedInsideMenu) {
+                this.showDropdown = false;
+            }
+        };
+        window.addEventListener('click', this.globalClickHandler);
+
         this.startAutoRefresh();
     }
 
     disconnectedCallback() {
-        // Clean up event listener
         if (this.messageHandler) {
             window.removeEventListener('message', this.messageHandler);
         }
-        
-        // Clean up auto-refresh interval
+        if (this.globalClickHandler) {
+            window.removeEventListener('click', this.globalClickHandler);
+        }
         this.stopAutoRefresh();
     }
 
@@ -188,6 +205,17 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             );
         }
 
+        // Filter out hidden activity types
+        if (!this.showQuotes) {
+            filtered = filtered.filter(a => a.activityType !== 'Quote');
+        }
+        if (!this.showPolicyChanges) {
+            filtered = filtered.filter(a => a.activityType !== 'PolicyChange');
+        }
+        if (!this.showCalls) {
+            filtered = filtered.filter(a => a.type !== 'Call');
+        }
+
         // Apply tag filters
         if (this.selectedTags.length > 0) {
             filtered = filtered.filter(activity => {
@@ -205,6 +233,10 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
                             return activity.activityType === 'Note'; // Only actual RI_Notes__c records, not Events with Type 'E&O Notes'
                         case 'SMS':
                             return activity.type === 'SMS';
+                        case 'Quotes':
+                            return activity.activityType === 'Quote';
+                        case 'PolicyChanges':
+                            return activity.activityType === 'PolicyChange';
                         default:
                             return false;
                     }
@@ -252,6 +284,18 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         return this.showMoreButton;
     }
 
+    get showQuotes() {
+        return this.objectApiName !== 'Partner__c';
+    }
+
+    get showPolicyChanges() {
+        return this.objectApiName !== 'Partner__c';
+    }
+
+    get showCalls() {
+        return this.objectApiName !== 'Partner__c';
+    }
+
     handleShowMore() {
         this.visibleCount += PAGE_SIZE;
         this.groupActivities();
@@ -265,16 +309,23 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         let displayDateTime = '';
         if (activity.activityType === 'Task') {
             contextText = date < now ? 'You had a ' + activity.type + ' Task' : 'You have a ' + activity.type + ' Task';
-            displayDateTime = activity.dueDate ? new Date(activity.dueDate).toLocaleString() : '';
+            // Task.ActivityDate is a Date-only field, use formatDateOnly to avoid timezone shift
+            displayDateTime = this.formatDateOnly(activity.dueDate);
         } else if (activity.activityType === 'Event') {
             contextText = date < now ? 'You had a ' + activity.type + ' Event' : 'You have a ' + activity.type + ' Event';
-            displayDateTime = activity.startDateTime ? new Date(activity.startDateTime).toLocaleString() : '';
+            displayDateTime = this.formatDateTime(activity.startDateTime);
         } else if (activity.activityType === 'Email') {
             contextText = 'You had a ' + activity.status + ' email';
-            displayDateTime = activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '';
+            displayDateTime = this.formatDateTime(activity.createdDate);
         } else if (activity.activityType === 'Note') {
             contextText = 'You had an ' + activity.type + ' Note';
-            displayDateTime = activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '';
+            displayDateTime = this.formatDateTime(activity.createdDate);
+        } else if (activity.activityType === 'Quote') {
+            contextText = 'Quote uploaded' + (activity.carrierName ? ' from ' + activity.carrierName : '');
+            displayDateTime = this.formatDateTime(activity.createdDate);
+        } else if (activity.activityType === 'PolicyChange') {
+            contextText = activity.subject || 'Policy Change';
+            displayDateTime = this.formatDateTime(activity.createdDate);
         }
         return {
             ...activity,
@@ -287,10 +338,11 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
                     : activity.type == 'Call' 
                         ? TYPE_ICONS['Call'] 
                         : TYPE_ICONS[activity.activityType] || 'standard:log_a_call',
-            DueDateFormatted: activity.dueDate ? new Date(activity.dueDate).toLocaleString() : '',
-            StartDateTimeFormatted: activity.startDateTime ? new Date(activity.startDateTime).toLocaleString() : '',
-            EndDateTimeFormatted: activity.endDateTime ? new Date(activity.endDateTime).toLocaleString() : '',
-            CreatedDateFormatted: activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '',
+            // Task.ActivityDate is Date-only, don't apply timezone conversion
+            DueDateFormatted: this.formatDateOnly(activity.dueDate),
+            StartDateTimeFormatted: this.formatDateTime(activity.startDateTime),
+            EndDateTimeFormatted: this.formatDateTime(activity.endDateTime),
+            CreatedDateFormatted: this.formatDateTime(activity.createdDate),
             contextText,
             displayDateTime,
             link: `/${activity.id}`,
@@ -299,6 +351,11 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
             isEvent: activity.activityType === 'Event',
             isEmail: activity.activityType === 'Email',
             isNote: activity.activityType === 'Note',
+            isQuote: activity.activityType === 'Quote',
+            isPolicyChange: activity.activityType === 'PolicyChange',
+            endorsementEffectiveDateFormatted: this.formatDate(activity.endorsementEffectiveDate),
+            appUpdatedDisplay: activity.activityType === 'PolicyChange' ? (activity.appUpdated ? 'Yes' : 'No') : '',
+            formattedPremium: activity.premium != null ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(activity.premium) : '',
             open: this.expandedActivityIds.has(activity.id),
             chevronIcon: this.expandedActivityIds.has(activity.id) ? 'utility:chevrondown' : 'utility:chevronright',
             policyName: activity.relatedToName || '',
@@ -313,6 +370,60 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         let result = html.replace(/<\/p>/gi, '.');
         result = result.replace(/<[^>]*>/g, '');
         return result.trim();
+    }
+
+    /**
+     * Format a datetime string to user's Salesforce timezone
+     * @param {string} dateTimeStr - ISO datetime string from Apex
+     * @returns {string} Formatted datetime in user's timezone
+     */
+    formatDateTime(dateTimeStr) {
+        if (!dateTimeStr) return '';
+        return new Intl.DateTimeFormat('en-US', {
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: 'numeric',
+            second: 'numeric',
+            timeZone: TIMEZONE
+        }).format(new Date(dateTimeStr));
+    }
+
+    /**
+     * Format a date string to user's Salesforce timezone (date only)
+     * @param {string} dateStr - ISO date string from Apex
+     * @returns {string} Formatted date in user's timezone
+     */
+    formatDate(dateStr) {
+        if (!dateStr) return '';
+        return new Intl.DateTimeFormat('en-US', {
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+            timeZone: TIMEZONE
+        }).format(new Date(dateStr));
+    }
+
+    /**
+     * Format a date-only value WITHOUT timezone conversion.
+     * Use this for Salesforce Date fields (not DateTime) like Task.ActivityDate.
+     * These fields have no time component and should not be shifted by timezone.
+     * @param {string} dateStr - Date string from Apex (YYYY-MM-DD format)
+     * @returns {string} Formatted date without timezone shift
+     */
+    formatDateOnly(dateStr) {
+        if (!dateStr) return '';
+        // For date-only strings (YYYY-MM-DD), parse without timezone conversion
+        // by using UTC interpretation to avoid local timezone shift
+        const dateOnly = typeof dateStr === 'string' && !dateStr.includes('T') 
+            ? dateStr + 'T00:00:00' // Treat as local midnight, not UTC
+            : dateStr;
+        return new Intl.DateTimeFormat('en-US', {
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric'
+        }).format(new Date(dateOnly));
     }
     
     getActivityDate(activity) {
@@ -355,8 +466,22 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         });
     }
 
-    toggleDropdown() {
+    toggleDropdown(event) {
+        event.stopPropagation();
         this.showDropdown = !this.showDropdown;
+
+        if (this.showDropdown) {
+            const btn = this.template.querySelector('.custom-dropdown-button');
+            if (btn) {
+                const rect = btn.getBoundingClientRect();
+                const menuHeight = 200;
+                const spaceBelow = window.innerHeight - rect.bottom;
+                const top = spaceBelow < menuHeight
+                    ? rect.top - menuHeight     // flip upward
+                    : rect.bottom;             // drop downward
+                this.dropdownMenuStyle = `top: ${top}px; left: ${rect.left}px;`;
+            }
+        }
     }
 
     handleRootClick(event) {

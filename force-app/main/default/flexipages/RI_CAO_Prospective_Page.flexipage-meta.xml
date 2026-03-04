@@ -1744,9 +1744,9 @@
                         <rightValue>Agency</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Billing_Frequency__c}</leftValue>
+                        <leftValue>{!Record.Billing_Seed_Available_For_Consent__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Annual</rightValue>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1772,9 +1772,9 @@
                         <rightValue>Agency</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Billing_Frequency__c}</leftValue>
+                        <leftValue>{!Record.Billing_Seed_Available_For_Consent__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Annual</rightValue>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4065,9 +4065,9 @@
                         <rightValue>Agency</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Billing_Frequency__c}</leftValue>
+                        <leftValue>{!Record.Billing_Seed_Available_For_Consent__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Annual</rightValue>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4093,9 +4093,9 @@
                         <rightValue>Agency</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Billing_Frequency__c}</leftValue>
+                        <leftValue>{!Record.Billing_Seed_Available_For_Consent__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Annual</rightValue>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>

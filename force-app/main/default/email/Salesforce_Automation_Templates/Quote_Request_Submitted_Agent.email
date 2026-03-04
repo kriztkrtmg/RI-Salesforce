@@ -1,0 +1,110 @@
+<messaging:emailTemplate subject="Quote Request Submitted - {!relatedTo.Name}" recipientType="User" relatedToType="Account">
+<messaging:htmlEmailBody>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Quote Request Submitted</title>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"></meta>
+<meta name="viewport" content="width=device-width, initial-scale=1"></meta>
+<!--[if !mso]><!-->
+<link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+<style type="text/css">@import url(https://customer.renegadeinsurance.com/fonts/index.css);</style>
+<!--<![endif]-->
+<style type="text/css">
+@font-face {
+  font-family: "NoirNo1";
+  src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
+    url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+    url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
+  font-weight: 400 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+body { margin:0; padding:0; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+table, td { border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }
+img { border:0; height:auto; line-height:100%; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+</style>
+</head>
+<body style="margin:0;padding:0;word-spacing:normal;background-color:#E8ECF1;">
+<div style="background-color:#E8ECF1;padding:40px 16px;">
+
+<table align="center" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:488px;margin:0 auto;"><tr><td>
+
+<!-- HEADER -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td align="center" style="border-radius:16px 16px 0 0;padding:28px 24px;">
+<img src="{!URLFOR($Resource.RenegadeLogoDark)}" alt="Renegade™" width="160" style="display:block;height:auto;max-width:160px;color:#232A40;font-family:NoirNo1,serif;font-size:26px;font-weight:700;" />
+</td>
+</tr>
+</table>
+
+<!-- BODY -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="background:#FFFFFF;border-radius:12px;padding:32px 28px;font-family:NoirNo1,sans-serif;">
+
+<div style="font-size:16px;font-weight:600;line-height:24px;color:#191919;padding-bottom:16px;">Hi <b>{{AgentFirstName}}</b>,</div>
+
+<div style="font-size:14px;font-weight:400;line-height:22px;color:#232A40;padding-bottom:24px;">Congratulations, you have received new quote request from our Renegade customer portal. Below are the details of the quote request.</div>
+
+<!-- Checkmark card -->
+<div style="border:1px solid #ECEFF6;border-radius:12px;padding:20px 16px;margin-bottom:16px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td align="center" style="padding-bottom:12px;">
+<img src="{!URLFOR($Resource.RenegadeCheckmark)}" alt="✓" width="55" height="55" style="display:block;margin:0 auto;border:0;outline:none;" />
+</td>
+</tr>
+<tr>
+<td align="center" style="font-family:NoirNo1,sans-serif;font-size:15px;font-weight:700;line-height:20px;color:#232A40;">New Quote Request Received!</td>
+</tr>
+</table>
+</div>
+
+<!-- Details box -->
+<div style="background:#F5F7FC;border-radius:12px;padding:16px 20px;margin-bottom:20px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:NoirNo1,sans-serif;font-size:13px;line-height:18px;color:#191919;">
+<tr><td style="padding:6px 0;">Policies</td><td style="text-align:right;font-weight:600;">{{PolicyTypes}}</td></tr>
+<tr><td style="padding:6px 0;">Submitted Date</td><td style="text-align:right;font-weight:600;">{{SubmittedDate}}</td></tr>
+<tr><td style="padding:6px 0;">Status</td><td style="text-align:right;font-weight:600;">In-Progress</td></tr>
+</table>
+</div>
+
+<div style="font-size:14px;font-weight:400;line-height:22px;color:#232A40;padding-bottom:24px;">You can track your quote requests and reach out to me anytime by logging into the customer portal.</div>
+
+<!-- CTA Button -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td align="center" style="padding-bottom:24px;">
+<table cellpadding="0" cellspacing="0" border="0"><tr>
+<td align="center" style="background:#232A40;border-radius:32px;">
+<a href="{{AccountUrl}}" target="_blank" style="display:inline-block;color:#FFFFFF;font-family:NoirNo1,sans-serif;font-size:16px;font-weight:600;line-height:24px;padding:14px 48px;text-decoration:none;white-space:nowrap;">View Lead Details &nbsp;&#8594;</a>
+</td>
+</tr></table>
+</td></tr>
+</table>
+
+<div style="font-size:13px;font-weight:400;line-height:20px;color:#5A5F70;padding-bottom:24px;">To download the lead details <a href="{{AccountUrl}}" style="color:#232A40;text-decoration:underline;font-weight:600;">Click here</a></div>
+
+<div style="font-size:14px;line-height:22px;color:#191919;">Best,<br/><b>Team Renegade</b></div>
+
+</td>
+</tr>
+</table>
+
+<!-- FOOTER -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td align="center" style="border-radius:0 0 16px 16px;padding:28px 24px;">
+<img src="{!URLFOR($Resource.RenegadeIconDark)}" alt="Renegade" width="48" style="display:block;margin:0 auto 12px;height:auto;max-width:48px;" />
+<div style="font-family:NoirNo1,sans-serif;font-size:12px;line-height:18px;color:#232A40;text-align:center;">Renegade Insurance, LLC, 189 S, Orange Ave.,<br/>Suite 1650 Orlando, FL 32801</div>
+</td>
+</tr>
+</table>
+
+</td></tr></table>
+
+</div>
+</body>
+</html>
+</messaging:htmlEmailBody>
+</messaging:emailTemplate>

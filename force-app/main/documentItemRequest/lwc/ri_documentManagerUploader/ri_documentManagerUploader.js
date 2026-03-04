@@ -2,8 +2,8 @@
  * @description       : Simplified document uploader for Document Manager - upload ad-hoc documents with type and notes
  * @author            : Arijeet
  * @group             : Document Management
- * @last modified on  : 11-12-2025
- * @last modified by  : Arijeet
+ * @last modified on  : 03-04-2026
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -426,7 +426,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
         const eventData = {
             whatId: this.recordId,
             subject: (documentTypeName ? documentTypeName + ' - ' : '') + fileName,
-            description: notes ? notes : 'Document Name: ' + fileName,
+            description: notes ? notes : '',
             documentId: documentId
         };
 

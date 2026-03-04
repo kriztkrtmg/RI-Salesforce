@@ -32,8 +32,10 @@ public with sharing class RI_CallRequestBuilder {
             processPolicyRecord(recordId, request);
         } else if (objectType == Schema.Account.SObjectType) {
             processAccountRecord(recordId, request);
+        } else if (objectType == Schema.Partner__c.SObjectType) {
+            processPartnerRecord(recordId, request);
         } else {
-            throwException('Call Functionality is only available for Accounts, Policies and Tasks.');
+            throwException('Call Functionality is only available for Accounts, Policies, Tasks and Partners.');
         }
 
         return request;
@@ -187,6 +189,56 @@ public with sharing class RI_CallRequestBuilder {
         } else {
             throwException('Outbound calling is not set up for your agency. Please contact Product Support Team.');
         }
+    }
+
+    /**
+     * @description
+     * Processes a Partner record for call initiation
+     *
+     * @param partnerId - ID of the Partner record
+     * @param request - The call request object to update
+     * @throws AuraHandledException - if processing fails
+     */
+    private static void processPartnerRecord(Id partnerId, RI_CallRequestDTO request) {
+        request.partnerId = partnerId;
+
+        Partner__c partner = [
+            SELECT Id, Name, Phone__c
+            FROM Partner__c
+            WHERE Id = :partnerId
+            LIMIT 1
+        ];
+
+        request.accountName = partner.Name;
+
+        if (String.isBlank(partner.Phone__c)) {
+            throwException('Phone number not found for the partner. Call cannot be initiated.');
+        }
+        request.contactNumber = partner.Phone__c;
+
+        // Get current user's branch and resolve Agency_Meta__c for callerId/queueId
+        User currentUser = [SELECT VRNA__Branch__c FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+        if (String.isBlank(currentUser.VRNA__Branch__c)) {
+            throwException('Branch not configured for your user. Please contact Product Support Team.');
+        }
+
+        List<Agency_Meta__c> agencyMetas = [
+            SELECT Phone__c, OB_Queue_Id__c
+            FROM Agency_Meta__c
+            WHERE Agency_Name__c = :currentUser.VRNA__Branch__c
+            LIMIT 1
+        ];
+
+        if (
+            agencyMetas.isEmpty() ||
+            String.isBlank(agencyMetas[0].Phone__c) ||
+            String.isBlank(agencyMetas[0].OB_Queue_Id__c)
+        ) {
+            throwException('Outbound calling is not set up for your agency. Please contact Product Support Team.');
+        }
+
+        request.callerId = '1' + agencyMetas[0].Phone__c;
+        request.queueId = agencyMetas[0].OB_Queue_Id__c;
     }
 
     /**

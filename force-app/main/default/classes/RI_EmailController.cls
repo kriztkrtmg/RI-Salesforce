@@ -3,8 +3,8 @@
  * 						template retrieval, and email sending.
  * @author            : Binod Mishra
  * @group             : Email Management
- * @last modified on  : 10-17-2025
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 03-03-2026
+ * @last modified by  : Ranjan Koirala
  **/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public with sharing class RI_EmailController {
@@ -151,7 +151,7 @@ public with sharing class RI_EmailController {
                 return [SELECT Id, Name, Email FROM Contact WHERE Id = :recordId AND Email != NULL];
             }
             when 'Partner__c' {
-                return [SELECT Id, Name, Email FROM Contact WHERE Partner_ID__c = :recordId AND Email != NULL];
+                return RI_PartnerContactFetcher.fetchContacts(recordId);
             }
             when 'VRNA__Change_Request_Endorsement__c' {
                 return RI_EmailControllerUtils.getContactsForPolicyChangeEndorsement(recordId);

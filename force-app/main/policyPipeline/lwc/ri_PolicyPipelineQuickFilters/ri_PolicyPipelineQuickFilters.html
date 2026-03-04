@@ -260,7 +260,6 @@
 
                             <!-- Line of Business -->
                             <div class="filter-group">
-                                <!-- <label class="filter-label">Line of Business</label> -->
                                 <div class="dropdown-container">
                                     <select 
                                         name="lobFilter"
@@ -277,6 +276,52 @@
                                     <lightning-pill-container
                                         items={selectedLobPills}
                                         onitemremove={handleRemoveLob}
+                                        class="slds-m-top_x-small">
+                                    </lightning-pill-container>
+                                </template>
+                            </div>
+
+                            <!-- Agency Business Type -->
+                            <div class="filter-group">
+                                <div class="dropdown-container">
+                                    <select
+                                        name="agencyBusinessTypeFilter"
+                                        onchange={handleAgencyBusinessTypeChange}
+                                        value=""
+                                        class="custom-select">
+                                        <option value="">Select Agency Business Type</option>
+                                        <template for:each={availableAgencyBusinessTypeOptions} for:item="option">
+                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                        </template>
+                                    </select>
+                                </div>
+                                <template if:true={selectedAgencyBusinessTypePills.length}>
+                                    <lightning-pill-container
+                                        items={selectedAgencyBusinessTypePills}
+                                        onitemremove={handleRemoveAgencyBusinessType}
+                                        class="slds-m-top_x-small">
+                                    </lightning-pill-container>
+                                </template>
+                            </div>
+
+                            <!-- Source of Lead -->
+                            <div class="filter-group">
+                                <div class="dropdown-container">
+                                    <select
+                                        name="leadSourceFilter"
+                                        onchange={handleSourceOfLeadChange}
+                                        value=""
+                                        class="custom-select">
+                                        <option value="">Select Source of Lead</option>
+                                        <template for:each={availableSourceOfLeadOptions} for:item="option">
+                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                        </template>
+                                    </select>
+                                </div>
+                                <template if:true={selectedSourceOfLeadPills.length}>
+                                    <lightning-pill-container
+                                        items={selectedSourceOfLeadPills}
+                                        onitemremove={handleRemoveSourceOfLead}
                                         class="slds-m-top_x-small">
                                     </lightning-pill-container>
                                 </template>
@@ -366,6 +411,27 @@
                                     <lightning-pill-container
                                         items={selectedCSRs}
                                         onitemremove={handleRemoveCSR}
+                                        class="slds-m-top_x-small">
+                                    </lightning-pill-container>
+                                </template>
+                            </div>
+
+                            <!-- Referral Partner -->
+                            <div class="filter-group">
+                                <lightning-record-picker
+                                    data-id="referralPartnerPicker"
+                                    name="referralPartnerFilter"
+                                    label="Referral Partner"
+                                    placeholder="Search Referral Partners..."
+                                    object-api-name="Partner__c"
+                                    onchange={handleReferralPartnerChange}
+                                    filter={referralPartnerRecordPickerFilter}
+                                    multiple>
+                                </lightning-record-picker>
+                                <template if:true={selectedReferralPartners.length}>
+                                    <lightning-pill-container
+                                        items={selectedReferralPartners}
+                                        onitemremove={handleRemoveReferralPartner}
                                         class="slds-m-top_x-small">
                                     </lightning-pill-container>
                                 </template>

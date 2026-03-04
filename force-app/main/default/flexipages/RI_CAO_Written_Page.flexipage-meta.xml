@@ -288,9 +288,6 @@
                     <name>relatedListFieldAliases</name>
                     <valueList>
                         <valueListItems>
-                            <value>NAME</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>Cash_Disbursement_Reference__c</value>
                         </valueListItems>
                         <valueListItems>
@@ -301,21 +298,6 @@
                         </valueListItems>
                         <valueListItems>
                             <value>Payable_Line_Transaction_Code__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Billing_Agency_Commission_Percent__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Billing_Actual_Agency_Commission__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Agent_commission_percent__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>AP_Disbursement_Net_Amount__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Payable_Payee__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -336,7 +318,7 @@
                     <value>Default</value>
                 </componentInstanceProperties>
                 <componentName>lst:dynamicRelatedList</componentName>
-                <identifier>lst_dynamicRelatedList4</identifier>
+                <identifier>lst_dynamicRelatedList7</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1860,6 +1842,16 @@
                 <identifier>RecordOld_Producer_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.RecordTypeId</fieldItem>
+                <identifier>RecordRecordTypeIdField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-32daf883-c1b1-40be-b6ad-30597f99d171</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -2152,6 +2144,90 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection17</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>actionNames</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>adminFilters</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>Cash_Disbursement_Reference__c|NOT_EQUAL|</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>maxRecordsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>VRNA__Policy__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Commission_Statement_Details__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListDisplayType</name>
+                    <value>ADVGRID</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListFieldAliases</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>NAME</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Cash_Disbursement_Reference__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Cash_Disbursement_Payment_Status__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Payable_Line_Department__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Payable_Line_Transaction_Code__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Billing_Agency_Commission_Percent__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Billing_Actual_Agency_Commission__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Agent_commission_percent__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>AP_Disbursement_Net_Amount__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Payable_Payee__c</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListLabel</name>
+                    <value>Commission Details</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldAlias</name>
+                    <value>__DEFAULT__</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldOrder</name>
+                    <value>Default</value>
+                </componentInstanceProperties>
+                <componentName>lst:dynamicRelatedList</componentName>
+                <identifier>lst_dynamicRelatedList9</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-c322a82d-064a-435c-be39-f0ea95c2295c</name>

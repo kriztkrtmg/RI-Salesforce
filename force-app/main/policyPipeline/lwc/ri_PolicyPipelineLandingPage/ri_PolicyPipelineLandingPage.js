@@ -61,6 +61,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         primaryProducerFilter: [],
         accountManagerFilter: [],
         csrFilter: [],
+        agencyBusinessTypeFilter: [],
+        leadSourceFilter: [],
+        referralPartnerFilter: [],
         houseFilter: null,
         branchFilter: [],
         departmentFilter: [],
@@ -125,7 +128,10 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             'csrFilter',
             'lobFilter',
             'branchFilter',
-            'departmentFilter'
+            'departmentFilter',
+            'agencyBusinessTypeFilter',
+            'leadSourceFilter',
+            'referralPartnerFilter'
         ];
 
         for (const filterKey of arrayFilters) {
@@ -205,6 +211,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 primaryProducerFilter: [],
                 accountManagerFilter: [],
                 csrFilter: [],
+                agencyBusinessTypeFilter: [],
+                leadSourceFilter: [],
+                referralPartnerFilter: [],
                 houseFilter: null,
                 branchFilter: [],
                 departmentFilter: [],
@@ -212,6 +221,62 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         }
     }
 
+
+    /**
+     * @description Determines which filter sections should be open based on active filters
+     * @returns {Array} Array of active section names
+     */
+    getActiveFilterSections() {
+        const activeSections = [];
+        
+        if (this.filters.tagFilter?.length > 0) {
+            activeSections.push('tag');
+        }
+        if (this.filters.statusFilter?.length > 0) {
+            activeSections.push('status');
+        }
+        if (this.filters.addedDateFromFilter || this.filters.addedDateToFilter) {
+            activeSections.push('addedDate');
+        }
+        if (this.filters.expirationDateFromFilter || this.filters.expirationDateToFilter) {
+            activeSections.push('expirationDate');
+        }
+        if (this.filters.effectiveDateFromFilter || this.filters.effectiveDateToFilter) {
+            activeSections.push('effectiveDate');
+        }
+        if (this.filters.initialPremiumMinimumFilter || this.filters.initialPremiumMaximumFilter) {
+            activeSections.push('premium');
+        }
+        if (this.filters.primaryProducerFilter?.length > 0) {
+            activeSections.push('primaryProducer');
+        }
+        if (this.filters.accountManagerFilter?.length > 0) {
+            activeSections.push('accountManager');
+        }
+        if (this.filters.csrFilter?.length > 0) {
+            activeSections.push('csr');
+        }
+        if (this.filters.houseFilter) {
+            activeSections.push('house');
+        }
+        if (this.filters.branchFilter?.length > 0) {
+            activeSections.push('branch');
+        }
+        if (this.filters.departmentFilter?.length > 0) {
+            activeSections.push('department');
+        }
+        if (this.filters.agencyBusinessTypeFilter?.length > 0) {
+            activeSections.push('agencyBusinessType');
+        }
+        if (this.filters.leadSourceFilter?.length > 0) {
+            activeSections.push('leadSource');
+        }
+        if (this.filters.referralPartnerFilter?.length > 0) {
+            activeSections.push('referralPartner');
+        }
+        
+        return activeSections;
+    }
     /**
      * @description Handles active sections change event from filter component
      * @param {CustomEvent} event - Event with active sections detail
@@ -266,6 +331,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 branchFilter: this.filters.branchFilter,
                 departmentFilter: this.filters.departmentFilter,
                 lobFilter: this.filters.lobFilter,
+                agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
+                leadSourceFilter: this.filters.leadSourceFilter,
+                referralPartnerFilter: this.filters.referralPartnerFilter,
             };
             // Only include houseFilter if it's not null (null means "All" - don't filter)
             if (this.filters.houseFilter !== null && this.filters.houseFilter !== undefined) {
@@ -306,6 +374,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 branchFilter: this.filters.branchFilter,
                 departmentFilter: this.filters.departmentFilter,
                 lobFilter: this.filters.lobFilter,
+                agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
+                leadSourceFilter: this.filters.leadSourceFilter,
+                referralPartnerFilter: this.filters.referralPartnerFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -400,6 +471,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 branchFilter: this.filters.branchFilter,
                 departmentFilter: this.filters.departmentFilter,
                 lobFilter: this.filters.lobFilter,
+                agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
+                leadSourceFilter: this.filters.leadSourceFilter,
+                referralPartnerFilter: this.filters.referralPartnerFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -443,6 +517,45 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         // Persist filters
         this.persistFilters();
 
+        this.pageNumber = 1; // Reset to first page when filter changes
+        await this.init(); // Reload data with new filter
+    }
+
+    async handleResetFilters() {
+        this.filters = {
+            limitSize: null,
+            offsetSize: null,
+            searchTerm: '',
+            tagFilter: ['Fresh', 'Cross-sell', 'Follow-up', 'Win-back', 'Late'], // Reset to default tags (excluding Recently Sold)
+            statusFilter: [],
+            addedDateFromFilter: '',
+            addedDateToFilter: '',
+            expirationDateFromFilter: '',
+            expirationDateToFilter: '',
+            effectiveDateFromFilter: '',
+            effectiveDateToFilter: '',
+            initialPremiumMinimumFilter: '',
+            initialPremiumMaximumFilter: '',
+            primaryProducerFilter: [],
+            accountManagerFilter: [],
+            csrFilter: [],
+            houseFilter: null,
+            branchFilter: [],
+            departmentFilter: [],
+            agencyBusinessTypeFilter: [],
+            leadSourceFilter: [],
+            referralPartnerFilter: [],
+        };
+        
+        // Clear persisted filters
+        this.clearPersistedFilters();
+        
+        // Reset table sort state
+        const tableComponent = this.template.querySelector('c-ri-_-policy-pipeline-table');
+        if (tableComponent) {
+            tableComponent.resetSortState();
+        }
+        
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }

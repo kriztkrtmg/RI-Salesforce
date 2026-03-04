@@ -143,7 +143,7 @@
 }
 
 /* Remove the default color classes and only apply colors when selected */
-.task-tag, .event-tag, .call-tag, .email-tag, .note-tag {
+.task-tag, .event-tag, .call-tag, .email-tag, .note-tag, .quote-tag, .policychange-tag {
     background-color: #f0f0f0;
     color: #555555;
 }
@@ -178,6 +178,16 @@
     color: #571118;
 }
 
+.quote-tag.selected {
+    background-color: #bbdefb;
+    color: #0d47a1;
+}
+
+.policychange-tag.selected {
+    background-color: #ffe0b2;
+    color: #e65100;
+}
+
 /* Search container styles */
 .search-container {
     width: 100%;
@@ -206,13 +216,13 @@
 .filter-tags-container {
     display: flex;
     align-items: center;
-    flex-wrap: nowrap;
-    /* justify-content: flex-end; */
+    flex-wrap: wrap;
+    gap: 0.3rem 0;
 }
 
 .add-new-and-filter-tags {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 1rem;
 }
 
@@ -233,8 +243,7 @@
 .filter-tags-section {
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 0.3rem;
 }
 
@@ -283,7 +292,7 @@
 }
 
 .custom-dropdown-menu {
-    position: absolute;
+    position: fixed;
     top: 100%;
     left: 0;
     margin-top: 0.25rem;
@@ -292,7 +301,7 @@
     border-radius: 0.25rem;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     min-width: 12rem;
-    z-index: 1000;
+    z-index: 9999;
 }
 
 .dropdown-item {

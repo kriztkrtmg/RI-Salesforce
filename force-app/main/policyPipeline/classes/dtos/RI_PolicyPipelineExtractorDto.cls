@@ -15,6 +15,27 @@ public class RI_PolicyPipelineExtractorDto {
     public Integer limitSize { get; set; }
 
     /**
+     * @description The agency business type to filter policies
+     * @type List<String>
+     */
+    @AuraEnabled
+    public List<String> agencyBusinessTypeFilter { get; set; }
+
+    /**
+     * @description The lead source to filter policies
+     * @type List<String>
+     */
+    @AuraEnabled
+    public List<String> leadSourceFilter { get; set; }
+
+    /**
+     * @description The partner to filter policies
+     * @type List<ReferralPartnerFilter>
+     */
+    @AuraEnabled
+    public List<ReferralPartnerFilter> referralPartnerFilter { get; set; }
+
+    /**
      * @description The offset to use for pagination
      * @type Integer
      */
@@ -257,6 +278,23 @@ public class RI_PolicyPipelineExtractorDto {
 
         /**
          * @description The name of the CSR User
+         */
+        @AuraEnabled
+        public String name { get; set; }
+    }
+
+    /**
+     * @description Inner class to represent referral partner filter data
+     */
+    public class ReferralPartnerFilter {
+        /**
+         * @description The Salesforce ID of the referral partner Account
+         */
+        @AuraEnabled
+        public String id { get; set; }
+
+        /**
+         * @description The name of the referral partner Account
          */
         @AuraEnabled
         public String name { get; set; }

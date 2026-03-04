@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 02-24-2026
+  @last modified by  : Ranjan Koirala
+-->
 <template>
     <template lwc:if={isOpen}>
         <div class="drawer-backdrop" onclick={handleBackdropClick}></div>
@@ -23,34 +30,30 @@
             <!-- Normal Policy View -->
             <template lwc:else>
                 <div class="drawer-header">
-                    <!-- Policy Header -->
                     <div class="drawer-header-section">
                         <c-ri-_-policy-header record-id={policyId} is-dashboard-view="true"></c-ri-_-policy-header>
                     </div>                
                 </div>
+
                 <div class="drawer-content">
                     <template lwc:if={showPolicyContent}>
-                        <!-- Main Content Area with Sidebar -->
                         <div class="drawer-body">
-                            <!-- Left Column: Main Content -->
                             <div class="drawer-main-column">
-                                <!-- Stage Continuity Path -->
-                                <div class="drawer-section">
-                                    <c-ri-_-stage-continuity-path policy-id={policyId}></c-ri-_-stage-continuity-path>
-                                </div>
-
-                                <!-- Tabbed Content -->
+                                <template lwc:if={showStageContinuityPath}>
+                                    <div class="drawer-section">
+                                        <c-ri-_-stage-continuity-path policy-id={policyId}></c-ri-_-stage-continuity-path>
+                                    </div>
+                                </template>
                                 <div class="drawer-section">
                                     <c-ri-_-policy-tabs record-id={policyId}></c-ri-_-policy-tabs>
                                 </div>
                             </div>
 
-                            <!-- Right Column: Sidebar -->
                             <div class="drawer-sidebar-column">
                                 <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
                                 
-                                <!-- Follow Up Section - Only for Remarket policies -->
-                                <template lwc:if={isRemarketPolicy}>
+                                <!-- Follow Up Section — only when viewing a remarket policy (not cancelled-no-remarket) -->
+                                <template lwc:if={showFollowUpSection}>
                                     <div class="accordion-section">
                                         <div class="section-header" onclick={handleToggleFollowUp}>
                                             <div class="section-header-left">
@@ -73,7 +76,7 @@
                     </template>
                     <template lwc:elseif={showEmptyState}>
                         <div class="drawer-empty-state">
-                            <p>No superseded policy available</p>
+                            <p>No policy details available</p>
                         </div>
                     </template>
                 </div>

@@ -75,6 +75,37 @@
         </connector>
     </assignments>
     <assignments>
+        <description>Copy input prefill variables to local variables to ensure fresh values on each flow start</description>
+        <name>Initialize_Prefill_Values</name>
+        <label>Initialize Prefill Values</label>
+        <locationX>3875</locationX>
+        <locationY>50</locationY>
+        <assignmentItems>
+            <assignToReference>localPrefillAccountName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varPrefillAccountName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>localPrefillFirstName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varPrefillFirstName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>localPrefillLastName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varPrefillLastName</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Look_Up_Prospective_PL_Record_Type</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Store_Updated_Policy_ID</name>
         <label>Store Updated Policy ID</label>
         <locationX>182</locationX>
@@ -134,37 +165,6 @@
         </assignmentItems>
         <connector>
             <targetReference>Check_Existing_Policy</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <description>Copy input prefill variables to local variables to ensure fresh values on each flow start</description>
-        <name>Initialize_Prefill_Values</name>
-        <label>Initialize Prefill Values</label>
-        <locationX>3875</locationX>
-        <locationY>50</locationY>
-        <assignmentItems>
-            <assignToReference>localPrefillAccountName</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>varPrefillAccountName</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>localPrefillFirstName</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>varPrefillFirstName</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>localPrefillLastName</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>varPrefillLastName</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Look_Up_Prospective_PL_Record_Type</targetReference>
         </connector>
     </assignments>
     <choices>
@@ -2812,6 +2812,30 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         </value>
     </variables>
     <variables>
+        <description>Local copy of prefilled account name - refreshed on each flow start</description>
+        <name>localPrefillAccountName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Local copy of prefilled first name - refreshed on each flow start</description>
+        <name>localPrefillFirstName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Local copy of prefilled last name - refreshed on each flow start</description>
+        <name>localPrefillLastName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
         <name>RiskState</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
@@ -2931,30 +2955,6 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <description>Local copy of prefilled account name - refreshed on each flow start</description>
-        <name>localPrefillAccountName</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <description>Local copy of prefilled first name - refreshed on each flow start</description>
-        <name>localPrefillFirstName</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <description>Local copy of prefilled last name - refreshed on each flow start</description>
-        <name>localPrefillLastName</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
         <isOutput>false</isOutput>
     </variables>
     <variables>

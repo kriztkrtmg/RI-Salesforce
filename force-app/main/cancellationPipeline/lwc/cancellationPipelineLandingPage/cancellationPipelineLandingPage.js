@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Sumee
  * @group             :
- * @last modified on  : 09-23-2025
+ * @last modified on  : 03-04-2026
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, track, wire } from 'lwc';
@@ -29,7 +29,7 @@ const DEFAULT_FILTERS = {
     quickFilters: {
         Tag: ["Not Started", "In Progress"]
     },
-    sortBy: 'VRNA__Cancellation_Date__c',
+    sortBy: 'Cancellation_Notice_Received_Date__c',
     sortDirection: 'ASC'
 };
 
@@ -164,6 +164,14 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             return true;
         }
 
+        // Check notice received date filters
+        if (filters.noticeReceivedDateFromFilter && typeof filters.noticeReceivedDateFromFilter === 'string' && filters.noticeReceivedDateFromFilter.trim() !== '') {
+            return true;
+        }
+        if (filters.noticeReceivedDateToFilter && typeof filters.noticeReceivedDateToFilter === 'string' && filters.noticeReceivedDateToFilter.trim() !== '') {
+            return true;
+        }
+        
         // Check effective date filters - only return true if non-empty
         if (filters.effectiveDateFromFilter && typeof filters.effectiveDateFromFilter === 'string' && filters.effectiveDateFromFilter.trim() !== '') {
             return true;
@@ -229,6 +237,12 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
 
             // Load filters from different sources using cross-browser loading
             const crossBrowserFilters = await this.cacheUtils.loadFiltersCrossBrowser(userId);
+
+            // Remove sort params from cached filters so default sort always applies on page load
+            if (crossBrowserFilters) {
+                delete crossBrowserFilters.sortBy;
+                delete crossBrowserFilters.sortDirection;
+            }
 
             // Merge filters with priority
             this.filters = this.cacheUtils.mergeFilters(DEFAULT_FILTERS, crossBrowserFilters);
@@ -342,11 +356,12 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             expirationDateFromFilter: filters?.expirationDateFromFilter || '',
             expirationDateToFilter: filters?.expirationDateToFilter || '',
             // Add sorting parameters
-            sortBy: filters?.sortBy || 'VRNA__Cancellation_Date__c',
+            sortBy: filters?.sortBy || 'Cancellation_Notice_Received_Date__c',
             sortDirection: filters?.sortDirection || 'ASC',
             cancellationDateFromFilter: filters?.cancellationDateFromFilter || '',
             cancellationDateToFilter: filters?.cancellationDateToFilter || '',
-            // Add the missing advanced filter parameters
+            noticeReceivedDateFromFilter: filters?.noticeReceivedDateFromFilter || '',
+            noticeReceivedDateToFilter: filters?.noticeReceivedDateToFilter || '',
             billingCompanyFilter: filters?.billingCompanyFilter || [],
             houseFilter: filters?.houseFilter || false,
             lobFilter: filters?.lobFilter || [],
@@ -461,6 +476,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
                         !policy.VRNA__Superseded_By__r.CCV_Policy__c
                         ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || ""
                         : "",
+                    remarketEffectiveDate: policy?.VRNA__Superseded_By__r?.VRNA__Effective_Date__c || '',
                     // Ensure Pay_Mode__c and VRNA__Initial_Premium_Amount__c are properly included
                     Pay_Mode__c: policy?.Pay_Mode__c || '',
                     VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || '0'
@@ -505,6 +521,23 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
 
         // Persist filters
         this.persistFilters();
+
+        this.pageNumber = 1; // Reset to first page when filter changes
+        await this.init(); // Reload data with new filter
+    }
+
+    async handleResetFilters() {
+        this.filters = { ...DEFAULT_FILTERS };
+
+        // Clear persisted filters (await to ensure cache is cleared before reload)
+        await this.clearPersistedFilters();
+
+        // Reset table sort state and column widths
+        const tableComponent = this.template.querySelector('c-ri-_custom-cancellation-table');
+        if (tableComponent) {
+            tableComponent.resetSortState();
+            tableComponent.resetColumnWidths();
+        }
 
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter

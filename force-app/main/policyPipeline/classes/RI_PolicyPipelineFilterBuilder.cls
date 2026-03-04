@@ -14,149 +14,181 @@ public class RI_PolicyPipelineFilterBuilder {
     public static List<String> buildFilterConditions(RI_PolicyPipelineExtractorDto params) {
         List<String> conditions = new List<String>();
 
-        // Add primary producer filter
-        addPrimaryProducerCondition(params.primaryProducerFilter, conditions);
+        //Add producer filter condition
+        addLookupCondition(extractProducerIds(params.primaryProducerFilter), 'VRNA__Primary_Producer__c', conditions);
 
-        // Add account manager filter
-        addAccountManagerCondition(params.accountManagerFilter, conditions);
+        //Add account manager filter condition
+        addLookupCondition(extractManagerIds(params.accountManagerFilter), 'VRNA__Account_Manager__c', conditions);
 
-        // Add house filter
+        //Add house filter condition
         addHouseCondition(params.houseFilter, conditions);
 
-        // Add branch filter
-        addBranchCondition(params.branchFilter, conditions);
+        //Add branch filter condition
+        addPicklistCondition(extractBranchValues(params.branchFilter), 'VRNA__Branch__c', conditions);
 
-        // Add department filter
-        addDepartmentCondition(params.departmentFilter, conditions);
+        //Add department filter condition
+        addPicklistCondition(extractDepartmentValues(params.departmentFilter), 'VRNA__Department__c', conditions);
 
-        // Add CSR filter
-        addCSRCondition(params.csrFilter, conditions);
+        //Add CSR filter condition
+        addLookupCondition(extractCsrIds(params.csrFilter), 'Customer_Service_Representative__c', conditions);
 
-        // Add LOB filter
-        addLobCondition(params.lobFilter, conditions);
+        //Add LOB filter condition
+        addPicklistCondition(params.lobFilter, 'VRNA__Policy_Type__c', conditions);
+
+        //Add agency business type filter condition
+        addPicklistCondition(params.agencyBusinessTypeFilter, 'VRNA__Agency_Business_Type__c', conditions);
+
+        //Add lead source filter condition
+        addPicklistCondition(params.leadSourceFilter, 'VRNA__Account__r.VRNA__Referral_Source__c', conditions);
+
+        //Add referral partner filter condition
+        addLookupCondition(extractPartnerIds(params.referralPartnerFilter), 'VRNA__Account__r.Partner__c', conditions);
 
         return conditions;
     }
 
     /**
-     * @description Adds primary producer filter condition
-     * @param primaryProducers List of selected primary producers
+     * @description Adds an IN condition for lookup ID fields (no escaping needed for Salesforce IDs)
+     * @param ids List of record ID strings
+     * @param fieldName SOQL field path
      * @param conditions List to add the condition to
      */
-    private static void addPrimaryProducerCondition(
-        List<RI_PolicyPipelineExtractorDto.PrimaryProducerFilter> primaryProducers,
-        List<String> conditions
-    ) {
-        if (primaryProducers != null && !primaryProducers.isEmpty()) {
-            List<String> producerIds = new List<String>();
-            for (RI_PolicyPipelineExtractorDto.PrimaryProducerFilter producer : primaryProducers) {
-                producerIds.add('\'' + producer.id + '\'');
-            }
-            conditions.add('VRNA__Primary_Producer__c IN (' + String.join(producerIds, ', ') + ')');
+    private static void addLookupCondition(List<String> ids, String fieldName, List<String> conditions) {
+        if (ids == null || ids.isEmpty()) {
+            return;
         }
+        List<String> quoted = new List<String>();
+        for (String val : ids) {
+            quoted.add('\'' + val + '\'');
+        }
+        conditions.add(fieldName + ' IN (' + String.join(quoted, ', ') + ')');
     }
 
     /**
-     * @description Adds account manager filter condition
-     * @param accountManagers List of selected account managers
+     * @description Adds an IN condition for picklist/string fields with proper escaping
+     * @param values List of picklist values
+     * @param fieldName SOQL field path
      * @param conditions List to add the condition to
      */
-    private static void addAccountManagerCondition(
-        List<RI_PolicyPipelineExtractorDto.AccountManagerFilter> accountManagers,
-        List<String> conditions
-    ) {
-        if (accountManagers != null && !accountManagers.isEmpty()) {
-            List<String> managerIds = new List<String>();
-            for (RI_PolicyPipelineExtractorDto.AccountManagerFilter manager : accountManagers) {
-                managerIds.add('\'' + manager.id + '\'');
-            }
-            conditions.add('VRNA__Account_Manager__c IN (' + String.join(managerIds, ', ') + ')');
+    private static void addPicklistCondition(List<String> values, String fieldName, List<String> conditions) {
+        if (values == null || values.isEmpty()) {
+            return;
         }
+        List<String> quoted = new List<String>();
+        for (String val : values) {
+            quoted.add('\'' + String.escapeSingleQuotes(val) + '\'');
+        }
+        conditions.add(fieldName + ' IN (' + String.join(quoted, ', ') + ')');
     }
 
     /**
      * @description Adds house filter condition
-     * @param houseFilter Boolean flag for house filter (null = all, true = house only, false = non-house)
+     * @param houseFilter Boolean flag (null = all, true = house only, false = non-house)
      * @param conditions List to add the condition to
      */
     private static void addHouseCondition(Boolean houseFilter, List<String> conditions) {
         if (houseFilter != null) {
-            if (houseFilter) {
-                // Filter for house policies only
-                conditions.add('VRNA__House__c = true');
-            } else {
-                // Filter for non-house policies
-                conditions.add('VRNA__House__c = false');
-            }
+            conditions.add('VRNA__House__c = ' + houseFilter);
         }
-        // If houseFilter is null, no condition is added (show all records)
     }
 
     /**
-     * @description Adds branch filter condition
-     * @param branches List of selected branches
-     * @param conditions List to add the condition to
+     * @description Extracts IDs from primary producer filter DTOs
+     * @param producers List of primary producer filters
+     * @return List<String> List of producer IDs, or null if input is null/empty
      */
-    private static void addBranchCondition(
-        List<RI_PolicyPipelineExtractorDto.BranchFilter> branches,
-        List<String> conditions
+    private static List<String> extractProducerIds(
+        List<RI_PolicyPipelineExtractorDto.PrimaryProducerFilter> producers
     ) {
-        if (branches != null && !branches.isEmpty()) {
-            List<String> branchValues = new List<String>();
-            for (RI_PolicyPipelineExtractorDto.BranchFilter branch : branches) {
-                branchValues.add('\'' + String.escapeSingleQuotes(branch.value) + '\'');
-            }
-            conditions.add('VRNA__Branch__c IN (' + String.join(branchValues, ', ') + ')');
+        if (producers == null || producers.isEmpty()) {
+            return null;
         }
+        List<String> ids = new List<String>();
+        for (RI_PolicyPipelineExtractorDto.PrimaryProducerFilter p : producers) {
+            ids.add(p.id);
+        }
+        return ids;
     }
 
     /**
-     * @description Adds department filter condition
-     * @param departments List of selected departments
-     * @param conditions List to add the condition to
+     * @description Extracts IDs from account manager filter DTOs
+     * @param managers List of account manager filters
+     * @return List<String> List of manager IDs, or null if input is null/empty
      */
-    private static void addDepartmentCondition(
-        List<RI_PolicyPipelineExtractorDto.DepartmentFilter> departments,
-        List<String> conditions
+    private static List<String> extractManagerIds(List<RI_PolicyPipelineExtractorDto.AccountManagerFilter> managers) {
+        if (managers == null || managers.isEmpty()) {
+            return null;
+        }
+        List<String> ids = new List<String>();
+        for (RI_PolicyPipelineExtractorDto.AccountManagerFilter m : managers) {
+            ids.add(m.id);
+        }
+        return ids;
+    }
+
+    /**
+     * @description Extracts IDs from CSR filter DTOs
+     * @param csrs List of CSR filters
+     * @return List<String> List of CSR IDs, or null if input is null/empty
+     */
+    private static List<String> extractCsrIds(List<RI_PolicyPipelineExtractorDto.CSRFilter> csrs) {
+        if (csrs == null || csrs.isEmpty()) {
+            return null;
+        }
+        List<String> ids = new List<String>();
+        for (RI_PolicyPipelineExtractorDto.CSRFilter c : csrs) {
+            ids.add(c.id);
+        }
+        return ids;
+    }
+
+    /**
+     * @description Extracts values from branch filter DTOs
+     * @param branches List of branch filters
+     * @return List<String> List of branch values, or null if input is null/empty
+     */
+    private static List<String> extractBranchValues(List<RI_PolicyPipelineExtractorDto.BranchFilter> branches) {
+        if (branches == null || branches.isEmpty()) {
+            return null;
+        }
+        List<String> values = new List<String>();
+        for (RI_PolicyPipelineExtractorDto.BranchFilter b : branches) {
+            values.add(b.value);
+        }
+        return values;
+    }
+
+    /**
+     * @description Extracts values from department filter DTOs
+     * @param departments List of department filters
+     * @return List<String> List of department values, or null if input is null/empty
+     */
+    private static List<String> extractDepartmentValues(
+        List<RI_PolicyPipelineExtractorDto.DepartmentFilter> departments
     ) {
-        if (departments != null && !departments.isEmpty()) {
-            List<String> departmentValues = new List<String>();
-            for (RI_PolicyPipelineExtractorDto.DepartmentFilter department : departments) {
-                departmentValues.add('\'' + String.escapeSingleQuotes(department.value) + '\'');
-            }
-            conditions.add('VRNA__Department__c IN (' + String.join(departmentValues, ', ') + ')');
+        if (departments == null || departments.isEmpty()) {
+            return null;
         }
+        List<String> values = new List<String>();
+        for (RI_PolicyPipelineExtractorDto.DepartmentFilter d : departments) {
+            values.add(d.value);
+        }
+        return values;
     }
 
     /**
-     * @description Adds CSR filter condition
-     * @param csrs List of selected CSRs
-     * @param conditions List to add the condition to
+     * @description Extracts IDs from referral partner filter DTOs
+     * @param partners List of referral partner filters
+     * @return List<String> List of partner IDs, or null if input is null/empty
      */
-    private static void addCSRCondition(List<RI_PolicyPipelineExtractorDto.CSRFilter> csrs, List<String> conditions) {
-        if (csrs != null && !csrs.isEmpty()) {
-            List<String> csrIds = new List<String>();
-            for (RI_PolicyPipelineExtractorDto.CSRFilter csr : csrs) {
-                csrIds.add('\'' + csr.id + '\'');
-            }
-            conditions.add('Customer_Service_Representative__c IN (' + String.join(csrIds, ', ') + ')');
+    private static List<String> extractPartnerIds(List<RI_PolicyPipelineExtractorDto.ReferralPartnerFilter> partners) {
+        if (partners == null || partners.isEmpty()) {
+            return null;
         }
-    }
-
-    /**
-     * @description Adds LOB filter condition
-     * @param lobs List of selected lines of business
-     * @param conditions List to add the condition to
-     */
-    private static void addLobCondition(List<String> lobs, List<String> conditions) {
-        if (lobs != null && !lobs.isEmpty()) {
-            List<String> quotedLobs = new List<String>();
-            for (String lob : lobs) {
-                // Escape single quotes using backslash for SOQL
-                String escapedLob = lob.replace('\'', '\\\'');
-                quotedLobs.add('\'' + escapedLob + '\'');
-            }
-            conditions.add('VRNA__Policy_Type__c IN (' + String.join(quotedLobs, ',') + ')');
+        List<String> ids = new List<String>();
+        for (RI_PolicyPipelineExtractorDto.ReferralPartnerFilter p : partners) {
+            ids.add(p.id);
         }
+        return ids;
     }
 }
