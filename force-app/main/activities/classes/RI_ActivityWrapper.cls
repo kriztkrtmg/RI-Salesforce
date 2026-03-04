@@ -143,7 +143,7 @@ public with sharing class RI_ActivityWrapper {
         this.relatedToName = (priorPolicies != null && priorPolicies.containsKey(n.Policy__c))
             ? priorPolicies.get(n.Policy__c).Name
             : 'Self';
-        this.relatedToId = n.Policy__c;
+        this.relatedToId = n.Partner__c != null ? n.Partner__c : n.Policy__c;
         this.assignedTo = n.Owner.Name;
         this.assignedToId = n.OwnerId;
     }
