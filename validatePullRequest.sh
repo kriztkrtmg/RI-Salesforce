@@ -237,7 +237,7 @@ while [ $counter -le $MAX_VALIDATION_ORGS ]; do
 
     if [ $counter -eq 2 ]; then
         # First fallback attempt - check if VAL1 (from main pipeline) had queue issue
-        if [ ! -f "test_output1.txt" ] || ! grep -iq "This test is already in the execution queue" "test_output1.txt"; then
+        if [ ! -f "test_output1.txt" ] || ! grep -iq "This test is already in the execution queue\|already in progress\|UNABLE_TO_LOCK_ROW" "test_output1.txt"; then
             log_error "Primary validation org (VAL1) failed for non-queue reason. Check main pipeline logs."
             exit 1
         fi
