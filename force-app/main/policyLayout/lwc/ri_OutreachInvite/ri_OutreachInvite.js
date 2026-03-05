@@ -117,6 +117,9 @@ export default class RiOutreachInvite extends LightningElement {
         const emailDates = Array.isArray(o.emailSentDates) ? o.emailSentDates : [];
         const firstEmailOpened = o.firstEmailOpened === true;
         const lastRemindedDate = emailDates.length >= 2 ? emailDates[emailDates.length - 1] : null;
+        const currentStepLabel = (this.progress && this.progress.currentHeaderName && String(this.progress.currentHeaderName).trim())
+            ? String(this.progress.currentHeaderName).trim()
+            : '';
         return [{
             id: o.id,
             status,
@@ -127,7 +130,7 @@ export default class RiOutreachInvite extends LightningElement {
             openedLabel: statusUpper === 'SENT' ? (firstEmailOpened ? 'Opened' : 'Not Opened Yet') : 'Opened',
             lastRemindedLabel: this.formatLastRemindedRelative(lastRemindedDate),
             sendReminderDisabled: statusUpper !== 'SENT' || this.isSendingReminder,
-            currentStepLabel: 'Contact Info',
+            currentStepLabel,
             percentageComplete: pct,
             progressBarStyle,
             outreachUrl: o.outreachUrl || ''

@@ -9,7 +9,8 @@ private class RI_ProgressService_TEST {
         '"factTransactionId":"ft456",' +
         '"completionPercentage":50.5,' +
         '"totalQuestions":10,' +
-        '"totalAnswered":5' +
+        '"totalAnswered":5,' +
+        '"currentHeaderName":"Contact Info"' +
         '}}';
 
     private static final String AUTH_JSON = '{"access_token":"test-token","expires_in":36000}';
@@ -63,6 +64,7 @@ private class RI_ProgressService_TEST {
         System.assertEquals(50.5, result.completionPercentage, 'completionPercentage');
         System.assertEquals(10, result.totalQuestions, 'totalQuestions');
         System.assertEquals(5, result.totalAnswered, 'totalAnswered');
+        System.assertEquals('Contact Info', result.currentHeaderName, 'currentHeaderName');
     }
 
     @IsTest

@@ -19,6 +19,8 @@ public with sharing class RI_ProgressService {
         public Integer totalQuestions;
         @AuraEnabled
         public Long totalAnswered;
+        @AuraEnabled
+        public String currentHeaderName;
     }
 
     /**
