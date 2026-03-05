@@ -115,9 +115,8 @@ export default class RiOutreachInvite extends LightningElement {
         const productTypeBadges = productType ? productType.split(';').map((s) => s.trim()).filter(Boolean) : [];
         const statusVariant = statusUpper === 'COMPLETED' ? 'completed' : pct > 1 ? 'inprogress' : 'default';
         const emailDates = Array.isArray(o.emailSentDates) ? o.emailSentDates : [];
-        const latestEmailDate = emailDates.length > 1
-            ? emailDates[emailDates.length - 1]
-            : o.lastReminderSentDate;
+        const firstEmailOpened = o.firstEmailOpened === true;
+        const lastRemindedDate = emailDates.length >= 2 ? emailDates[emailDates.length - 1] : null;
         return [{
             id: o.id,
             status,
@@ -125,8 +124,8 @@ export default class RiOutreachInvite extends LightningElement {
             statusVariant,
             productTypeBadges,
             sentDateLabel: this.formatSentDate(o.firstEmailSentDate || o.createdDate),
-            openedLabel: statusUpper === 'SENT' ? 'Not Opened Yet' : 'Opened',
-            lastRemindedLabel: this.formatLastRemindedRelative(latestEmailDate),
+            openedLabel: statusUpper === 'SENT' ? (firstEmailOpened ? 'Opened' : 'Not Opened Yet') : 'Opened',
+            lastRemindedLabel: this.formatLastRemindedRelative(lastRemindedDate),
             sendReminderDisabled: statusUpper !== 'SENT' || this.isSendingReminder,
             currentStepLabel: 'Contact Info',
             percentageComplete: pct,

@@ -208,6 +208,9 @@ public with sharing class RI_OutreachFormService {
         /** All email sent dates in chronological order (first = intake sent, rest = reminders) for activity timeline */
         @AuraEnabled
         public List<DateTime> emailSentDates;
+        /** True if the first email (intake send) for this outreach was opened (IsOpened). */
+        @AuraEnabled
+        public Boolean firstEmailOpened;
     }
 
     /**
@@ -266,6 +269,7 @@ public with sharing class RI_OutreachFormService {
                     info.firstEmailSentDate = emailDates.firstEmailSentDate;
                     info.lastReminderSentDate = emailDates.lastReminderSentDate;
                     info.emailSentDates = emailDates.allSentDates;
+                    info.firstEmailOpened = emailDates.firstEmailOpened == true;
                 }
                 info.status = outreach.Status__c;
                 info.productType = outreach.Product_Type__c;
@@ -300,40 +304,60 @@ public with sharing class RI_OutreachFormService {
     }
 
     /**
-     * @description Derives first email sent and last reminder from EmailMessage (no custom fields).
-     *              First = earliest outbound email; last reminder = latest when count > 1.
+     * @description Derives first email sent, last reminder, and first-email opened from EmailMessage.
+     *              Emails are sent with whatId=Outreach.Id so RelatedToId is Outreach; we query both Policy and Outreach.
+     *              Sent = first email; Opened = first email's IsOpened; Last Reminded = latest send when count >= 2.
      */
     private static Map<String, EmailDateInfo> getEmailDatesByPolicyAndContact(List<Outreach__c> outreaches) {
         Map<String, EmailDateInfo> result = new Map<String, EmailDateInfo>();
         Set<Id> policyIds = new Set<Id>();
+        Set<Id> outreachIds = new Set<Id>();
+        Map<Id, String> outreachIdToKey = new Map<Id, String>();
         for (Outreach__c o : outreaches) {
             if (o.Policy__c != null) {
                 policyIds.add(o.Policy__c);
             }
+            outreachIds.add(o.Id);
+            outreachIdToKey.put(
+                o.Id,
+                buildPolicyEmailKey(o.Policy__c, o.Contact__r != null ? o.Contact__r.Email : null)
+            );
         }
-        if (policyIds.isEmpty()) {
+        if (policyIds.isEmpty() && outreachIds.isEmpty()) {
             return result;
         }
         if (!Schema.sObjectType.EmailMessage.isAccessible()) {
             return result;
         }
+        Set<Id> relatedIds = new Set<Id>();
+        relatedIds.addAll(policyIds);
+        relatedIds.addAll(outreachIds);
         List<EmailMessage> messages = [
-            SELECT Id, RelatedToId, ToAddress, MessageDate, CreatedDate
+            SELECT Id, RelatedToId, ToAddress, MessageDate, CreatedDate, IsOpened
             FROM EmailMessage
-            WHERE RelatedToId IN :policyIds
+            WHERE RelatedToId IN :relatedIds
             ORDER BY CreatedDate ASC
         ];
         Map<String, List<DateTime>> datesByKey = new Map<String, List<DateTime>>();
+        Map<String, Boolean> firstOpenedByKey = new Map<String, Boolean>();
         for (EmailMessage em : messages) {
-            String toAddr = (em.ToAddress != null &&
-                em.ToAddress.length() > 0)
-                ? em.ToAddress.toLowerCase().trim()
-                : '';
-            String key = (em.RelatedToId != null ? String.valueOf(em.RelatedToId) : '') + '_' + toAddr;
+            String key;
+            if (outreachIdToKey.containsKey(em.RelatedToId)) {
+                key = outreachIdToKey.get(em.RelatedToId);
+            } else {
+                String toAddr = (em.ToAddress != null &&
+                    em.ToAddress.length() > 0)
+                    ? em.ToAddress.toLowerCase().trim()
+                    : '';
+                key = (em.RelatedToId != null ? String.valueOf(em.RelatedToId) : '') + '_' + toAddr;
+            }
             List<DateTime> dates = datesByKey.get(key);
             if (dates == null) {
                 dates = new List<DateTime>();
                 datesByKey.put(key, dates);
+            }
+            if (dates.isEmpty()) {
+                firstOpenedByKey.put(key, em.IsOpened == true);
             }
             DateTime msgDate = em.MessageDate != null ? em.MessageDate : em.CreatedDate;
             if (msgDate != null) {
@@ -351,6 +375,7 @@ public with sharing class RI_OutreachFormService {
                 info.lastReminderSentDate = dates[dates.size() - 1];
             }
             info.allSentDates = dates;
+            info.firstEmailOpened = firstOpenedByKey.get(key) == true;
             result.put(key, info);
         }
         return result;
@@ -360,5 +385,6 @@ public with sharing class RI_OutreachFormService {
         DateTime firstEmailSentDate;
         DateTime lastReminderSentDate;
         List<DateTime> allSentDates;
+        Boolean firstEmailOpened;
     }
 }
