@@ -20,7 +20,7 @@
                             </template>
                             <template lwc:else>
                                 <div class="send-outreach-form">
-                                    <!-- Policy / Coverage Type -->
+                                    <!-- Policy / Coverage Type (read-only) -->
                                     <div class="send-outreach-field">
                                         <label class="send-outreach-label">
                                             <span class="send-outreach-required">*</span>
@@ -32,11 +32,14 @@
                                             options={coverageTypeOptions}
                                             onchange={handleCoverageTypeChange}
                                             class="send-outreach-combobox"
-                                            >
-                                        </lightning-combobox>
+                                            disabled={isPolicyTypeAndLobReadOnly}
+                                        ></lightning-combobox>
+                                        <template lwc:if={errorCoverageType}>
+                                            <div class="send-outreach-field-error">{errorCoverageType}</div>
+                                        </template>
                                     </div>
 
-                                    <!-- Insurance Type - Dueling Picklist -->
+                                    <!-- Insurance Type - Dueling Picklist (disabled) -->
                                     <div class="send-outreach-field">
                                         <label class="send-outreach-label send-outreach-label-lob">
                                             <span class="send-outreach-required">*</span>
@@ -46,29 +49,32 @@
                                         <div class="send-outreach-dueling-row">
                                             <div class="send-outreach-listbox-wrap">
                                                 <label class="send-outreach-sublabel">Available Lob's</label>
-                                                <select class="send-outreach-listbox available-lobs-list" multiple size="5">
+                                                <select class="send-outreach-listbox available-lobs-list" multiple size="5" disabled={isPolicyTypeAndLobReadOnly}>
                                                     <template for:each={displayAvailableLobs} for:item="opt">
                                                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                                                     </template>
                                                 </select>
                                             </div>
                                             <div class="send-outreach-transfer-btns">
-                                                <button type="button" class="send-outreach-transfer-btn" onclick={handleAddLobs} aria-label="Add selected">
+                                                <button type="button" class="send-outreach-transfer-btn" onclick={handleAddLobs} aria-label="Add selected" disabled={isPolicyTypeAndLobReadOnly}>
                                                     <lightning-icon icon-name="utility:right" size="x-small"></lightning-icon>
                                                 </button>
-                                                <button type="button" class="send-outreach-transfer-btn" onclick={handleRemoveLobs} aria-label="Remove selected">
+                                                <button type="button" class="send-outreach-transfer-btn" onclick={handleRemoveLobs} aria-label="Remove selected" disabled={isPolicyTypeAndLobReadOnly}>
                                                     <lightning-icon icon-name="utility:left" size="x-small"></lightning-icon>
                                                 </button>
                                             </div>
                                             <div class="send-outreach-listbox-wrap">
                                                 <label class="send-outreach-sublabel">Selected Lob's</label>
-                                                <select class="send-outreach-listbox selected-lobs-list" multiple size="5">
+                                                <select class="send-outreach-listbox selected-lobs-list" multiple size="5" disabled={isPolicyTypeAndLobReadOnly}>
                                                     <template for:each={displaySelectedLobs} for:item="opt">
                                                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                                                     </template>
                                                 </select>
                                             </div>
                                         </div>
+                                        <template lwc:if={errorLob}>
+                                            <div class="send-outreach-field-error">{errorLob}</div>
+                                        </template>
                                     </div>
 
                                     <!-- Select Contact -->
@@ -83,8 +89,10 @@
                                             options={contactOptions}
                                             onchange={handleContactChange}
                                             class="send-outreach-combobox"
-                                            >
-                                        </lightning-combobox>
+                                        ></lightning-combobox>
+                                        <template lwc:if={errorContact}>
+                                            <div class="send-outreach-field-error">{errorContact}</div>
+                                        </template>
                                     </div>
                                 </div>
                             </template>

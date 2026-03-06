@@ -311,3 +311,10 @@
 .send-outreach-btn-primary:hover:not(:disabled) {
     background: #1a2030;
 }
+
+/* Validation error message below required fields */
+.send-outreach-field-error {
+    color: #c23934;
+    font-size: 12px;
+    margin-top: 4px;
+}
