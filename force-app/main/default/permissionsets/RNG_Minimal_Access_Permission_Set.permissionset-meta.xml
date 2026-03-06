@@ -5721,6 +5721,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Driver__c.Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>ESign_Submission__c.Completed_Document_URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7187,6 +7192,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Property__c.swimmingPoolIndicator__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -13317,6 +13327,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Vehicle__c.Zip_Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Vehicle__c.Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

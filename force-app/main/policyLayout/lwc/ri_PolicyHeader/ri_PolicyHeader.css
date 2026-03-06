@@ -241,6 +241,23 @@
     background: var(--color-primary-hover);
 }
 
+/* Primary buttons - disabled/faded state (e.g. Send Intake Form when outreach exists) */
+.btn-primary-dark:disabled,
+.btn-primary:disabled {
+    box-sizing: border-box;
+    background: #D1D6E5;
+    border: 1px solid #FFFFFF;
+    border-radius: 8px;
+    color: #FFFFFF;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.btn-primary-dark:disabled:hover,
+.btn-primary:disabled:hover {
+    background: #D1D6E5;
+}
+
 /* Primary Button - Light */
 .btn-primary {
     background: var(--color-white);
@@ -281,6 +298,21 @@
 
 .btn-secondary-left:hover {
     background: var(--color-background-hover);
+}
+
+/* Secondary buttons - disabled/faded state */
+.btn-secondary-left:disabled,
+.btn-secondary-right:disabled {
+    background: #D1D6E5;
+    border: 1px solid #FFFFFF;
+    border-radius: 8px;
+    color: #FFFFFF;
+    cursor: not-allowed;
+}
+
+.btn-secondary-left:disabled:hover,
+.btn-secondary-right:disabled:hover {
+    background: #D1D6E5;
 }
 
 .btn-secondary-left-dark {
