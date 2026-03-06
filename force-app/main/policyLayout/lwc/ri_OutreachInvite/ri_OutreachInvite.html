@@ -89,11 +89,11 @@
                     <!-- Progress: current step + % + bar -->
                     <div class="send-intake-progress-wrap">
                         <div class="send-intake-progress-labels">
-                            <span class="send-intake-progress-step">Current step: {card.currentStepLabel}</span>
+                            <span class="send-intake-progress-step">{card.progressStepDisplay}</span>
                             <span class="send-intake-progress-pct">{card.percentageComplete}% Complete</span>
                         </div>
                         <div class="send-intake-progress-bar-track">
-                            <div class="send-intake-progress-bar-fill" style={card.progressBarStyle}></div>
+                            <div class="send-intake-progress-bar-fill" style={card.progressBarStyle} data-variant={card.statusVariant}></div>
                         </div>
                     </div>
 

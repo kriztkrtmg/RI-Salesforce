@@ -120,6 +120,9 @@ export default class RiOutreachInvite extends LightningElement {
         const currentStepLabel = (this.progress && this.progress.currentHeaderName && String(this.progress.currentHeaderName).trim())
             ? String(this.progress.currentHeaderName).trim()
             : '';
+        const progressStepDisplay = statusUpper === 'COMPLETED'
+            ? 'Next Step: Verify Detail'
+            : (currentStepLabel ? `Current step: ${currentStepLabel}` : 'Current step: ');
         return [{
             id: o.id,
             status,
@@ -131,6 +134,7 @@ export default class RiOutreachInvite extends LightningElement {
             lastRemindedLabel: this.formatLastRemindedRelative(lastRemindedDate),
             sendReminderDisabled: statusUpper !== 'SENT' || this.isSendingReminder,
             currentStepLabel,
+            progressStepDisplay,
             percentageComplete: pct,
             progressBarStyle,
             outreachUrl: o.outreachUrl || ''
@@ -147,7 +151,7 @@ export default class RiOutreachInvite extends LightningElement {
     }
 
     formatLastRemindedRelative(dateTimeValue) {
-        if (!dateTimeValue) return '—';
+        if (!dateTimeValue) return 'Not Reminded Yet';
         const d = new Date(dateTimeValue);
         const now = new Date();
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
