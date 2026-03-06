@@ -230,8 +230,8 @@ export default class RiOutreachInvite extends LightningElement {
         const firstDate = emailDates.length > 0 ? emailDates[0] : (o.firstEmailSentDate || o.createdDate);
         addItem('sent', 'utility:email', 'grey', 'Intake form sent to the customer', `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(firstDate));
 
-        if (statusUpper === 'COMPLETED' || pct > 0) {
-            const openedDate = o.lastModifiedDate || o.createdDate;
+        if (o.firstEmailOpenedDate || (statusUpper === 'COMPLETED' || pct > 0)) {
+            const openedDate = o.firstEmailOpenedDate || o.lastModifiedDate || o.createdDate;
             addItem('opened', 'utility:email_open', 'grey', 'Customer opened the link', `${contactDisplay} dropped-off on Contact Details`, this.formatActivityTimestamp(openedDate));
         }
 

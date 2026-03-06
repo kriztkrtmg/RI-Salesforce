@@ -211,6 +211,9 @@ public with sharing class RI_OutreachFormService {
         /** True if the first email (intake send) for this outreach was opened (IsOpened). */
         @AuraEnabled
         public Boolean firstEmailOpened;
+        /** When the first email was (last) opened; used for activity timeline. */
+        @AuraEnabled
+        public DateTime firstEmailOpenedDate;
     }
 
     /**
@@ -270,6 +273,7 @@ public with sharing class RI_OutreachFormService {
                     info.lastReminderSentDate = emailDates.lastReminderSentDate;
                     info.emailSentDates = emailDates.allSentDates;
                     info.firstEmailOpened = emailDates.firstEmailOpened == true;
+                    info.firstEmailOpenedDate = emailDates.firstEmailOpenedDate;
                 }
                 info.status = outreach.Status__c;
                 info.productType = outreach.Product_Type__c;
@@ -333,13 +337,14 @@ public with sharing class RI_OutreachFormService {
         relatedIds.addAll(policyIds);
         relatedIds.addAll(outreachIds);
         List<EmailMessage> messages = [
-            SELECT Id, RelatedToId, ToAddress, MessageDate, CreatedDate, IsOpened
+            SELECT Id, RelatedToId, ToAddress, MessageDate, CreatedDate, IsOpened, FirstOpenedDate
             FROM EmailMessage
             WHERE RelatedToId IN :relatedIds
             ORDER BY CreatedDate ASC
         ];
         Map<String, List<DateTime>> datesByKey = new Map<String, List<DateTime>>();
         Map<String, Boolean> firstOpenedByKey = new Map<String, Boolean>();
+        Map<String, DateTime> firstEmailOpenedDateByKey = new Map<String, DateTime>();
         for (EmailMessage em : messages) {
             String key;
             if (outreachIdToKey.containsKey(em.RelatedToId)) {
@@ -358,6 +363,7 @@ public with sharing class RI_OutreachFormService {
             }
             if (dates.isEmpty()) {
                 firstOpenedByKey.put(key, em.IsOpened == true);
+                firstEmailOpenedDateByKey.put(key, em.FirstOpenedDate);
             }
             DateTime msgDate = em.MessageDate != null ? em.MessageDate : em.CreatedDate;
             if (msgDate != null) {
@@ -376,6 +382,7 @@ public with sharing class RI_OutreachFormService {
             }
             info.allSentDates = dates;
             info.firstEmailOpened = firstOpenedByKey.get(key) == true;
+            info.firstEmailOpenedDate = firstEmailOpenedDateByKey.get(key);
             result.put(key, info);
         }
         return result;
@@ -386,5 +393,6 @@ public with sharing class RI_OutreachFormService {
         DateTime lastReminderSentDate;
         List<DateTime> allSentDates;
         Boolean firstEmailOpened;
+        DateTime firstEmailOpenedDate;
     }
 }
