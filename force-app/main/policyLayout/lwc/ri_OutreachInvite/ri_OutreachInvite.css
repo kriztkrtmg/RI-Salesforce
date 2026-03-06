@@ -1,0 +1,600 @@
+/* Send Intake - card container */
+.send-intake {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 20px;
+    gap: 16px;
+    width: 100%;
+    min-height: 188px;
+    background: #FFFFFF;
+    border: 1px solid #E6E9F0;
+    border-radius: 8px;
+    flex: none;
+    order: 0;
+    flex-grow: 0;
+}
+
+.send-intake-single {
+    min-height: auto;
+}
+
+.send-intake-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 12px;
+    width: 100%;
+}
+
+/* Header row: title + status badge + product badges */
+.send-intake-header-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0;
+    gap: 10px;
+    width: 100%;
+    min-height: 20px;
+}
+
+.send-intake-title-wrap {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 10px;
+}
+
+.send-intake-title {
+    width: auto;
+    height: 20px;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 20px;
+    display: flex;
+    align-items: center;
+    color: #000000;
+    margin: 0;
+}
+
+/* Badge - status: default pill, Sent = pink */
+.send-intake-badge {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 8px;
+    gap: 4px;
+    height: 20px;
+    border-radius: 4px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 17px;
+    flex: none;
+}
+
+/* Default status pill (Created, Completed, etc.) */
+.send-intake-badge-status {
+    background: #E6E9F0;
+    color: #5A5F70;
+}
+
+.send-intake-badge-status[data-status="Sent"],
+.send-intake-badge-status[data-status="SENT"] {
+    background: #FDDDE3;
+    color: #B60554;
+}
+
+.send-intake-badge-status[data-status="Created"] {
+    background: #E6E9F0;
+    color: #5A5F70;
+}
+
+.send-intake-badge-status[data-status="ERROR"],
+.send-intake-badge-status[data-status="Error"] {
+    background: #FDDDE3;
+    color: #B60554;
+}
+
+.send-intake-badge-status[data-status-variant="inprogress"] {
+    background: #E8F0FE;
+    color: #1967D2;
+}
+
+.send-intake-badge-status[data-status-variant="completed"] {
+    background: #D4FAD4;
+    color: #0A5E0E;
+}
+
+/* Badge - light (product types) */
+.send-intake-badge-light {
+    box-sizing: border-box;
+    background: #FFFFFF;
+    border: 1px solid #C9C9C9;
+    color: #5C5C5C;
+}
+
+.send-intake-badges {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 8px;
+}
+
+/* Status row: Sent on, Not Opened, Last Reminded */
+.send-intake-status-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0;
+    gap: 16px;
+    width: 100%;
+    min-height: 16px;
+}
+
+.send-intake-status-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 4px;
+}
+
+.send-intake-status-icon {
+    --sds-c-icon-color-foreground-default: #747474;
+}
+
+.send-intake-status-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+}
+
+.send-intake-copy-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    margin: 0;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #5A5F70;
+}
+
+.send-intake-copy-icon:hover {
+    background: #E6E9F0;
+    color: #232A40;
+}
+
+.send-intake-copy-icon-svg {
+    --sds-c-icon-color-foreground-default: currentColor;
+}
+
+/* Progress section */
+.send-intake-progress-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 8px;
+    width: 100%;
+}
+
+.send-intake-progress-labels {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 20px;
+}
+
+.send-intake-progress-step {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 18px;
+    color: #5C5C5C;
+}
+
+.send-intake-progress-pct {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: right;
+    color: #5C5C5C;
+}
+
+/* Progress bar track + fill */
+.send-intake-progress-bar-track {
+    width: 100%;
+    height: 8px;
+    background: #E5E5E5;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.send-intake-progress-bar-fill {
+    height: 100%;
+    min-width: 0;
+    background: #232A40;
+    border-radius: 4px;
+    transition: width 0.2s ease;
+}
+
+/* Actions row */
+.send-intake-actions-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0;
+    gap: 8px;
+    width: 100%;
+    min-height: 32px;
+}
+
+.send-intake-link {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    color: #232A40;
+    text-decoration: none;
+}
+
+.send-intake-link:hover {
+    text-decoration: underline;
+}
+
+.send-intake-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 8px;
+}
+
+/* Outline button */
+.send-intake-btn-outline {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 16px;
+    gap: 8px;
+    height: 32px;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #232A40;
+    cursor: pointer;
+}
+
+.send-intake-btn-outline:hover:not(:disabled) {
+    background: #F3F3F3;
+}
+
+.send-intake-btn-outline:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Brand button */
+.send-intake-btn-brand {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 16px;
+    gap: 8px;
+    height: 32px;
+    background: #232A40;
+    border: none;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.send-intake-btn-brand:hover:not(:disabled) {
+    background: #1a2030;
+}
+
+.send-intake-btn-brand:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ========== Intake Form Activity Modal (matches Send Intake Form modal layout) ========== */
+.activity-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 7000;
+    padding: 1rem;
+    overflow-y: auto;
+}
+
+.activity-modal-container {
+    overflow: visible;
+}
+
+.activity-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    overflow: visible;
+}
+
+.activity-modal-close-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: flex-start;
+    width: 606px;
+    max-width: 100%;
+    height: 24px;
+}
+
+.activity-modal-close-btn {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    width: 24px;
+    height: 24px;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+}
+
+.activity-modal-close-btn:hover {
+    background: #f3f3f3;
+}
+
+.activity-modal-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 606px;
+    max-width: 100%;
+    max-height: calc(100vh - 4rem);
+    overflow: visible;
+    background: #ffffff;
+    box-shadow: 0 -1px 1.7px rgba(0, 0, 0, 0.026), 0 5.7px 5.9px rgba(0, 0, 0, 0.07), 0 0 5.9px rgba(0, 0, 0, 0.07);
+    border-radius: 20px;
+}
+
+.activity-modal-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    gap: 8px;
+    width: 100%;
+    min-height: 60px;
+    background: #ffffff;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 1px solid #c9c9c9;
+}
+
+.activity-modal-title {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 28px;
+    text-align: center;
+    color: #03234d;
+    margin: 0;
+}
+
+.activity-modal-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+    gap: 10px;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: #ffffff;
+}
+
+.activity-timeline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    width: 100%;
+}
+
+.activity-timeline-item {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 0 0 4px;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    background: #FFFFFF;
+}
+
+.activity-timeline-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 0 0;
+    gap: 4px;
+    width: 24px;
+    flex-shrink: 0;
+}
+
+.activity-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+
+.activity-icon-green {
+    background: #58c070;
+}
+
+.activity-icon-green .activity-icon-inner {
+    --sds-c-icon-color-foreground-default: #FFFFFF;
+}
+
+.activity-icon-grey {
+    background: #939393;
+}
+
+.activity-icon-grey .activity-icon-inner {
+    --sds-c-icon-color-foreground-default: #FFFFFF;
+}
+
+.activity-timeline-bar {
+    width: 2px;
+    flex: 1 1 auto;
+    min-height: 32px;
+    background: #939393;
+    border-radius: 4px;
+}
+
+.activity-timeline-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 0 12px;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.activity-timeline-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+    gap: 8px;
+    width: 100%;
+}
+
+.activity-title {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 590;
+    font-size: 13px;
+    line-height: 18px;
+    color: #232a40;
+}
+
+.activity-timestamp {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 590;
+    font-size: 13px;
+    line-height: 18px;
+    color: #2e2e2e;
+    flex-shrink: 0;
+}
+
+.activity-description {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 18px;
+    color: #5c5c5c;
+    padding: 0 4px;
+}
+
+.activity-modal-footer {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 16px 12px;
+    gap: 8px;
+    width: 100%;
+    min-height: 64px;
+    background: #ffffff;
+    border-top: 1px solid #c9c9c9;
+    border-radius: 0 0 20px 20px;
+}
+
+.activity-modal-footer-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.activity-modal-btn {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 16px;
+    gap: 8px;
+    height: 32px;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.activity-modal-btn-primary {
+    background: #232a40;
+    border: none;
+    color: #ffffff;
+    min-width: 153px;
+}
+
+.activity-modal-btn-primary:hover {
+    background: #1a2030;
+}

@@ -28,11 +28,12 @@
 
                 <!-- ========== DYNAMIC PRIMARY BUTTONS (from Custom Metadata) ========== -->
                 <template lwc:if={hasDynamicPrimaryActions}>
-                    <template for:each={dynamicPrimaryActions} for:item="action">
+                    <template for:each={primaryActionsWithDisabled} for:item="action">
                         <button
                             key={action.actionName}
                             class={action.buttonClass}
                             data-handler={action.handlerMethod}
+                            disabled={action.disabled}
                             onclick={handleDynamicAction}>
                             {action.actionName}
                         </button>
@@ -42,11 +43,12 @@
                 <!-- ========== DYNAMIC SECONDARY BUTTONS (from Custom Metadata) ========== -->
                 <template lwc:if={hasDynamicSecondaryActions}>
                     <div class="button-group">
-                        <template for:each={dynamicSecondaryActions} for:item="action">
+                        <template for:each={secondaryActionsWithDisabled} for:item="action">
                             <button
                                 key={action.actionName}
                                 class={action.buttonClass}
                                 data-handler={action.handlerMethod}
+                                disabled={action.disabled}
                                 onclick={handleDynamicAction}>
                                 {action.actionName}
                             </button>
@@ -320,6 +322,17 @@
     </div>
 
     <!-- ========== MODALS ========== -->
+    <!-- Send Outreach / Send Intake Form Modal (lazy-rendered to avoid flexipage render issues) -->
+    <template lwc:if={isSendOutreachModalOpen}>
+        <c-ri_-send-outreach-modal
+            policy-id={recordId}
+            account-id={accountId}
+            is-open={isSendOutreachModalOpen}
+            onclose={handleCloseSendOutreachModal}
+            onsuccess={handleCloseSendOutreachModal}>
+        </c-ri_-send-outreach-modal>
+    </template>
+
     <!-- Call Modal -->
     <c-popup-modal is-open={isCallModalOpen} onclosemodal={handleCloseCallModal} size="medium">
         <div class="slds-p-around_medium">

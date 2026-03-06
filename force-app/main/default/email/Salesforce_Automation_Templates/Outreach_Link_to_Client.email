@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Let's find the best quote for you, {!relatedTo.Account__r.VRNA__First_Name__c}!" recipientType="Contact" relatedToType="Outreach__c">
+<messaging:emailTemplate subject="Let's find the best quote for you, {!relatedTo.Policy__r.VRNA__Account__r.VRNA__First_Name__c}!" recipientType="Contact" relatedToType="Outreach__c">
 <messaging:htmlEmailBody >
 
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">

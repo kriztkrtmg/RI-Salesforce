@@ -1,5 +1,5 @@
 <template>
-    <!-- Invite Button (shown when no portal link exists) -->
+    <!-- Invite status (shown when no portal link exists) -->
     <template if:true={showInviteButton}>
         <div class="invite-container">
             <div class="invite-header">
@@ -8,10 +8,6 @@
             </div>
             <div class="invite-content">
                 <p class="invite-status">Not yet invited</p>
-                <button class="send-link-btn" onclick={handleSendLink} disabled={isLoading}>
-                    <span class="btn-text">{buttonText}</span>
-                    <lightning-icon icon-name="utility:forward" size="xx-small" class="btn-icon"></lightning-icon>
-                </button>
             </div>
         </div>
     </template>
@@ -72,9 +68,6 @@
                                 <div class="user-status">{inviteStatusText}</div>
                             </div>
                         </div>
-                        <button class="send-again-btn" onclick={handleSendLink} disabled={isLoading}>
-                            {buttonText}
-                        </button>
                     </div>
                 </template>
             </div>
