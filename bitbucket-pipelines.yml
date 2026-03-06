@@ -294,8 +294,9 @@ definitions:
                   chmod 600 server.key
                   # JWT Authentication to Production Environment
                   sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
-                  # Deploy changes in Prod org
-                  sf project deploy start --target-org PROD ${DEPLOY[@]} -l "$TEST_LEVEL" $TESTS_FLAG -w 180
+                  # Validate deployment in Prod org (no actual deploy).
+                  # Returns a deploy job ID that can be used for a later quick deploy.
+                  sf project deploy validate --target-org PROD ${DEPLOY[@]} -l "$TEST_LEVEL" $TESTS_FLAG -w 180
 
 pipelines:
     pull-requests:
@@ -349,16 +350,16 @@ pipelines:
                         echo "$command_output" > test_output1.txt
                         echo "Deployment Status: $exit_code"
                         set -e
-                        if [ $exit_code -ne 0 ]; then
-                          echo "❌ Deployment failed with exit code: $exit_code"
-                          cat test_output1.txt
-                          exit 1
-                        fi
-                        if grep -iq "This test is already in the execution queue." test_output1.txt; then
+                        # If org is busy/queued, try fallback validation orgs even if sf exited non-zero.
+                        if grep -iq "This test is already in the execution queue\|already in progress\|UNABLE_TO_LOCK_ROW" test_output1.txt; then
                           echo "Validation Org is busy with userName $USERNAME_VAL"
                           cat test_output1.txt
                           #Pass other val org here for deployment validation
                           ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
+                        elif [ $exit_code -ne 0 ]; then
+                          echo "❌ Deployment failed with exit code: $exit_code"
+                          cat test_output1.txt
+                          exit 1
                         else
                           cat test_output1.txt
                         fi
