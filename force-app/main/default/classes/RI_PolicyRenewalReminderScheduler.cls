@@ -32,7 +32,7 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
                 'VRNA__Account_Manager__c, VRNA__Account_Manager__r.Email, VRNA__House__c, ' +
                 'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Email, VRNA__Department__c ' +
                 'FROM VRNA__Policy__c ' +
-                'WHERE {0} AND {1} AND {2} AND {3} AND {4} AND {5} AND {6}',
+                'WHERE {0} AND {1} AND {2} AND {3} AND {4} AND {5} AND {6} AND {7}',
             new List<String>{
                 buildExpirationDateCondition(criteria),
                 buildStatusCondition(criteria),
@@ -40,7 +40,8 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
                 'VRNA__Account_Manager__c != NULL',
                 'CCV_Policy__c = FALSE',
                 'VRNA__Account__r.Automated_Insured_Communication__c = TRUE',
-                'Related_Branch__r.Insured_Communication__c = TRUE'
+                'Related_Branch__r.Insured_Communication__c = TRUE',
+                'Pay_Mode__c IN (\'Agency Bill\', \'Manual\')'
             }
         );
     }
