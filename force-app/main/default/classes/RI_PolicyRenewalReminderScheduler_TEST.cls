@@ -1,3 +1,10 @@
+/**
+ * @description       :
+ * @author            : Ranjan Koirala
+ * @group             :
+ * @last modified on  : 03-06-2026
+ * @last modified by  : Ranjan Koirala
+ **/
 @IsTest
 public class RI_PolicyRenewalReminderScheduler_TEST {
     private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
@@ -394,7 +401,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
                 AND VRNA__Account_Manager__c != NULL
                 AND CCV_Policy__c = FALSE
                 AND VRNA__Account__r.Automated_Insured_Communication__c = TRUE
-                AND Pay_Mode__c IN ('Agency Bill', 'Manual')
+                AND Pay_Mode__c NOT IN ('Autopay')
         ];
 
         System.debug('Queried policies: ' + queriedPolicies.size());
