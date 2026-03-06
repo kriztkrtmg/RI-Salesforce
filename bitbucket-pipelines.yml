@@ -350,16 +350,16 @@ pipelines:
                         echo "$command_output" > test_output1.txt
                         echo "Deployment Status: $exit_code"
                         set -e
-                        # If org is busy/queued, try fallback validation orgs even if sf exited non-zero.
-                        if grep -iq "This test is already in the execution queue\|already in progress\|UNABLE_TO_LOCK_ROW" test_output1.txt; then
+                        if [ $exit_code -ne 0 ]; then
+                          echo "❌ Deployment failed with exit code: $exit_code"
+                          cat test_output1.txt
+                          exit 1
+                        fi
+                        if grep -iq "This test is already in the execution queue." test_output1.txt; then
                           echo "Validation Org is busy with userName $USERNAME_VAL"
                           cat test_output1.txt
                           #Pass other val org here for deployment validation
                           ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
-                        elif [ $exit_code -ne 0 ]; then
-                          echo "❌ Deployment failed with exit code: $exit_code"
-                          cat test_output1.txt
-                          exit 1
                         else
                           cat test_output1.txt
                         fi
@@ -411,4 +411,3 @@ pipelines:
                         name: Deploy to Production
                         <<: *deploy-prod
                         trigger: manual
-
