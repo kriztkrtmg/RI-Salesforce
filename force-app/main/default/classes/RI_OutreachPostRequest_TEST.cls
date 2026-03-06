@@ -4,7 +4,7 @@
 @IsTest
 private class RI_OutreachPostRequest_TEST {
     @IsTest
-    static void constructor_defaults() {
+    static void constructorDefaults() {
         RI_OutreachPostRequest req = new RI_OutreachPostRequest();
         System.assertNotEquals(null, req.agent, 'agent should be initialized');
         System.assertNotEquals(null, req.contact, 'contact should be initialized');
@@ -13,7 +13,7 @@ private class RI_OutreachPostRequest_TEST {
     }
 
     @IsTest
-    static void mapOutreachToPostRequest_withPolicy() {
+    static void mapOutreachToPostRequestWithPolicy() {
         User runUser = [
             SELECT Id, FirstName, LastName, Email, Phone
             FROM User
@@ -65,7 +65,7 @@ private class RI_OutreachPostRequest_TEST {
     }
 
     @IsTest
-    static void mapOutreachToPostRequest_withoutPolicy() {
+    static void mapOutreachToPostRequestWithoutPolicy() {
         User runUser = [
             SELECT Id, FirstName, LastName, Email, Phone
             FROM User
@@ -103,7 +103,7 @@ private class RI_OutreachPostRequest_TEST {
     }
 
     @IsTest
-    static void mapOutreachToPostRequest_nullContactUsesAccountEmail() {
+    static void mapOutreachToPostRequestNullContactUsesAccountEmail() {
         User runUser = [
             SELECT Id, FirstName, LastName, Email, Phone
             FROM User

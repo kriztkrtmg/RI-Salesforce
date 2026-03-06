@@ -4,7 +4,7 @@
 @IsTest
 private class RI_Outreach_EmailLinkToClient_TEST {
     @IsTest
-    static void sendOutreach_emptyLists_noException() {
+    static void sendOutreachEmptyListsNoException() {
         Test.startTest();
         RI_Outreach_EmailLinkToClient.sendOutreach(new List<Outreach__c>(), new List<Outreach__c>());
         Test.stopTest();
@@ -12,7 +12,7 @@ private class RI_Outreach_EmailLinkToClient_TEST {
     }
 
     @IsTest
-    static void sendOutreach_ineligibleNoSend_callsUpdatePolicy() {
+    static void sendOutreachIneligibleNoSendCallsUpdatePolicy() {
         Account acc = RI_TestUtility.createAccount('Test');
         insert acc;
         Contact con = RI_TestUtility.createContact();
@@ -45,7 +45,7 @@ private class RI_Outreach_EmailLinkToClient_TEST {
     }
 
     @IsTest
-    static void sendReminderEmail_nullId_throws() {
+    static void sendReminderEmailNullIdThrows() {
         Boolean threw = false;
         try {
             RI_Outreach_EmailLinkToClient.sendReminderEmail(null);
@@ -56,7 +56,7 @@ private class RI_Outreach_EmailLinkToClient_TEST {
     }
 
     @IsTest
-    static void sendReminderEmail_invalidId_throws() {
+    static void sendReminderEmailInvalidIdThrows() {
         Id fakeId = RI_TestUtility.getFakeId(Outreach__c.SObjectType);
         Boolean threw = false;
         try {
@@ -68,7 +68,7 @@ private class RI_Outreach_EmailLinkToClient_TEST {
     }
 
     @IsTest
-    static void sendReminderEmail_wrongFlowType_throws() {
+    static void sendReminderEmailWrongFlowTypeThrows() {
         Account acc = RI_TestUtility.createAccount('Test');
         insert acc;
         Contact con = RI_TestUtility.createContact();
@@ -93,7 +93,7 @@ private class RI_Outreach_EmailLinkToClient_TEST {
     }
 
     @IsTest
-    static void sendReminderEmail_noUrl_throws() {
+    static void sendReminderEmailNoUrlThrows() {
         Account acc = RI_TestUtility.createAccount('Test');
         insert acc;
         Contact con = RI_TestUtility.createContact();

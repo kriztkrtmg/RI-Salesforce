@@ -4,7 +4,7 @@
 @IsTest
 private class RI_OutreachPostResponse_TEST {
     @IsTest
-    static void deserialize_fullResponse() {
+    static void deserializeFullResponse() {
         String jsonPayload =
             '{' +
             '"agent":{"firstName":"Agent","lastName":"One","displayName":"Agent One","email":"a@test.com","phoneNumber":"555","avatar":"https://x.com/1"},' +
@@ -33,7 +33,7 @@ private class RI_OutreachPostResponse_TEST {
     }
 
     @IsTest
-    static void instantiate_innerClasses() {
+    static void instantiateInnerClasses() {
         RI_OutreachPostResponse res = new RI_OutreachPostResponse();
         res.agent = new RI_OutreachPostResponse.Agent();
         res.agent.firstName = 'A';

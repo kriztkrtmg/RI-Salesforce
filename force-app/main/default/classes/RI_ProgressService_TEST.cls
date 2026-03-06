@@ -39,7 +39,7 @@ private class RI_ProgressService_TEST {
     }
 
     @IsTest
-    static void getProgressByOpportunityId_nullReturnsNull() {
+    static void getProgressByOpportunityIdNullReturnsNull() {
         Test.startTest();
         RI_ProgressService.ProgressInfo result = RI_ProgressService.getProgressByOpportunityId(null);
         Test.stopTest();
@@ -47,7 +47,7 @@ private class RI_ProgressService_TEST {
     }
 
     @IsTest
-    static void getProgressByOpportunityId_validResponse_returnsProgressInfo() {
+    static void getProgressByOpportunityIdValidResponseReturnsProgressInfo() {
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(null, null, false);
         policy.VRNA__Policy_Type__c = 'Homeowners';
         insert policy;
@@ -68,7 +68,7 @@ private class RI_ProgressService_TEST {
     }
 
     @IsTest
-    static void getProgressByOpportunityId_emptyBody_returnsNull() {
+    static void getProgressByOpportunityIdEmptyBodyReturnsNull() {
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(null, null, false);
         insert policy;
 
