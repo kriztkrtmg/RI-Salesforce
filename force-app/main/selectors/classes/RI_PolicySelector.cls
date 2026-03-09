@@ -8,6 +8,7 @@ public with sharing class RI_PolicySelector {
         'CCV_Policy__c',
         'VRNA__Account__c',
         'VRNA__Status__c',
+        'Active_Policy__c',
         'VRNA__Policy_Number__c',
         'Date_Bound__c',
         'CreatedDate',
