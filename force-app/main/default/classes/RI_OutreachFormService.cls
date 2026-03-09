@@ -226,13 +226,6 @@ public with sharing class RI_OutreachFormService {
         List<OutreachInfo> outreachList = new List<OutreachInfo>();
 
         try {
-            VRNA__Policy__c policy = [
-                SELECT VRNA__Account__c
-                FROM VRNA__Policy__c
-                WHERE Id = :policyId
-                LIMIT 1
-            ];
-
             List<Outreach__c> outreaches = [
                 SELECT
                     Id,
@@ -247,11 +240,7 @@ public with sharing class RI_OutreachFormService {
                     Status__c,
                     Product_Type__c
                 FROM Outreach__c
-                WHERE
-                    (Policy__c = :policyId
-                    OR Account__c = :policy.VRNA__Account__c)
-                    AND FlowType__c = 'OUTREACH'
-                    AND IsRemoved__c = FALSE
+                WHERE Policy__c = :policyId AND FlowType__c = 'OUTREACH' AND IsRemoved__c = FALSE
                 ORDER BY CreatedDate DESC
             ];
 

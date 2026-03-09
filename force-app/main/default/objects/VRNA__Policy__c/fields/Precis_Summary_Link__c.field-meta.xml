@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Precis_Summary_Link__c</fullName>
+    <description>Full Precis summary URL: {Renegade Base URL}/precis/public/api/v1/summaries/opportunity/{Policy Id}</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    ISBLANK($Setup.Renegade_Org_Settings__c.Renegade_Base_URL__c),
+    &quot;&quot;,
+    $Setup.Renegade_Org_Settings__c.Renegade_Base_URL__c &amp; &quot;/precis/public/api/v1/summaries/opportunity/&quot; &amp; Id
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Precis Summary Link</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
