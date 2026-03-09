@@ -9803,6 +9803,10 @@
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>
+        <tab>QuickCreate</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
         <tab>SMS_Template__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>
