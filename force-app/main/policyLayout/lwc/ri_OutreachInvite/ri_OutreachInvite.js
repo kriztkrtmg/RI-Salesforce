@@ -130,7 +130,7 @@ export default class RiOutreachInvite extends LightningElement {
             statusVariant,
             productTypeBadges,
             sentDateLabel: this.formatSentDate(o.firstEmailSentDate || o.createdDate),
-            openedLabel: statusUpper === 'SENT' ? (firstEmailOpened ? 'Opened' : 'Not Opened Yet') : 'Opened',
+            openedLabel: statusUpper === 'SENT' ? (firstEmailOpened ? 'Opened' : 'Not Opened Yet') : 'Not Opened Yet',
             lastRemindedLabel: this.formatLastRemindedRelative(lastRemindedDate),
             sendReminderDisabled: statusUpper !== 'SENT' || this.isSendingReminder,
             currentStepLabel,
