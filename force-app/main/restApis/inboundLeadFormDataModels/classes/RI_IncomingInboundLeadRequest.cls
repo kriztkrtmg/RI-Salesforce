@@ -689,6 +689,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
             policy.VRNA__Account__c = account.Id;
             policy.OwnerId = account.OwnerId;
             policy.Is_Lead_Bank__c = this.forLeadBankIdentifier != null ? this.forLeadBankIdentifier : false;
+            if (String.isNotBlank(opportunityDetail.factTransactionId)) {
+                policy.Inbound_Lead_Opportunity_Id__c = opportunityDetail.factTransactionId;
+            }
 
             if (isUpdate) {
                 update policy;

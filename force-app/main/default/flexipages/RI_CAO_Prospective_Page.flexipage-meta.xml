@@ -106,6 +106,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Precis_Summary_Link__c</fieldItem>
                 <identifier>RecordPrecis_Summary_Link_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Inbound_Lead_Opportunity_Id__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue></rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
