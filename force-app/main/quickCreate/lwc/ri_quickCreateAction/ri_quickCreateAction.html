@@ -1,6 +1,15 @@
 <template>
+    <!-- Proposal View — rendered when Create Proposal is clicked -->
+    <template lwc:if={showProposalView}>
+        <c-ri_quick-create-proposal
+            policies={proposalPolicyIds}
+            onback={handleProposalBack}
+        ></c-ri_quick-create-proposal>
+    </template>
+
+    <!-- Action View — default -->
+    <template lwc:else>
     <div class="action-wrapper">
-        <!-- Loading Spinner -->
         <template lwc:if={isLoading}>
             <div class="loading-overlay">
                 <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
@@ -8,11 +17,16 @@
         </template>
 
         <div class="action-container">
-            <!-- Header with Checkmark -->
+            <!-- Header with layered checkmark rings -->
             <template lwc:if={showTitle}>
                 <div class="header-section">
-                    <div class="checkmark-circle">
-                        <lightning-icon icon-name="utility:check" size="medium" class="checkmark-icon"></lightning-icon>
+                    <div class="checkmark-rings">
+                        <div class="ring ring--glow"></div>
+                        <div class="ring ring--mid"></div>
+                        <div class="ring ring--inner"></div>
+                        <div class="ring ring--icon">
+                            <lightning-icon icon-name="utility:check" size="small" class="check-icon"></lightning-icon>
+                        </div>
                     </div>
                     <h1 class="header-title">Your opportunities has been saved!</h1>
                     <p class="header-subtitle">Take the next best action for you</p>
@@ -27,18 +41,18 @@
                 </div>
             </template>
 
-            <!-- Scrollable Content Area -->
-            <div class="content-scroll-container">
-                
+            <!-- Sections -->
+            <div class="sections-container">
+
                 <!-- Section 1: Start Quoting -->
                 <section class={quotingSectionClass}>
-                    <button 
+                    <button
                         class="section-header-btn"
                         onclick={handleToggleQuoting}
                         aria-expanded={isQuotingExpanded}
                     >
                         <div class="section-icon section-icon--quoting">
-                            <lightning-icon icon-name="utility:quote" size="small"></lightning-icon>
+                            <lightning-icon icon-name="utility:price_book_entries" size="small"></lightning-icon>
                         </div>
                         <div class="section-info">
                             <span class="section-title">Start Quoting</span>
@@ -57,8 +71,8 @@
                                     <template for:each={policies} for:item="policy">
                                         <div key={policy.id} class={policy.quotingItemClass}>
                                             <label class="policy-label">
-                                                <input 
-                                                    type="radio" 
+                                                <input
+                                                    type="radio"
                                                     name="quoting-policy"
                                                     class="custom-radio"
                                                     value={policy.id}
@@ -68,10 +82,7 @@
                                                 />
                                                 <span class="radio-checkmark"></span>
                                                 <div class="policy-icon-wrapper">
-                                                    <lightning-icon
-                                                        icon-name={policy.policyIcon}
-                                                        size="small"
-                                                    ></lightning-icon>
+                                                    <lightning-icon icon-name={policy.policyIcon} size="x-small"></lightning-icon>
                                                 </div>
                                                 <div class="policy-details">
                                                     <div class="policy-title-row">
@@ -94,7 +105,7 @@
                                 </div>
                             </template>
                             <div class="section-action">
-                                <button 
+                                <button
                                     class="action-btn"
                                     onclick={handleStartQuoting}
                                     disabled={isStartQuotingDisabled}
@@ -108,13 +119,13 @@
 
                 <!-- Section 2: Create Proposal -->
                 <section class={proposalSectionClass}>
-                    <button 
+                    <button
                         class="section-header-btn"
                         onclick={handleToggleProposal}
                         aria-expanded={isProposalExpanded}
                     >
                         <div class="section-icon section-icon--proposal">
-                            <lightning-icon icon-name="utility:file" size="small"></lightning-icon>
+                            <lightning-icon icon-name="utility:contract_line_outcome_data" size="small"></lightning-icon>
                         </div>
                         <div class="section-info">
                             <span class="section-title">Create Proposal</span>
@@ -133,8 +144,8 @@
                                     <template for:each={policies} for:item="policy">
                                         <div key={policy.id} class={policy.proposalItemClass}>
                                             <label class="policy-label">
-                                                <input 
-                                                    type="checkbox" 
+                                                <input
+                                                    type="checkbox"
                                                     class="custom-checkbox"
                                                     value={policy.id}
                                                     checked={policy.isSelectedForProposal}
@@ -143,10 +154,7 @@
                                                 />
                                                 <span class="checkbox-checkmark"></span>
                                                 <div class="policy-icon-wrapper">
-                                                    <lightning-icon
-                                                        icon-name={policy.policyIcon}
-                                                        size="small"
-                                                    ></lightning-icon>
+                                                    <lightning-icon icon-name={policy.policyIcon} size="x-small"></lightning-icon>
                                                 </div>
                                                 <div class="policy-details">
                                                     <div class="policy-title-row">
@@ -168,7 +176,7 @@
                                 </div>
                             </template>
                             <div class="section-action">
-                                <button 
+                                <button
                                     class="action-btn"
                                     onclick={handleCreateProposal}
                                     disabled={isCreateProposalDisabled}
@@ -182,13 +190,13 @@
 
                 <!-- Section 3: Submit Policy -->
                 <section class={submissionSectionClass}>
-                    <button 
+                    <button
                         class="section-header-btn"
                         onclick={handleToggleSubmission}
                         aria-expanded={isSubmissionExpanded}
                     >
                         <div class="section-icon section-icon--submission">
-                            <lightning-icon icon-name="utility:contract" size="small"></lightning-icon>
+                            <lightning-icon icon-name="utility:billing" size="small"></lightning-icon>
                         </div>
                         <div class="section-info">
                             <span class="section-title">Submit Policy</span>
@@ -207,8 +215,8 @@
                                     <template for:each={policies} for:item="policy">
                                         <div key={policy.id} class={policy.submissionItemClass}>
                                             <label class="policy-label">
-                                                <input 
-                                                    type="radio" 
+                                                <input
+                                                    type="radio"
                                                     name="submission-policy"
                                                     class="custom-radio"
                                                     value={policy.id}
@@ -218,10 +226,7 @@
                                                 />
                                                 <span class="radio-checkmark"></span>
                                                 <div class="policy-icon-wrapper">
-                                                    <lightning-icon
-                                                        icon-name={policy.policyIcon}
-                                                        size="small"
-                                                    ></lightning-icon>
+                                                    <lightning-icon icon-name={policy.policyIcon} size="x-small"></lightning-icon>
                                                 </div>
                                                 <div class="policy-details">
                                                     <div class="policy-title-row">
@@ -243,7 +248,7 @@
                                 </div>
                             </template>
                             <div class="section-action">
-                                <button 
+                                <button
                                     class="action-btn"
                                     onclick={handleGotoSubmission}
                                     disabled={isGotoSubmissionDisabled}
@@ -255,21 +260,18 @@
                     </template>
                 </section>
 
-                <!-- Section 4: Go to Policy Page (No expansion, just navigation) -->
+                <!-- Section 4: Go to Policy Page -->
                 <section class="action-section action-section--navigate">
-                    <button 
-                        class="section-header-btn"
-                        onclick={handleGoToPolicy}
-                    >
+                    <button class="section-header-btn" onclick={handleGoToPolicy}>
                         <div class="section-icon section-icon--navigate">
-                            <lightning-icon icon-name="utility:forward" size="small"></lightning-icon>
+                            <lightning-icon icon-name="utility:jump_to_right" size="small"></lightning-icon>
                         </div>
                         <div class="section-info">
                             <span class="section-title">Go to Policy Page</span>
                             <span class="section-description">Save and exit</span>
                         </div>
                         <lightning-icon
-                            icon-name="utility:chevronright"
+                            icon-name="utility:chevrondown"
                             size="x-small"
                             class="section-chevron"
                         ></lightning-icon>
@@ -279,4 +281,5 @@
             </div>
         </div>
     </div>
+    </template>
 </template>

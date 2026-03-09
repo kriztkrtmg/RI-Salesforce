@@ -1,14 +1,4 @@
 <template>
-    <!-- Action View - shown when Back button is clicked -->
-    <template lwc:if={showActionView}>
-        <c-ri_quick-create-action
-            account-id={actionAccountId}
-            show-title={actionShowTitle}
-        ></c-ri_quick-create-action>
-    </template>
-
-    <!-- Proposal View - default view -->
-    <template lwc:else>
     <div class="page-wrapper">
         <div class="proposal-container">
             <!-- Loading Spinner -->
@@ -237,5 +227,4 @@
             </div>
         </div>
     </div>
-    </template>
 </template>

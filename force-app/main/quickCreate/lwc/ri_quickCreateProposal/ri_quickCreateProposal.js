@@ -57,27 +57,12 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     @track isEditMode = false;
     @track proposalToEdit = null;
     
-    // View state - controls showing Action view vs Proposal view
-    @track showActionView = false;
-    @track actionAccountId = null;
-    
-    // Returns false for action view showTitle prop (LWC doesn't allow literal {false})
-    get actionShowTitle() {
-        return false;
-    }
 
     // ============================================================
     // Lifecycle Hooks
     // ============================================================
     
     connectedCallback() {
-        if (!this._policies || this._policies.length === 0) {
-            this._policies = [
-                'a0WOu000002nwEbMAI',  // Replace with your test policy IDs
-                'a0WOu000002nwCzMAI'
-            ];
-        }
-        // If policies are already set, initialize
         if (this._policies.length > 0) {
             this.initializePolicies();
         }
@@ -493,13 +478,10 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     }
 
     /**
-     * Handles Back button - shows the ri_quickCreateAction component
-     * with accountId and showTitle = false
+     * Handles Back button - fires a custom event so the parent (ri_quickCreateAction) can handle navigation
      */
     handleBack() {
-        const anchorPolicy = this.policyCards?.find(p => p.isAnchor);
-        this.actionAccountId = anchorPolicy?.accountId;
-        this.showActionView = true;
+        this.dispatchEvent(new CustomEvent('back'));
     }
 
     /**

@@ -26,7 +26,8 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     // API Properties
     // ============================================================
     
-    @api accountId;
+    // TODO: Replace with @api accountId once LWC is integrated on the page layout
+    @api accountId = '001Ou00000eexooIAA'; // Hardcoded for development
     
     _showTitle = true;
     @api
@@ -54,6 +55,10 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     _selectedQuotingPolicyId = null;
     _selectedProposalPolicyIds = new Set();
     _selectedSubmissionPolicyId = null;
+
+    // View switching
+    @track showProposalView = false;
+    @track proposalPolicyIds = [];
 
     // ============================================================
     // Wire Service
@@ -315,13 +320,20 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     }
 
     /**
-     * Handles Create Proposal button click
+     * Handles Create Proposal button click — passes selected policy IDs to ri_quickCreateProposal
      */
     handleCreateProposal() {
         if (this._selectedProposalPolicyIds.size > 0) {
-            console.log('Create Proposal for policies:', Array.from(this._selectedProposalPolicyIds));
-            // TODO: Navigate to proposal creation flow
+            this.proposalPolicyIds = Array.from(this._selectedProposalPolicyIds);
+            this.showProposalView = true;
         }
+    }
+
+    /**
+     * Handles Back event from ri_quickCreateProposal — returns to action view
+     */
+    handleProposalBack() {
+        this.showProposalView = false;
     }
 
     /**
