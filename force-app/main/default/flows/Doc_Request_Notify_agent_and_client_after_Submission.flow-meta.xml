@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <description>Send Email to Agent notifying successful doc request</description>
@@ -101,8 +101,7 @@
             6, TODAY() + 4, /* Friday: Add 4 days (Next Tuesday) */
             7, TODAY() + 3, /* Saturday: Add 3 days (Next Tuesday) */
             TODAY() + 1     /* Default: Add 1 extra day */
-        )
-        </expression>
+        )</expression>
     </formulas>
     <formulas>
         <name>TaskOwner</name>
@@ -114,8 +113,7 @@
     <formulas>
         <name>TaskSubject</name>
         <dataType>String</dataType>
-        <expression
-		>&quot;Review Documents for &quot; &amp; {!$Record.Policy_Type__c} &amp; &quot; - &quot; &amp; {!Get_Contact.Name}</expression>
+        <expression>&quot;Review Documents for &quot; &amp; {!$Record.Policy_Type__c} &amp; &quot; - &quot; &amp; {!Get_Contact.Name}</expression>
     </formulas>
     <interviewLabel>Doc Request - Notify agent and client after Submission {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Doc Request - Notify agent and client after Submission</label>
@@ -310,11 +308,9 @@
     <textTemplates>
         <name>TaskComments</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>
-            1. Review all submitted documents for completeness and accuracy. 
+        <text>1. Review all submitted documents for completeness and accuracy. 
             2. Confirm that each document meets underwriting requirements. 
             3. Request additional or corrected documents if needed. 
-            4. Mark this task as complete when all documents are approved.
-        </text>
+            4. Mark this task as complete when all documents are approved.</text>
     </textTemplates>
 </Flow>

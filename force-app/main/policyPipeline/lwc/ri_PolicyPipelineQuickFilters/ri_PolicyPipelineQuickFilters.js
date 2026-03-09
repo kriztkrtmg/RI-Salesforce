@@ -1,11 +1,15 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_NAME_FIELD from '@salesforce/schema/User.Name';
-import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
+import ACCOUNT_OBJECT from '@salesforce/schema/Account';
 import BRANCH_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Branch__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import { tagColors, statusColors } from 'c/ri_PolicyPipelineUtils';
+import AGENCY_BUSINESS_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Business_Type__c';
+import LEAD_SOURCE_FIELD from '@salesforce/schema/Account.VRNA__Referral_Source__c';
+import PARTNER_NAME_FIELD from '@salesforce/schema/Partner__c.Name';
 
 export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @api totalOpportunities = {};
@@ -20,6 +24,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @track pendingUserRecordId = null;
     @track pendingUserType = null;
     @track pendingUserQueue = [];
+    @track pendingPartnerRecordId = null;
     
     // Validation errors for date ranges
     @track effectiveDateFromError = '';
@@ -36,6 +41,11 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @track branchOptions = [];
     @track departmentOptions = [];
     @track lobOptions = [];
+    @track agencyBusinessTypeOptions = [];
+    @track sourceOfLeadOptions = [];
+    @track selectedReferralPartners = [];
+    allAgencyBusinessTypeOptions = [];
+    allSourceOfLeadOptions = [];
     allBranchOptions = [];
     allDepartmentOptions = [];
     allLobOptions = [];
@@ -49,6 +59,14 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @track isMoreFiltersOpen = false;
     
     static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
+    @track accountRecordTypeId;
+
+    @wire(getObjectInfo, { objectApiName: ACCOUNT_OBJECT })
+    wiredAccountObjectInfo({ error, data }) {
+        if (data) {
+            this.accountRecordTypeId = data.defaultRecordTypeId;
+        }
+    }
 
     _filters = {};
 
@@ -74,7 +92,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             { label: 'Proposal', value: 'Proposal' },
             { label: 'Pending', value: 'Pending' },
             { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)' },
-            { label: 'Recently Sold', value: 'New' }
+            { label: 'New', value: 'New' }
         ];
         
         this.resetLocalFilters();
@@ -118,6 +136,32 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
                 .sort((a, b) => a.label.localeCompare(b.label));
         } else if (error) {
             console.error('Error getting picklist values for VRNA__Policy_Type__c:', error);
+        }
+    }
+
+    static ALLOWED_AGENCY_BUSINESS_TYPES = new Set(['New Business', 'Rewrite']);
+
+    @wire(getPicklistValues, { recordTypeId: Ri_PolicyPipelineQuickFilters.MASTER_RECORD_TYPE_ID, fieldApiName: AGENCY_BUSINESS_TYPE_FIELD })
+    wiredAgencyBusinessTypePicklistValues({ error, data }) {
+        if (data) {
+            const filtered = data.values
+                .filter(({ value }) => Ri_PolicyPipelineQuickFilters.ALLOWED_AGENCY_BUSINESS_TYPES.has(value))
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+            this.allAgencyBusinessTypeOptions = this.agencyBusinessTypeOptions = filtered;
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Agency_Business_Type__c:', error);
+        }
+    }
+
+    @wire(getPicklistValues, { recordTypeId: '$accountRecordTypeId', fieldApiName: LEAD_SOURCE_FIELD })
+    wiredLeadSourcePicklistValues({ error, data }) {
+        if (data) {
+            this.allSourceOfLeadOptions = this.sourceOfLeadOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Referral_Source__c:', error);
         }
     }
 
@@ -201,6 +245,26 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         }
     }
 
+    @wire(getRecord, { recordId: '$pendingPartnerRecordId', fields: [PARTNER_NAME_FIELD] })
+    wiredPartner({ error, data }) {
+        if (data) {
+            const recordId = this.pendingPartnerRecordId;
+            const partnerName = data.fields.Name.value;
+            const isAlreadySelected = this.selectedReferralPartners.some(p => p.name === recordId);
+            if (!isAlreadySelected) {
+                this.selectedReferralPartners = [...this.selectedReferralPartners, { label: partnerName, name: recordId }];
+                this.localFilters.referralPartnerFilter = this.selectedReferralPartners.map(p => ({
+                    id: p.name,
+                    name: p.label
+                }));
+            }
+            this.pendingPartnerRecordId = null;
+        } else if (error) {
+            console.error('Error fetching partner:', error);
+            this.pendingPartnerRecordId = null;
+        }
+    }
+
     // Tag Filters
     get tagFilters() {
         const tagCounts = this.totalOpportunities?.tagCounts || {};
@@ -212,7 +276,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             { label: 'Follow-up', value: 'Follow-up', color: tagColors['Follow-up'], count: tagCounts['Follow-up'] || 0 },
             { label: 'Win-back', value: 'Win-back', color: tagColors['Win-back'], count: tagCounts['Win-back'] || 0 },
             { label: 'Late', value: 'Late', color: tagColors['Late'], count: tagCounts['Late'] || 0 },
-            { label: 'Recently Sold', value: 'New', color: tagColors['Recently Sold'], count: tagCounts['Recently Sold'] || 0 }
+            { label: 'New', value: 'New', color: tagColors['New'], count: tagCounts['New'] || 0 }
         ].map(filter => ({
             ...filter,
             buttonStyle: selectedTags.includes(filter.value)
@@ -307,7 +371,10 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             houseFilter: filters.houseFilter !== undefined && filters.houseFilter !== null ? filters.houseFilter : null,
             branchFilter: normalizeFilterArray(filters.branchFilter),
             departmentFilter: normalizeFilterArray(filters.departmentFilter),
-            lobFilter: normalizeFilterArray(filters.lobFilter)
+            lobFilter: normalizeFilterArray(filters.lobFilter),
+            agencyBusinessTypeFilter: normalizeFilterArray(filters.agencyBusinessTypeFilter),
+            leadSourceFilter: normalizeFilterArray(filters.leadSourceFilter),
+            referralPartnerFilter: filters.referralPartnerFilter || []
         };
 
         // Initialize selected arrays
@@ -332,6 +399,14 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
                 typeof csr === 'object'
                     ? { label: csr.name, name: csr.id }
                     : { label: csr, name: csr }
+            );
+        }
+
+        if (filters.referralPartnerFilter) {
+            this.selectedReferralPartners = filters.referralPartnerFilter.map(partner =>
+                typeof partner === 'object'
+                    ? { label: partner.name, name: partner.id }
+                    : { label: partner, name: partner }
             );
         }
 
@@ -432,6 +507,50 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         return this.lobOptions.filter(option => !selectedStringValues.includes(option.value));
     }
 
+    get availableAgencyBusinessTypeOptions() {
+        const selectedValues = this.localFilters.agencyBusinessTypeFilter || [];
+        const selectedStringValues = selectedValues.map(val =>
+            typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
+        );
+        return this.agencyBusinessTypeOptions.filter(option => !selectedStringValues.includes(option.value));
+    }
+
+    get availableSourceOfLeadOptions() {
+        const selectedValues = this.localFilters.leadSourceFilter || [];
+        const selectedStringValues = selectedValues.map(val =>
+            typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
+        );
+        return this.sourceOfLeadOptions.filter(option => !selectedStringValues.includes(option.value));
+    }
+
+    get selectedAgencyBusinessTypePills() {
+        if (!Array.isArray(this.localFilters.agencyBusinessTypeFilter)) {
+            return [];
+        }
+        return this.localFilters.agencyBusinessTypeFilter.map(item => {
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            const option = this.allAgencyBusinessTypeOptions.find(opt => opt.value === value);
+            return { label: option ? option.label : value, name: value };
+        });
+    }
+
+    get selectedSourceOfLeadPills() {
+        if (!Array.isArray(this.localFilters.leadSourceFilter)) {
+            return [];
+        }
+        return this.localFilters.leadSourceFilter.map(item => {
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            const option = this.allSourceOfLeadOptions.find(opt => opt.value === value);
+            return { label: option ? option.label : value, name: value };
+        });
+    }
+
+    get referralPartnerRecordPickerFilter() {
+        return {
+            criteria: [{ fieldPath: 'Claim_Status__c', operator: 'eq', value: 'Claimed' }]
+        };
+    }
+
     // Tag Filter Handlers
     handleTagFilterClick(event) {
         const selectedValue = event.currentTarget.dataset.value;
@@ -482,12 +601,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.addedDateFromFilter = value;
         
-        // Validate: From date should not be greater than To date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.addedDateToFilter) {
-            const fromDate = new Date(value);
-            const toDate = new Date(this.localFilters.addedDateToFilter);
-            
-            if (fromDate > toDate) {
+            if (value > this.localFilters.addedDateToFilter) {
                 this.addedDateFromError = 'From date cannot be greater than To date';
                 event.target.setCustomValidity(this.addedDateFromError);
             } else {
@@ -519,12 +635,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.addedDateToFilter = value;
         
-        // Validate: To date should not be less than From date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.addedDateFromFilter) {
-            const fromDate = new Date(this.localFilters.addedDateFromFilter);
-            const toDate = new Date(value);
-            
-            if (toDate < fromDate) {
+            if (value < this.localFilters.addedDateFromFilter) {
                 this.addedDateToError = 'To date cannot be less than From date';
                 event.target.setCustomValidity(this.addedDateToError);
             } else {
@@ -556,12 +669,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.expirationDateFromFilter = value;
         
-        // Validate: From date should not be greater than To date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.expirationDateToFilter) {
-            const fromDate = new Date(value);
-            const toDate = new Date(this.localFilters.expirationDateToFilter);
-            
-            if (fromDate > toDate) {
+            if (value > this.localFilters.expirationDateToFilter) {
                 this.expirationDateFromError = 'From date cannot be greater than To date';
                 event.target.setCustomValidity(this.expirationDateFromError);
             } else {
@@ -593,12 +703,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.expirationDateToFilter = value;
         
-        // Validate: To date should not be less than From date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.expirationDateFromFilter) {
-            const fromDate = new Date(this.localFilters.expirationDateFromFilter);
-            const toDate = new Date(value);
-            
-            if (toDate < fromDate) {
+            if (value < this.localFilters.expirationDateFromFilter) {
                 this.expirationDateToError = 'To date cannot be less than From date';
                 event.target.setCustomValidity(this.expirationDateToError);
             } else {
@@ -630,12 +737,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.effectiveDateFromFilter = value;
         
-        // Validate: From date should not be greater than To date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.effectiveDateToFilter) {
-            const fromDate = new Date(value);
-            const toDate = new Date(this.localFilters.effectiveDateToFilter);
-            
-            if (fromDate > toDate) {
+            if (value > this.localFilters.effectiveDateToFilter) {
                 this.effectiveDateFromError = 'From date cannot be greater than To date';
                 event.target.setCustomValidity(this.effectiveDateFromError);
             } else {
@@ -667,12 +771,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const value = event.target.value;
         this.localFilters.effectiveDateToFilter = value;
         
-        // Validate: To date should not be less than From date
+        // ISO string comparison (YYYY-MM-DD) is lexicographically correct and timezone-safe
         if (value && this.localFilters.effectiveDateFromFilter) {
-            const fromDate = new Date(this.localFilters.effectiveDateFromFilter);
-            const toDate = new Date(value);
-            
-            if (toDate < fromDate) {
+            if (value < this.localFilters.effectiveDateFromFilter) {
                 this.effectiveDateToError = 'To date cannot be less than From date';
                 event.target.setCustomValidity(this.effectiveDateToError);
             } else {
@@ -864,6 +965,86 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         }
     }
 
+    // Agency Business Type Handlers
+    handleAgencyBusinessTypeChange(event) {
+        const value = event.target.value;
+        if (value && value !== '') {
+            if (!Array.isArray(this.localFilters.agencyBusinessTypeFilter)) {
+                this.localFilters.agencyBusinessTypeFilter = [];
+            }
+            const exists = this.localFilters.agencyBusinessTypeFilter.some(item => {
+                const itemValue = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return itemValue === value;
+            });
+            if (!exists) {
+                this.localFilters.agencyBusinessTypeFilter = [...this.localFilters.agencyBusinessTypeFilter, value];
+            }
+            event.target.value = '';
+        }
+    }
+
+    handleRemoveAgencyBusinessType(event) {
+        const itemToRemove = event.detail.item.name;
+        if (Array.isArray(this.localFilters.agencyBusinessTypeFilter)) {
+            this.localFilters.agencyBusinessTypeFilter = this.localFilters.agencyBusinessTypeFilter.filter(item => {
+                const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return value !== itemToRemove;
+            });
+        }
+    }
+
+    // Source of Lead Handlers
+    handleSourceOfLeadChange(event) {
+        const value = event.target.value;
+        if (value && value !== '') {
+            if (!Array.isArray(this.localFilters.leadSourceFilter)) {
+                this.localFilters.leadSourceFilter = [];
+            }
+            const exists = this.localFilters.leadSourceFilter.some(item => {
+                const itemValue = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return itemValue === value;
+            });
+            if (!exists) {
+                this.localFilters.leadSourceFilter = [...this.localFilters.leadSourceFilter, value];
+            }
+            event.target.value = '';
+        }
+    }
+
+    handleRemoveSourceOfLead(event) {
+        const itemToRemove = event.detail.item.name;
+        if (Array.isArray(this.localFilters.leadSourceFilter)) {
+            this.localFilters.leadSourceFilter = this.localFilters.leadSourceFilter.filter(item => {
+                const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return value !== itemToRemove;
+            });
+        }
+    }
+
+    // Referral Partner Handlers
+    handleReferralPartnerChange(event) {
+        const recordId = event.detail.recordId;
+        if (recordId) {
+            const isAlreadySelected = this.selectedReferralPartners.some(p => p.name === recordId);
+            if (!isAlreadySelected) {
+                this.pendingPartnerRecordId = recordId;
+            }
+        }
+        const recordPicker = this.template.querySelector('[data-id="referralPartnerPicker"]');
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
+    }
+
+    handleRemoveReferralPartner(event) {
+        const partnerId = event.detail.item.name;
+        this.selectedReferralPartners = this.selectedReferralPartners.filter(p => p.name !== partnerId);
+        this.localFilters.referralPartnerFilter = this.selectedReferralPartners.map(p => ({
+            id: p.name,
+            name: p.label
+        }));
+    }
+
     // User Lookup Handlers
     handlePrimaryProducerChange(event) {
         const recordId = event.detail.recordId;
@@ -1005,6 +1186,10 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             id: csr.name,
             name: csr.label
         }));
+        this.localFilters.referralPartnerFilter = this.selectedReferralPartners.map(partner => ({
+            id: partner.name,
+            name: partner.label
+        }));
 
         // Convert branch and department filters to objects - ensure ALL items are objects
         if (this.localFilters.branchFilter && Array.isArray(this.localFilters.branchFilter)) {
@@ -1073,7 +1258,10 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             houseFilter: null,
             branchFilter: [],
             departmentFilter: [],
-            lobFilter: []
+            lobFilter: [],
+            agencyBusinessTypeFilter: [],
+            leadSourceFilter: [],
+            referralPartnerFilter: []
         };
         
         // Clear validation errors
@@ -1144,6 +1332,11 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.selectedCSRs = [];
         this.selectedBranchPills = [];
         this.selectedDepartmentPills = [];
+        this.selectedReferralPartners = [];
+
+        // Notify parent that filters were reset (distinct from a regular filter change)
+        this.dispatchEvent(new CustomEvent('resetfilters'));
+
         this.handleApplyFilters();
     }
 }

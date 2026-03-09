@@ -23,6 +23,8 @@ export default class PopupModal extends LightningElement {
         this._size = validSizes.includes(value) ? value : 'small';
     }
     _size = 'small';
+
+    @api allowOverflow = false;
     
     @track isClosing = false;
     @track isOpening = false;
@@ -34,7 +36,8 @@ export default class PopupModal extends LightningElement {
     }
 
     get containerClass() {
-        return `modal-container ${this.isOpen ? 'open' : ''} ${this.isClosing ? 'closing' : ''} ${this.isOpening ? 'opening' : ''} ${this._size}`;
+        const overflow = this.allowOverflow ? 'overflow-visible' : '';
+        return `modal-container ${this.isOpen ? 'open' : ''} ${this.isClosing ? 'closing' : ''} ${this.isOpening ? 'opening' : ''} ${this._size} ${overflow}`;
     }
 
     renderedCallback() {

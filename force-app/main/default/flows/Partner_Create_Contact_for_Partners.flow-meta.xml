@@ -281,15 +281,15 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>Phone</field>
-            <value>
-                <elementReference>phoneNumber</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>Partner_ID__c</field>
             <value>
                 <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Phone</field>
+            <value>
+                <elementReference>phoneNumber</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>

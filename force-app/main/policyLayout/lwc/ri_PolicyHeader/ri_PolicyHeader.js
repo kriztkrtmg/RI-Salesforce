@@ -11,13 +11,16 @@ import POLICY_RECORD_TYPE_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.Reco
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
-import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
-import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
-import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
-import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
-import hasInsertBillingPermission from '@salesforce/customPermission/RNG_Insert_Billing_Permission';
-import hasEditComplianceTaskPermission from '@salesforce/customPermission/RNG_Edit_Compliance_Task_Permission_Set';
-import hasBypassObjectValidationRules from '@salesforce/customPermission/Bypass_Object_Validation_Rules';
+// import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
+import getActionsForPolicy from '@salesforce/apex/RI_PolicyActionConfigController.getActionsForPolicy';
+import getOutreachesForPolicy from '@salesforce/apex/RI_OutreachFormService.getOutreachesForPolicy';
+import updateFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.updateFollowUp';
+// import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
+// import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
+// import hasDeleteButtonPermission from '@salesforce/customPermission/RNG_Delete_Button_Visibility';
+// import hasInsertBillingPermission from '@salesforce/customPermission/RNG_Insert_Billing_Permission';
+// import hasEditComplianceTaskPermission from '@salesforce/customPermission/RNG_Edit_Compliance_Task_Permission_Set';
+// import hasBypassObjectValidationRules from '@salesforce/customPermission/Bypass_Object_Validation_Rules';
 import { getCancellationText, formatDate } from 'c/policyUtils';
 
 // Policy fields
@@ -37,10 +40,6 @@ import TARGET_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Targe
 import CANCELLATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Cancellation_Date__c';
 import QUOTERUSH_LEADID_FIELD from '@salesforce/schema/VRNA__Policy__c.QuoteRush_LeadId__c';
 
-// Account fields
-import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
-import ACCOUNT_OWNER_FIELD from '@salesforce/schema/Account.Owner.Name';
-
 // ==================== CONSTANTS ====================
 const POLICY_FIELDS = [
     POLICY_TYPE_FIELD,
@@ -59,9 +58,12 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Account__r.VRNA__Referral_Source__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__c',
     'VRNA__Policy__c.VRNA__Account__r.Partner__r.Name',
+    'VRNA__Policy__c.VRNA__Account__r.Customer_Name__c',
+    'VRNA__Policy__c.VRNA__Account__r.Customer_Name__r.Name',
     'VRNA__Policy__c.VRNA__Account__r.RecordType.Name',
     'VRNA__Policy__c.VRNA__Account__r.CreatedDate',
     'VRNA__Policy__c.RecordType.Name',
+    'VRNA__Policy__c.RecordType.DeveloperName',
     'VRNA__Policy__c.Risk_Address__Street__s',
     BILLING_TYPE_FIELD,
     BILLING_FREQUENCY_FIELD,
@@ -69,6 +71,9 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.Is_Claimable__c',
     'VRNA__Policy__c.Is_Policy_Claimed__c',
     'VRNA__Policy__c.VRNA__Superseded_By__c',
+    'VRNA__Policy__c.VRNA__Superseded_By__r.Policy_Follow_Up_Date__c',
+    'VRNA__Policy__c.VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c',
+    'VRNA__Policy__c.VRNA__Superseded_By__r.VRNA__Effective_Date__c',
     'VRNA__Policy__c.VRNA__Billing_Company__c',
     'VRNA__Policy__c.VRNA__Billing_Company__r.Name',
     'VRNA__Policy__c.VRNA__Billing_Company__r.Carrier_Portal_URL__c',
@@ -77,9 +82,14 @@ const POLICY_FIELDS = [
     CANCELLATION_DATE_FIELD,
     QUOTERUSH_LEADID_FIELD,
     'VRNA__Policy__c.VRNA__Annualized_Premium__c',
+    'VRNA__Policy__c.Policy_Follow_Up_Date__c',
+    'VRNA__Policy__c.Policy_Follow_Up_Reason__c',
+    'VRNA__Policy__c.Policy_Follow_Up_Notes__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__c',
+    'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Status__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
-    'VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c'
+    'VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c',
+    'VRNA__Policy__c.Payment_Type__c'
 ];
 
 // Status constants for button visibility
@@ -105,10 +115,10 @@ const STATUS = {
 };
 
 // Status groupings for common checks
-const PROSPECTIVE_QUOTING_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL];
-const PROSPECTIVE_WON_LOST_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
-const REMARKET_WON_LOST_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
-const REMARKET_QUOTING_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL];
+// const PROSPECTIVE_QUOTING_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL];
+// const PROSPECTIVE_WON_LOST_STATUSES = [STATUS.PRE_QUAL, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
+// const REMARKET_WON_LOST_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL, STATUS.PENDING];
+// const REMARKET_QUOTING_STATUSES = [STATUS.RENEWAL_PREP, STATUS.POLICY_REVIEW, STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL];
 const CANCELLATION_STATUSES = [STATUS.CANCELLED, STATUS.FLAT_CANCELLED, STATUS.PENDING_CANCELLATION];
 const VALID_ACTIVE_STATUSES = new Set([STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN, STATUS.PENDING_CANCELLATION, STATUS.NON_RENEWED]);
 
@@ -171,8 +181,26 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isChangeRecordTypeLoading = false;
     selectedRecordTypeId = null;
     policyRecordTypes = [];
+    isAddOpportunityModalOpen = false;
+    addOpportunityFlowInputVariables = [];
+    isUpdateFollowUpModalOpen = false;
+    followUpLoading = false;
+    isEsignModalOpen = false;
+    isWaiverModalOpen = false;
+    isMortgageEmailModalOpen = false;
+    isSendOutreachModalOpen = false;
 
     changeRequestRecordTypeIds = { pl: null, cl: null };
+
+    // Dynamic Actions (all 3 sections driven by Custom Metadata)
+    dynamicPrimaryActions = [];
+    dynamicSecondaryActions = [];
+    moreActions = [];
+    _wiredOutreachesResult = null;
+    _outreachesForPolicy = [];
+    actionsLoading = false;
+    moreActionsLoading = false;
+    moreActionsError = null;
 
     // ==================== WIRE ADAPTERS ====================
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
@@ -188,6 +216,9 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             const newAccountId = getFieldValue(this.policyRecord, ACCOUNT_FIELD);
             const accountIdChanged = this.accountId !== newAccountId;
             this.accountId = newAccountId;
+
+            // Load dynamic More Actions configuration
+            this.loadMoreActions();
             
             // Refresh data on initial load or when recordId changes to ensure fresh data
             if (isNewRecord && !this._hasRefreshed) {
@@ -209,6 +240,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             this.policyRecord = undefined;
             this.accountId = undefined;
         }
+    }
+
+    @wire(getOutreachesForPolicy, { policyId: '$recordId' })
+    wiredOutreaches(result) {
+        this._wiredOutreachesResult = result;
+        const { data } = result;
+        this._outreachesForPolicy = Array.isArray(data) ? data : [];
     }
 
     @wire(getRawPolicies, { accountId: '$accountId' })
@@ -397,10 +435,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return Array.isArray(statuses) && statuses.includes(this.status);
     }
 
-    meetsBillingConditions() {
+    get meetsBillingConditions() {
         const billingType = getFieldValue(this.policyRecord, BILLING_TYPE_FIELD);
         const billingFrequency = getFieldValue(this.policyRecord, BILLING_FREQUENCY_FIELD);
-        return billingType === 'Agency' && hasInsertBillingPermission && billingFrequency === 'Annual';
+        return billingType === 'Agency' && billingFrequency === 'Annual';
     }
 
     // Date helper methods
@@ -482,7 +520,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== CORE GETTERS ====================
     get policyType() {
-        const basePolicyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || 'Homeowners';
+        const basePolicyType = getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || '';
         const riskAddressStreet = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Risk_Address__Street__s');
         if (riskAddressStreet?.trim()) {
             return `${basePolicyType} - ${riskAddressStreet.trim()}`;
@@ -494,6 +532,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return getFieldValue(this.policyRecord, DEPARTMENT_FIELD);
     }
 
+    get addOpportunityFlowApiName() {
+        const accountRecordTypeName = this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.RecordType?.value?.fields?.Name?.value || '';
+        return accountRecordTypeName.toLowerCase().includes('business')
+            ? 'Veruna_Commercial_Track'
+            : 'Veruna_Personal_Track';
+    }
+
     get policyIconName() {
         const dept = this.department;
         if (dept === 'Personal') return 'standard:person_account';
@@ -503,7 +548,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get status() {
-        return getFieldValue(this.policyRecord, STATUS_FIELD) || STATUS.PRE_QUAL;
+        return getFieldValue(this.policyRecord, STATUS_FIELD) || '';
     }
 
     get statusTag() {
@@ -570,23 +615,32 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // ==================== ACCOUNT GETTERS ====================
     get accountName() {
-        return this.getAccountFieldValue('Name') || 'Andrew Gilbert';
+        return this.getAccountFieldValue('Name') || '';
     }
 
     get accountOwner() {
-        return this.getNestedAccountFieldValue('Owner', 'Name') || 'Mark Tawin';
+        return this.getNestedAccountFieldValue('Owner', 'Name') || '';
     }
 
     get ownerInitials() {
+        if (!this.accountOwner) return '';
         return this.accountOwner.split(' ').map(n => n[0]).join('');
     }
 
     get tier() {
-        return this.getAccountFieldValue('Customer_Tier__c') || 'Silver';
+        return this.getAccountFieldValue('Customer_Tier__c') || '';
     }
 
     get recordType() {
-        return this.policyRecord?.fields?.RecordType?.value?.fields?.Name?.value || 'Prospective PL';
+        return this.policyRecord?.fields?.RecordType?.value?.fields?.Name?.value || '';
+    }
+
+    get recordTypeDeveloperName() {
+        return this.policyRecord?.fields?.RecordType?.value?.fields?.DeveloperName?.value || '';
+    }
+
+    get basePolicyType() {
+        return getFieldValue(this.policyRecord, POLICY_TYPE_FIELD) || '';
     }
 
     get currentRecordTypeId() {
@@ -603,7 +657,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get leadSource() {
-        return this.getAccountFieldValue('VRNA__Referral_Source__c') || 'Manual';
+        return this.getAccountFieldValue('VRNA__Referral_Source__c') || '';
     }
 
     get isReferralPartner() {
@@ -611,7 +665,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     get partnerName() {
-        return this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Partner__r?.value?.fields?.Name?.value || 'Referral Partner';
+        return this.policyRecord?.fields?.VRNA__Account__r?.value?.fields?.Partner__r?.value?.fields?.Name?.value || '';
     }
 
     get partnerId() {
@@ -917,181 +971,181 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return policyType === 'Personal Auto' || policyType === 'Homeowners' || department === 'Trucking';
     }
 
-    get showSendIntakeForm() {
-        return this.isProspective && this.status === STATUS.PRE_QUAL && this.isEligibleForIntakeForm;
-    }
+    // get showSendIntakeForm() {
+    //     return this.isEligibleForIntakeForm;
+    // }
 
-    get showStartQuoting() {
-        return this.isProspective && this.hasStatus(PROSPECTIVE_QUOTING_STATUSES);
-    }
+    // get showStartQuoting() {
+    //     return this.isProspective && this.hasStatus(PROSPECTIVE_QUOTING_STATUSES);
+    // }
 
-    get showStartQuotingNonProposal() {
-        return this.showStartQuoting && !this.isProposalStage;
-    }
+    // get showStartQuotingNonProposal() {
+    //     return this.showStartQuoting && !this.isProposalStage;
+    // }
 
-    get showStartQuotingProposalStage() {
-        return this.showStartQuoting && this.isProposalStage;
-    }
+    // get showStartQuotingProposalStage() {
+    //     return this.showStartQuoting && this.isProposalStage;
+    // }
 
-    get showSendProposal() {
-        return this.isProspective && this.hasStatus([STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
-    }
+    // get showSendProposal() {
+    //     return this.isProspective && this.hasStatus([STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
+    // }
 
-    get showSendProposalNonProposal() {
-        return this.showSendProposal && !this.isProposalStage;
-    }
+    // get showSendProposalNonProposal() {
+    //     return this.showSendProposal && !this.isProposalStage;
+    // }
 
-    get showSendProposalProposalStage() {
-        return this.showSendProposal && this.isProposalStage;
-    }
+    // get showSendProposalProposalStage() {
+    //     return this.showSendProposal && this.isProposalStage;
+    // }
 
-    get isProposalStage() {
-        return this.isProspective && this.status === STATUS.PROPOSAL;
-    }
+    // get isProposalStage() {
+    //     return this.isProspective && this.status === STATUS.PROPOSAL;
+    // }
 
-    get showInsertBillingPrimary() {
-        if (!this.isProspective) return false;
-        const statusMatch = this.status === STATUS.PENDING || this.status === STATUS.WRITTEN_SOLD;
-        return statusMatch && this.meetsBillingConditions();
-    }
+    // get showInsertBillingPrimary() {
+    //     // if (!this.isProspective) return false;
+    //     // const statusMatch = this.status === STATUS.PENDING || this.status === STATUS.WRITTEN_SOLD;
+    //     return this.meetsBillingConditions();
+    // }
 
-    get showSetXDate() {
-        return (this.isProspective || this.isRemarket) && this.status === STATUS.NOT_WRITTEN;
-    }
+    // get showSetXDate() {
+    //     return (this.isProspective || this.isRemarket) && this.status === STATUS.NOT_WRITTEN;
+    // }
 
-    get showWon() {
-        return this.isProspective && this.hasStatus(PROSPECTIVE_WON_LOST_STATUSES);
-    }
+    // get showWon() {
+    //     return this.isProspective && this.hasStatus(PROSPECTIVE_WON_LOST_STATUSES);
+    // }
 
-    get showLost() {
-        if (this.isProspective) return this.hasStatus(PROSPECTIVE_WON_LOST_STATUSES);
-        if (this.isRemarket) return this.hasStatus(REMARKET_WON_LOST_STATUSES);
-        return false;
-    }
+    // get showLost() {
+    //     if (this.isProspective) return this.hasStatus(PROSPECTIVE_WON_LOST_STATUSES);
+    //     if (this.isRemarket) return this.hasStatus(REMARKET_WON_LOST_STATUSES);
+    //     return false;
+    // }
 
-    get showWonLostGroup() {
-        return this.isProspective && this.hasStatus(PROSPECTIVE_WON_LOST_STATUSES);
-    }
+    // get showWonLostGroup() {
+    //     return this.isProspective && this.hasStatus(PROSPECTIVE_WON_LOST_STATUSES);
+    // }
 
-    get showRequestDocument() {
-        return (this.isProspective || this.isRemarket) && this.status === STATUS.PENDING;
-    }
+    // get showRequestDocument() {
+    //     return (this.isProspective || this.isRemarket) && this.status === STATUS.PENDING;
+    // }
 
-    get showRequestDocumentProspective() {
-        return this.showRequestDocument && this.isProspective;
-    }
+    // get showRequestDocumentProspective() {
+    //     return this.showRequestDocument && this.isProspective;
+    // }
 
-    get showRequestDocumentRemarket() {
-        return this.showRequestDocument && this.isRemarket;
-    }
+    // get showRequestDocumentRemarket() {
+    //     return this.showRequestDocument && this.isRemarket;
+    // }
 
     // ==================== WRITTEN BUTTON VISIBILITY ====================
-    get showRenewPolicy() {
-        return this.isWritten && [STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN, STATUS.EXPIRED].includes(this.status) && !this.hasSupersededPolicy;
-    }
+    // get showRenewPolicy() {
+    //     return !this.hasSupersededPolicy;
+    // }
 
-    get showRemarket() {
-        return this.isWritten && [STATUS.CANCELLED, STATUS.NON_RENEWED, STATUS.PENDING_CANCELLATION, STATUS.FLAT_CANCELLED].includes(this.status) && !this.hasSupersededPolicy;
-    }
+    // get showRemarket() {
+    //     return !this.hasSupersededPolicy;
+    // }
 
-    get showCancel() {
-        return this.isWritten && [STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN].includes(this.status);
-    }
+    // get showCancel() {
+    //     return this.isWritten && [STATUS.NEW, STATUS.RENEWAL, STATUS.REWRITTEN].includes(this.status);
+    // }
 
-    get showReinstate() {
-        return this.isWritten && [STATUS.CANCELLED, STATUS.PENDING_CANCELLATION, STATUS.FLAT_CANCELLED].includes(this.status);
-    }
+    // get showReinstate() {
+    //     return this.isWritten && [STATUS.CANCELLED, STATUS.PENDING_CANCELLATION, STATUS.FLAT_CANCELLED].includes(this.status);
+    // }
 
-    get showPolicyChange() {
-        return this.isWritten;
-    }
+    // get showPolicyChange() {
+    //     return this.isWritten;
+    // }
 
-    get writtenPrimaryButton() {
-        if (!this.isWritten) return null;
-        const status = this.status;
+    // get writtenPrimaryButton() {
+    //     if (!this.isWritten) return null;
+    //     const status = this.status;
 
-        if (status === STATUS.NEW || status === STATUS.RENEWAL || status === STATUS.REWRITTEN || status === STATUS.EXPIRED) {
-            return this.showRenewPolicy ? 'Renew' : null;
-        }
-        if (status === STATUS.CANCELLED || status === STATUS.PENDING_CANCELLATION || status === STATUS.FLAT_CANCELLED) {
-            return this.showReinstate ? 'Reinstate' : null;
-        }
-        if (status === STATUS.NON_RENEWED) {
-            return this.showRemarket ? 'Remarket' : null;
-        }
-        return null;
-    }
+    //     if (status === STATUS.NEW || status === STATUS.RENEWAL || status === STATUS.REWRITTEN || status === STATUS.EXPIRED) {
+    //         return this.showRenewPolicy ? 'Renew' : null;
+    //     }
+    //     if (status === STATUS.CANCELLED || status === STATUS.PENDING_CANCELLATION || status === STATUS.FLAT_CANCELLED) {
+    //         return this.showReinstate ? 'Reinstate' : null;
+    //     }
+    //     if (status === STATUS.NON_RENEWED) {
+    //         return this.showRemarket ? 'Remarket' : null;
+    //     }
+    //     return null;
+    // }
 
-    get writtenSecondaryButtons() {
-        if (!this.isWritten) return [];
-        const status = this.status;
-        const primaryBtn = this.writtenPrimaryButton;
-        const secondaryButtons = [];
+    // get writtenSecondaryButtons() {
+    //     if (!this.isWritten) return [];
+    //     const status = this.status;
+    //     const primaryBtn = this.writtenPrimaryButton;
+    //     const secondaryButtons = [];
 
-        const addIfNotPrimary = (condition, buttonName) => {
-            if (condition && primaryBtn !== buttonName) secondaryButtons.push(buttonName);
-        };
+    //     const addIfNotPrimary = (condition, buttonName) => {
+    //         if (condition && primaryBtn !== buttonName) secondaryButtons.push(buttonName);
+    //     };
 
-        if (status === STATUS.NEW || status === STATUS.RENEWAL || status === STATUS.REWRITTEN) {
-            addIfNotPrimary(this.showCancel, 'Cancel');
-            addIfNotPrimary(this.showPolicyChange, 'Policy Change');
-        } else if (status === STATUS.CANCELLED || status === STATUS.PENDING_CANCELLATION || status === STATUS.FLAT_CANCELLED) {
-            addIfNotPrimary(this.showRemarket, 'Remarket');
-            addIfNotPrimary(this.showPolicyChange, 'Policy Change');
-        } else if (status === STATUS.NON_RENEWED) {
-            addIfNotPrimary(this.showPolicyChange, 'Policy Change');
-        }
+    //     if (status === STATUS.NEW || status === STATUS.RENEWAL || status === STATUS.REWRITTEN) {
+    //         addIfNotPrimary(this.showCancel, 'Cancel');
+    //         addIfNotPrimary(this.showPolicyChange, 'Policy Change');
+    //     } else if (status === STATUS.CANCELLED || status === STATUS.PENDING_CANCELLATION || status === STATUS.FLAT_CANCELLED) {
+    //         addIfNotPrimary(this.showRemarket, 'Remarket');
+    //         addIfNotPrimary(this.showPolicyChange, 'Policy Change');
+    //     } else if (status === STATUS.NON_RENEWED) {
+    //         addIfNotPrimary(this.showPolicyChange, 'Policy Change');
+    //     }
 
-        return secondaryButtons;
-    }
+    //     return secondaryButtons;
+    // }
 
-    get hasWrittenSecondaryButtons() {
-        return this.writtenSecondaryButtons.length > 0;
-    }
+    // get hasWrittenSecondaryButtons() {
+    //     return this.writtenSecondaryButtons.length > 0;
+    // }
 
-    get shouldShowWrittenPrimaryButton() {
-        return this.writtenPrimaryButton !== null;
-    }
+    // get shouldShowWrittenPrimaryButton() {
+    //     return this.writtenPrimaryButton !== null;
+    // }
 
-    get hasMultipleSecondaryButtons() {
-        return this.writtenSecondaryButtons.length > 1;
-    }
+    // get hasMultipleSecondaryButtons() {
+    //     return this.writtenSecondaryButtons.length > 1;
+    // }
 
-    get showCancelAsSecondary() {
-        return this.writtenSecondaryButtons.includes('Cancel');
-    }
+    // get showCancelAsSecondary() {
+    //     return this.writtenSecondaryButtons.includes('Cancel');
+    // }
 
-    get showRemarketAsSecondary() {
-        return this.writtenSecondaryButtons.includes('Remarket');
-    }
+    // get showRemarketAsSecondary() {
+    //     return this.writtenSecondaryButtons.includes('Remarket');
+    // }
 
-    get showPolicyChangeAsSecondary() {
-        return this.writtenSecondaryButtons.includes('Policy Change');
-    }
+    // get showPolicyChangeAsSecondary() {
+    //     return this.writtenSecondaryButtons.includes('Policy Change');
+    // }
 
-    get isRenewPolicyPrimary() {
-        return this.primaryButton === 'Renew';
-    }
+    // get isRenewPolicyPrimary() {
+    //     return this.primaryButton === 'Renew';
+    // }
 
-    get isReinstatePrimary() {
-        return this.primaryButton === 'Reinstate';
-    }
+    // get isReinstatePrimary() {
+    //     return this.primaryButton === 'Reinstate';
+    // }
 
-    get isRemarketPrimary() {
-        return this.primaryButton === 'Remarket';
-    }
+    // get isRemarketPrimary() {
+    //     return this.primaryButton === 'Remarket';
+    // }
 
     // ==================== REMARKET BUTTON VISIBILITY ====================
-    get showQuoteAssistPrimary() {
-        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
-    }
+    // get showQuoteAssistPrimary() {
+    //     return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
+    // }
 
-    get showStartQuotingRemarketPrimary() {
-        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
-    }
+    // get showStartQuotingRemarketPrimary() {
+    //     return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
+    // }
 
     get showCarrierLogin() {
-        if (!this.isRemarket || this.status !== STATUS.RENEWAL_PREP) return false;
+        // if (!this.isRemarket || this.status !== STATUS.RENEWAL_PREP) return false;
         const billingCompany = getFieldValue(this.policyRecord, 'VRNA__Policy__c.VRNA__Billing_Company__c');
         const billingCompanyPortalUrl = this.policyRecord?.fields?.VRNA__Billing_Company__r?.value?.fields?.Carrier_Portal_URL__c?.value;
         return billingCompany && billingCompanyPortalUrl;
@@ -1109,79 +1163,84 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         return trimmedUrl.startsWith('http') ? trimmedUrl : `https://${trimmedUrl}`;
     }
 
-    get showReviewRenewal() {
-        return this.isRemarket && this.status === STATUS.POLICY_REVIEW;
-    }
+    // get showReviewRenewal() {
+    //     return this.isRemarket && this.status === STATUS.POLICY_REVIEW;
+    // }
 
-    get showAddQuote() {
-        return this.isRemarket && this.hasStatus([STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
-    }
+    // get showAddQuote() {
+    //     return this.isRemarket && this.hasStatus([STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
+    // }
 
-    get showRenewalPrepForm() {
-        return false;
-    }
+    // get showRenewalPrepForm() {
+    //     return false;
+    // }
 
-    get showRenewalPrepFormDropdown() {
-        return this.isRemarket && this.status === STATUS.RENEWAL_PREP;
-    }
+    // get showRenewalPrepFormDropdown() {
+    //     return this.isRemarket && this.status === STATUS.RENEWAL_PREP;
+    // }
 
-    get showMarkAsRenewed() {
-        return this.isRemarket && this.hasStatus(REMARKET_WON_LOST_STATUSES);
-    }
+    // get showMarkAsRenewed() {
+    //     return this.isRemarket && this.hasStatus(REMARKET_WON_LOST_STATUSES);
+    // }
 
-    get showInsertBillingRemarket() {
-        if (!this.isRemarket) return false;
-        const statusMatch = this.status === STATUS.PENDING || this.status === STATUS.WRITTEN_SOLD;
-        return statusMatch && this.meetsBillingConditions();
-    }
+    // get showInsertBillingRemarket() {
+    //     if (!this.isRemarket) return false;
+    //     const statusMatch = this.status === STATUS.PENDING || this.status === STATUS.WRITTEN_SOLD;
+    //     return statusMatch && this.meetsBillingConditions();
+    // }
 
-    get showRemarketWonLostGroup() {
-        return this.isRemarket && this.hasStatus(REMARKET_WON_LOST_STATUSES);
-    }
+    // get showRemarketWonLostGroup() {
+    //     return this.isRemarket && this.hasStatus(REMARKET_WON_LOST_STATUSES);
+    // }
 
-    get showSendProposalRemarketPrimary() {
-        return this.isRemarket && this.hasStatus([STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
-    }
+    // get showSendProposalRemarketPrimary() {
+    //     return this.isRemarket && this.hasStatus([STATUS.QUOTING, STATUS.SUBMISSION, STATUS.PROPOSAL]);
+    // }
 
-    get showStartQuotingRemarketDropdown() {
-        return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
-    }
+    // get showStartQuotingRemarketDropdown() {
+    //     return this.isRemarket && this.hasStatus(REMARKET_QUOTING_STATUSES);
+    // }
 
     // ==================== DROPDOWN VISIBILITY ====================
-    get showQuoteAssistDropdown() {
-        return this.isProspective && this.hasStatus(PROSPECTIVE_QUOTING_STATUSES);
-    }
+    // get showQuoteAssistDropdown() {
+    //     return this.isProspective && this.hasStatus(PROSPECTIVE_QUOTING_STATUSES);
+    // }
 
-    get showSendProposalDropdown() {
-        return this.isProspective && this.status === STATUS.PRE_QUAL;
-    }
+    // get showSendProposalDropdown() {
+    //     return this.isProspective && this.status === STATUS.PRE_QUAL;
+    // }
 
-    get showInsertBillingDropdown() {
-        return this.isWritten && this.meetsBillingConditions();
-    }
+    // get showInsertBillingDropdown() {
+    //     return this.isWritten && this.meetsBillingConditions();
+    // }
 
-    get showCreateComplianceTask() {
-        return this.isWritten && (hasEditComplianceTaskPermission || hasBypassObjectValidationRules);
+    // get showCreateComplianceTask() {
+    //     return this.isWritten && (hasEditComplianceTaskPermission || hasBypassObjectValidationRules);
+    // }
+
+    get showSendDecPageAndInvoiceToMortgagee() {
+        const paymentType = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Payment_Type__c');
+        return paymentType === 'Mortgagee Pay';
     }
 
     get showClaimPolicy() {
-        if (!this.isWritten) return false;
+        // if (!this.isWritten) return false;
         const isClaimable = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Is_Claimable__c');
         const isPolicyClaimed = getFieldValue(this.policyRecord, 'VRNA__Policy__c.Is_Policy_Claimed__c');
         return isClaimable === true && isPolicyClaimed === false;
     }
 
-    get showAcordApplication() {
-        return true;
-    }
+    // get showAcordApplication() {
+    //     return true;
+    // }
 
-    get showAcordCancellation() {
-        return true;
-    }
+    // get showAcordCancellation() {
+    //     return true;
+    // }
 
-    get showQuoteViaQuoteRush() {
-        return false;
-    }
+    // get showQuoteViaQuoteRush() {
+    //     return false;
+    // }
 
     get showSyncQuoteRush() {
         // Visibility conditions:
@@ -1195,141 +1254,145 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         const quoteRushLeadId = getFieldValue(this.policyRecord, QUOTERUSH_LEADID_FIELD);
         
         const validPolicyTypes = ['Homeowners', 'Renters', 'Condominium', 'Dwelling Fire', 'Flood'];
-        const isProspectiveOrRemarket = this.isProspective || this.isRemarket;
+        // const isProspectiveOrRemarket = this.isProspective || this.isRemarket;
         
-        return hasQuoterushVisibility && 
-               isProspectiveOrRemarket && 
-               issuingState === 'FL' && 
+        // return hasQuoterushVisibility && 
+        //        isProspectiveOrRemarket && 
+        //        issuingState === 'FL' && 
+        //        validPolicyTypes.includes(policyType) &&
+        //        !!quoteRushLeadId;
+
+        return issuingState === 'FL' && 
                validPolicyTypes.includes(policyType) &&
                !!quoteRushLeadId;
     }
 
-    get showChangeRecordType() {
-        return hasChangeRecordTypePermission;
-    }
+    // get showChangeRecordType() {
+    //     return hasChangeRecordTypePermission;
+    // }
 
-    get showDelete() {
-        return hasDeleteButtonPermission;
-    }
+    // get showDelete() {
+    //     return hasDeleteButtonPermission;
+    // }
 
     // ==================== PRIMARY BUTTON LOGIC ====================
-    get primaryButton() {
-        if (this.isProspective) {
-            if (this.status === STATUS.PRE_QUAL) {
-                return this.showSendIntakeForm ? 'Send Intake Form' : 'Start Quoting';
-            }
-            if (this.status === STATUS.QUOTING || this.status === STATUS.SUBMISSION) {
-                return 'Start Quoting';
-            }
-            if (this.status === STATUS.PROPOSAL) {
-                return 'Send Proposal';
-            }
-            if (this.status === STATUS.PENDING) {
-                if (this.showRequestDocument) return 'Request Document';
-                if (this.showInsertBillingPrimary) return 'Insert Billing';
-                return 'Won';
-            }
-            if (this.status === STATUS.NOT_WRITTEN) {
-                return 'Set X-Date';
-            }
-        } else if (this.isWritten) {
-            return this.writtenPrimaryButton;
-        } else if (this.isRemarket) {
-            if (this.hasStatus(REMARKET_QUOTING_STATUSES)) {
-                return 'Start Quoting';
-            }
-            if (this.status === STATUS.PENDING) {
-                if (this.showRequestDocument) return 'Request Document';
-                if (this.showInsertBillingRemarket) return 'Insert Billing';
-                return 'Mark as Renewed';
-            }
-            if (this.status === STATUS.NOT_WRITTEN) {
-                return 'Set X-Date';
-            }
-        }
-        return null;
-    }
+    // get primaryButton() {
+    //     if (this.isProspective) {
+    //         if (this.status === STATUS.PRE_QUAL) {
+    //             return this.showSendIntakeForm ? 'Send Intake Form' : 'Start Quoting';
+    //         }
+    //         if (this.status === STATUS.QUOTING || this.status === STATUS.SUBMISSION) {
+    //             return 'Start Quoting';
+    //         }
+    //         if (this.status === STATUS.PROPOSAL) {
+    //             return 'Send Proposal';
+    //         }
+    //         if (this.status === STATUS.PENDING) {
+    //             if (this.showRequestDocument) return 'Request Document';
+    //             if (this.showInsertBillingPrimary) return 'Insert Billing';
+    //             return 'Won';
+    //         }
+    //         if (this.status === STATUS.NOT_WRITTEN) {
+    //             return 'Set X-Date';
+    //         }
+    //     } else if (this.isWritten) {
+    //         return this.writtenPrimaryButton;
+    //     } else if (this.isRemarket) {
+    //         if (this.hasStatus(REMARKET_QUOTING_STATUSES)) {
+    //             return 'Start Quoting';
+    //         }
+    //         if (this.status === STATUS.PENDING) {
+    //             if (this.showRequestDocument) return 'Request Document';
+    //             if (this.showInsertBillingRemarket) return 'Insert Billing';
+    //             return 'Mark as Renewed';
+    //         }
+    //         if (this.status === STATUS.NOT_WRITTEN) {
+    //             return 'Set X-Date';
+    //         }
+    //     }
+    //     return null;
+    // }
 
     // ==================== BUTTON CLASS GETTERS ====================
-    get sendIntakeFormClass() {
-        return this.primaryButton === 'Send Intake Form' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get sendIntakeFormClass() {
+    //     return this.primaryButton === 'Send Intake Form' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get startQuotingClass() {
-        // If Sync QuoteRush is visible, it takes priority as dark, so Start Quoting is lighter
-        if (this.showSyncQuoteRush) {
-            return 'btn-primary';
-        }
-        return this.primaryButton === 'Start Quoting' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get startQuotingClass() {
+    //     // If Sync QuoteRush is visible, it takes priority as dark, so Start Quoting is lighter
+    //     if (this.showSyncQuoteRush) {
+    //         return 'btn-primary';
+    //     }
+    //     return this.primaryButton === 'Start Quoting' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get syncQuoteRushClass() {
-        return 'btn-primary-dark';
-    }
+    // get syncQuoteRushClass() {
+    //     return 'btn-primary-dark';
+    // }
 
-    get sendProposalClass() {
-        return this.primaryButton === 'Send Proposal' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get sendProposalClass() {
+    //     return this.primaryButton === 'Send Proposal' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get quoteAssistClass() {
-        return this.primaryButton === 'Quote Assist' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get quoteAssistClass() {
+    //     return this.primaryButton === 'Quote Assist' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get renewalPrepFormClass() {
-        return this.primaryButton === 'Renewal Prep Form' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get renewalPrepFormClass() {
+    //     return this.primaryButton === 'Renewal Prep Form' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get carrierLoginClass() {
-        return 'btn-primary';
-    }
+    // get carrierLoginClass() {
+    //     return 'btn-primary';
+    // }
 
-    get reviewRenewalClass() {
-        return 'btn-primary';
-    }
+    // get reviewRenewalClass() {
+    //     return 'btn-primary';
+    // }
 
-    get insertBillingClass() {
-        return this.primaryButton === 'Insert Billing' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get insertBillingClass() {
+    //     return this.primaryButton === 'Insert Billing' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get requestDocumentClass() {
-        return this.primaryButton === 'Request Document' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get requestDocumentClass() {
+    //     return this.primaryButton === 'Request Document' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get setXDateClass() {
-        return this.primaryButton === 'Set X-Date' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get setXDateClass() {
+    //     return this.primaryButton === 'Set X-Date' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get renewPolicyClass() {
-        return this.primaryButton === 'Renew' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get renewPolicyClass() {
+    //     return this.primaryButton === 'Renew' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get remarketClass() {
-        return this.primaryButton === 'Remarket' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get remarketClass() {
+    //     return this.primaryButton === 'Remarket' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get reinstateButtonClass() {
-        return this.writtenPrimaryButton === 'Reinstate' ? 'btn-primary-dark' : 'btn-primary';
-    }
+    // get reinstateButtonClass() {
+    //     return this.writtenPrimaryButton === 'Reinstate' ? 'btn-primary-dark' : 'btn-primary';
+    // }
 
-    get wonButtonClass() {
-        return 'btn-secondary-left';
-    }
+    // get wonButtonClass() {
+    //     return 'btn-secondary-left';
+    // }
 
-    get lostButtonClass() {
-        return 'btn-secondary-right';
-    }
+    // get lostButtonClass() {
+    //     return 'btn-secondary-right';
+    // }
 
-    get markAsRenewedButtonClass() {
-        return 'btn-secondary-left';
-    }
+    // get markAsRenewedButtonClass() {
+    //     return 'btn-secondary-left';
+    // }
 
-    get wonButtonLabel() {
-        return 'Won';
-    }
+    // get wonButtonLabel() {
+    //     return 'Won';
+    // }
 
-    get issueDocumentsClass() {
-        return this.showPolicyChange ? 'btn-secondary-right' : 'btn-secondary-left';
-    }
+    // get issueDocumentsClass() {
+    //     return this.showPolicyChange ? 'btn-secondary-right' : 'btn-secondary-left';
+    // }
 
     // ==================== MODAL DATA GETTERS ====================
     get selectedPolicies() {
@@ -1390,24 +1453,85 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
     }
 
-    // ==================== PROSPECTIVE BUTTON HANDLERS ====================
-    handleSendIntakeForm() {
-        if (this.accountId) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__webPage',
-                attributes: {
-                    url: `/lightning/action/quick/Account.Send_Outreach?objectApiName=Account&context=RECORD_DETAIL&recordId=${this.accountId}`
-                }
-            });
+    // ==================== ACTION HANDLERS ====================
+    // -------------------- Dynamic Action Dispatcher --------------------
+    /**
+     * Handles dynamic action button clicks from the More Actions dropdown.
+     * Dispatches to the appropriate handler method based on metadata config.
+     */
+    handleDynamicAction(event) {
+        const handlerMethod = event.currentTarget.dataset.handler;
+        if (handlerMethod && typeof this[handlerMethod] === 'function') {
+            this[handlerMethod]();
+        } else {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: `Action handler '${handlerMethod}' is not implemented`,
+                variant: 'error'
+            }));
         }
+    }
+
+    // -------------------- Shared Action Handlers (Primary & Dynamic) --------------------
+    // These methods can be invoked directly by primary buttons OR via dynamic action metadata
+
+    handleStartQuoting() {
+        this.isExploreMarketsModalOpen = true;
+    }
+
+    handleQuoteAssist() {
+        if (this.isDropdownOpen) this.isDropdownOpen = false;
+        this.invokeQuickAction('Quote_Assist');
     }
 
     handleSendProposal() {
         this.isSendProposalModalOpen = true;
     }
 
-    handleStartQuoting() {
-        this.isExploreMarketsModalOpen = true;
+    handleAcordApplication() {
+        this.isDropdownOpen = false;
+        this[NavigationMixin.Navigate]({
+            type: 'standard__webPage',
+            attributes: { url: `/apex/VRNA__Veruna_AcordApplication?id=${this.recordId}` }
+        });
+    }
+
+    handleAcordCancellation() {
+        this.isDropdownOpen = false;
+        this[NavigationMixin.Navigate]({
+            type: 'standard__webPage',
+            attributes: { url: `/apex/VRNA__VerunaAcordCancellationPage?id=${this.recordId}` }
+        });
+    }
+
+    handleInsertBilling() {
+        this.isDropdownOpen = false;
+        this[NavigationMixin.Navigate]({
+            type: 'standard__webPage',
+            attributes: { url: `/apex/VRAS__InsertBilling?id=${this.recordId}` }
+        });
+    }
+
+    handleRequestDocument() {
+        this.isRequestDocumentModalOpen = true;
+    }
+
+    handleSetXDate() {
+        this.isDropdownOpen = false;
+        this.nextXDateValue = getFieldValue(this.policyRecord, NEXT_X_DATE_FIELD);
+        this.isSetXDateModalOpen = true;
+    }
+
+    // -------------------- Prospective Button Handlers --------------------
+    handleSendIntakeForm() {
+        this.isSendOutreachModalOpen = true;
+    }
+
+    handleCloseSendOutreachModal() {
+        this.isSendOutreachModalOpen = false;
+        if (this._wiredOutreachesResult) {
+            refreshApex(this._wiredOutreachesResult);
+        }
     }
 
     handleWon() {
@@ -1420,12 +1544,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleLost() {
         this.isMarkAsLostModalOpen = true;
-    }
-
-    handleSetXDate() {
-        this.isDropdownOpen = false;
-        this.nextXDateValue = getFieldValue(this.policyRecord, NEXT_X_DATE_FIELD);
-        this.isSetXDateModalOpen = true;
     }
 
     handleCloseSetXDateModal() {
@@ -1468,7 +1586,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
     }
 
-    // ==================== REMARKET BUTTON HANDLERS ====================
+    // -------------------- Remarket Button Handlers --------------------
     handleRenewalPrepForm() {
         this.isReviewRenewalMode = false;
         this.isRenewalPrepFormModalOpen = true;
@@ -1490,10 +1608,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isExploreMarketsModalOpen = true;
     }
 
-    handleRequestDocument() {
-        this.isRequestDocumentModalOpen = true;
-    }
-
     handleCloseRequestDocumentModal() {
         this.isRequestDocumentModalOpen = false;
     }
@@ -1509,12 +1623,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isRenewPolicyModalOpen = true;
     }
 
-    handleQuoteAssist() {
-        if (this.isDropdownOpen) this.isDropdownOpen = false;
-        this.invokeQuickAction('Quote_Assist');
-    }
-
-    // ==================== WRITTEN BUTTON HANDLERS ====================
+    // -------------------- Written Button Handlers --------------------
     handleRenewPolicy() {
         checkPolicyAndRedirect({ policyId: this.recordId })
             .then((result) => {
@@ -1616,7 +1725,194 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         });
     }
 
-    // ==================== MORE ACTIONS HANDLERS ====================
+    // -------------------- More Actions Only Handlers --------------------
+    // These handlers are only called from the More Actions dropdown menu
+
+    handleAddOpportunity() {
+        this.isDropdownOpen = false;
+        if (!this.accountId) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: 'Unable to access Account information. Please ensure you have the necessary permissions.',
+                variant: 'error'
+            }));
+            return;
+        }
+        this.addOpportunityFlowInputVariables = [
+            { name: 'varAccountID', type: 'String', value: this.accountId },
+            { name: 'varAccountRecord', type: 'SObject', value: this.accountId },
+            { name: 'trigger_source', type: 'String', value: 'PolicyQuickAdd' }
+        ];
+        this.isAddOpportunityModalOpen = true;
+    }
+
+    handleAddOpportunityFlowStatusChange(event) {
+        if (event.detail.status === 'FINISHED' || event.detail.status === 'FINISHED_SCREEN') {
+            this.isAddOpportunityModalOpen = false;
+            this.refreshData();
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Policy Added',
+                message: 'The policy has been added successfully.',
+                variant: 'success'
+            }));
+        }
+    }
+
+    handleCloseAddOpportunityModal() {
+        this.isAddOpportunityModalOpen = false;
+    }
+
+    /**
+     * Builds follow-up policy data from the wired policy record.
+     * Mirrors the mapping in ri_FollowUpActionWrapper.
+     */
+    get followUpPolicyData() {
+        const data = this.policyRecord;
+        if (!data) return [];
+        return [{
+            Id: this.recordId,
+            Name: data.fields.Name?.value,
+            VRNA__Status__c: data.fields.VRNA__Status__c?.value,
+            Policy_Follow_Up_Date__c: data.fields.Policy_Follow_Up_Date__c?.value,
+            Policy_Follow_Up_Reason__c: data.fields.Policy_Follow_Up_Reason__c?.value,
+            Policy_Follow_Up_Notes__c: data.fields.Policy_Follow_Up_Notes__c?.value,
+            VRNA__Effective_Date__c: data.fields.VRNA__Effective_Date__c?.value,
+            VRNA__Expiration_Date__c: data.fields.VRNA__Expiration_Date__c?.value,
+            VRNA__Superseded_By__c: data.fields.VRNA__Superseded_By__c?.value,
+            VRNA__Superseded_By__r: data.fields.VRNA__Superseded_By__r?.value ? {
+                Policy_Follow_Up_Date__c: data.fields.VRNA__Superseded_By__r.value.fields?.Policy_Follow_Up_Date__c?.value,
+                Policy_Follow_Up_Reason__c: data.fields.VRNA__Superseded_By__r.value.fields?.Policy_Follow_Up_Reason__c?.value,
+                VRNA__Effective_Date__c: data.fields.VRNA__Superseded_By__r.value.fields?.VRNA__Effective_Date__c?.value
+            } : null,
+            VRNA__Prior_Expired_Policy__c: data.fields.VRNA__Prior_Expired_Policy__c?.value,
+            VRNA__Prior_Expired_Policy__r: data.fields.VRNA__Prior_Expired_Policy__r?.value ? {
+                VRNA__Status__c: data.fields.VRNA__Prior_Expired_Policy__r.value.fields?.VRNA__Status__c?.value,
+                VRNA__Expiration_Date__c: data.fields.VRNA__Prior_Expired_Policy__r.value.fields?.VRNA__Expiration_Date__c?.value
+            } : null
+        }];
+    }
+
+    handleUpdateFollowUp() {
+        this.isDropdownOpen = false;
+        if (!this.policyRecord) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: 'Failed to load policy data. Please try again later.',
+                variant: 'error'
+            }));
+            return;
+        }
+        this.isUpdateFollowUpModalOpen = true;
+    }
+
+    async handleFollowUpSave(event) {
+        this.followUpLoading = true;
+        const updateFollowUpData = event.detail.updateFollowUpData;
+        try {
+            await updateFollowUp({ requestDto: updateFollowUpData });
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'Follow up updated successfully.',
+                variant: 'success'
+            }));
+            this.isUpdateFollowUpModalOpen = false;
+            this.refreshData();
+        } catch (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: 'Error updating follow up: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                variant: 'error'
+            }));
+        } finally {
+            this.followUpLoading = false;
+        }
+    }
+
+    handleCloseUpdateFollowUpModal() {
+        this.isUpdateFollowUpModalOpen = false;
+    }
+
+    handleRequestEsign() {
+        this.isDropdownOpen = false;
+        this.isEsignModalOpen = true;
+    }
+
+    handleEsignCompleted(event) {
+        const { success, error } = event.detail || {};
+
+        // Close inner modal if available
+        const eSignComponent = this.template.querySelector('c-ri-_-docu-seal-template-builder');
+        if (eSignComponent && typeof eSignComponent.closeModal === 'function') {
+            eSignComponent.closeModal();
+        }
+
+        this.isEsignModalOpen = false;
+
+        if (success) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'E-sign request sent successfully.',
+                variant: 'success'
+            }));
+            this.refreshData();
+        } else if (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: `E-sign request failed: ${error}`,
+                variant: 'error'
+            }));
+        }
+    }
+
+    handleCloseEsignModal() {
+        this.isEsignModalOpen = false;
+    }
+
+    handleRequestWaiver() {
+        this.isDropdownOpen = false;
+        this.isWaiverModalOpen = true;
+    }
+
+    handleWaiverCompleted(event) {
+        const { success, error } = event.detail || {};
+
+        // Stop inner component loading
+        const waiverComponent = this.template.querySelector('c-ri-_-docu-seal-submission-handler');
+        if (waiverComponent && typeof waiverComponent.stopLoading === 'function') {
+            waiverComponent.stopLoading();
+        }
+
+        this.isWaiverModalOpen = false;
+
+        if (success) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'Waiver request sent successfully.',
+                variant: 'success'
+            }));
+            this.refreshData();
+        } else if (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: `Waiver request failed: ${error}`,
+                variant: 'error'
+            }));
+        }
+    }
+
+    handleCloseWaiverModal() {
+        this.isWaiverModalOpen = false;
+    }
+
+    handleSendDecPageAndInvoiceToMortgagee() {
+        this.isDropdownOpen = false;
+        this.isMortgageEmailModalOpen = true;
+    }
+
+    handleCloseMortgageEmailModal() {
+        this.isMortgageEmailModalOpen = false;
+    }
+
     handlePolicySubmissionRequest() {
         this.isDropdownOpen = false;
         this.invokeQuickAction('Policy_Submission_Request');
@@ -1635,30 +1931,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     handleClaimPolicy() {
         this.isDropdownOpen = false;
         this.invokeQuickAction('Claim_this_Policy');
-    }
-
-    handleAcordApplication() {
-        this.isDropdownOpen = false;
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: { url: `/apex/VRNA__Veruna_AcordApplication?id=${this.recordId}` }
-        });
-    }
-
-    handleAcordCancellation() {
-        this.isDropdownOpen = false;
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: { url: `/apex/VRNA__VerunaAcordCancellationPage?id=${this.recordId}` }
-        });
-    }
-
-    handleInsertBilling() {
-        this.isDropdownOpen = false;
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: { url: `/apex/VRAS__InsertBilling?id=${this.recordId}` }
-        });
     }
 
     handleQuoteViaQuoteRush() {
@@ -1846,5 +2118,190 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     handleCloseRenewalPrepFormModal() {
         this.isRenewalPrepFormModalOpen = false;
         this.isReviewRenewalMode = false;
+    }
+
+    // ==================== DYNAMIC ACTIONS CONFIGURATION ====================
+    /**
+     * Loads all action configurations (primary, secondary, more) from Custom Metadata.
+     * Called when policy record data is loaded.
+     * Filters actions by edge conditions that can't be configured in metadata.
+     * Splits results into primary, secondary, and more action arrays.
+     */
+    async loadMoreActions() {
+        const recordTypeDev = this.recordTypeDeveloperName;
+        const stat = this.status;
+        const policyTypeName = this.basePolicyType;
+
+        // Skip if required data is not yet available
+        if (!recordTypeDev || !stat) {
+            return;
+        }
+
+        this.actionsLoading = true;
+        this.moreActionsLoading = true;
+        this.moreActionsError = null;
+
+        try {
+            // DEBUG: Log request params
+            // console.log('[loadMoreActions] Request:', { recordType: recordTypeDev, status: stat, policyType: policyTypeName });
+
+            const actions = await getActionsForPolicy({
+                request: {
+                    recordType: recordTypeDev,
+                    status: stat,
+                    policyType: policyTypeName
+                }
+            });
+            
+            // DEBUG: Log raw response from Apex
+            // console.log('[loadMoreActions] Raw actions from Apex:', actions);
+
+            // Filter all actions by edge conditions (field-based checks not in metadata)
+            const allActions = (actions || []).filter(action => 
+                this.passesEdgeConditions(action.handlerMethod)
+            );
+
+            // DEBUG: Log after edge condition filtering
+            // console.log('[loadMoreActions] After edge conditions filter:', allActions);
+
+            // Split into primary, secondary, and more actions based on metadata flags
+            const primary = [];
+            const secondary = [];
+            const more = [];
+
+            for (const action of allActions) {
+                if (action.isPrimary) {
+                    primary.push({
+                        ...action,
+                        buttonClass: primary.length === 0 ? 'btn-primary-dark' : 'btn-primary'
+                    });
+                } else if (action.isSecondary) {
+                    secondary.push({
+                        ...action,
+                        buttonClass: secondary.length === 0 ? 'btn-secondary-left' : 'btn-secondary-right'
+                    });
+                } else {
+                    more.push(action);
+                }
+            }
+
+            // DEBUG: Log final split
+            // console.log('[loadMoreActions] Split results - Primary:', primary.length, 'Secondary:', secondary.length, 'More:', more.length);
+            // console.log('[loadMoreActions] More actions:', more);
+
+            this.dynamicPrimaryActions = primary;
+            this.dynamicSecondaryActions = secondary;
+            this.moreActions = more;
+        } catch (error) {
+            console.error('Error loading actions:', error);
+            this.moreActionsError = error?.body?.message || error?.message || 'Failed to load actions';
+            this.dynamicPrimaryActions = [];
+            this.dynamicSecondaryActions = [];
+            this.moreActions = [];
+        } finally {
+            this.actionsLoading = false;
+            this.moreActionsLoading = false;
+        }
+    }
+
+    /**
+     * Checks if an action passes its edge conditions (field-based checks).
+     * Returns true if no edge conditions exist or all conditions are met.
+     * @param {string} handlerMethod - The handler method name
+     * @returns {boolean} - Whether the action should be shown
+     */
+    passesEdgeConditions(handlerMethod) {
+        // Map of handlers to their edge condition getters
+        // Only handlers with field-based edge conditions are listed here
+        switch (handlerMethod) {
+            case 'handleSendIntakeForm':
+                return this.isEligibleForIntakeForm;
+            case 'handleCarrierLogin':
+                return this.showCarrierLogin;
+            case 'handleInsertBilling':
+                return this.meetsBillingConditions;
+            case 'handleClaimPolicy':
+                return this.showClaimPolicy;
+            case 'handleSyncQuoteRush':
+                return this.showSyncQuoteRush;
+            case 'handleRenewPolicy':
+                return !this.hasSupersededPolicy;
+            case 'handleRemarket':
+                return !this.hasSupersededPolicy;
+            // case 'handleCreateComplianceTask':
+            //     return this.showCreateComplianceTask;
+            case 'handleSendDecPageAndInvoiceToMortgagee':
+                return this.showSendDecPageAndInvoiceToMortgagee;
+            default:
+                // No edge conditions - action passes
+                return true;
+        }
+    }
+
+    // ==================== DYNAMIC ACTION VISIBILITY GETTERS ====================
+
+    /**
+     * True when the policy has a latest outreach that is NOT in error (disable Send Intake Form only then).
+     * If the latest outreach has status Error/ERROR, keep the button enabled so the user can retry.
+     */
+    get shouldDisableSendIntakeForm() {
+        const list = this._outreachesForPolicy;
+        if (!Array.isArray(list) || list.length === 0) return false;
+        const latest = list[0];
+        const status = (latest.status || '').toUpperCase();
+        const isError = status === 'ERROR';
+        return isError ? false : true;
+    }
+
+    /**
+     * Primary actions with disabled state: Send Intake Form disabled when latest outreach exists and is not in error.
+     */
+    get primaryActionsWithDisabled() {
+        const actions = this.dynamicPrimaryActions || [];
+        return actions.map((a) => ({
+            ...a,
+            disabled: a.handlerMethod === 'handleSendIntakeForm' && this.shouldDisableSendIntakeForm
+        }));
+    }
+
+    /**
+     * Secondary actions with disabled state: Send Intake Form disabled when latest outreach exists and is not in error.
+     */
+    get secondaryActionsWithDisabled() {
+        const actions = this.dynamicSecondaryActions || [];
+        return actions.map((a) => ({
+            ...a,
+            disabled: a.handlerMethod === 'handleSendIntakeForm' && this.shouldDisableSendIntakeForm
+        }));
+    }
+
+    /**
+     * Getter to check if dynamic primary actions are available.
+     */
+    get hasDynamicPrimaryActions() {
+        return this.dynamicPrimaryActions && this.dynamicPrimaryActions.length > 0;
+    }
+
+    /**
+     * Getter to check if dynamic secondary actions are available.
+     */
+    get hasDynamicSecondaryActions() {
+        return this.dynamicSecondaryActions && this.dynamicSecondaryActions.length > 0;
+    }
+
+    /**
+     * Getter to determine if the More Actions button should be visible.
+     * Shows button while loading or when actions are available.
+     * Hides button completely if no actions configured for this policy context.
+     */
+    get showMoreActionsButton() {
+        return this.moreActionsLoading || this.hasMoreActions;
+    }
+
+    /**
+     * Getter to check if there are any More Actions available.
+     */
+    get hasMoreActions() {
+        return this.moreActions && this.moreActions.length > 0;
     }
 }

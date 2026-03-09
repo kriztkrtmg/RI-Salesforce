@@ -12,7 +12,8 @@ public with sharing class RI_NotesController {
         'Contact' => new ContactNoteHandler(),
         'Proposed_Carrier__c' => new ProposedCarrierNoteHandler(),
         'Task' => new TaskNoteHandler(),
-        'Underwriting_Submission__c' => new UnderwritingSubmissionNoteHandler()
+        'Underwriting_Submission__c' => new UnderwritingSubmissionNoteHandler(),
+        'Partner__c' => new PartnerNoteHandler()
     };
 
     /**
@@ -36,6 +37,7 @@ public with sharing class RI_NotesController {
                 OR Proposed_Carrier__c = :recordId
                 OR Task__c = :recordId
                 OR Underwriting_Submission__c = :recordId
+                OR Partner__c = :recordId
             ORDER BY CreatedDate DESC
         ];
     }
@@ -61,6 +63,7 @@ public with sharing class RI_NotesController {
                 OR Proposed_Carrier__c = :recordId
                 OR Task__c = :recordId
                 OR Underwriting_Submission__c = :recordId
+                OR Partner__c = :recordId
             ORDER BY CreatedDate DESC
             LIMIT 5
         ];
@@ -86,7 +89,8 @@ public with sharing class RI_NotesController {
                 OR Contact__c = :recordId
                 OR Product_Offering__c = :recordId
                 OR Proposed_Carrier__c = :recordId
-                OR Task__c = :recordId)
+                OR Task__c = :recordId
+                OR Partner__c = :recordId)
             ORDER BY CreatedDate DESC
         ];
     }
@@ -415,6 +419,20 @@ public with sharing class RI_NotesController {
             }
 
             return noteData;
+        }
+    }
+
+    /**
+     * @description Handler for Partner object type
+     */
+    private with sharing class PartnerNoteHandler implements NoteDataHandler {
+        /**
+         * @description Get the note data for the Partner object type
+         * @param parentId The Id of the parent record
+         * @return Map of field names and values to populate the note record
+         */
+        public Map<String, Object> getNoteData(Id parentId) {
+            return new Map<String, Object>{ 'Partner__c' => parentId };
         }
     }
 

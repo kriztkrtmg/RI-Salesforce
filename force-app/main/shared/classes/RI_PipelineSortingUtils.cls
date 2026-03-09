@@ -1,8 +1,8 @@
 /**
  * @description       : Shared utility class for pipeline sorting functionality
  * @author            : Kishan
- * @last modified on  : 09-15-2025
- * @last modified by  : Kishan
+ * @last modified on  : 02-24-2026
+ * @last modified by  : Ranjan Koirala
  **/
 public class RI_PipelineSortingUtils {
     /**
@@ -24,7 +24,7 @@ public class RI_PipelineSortingUtils {
 
         switch on pipelineType {
             when CANCELLATION {
-                defaultConfig.put('sortBy', 'VRNA__Cancellation_Date__c');
+                defaultConfig.put('sortBy', 'Cancellation_Notice_Received_Date__c');
                 defaultConfig.put('sortDirection', 'ASC');
             }
             when RENEWAL {
@@ -64,12 +64,14 @@ public class RI_PipelineSortingUtils {
                 pipelineSpecificFields.addAll(
                     new Set<String>{
                         'VRNA__Cancellation_Date__c',
+                        'Cancellation_Notice_Received_Date__c',
                         'Cancellation_Tag__c',
                         'Cancellation_Tag_Priority__c',
                         'Latest_Cancellation_Reason__c',
                         'VRNA__Policy_Type__c',
                         'VRNA__Primary_Producer__r.Name',
-                        'VRNA__Account_Manager__r.Name'
+                        'VRNA__Account_Manager__r.Name',
+                        'VRNA__Superseded_By__r.VRNA__Status__c'
                     }
                 );
             }
@@ -77,6 +79,7 @@ public class RI_PipelineSortingUtils {
                 pipelineSpecificFields.addAll(
                     new Set<String>{
                         'VRNA__Expiration_Date__c',
+                        'VRNA__Superseded_By__r.VRNA__Effective_Date__c',
                         'VRNA__Superseded_By__r.VRNA__Status__c',
                         'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c',
                         'VRNA__Superseded_By__r.Policy_Follow_Up_Date__c',
@@ -190,7 +193,7 @@ public class RI_PipelineSortingUtils {
     private static String getSecondarySortField(PipelineType pipelineType) {
         switch on pipelineType {
             when CANCELLATION {
-                return 'VRNA__Cancellation_Date__c ASC';
+                return 'Cancellation_Notice_Received_Date__c ASC';
             }
             when RENEWAL {
                 return 'VRNA__Expiration_Date__c ASC';

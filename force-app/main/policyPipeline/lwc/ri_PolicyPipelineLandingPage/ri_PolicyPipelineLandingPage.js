@@ -74,6 +74,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         primaryProducerFilter: [],
         accountManagerFilter: [],
         csrFilter: [],
+        agencyBusinessTypeFilter: [],
+        leadSourceFilter: [],
+        referralPartnerFilter: [],
         houseFilter: null,
         branchFilter: [],
         departmentFilter: [],
@@ -177,7 +180,10 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             'csrFilter',
             'lobFilter',
             'branchFilter',
-            'departmentFilter'
+            'departmentFilter',
+            'agencyBusinessTypeFilter',
+            'leadSourceFilter',
+            'referralPartnerFilter'
         ];
         
         for (const filterKey of arrayFilters) {
@@ -258,6 +264,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 primaryProducerFilter: [],
                 accountManagerFilter: [],
                 csrFilter: [],
+                agencyBusinessTypeFilter: [],
+                leadSourceFilter: [],
+                referralPartnerFilter: [],
                 houseFilter: null,
                 branchFilter: [],
                 departmentFilter: [],
@@ -308,6 +317,15 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         }
         if (this.filters.departmentFilter?.length > 0) {
             activeSections.push('department');
+        }
+        if (this.filters.agencyBusinessTypeFilter?.length > 0) {
+            activeSections.push('agencyBusinessType');
+        }
+        if (this.filters.leadSourceFilter?.length > 0) {
+            activeSections.push('leadSource');
+        }
+        if (this.filters.referralPartnerFilter?.length > 0) {
+            activeSections.push('referralPartner');
         }
         
         return activeSections;
@@ -367,6 +385,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 branchFilter: this.filters.branchFilter,
                 departmentFilter: this.filters.departmentFilter,
                 lobFilter: this.filters.lobFilter,
+                agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
+                leadSourceFilter: this.filters.leadSourceFilter,
+                referralPartnerFilter: this.filters.referralPartnerFilter,
             };
             // Only include houseFilter if it's not null (null means "All" - don't filter)
             if (this.filters.houseFilter !== null && this.filters.houseFilter !== undefined) {
@@ -409,6 +430,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 branchFilter: this.filters.branchFilter,
                 departmentFilter: this.filters.departmentFilter,
                 lobFilter: this.filters.lobFilter,
+                agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
+                leadSourceFilter: this.filters.leadSourceFilter,
+                referralPartnerFilter: this.filters.referralPartnerFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -507,6 +531,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 branchFilter: this.filters.branchFilter,
                 departmentFilter: this.filters.departmentFilter,
                 lobFilter: this.filters.lobFilter,
+                agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
+                leadSourceFilter: this.filters.leadSourceFilter,
+                referralPartnerFilter: this.filters.referralPartnerFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -576,6 +603,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             houseFilter: null,
             branchFilter: [],
             departmentFilter: [],
+            agencyBusinessTypeFilter: [],
+            leadSourceFilter: [],
+            referralPartnerFilter: [],
         };
         
         // Clear persisted filters
@@ -589,6 +619,16 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
+    }
+
+    /**
+     * @description Resets column widths to defaults when Quick Filters Reset is clicked
+     */
+    handleResetColumnWidths() {
+        const customTable = this.template.querySelector('c-ri-_-policy-pipeline-custom-table');
+        if (customTable) {
+            customTable.resetColumnWidths();
+        }
     }
 
     /**

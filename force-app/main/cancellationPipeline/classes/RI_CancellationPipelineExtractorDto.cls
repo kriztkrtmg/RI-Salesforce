@@ -2,7 +2,7 @@
  * @description       : Data Transfer Object for Cancellation Pipeline Extractor parameters
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 09-16-2025
+ * @last modified on  : 02-18-2026
  * @last modified by  : Ranjan Koirala
  **/
 @SuppressWarnings('PMD.ExcessivePublicCount')
@@ -84,6 +84,18 @@ public class RI_CancellationPipelineExtractorDto {
      */
     @AuraEnabled
     public String cancellationDateToFilter { get; set; }
+
+    /**
+     * @description Start date for notice received date range filter
+     */
+    @AuraEnabled
+    public String noticeReceivedDateFromFilter { get; set; }
+
+    /**
+     * @description End date for notice received date range filter
+     */
+    @AuraEnabled
+    public String noticeReceivedDateToFilter { get; set; }
 
     /**
      * @description Field to sort by (e.g., 'Name', 'VRNA__Cancellation_Date__c', 'VRNA__Effective_Date__c')

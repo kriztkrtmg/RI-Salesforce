@@ -6,6 +6,31 @@
 import { LightningElement, api, track } from 'lwc';
 import { tagColors, statusColors, formatPolicyLabel } from 'c/ri_PolicyPipelineUtils';
 
+// localStorage key for persisting column widths
+const COLUMN_WIDTHS_STORAGE_KEY = 'ri_policyPipelineColumnWidths';
+
+// Default column widths in pixels
+const DEFAULT_COLUMN_WIDTHS = {
+    policyName: 250,
+    status: 150,
+    addedDate: 180,
+    targetPremium: 140,
+    effectiveDate: 130,
+    producer: 180,
+    actions: 150
+};
+
+// Minimum column widths to prevent columns from becoming too narrow
+const MIN_COLUMN_WIDTHS = {
+    policyName: 180,
+    status: 140,
+    addedDate: 160,
+    targetPremium: 140,
+    effectiveDate: 130,
+    producer: 140,
+    actions: 100
+};
+
 export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     @api policies = [];
     @api loading = false;
@@ -22,6 +47,21 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     // Sorting state
     @track sortedBy = '';
     @track sortDirection = 'DESC';
+
+    // Column resize state
+    @track columnWidths = { ...DEFAULT_COLUMN_WIDTHS };
+    @track isResizing = false;
+    _currentResizeColumn = null;
+    _startX = 0;
+    _startWidth = 0;
+    _boundHandleResizeMove = null;
+    _boundHandleResizeEnd = null;
+
+    // Auto-fit / responsive state
+    _resizeObserver = null;
+    _containerWidth = 0;
+    _justFinishedResizing = false;
+    _hasPersistedWidths = false;
 
     // Field mapping from UI column names to database field names
     fieldMapping = {
@@ -44,6 +84,301 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         'effectiveDate',
         'producer'
     ]);
+
+    // ==========================================
+    // Lifecycle Hooks
+    // ==========================================
+    
+    connectedCallback() {
+        this._boundHandleResizeMove = this.handleResizeMove.bind(this);
+        this._boundHandleResizeEnd = this.handleResizeEnd.bind(this);
+        this.loadColumnWidthsFromStorage();
+    }
+
+    renderedCallback() {
+        this.setupResizeObserver();
+    }
+
+    disconnectedCallback() {
+        this.cleanupResizeListeners();
+        this.teardownResizeObserver();
+    }
+
+    // ==========================================
+    // Column Width Style Getters
+    // ==========================================
+
+    get policyNameColumnStyle() {
+        return `width: ${this.columnWidths.policyName}px; min-width: ${MIN_COLUMN_WIDTHS.policyName}px; flex: none;`;
+    }
+
+    get statusColumnStyle() {
+        return `width: ${this.columnWidths.status}px; min-width: ${MIN_COLUMN_WIDTHS.status}px; flex: none;`;
+    }
+
+    get addedDateColumnStyle() {
+        return `width: ${this.columnWidths.addedDate}px; min-width: ${MIN_COLUMN_WIDTHS.addedDate}px; flex: none;`;
+    }
+
+    get targetPremiumColumnStyle() {
+        return `width: ${this.columnWidths.targetPremium}px; min-width: ${MIN_COLUMN_WIDTHS.targetPremium}px; flex: none;`;
+    }
+
+    get effectiveDateColumnStyle() {
+        return `width: ${this.columnWidths.effectiveDate}px; min-width: ${MIN_COLUMN_WIDTHS.effectiveDate}px; flex: none;`;
+    }
+
+    get producerColumnStyle() {
+        return `width: ${this.columnWidths.producer}px; min-width: ${MIN_COLUMN_WIDTHS.producer}px; flex: none;`;
+    }
+
+    get actionsColumnStyle() {
+        return `width: ${this.columnWidths.actions}px; min-width: ${MIN_COLUMN_WIDTHS.actions}px; flex: none;`;
+    }
+
+    get tableContainerClass() {
+        return this.isResizing ? 'custom-table-container resizing' : 'custom-table-container';
+    }
+
+    /**
+     * @description Calculate table content width.
+     *              Uses the larger of total column widths or 100% so the table always
+     *              fills the container, but allows horizontal scroll when columns exceed it.
+     * @returns {string} CSS min-width style for the table content
+     */
+    get tableContentStyle() {
+        const totalWidth = Object.values(this.columnWidths).reduce((sum, width) => sum + width, 0);
+        return `min-width: ${totalWidth}px; width: 100%;`;
+    }
+
+    // ==========================================
+    // Auto-Fit / Responsive Column Sizing
+    // ==========================================
+
+    /**
+     * @description Set up a ResizeObserver on the scroll container to detect
+     *              width changes (initial load, filter panel collapse/expand, window resize).
+     *              Called from renderedCallback since the DOM element may not exist on first render.
+     */
+    setupResizeObserver() {
+        const scrollContainer = this.template.querySelector('.table-scroll-container');
+
+        if (!scrollContainer) {
+            // Container not in DOM yet (loading or no data) - tear down any stale observer
+            this.teardownResizeObserver();
+            return;
+        }
+
+        // Already observing this element
+        if (this._resizeObserver) return;
+
+        this._resizeObserver = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+                const newWidth = entry.contentRect.width;
+                // Only react to meaningful width changes (ignore sub-pixel jitter)
+                if (newWidth > 0 && Math.abs(newWidth - this._containerWidth) > 1) {
+                    this._containerWidth = newWidth;
+                    if (!this._hasPersistedWidths) {
+                        // No user-defined widths: always auto-fit
+                        this.fitColumnsToContainer();
+                    } else {
+                        // User has custom widths: only expand to fill extra space, never shrink
+                        const totalColumnWidth = Object.values(this.columnWidths).reduce((sum, w) => sum + w, 0);
+                        if (this._containerWidth > totalColumnWidth) {
+                            this.fitColumnsToContainer();
+                        }
+                    }
+                }
+            }
+        });
+
+        this._resizeObserver.observe(scrollContainer);
+    }
+
+    /**
+     * @description Disconnect and clean up the ResizeObserver
+     */
+    teardownResizeObserver() {
+        if (this._resizeObserver) {
+            this._resizeObserver.disconnect();
+            this._resizeObserver = null;
+        }
+    }
+
+    /**
+     * @description Proportionally scale all column widths to exactly fill the available
+     *              container width. Respects minimum column widths. Skipped during active
+     *              manual resize to avoid fighting with the user's drag.
+     */
+    fitColumnsToContainer() {
+        if (this._containerWidth <= 0 || this.isResizing) return;
+
+        const columns = Object.keys(this.columnWidths);
+        const totalColumnWidth = columns.reduce((sum, col) => sum + this.columnWidths[col], 0);
+
+        if (totalColumnWidth <= 0) return;
+
+        const availableWidth = this._containerWidth;
+
+        // Skip if already matching (within 2px tolerance for sub-pixel rounding)
+        if (Math.abs(availableWidth - totalColumnWidth) <= 2) return;
+
+        const scaleFactor = availableWidth / totalColumnWidth;
+        const newWidths = {};
+        let totalNewWidth = 0;
+
+        // First pass: scale each column proportionally, clamping to its minimum
+        columns.forEach(col => {
+            const scaled = Math.round(this.columnWidths[col] * scaleFactor);
+            const minWidth = MIN_COLUMN_WIDTHS[col] || 100;
+            newWidths[col] = Math.max(minWidth, scaled);
+            totalNewWidth += newWidths[col];
+        });
+
+        // Second pass: distribute any remaining pixels (from rounding / min-width clamping)
+        // to the column with the most room above its minimum
+        const remainder = Math.round(availableWidth - totalNewWidth);
+        if (remainder !== 0) {
+            const adjustableCol = columns.reduce((best, col) => {
+                const room = newWidths[col] - (MIN_COLUMN_WIDTHS[col] || 100);
+                const bestRoom = newWidths[best] - (MIN_COLUMN_WIDTHS[best] || 100);
+                return room > bestRoom ? col : best;
+            });
+            newWidths[adjustableCol] = Math.max(
+                MIN_COLUMN_WIDTHS[adjustableCol] || 100,
+                newWidths[adjustableCol] + remainder
+            );
+        }
+
+        this.columnWidths = newWidths;
+    }
+
+    // ==========================================
+    // Column Resize Handlers
+    // ==========================================
+
+    /**
+     * @description Start column resize operation
+     * @param {Event} event - Mouse or touch event from resize handle
+     */
+    handleResizeStart(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        const column = event.currentTarget.dataset.column;
+        if (!column) return;
+
+        this.isResizing = true;
+        this._currentResizeColumn = column;
+        this._startX = event.clientX || (event.touches && event.touches[0]?.clientX) || 0;
+        this._startWidth = this.columnWidths[column];
+
+        // Add document-level listeners for move and end events
+        document.addEventListener('mousemove', this._boundHandleResizeMove);
+        document.addEventListener('mouseup', this._boundHandleResizeEnd);
+        document.addEventListener('touchmove', this._boundHandleResizeMove, { passive: false });
+        document.addEventListener('touchend', this._boundHandleResizeEnd);
+    }
+
+    /**
+     * @description Handle column resize drag movement
+     * @param {Event} event - Mouse or touch move event
+     */
+    handleResizeMove(event) {
+        if (!this.isResizing || !this._currentResizeColumn) return;
+
+        event.preventDefault();
+        
+        const currentX = event.clientX || (event.touches && event.touches[0]?.clientX) || 0;
+        const diff = currentX - this._startX;
+        const minWidth = MIN_COLUMN_WIDTHS[this._currentResizeColumn] || 100;
+        const newWidth = Math.max(minWidth, this._startWidth + diff);
+
+        // Update column width reactively
+        this.columnWidths = {
+            ...this.columnWidths,
+            [this._currentResizeColumn]: newWidth
+        };
+    }
+
+    /**
+     * @description End column resize operation and persist to localStorage
+     */
+    handleResizeEnd() {
+        if (!this.isResizing) return;
+
+        this.cleanupResizeListeners();
+        this.isResizing = false;
+        this._currentResizeColumn = null;
+        this._startX = 0;
+        this._startWidth = 0;
+
+        // Suppress the click event that fires after mouseup on the header cell
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        this._justFinishedResizing = true;
+        setTimeout(() => {
+            this._justFinishedResizing = false;
+        }, 0);
+
+        // Persist column widths to localStorage
+        this.saveColumnWidthsToStorage();
+    }
+
+    /**
+     * @description Clean up document-level event listeners
+     */
+    cleanupResizeListeners() {
+        document.removeEventListener('mousemove', this._boundHandleResizeMove);
+        document.removeEventListener('mouseup', this._boundHandleResizeEnd);
+        document.removeEventListener('touchmove', this._boundHandleResizeMove);
+        document.removeEventListener('touchend', this._boundHandleResizeEnd);
+    }
+
+    // ==========================================
+    // localStorage Persistence
+    // ==========================================
+
+    /**
+     * @description Save column widths to localStorage
+     */
+    saveColumnWidthsToStorage() {
+        try {
+            localStorage.setItem(COLUMN_WIDTHS_STORAGE_KEY, JSON.stringify(this.columnWidths));
+            this._hasPersistedWidths = true;
+        } catch (e) {
+            // localStorage may not be available in some contexts
+        }
+    }
+
+    /**
+     * @description Load column widths from localStorage
+     */
+    loadColumnWidthsFromStorage() {
+        try {
+            const savedWidths = localStorage.getItem(COLUMN_WIDTHS_STORAGE_KEY);
+            if (savedWidths) {
+                const parsed = JSON.parse(savedWidths);
+                // Merge saved widths with defaults to handle any new columns
+                this.columnWidths = { ...DEFAULT_COLUMN_WIDTHS, ...parsed };
+                this._hasPersistedWidths = true;
+            }
+        } catch (e) {
+            // Use default widths if localStorage is unavailable or corrupted
+            this.columnWidths = { ...DEFAULT_COLUMN_WIDTHS };
+        }
+    }
+
+    /**
+     * @description Public API to reset column widths to defaults and re-fit to container
+     */
+    @api
+    resetColumnWidths() {
+        this.columnWidths = { ...DEFAULT_COLUMN_WIDTHS };
+        this._hasPersistedWidths = false;
+        this.saveColumnWidthsToStorage();
+        // Re-fit to current container since ResizeObserver won't fire (container size unchanged)
+        this.fitColumnsToContainer();
+    }
 
     get hasPolicies() {
         return this.policies && this.policies.length > 0;
@@ -83,13 +418,13 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             const dropDownActions = nextActions.slice(1);
             
             // Display "Recently Sold" for "New" status, otherwise use the status as-is
-            const displayStatus = status === 'New' ? 'Recently Sold' : status;
-            
+            // const displayStatus = status === 'New' ? 'Recently Sold' : status;
+            const displayStatus = status;
             // Format days in stage text
             const daysInStage = policy.daysInStage;
             let daysText = '';
             let hasDaysInStage = false;
-            if (displayStatus !== 'Recently Sold') {
+            if (displayStatus !== 'New') {
                 if (daysInStage !== null && daysInStage !== undefined) {
                     hasDaysInStage = true;
                     if (daysInStage === 0) {
@@ -380,6 +715,11 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
      * @param {Event} event - Click event from column header
      */
     handleSort(event) {
+        // Ignore clicks that originate from a resize operation
+        if (this._justFinishedResizing) {
+            return;
+        }
+
         const column = event.currentTarget.dataset.column;
         
         // Only handle sortable columns
