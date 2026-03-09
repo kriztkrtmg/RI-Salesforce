@@ -9309,6 +9309,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Precis_Summary_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Renewal_Status_Priority__c</field>
         <readable>true</readable>
