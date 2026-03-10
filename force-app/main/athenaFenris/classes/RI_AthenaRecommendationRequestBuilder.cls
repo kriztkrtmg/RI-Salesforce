@@ -3,7 +3,7 @@
  *              Maps person (name, email, phone, DOB), address (from Account shipping), and currentProducts (from active policies).
  * @group Athena
  * @author Sumee
- * @last modified on  : 03-09-2026
+ * @last modified on  : 03-10-2026
  * @last modified by  : Sumee
  */
 public with sharing class RI_AthenaRecommendationRequestBuilder {
@@ -93,29 +93,23 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
      */
     private static List<String> getCurrentProducts(Id accountId) {
         List<String> products = new List<String>();
+
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
             return products;
         }
 
-        // Query policies and include the Active_Policy__c field
+        // Query policies
         List<VRNA__Policy__c> policies = RI_PolicySelector.getPoliciesByAccountId(accountId);
 
         Set<String> productSet = new Set<String>(); // To avoid duplicates
 
         for (VRNA__Policy__c policy : policies) {
-            if (!policy.Active_Policy__c) {
-                continue; // Skip non-active policies
-            }
             String product = POLICY_TYPE_TO_PRODUCT.get(policy.VRNA__Policy_Type__c);
+
             if (String.isNotBlank(product) && !productSet.contains(product)) {
                 productSet.add(product);
                 products.add(product);
             }
-        }
-
-        // Optional fallback — remove if you do NOT want default 'auto'
-        if (products.isEmpty()) {
-            products.add('auto');
         }
 
         return products;
