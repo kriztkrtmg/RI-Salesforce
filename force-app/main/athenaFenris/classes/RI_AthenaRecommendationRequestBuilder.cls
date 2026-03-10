@@ -39,7 +39,7 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
             throw new AuraHandledException('Insufficient permissions to access Account.');
         }
 
-        Account acc = [
+        List<Account> accounts = [
             SELECT
                 Id,
                 Name,
@@ -56,6 +56,12 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
             WHERE Id = :accountId
             LIMIT 1
         ];
+        if (accounts.isEmpty()) {
+            throw new AuraHandledException(
+                'Account not found. Make sure you are on an Account record page, or use Policy context so the account is resolved from the policy.'
+            );
+        }
+        Account acc = accounts[0];
 
         Map<String, Object> person = new Map<String, Object>();
         person.put('firstName', nullToEmpty(acc.VRNA__First_Name__c));
