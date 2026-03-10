@@ -870,6 +870,7 @@
         </div>
       </apex:outputPanel>
 
+      <apex:outputPanel rendered="{!IF(CONTAINS($CurrentPage.parameters.selectedPageSections, 'crossSell'), true, false)}">
       <apex:outputPanel rendered="{!(policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners') && policy.VRNA__Department__c == 'Personal'}">
         <div class="section">
           <h2>More Ways to Protect What Matters </h2>
@@ -965,6 +966,7 @@
             </div>
           </apex:outputPanel>
         </div>
+      </apex:outputPanel>
       </apex:outputPanel>
       <div class="section">
         <h2>Thank You For Choosing Us!</h2>
