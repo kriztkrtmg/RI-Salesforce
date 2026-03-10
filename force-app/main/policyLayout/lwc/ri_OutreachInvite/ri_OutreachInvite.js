@@ -22,6 +22,10 @@ export default class RiOutreachInvite extends LightningElement {
     _wiredOutreachesResult;
     isActivityModalOpen = false;
     isSendingReminder = false;
+    showReminderToast = false;
+    reminderToastVariant = 'success';
+    reminderToastTitle = '';
+    reminderToastMessage = '';
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
@@ -277,13 +281,19 @@ export default class RiOutreachInvite extends LightningElement {
         this.isSendingReminder = true;
         try {
             await sendReminderEmail({ outreachId });
-            this.showToast('Success', 'Reminder email sent.', 'success');
+            this.showReminderToast = true;
+            this.reminderToastVariant = 'success';
+            this.reminderToastTitle = 'Reminder Sent!';
+            this.reminderToastMessage = 'User has been notified via email.';
             if (this._wiredOutreachesResult) {
                 await refreshApex(this._wiredOutreachesResult);
             }
         } catch (error) {
             const message = error?.body?.message || error?.message || 'Failed to send reminder.';
-            this.showToast('Error', message, 'error');
+            this.showReminderToast = true;
+            this.reminderToastVariant = 'error';
+            this.reminderToastTitle = 'Failed';
+            this.reminderToastMessage = message;
         } finally {
             this.isSendingReminder = false;
         }
@@ -291,5 +301,9 @@ export default class RiOutreachInvite extends LightningElement {
 
     showToast(title, message, variant) {
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+
+    handleCloseReminderToast() {
+        this.showReminderToast = false;
     }
 }

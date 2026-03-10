@@ -1,4 +1,12 @@
 <template>
+    <!-- Reminder toast (same as intake form success/error) -->
+    <c-ri_-toast
+        show={showReminderToast}
+        variant={reminderToastVariant}
+        title={reminderToastTitle}
+        message={reminderToastMessage}
+        onclose={handleCloseReminderToast}
+    ></c-ri_-toast>
     <!-- Intake Form Activity modal (layout matches Send Intake Form modal) -->
     <template lwc:if={isActivityModalOpen}>
         <section class="activity-modal-overlay" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="activity-modal-title" onclick={handleActivityOverlayClick}>
