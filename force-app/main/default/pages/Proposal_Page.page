@@ -495,53 +495,53 @@
           </apex:outputPanel>
         </div>
       </div>
-      <div class="section">
-        <h2>Quote Summary</h2>
-        <apex:outputPanel rendered="{!NOT(ISBLANK(proposals))}">
-          <table class="quote-table">
-            <thead>
-              <tr style="background: #f3f3f3">
-                <th>Coverage Name</th>
-                <apex:repeat value="{!proposals}" var="carrier">
-                  <th>{!JSENCODE(carrier.Carrier_Name__r.Name)}</th>
-                </apex:repeat>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style="font-weight: bold">Quote Details</td>
-                <apex:repeat value="{!proposals}" var="carrier">
-                  <td>
-                    <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] != '-'}">
-                      <apex:outputLink value="{!JSENCODE(carrierNameVSdocIdsMap[carrier.Id])}" target="_blank">
-                        View Details
-                      </apex:outputLink>
-                    </apex:outputText>
-                    <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] == '-'}">No document attached</apex:outputText>
-                  </td>
-                </apex:repeat>
-              </tr>
-              <!--
-              <tr><td style="font-weight: bold">Carrier Rating</td><apex:repeat value="{!proposals}" var="proposal"><td><apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Ambest_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c)}"><p>Ambest: - </p></apex:outputText><apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c)}"><p>Ambest: - </p></apex:outputText><p>Demotech: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText></td></apex:repeat></tr>
-              -->
-              <tr>
-                <td style="font-weight: bold">Premium</td>
-                <apex:repeat value="{!proposals}" var="proposal">
-                  <td> ${!proposal.Premium__c}/{!proposal.Policy_Term__c}mo </td>
-                </apex:repeat>
-              </tr>
-              <apex:repeat value="{!coverageCarrierPremiumMap}" var="coverageName">
-                <tr>
-                  <td style="font-weight: bold">{!coverageName}</td>
-                  <apex:repeat value="{!proposals}" var="carrier">
-                    <td> {!JSENCODE(coverageCarrierPremiumMap[coverageName][carrier.Id])} </td>
+      <!-- Per-policy quote summary tables -->
+      <apex:repeat value="{!policyQuoteSummaries}" var="pqs">
+        <div class="section">
+          <h2>Quote Summary - {!JSENCODE(pqs.policyName)}</h2>
+          <apex:outputPanel rendered="{!NOT(ISBLANK(pqs.proposals))}">
+            <table class="quote-table">
+              <thead>
+                <tr style="background: #f3f3f3">
+                  <th>Coverage Name</th>
+                  <apex:repeat value="{!pqs.proposals}" var="carrier">
+                    <th>{!JSENCODE(carrier.Carrier_Name__r.Name)}</th>
                   </apex:repeat>
                 </tr>
-              </apex:repeat>
-            </tbody>
-          </table>
-        </apex:outputPanel>
-      </div>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight: bold">Quote Details</td>
+                  <apex:repeat value="{!pqs.proposals}" var="carrier">
+                    <td>
+                      <apex:outputText rendered="{!pqs.carrierNameVSdocIdsMap[carrier.Id] != '-'}">
+                        <apex:outputLink value="{!JSENCODE(pqs.carrierNameVSdocIdsMap[carrier.Id])}" target="_blank">
+                          View Details
+                        </apex:outputLink>
+                      </apex:outputText>
+                      <apex:outputText rendered="{!pqs.carrierNameVSdocIdsMap[carrier.Id] == '-'}">No document attached</apex:outputText>
+                    </td>
+                  </apex:repeat>
+                </tr>
+                <tr>
+                  <td style="font-weight: bold">Premium</td>
+                  <apex:repeat value="{!pqs.proposals}" var="proposal">
+                    <td> ${!proposal.Premium__c}/{!proposal.Policy_Term__c}mo </td>
+                  </apex:repeat>
+                </tr>
+                <apex:repeat value="{!pqs.coverageCarrierPremiumMap}" var="coverageName">
+                  <tr>
+                    <td style="font-weight: bold">{!coverageName}</td>
+                    <apex:repeat value="{!pqs.proposals}" var="carrier">
+                      <td> {!JSENCODE(pqs.coverageCarrierPremiumMap[coverageName][carrier.Id])} </td>
+                    </apex:repeat>
+                  </tr>
+                </apex:repeat>
+              </tbody>
+            </table>
+          </apex:outputPanel>
+        </div>
+      </apex:repeat>
       <apex:outputPanel rendered="{!IF(CONTAINS($CurrentPage.parameters.selectedPageSections, 'riskOverview'), true, false)}">
         <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners' || policy.VRNA__Policy_Type__c == 'Personal Umbrella' || policy.VRNA__Department__c == 'Commercial'}">
           <div class="section">

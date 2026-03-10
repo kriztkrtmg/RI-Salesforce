@@ -389,6 +389,7 @@ public with sharing class RI_QuickProposal {
                 Carrier_Name__r.Name,
                 Carrier_Name__r.Carrier_Short_Name__c,
                 Billing_Company__r.Name,
+                Policy__c,
                 Premium__c,
                 Status__c,
                 Comments__c,

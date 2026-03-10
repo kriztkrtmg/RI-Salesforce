@@ -1,9 +1,10 @@
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import getPolicyDetails from '@salesforce/apex/RI_QuickCreateProposalController.getPolicyDetails';
 import getProposalsForPolicies from '@salesforce/apex/RI_QuickCreateProposalController.getProposalsForPolicies';
 import deleteProposal from '@salesforce/apex/RI_QuickCreateProposalController.deleteProposal';
+import getContactsForRecord from '@salesforce/apex/RI_EmailController.getContactsForRecord';
 
 /**
  * Policy icon mapping based on policy type
@@ -50,7 +51,11 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     @track policyCards = [];
     @track isLoading = false;
     @track errorMessage = '';
-    
+    @track previewPoliciesAndProposals = null;
+    @track emailSendPoliciesAndProposals = null;
+    @track contactId = null;
+    @track _lastSelectedSlides = [];
+
     // Add/Edit Quote Modal State
     @track isAddQuoteModalOpen = false;
     @track selectedPolicyForQuote = null;
@@ -69,6 +74,20 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     }
 
     // ============================================================
+    // Wire: Fetch contact for the anchor (oldest) policy
+    // ============================================================
+
+    @wire(getContactsForRecord, { recordId: '$anchorPolicyId' })
+    wiredContacts({ data, error }) {
+        if (data && data.length > 0) {
+            this.contactId = data[0].Id;
+        } else if (error) {
+            console.error('Error fetching contacts:', error);
+            this.contactId = null;
+        }
+    }
+
+    // ============================================================
     // Getters
     // ============================================================
     
@@ -82,6 +101,47 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     get anchorPolicyId() {
         const anchorPolicy = this.policyCards?.find(p => p.isAnchor);
         return anchorPolicy?.policyId || null;
+    }
+
+    /**
+     * Gets the anchor policy name (for PDF template naming)
+     */
+    get anchorPolicyName() {
+        const anchorPolicy = this.policyCards?.find(p => p.isAnchor);
+        return anchorPolicy?.policyName || 'Proposal';
+    }
+
+    /**
+     * Gets the account ID from the anchor policy
+     */
+    get anchorAccountId() {
+        const anchorPolicy = this.policyCards?.find(p => p.isAnchor);
+        return anchorPolicy?.accountId || null;
+    }
+
+    /**
+     * Builds flat list of selected proposal rows in the format expected by Apex.
+     * Each entry is { Id, CarrierName, Premium__c, Comments__c, Policy__c }.
+     */
+    get selectedProposalRows() {
+        const rows = [];
+        this._selectedProposals.forEach((proposalIds, policyId) => {
+            const policyCard = this.policyCards.find(p => p.policyId === policyId);
+            if (!policyCard) return;
+            for (const proposal of policyCard.proposals) {
+                if (proposalIds.has(proposal.id)) {
+                    rows.push({
+                        Id: proposal.id,
+                        CarrierName: proposal.carrierName,
+                        CarrierShortName: proposal.carrierName,
+                        Premium__c: String(proposal.premium || ''),
+                        Comments__c: proposal.comments || '',
+                        Policy__c: policyId
+                    });
+                }
+            }
+        });
+        return rows;
     }
 
     /**
@@ -485,18 +545,70 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     }
 
     /**
-     * Handles Continue button - logs selected policy IDs and proposal IDs
+     * Handles Continue button - opens proposal preview modal with selected proposals
      */
     handleContinue() {
         const selectionData = {};
-        
+
         this._selectedProposals.forEach((proposalIds, policyId) => {
             if (proposalIds.size > 0) {
                 selectionData[policyId] = Array.from(proposalIds);
             }
         });
-        
-        console.log('Selected Policies and Proposals:', selectionData);
+
+        if (Object.keys(selectionData).length === 0) {
+            return;
+        }
+
+        // Trigger the preview modal by setting policiesAndProposals
+        this.previewPoliciesAndProposals = selectionData;
+    }
+
+    /**
+     * Handles the 'previewcomplete' event from ri_proposalPreviewModal.
+     * Receives selectedSlides and triggers the email/send modal.
+     */
+    handlePreviewComplete(event) {
+        this._lastSelectedSlides = event.detail.selectedSlides || [];
+        this.previewPoliciesAndProposals = null;
+        // Trigger the email/send modal
+        this.emailSendPoliciesAndProposals = this.getSelectedProposals();
+    }
+
+    /**
+     * Handles the 'previewclose' event from ri_proposalPreviewModal.
+     */
+    handlePreviewModalClose() {
+        this.previewPoliciesAndProposals = null;
+    }
+
+    /**
+     * Handles loading state changes from the preview modal.
+     */
+    handlePreviewLoadingChange(event) {
+        this.isLoading = event.detail.isLoading;
+    }
+
+    /**
+     * Handles 'sendsuccess' event from ri_proposalEmailSendModal.
+     * Toast is already shown by the modal itself — no duplicate needed here.
+     */
+    handleEmailSendSuccess() {
+        this.emailSendPoliciesAndProposals = null;
+    }
+
+    /**
+     * Handles 'close' event from ri_proposalEmailSendModal.
+     */
+    handleEmailSendClose() {
+        this.emailSendPoliciesAndProposals = null;
+    }
+
+    /**
+     * Handles loading state changes from the email/send modal.
+     */
+    handleEmailSendLoadingChange(event) {
+        this.isLoading = event.detail.isLoading;
     }
 
     // ============================================================

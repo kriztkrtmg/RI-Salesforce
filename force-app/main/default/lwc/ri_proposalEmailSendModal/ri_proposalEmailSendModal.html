@@ -1,0 +1,161 @@
+<template>
+	<c-ri-_-outlook-launcher></c-ri-_-outlook-launcher>
+	<c-ri-_-create-log lwc:ref="logger"></c-ri-_-create-log>
+
+	<template if:true={showModal}>
+		<section
+			role="dialog"
+			tabindex="-1"
+			aria-modal="true"
+			aria-labelledby="email-preview-heading"
+			class="slds-modal slds-fade-in-open slds-modal_full"
+		>
+			<template if:true={isLoading}>
+				<div class="loading-overlay">
+					<c-loading-status
+						is-loading={isLoading}
+						is-success={isSuccess}
+						is-error={isError}
+						message="Hold on we are saving your details"
+					></c-loading-status>
+				</div>
+			</template>
+			<div class="slds-modal__container">
+				<div class="slds-modal__header">
+					<h1 class="slds-modal__title slds-hyphenate" id="email-preview-heading" tabindex="-1">
+						Email Preview
+					</h1>
+				</div>
+				<div class="slds-modal__content slds-p-around_medium slds-grid slds-grid_align-items-start">
+					<br />
+					<div class="slds-col slds-size_5-of-12">
+						<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+							<lightning-card>
+								<lightning-combobox
+									label="To:"
+									options={contacts}
+									value={selectedContactId}
+									name="selectedContactId"
+									onchange={handleFieldChange}
+									placeholder="Select a Recipient"
+									required
+								></lightning-combobox>
+								<lightning-input
+									type="text"
+									name="subject"
+									label="Subject:"
+									value={subject}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<br />
+								<lightning-layout-item>
+									<lightning-textarea
+										class="long-textarea"
+										type="text"
+										name="introductoryComment"
+										label="Introduction:"
+										placeholder="Add a brief summary for client to understand email's content at a glance..."
+										value={introductoryComment}
+										onblur={handleFieldChange}
+									></lightning-textarea>
+								</lightning-layout-item>
+								<br />
+								<lightning-layout-item>
+									<lightning-textarea
+										class="long-textarea"
+										type="text"
+										name="recommendationText"
+										placeholder="Add a brief summary for client to compare quotes or pick the recommended quote."
+										label="Recommendation Summary:"
+										value={recommendationText}
+										onblur={handleFieldChange}
+									></lightning-textarea>
+								</lightning-layout-item>
+							</lightning-card>
+						</div>
+					</div>
+					<div class="slds-col slds-size_7-of-12">
+						<div class="email-preview" lwc:dom="manual"></div>
+					</div>
+					<div class="slds-col slds-size_5-of-12">
+						<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-2">
+							<lightning-card>
+								<lightning-combobox
+									label="To:"
+									options={contacts}
+									value={selectedContactId}
+									name="selectedContactId"
+									onchange={handleFieldChange}
+									placeholder="Select a Recipient"
+									required
+								></lightning-combobox>
+								<lightning-input
+									type="text"
+									name="subject"
+									label="Subject:"
+									value={subject}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<br />
+								<lightning-layout-item>
+									<lightning-textarea
+										class="long-textarea"
+										type="text"
+										name="introductoryComment"
+										label="Introduction:"
+										placeholder="Add a brief summary for client to understand email's content at a glance..."
+										value={introductoryComment}
+										onblur={handleFieldChange}
+									></lightning-textarea>
+								</lightning-layout-item>
+								<br />
+								<lightning-layout-item>
+									<lightning-textarea
+										class="long-textarea"
+										type="text"
+										name="recommendationText"
+										placeholder="Add a brief summary for client to compare quotes or pick the recommended quote."
+										label="Recommendation Summary:"
+										value={recommendationText}
+										onblur={handleFieldChange}
+									></lightning-textarea>
+								</lightning-layout-item>
+							</lightning-card>
+						</div>
+					</div>
+					<div class="slds-col slds-size_7-of-12">
+						<div class="email-preview" lwc:dom="manual"></div>
+					</div>
+				</div>
+				<!-- Footer with action buttons -->
+				<div class="slds-modal__footer">
+					<div class="slds-col slds-text-align_right">
+						<lightning-button
+							variant="neutral"
+							label="Close"
+							onclick={handleClose}
+							class="slds-m-right_medium"
+						></lightning-button>
+						<lightning-button
+							label="Open in Outlook"
+							icon-name="utility:email"
+							variant="brand"
+							onclick={handleEmailClick}
+							disabled={isDisabledSend}
+							class="slds-m-right_medium"
+						></lightning-button>
+						<lightning-button
+							label="Send"
+							onclick={handleSend}
+							variant="brand"
+							disabled={isDisabledSend}
+						></lightning-button>
+					</div>
+				</div>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+	</template>
+</template>

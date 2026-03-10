@@ -31,11 +31,11 @@ public class RI_ProposalVisualForcePageHelper {
      */
     public Contact contact { get; set; }
     /**
-     * @description The policy
+     * @description The primary policy (first/oldest — used for heading, agent info, etc.)
      */
     public VRNA__Policy__c policy { get; set; }
     /**
-     * @description The proposals
+     * @description All proposals across all policies (kept for backward compat)
      */
     public List<Proposed_Carrier__c> proposals { get; set; }
     /**
@@ -43,7 +43,7 @@ public class RI_ProposalVisualForcePageHelper {
      */
     public Account user { get; set; }
     /**
-     * @description The coverage carrier premium map
+     * @description The coverage carrier premium map (for all proposals — backward compat)
      */
     public Map<String, Map<String, String>> coverageCarrierPremiumMap { get; set; }
     /**
@@ -60,6 +60,24 @@ public class RI_ProposalVisualForcePageHelper {
     public String agencyPhoneNumberFormatted { get; set; }
 
     /**
+     * @description Per-policy quote summary data for multi-policy PDF rendering.
+     *              Each entry contains a policy's name, proposals, coverage map, and doc links.
+     *              For single-policy, this list has one entry.
+     */
+    public List<PolicyQuoteSummary> policyQuoteSummaries { get; set; }
+
+    /**
+     * @description Wrapper class for per-policy quote summary data used in VF page rendering
+     */
+    public class PolicyQuoteSummary {
+        public String policyId { get; set; }
+        public String policyName { get; set; }
+        public List<Proposed_Carrier__c> proposals { get; set; }
+        public Map<String, Map<String, String>> coverageCarrierPremiumMap { get; set; }
+        public Map<String, String> carrierNameVSdocIdsMap { get; set; }
+    }
+
+    /**
      * @description Constructor for RI_ProposalVisualForcePageHelper
      */
     public RI_ProposalVisualForcePageHelper() {
@@ -67,29 +85,149 @@ public class RI_ProposalVisualForcePageHelper {
     }
 
     /**
-     * @description Initializes the parameters for the Visualforce page
+     * @description Initializes the parameters for the Visualforce page.
+     *              Supports multi-policy via 'policyIds' URL param (comma-separated).
+     *              Falls back to single 'policyId' param for backward compatibility.
      */
     private void initializeParameters() {
         try {
             String contactId = ApexPages.currentPage().getParameters().get('contactId');
+            String policyIdsParam = ApexPages.currentPage().getParameters().get('policyIds');
             String policyId = ApexPages.currentPage().getParameters().get('policyId');
             String proposalIds = ApexPages.currentPage().getParameters().get('proposalIds');
 
+            // Determine the list of policy IDs
+            List<String> policyIdsList = new List<String>();
+            if (!String.isEmpty(policyIdsParam)) {
+                policyIdsList = policyIdsParam.split(',');
+            } else if (!String.isEmpty(policyId)) {
+                policyIdsList.add(policyId);
+            }
+
             contact = fetchContact(contactId);
-            policy = fetchPolicy(policyId);
-            proposals = fetchProposals(proposalIds);
+
+            // Primary policy — first in list (used for heading, agent info, etc.)
+            String primaryPolicyId = policyIdsList.isEmpty() ? null : policyIdsList[0];
+            policy = fetchPolicy(primaryPolicyId);
             user = fetchUserFromPolicy(policy);
-            agencyPhoneNumberFormatted = getFormattedAgencyPhone(policy.Agency_Phones__c);
+            agencyPhoneNumberFormatted = policy != null && policy.Agency_Phones__c != null
+                ? getFormattedAgencyPhone(policy.Agency_Phones__c) : '';
 
+            // All proposals across all policies (backward compat)
+            proposals = fetchProposals(proposalIds);
             fetchDocumentIds(proposalIds);
+            List<Proposed_Coverage__c> allCoverages = fetchCoverages(proposalIds);
+            populateCoverageCarrierData(allCoverages, proposals);
 
-            List<Proposed_Coverage__c> coverages = fetchCoverages(proposalIds);
-
-            populateCoverageCarrierData(coverages, proposals);
+            // Build per-policy quote summary data
+            policyQuoteSummaries = buildPolicyQuoteSummaries(policyIdsList, proposalIds);
         } catch (Exception e) {
             Logger.error('exception occurred during Visual force page initialization' + e);
             Logger.saveLog();
         }
+    }
+
+    /**
+     * @description Builds a list of PolicyQuoteSummary — one per policy.
+     *              Each contains only that policy's proposals, coverage map, and doc links.
+     * @param policyIdsList Ordered list of policy IDs
+     * @param allProposalIds Comma-separated string of all proposal IDs
+     * @return List<PolicyQuoteSummary> Per-policy data
+     */
+    private List<PolicyQuoteSummary> buildPolicyQuoteSummaries(
+        List<String> policyIdsList, String allProposalIds
+    ) {
+        List<PolicyQuoteSummary> summaries = new List<PolicyQuoteSummary>();
+        if (policyIdsList == null || policyIdsList.isEmpty() || String.isEmpty(allProposalIds)) {
+            return summaries;
+        }
+
+        // Query all proposals with their Policy__c to group them
+        List<String> allProposalIdsList = allProposalIds.split(',');
+        List<Proposed_Carrier__c> allProposals = [
+            SELECT Id, Name, Carrier_Name__r.Name, Premium__c, Policy_Term__c, Policy__c
+            FROM Proposed_Carrier__c
+            WHERE Id IN :allProposalIdsList
+            ORDER BY Carrier_Name__r.Name
+        ];
+
+        // Group proposals by policy
+        Map<String, List<Proposed_Carrier__c>> proposalsByPolicy = new Map<String, List<Proposed_Carrier__c>>();
+        for (Proposed_Carrier__c p : allProposals) {
+            String polId = p.Policy__c;
+            if (!proposalsByPolicy.containsKey(polId)) {
+                proposalsByPolicy.put(polId, new List<Proposed_Carrier__c>());
+            }
+            proposalsByPolicy.get(polId).add(p);
+        }
+
+        // Query policy names
+        Map<String, VRNA__Policy__c> policyMap = new Map<String, VRNA__Policy__c>([
+            SELECT Id, Name, VRNA__Policy_Type__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyIdsList
+        ]);
+
+        // Build summaries in order
+        for (String polId : policyIdsList) {
+            List<Proposed_Carrier__c> policyProposals = proposalsByPolicy.containsKey(polId)
+                ? proposalsByPolicy.get(polId) : new List<Proposed_Carrier__c>();
+
+            if (policyProposals.isEmpty()) {
+                continue;
+            }
+
+            PolicyQuoteSummary summary = new PolicyQuoteSummary();
+            summary.policyId = polId;
+
+            VRNA__Policy__c pol = policyMap.get(polId);
+            summary.policyName = pol != null && pol.VRNA__Policy_Type__c != null
+                ? pol.VRNA__Policy_Type__c : (pol != null ? pol.Name : 'Policy');
+
+            summary.proposals = policyProposals;
+
+            // Build per-policy coverage map
+            List<String> policyProposalIds = new List<String>();
+            for (Proposed_Carrier__c pp : policyProposals) {
+                policyProposalIds.add(pp.Id);
+            }
+
+            List<Proposed_Coverage__c> policyCoverages = fetchCoverages(String.join(policyProposalIds, ','));
+            summary.coverageCarrierPremiumMap = new Map<String, Map<String, String>>();
+            for (Proposed_Coverage__c cov : policyCoverages) {
+                String coverageName = cov.Coverage_Type__c;
+                String coverageValue = formatCoverageValue(cov.Coverage_Value__c, cov.Value_Type__c);
+                if (cov.Proposed_Carrier__c == null || coverageName == null) continue;
+
+                if (!summary.coverageCarrierPremiumMap.containsKey(coverageName)) {
+                    summary.coverageCarrierPremiumMap.put(coverageName, new Map<String, String>());
+                }
+                summary.coverageCarrierPremiumMap.get(coverageName).put(cov.Proposed_Carrier__c, coverageValue);
+            }
+            // Normalize: fill missing carriers with '-'
+            for (String covName : summary.coverageCarrierPremiumMap.keySet()) {
+                Map<String, String> covMap = summary.coverageCarrierPremiumMap.get(covName);
+                for (Proposed_Carrier__c pp : policyProposals) {
+                    if (!covMap.containsKey(pp.Id)) {
+                        covMap.put(pp.Id, '-');
+                    }
+                }
+            }
+
+            // Per-policy doc IDs
+            summary.carrierNameVSdocIdsMap = new Map<String, String>();
+            for (String proposalId : policyProposalIds) {
+                if (carrierNameVSdocIdsMap != null && carrierNameVSdocIdsMap.containsKey(proposalId)) {
+                    summary.carrierNameVSdocIdsMap.put(proposalId, carrierNameVSdocIdsMap.get(proposalId));
+                } else {
+                    summary.carrierNameVSdocIdsMap.put(proposalId, '-');
+                }
+            }
+
+            summaries.add(summary);
+        }
+
+        return summaries;
     }
 
     /**
@@ -312,42 +450,74 @@ public class RI_ProposalVisualForcePageHelper {
     }
 
     /**
-     * @description Generates the HTML content for the proposal pages
-     * @param selectedProposals The selected proposals
-     * @param policyId The ID of the policy
+     * @description Generates the HTML content for the proposal pages.
+     *              Accepts a map of policyId -> list of proposalIds to support
+     *              both single-policy and multi-policy flows.
+     *              For quoteSummary, generates one slide per policy.
+     *              For all other pages (heading, commitment, riskOverview, etc.),
+     *              generates a single slide using the first policy's context.
+     * @param policiesAndProposals Map of policyId -> List of proposalIds
      * @param contactId The ID of the contact
-     * @return Map<String, String> The HTML content
+     * @return Map<String, String> The HTML content keyed by page name
+     *         (quoteSummary pages keyed as quoteSummary_<policyId> for multi-policy)
      */
     @AuraEnabled
     public static Map<String, String> generateHtmlContentForProposalPages(
-        List<Map<String, String>> selectedProposals,
-        String policyId,
+        Map<String, List<String>> policiesAndProposals,
         Id contactId
     ) {
-        if (selectedProposals == null || selectedProposals.isEmpty() || policyId == null || contactId == null) {
+        if (policiesAndProposals == null || policiesAndProposals.isEmpty() || contactId == null) {
             return null;
         }
 
         Map<String, String> htmlContentMap = new Map<String, String>();
-
-        List<String> proposalIds = extractProposalIds(selectedProposals);
+        List<String> policyIds = new List<String>(policiesAndProposals.keySet());
+        String primaryPolicyId = policyIds[0];
+        Boolean isMultiPolicy = policyIds.size() > 1;
 
         if (Test.isRunningTest()) {
             htmlContentMap.put('pageName', '<html><body>Mock Preview Content</body></html>');
             return htmlContentMap;
         }
 
-        Map<String, Boolean> visibleProposalPages = generateVisiblePagesMap(policyId);
+        Map<String, Boolean> visibleProposalPages = generateVisiblePagesMap(policyIds);
+
+        // Collect all proposal IDs across all policies (for non-quoteSummary pages)
+        List<String> allProposalIds = new List<String>();
+        for (List<String> ids : policiesAndProposals.values()) {
+            allProposalIds.addAll(ids);
+        }
 
         try {
             for (String pageName : PROPOSAL_PAGES.keySet()) {
                 Boolean shouldInclude =
                     !visibleProposalPages.containsKey(pageName) || visibleProposalPages.get(pageName);
-                if (shouldInclude) {
+                if (!shouldInclude) {
+                    continue;
+                }
+
+                if (pageName == 'quoteSummary') {
+                    // Generate one quoteSummary slide per policy
+                    for (String policyId : policyIds) {
+                        List<String> proposalIdsForPolicy = policiesAndProposals.get(policyId);
+                        if (proposalIdsForPolicy == null || proposalIdsForPolicy.isEmpty()) {
+                            continue;
+                        }
+                        PageReference vfPage = PROPOSAL_PAGES.get(pageName);
+                        vfPage.getParameters().put('contactId', contactId);
+                        vfPage.getParameters().put('policyId', policyId);
+                        vfPage.getParameters().put('proposalIds', String.join(proposalIdsForPolicy, ','));
+                        Blob htmlBlob = vfPage.getContent();
+                        // For single policy, keep original key for backward compatibility
+                        String mapKey = isMultiPolicy ? 'quoteSummary_' + policyId : 'quoteSummary';
+                        htmlContentMap.put(mapKey, htmlBlob.toString());
+                    }
+                } else {
+                    // All other pages: generate once using the primary policy context
                     PageReference vfPage = PROPOSAL_PAGES.get(pageName);
                     vfPage.getParameters().put('contactId', contactId);
-                    vfPage.getParameters().put('policyId', policyId);
-                    vfPage.getParameters().put('proposalIds', String.join(proposalIds, ','));
+                    vfPage.getParameters().put('policyId', primaryPolicyId);
+                    vfPage.getParameters().put('proposalIds', String.join(allProposalIds, ','));
                     Blob htmlBlob = vfPage.getContent();
                     htmlContentMap.put(pageName, htmlBlob.toString());
                 }
@@ -361,40 +531,64 @@ public class RI_ProposalVisualForcePageHelper {
     }
 
     /**
-     * @description Generates the visible pages map
-     * @param policyId The ID of the policy
+     * @description Generates the visible pages map based on multiple policies.
+     *              riskOverview: visible if ANY policy type is in the eligible set
+     *                            OR department is Commercial.
+     *              crossSell:    visible only if exactly one of Personal Auto / Homeowners
+     *                            is present (XOR) AND department is Personal.
+     * @param policyIds The list of policy IDs
      * @return Map<String, Boolean> The visible pages map
      */
-    private static Map<String, Boolean> generateVisiblePagesMap(String policyId) {
+    private static Map<String, Boolean> generateVisiblePagesMap(List<String> policyIds) {
         Map<String, Boolean> visibleProposalPages = new Map<String, Boolean>();
 
-        // Early return if no policy ID provided
-        if (String.isBlank(policyId)) {
+        if (policyIds == null || policyIds.isEmpty()) {
             return visibleProposalPages;
         }
 
-        List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(Id.valueOf(policyId));
+        // Query all policies
+        List<VRNA__Policy__c> policies = [
+            SELECT Id, VRNA__Policy_Type__c, VRNA__Department__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyIds
+        ];
+
         if (policies.isEmpty()) {
             return visibleProposalPages;
         }
 
-        VRNA__Policy__c policy = policies[0];
-        String policyType = policy.VRNA__Policy_Type__c;
-        String department = policy.VRNA__Department__c;
+        // Both policies share the same account, so department is the same — use first
+        String department = policies[0].VRNA__Department__c;
 
-        // Define sets for cleaner policy type checking
+        // Collect all policy types across the selected policies
+        Set<String> policyTypesInList = new Set<String>();
+        for (VRNA__Policy__c policy : policies) {
+            if (policy.VRNA__Policy_Type__c != null) {
+                policyTypesInList.add(policy.VRNA__Policy_Type__c);
+            }
+        }
+
         Set<String> riskOverviewEligiblePolicyTypes = new Set<String>{
             'Personal Auto',
             'Homeowners',
             'Personal Umbrella'
         };
 
-        Set<String> crossSellEligibleTypes = new Set<String>{ 'Personal Auto', 'Homeowners' };
+        // riskOverview: show if ANY policy type qualifies OR department is Commercial
+        Boolean hasRiskOverviewEligibleType = false;
+        for (String pt : policyTypesInList) {
+            if (riskOverviewEligiblePolicyTypes.contains(pt)) {
+                hasRiskOverviewEligibleType = true;
+                break;
+            }
+        }
+        Boolean showRiskOverview = hasRiskOverviewEligibleType || department == 'Commercial';
 
-        // Determine page visibility
-        Boolean showRiskOverview = riskOverviewEligiblePolicyTypes.contains(policyType) || department == 'Commercial';
-
-        Boolean showCrossSell = crossSellEligibleTypes.contains(policyType) && department == 'Personal';
+        // crossSell: show only if exactly one of Personal Auto / Homeowners is present (XOR)
+        // AND department is Personal
+        Boolean hasPersonalAuto = policyTypesInList.contains('Personal Auto');
+        Boolean hasHomeowners = policyTypesInList.contains('Homeowners');
+        Boolean showCrossSell = (hasPersonalAuto != hasHomeowners) && department == 'Personal';
 
         visibleProposalPages.put('riskOverview', showRiskOverview);
         visibleProposalPages.put('crossSell', showCrossSell);
@@ -420,77 +614,49 @@ public class RI_ProposalVisualForcePageHelper {
     }
 
     /**
-     * @description Generates the page preview
-     * @param selectedProposals The selected proposals
+     * @description Generates the merged page preview (PDF) for proposals.
+     *              Passes policyIds (comma-separated) to the VF page so it can
+     *              render one quote summary section per policy.
+     * @param policiesAndProposals Map of policyId -> list of proposalIds
      * @param additionalParams The additional parameters
-     * @param policyId The ID of the policy
      * @param contactId The ID of the contact
      * @param docIds The document IDs
      * @param selectedPageSections The selected page sections
-     * @return String The page preview
+     * @return String The merged HTML content
      */
     @AuraEnabled
     public static String generatePagePreview(
-        List<Map<String, String>> selectedProposals,
+        Map<String, List<String>> policiesAndProposals,
         List<Map<String, String>> additionalParams,
-        String policyId,
         Id contactId,
         Map<String, List<String>> docIds,
         List<String> selectedPageSections
     ) {
-        return mergeTemplate(selectedProposals, additionalParams, policyId, contactId, selectedPageSections);
-    }
-
-    /**
-     * @description Merges the template
-     * @param selectedProposals The selected proposals
-     * @param additionalParams The additional parameters
-     * @param policyId The ID of the policy
-     * @param contactId The ID of the contact
-     * @param selectedPageSections The selected page sections
-     * @return String The merged template
-     */
-    private static String mergeTemplate(
-        List<Map<String, String>> selectedProposals,
-        List<Map<String, String>> additionalParams,
-        Id policyId,
-        Id contactId,
-        List<String> selectedPageSections
-    ) {
-        if (isInvalidInput(selectedProposals, additionalParams, policyId, contactId))
+        if (policiesAndProposals == null || policiesAndProposals.isEmpty() || contactId == null) {
             return null;
+        }
 
         try {
-            List<String> proposalIds = extractProposalIds(selectedProposals);
+            List<String> policyIds = new List<String>(policiesAndProposals.keySet());
+
+            // Collect all proposal IDs across all policies
+            List<String> allProposalIds = new List<String>();
+            for (List<String> ids : policiesAndProposals.values()) {
+                allProposalIds.addAll(ids);
+            }
+
             String proposalHtmlContent = fetchVisualForceTemplate(
                 contactId,
-                policyId,
-                String.join(proposalIds, ','),
+                String.join(policyIds, ','),
+                String.join(allProposalIds, ','),
                 selectedPageSections
             );
-            return proposalHtmlContent != null ? proposalHtmlContent : null;
+            return proposalHtmlContent;
         } catch (Exception e) {
             Logger.error('Error fetching Visualforce template: ' + e.getMessage());
             Logger.saveLog();
             throw new AuraHandledException(e.getMessage());
         }
-    }
-
-    /**
-     * @description Checks if the input is invalid
-     * @param selectedProposals The selected proposals
-     * @param additionalParams The additional parameters
-     * @param policyId The ID of the policy
-     * @param contactId The ID of the contact
-     * @return Boolean The input is invalid
-     */
-    private static Boolean isInvalidInput(
-        List<Map<String, String>> selectedProposals,
-        List<Map<String, String>> additionalParams,
-        Id policyId,
-        Id contactId
-    ) {
-        return selectedProposals == null || selectedProposals.isEmpty() || policyId == null || contactId == null;
     }
 
     /**
@@ -510,16 +676,18 @@ public class RI_ProposalVisualForcePageHelper {
     }
 
     /**
-     * @description Fetches the Visualforce template
+     * @description Fetches the Visualforce template for the merged PDF.
+     *              Passes policyIds (comma-separated) so the VF page controller
+     *              can render one quote summary section per policy.
      * @param contactId The ID of the contact
-     * @param policyId The ID of the policy
-     * @param proposalIds The IDs of the proposals
+     * @param policyIds Comma-separated policy IDs
+     * @param proposalIds Comma-separated proposal IDs
      * @param selectedPageSections The selected page sections
-     * @return String The Visualforce template
+     * @return String The rendered HTML
      */
     private static String fetchVisualForceTemplate(
         String contactId,
-        String policyId,
+        String policyIds,
         String proposalIds,
         List<String> selectedPageSections
     ) {
@@ -529,7 +697,9 @@ public class RI_ProposalVisualForcePageHelper {
         try {
             PageReference vfPage = Page.Proposal_Page;
             vfPage.getParameters().put('contactId', contactId);
-            vfPage.getParameters().put('policyId', policyId);
+            vfPage.getParameters().put('policyIds', policyIds);
+            // Keep policyId for backward compat — use the first policy
+            vfPage.getParameters().put('policyId', policyIds.split(',')[0]);
             vfPage.getParameters().put('proposalIds', proposalIds);
             vfPage.getParameters().put('selectedPageSections', String.join(selectedPageSections, ','));
 

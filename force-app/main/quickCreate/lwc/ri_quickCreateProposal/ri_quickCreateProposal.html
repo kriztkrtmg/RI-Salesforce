@@ -206,6 +206,28 @@
                     ></c-ri_quick-create-quote>
                 </template>
             </c-popup-modal>
+
+            <!-- Proposal Preview Modal (shared with ri_quickProposal) -->
+            <c-ri_proposal-preview-modal
+                policies-and-proposals={previewPoliciesAndProposals}
+                contact-id={contactId}
+                onpreviewcomplete={handlePreviewComplete}
+                onpreviewclose={handlePreviewModalClose}
+                onloadingchange={handlePreviewLoadingChange}
+            ></c-ri_proposal-preview-modal>
+
+            <!-- Email Preview / Send Modal (shared with ri_quickProposal) -->
+            <c-ri_proposal-email-send-modal
+                policies-and-proposals={emailSendPoliciesAndProposals}
+                selected-proposals={selectedProposalRows}
+                selected-slides={_lastSelectedSlides}
+                policy-id={anchorPolicyId}
+                policy-name={anchorPolicyName}
+                account-id={anchorAccountId}
+                onsendsuccess={handleEmailSendSuccess}
+                onclose={handleEmailSendClose}
+                onloadingchange={handleEmailSendLoadingChange}
+            ></c-ri_proposal-email-send-modal>
         </div>
 
         <!-- Footer Buttons -->

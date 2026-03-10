@@ -96,4 +96,42 @@ public class RI_ProposalVisualForcePageHelper_TEST {
         Test.stopTest();
         System.assertEquals('+1 (123) 456-7890', formattedPhone, 'Phone number should be formatted correctly.');
     }
+
+    @isTest
+    static void testGenerateHtmlContentForProposalPages() {
+        Contact testContact = [SELECT Id FROM Contact LIMIT 1];
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        List<Proposed_Carrier__c> testProposals = [SELECT Id FROM Proposed_Carrier__c];
+
+        List<String> proposalIds = new List<String>();
+        for (Proposed_Carrier__c p : testProposals) {
+            proposalIds.add(p.Id);
+        }
+
+        // Single-policy map
+        Map<String, List<String>> policiesAndProposals = new Map<String, List<String>>();
+        policiesAndProposals.put(testPolicy.Id, proposalIds);
+
+        Test.startTest();
+        Map<String, String> result = RI_ProposalVisualForcePageHelper.generateHtmlContentForProposalPages(
+            policiesAndProposals,
+            testContact.Id
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Result should not be null.');
+        System.assert(result.containsKey('pageName'), 'Should contain mock test key.');
+    }
+
+    @isTest
+    static void testGenerateHtmlContentForProposalPagesNullInput() {
+        Test.startTest();
+        Map<String, String> result = RI_ProposalVisualForcePageHelper.generateHtmlContentForProposalPages(
+            null,
+            null
+        );
+        Test.stopTest();
+
+        System.assertEquals(null, result, 'Result should be null for null input.');
+    }
 }
