@@ -120,9 +120,16 @@ export default class RiOutreachInvite extends LightningElement {
                                 : status;
         const productType = (o.productType || '').trim();
         const productTypeBadges = productType ? productType.split(';').map((s) => s.trim()).filter(Boolean) : [];
-        const statusVariant = statusUpper === 'COMPLETED' ? 'completed' : pct > 1 ? 'inprogress' : 'default';
         const emailDates = Array.isArray(o.emailSentDates) ? o.emailSentDates : [];
         const firstEmailOpened = o.firstEmailOpened === true;
+        const statusVariant =
+            statusUpper === 'COMPLETED'
+                ? 'completed'
+                : statusUpper === 'SENT' && firstEmailOpened
+                    ? 'opened'
+                    : pct > 1
+                        ? 'inprogress'
+                        : 'default';
         const lastRemindedDate = emailDates.length >= 2 ? emailDates[emailDates.length - 1] : null;
         const currentStepLabel = (this.progress && this.progress.currentHeaderName && String(this.progress.currentHeaderName).trim())
             ? String(this.progress.currentHeaderName).trim()
