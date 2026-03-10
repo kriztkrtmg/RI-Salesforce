@@ -4,7 +4,7 @@
  * @group Policy Pipeline
  */
 import { LightningElement, api, track } from 'lwc';
-import { tagColors, statusColors, formatPolicyLabel } from 'c/ri_PolicyPipelineUtils';
+import { formatPolicyLabel } from 'c/ri_PolicyPipelineUtils';
 
 // localStorage key for persisting column widths
 const COLUMN_WIDTHS_STORAGE_KEY = 'ri_policyPipelineColumnWidths';
@@ -37,9 +37,6 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     @api totalCount = 0;
     @api pageSize = 25;
     @api pageNumber = 1;
-
-    @track selectedRows = new Set();
-    @track selectAll = false;
 
     @track policyIdForDrawer = null;
     @track showPolicyDrawer = false;
@@ -389,16 +386,16 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             return [];
         }
         return this.policies.map(policy => {
-            const tag = policy.tag || '';
+            // const tag = policy.tag || '';
             const status = policy.VRNA__Status__c || '';
-            const statusColor = statusColors[status] || { bg: '#d3d3d3', text: '#666666' };
+            // const statusColor = statusColors[status] || { bg: '#d3d3d3', text: '#666666' };
             
             // Format dates - CreatedDate needs formatting since it's DateTime
             const addedDate = policy.CreatedDate 
                 ? this.formatDateOnly(new Date(policy.CreatedDate))
                 : '';
             const effectiveDate = policy.VRNA__Effective_Date__c || '';
-            const expirationDate = policy.VRNA__Expiration_Date__c || '';
+            // const expirationDate = policy.VRNA__Expiration_Date__c || '';
             
             // Get producer and account manager names
             const primaryProducer = policy.VRNA__Primary_Producer__r?.Name || 
@@ -413,12 +410,6 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             const accountManagerLink = policy.VRNA__Account_Manager__c ? `/lightning/r/User/${policy.VRNA__Account_Manager__c}/view` : '';
             
             // Get next best actions
-            const nextActions = this.getNextBestActions(status);
-            const mainAction = nextActions[0] || { label: 'Actions', eventName: 'action' };
-            const dropDownActions = nextActions.slice(1);
-            
-            // Display "Recently Sold" for "New" status, otherwise use the status as-is
-            // const displayStatus = status === 'New' ? 'Recently Sold' : status;
             const displayStatus = status;
             // Format days in stage text
             const daysInStage = policy.daysInStage;
@@ -456,25 +447,18 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             return {
                 ...policy,
                 displayStatus: displayStatus,
-                statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}; padding: 4px 16px; border-radius: 28px; font-weight: 600; font-size: 12px; white-space: nowrap; height: 20px; display: flex; align-items: center; justify-content: center;`,
                 displayAccountName: policy.accountName || '',
                 accountLink: policy.accountLink || '',
                 displayPolicyName: formatPolicyLabel(policy.VRNA__Policy_Type__c, policy.VRNA__Expiration_Date__c) || policy.Name || '',
                 policyLink: policy.policyLink || '',
                 displayAddedDate: addedDate,
                 displayEffectiveDate: effectiveDate,
-                displayExpirationDate: expirationDate,
                 formattedPremium: this.formatCurrency(policy.VRNA__Target_Premium__c),
                 displaySource: policy.ReferralSource || '',
                 displayPrimaryProducer: primaryProducer,
                 displayAccountManager: accountManager,
                 producerLink: producerLink,
                 accountManagerLink: accountManagerLink,
-                displayActionLabel: mainAction.label,
-                actionEventName: mainAction.eventName,
-                hasDropDownActions: dropDownActions.length > 0,
-                dropDownActions: dropDownActions,
-                selected: this.selectedRows.has(policy.Id),
                 hasDaysInStage: hasDaysInStage,
                 daysText: daysText
             };
@@ -493,46 +477,6 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     toMidnight(date) {
         date.setHours(0, 0, 0, 0);
         return date;
-    }
-
-    getNextBestActions(status) {
-        const actionMap = {
-            'Pre-Qualification': [
-                { label: 'Explore Markets', eventName: 'exploremarkets' },
-                { label: 'Quote Assist', eventName: 'quoteassist' },
-                { label: 'Create Proposal', eventName: 'addquote' },
-                { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Send Portal Link', eventName: 'sendportallink' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
-            ],
-            'Quoting': [
-                { label: 'Quote Assist', eventName: 'quoteassist' },
-                { label: 'Create Proposal', eventName: 'addquote' },
-                { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Send Portal Link', eventName: 'sendportallink' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
-            ],
-            'Submission to Carrier(s)': [
-                { label: 'Quote Assist', eventName: 'quoteassist' },
-                { label: 'Create Proposal', eventName: 'addquote' },
-                { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Send Portal Link', eventName: 'sendportallink' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
-            ],
-            'Proposal': [
-                { label: 'Quote Assist', eventName: 'quoteassist' },
-                { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Send Portal Link', eventName: 'sendportallink' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
-            ],
-            'Pending': [
-                { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Send Portal Link', eventName: 'sendportallink' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
-            ]
-        };
-        
-        return actionMap[status] || [{ label: 'Send Portal Link', eventName: 'sendportallink' }];
     }
 
     formatCurrency(value) {
@@ -576,69 +520,6 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         return end > this.totalCount ? this.totalCount : end;
     }
 
-    get isAllSelected() {
-        return this.selectAll;
-    }
-
-    handleSelectAll(event) {
-        this.selectAll = event.target.checked;
-        this.selectedRows = new Set();
-        
-        if (this.selectAll) {
-            this.policies.forEach(policy => {
-                this.selectedRows.add(policy.Id);
-            });
-        }
-
-        this.dispatchSelectionEvent();
-    }
-
-    handleRowSelect(event) {
-        const policyId = event.currentTarget.dataset.id;
-        
-        if (event.target.checked) {
-            this.selectedRows.add(policyId);
-        } else {
-            this.selectedRows.delete(policyId);
-            this.selectAll = false;
-        }
-
-        this.dispatchSelectionEvent();
-    }
-
-    isRowSelected(policyId) {
-        return this.selectedRows.has(policyId);
-    }
-
-    dispatchSelectionEvent() {
-        const selectedPolicies = this.policies.filter(p => this.selectedRows.has(p.Id));
-        this.dispatchEvent(new CustomEvent('rowselection', {
-            detail: { 
-                selectedRows: selectedPolicies, 
-                selectedIds: Array.from(this.selectedRows),
-                dispatchedRows: selectedPolicies.map(p => ({
-                    Id: p.Id,
-                    Name: p.Name,
-                    tag: p.tag,
-                    VRNA__Expiration_Date__c: p.VRNA__Expiration_Date__c
-                }))
-            }
-        }));
-    }
-
-    handleActions(event) {
-        const policyId = event.currentTarget.dataset.id;
-        const policy = this.formattedPolicies.find(p => p.Id === policyId);
-        if (policy) {
-            this.dispatchEvent(new CustomEvent('actionclick', {
-                detail: { 
-                    policyId: policyId,
-                    eventName: policy.actionEventName
-                }
-            }));
-        }
-    }
-
     handleViewPolicy(event) {
         const policyId = event.currentTarget.dataset.id;
         this.policyIdForDrawer = policyId;
@@ -648,34 +529,6 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     handleCloseDrawer() {
         this.showPolicyDrawer = false;
         this.policyIdForDrawer = null;
-    }
-
-    handleMenuSelect(event) {
-        const policyId = event.currentTarget.dataset.id;
-        const selectedLabel = event.detail.value;
-        const policy = this.formattedPolicies.find(p => p.Id === policyId);
-        
-        if (policy && policy.dropDownActions) {
-            const selectedAction = policy.dropDownActions.find(action => action.label === selectedLabel);
-            if (selectedAction) {
-                this.dispatchEvent(new CustomEvent('actionclick', {
-                    detail: { 
-                        policyId: policyId,
-                        eventName: selectedAction.eventName
-                    }
-                }));
-            }
-        }
-    }
-
-    handleActivityClick(event) {
-        const policyId = event.detail.rowId;
-        this.dispatchEvent(new CustomEvent('actionclick', {
-            detail: { 
-                policyId: policyId,
-                eventName: 'communication'
-            }
-        }));
     }
 
     handlePreviousPage() {
@@ -696,18 +549,6 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         this.dispatchEvent(new CustomEvent('pagenavigate', {
             detail: { pageNumber: this.pageNumber }
         }));
-    }
-
-    @api
-    clearSelection() {
-        this.selectedRows = new Set();
-        this.selectAll = false;
-        this.dispatchSelectionEvent();
-    }
-
-    @api
-    resetSelection() {
-        this.clearSelection();
     }
 
     /**
@@ -821,14 +662,5 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
 
     get producerSortDirection() {
         return this.sortedBy === 'producer' ? this.sortDirection : 'NONE';
-    }
-
-    /**
-     * @description Public API to reset sort state
-     */
-    @api
-    resetSortState() {
-        this.sortedBy = '';
-        this.sortDirection = 'DESC';
     }
 }
