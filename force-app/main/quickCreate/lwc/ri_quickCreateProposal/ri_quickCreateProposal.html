@@ -4,7 +4,8 @@
         <!-- Full-page loading overlay — covers both content and footer -->
         <template lwc:if={isLoading}>
             <div class="loading-overlay">
-                <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                <p class="loading-text">{loadingMessage}</p>
             </div>
         </template>
 

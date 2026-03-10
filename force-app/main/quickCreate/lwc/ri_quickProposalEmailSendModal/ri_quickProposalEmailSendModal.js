@@ -331,7 +331,7 @@ export default class Ri_quickProposalEmailSendModal extends LightningElement {
             return;
         }
 
-        this._setLoading(true);
+        this._setLoading(true, 'Sending proposal...');
         try {
             if (!this.templateResponse) {
                 await this.generatePDF();
@@ -391,9 +391,9 @@ export default class Ri_quickProposalEmailSendModal extends LightningElement {
     // Helpers
     // ============================================================
 
-    _setLoading(value) {
+    _setLoading(value, message) {
         this.isLoading = value;
-        this.dispatchEvent(new CustomEvent('loadingchange', { detail: { isLoading: value } }));
+        this.dispatchEvent(new CustomEvent('loadingchange', { detail: { isLoading: value, message } }));
     }
 
     showToast(title, message, variant) {

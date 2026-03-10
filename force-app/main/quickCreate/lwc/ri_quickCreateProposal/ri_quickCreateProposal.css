@@ -126,10 +126,25 @@ button.footer-btn.footer-btn-primary:disabled {
     right: 0;
     bottom: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    background-color: rgba(255, 255, 255, 0.8);
+    gap: 1.5rem;
+    background: rgba(255, 255, 255, 0.95);
     z-index: 100;
+}
+
+.loading-overlay lightning-spinner {
+    position: relative;
+    height: 2rem;
+    width: 2rem;
+}
+
+.loading-text {
+    font-size: 0.9375rem;
+    color: #b0b0b0;
+    font-weight: 400;
+    margin: 0;
 }
 
 /* ============================================================

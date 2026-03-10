@@ -50,6 +50,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     
     @track policyCards = [];
     @track isLoading = false;
+    @track loadingMessage = 'Loading...';
     @track errorMessage = '';
     @track previewPoliciesAndProposals = null;
     @track emailSendPoliciesAndProposals = null;
@@ -172,7 +173,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     // ============================================================
     
     async initializePolicies() {
-        this.isLoading = true;
+        this._setLoading(true, 'Loading your policies and quotes...');
         this.errorMessage = '';
         
         try {
@@ -207,7 +208,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             console.error('Error initializing policies:', error);
             this.errorMessage = this.extractErrorMessage(error);
         } finally {
-            this.isLoading = false;
+            this._setLoading(false);
         }
     }
 
@@ -494,17 +495,17 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         const confirmed = window.confirm('Are you sure you want to delete this quote?');
         if (!confirmed) return;
         
-        this.isLoading = true;
-        
+        this._setLoading(true, 'Deleting quote...');
+
         try {
             await deleteProposal({ proposalId });
-            
+
             this.dispatchEvent(new ShowToastEvent({
                 title: 'Success',
                 message: 'Quote deleted successfully',
                 variant: 'success'
             }));
-            
+
             // Refresh the list
             await this.initializePolicies();
         } catch (error) {
@@ -515,7 +516,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 variant: 'error'
             }));
         } finally {
-            this.isLoading = false;
+            this._setLoading(false);
         }
     }
 
@@ -573,6 +574,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         if (this.showPreviewStep) {
             const previewModal = this.template.querySelector('c-ri_quick-proposal-preview-modal');
             this._lastSelectedSlides = previewModal ? previewModal.getSelectedSlides() : [];
+            this._setLoading(true, 'Creating proposal...');
             this.emailSendPoliciesAndProposals = this.getSelectedProposals();
             this.showPreviewStep = false;
             this.showEmailStep = true;
@@ -609,7 +611,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Handles loading state changes fired by ri_quickProposalPreviewModal.
      */
     handlePreviewLoadingChange(event) {
-        this.isLoading = event.detail.isLoading;
+        this._setLoading(event.detail.isLoading, 'Generating proposal preview...');
     }
 
     /**
@@ -671,13 +673,26 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Handles loading state changes from the email send component.
      */
     handleEmailSendLoadingChange(event) {
-        this.isLoading = event.detail.isLoading;
+        const message = event.detail.message || 'Creating proposal...';
+        this._setLoading(event.detail.isLoading, message);
     }
 
     // ============================================================
     // Helper Methods
     // ============================================================
-    
+
+    /**
+     * Sets the loading state with an optional contextual message.
+     */
+    _setLoading(value, message) {
+        this.isLoading = value;
+        if (value && message) {
+            this.loadingMessage = message;
+        } else if (!value) {
+            this.loadingMessage = 'Loading...';
+        }
+    }
+
     /**
      * Refreshes the policy cards UI
      */
