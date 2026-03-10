@@ -10,6 +10,10 @@ public with sharing class RI_OpportunityDetail {
     public String productType;
     public String productTypeDesc;
     public String effectiveDate;
+    /** External fact transaction identifier; used in response map factTransactionId -> opportunityId (policy Id). */
+    public String factTransactionId;
+    /** Salesforce Policy (Opportunity) Id; when present, update this policy; when blank, create new policy. */
+    public String opportunityId;
     public PriorPolicy priorPolicy;
     public RI_AutoOpportunity auto;
     public RI_HomeOpportunity home;

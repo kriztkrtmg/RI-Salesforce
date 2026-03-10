@@ -573,10 +573,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_EmailHandler</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_EngagementRelatedRiskFlaggingHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -997,6 +993,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_ProgressService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_PLDriverSelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1102,10 +1102,6 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_PolicyTestCarrierValidation</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_PolicyUpsertException</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -1233,10 +1229,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_QuoteCarrier</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_QuoteDriver</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1269,10 +1261,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_QuoteHomePolicyData</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_QuoteHomePriorLoss</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1282,10 +1270,6 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_QuoteInsured</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_QuotePolicyData</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -5721,6 +5705,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Driver__c.Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>ESign_Submission__c.Completed_Document_URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5757,16 +5746,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Audit_Status__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Event.Call_SID__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Event.Call_Success__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5812,11 +5791,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Event.Compliance_Audit__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Event.Conversation_ID__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -6007,11 +5981,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Sub_Type__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Event.Triggered_By_Email__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7191,6 +7160,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Property__c.Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Proposed_Carrier__c.Billing_Company__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8085,16 +8059,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>Task.Call_SID__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Task.Call_Success__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>true</editable>
         <field>Task.Called_Insured__c</field>
         <readable>true</readable>
@@ -8137,11 +8101,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.Compliance_Audit__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Task.Conversation_ID__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8332,11 +8291,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Sub_Type__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Task.Triggered_By_Email__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -13317,6 +13271,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Vehicle__c.Zip_Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Vehicle__c.Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

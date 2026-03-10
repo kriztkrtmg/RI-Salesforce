@@ -13,6 +13,7 @@ import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_R
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 // import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
 import getActionsForPolicy from '@salesforce/apex/RI_PolicyActionConfigController.getActionsForPolicy';
+import getOutreachesForPolicy from '@salesforce/apex/RI_OutreachFormService.getOutreachesForPolicy';
 import updateFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.updateFollowUp';
 // import hasQuoterushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
 // import hasChangeRecordTypePermission from '@salesforce/customPermission/RNG_Change_Record_Type';
@@ -187,6 +188,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isEsignModalOpen = false;
     isWaiverModalOpen = false;
     isMortgageEmailModalOpen = false;
+    isSendOutreachModalOpen = false;
 
     changeRequestRecordTypeIds = { pl: null, cl: null };
 
@@ -194,6 +196,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     dynamicPrimaryActions = [];
     dynamicSecondaryActions = [];
     moreActions = [];
+    _wiredOutreachesResult = null;
+    _outreachesForPolicy = [];
     actionsLoading = false;
     moreActionsLoading = false;
     moreActionsError = null;
@@ -236,6 +240,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             this.policyRecord = undefined;
             this.accountId = undefined;
         }
+    }
+
+    @wire(getOutreachesForPolicy, { policyId: '$recordId' })
+    wiredOutreaches(result) {
+        this._wiredOutreachesResult = result;
+        const { data } = result;
+        this._outreachesForPolicy = Array.isArray(data) ? data : [];
     }
 
     @wire(getRawPolicies, { accountId: '$accountId' })
@@ -1513,13 +1524,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     // -------------------- Prospective Button Handlers --------------------
     handleSendIntakeForm() {
-        if (this.accountId) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__webPage',
-                attributes: {
-                    url: `/lightning/action/quick/Account.Send_Outreach?objectApiName=Account&context=RECORD_DETAIL&recordId=${this.accountId}`
-                }
-            });
+        this.isSendOutreachModalOpen = true;
+    }
+
+    handleCloseSendOutreachModal() {
+        this.isSendOutreachModalOpen = false;
+        if (this._wiredOutreachesResult) {
+            refreshApex(this._wiredOutreachesResult);
         }
     }
 
@@ -2228,6 +2239,41 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     // ==================== DYNAMIC ACTION VISIBILITY GETTERS ====================
+
+    /**
+     * True when the policy has a latest outreach that is NOT in error (disable Send Intake Form only then).
+     * If the latest outreach has status Error/ERROR, keep the button enabled so the user can retry.
+     */
+    get shouldDisableSendIntakeForm() {
+        const list = this._outreachesForPolicy;
+        if (!Array.isArray(list) || list.length === 0) return false;
+        const latest = list[0];
+        const status = (latest.status || '').toUpperCase();
+        const isError = status === 'ERROR';
+        return isError ? false : true;
+    }
+
+    /**
+     * Primary actions with disabled state: Send Intake Form disabled when latest outreach exists and is not in error.
+     */
+    get primaryActionsWithDisabled() {
+        const actions = this.dynamicPrimaryActions || [];
+        return actions.map((a) => ({
+            ...a,
+            disabled: a.handlerMethod === 'handleSendIntakeForm' && this.shouldDisableSendIntakeForm
+        }));
+    }
+
+    /**
+     * Secondary actions with disabled state: Send Intake Form disabled when latest outreach exists and is not in error.
+     */
+    get secondaryActionsWithDisabled() {
+        const actions = this.dynamicSecondaryActions || [];
+        return actions.map((a) => ({
+            ...a,
+            disabled: a.handlerMethod === 'handleSendIntakeForm' && this.shouldDisableSendIntakeForm
+        }));
+    }
 
     /**
      * Getter to check if dynamic primary actions are available.
