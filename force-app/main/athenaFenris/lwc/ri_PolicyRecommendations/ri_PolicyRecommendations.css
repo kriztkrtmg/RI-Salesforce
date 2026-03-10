@@ -1,0 +1,391 @@
+/* Policy Recommendations - Archivo preferred, Neutral palette. */
+/* Container: Rectangle 19246 / Policies With Tags - white card, border, shadow */
+.container {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 0;
+	background: #ffffff;
+	border: 1px solid #e5e7eb;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+	border-radius: 8px;
+	border-left: 1px solid #e6e9f0;
+	font-family: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Header: Frame 626137 - icon + title */
+.header {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	padding: 16px 16px 12px;
+	gap: 6px;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+/* purple gradient box with icon (compass/star style) */
+.header-icon {
+	width: 24px;
+	height: 24px;
+	flex-shrink: 0;
+	aspect-ratio: 1 / 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.header-logo-svg {
+	width: 24px;
+	height: 24px;
+	display: block;
+}
+
+.title {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 700;
+	font-size: 16px;
+	line-height: 17px;
+	color: #000000;
+	margin: 0;
+	flex: 1;
+}
+
+/* Line 28 - divider */
+.divider {
+	width: 100%;
+	height: 0;
+	border-top: 1px solid #e6e9f0;
+	margin: 0;
+}
+
+/* Body area - padding and gap */
+.body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 0 16px 16px;
+	gap: 12px;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.loading {
+	position: relative;
+	padding: 24px;
+	width: 100%;
+	display: flex;
+	justify-content: center;
+}
+
+.error {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 12px;
+	background: #fddde3;
+	border-radius: 8px;
+	color: #b60554;
+	font-size: 12px;
+	font-weight: 400;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.error-icon {
+	flex-shrink: 0;
+}
+
+.empty {
+	padding: 16px 0;
+}
+
+.empty-title {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 500;
+	font-size: 14px;
+	line-height: 20px;
+	color: #111827;
+	margin: 0 0 4px;
+}
+
+.empty-subtitle {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 16px;
+	color: #6b7280;
+	margin: 0;
+}
+
+/* Current products - Archivo 400 12px #6B7280 */
+.current-products {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 16px;
+	color: #6b7280;
+	margin: 0;
+}
+
+/* Cards wrapper - gap 12px */
+.cards {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 12px;
+	width: 100%;
+}
+
+/* Recommendation Card - #FAFAFA, 8px radius, 12px padding */
+.card {
+	box-sizing: border-box;
+	background: #fafafa;
+	border: 1px solid #e6e9f0;
+	border-radius: 8px;
+	width: 100%;
+}
+
+.card-inner {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 12px;
+	gap: 8px;
+}
+
+/* Top row: icon + titles + badge */
+.card-row {
+	display: flex;
+	flex-direction: row;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+}
+
+.card-top {
+	align-items: center;
+}
+
+.card-left {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	flex: 1;
+	min-width: 0;
+}
+
+/* Policy Icon - 36px circle #F3F3F3, 24x24 outline icon #001642 */
+.policy-icon {
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+	align-items: center;
+	width: 36px;
+	height: 36px;
+	min-width: 36px;
+	background: #f3f3f3;
+	border-radius: 40px;
+}
+
+.policy-icon-svg {
+	--slds-c-icon-color-foreground: #001642;
+	--slds-c-icon-color-background: transparent;
+	width: 24px;
+	height: 24px;
+}
+
+.card-titles {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	gap: 0;
+}
+
+.product-name {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 600;
+	font-size: 14px;
+	line-height: 20px;
+	color: #232a40;
+}
+
+.timing {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 16px;
+	color: #6b7280;
+}
+
+/* Badge - #FDDDE3 bg, #B60554 text, 4px radius (⚡ Badge Error) */
+.badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 4px;
+	height: 17px;
+	background: #fddde3;
+	border-radius: 4px;
+	font-family: 'Archivo', -apple-system, sans-serif;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 17px;
+	color: #b60554;
+	text-transform: uppercase;
+	flex-shrink: 0;
+}
+
+.badge_critical {
+	background: #fddde3;
+	color: #b60554;
+}
+
+.badge_high {
+	background: #fddde3;
+	color: #b60554;
+}
+
+.badge_medium {
+	background: #e6e9f0;
+	color: #5a5f70;
+}
+
+.badge_low {
+	background: #fddde3;
+	color: #b60554;
+}
+
+/* Likelihood row + progress bar */
+.likelihood-wrap {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	width: 100%;
+}
+
+.likelihood-row {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+}
+
+.likelihood-label {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 16px;
+	color: #6b7280;
+}
+
+.likelihood-pct {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 700;
+	font-size: 12px;
+	line-height: 16px;
+	color: #6b7280;
+	text-align: right;
+}
+
+/* Progress bar - track 4px #E6E9F0, fill 4px #5F9FFE */
+.progress-track {
+	width: 100%;
+	height: 4px;
+	background: #e6e9f0;
+	border-radius: 2px;
+	overflow: hidden;
+}
+
+.progress-fill {
+	height: 100%;
+	min-width: 0;
+	background: #5f9ffe;
+	border-radius: 2px;
+	transition: width 0.2s ease;
+}
+
+/* Financial row - est. premium (bold #2E2E2E) + savings (#3BA755) */
+.financial-row {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	flex-wrap: wrap;
+}
+
+.premium {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 20px;
+	color: #2e2e2e;
+}
+
+.premium strong {
+	font-weight: 700;
+}
+
+.savings {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 600;
+	font-size: 12px;
+	line-height: 20px;
+	color: #3ba755;
+}
+
+/* View Details button - white, border, 8px radius, Space Gray text */
+.view-details {
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+	align-items: center;
+	padding: 4px 16px;
+	width: 100%;
+	height: 28px;
+	box-sizing: border-box;
+	background: #ffffff;
+	border: 1px solid #e6e9f0;
+	border-radius: 8px;
+	font-family: 'Archivo', sans-serif;
+	font-weight: 400;
+	font-size: 14px;
+	line-height: 20px;
+	text-align: center;
+	color: #5a5f70;
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s;
+}
+
+.view-details:hover {
+	background: #f5f7fc;
+	border-color: #d1d6e5;
+}
+
+.view-details:focus {
+	outline: none;
+	box-shadow: 0 0 0 2px #5f9ffe;
+}
+
+/* Expanded details (reason / talk track) */
+.details-expanded {
+	width: 100%;
+	padding-top: 8px;
+	border-top: 1px solid #e6e9f0;
+}
+
+.reason {
+	font-family: 'Archivo', sans-serif;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 16px;
+	color: #6b7280;
+	margin: 0;
+}

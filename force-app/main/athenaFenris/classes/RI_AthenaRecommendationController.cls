@@ -3,7 +3,7 @@
  *              Builds the request via RI_AthenaRecommendationRequestBuilder and calls RI_AthenaRecommendationService.
  * @group Athena
  * @author Sumee
- * @last modified on  : 03-09-2026
+ * @last modified on  : 03-10-2026
  * @last modified by  : Sumee
  */
 public with sharing class RI_AthenaRecommendationController {
@@ -15,11 +15,22 @@ public with sharing class RI_AthenaRecommendationController {
      * @return JSON string of the Athena API response (data.recommendations, etc.).
      * @throws AuraHandledException If there is an error getting recommendations.
      */
+    /** JSON shape for empty state so the widget shows no recommendations without error (AC: no error when no recommendations). */
+    private static final String EMPTY_RECOMMENDATIONS_JSON = '{"data":{"recommendations":[],"current_products":[]}}';
+
     @AuraEnabled(cacheable=false)
     public static String getRecommendations(Id accountId, Id policyId) {
         try {
             if (accountId == null) {
                 throw new AuraHandledException('Account Id is required.');
+            }
+
+            // If account has no mappable products (e.g. commercial-only), return empty state without calling API
+            List<String> currentProducts = RI_AthenaRecommendationRequestBuilder.getCurrentProductsForAccount(
+                accountId
+            );
+            if (currentProducts == null || currentProducts.isEmpty()) {
+                return EMPTY_RECOMMENDATIONS_JSON;
             }
 
             // Build the request payload for Athena
