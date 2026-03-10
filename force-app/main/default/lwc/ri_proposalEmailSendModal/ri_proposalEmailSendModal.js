@@ -39,8 +39,11 @@ export default class Ri_proposalEmailSendModal extends LightningElement {
 	/** Primary policy ID — used as whatId for email sending */
 	@api policyId;
 
-	/** Primary policy name — used for PDF template naming */
+	/** Primary policy name — used for PDF template naming fallback */
 	@api policyName;
+
+	/** Contact name — used as the PDF file name when available */
+	@api contactName;
 
 	/** Account ID — used for logging */
 	@api accountId;
@@ -263,7 +266,7 @@ export default class Ri_proposalEmailSendModal extends LightningElement {
 
 			// Step 2: Create PDF template via DocuSeal
 			const templateResult = await createTemplate({
-				templateName: this.policyName || "Proposal",
+				templateName: this.contactName || this.policyName || "Proposal",
 				htmlContent: this.proposalHtmlContent,
 				folderName: "Renegade Proposals",
 				additionalConfig: {
@@ -423,7 +426,7 @@ export default class Ri_proposalEmailSendModal extends LightningElement {
 			this.refs.logger?.log({ tasks: logs });
 
 			this.showModal = false;
-			this.dispatchEvent(new CustomEvent("sendsuccess"));
+			this.dispatchEvent(new CustomEvent("sendsuccess", { detail: { toEmail: this.toEmailAddress } }));
 		} catch (error) {
 			console.error("Error sending email:", error);
 			this.showToast("Error", error.body?.message || error.message || "Error sending proposal.", "error");

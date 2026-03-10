@@ -67,6 +67,12 @@ public class RI_ProposalVisualForcePageHelper {
     public List<PolicyQuoteSummary> policyQuoteSummaries { get; set; }
 
     /**
+     * @description One policy per unique eligible type for multi-type risk overview rendering.
+     *              Eligible types: Personal Auto, Homeowners, Personal Umbrella, Commercial (dept).
+     */
+    public List<VRNA__Policy__c> riskOverviewPolicies { get; set; }
+
+    /**
      * @description Wrapper class for per-policy quote summary data used in VF page rendering
      */
     public class PolicyQuoteSummary {
@@ -121,6 +127,9 @@ public class RI_ProposalVisualForcePageHelper {
 
             // Build per-policy quote summary data
             policyQuoteSummaries = buildPolicyQuoteSummaries(policyIdsList, proposalIds);
+
+            // Build unique-type list for risk overview
+            riskOverviewPolicies = buildRiskOverviewPolicies(policyIdsList);
         } catch (Exception e) {
             Logger.error('exception occurred during Visual force page initialization' + e);
             Logger.saveLog();
@@ -228,6 +237,43 @@ public class RI_ProposalVisualForcePageHelper {
         }
 
         return summaries;
+    }
+
+    /**
+     * @description Builds a de-duplicated list of policies for risk overview — one per unique
+     *              eligible type (Personal Auto, Homeowners, Personal Umbrella, Commercial).
+     * @param policyIdsList Ordered list of policy IDs
+     * @return List<VRNA__Policy__c> One representative policy per unique eligible type
+     */
+    private List<VRNA__Policy__c> buildRiskOverviewPolicies(List<String> policyIdsList) {
+        List<VRNA__Policy__c> result = new List<VRNA__Policy__c>();
+        if (policyIdsList == null || policyIdsList.isEmpty()) {
+            return result;
+        }
+
+        Set<String> eligibleTypes = new Set<String>{
+            'Personal Auto', 'Homeowners', 'Personal Umbrella'
+        };
+
+        List<VRNA__Policy__c> allPolicies = [
+            SELECT Id, VRNA__Policy_Type__c, VRNA__Department__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyIdsList
+        ];
+
+        Set<String> seenTypes = new Set<String>();
+        for (VRNA__Policy__c p : allPolicies) {
+            String pType = p.VRNA__Policy_Type__c;
+            if (pType != null && eligibleTypes.contains(pType) && !seenTypes.contains(pType)) {
+                seenTypes.add(pType);
+                result.add(p);
+            }
+            if (p.VRNA__Department__c == 'Commercial' && !seenTypes.contains('Commercial')) {
+                seenTypes.add('Commercial');
+                result.add(p);
+            }
+        }
+        return result;
     }
 
     /**
@@ -510,6 +556,37 @@ public class RI_ProposalVisualForcePageHelper {
                         Blob htmlBlob = vfPage.getContent();
                         // For single policy, keep original key for backward compatibility
                         String mapKey = isMultiPolicy ? 'quoteSummary_' + policyId : 'quoteSummary';
+                        htmlContentMap.put(mapKey, htmlBlob.toString());
+                    }
+                } else if (pageName == 'riskOverview') {
+                    // Generate one riskOverview slide per unique eligible policy type
+                    Set<String> eligibleTypes = new Set<String>{
+                        'Personal Auto', 'Homeowners', 'Personal Umbrella'
+                    };
+                    Map<String, String> typeToRepPolicyId = new Map<String, String>();
+                    List<VRNA__Policy__c> roPolicies = [
+                        SELECT Id, VRNA__Policy_Type__c, VRNA__Department__c
+                        FROM VRNA__Policy__c
+                        WHERE Id IN :policyIds
+                    ];
+                    for (VRNA__Policy__c p : roPolicies) {
+                        String pType = p.VRNA__Policy_Type__c;
+                        if (pType != null && eligibleTypes.contains(pType) && !typeToRepPolicyId.containsKey(pType)) {
+                            typeToRepPolicyId.put(pType, p.Id);
+                        }
+                        if (p.VRNA__Department__c == 'Commercial' && !typeToRepPolicyId.containsKey('Commercial')) {
+                            typeToRepPolicyId.put('Commercial', p.Id);
+                        }
+                    }
+                    Boolean isMultiType = typeToRepPolicyId.size() > 1;
+                    for (String typeName : typeToRepPolicyId.keySet()) {
+                        String repPolicyId = typeToRepPolicyId.get(typeName);
+                        PageReference vfPage = PROPOSAL_PAGES.get(pageName);
+                        vfPage.getParameters().put('contactId', contactId);
+                        vfPage.getParameters().put('policyId', repPolicyId);
+                        vfPage.getParameters().put('proposalIds', String.join(allProposalIds, ','));
+                        Blob htmlBlob = vfPage.getContent();
+                        String mapKey = isMultiType ? 'riskOverview_' + repPolicyId : 'riskOverview';
                         htmlContentMap.put(mapKey, htmlBlob.toString());
                     }
                 } else {

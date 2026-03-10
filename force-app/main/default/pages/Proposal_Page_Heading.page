@@ -401,7 +401,7 @@
               <img src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" alt="Renegade logo" width="40%" />
             </div>
             <div class="bottom-content-container">
-              <h1 class="doc-title"> {!JSENCODE(policy.VRNA__Policy_Type__c)} Insurance Proposal for {!JSENCODE(contact.Name)} </h1>
+              <h1 class="doc-title">Insurance Quote Proposal for {!JSENCODE(contact.Name)} </h1>
               <div class="presentation-details">
                 <div class="left">
                   <div class="presentation-title">Presented by</div>

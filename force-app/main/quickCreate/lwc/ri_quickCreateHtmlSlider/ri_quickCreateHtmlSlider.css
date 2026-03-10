@@ -1,0 +1,118 @@
+.slide-container {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    scrollbar-color: lightgray transparent;
+}
+
+.slide-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.slide-container::-webkit-scrollbar-thumb {
+    background-color: lightgray;
+    border-radius: 10px;
+}
+
+.slide-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Dynamic slide visibility */
+.slide-container[data-visible-slides='7'] {
+    --visible-slides: 7;
+}
+.slide-container[data-visible-slides='5'] {
+    --visible-slides: 5;
+}
+.slide-container[data-visible-slides='3'] {
+    --visible-slides: 3;
+}
+.slide-container[data-visible-slides='2'] {
+    --visible-slides: 2;
+}
+.slide-container[data-visible-slides='1'] {
+    --visible-slides: 1;
+}
+
+.slides-wrapper {
+    width: 100%;
+    user-select: none;
+    display: flex;
+    justify-content: flex-start;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+}
+
+.slides {
+    display: flex;
+    gap: 28px;
+    padding: 32px 16px;
+}
+
+.slide {
+    flex: 0 0 calc(100% / var(--visible-slides) - 10px);
+    transition: all 0.3s ease;
+    transform: scale(1);
+    border-radius: 8px;
+    border: 4px solid lightgray;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    cursor: pointer;
+}
+
+.slide.selected {
+    border: 5px solid #a6def9;
+    transform: scale(1.05);
+    background-color: rgba(0, 0, 255, 0.2);
+}
+
+.slide:hover {
+    transform: scale(1.1);
+    z-index: 10;
+    box-shadow: 0px 5px 15px #a6def9;
+}
+
+.slide.selected:hover {
+    transform: scale(1.1);
+    z-index: 10;
+    box-shadow: 0px 5px 15px #a6def9;
+}
+
+.slide-navigation,
+.slide-indicators {
+    display: none;
+}
+
+.preview-overlay {
+    position: fixed;
+    top: 0;
+    left: -86px;
+    width: 100vw;
+    height: 100vh;
+    background: rgb(211 211 211 / 89%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.preview-content {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    max-width: 90%;
+    max-height: 90%;
+    text-align: center;
+}
+
+.preview-image {
+    max-width: 100%;
+    max-height: 73vh;
+    border-radius: 6px;
+}

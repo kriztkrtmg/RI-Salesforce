@@ -1,0 +1,65 @@
+<template>
+    <c-ri-_-create-log lwc:ref="logger"></c-ri-_-create-log>
+
+    <div class="email-send-wrapper">
+        <!-- Left column: form fields -->
+        <div class="form-column">
+            <div class="form-field">
+                <label class="field-label">To <span class="required">*</span></label>
+                <div class="select-wrapper">
+                    <select
+                        class="field-select"
+                        name="selectedContactId"
+                        onchange={handleFieldChange}
+                    >
+                        <template for:each={contacts} for:item="contact">
+                            <option key={contact.value} value={contact.value} selected={contact.selected}>
+                                {contact.label}
+                            </option>
+                        </template>
+                    </select>
+                    <span class="select-arrow">&#9660;</span>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label class="field-label">Subject <span class="required">*</span></label>
+                <input
+                    type="text"
+                    class="field-input"
+                    name="subject"
+                    placeholder="Subject here"
+                    value={subject}
+                    onchange={handleFieldChange}
+                />
+            </div>
+
+            <div class="form-field">
+                <label class="field-label">Introduction</label>
+                <textarea
+                    class="field-textarea"
+                    name="introductoryComment"
+                    placeholder="Introduction here..."
+                    value={introductoryComment}
+                    onblur={handleFieldChange}
+                ></textarea>
+            </div>
+
+            <div class="form-field">
+                <label class="field-label">Recommendation Summary</label>
+                <textarea
+                    class="field-textarea"
+                    name="recommendationText"
+                    placeholder="Introduction here..."
+                    value={recommendationText}
+                    onblur={handleFieldChange}
+                ></textarea>
+            </div>
+        </div>
+
+        <!-- Right column: email preview -->
+        <div class="preview-column">
+            <div class="email-preview" lwc:dom="manual"></div>
+        </div>
+    </div>
+</template>

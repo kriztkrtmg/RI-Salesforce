@@ -8,6 +8,18 @@ const SLIDE_ORDER = new Map([
 const OPTIONAL_SLIDE = new Set(['riskOverview', 'appointedCarriers']);
 
 /**
+ * Returns true if a slide is optional (toggleable).
+ * Matches exact names and prefix patterns (e.g. "riskOverview_a0W...").
+ */
+function isOptionalSlide(imageId) {
+    if (OPTIONAL_SLIDE.has(imageId)) return true;
+    for (const name of OPTIONAL_SLIDE) {
+        if (imageId.startsWith(name + '_')) return true;
+    }
+    return false;
+}
+
+/**
  * Returns the sort order for a slide imageId.
  * Supports exact matches (e.g. "quoteSummary") and prefix matches
  * for multi-policy keys (e.g. "quoteSummary_a0W...").
@@ -197,8 +209,8 @@ export default class HtmlSlider extends LightningElement {
 
         const imageId = event.currentTarget.dataset.imageId;
 
-        if (!OPTIONAL_SLIDE.has(imageId)) {
-            return; 
+        if (!isOptionalSlide(imageId)) {
+            return;
         }
 
         if (this.selectedSlideMap.has(imageId)) {

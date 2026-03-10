@@ -61,7 +61,16 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     @track selectedPolicyForQuote = null;
     @track isEditMode = false;
     @track proposalToEdit = null;
-    
+
+    // Step state: Add Quotes → Preview → Email → Success
+    @track showPreviewStep = false;
+    @track showEmailStep = false;
+    @track showSuccessStep = false;
+
+    @track confettiParticles = [];
+    @track sentToContactName = '';
+    @track sentToEmail = '';
+
 
     // ============================================================
     // Lifecycle Hooks
@@ -145,7 +154,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     }
 
     /**
-     * Returns true if Continue button should be disabled (no proposals selected)
+     * Returns true if no proposals are selected (used internally).
      */
     get isContinueDisabled() {
         let hasSelection = false;
@@ -156,6 +165,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         });
         return !hasSelection;
     }
+
 
     // ============================================================
     // Initialization
@@ -538,18 +548,38 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     }
 
     /**
-     * Handles Back button - fires a custom event so the parent (ri_quickCreateAction) can handle navigation
+     * Handles Back button across all three steps.
+     * Email → Preview → Add Quotes → fires 'back' to parent.
      */
     handleBack() {
-        this.dispatchEvent(new CustomEvent('back'));
+        if (this.showEmailStep) {
+            this.showEmailStep = false;
+            this.emailSendPoliciesAndProposals = null;
+            this.showPreviewStep = true;
+        } else if (this.showPreviewStep) {
+            this.showPreviewStep = false;
+            this.previewPoliciesAndProposals = null;
+        } else {
+            this.dispatchEvent(new CustomEvent('back'));
+        }
     }
 
     /**
-     * Handles Continue button - opens proposal preview modal with selected proposals
+     * Handles Create Proposal button.
+     * - Add Quotes step: builds selection and advances to Preview step.
+     * - Preview step: collects selected slides and advances to Email step.
      */
-    handleContinue() {
-        const selectionData = {};
+    handleCreateProposal() {
+        if (this.showPreviewStep) {
+            const previewModal = this.template.querySelector('c-ri_quick-proposal-preview-modal');
+            this._lastSelectedSlides = previewModal ? previewModal.getSelectedSlides() : [];
+            this.emailSendPoliciesAndProposals = this.getSelectedProposals();
+            this.showPreviewStep = false;
+            this.showEmailStep = true;
+            return;
+        }
 
+        const selectionData = {};
         this._selectedProposals.forEach((proposalIds, policyId) => {
             if (proposalIds.size > 0) {
                 selectionData[policyId] = Array.from(proposalIds);
@@ -560,52 +590,85 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             return;
         }
 
-        // Trigger the preview modal by setting policiesAndProposals
         this.previewPoliciesAndProposals = selectionData;
+        this.showPreviewStep = true;
     }
 
     /**
-     * Handles the 'previewcomplete' event from ri_proposalPreviewModal.
-     * Receives selectedSlides and triggers the email/send modal.
+     * Delegates the send action to the inline email component.
+     * Triggered by the "Send Proposal" footer button on the Email step.
      */
-    handlePreviewComplete(event) {
-        this._lastSelectedSlides = event.detail.selectedSlides || [];
-        this.previewPoliciesAndProposals = null;
-        // Trigger the email/send modal
-        this.emailSendPoliciesAndProposals = this.getSelectedProposals();
+    handleSendProposal() {
+        const emailModal = this.template.querySelector('c-ri_quick-proposal-email-send-modal');
+        if (emailModal) {
+            emailModal.send();
+        }
     }
 
     /**
-     * Handles the 'previewclose' event from ri_proposalPreviewModal.
-     */
-    handlePreviewModalClose() {
-        this.previewPoliciesAndProposals = null;
-    }
-
-    /**
-     * Handles loading state changes from the preview modal.
+     * Handles loading state changes fired by ri_quickProposalPreviewModal.
      */
     handlePreviewLoadingChange(event) {
         this.isLoading = event.detail.isLoading;
     }
 
     /**
-     * Handles 'sendsuccess' event from ri_proposalEmailSendModal.
-     * Toast is already shown by the modal itself — no duplicate needed here.
+     * Handles 'sendsuccess' event from the email step.
+     * Advances to the confetti success page.
      */
-    handleEmailSendSuccess() {
+    handleEmailSendSuccess(event) {
+        this.sentToContactName = event.detail?.contactName || '';
+        this.sentToEmail = event.detail?.toEmail || '';
         this.emailSendPoliciesAndProposals = null;
+        this.showEmailStep = false;
+        this.previewPoliciesAndProposals = null;
+        this.showSuccessStep = true;
+        this._generateConfettiParticles();
     }
 
     /**
-     * Handles 'close' event from ri_proposalEmailSendModal.
+     * "Save and Exit" on success page — navigate to the anchor policy record.
      */
-    handleEmailSendClose() {
-        this.emailSendPoliciesAndProposals = null;
+    handleSuccessSaveAndExit() {
+        this.showSuccessStep = false;
+        this.confettiParticles = [];
+        if (this.anchorPolicyId) {
+            this[NavigationMixin.Navigate]({
+                type: 'standard__recordPage',
+                attributes: {
+                    recordId: this.anchorPolicyId,
+                    objectApiName: 'VRNA__Policy__c',
+                    actionName: 'view'
+                }
+            });
+        } else {
+            this[NavigationMixin.Navigate]({
+                type: 'standard__namedPage',
+                attributes: { pageName: 'home' }
+            });
+        }
+    }
+
+    _generateConfettiParticles() {
+        const colors = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff9a3c', '#c77dff', '#ff6bcd'];
+        const particles = [];
+        for (let i = 0; i < 90; i++) {
+            const left = Math.random() * 100;
+            const duration = (Math.random() * 3 + 3).toFixed(2);
+            const delay = (Math.random() * 5).toFixed(2);
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const size = (Math.random() * 8 + 6).toFixed(1);
+            const drift = ((Math.random() - 0.5) * 160).toFixed(1);
+            particles.push({
+                id: `cp-${i}`,
+                styleString: `left:${left.toFixed(1)}%;width:${size}px;height:${size}px;background-color:${color};animation-duration:${duration}s;animation-delay:${delay}s;--drift:${drift}px`
+            });
+        }
+        this.confettiParticles = particles;
     }
 
     /**
-     * Handles loading state changes from the email/send modal.
+     * Handles loading state changes from the email send component.
      */
     handleEmailSendLoadingChange(event) {
         this.isLoading = event.detail.isLoading;

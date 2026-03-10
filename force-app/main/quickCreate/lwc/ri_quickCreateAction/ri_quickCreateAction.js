@@ -7,8 +7,6 @@ import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.ge
  */
 const POLICY_TYPE_ICONS = {
     'Homeowners': 'custom:custom25',
-    'Home': 'custom:custom25',
-    'Auto': 'custom:custom32',
     'Personal Auto': 'custom:custom32',
     'Commercial Auto': 'custom:custom32',
     'Umbrella': 'standard:shield',
@@ -27,7 +25,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     // ============================================================
     
     // TODO: Replace with @api accountId once LWC is integrated on the page layout
-    @api accountId = '001Ou00000ViZOtIAN'; // Hardcoded for development
+    @api accountId = '001Ou00000fXT8UIAW'; // Hardcoded for development
     
     _showTitle = true;
     @api
@@ -330,10 +328,12 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     }
 
     /**
-     * Handles Back event from ri_quickCreateProposal — returns to action view
+     * Handles Back event from ri_quickCreateProposal — returns to action view.
+     * Hides the header since we're navigating back, not arriving fresh.
      */
     handleProposalBack() {
         this.showProposalView = false;
+        this._showTitle = false;
     }
 
     /**

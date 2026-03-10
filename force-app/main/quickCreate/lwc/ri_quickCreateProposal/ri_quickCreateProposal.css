@@ -8,6 +8,7 @@
    ============================================================ */
 
 .page-wrapper {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-height: 400px;
@@ -692,6 +693,337 @@ button.footer-btn.footer-btn-primary:disabled {
     .footer-btn-group {
         gap: 0.5rem;
     }
+}
+
+/* ============================================================
+   Preview Step (Confirm the screens to create proposal)
+   ============================================================ */
+
+.preview-tooltip {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.625rem;
+}
+
+.preview-tooltip-text {
+    font-size: 0.75rem;
+    color: #212a3f;
+    line-height: 1.4;
+}
+
+/* Fills remaining vertical space so the slider has room to render */
+.preview-content-area {
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* Email step content area — scrollable two-column layout */
+.email-content-area {
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* ============================================================
+   Success Step (Confetti Page)
+   ============================================================ */
+
+.success-step {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: linear-gradient(160deg, #f0f4ff 0%, #ffffff 60%, #f9fdf4 100%);
+}
+
+.confetti-particle {
+    position: absolute;
+    top: -20px;
+    border-radius: 3px;
+    animation: confettiFall linear infinite;
+    pointer-events: none;
+    opacity: 1;
+}
+
+.confetti-particle:nth-child(odd) {
+    border-radius: 50%;
+}
+
+.confetti-particle:nth-child(3n) {
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translateY(0) rotate(0deg) translateX(0);
+        opacity: 1;
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(110vh) rotate(720deg) translateX(var(--drift, 0px));
+        opacity: 0;
+    }
+}
+
+/* Success content — centered directly on the confetti background */
+.success-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+}
+
+/* Illustration area with doc cards */
+.illustration-area {
+    width: 600px;
+    max-width: 100%;
+    height: 300px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #F5F7FC 0%, #FFFFFF 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: successDrop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+@keyframes successDrop {
+    0% { transform: translateY(-20px) scale(0.9); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* Static confetti dots in illustration */
+.confetti-dot {
+    position: absolute;
+    border-radius: 2px;
+}
+
+.confetti-dot-1 {
+    width: 8px; height: 8px;
+    background: #6B5CE7;
+    top: 60px; left: 15%;
+    transform: rotate(45deg);
+}
+.confetti-dot-2 {
+    width: 12px; height: 4px;
+    background: #E84FA5;
+    top: 100px; left: 20%;
+    transform: rotate(-20deg);
+}
+.confetti-dot-3 {
+    width: 6px; height: 6px;
+    background: #6B5CE7;
+    top: 40px; left: 30%;
+    transform: rotate(15deg);
+}
+.confetti-dot-4 {
+    width: 10px; height: 4px;
+    background: #E84FA5;
+    top: 130px; left: 12%;
+    transform: rotate(60deg);
+}
+.confetti-dot-5 {
+    width: 8px; height: 8px;
+    background: #6B5CE7;
+    top: 50px; right: 18%;
+    transform: rotate(-30deg);
+}
+.confetti-dot-6 {
+    width: 12px; height: 4px;
+    background: #E84FA5;
+    top: 110px; right: 15%;
+    transform: rotate(25deg);
+}
+.confetti-dot-7 {
+    width: 6px; height: 6px;
+    background: #6B5CE7;
+    top: 80px; right: 25%;
+    transform: rotate(-60deg);
+}
+.confetti-dot-8 {
+    width: 10px; height: 4px;
+    background: #E84FA5;
+    top: 140px; right: 22%;
+    transform: rotate(45deg);
+}
+
+/* Document Stack */
+.doc-stack {
+    position: relative;
+    width: 164px;
+    height: 224px;
+}
+
+.doc-card {
+    position: absolute;
+    width: 141px;
+    height: 193px;
+    background: #FFFFFF;
+    border: 1.2px solid #D1D6E5;
+    border-radius: 12px;
+    padding: 19px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+}
+
+.doc-left {
+    top: 16px;
+    left: -30px;
+    transform: rotate(-15deg);
+    z-index: 1;
+}
+
+.doc-center {
+    top: 0;
+    left: 12px;
+    z-index: 3;
+    width: 164px;
+    height: 224px;
+    border-width: 1.4px;
+    border-radius: 14px;
+    padding: 22px 18px;
+}
+
+.doc-right {
+    top: 16px;
+    right: -30px;
+    transform: rotate(15deg);
+    z-index: 2;
+}
+
+/* Document Bars (placeholder content) */
+.doc-bar {
+    background: #E6E9F0;
+    border-radius: 24px;
+    flex-shrink: 0;
+}
+
+.bar-title {
+    width: 61px;
+    height: 25px;
+}
+
+.doc-center .bar-title {
+    width: 71px;
+    height: 29px;
+}
+
+.bar-subtitle {
+    width: 78px;
+    height: 15px;
+}
+
+.doc-center .bar-subtitle {
+    width: 91px;
+    height: 17px;
+}
+
+.doc-row {
+    display: flex;
+    gap: 10px;
+}
+
+.bar-cell {
+    width: 29px;
+    height: 15px;
+}
+
+.doc-center .bar-cell {
+    width: 34px;
+    height: 17px;
+}
+
+.bar-long {
+    width: 79px;
+    height: 14px;
+}
+
+.doc-center .bar-long {
+    width: 92px;
+    height: 16px;
+}
+
+.bar-full {
+    width: 107px;
+    height: 15px;
+}
+
+.doc-center .bar-full {
+    width: 124px;
+    height: 17px;
+}
+
+/* Check Badge */
+.doc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.check-badge {
+    width: 28px;
+    height: 28px;
+    background: #4AA46E;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.check-icon {
+    --slds-c-icon-color-foreground-default: #FFFFFF;
+}
+
+.success-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #181818;
+    margin: 0;
+    animation: fadeUp 0.4s ease 0.2s both;
+}
+
+.success-message {
+    font-size: 0.9375rem;
+    color: #54698d;
+    margin: 0;
+    animation: fadeUp 0.4s ease 0.3s both;
+}
+
+@keyframes fadeUp {
+    0% { transform: translateY(10px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+/* Inline Save and Exit button on success step */
+.success-save-btn {
+    margin-top: 1.25rem;
+    padding: 0.75rem 3rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #232A40;
+    background-color: #eef0f5;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    animation: fadeUp 0.4s ease 0.4s both;
+}
+
+.success-save-btn:hover {
+    background-color: #e0e3ec;
 }
 
 /* ============================================================

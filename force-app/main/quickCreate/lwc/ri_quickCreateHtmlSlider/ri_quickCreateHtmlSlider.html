@@ -1,0 +1,31 @@
+<template>
+    <div class="slide-container">
+        <div class="slides-wrapper">
+            <div class="slides">
+                <template for:each={slides} for:item="slide">
+                    <div
+                        key={slide.id}
+                        class={slide.slideClassValue}
+                        data-image-id={slide.imageId}
+                        onclick={handleSlideClick}
+                        onmousedown={handleLongPressStart}
+                        onmouseup={handleLongPressEnd}
+                        onmouseleave={handleLongPressEnd}
+                        ontouchstart={handleLongPressStart}
+                        ontouchend={handleLongPressEnd}
+                    >
+                        <div class="html-preview" lwc:dom="manual" data-slide-id={slide.id}></div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <template if:true={isPreviewVisible}>
+        <div class="preview-overlay" onclick={closePreview}>
+            <div class="preview-content">
+                <img src={previewImage} alt="Slide Preview" class="preview-image" />
+            </div>
+        </div>
+    </template>
+</template>
