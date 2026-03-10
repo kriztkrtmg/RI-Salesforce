@@ -1,0 +1,116 @@
+<template>
+    <!-- Intake Form Activity modal (layout matches Send Intake Form modal) -->
+    <template lwc:if={isActivityModalOpen}>
+        <section class="activity-modal-overlay" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="activity-modal-title" onclick={handleActivityOverlayClick}>
+            <div class="activity-modal-container" onclick={handleActivityModalClick}>
+                <div class="activity-modal-content">
+                    <div class="activity-modal-close-row">
+                        <button type="button" class="activity-modal-close-btn" onclick={closeActivityModal} aria-label="Close">
+                            <lightning-icon icon-name="utility:close" alternative-text="Close" size="x-small"></lightning-icon>
+                        </button>
+                    </div>
+                    <div class="activity-modal-card">
+                        <header class="activity-modal-header">
+                            <h2 id="activity-modal-title" class="activity-modal-title">Intake Form Activity</h2>
+                        </header>
+                        <div class="activity-modal-body">
+                            <div class="activity-timeline">
+                                <template for:each={activityTimelineItems} for:item="item">
+                                    <div key={item.key} class="activity-timeline-item">
+                                        <div class="activity-timeline-marker">
+                                            <span class={item.iconVariantClass} title={item.title}>
+                                                <lightning-icon icon-name={item.iconName} size="x-small" class="activity-icon-inner"></lightning-icon>
+                                            </span>
+                                            <template lwc:if={item.hasBar}>
+                                                <div class="activity-timeline-bar"></div>
+                                            </template>
+                                        </div>
+                                        <div class="activity-timeline-details">
+                                            <div class="activity-timeline-row">
+                                                <span class="activity-title">{item.title}</span>
+                                                <span class="activity-timestamp">{item.timestamp}</span>
+                                            </div>
+                                            <div class="activity-description">{item.description}</div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <footer class="activity-modal-footer">
+                            <div class="activity-modal-footer-actions">
+                                <button type="button" class="activity-modal-btn activity-modal-btn-primary" onclick={handleActivityModalDone}>Done</button>
+                            </div>
+                        </footer>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- Only render when there is at least one outreach -->
+    <template lwc:if={hasOutreaches}>
+        <template for:each={outreachCards} for:item="card">
+            <div key={card.id} class="send-intake">
+                <div class="send-intake-frame">
+                    <!-- Header: Intake Form + status badge + product type badges -->
+                    <div class="send-intake-header-row">
+                        <div class="send-intake-title-wrap">
+                            <h3 class="send-intake-title">Intake Form</h3>
+                            <span class="send-intake-badge send-intake-badge-status" data-status={card.status} data-status-variant={card.statusVariant}>{card.statusLabel}</span>
+                        </div>
+                        <div class="send-intake-badges">
+                            <template for:each={card.productTypeBadges} for:item="badge">
+                                <span key={badge} class="send-intake-badge send-intake-badge-light">{badge}</span>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Status indicators: Sent on, Not Opened Yet, Last Reminded -->
+                    <div class="send-intake-status-row">
+                        <div class="send-intake-status-item">
+                            <lightning-icon icon-name="utility:send" size="x-small" class="send-intake-status-icon"></lightning-icon>
+                            <span class="send-intake-status-text">Sent on {card.sentDateLabel}</span>
+                        </div>
+                        <div class="send-intake-status-item">
+                            <lightning-icon icon-name="utility:preview" size="x-small" class="send-intake-status-icon"></lightning-icon>
+                            <span class="send-intake-status-text">{card.openedLabel}</span>
+                        </div>
+                        <div class="send-intake-status-item">
+                            <lightning-icon icon-name="utility:clock" size="x-small" class="send-intake-status-icon"></lightning-icon>
+                            <span class="send-intake-status-text">Last Reminded: {card.lastRemindedLabel}</span>
+                        </div>
+                        <template lwc:if={card.outreachUrl}>
+                            <button type="button" class="send-intake-copy-icon" onclick={handleCopyLink} data-url={card.outreachUrl} title="Copy link" aria-label="Copy link">
+                                <lightning-icon icon-name="utility:copy" size="x-small" class="send-intake-copy-icon-svg"></lightning-icon>
+                            </button>
+                        </template>
+                    </div>
+
+                    <!-- Progress: current step + % + bar -->
+                    <div class="send-intake-progress-wrap">
+                        <div class="send-intake-progress-labels">
+                            <span class="send-intake-progress-step">{card.progressStepDisplay}</span>
+                            <span class="send-intake-progress-pct">{card.percentageComplete}% Complete</span>
+                        </div>
+                        <div class="send-intake-progress-bar-track">
+                            <div class="send-intake-progress-bar-fill" style={card.progressBarStyle} data-variant={card.statusVariant}></div>
+                        </div>
+                    </div>
+
+                    <!-- Actions: View All Activity, Fill Intake Form, Send Reminder -->
+                    <div class="send-intake-actions-row">
+                        <a href="#" class="send-intake-link" onclick={handleViewAllActivity}>View All Activity</a>
+                        <div class="send-intake-actions">
+                            <!-- <button type="button" class="send-intake-btn-outline" onclick={handleFillIntakeForm} data-url={card.outreachUrl}>
+                                Fill Intake Form
+                            </button> -->
+                            <button type="button" class="send-intake-btn-brand" onclick={handleSendReminder} disabled={card.sendReminderDisabled}>
+                                Send Reminder
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </template>
+</template>

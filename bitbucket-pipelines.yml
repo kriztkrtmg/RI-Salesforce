@@ -294,8 +294,9 @@ definitions:
                   chmod 600 server.key
                   # JWT Authentication to Production Environment
                   sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
-                  # Deploy changes in Prod org
-                  sf project deploy start --target-org PROD ${DEPLOY[@]} -l "$TEST_LEVEL" $TESTS_FLAG -w 180
+                  # Validate deployment in Prod org (no actual deploy).
+                  # Returns a deploy job ID that can be used for a later quick deploy.
+                  sf project deploy validate --target-org PROD ${DEPLOY[@]} -l "$TEST_LEVEL" $TESTS_FLAG -w 180
 
 pipelines:
     pull-requests:

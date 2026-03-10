@@ -5236,6 +5236,25 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_OutreachInvite</componentName>
+                <identifier>c_ri_OutreachInvite</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pre-Qualification</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Quoting</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_StageContinuityPath</componentName>
                 <identifier>c_ri_StageContinuityPath2</identifier>
             </componentInstance>
