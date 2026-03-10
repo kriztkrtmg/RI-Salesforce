@@ -53,6 +53,12 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     _selectedQuotingPolicyId = null;
     _selectedProposalPolicyIds = new Set();
     _selectedSubmissionPolicyId = null;
+    _rawPolicyRecordsMap = new Map(); // Map<policyId, raw SObject record>
+
+    // Market Access Modal State
+    @track isMarketAccessModalOpen = false;
+    @track marketAccessPolicyId = null;
+    @track marketAccessActionRow = null;
 
     // View switching
     @track showProposalView = false;
@@ -154,14 +160,12 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
             return dateA - dateB;
         });
 
+        // Store raw records for market access modal
+        sortedPolicies.forEach(policy => this._rawPolicyRecordsMap.set(policy.Id, policy));
+
         this.policies = sortedPolicies.map((policy, index) => {
             const policyType = policy.VRNA__Policy_Type__c || '';
-            const packageType = policy.VRNA__Package_Type__c;
-            let displayName = policyType;
-            
-            if (packageType && packageType !== 'MonoLine') {
-                displayName = `${packageType} - ${policyType}`;
-            }
+            const displayName = policyType;
 
             // Build address line from Risk_Address__Street__s if available
             const addressLine = policy.Risk_Address__Street__s || '';
@@ -308,13 +312,24 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     // ============================================================
     
     /**
-     * Handles Start Quoting button click
+     * Opens the Market Access modal for the selected quoting policy
      */
     handleStartQuoting() {
         if (this._selectedQuotingPolicyId) {
-            console.log('Start Quoting for policy:', this._selectedQuotingPolicyId);
-            // TODO: Navigate to Salesforce Rater or quoting flow
+            const policyRecord = this._rawPolicyRecordsMap.get(this._selectedQuotingPolicyId);
+            this.marketAccessPolicyId = this._selectedQuotingPolicyId;
+            this.marketAccessActionRow = policyRecord || {};
+            this.isMarketAccessModalOpen = true;
         }
+    }
+
+    /**
+     * Closes the Market Access modal
+     */
+    handleCloseMarketAccessModal() {
+        this.isMarketAccessModalOpen = false;
+        this.marketAccessPolicyId = null;
+        this.marketAccessActionRow = null;
     }
 
     /**

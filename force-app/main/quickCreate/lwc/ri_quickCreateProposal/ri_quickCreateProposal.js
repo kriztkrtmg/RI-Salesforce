@@ -32,6 +32,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     _policies = [];
     _expandedPolicies = new Set();
     _selectedProposals = new Map(); // Map<policyId, Set<proposalId>>
+    _policyRecordsMap = new Map(); // Map<policyId, raw SObject record>
     
     @api
     get policies() {
@@ -62,6 +63,11 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     @track selectedPolicyForQuote = null;
     @track isEditMode = false;
     @track proposalToEdit = null;
+
+    // Market Access Modal State
+    @track isMarketAccessModalOpen = false;
+    @track marketAccessPolicyId = null;
+    @track marketAccessActionRow = null;
 
     // Step state: Add Quotes → Preview → Email → Success
     @track showPreviewStep = false;
@@ -188,9 +194,12 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 getProposalsForPolicies({ policyIds })
             ]);
             
-            // Expand all policies by default
-            policyRecords.forEach(policy => this._expandedPolicies.add(policy.Id));
-            
+            // Expand all policies and store raw records
+            policyRecords.forEach(policy => {
+                this._expandedPolicies.add(policy.Id);
+                this._policyRecordsMap.set(policy.Id, policy);
+            });
+
             // Use policyRecords order (sorted by CreatedDate ASC - oldest first)
             // The first policy (oldest) will be the Anchor
             this.policyCards = policyRecords.map((policy, index) => {
@@ -392,12 +401,24 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     }
 
     /**
-     * Placeholder for Start Quoting button
+     * Opens the Market Access modal for the selected policy
      */
     handleStartQuoting(event) {
         const policyId = event.currentTarget.dataset.policyId;
-        console.log('Start Quoting clicked for policy:', policyId);
-        // Placeholder - implement navigation to Salesforce Rater
+        const policyRecord = this._policyRecordsMap.get(policyId);
+
+        this.marketAccessPolicyId = policyId;
+        this.marketAccessActionRow = policyRecord || {};
+        this.isMarketAccessModalOpen = true;
+    }
+
+    /**
+     * Closes the Market Access modal
+     */
+    handleCloseMarketAccessModal() {
+        this.isMarketAccessModalOpen = false;
+        this.marketAccessPolicyId = null;
+        this.marketAccessActionRow = null;
     }
 
     /**

@@ -24,6 +24,8 @@ public with sharing class RI_QuickCreateProposalController {
                     VRNA__Effective_Date__c,
                     VRNA__Account__c,
                     VRNA__Account__r.Name,
+                    VRNA__Department__c,
+                    VRNA__Policy_Issuing_State_picklist__c,
                     CreatedDate
                 FROM VRNA__Policy__c
                 WHERE Id IN :policyIds
