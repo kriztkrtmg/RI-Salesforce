@@ -293,6 +293,33 @@
     gap: 8px;
 }
 
+/* Verify Detail button - brand style, visible when outreach status is Completed (submitted) */
+.send-intake-btn-verify {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    gap: 8px;
+    width: 124px;
+    height: 32px;
+    background: #232a40;
+    border: none;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.send-intake-btn-verify:hover {
+    background: #1a2030;
+}
+
 /* Outline button */
 .send-intake-btn-outline {
     box-sizing: border-box;

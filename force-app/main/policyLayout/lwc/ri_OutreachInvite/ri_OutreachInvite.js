@@ -9,8 +9,9 @@ import getProgressByOpportunityId from '@salesforce/apex/RI_ProgressService.getP
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import PRECIS_SUMMARY_LINK_FIELD from '@salesforce/schema/VRNA__Policy__c.Precis_Summary_Link__c';
 
-const POLICY_FIELDS = [ACCOUNT_FIELD, POLICY_TYPE_FIELD, DEPARTMENT_FIELD];
+const POLICY_FIELDS = [ACCOUNT_FIELD, POLICY_TYPE_FIELD, DEPARTMENT_FIELD, PRECIS_SUMMARY_LINK_FIELD];
 
 export default class RiOutreachInvite extends LightningElement {
     @api recordId;
@@ -26,6 +27,7 @@ export default class RiOutreachInvite extends LightningElement {
     reminderToastVariant = 'success';
     reminderToastTitle = '';
     reminderToastMessage = '';
+    precisSummaryLink = '';
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
@@ -33,6 +35,7 @@ export default class RiOutreachInvite extends LightningElement {
             this.accountId = getFieldValue(data, ACCOUNT_FIELD);
             this.policyType = getFieldValue(data, POLICY_TYPE_FIELD);
             this.department = getFieldValue(data, DEPARTMENT_FIELD);
+            this.precisSummaryLink = getFieldValue(data, PRECIS_SUMMARY_LINK_FIELD) || '';
         } else if (error) {
             console.error('Error fetching policy:', error);
         }
@@ -127,6 +130,7 @@ export default class RiOutreachInvite extends LightningElement {
         const progressStepDisplay = statusUpper === 'COMPLETED'
             ? 'Next Step: Verify Detail'
             : (currentStepLabel ? `Current step: ${currentStepLabel}` : 'Current step: ');
+        const precisLink = (this.precisSummaryLink || '').trim();
         return [{
             id: o.id,
             status,
@@ -141,7 +145,9 @@ export default class RiOutreachInvite extends LightningElement {
             progressStepDisplay,
             percentageComplete: pct,
             progressBarStyle,
-            outreachUrl: o.outreachUrl || ''
+            outreachUrl: o.outreachUrl || '',
+            showVerifyDetail: statusUpper === 'COMPLETED' && precisLink.length > 0,
+            showSendReminder: statusUpper !== 'COMPLETED'
         }];
     }
 
@@ -305,5 +311,11 @@ export default class RiOutreachInvite extends LightningElement {
 
     handleCloseReminderToast() {
         this.showReminderToast = false;
+    }
+
+    handleVerifyDetail() {
+        if ((this.precisSummaryLink || '').trim()) {
+            window.open(this.precisSummaryLink.trim(), '_blank');
+        }
     }
 }
