@@ -324,7 +324,7 @@
                                             onclick={handleAddQuote}
                                         >
                                             <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
-                                            <span>Add Quote</span>
+                                            <span>Add Another Quote</span>
                                         </button>
                                     </div>
                                 </template>
@@ -367,32 +367,34 @@
         </template>
         <template lwc:else>
             <div class="page-footer">
-                <button class="footer-btn footer-btn-secondary" onclick={handleSaveAndExit}>
-                    Save and Exit
-                </button>
-                <div class="footer-btn-group">
-                    <button class="footer-btn footer-btn-outline" onclick={handleBack}>
-                        Back
+                <div class="footer-inner">
+                    <button class="footer-btn footer-btn-secondary" onclick={handleSaveAndExit}>
+                        Save and Exit
                     </button>
-                    <template lwc:if={showEmailStep}>
-                        <button class="footer-btn footer-btn-primary" onclick={handleSendProposal}>
-                            Send Proposal
+                    <div class="footer-btn-group">
+                        <button class="footer-btn footer-btn-outline" onclick={handleBack}>
+                            Back
                         </button>
-                    </template>
-                    <template lwc:elseif={showPreviewStep}>
-                        <button class="footer-btn footer-btn-primary" onclick={handleCreateProposal}>
-                            Create Proposal
-                        </button>
-                    </template>
-                    <template lwc:else>
-                        <button
-                            class="footer-btn footer-btn-primary"
-                            onclick={handleCreateProposal}
-                            disabled={isContinueDisabled}
-                        >
-                            Continue
-                        </button>
-                    </template>
+                        <template lwc:if={showEmailStep}>
+                            <button class="footer-btn footer-btn-primary" onclick={handleSendProposal}>
+                                Send Proposal
+                            </button>
+                        </template>
+                        <template lwc:elseif={showPreviewStep}>
+                            <button class="footer-btn footer-btn-primary" onclick={handleCreateProposal}>
+                                Create Proposal
+                            </button>
+                        </template>
+                        <template lwc:else>
+                            <button
+                                class="footer-btn footer-btn-primary"
+                                onclick={handleCreateProposal}
+                                disabled={isContinueDisabled}
+                            >
+                                Continue
+                            </button>
+                        </template>
+                    </div>
                 </div>
             </div>
         </template>
