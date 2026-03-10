@@ -336,7 +336,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
             }
             if (accountId != null) {
                 account = RI_AccountHelper.getAccountByAccountId(accountId);
-                account.Has_Inbound_Lead_Submitted__c = false;
+                account.Has_Inbound_Lead_Submitted__c = true;
                 if (String.isNotBlank(leadDetailsLink)) {
                     account.Summary_Download_Link__c = leadDetailsLink;
                 }
