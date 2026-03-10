@@ -129,8 +129,10 @@ public with sharing class RI_OutreachFormService {
         newOutreach.FlowType__c = 'OUTREACH';
         newOutreach.Status__c = 'Created';
 
-        // Set owner to primary producer if available
-        if (policy.VRNA__Primary_Producer__c != null) {
+        // Set owner to primary producer only when current user is the producer (avoids insert failure when
+        // a non-owner/non-producer user creates the outreach, since assigning to another user can be restricted).
+        Id currentUserId = UserInfo.getUserId();
+        if (policy.VRNA__Primary_Producer__c != null && policy.VRNA__Primary_Producer__c == currentUserId) {
             newOutreach.OwnerId = policy.VRNA__Primary_Producer__c;
         }
 
