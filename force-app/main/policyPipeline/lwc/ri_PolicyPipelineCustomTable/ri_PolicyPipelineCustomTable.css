@@ -32,11 +32,32 @@
     overflow: hidden;
 }
 
-/* Scrollable Table Body Container */
+/* Horizontal Scroll Container - wraps both header and body for synchronized scrolling */
+.table-scroll-container {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Table Content - sets minimum width based on total column widths.
+   width: 100% ensures it fills the container; min-width from JS allows overflow when columns are wider. */
+.table-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    min-width: 100%;
+}
+
+/* Scrollable Table Body Container - only vertical scroll */
 .table-body-container {
     width: 100%;
     overflow-y: auto;
-    overflow-x: auto;
+    overflow-x: hidden;
     flex: 1;
     min-height: 0;
     max-height: 550px; /* Show exactly 10 rows (10 * 67px = 670px) */
@@ -57,9 +78,8 @@
     border-bottom: 1px solid #E6E9F0;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
-    position: sticky;
-    top: 0;
     z-index: 10;
+    flex-shrink: 0;
 }
 
 /* Header Cells */
@@ -75,48 +95,67 @@
     border: 1px solid #E6E9F0;
     margin: 0px -1px;
     flex-shrink: 0;
+    position: relative;
 }
 
 .header-cell.checkbox-cell {
-    flex: 1.5 1 250px;
-    min-width: 220px;
     order: 0;
 }
 
 .header-cell.status-cell {
-    flex: 1 1 150px;
-    min-width: 130px;
     order: 1;
 }
 
 .header-cell.added-date-source-cell {
-    flex: 1.2 1 180px;
-    min-width: 160px;
     order: 2;
 }
 
 .header-cell.premium-cell {
-    flex: 1 1 140px;
-    min-width: 120px;
     order: 3;
 }
 
 .header-cell.effective-date-cell {
-    flex: 1 1 130px;
-    min-width: 110px;
     order: 4;
 }
 
 .header-cell.producer-cell {
-    flex: 1.2 1 180px;
-    min-width: 160px;
     order: 5;
 }
 
 .header-cell.actions-cell {
-    flex: 1 1 150px;
-    min-width: 130px;
     order: 6;
+}
+
+/* Resize Handle */
+.resize-handle {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 20;
+    background: transparent;
+    transition: background-color 0.15s ease;
+}
+
+.resize-handle:hover {
+    background-color: rgba(2, 42, 192, 0.3);
+}
+
+.resize-handle:active {
+    background-color: rgba(2, 42, 192, 0.5);
+}
+
+/* Resizing state */
+.custom-table-container.resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.custom-table-container.resizing * {
+    cursor: col-resize;
+    user-select: none;
 }
 
 .header-label {
@@ -127,6 +166,73 @@
     line-height: 16px;
     color: #191919;
     white-space: nowrap;
+}
+
+/* Sortable Header Styles */
+.header-cell.sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s ease;
+}
+
+.header-cell.sortable:hover {
+    background-color: #E6E9F0;
+}
+
+.header-cell.sortable:active {
+    background-color: #D9DCE6;
+}
+
+/* Sort Icon Container */
+.sort-icon-container {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+    gap: 1px;
+    flex-shrink: 0;
+}
+
+/* Sort Arrows */
+.sort-arrow {
+    width: 8px;
+    height: 5px;
+    color: #A0A4B0;
+    transition: color 0.2s ease;
+}
+
+/* Inactive state - both arrows gray */
+.sort-icon-container[data-direction="NONE"] .sort-arrow {
+    color: #A0A4B0;
+}
+
+/* ASC - up arrow active (dark), down arrow inactive (gray) */
+.sort-icon-container[data-direction="ASC"] .sort-arrow-up {
+    color: #191919;
+}
+
+.sort-icon-container[data-direction="ASC"] .sort-arrow-down {
+    color: #D0D3DB;
+}
+
+/* DESC - down arrow active (dark), up arrow inactive (gray) */
+.sort-icon-container[data-direction="DESC"] .sort-arrow-down {
+    color: #191919;
+}
+
+.sort-icon-container[data-direction="DESC"] .sort-arrow-up {
+    color: #D0D3DB;
+}
+
+/* Hover state for sortable headers */
+.header-cell.sortable:hover .sort-arrow {
+    color: #5A5F70;
+}
+
+.header-cell.sortable:hover .sort-icon-container[data-direction="ASC"] .sort-arrow-up,
+.header-cell.sortable:hover .sort-icon-container[data-direction="DESC"] .sort-arrow-down {
+    color: #191919;
 }
 
 /* Custom Checkbox */
@@ -168,8 +274,6 @@
 }
 
 .data-cell.checkbox-cell {
-    flex: 1.5 1 250px;
-    min-width: 220px;
     flex-direction: row;
     order: 0;
     align-self: stretch;
@@ -177,8 +281,6 @@
 }
 
 .data-cell.status-cell {
-    flex: 1 1 150px;
-    min-width: 130px;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -189,8 +291,6 @@
 }
 
 .data-cell.added-date-source-cell {
-    flex: 1.2 1 180px;
-    min-width: 160px;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -201,22 +301,16 @@
 }
 
 .data-cell.premium-cell {
-    flex: 1 1 140px;
-    min-width: 120px;
     order: 3;
     align-self: stretch;
 }
 
 .data-cell.effective-date-cell {
-    flex: 1 1 130px;
-    min-width: 110px;
     order: 4;
     align-self: stretch;
 }
 
 .data-cell.producer-cell {
-    flex: 1.2 1 180px;
-    min-width: 160px;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -227,8 +321,6 @@
 }
 
 .data-cell.actions-cell {
-    flex: 1 1 150px;
-    min-width: 130px;
     flex-direction: row;
     padding: 5px 10px;
     gap: 8px;
@@ -349,7 +441,7 @@
     color: #B91C1C !important;
 }
 
-.status-days span[data-status="Recently Sold"] {
+.status-days span[data-status="New"] {
     color: #0A5E0E !important;
 }
 
@@ -404,10 +496,10 @@
 }
 
 /* Recently Sold (New) - matches Written (Sold) from renewal */
-.stage-badge[data-status="Recently Sold"] {
+.stage-badge[data-status="New"] {
     background: #D4FAD4 !important;
 }
-.stage-label[data-status="Recently Sold"] {
+.stage-label[data-status="New"] {
     color: #0A5E0E !important;
 }
 

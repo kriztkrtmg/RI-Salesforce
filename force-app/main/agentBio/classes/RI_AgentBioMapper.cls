@@ -14,15 +14,18 @@ public with sharing class RI_AgentBioMapper {
         RI_AgentBioController.AgentBioRequest req = new RI_AgentBioController.AgentBioRequest();
         req.firstName = account.VRNA__First_Name__c;
         req.lastName = account.VRNA__Last_Name__c;
-        req.city = account.Residence_Address__City__s;
-        req.state = account.Residence_Address__StateCode__s;
-        req.experienceYears = toIntegerOrNull(account.Years_In_Industry__c);
-        req.specializations = parseMultiSelect(account.VRNA__Target_LOBs__c);
-        req.licensedStates = parseLicensedStates(
-            account.Residence_Address__StateCode__s,
-            account.License_outside_your_resident_state__c
-        );
-        req.agencyName = account.Agency__c;
+
+        // req.city = account.Residence_Address__City__s;
+        // req.state = account.Residence_Address__StateCode__s;
+        // req.agencyName = account.Agency__c;
+        // req.experienceYears = toIntegerOrNull(account.Years_In_Industry__c);
+        // req.specializations = parseMultiSelect(account.Allowed_LOBs__c);
+        // req.licensedStates = parseLicensedStates(
+        //     account.VRNA__License_States__c,
+        //     account.License_outside_your_resident_state__c
+        // );
+
+        req.licensedStates = new List<String>{ account.VRNA__License_State__c };
         req.certifications = parseLongTextList(account.Certifications__c);
         req.communityInvolvement = account.Community_Involvement__c;
         req.approach = account.Approach__c;
@@ -35,26 +38,26 @@ public with sharing class RI_AgentBioMapper {
         return req;
     }
 
-    private static Integer toIntegerOrNull(Decimal d) {
-        return d == null ? null : d.intValue();
-    }
+    // private static Integer toIntegerOrNull(Decimal d) {
+    //     return d == null ? null : d.intValue();
+    // }
 
     private static String nullIfBlank(String s) {
         return String.isBlank(s) ? null : s;
     }
 
-    private static List<String> parseMultiSelect(String value) {
-        return splitAndTrim(value, ';');
-    }
+    // private static List<String> parseMultiSelect(String value) {
+    //     return splitAndTrim(value, ';');
+    // }
 
-    private static List<String> parseLicensedStates(String state, String value) {
-        if (String.isBlank(value) || isNa(value)) {
-            return null;
-        }
-        List<String> states = splitAndTrim(value, '[,;]');
-        states.add(state);
-        return states;
-    }
+    // private static List<String> parseLicensedStates(String state, String value) {
+    //     if (String.isBlank(value) || isNa(value)) {
+    //         return null;
+    //     }
+    //     List<String> states = splitAndTrim(value, '[,;]');
+    //     states.add(state);
+    //     return states;
+    // }
 
     private static Boolean isNa(String value) {
         return 'NA'.equalsIgnoreCase(value) || 'N/A'.equalsIgnoreCase(value);

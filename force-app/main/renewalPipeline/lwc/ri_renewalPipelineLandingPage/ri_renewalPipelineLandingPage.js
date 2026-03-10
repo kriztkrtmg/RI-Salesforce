@@ -358,14 +358,22 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		// Clear persisted filters
 		this.clearPersistedFilters();
 
-		// Reset table sort state
-        const tableComponent = this.template.querySelector('c-ri-_renewal-pipeline-table');
-        if (tableComponent) {
-            tableComponent.resetSortState();
-        }
+		// Reset table sort state and column widths
+		const tableComponent = this.template.querySelector('c-ri-_custom-renewal-table');
+		if (tableComponent) {
+			tableComponent.resetSortState();
+			tableComponent.resetColumnWidths();
+		}
 		
 		this.pageNumber = 1;
 		await this.init();
+	}
+
+	handleResetColumnWidths() {
+		const tableComponent = this.template.querySelector('c-ri-_custom-renewal-table');
+		if (tableComponent) {
+			tableComponent.resetColumnWidths();
+		}
 	}
 
 	/**
@@ -723,10 +731,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 			// Renewal Status: Check if superseded policy exists AND is not a CCV
 			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-			const hasValidSupersededPolicy = !!(policy?.VRNA__Superseded_By__c) && !isCCV;
-			const displayStatus = hasValidSupersededPolicy 
+			const hasSupersededId = !!(policy?.VRNA__Superseded_By__c);
+			const hasValidSupersededPolicy = hasSupersededId && !isCCV;
+			const displayStatus = hasValidSupersededPolicy
 				? policy?.VRNA__Superseded_By__r?.VRNA__Status__c
-				: 'No Renewal Shell';
+				: (hasSupersededId && isCCV ? 'CCV Renewal Shell' : 'No Renewal Shell');
 			
 			// Date: Superseding Effective Date (VRNA__Superseded_By__r.VRNA__Effective_Date__c) with "Effective In" logic
 			const effectiveDate = hasValidSupersededPolicy 
@@ -904,13 +913,18 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 	/**
 	 * @description Persists current filters to Platform Cache, localStorage
+	 * Sort state is excluded from persistence so the default sort is always
+	 * applied on fresh page loads.
 	 */
 	async persistFilters() {
 		try {
 			const userId = getCurrentUserId();
 			
+			// Strip sort-related keys — sort state should not survive across sessions
+			const { sortBy, sortDirection, sortFields, ...filtersToCache } = this.filters;
+			
 			// Use cross-browser persistence (Platform Cache + localStorage)
-			await this.cacheUtils.persistFiltersCrossBrowser(this.filters, userId);
+			await this.cacheUtils.persistFiltersCrossBrowser(filtersToCache, userId);
 		} catch (error) {
 			console.error('Error persisting filters:', error);
 		}

@@ -24,6 +24,7 @@ public with sharing class RI_AgentBioSelector {
                 VRNA__Last_Name__c,
                 Residence_Address__City__s,
                 Residence_Address__StateCode__s,
+                VRNA__License_State__c,
                 Years_In_Industry__c,
                 VRNA__Target_LOBs__c,
                 License_outside_your_resident_state__c,

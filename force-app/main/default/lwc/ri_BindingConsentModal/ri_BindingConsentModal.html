@@ -13,37 +13,28 @@
             <!-- Modal Body -->
             <div class="modal-body">
                 <p class="consent-message">
-                    To proceed to Written/Sold, please confirm the following:
+                    To proceed with submission, please confirm the following:
                 </p>
 
                 <!-- Consent Statements -->
-                <div class="consent-statements">
-                    <ul class="statement-list">
-                        <template for:each={consentStatements} for:item="statement">
-                            <li key={statement} class="statement-item">
-                                <lightning-icon 
-                                    icon-name="utility:check" 
-                                    size="x-small" 
-                                    class="check-icon">
-                                </lightning-icon>
-                                <span>{statement}</span>
-                            </li>
-                        </template>
-                    </ul>
-                </div>
+                <ol class="statement-list">
+                    <li>Billing has been completed.</li>
+                    <li>Minimum Earned Premium (25%) requirement has been met.</li>
+                    <li>
+                        All required documents (invoice, proof of payment, and
+                        finance agreement if applicable) have been uploaded and verified.
+                    </li>
+                </ol>
 
                 <!-- Consent Checkbox -->
                 <div class="consent-checkbox">
                     <lightning-input
                         type="checkbox"
-                        label="I Agree"
+                        label="I agree to (1), (2), and (3) above"
                         checked={consentProvided}
                         onchange={handleConsentChange}
                         required>
                     </lightning-input>
-                    <p class="help-text">
-                        You must confirm binding consent before setting status to Written (Sold).
-                    </p>
                 </div>
             </div>
 

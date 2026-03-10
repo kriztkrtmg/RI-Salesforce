@@ -4,7 +4,7 @@
   @group Renewal Pipeline
 -->
 <template>
-    <div class="custom-table-container">
+    <div class={tableContainerClass}>
         <!-- Loading Spinner -->
         <template if:true={loading}>
             <div class="loading-container">
@@ -16,30 +16,109 @@
         <template if:false={loading}>
             <template if:true={hasPolicies}>
                 <div class="table-wrapper">
+                    <div class="table-scroll-container">
+                        <div class="table-content" style={tableContentStyle}>
                     <!-- Table Header -->
                     <div class="table-header-row">
-                        <div class="header-cell checkbox-cell">
+                        <div class={policyTypeHeaderClass} style={policyTypeColumnStyle} data-column="policyType" onclick={handleSort}>
                             <span class="header-label">Policy / Account Name</span>
+                            <template lwc:if={showPolicyTypeSortIcon}>
+                                <span class="sort-icon-container" data-direction={policyTypeSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="policyType" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell policy-number-cell">
+                        <div class={policyNumberHeaderClass} style={policyNumberColumnStyle} data-column="policyNumber" onclick={handleSort}>
                             <span class="header-label">Policy Number / Carrier</span>
+                            <template lwc:if={showPolicyNumberSortIcon}>
+                                <span class="sort-icon-container" data-direction={policyNumberSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="policyNumber" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell stage-cell">
+                        <div class={stageHeaderClass} style={stageColumnStyle} data-column="stage" onclick={handleSort}>
                             <span class="header-label">Stage</span>
+                            <template lwc:if={showStageSortIcon}>
+                                <span class="sort-icon-container" data-direction={stageSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="stage" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell premium-cell">
+                        <div class={premiumHeaderClass} style={renewalPremiumColumnStyle} data-column="renewalPremium" onclick={handleSort}>
                             <span class="header-label">Renewal Premium</span>
+                            <template lwc:if={showPremiumSortIcon}>
+                                <span class="sort-icon-container" data-direction={premiumSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="renewalPremium" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell followup-cell">
+                        <div class={followUpHeaderClass} style={followUpColumnStyle} data-column="followUpDate" onclick={handleSort}>
                             <span class="header-label">Follow-up Date / Reason</span>
+                            <template lwc:if={showFollowUpSortIcon}>
+                                <span class="sort-icon-container" data-direction={followUpSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="followUp" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell producer-cell">
+                        <div class={producerHeaderClass} style={producerColumnStyle} data-column="producer" onclick={handleSort}>
                             <span class="header-label">Producer / AM</span>
+                            <template lwc:if={showProducerSortIcon}>
+                                <span class="sort-icon-container" data-direction={producerSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="producer" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell payment-mode-cell">
+                        <div class={payModeHeaderClass} style={payModeColumnStyle} data-column="payMode" onclick={handleSort}>
                             <span class="header-label">Pay Mode</span>
+                            <template lwc:if={showPayModeSortIcon}>
+                                <span class="sort-icon-container" data-direction={payModeSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="payMode" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell actions-cell">
+                        <div class="header-cell actions-cell" style={actionsColumnStyle}>
                             <span class="header-label">Quick Actions</span>
                         </div>
                     </div>
@@ -50,7 +129,7 @@
                         <template for:each={formattedPolicies} for:item="policy">
                             <div class="table-data-row" key={policy.Id}>
                             <!-- Policy Type + Account Name -->
-                            <div class="data-cell checkbox-cell">
+                            <div class="data-cell checkbox-cell" style={policyTypeColumnStyle}>
                                 <div class="account-info">
                                     <div class="account-name" title={policy.displayPolicyType}>
                                         <template if:true={policy.policyLink}>
@@ -72,7 +151,7 @@
                             </div>
 
                             <!-- Policy Number + Carrier -->
-                            <div class="data-cell policy-number-cell">
+                            <div class="data-cell policy-number-cell" style={policyNumberColumnStyle}>
                                 <div class="policy-info">
                                     <div class="policy-number-row">
                                         <div class="policy-number-content">
@@ -99,7 +178,7 @@
                             </div>
 
                             <!-- Stage Badge -->
-                            <div class="data-cell stage-cell">
+                            <div class="data-cell stage-cell" style={stageColumnStyle}>
                                 <div class="stage-wrapper">
                                     <div class="stage-badge" data-status={policy.displayStatus} title={policy.displayStatus}>
                                         <span class="stage-label" data-status={policy.displayStatus} title={policy.displayStatus}>{policy.displayStatus}</span>
@@ -109,7 +188,7 @@
                             </div>
 
                             <!-- Renewal Premium -->
-                            <div class="data-cell premium-cell">
+                            <div class="data-cell premium-cell" style={renewalPremiumColumnStyle}>
                                 <span class="premium-amount" title={policy.formattedPremium}>{policy.formattedPremium}</span>
                                 <template if:true={policy.showPremiumIncrease}>
                                     <div class={policy.trendingIconClass} title={policy.premiumIncreaseTooltip}>
@@ -129,7 +208,7 @@
                             </div>
 
                             <!-- Follow-up Date/Reason -->
-                            <div class="data-cell followup-cell">
+                            <div class="data-cell followup-cell" style={followUpColumnStyle}>
                                 <div class="followup-info">
                                     <div class="followup-date" title={policy.displayFollowUpDate}>{policy.displayFollowUpDate}</div>
                                     <div class="followup-reason" title={policy.displayFollowUpReason}>{policy.displayFollowUpReason}</div>
@@ -137,7 +216,7 @@
                             </div>
 
                             <!-- Producer/AM -->
-                            <div class="data-cell producer-cell">
+                            <div class="data-cell producer-cell" style={producerColumnStyle}>
                                 <div class="producer-info">
                                     <div class="producer-name" title={policy.displayPrimaryProducer}>
                                         <template if:true={policy.producerLink}>
@@ -159,12 +238,13 @@
                             </div>
 
                             <!-- Payment Mode -->
-                            <div class="data-cell payment-mode-cell">
+                            <div class="data-cell payment-mode-cell" style={payModeColumnStyle}>
                                 <span class="payment-mode" title={policy.payMode}>{policy.payMode}</span>
                             </div>
                             <!-- Actions/Renew Button -->
-                            <div class="data-cell actions-cell">
-                                <template if:true={policy.hasSupersededPolicy}>
+                            <div class="data-cell actions-cell" style={actionsColumnStyle}>
+                                <!-- Case 1: Superseded policy exists - show Actions to open drawer (drawer detects access) -->
+                                <template lwc:if={policy.hasSupersededId}>
                                     <button 
                                         class="actions-button"
                                         data-id={policy.Id}
@@ -175,15 +255,13 @@
                                         <span>Actions</span>
                                     </button>
                                 </template>
-                                <template if:false={policy.hasSupersededPolicy}>
-                                    <button
+                                <!-- Case 2: No superseded policy at all - show Renew button -->
+                                <template lwc:else>
+                                    <button 
                                         class="renew-button"
                                         data-id={policy.Id}
                                         onclick={handleRenew}>
-                                        <svg class="renew-icon" width="12" height="12" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M48.5 26C48.5 38.4264 38.4264 48.5 26 48.5C13.5736 48.5 3.5 38.4264 3.5 26C3.5 13.5736 13.5736 3.5 26 3.5C32.3513 3.5 38.0228 6.26331 41.8 10.7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-                                            <path d="M42 3V11H34" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                                        </svg>
+                                        <lightning-icon icon-name="utility:refresh" size="x-small" class="renew-icon"></lightning-icon>
                                         <span>Renew</span>
                                     </button>
                                 </template>
@@ -191,6 +269,8 @@
                         </div>
                     </template>
                 </div>
+                        </div>
+                    </div>
 
                     <!-- Pagination -->
                     <div class="pagination-container">
@@ -231,7 +311,7 @@
 
     <!-- Policy Drawer -->
     <c-ri-_superseded-policy-drawer 
-        policy-id={supersededPolicyId}
+        policy-id={drawerPolicyId}
         onclose={handleCloseDrawer}>
     </c-ri-_superseded-policy-drawer>
 </template>

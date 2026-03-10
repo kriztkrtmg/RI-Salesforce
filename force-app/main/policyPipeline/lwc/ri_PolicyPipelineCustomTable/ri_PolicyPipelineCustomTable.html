@@ -4,7 +4,7 @@
   @group Policy Pipeline
 -->
 <template>
-    <div class="custom-table-container">
+    <div class={tableContainerClass}>
         <!-- Loading Spinner -->
         <template if:true={loading}>
             <div class="loading-container">
@@ -16,35 +16,97 @@
         <template if:false={loading}>
             <template if:true={hasPolicies}>
                 <div class="table-wrapper">
-                    <!-- Table Header -->
-                    <div class="table-header-row">
-                        <!-- OLD CODE - Keep for future use -->
-                        
-                        <div class="header-cell checkbox-cell">
-                            <!-- <input 
-                                type="checkbox" 
-                                class="custom-checkbox"
-                                checked={isAllSelected}
-                                onchange={handleSelectAll} /> -->
+                    <!-- Horizontal Scroll Container - wraps both header and body -->
+                    <div class="table-scroll-container">
+                        <div class="table-content" style={tableContentStyle}>
+                            <!-- Table Header -->
+                            <div class="table-header-row">
+                        <div class={policyNameHeaderClass} style={policyNameColumnStyle} data-column="policyName" onclick={handleSort}>
                             <span class="header-label">Policy / Account Name</span>
+                            <template lwc:if={showPolicyNameSortIcon}>
+                                <span class="sort-icon-container" data-direction={policyNameSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="policyName" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
                        
-                        <div class="header-cell status-cell">
+                        <div class={statusHeaderClass} style={statusColumnStyle} data-column="status" onclick={handleSort}>
                             <span class="header-label">Status</span>
+                            <template lwc:if={showStatusSortIcon}>
+                                <span class="sort-icon-container" data-direction={statusSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="status" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell added-date-source-cell">
+                        <div class={addedDateHeaderClass} style={addedDateColumnStyle} data-column="addedDate" onclick={handleSort}>
                             <span class="header-label">Added Date / Source</span>
+                            <template lwc:if={showAddedDateSortIcon}>
+                                <span class="sort-icon-container" data-direction={addedDateSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="addedDate" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell premium-cell">
+                        <div class={premiumHeaderClass} style={targetPremiumColumnStyle} data-column="targetPremium" onclick={handleSort}>
                             <span class="header-label">Target Premium</span>
+                            <template lwc:if={showPremiumSortIcon}>
+                                <span class="sort-icon-container" data-direction={premiumSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="targetPremium" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell effective-date-cell">
+                        <div class={effectiveDateHeaderClass} style={effectiveDateColumnStyle} data-column="effectiveDate" onclick={handleSort}>
                             <span class="header-label">Effective Date</span>
+                            <template lwc:if={showEffectiveDateSortIcon}>
+                                <span class="sort-icon-container" data-direction={effectiveDateSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="effectiveDate" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell producer-cell">
+                        <div class={producerHeaderClass} style={producerColumnStyle} data-column="producer" onclick={handleSort}>
                             <span class="header-label">Producer / AM</span>
+                            <template lwc:if={showProducerSortIcon}>
+                                <span class="sort-icon-container" data-direction={producerSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="producer" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class="header-cell actions-cell">
+                        <div class="header-cell actions-cell" style={actionsColumnStyle}>
                             <span class="header-label">Quick Actions</span>
                         </div>
                     </div>
@@ -55,7 +117,7 @@
                         <template for:each={formattedPolicies} for:item="policy">
                             <div class="table-data-row" key={policy.Id}>
                             <!-- Checkbox + Policy/Account Name -->
-                            <div class="data-cell checkbox-cell">
+                            <div class="data-cell checkbox-cell" style={policyNameColumnStyle}>
                                 <!-- <input 
                                     type="checkbox" 
                                     class="custom-checkbox"
@@ -69,7 +131,7 @@
                             </div>
 
                             <!-- Status Badge -->
-                            <div class="data-cell status-cell">
+                            <div class="data-cell status-cell" style={statusColumnStyle}>
                                 <div class="stage-wrapper">
                                     <div class="stage-badge" data-status={policy.displayStatus} title={policy.displayStatus}>
                                         <span class="stage-label" data-status={policy.displayStatus} title={policy.displayStatus}>{policy.displayStatus}</span>
@@ -83,7 +145,7 @@
                             </div>
 
                             <!-- Added Date / Source (Combined) -->
-                            <div class="data-cell added-date-source-cell">
+                            <div class="data-cell added-date-source-cell" style={addedDateColumnStyle}>
                                 <div class="date-source-info">
                                     <div class="date-text">{policy.displayAddedDate}</div>
                                     <div class="source-text">{policy.displaySource}</div>
@@ -91,17 +153,17 @@
                             </div>
 
                             <!-- Target Premium -->
-                            <div class="data-cell premium-cell">
+                            <div class="data-cell premium-cell" style={targetPremiumColumnStyle}>
                                 <span class="premium-amount">{policy.formattedPremium}</span>
                             </div>
 
                             <!-- Effective Date -->
-                            <div class="data-cell effective-date-cell">
+                            <div class="data-cell effective-date-cell" style={effectiveDateColumnStyle}>
                                 <span class="date-text">{policy.displayEffectiveDate}</span>
                             </div>
 
                             <!-- Producer/AM (Combined) -->
-                            <div class="data-cell producer-cell">
+                            <div class="data-cell producer-cell" style={producerColumnStyle}>
                                 <div class="producer-info">
                                     <div class="producer-name" title={policy.displayPrimaryProducer}>
                                         <template if:true={policy.producerLink}>
@@ -123,7 +185,7 @@
                             </div>
 
                             <!-- Quick Actions -->
-                            <div class="data-cell actions-cell">
+                            <div class="data-cell actions-cell" style={actionsColumnStyle}>
                                 <button 
                                     class="actions-button"
                                     data-id={policy.Id}
@@ -166,7 +228,9 @@
                             </div>
                         </div>
                     </template>
-                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- Pagination -->
                     <div class="pagination-container">

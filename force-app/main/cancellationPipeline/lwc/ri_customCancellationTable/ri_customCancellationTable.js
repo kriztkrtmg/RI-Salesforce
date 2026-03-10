@@ -5,6 +5,32 @@
  */
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+// localStorage key for persisting column widths
+const COLUMN_WIDTHS_STORAGE_KEY = 'ri_cancellationPipelineColumnWidths';
+
+const DEFAULT_COLUMN_WIDTHS = {
+    policyType: 200,
+    policyNumber: 180,
+    noticeReceivedDate: 150,
+    status: 150,
+    cancellationDate: 190,
+    cancelledPremium: 160,
+    producer: 160,
+    remarketStatus: 150,
+    actions: 130
+};
+
+const MIN_COLUMN_WIDTHS = {
+    policyType: 180,
+    policyNumber: 170,
+    noticeReceivedDate: 130,
+    status: 130,
+    cancellationDate: 190,
+    cancelledPremium: 160,
+    producer: 140,
+    remarketStatus: 130,
+    actions: 120
+};
 
 export default class Ri_customCancellationTable extends LightningElement {
     @api policies = [];
@@ -16,17 +42,72 @@ export default class Ri_customCancellationTable extends LightningElement {
     @track selectedRows = new Set();
     @track selectAll = false;
     @track supersededPolicyId = '';
+    @track drawerContext = '';
+    @track drawerOriginalPolicyName = '';
     @track openDropdownId = null;
+
+    // Sorting state — default matches parent's initial sort (notice received date ascending)
+    @track sortedBy = '';
+    @track sortDirection = '';
+
+    // Column resize state
+    @track columnWidths = { ...DEFAULT_COLUMN_WIDTHS };
+    @track isResizing = false;
+    _currentResizeColumn = null;
+    _startX = 0;
+    _startWidth = 0;
+    _boundHandleResizeMove = null;
+    _boundHandleResizeEnd = null;
+    _resizeObserver = null;
+    _containerWidth = 0;
+    _justFinishedResizing = false;
+    _hasPersistedWidths = false;
+
+    // Field mapping from UI column names to database field names
+    fieldMapping = {
+        'policyType': 'VRNA__Policy_Type__c',
+        'accountName': 'VRNA__Account__r.Name',
+        'policyNumber': 'VRNA__Policy_Number__c',
+        'carrierName': 'VRNA__Billing_Company__r.Name',
+        'noticeReceivedDate': 'Cancellation_Notice_Received_Date__c',
+        'status': 'VRNA__Status__c',
+        'cancellationDate': 'VRNA__Cancellation_Date__c',
+        'cancellationReason': 'Latest_Cancellation_Reason__c',
+        'cancelledPremium': 'VRNA__Initial_Premium_Amount__c',
+        'producer': 'VRNA__Primary_Producer__r.Name',
+        'accountManager': 'VRNA__Account_Manager__r.Name',
+        'remarketStatus': 'VRNA__Superseded_By__r.VRNA__Status__c',
+    };
+
+    // Sortable columns configuration
+    sortableColumns = new Set([
+        'policyType',
+        'noticeReceivedDate',
+        'cancellationDate',
+        'cancelledPremium',
+        'producer'
+    ]);
 
     connectedCallback() {
         // Add click listener to close dropdown when clicking outside
         this._handleOutsideClick = this.handleOutsideClick.bind(this);
         document.addEventListener('click', this._handleOutsideClick);
+        // Column resize setup
+        this._boundHandleResizeMove = this.handleResizeMove.bind(this);
+        this._boundHandleResizeEnd = this.handleResizeEnd.bind(this);
+        this.loadColumnWidthsFromStorage();
+    }
+
+    renderedCallback() {
+        this.setupResizeObserver();
     }
 
     disconnectedCallback() {
         // Remove click listener
         document.removeEventListener('click', this._handleOutsideClick);
+        // Column resize cleanup
+        this.cleanupResizeListeners();
+        this.teardownResizeObserver();
     }
 
     handleOutsideClick(event) {
@@ -43,6 +124,219 @@ export default class Ri_customCancellationTable extends LightningElement {
         'Flat Cancelled': { background: '#F9E4D2', color: '#D1412A' },
         'Cancelled': { background: '#FEE2E2', color: '#991B1B' }
     };
+
+    // Remarket status color map matching renewal pipeline's statusColorMap
+    remarketStatusColorMap = {
+        'Renewal Prep': { color: '#0B827C' },
+        'No Remarket Shell': { color: '#191919' },
+        'CCV Remarket Shell': { color: '#191919' },
+        'Access Restricted': { color: '#191919' },
+        'Status Unknown': { color: '#191919' },
+        'Policy Review': { color: '#0A5E0E' },
+        'Cancelled': { color: '#991B1B' },
+        'Quoting': { color: '#914123' },
+        'Submission To Carrier': { color: '#107CAD' },
+        'Submission to Carrier(s)': { color: '#107CAD' },
+        'Proposal': { color: '#7526E3' },
+        'Pending': { color: '#D83A00' },
+        'Pending Cancellation': { color: '#991B1B' },
+        'Lost': { color: '#FFFFFF' },
+        'Non-Renewed': { color: '#191919' },
+        'Renewal': { color: '#006B54' },
+        'Renewed': { color: '#006B54' },
+        'Written (Sold)': { color: '#0A5E0E' },
+        'Not Written (Not Sold)': { color: '#B91C1C' },
+        'Flat Cancelled': { color: '#923c0a' },
+        'New': { color: '#218C5A' },
+        'Expired': { color: '#991B1B' },
+        'Pre-Qualification': { color: '#0B827C' }
+    };
+
+    // ==========================================
+    // Column Width Style Getters
+    // ==========================================
+
+    get policyTypeColumnStyle() {
+        return `width: ${this.columnWidths.policyType}px; min-width: ${MIN_COLUMN_WIDTHS.policyType}px; flex: none;`;
+    }
+    get policyNumberColumnStyle() {
+        return `width: ${this.columnWidths.policyNumber}px; min-width: ${MIN_COLUMN_WIDTHS.policyNumber}px; flex: none;`;
+    }
+    get noticeReceivedDateColumnStyle() {
+        return `width: ${this.columnWidths.noticeReceivedDate}px; min-width: ${MIN_COLUMN_WIDTHS.noticeReceivedDate}px; flex: none;`;
+    }
+    get statusColumnStyle() {
+        return `width: ${this.columnWidths.status}px; min-width: ${MIN_COLUMN_WIDTHS.status}px; flex: none;`;
+    }
+    get cancellationDateColumnStyle() {
+        return `width: ${this.columnWidths.cancellationDate}px; min-width: ${MIN_COLUMN_WIDTHS.cancellationDate}px; flex: none;`;
+    }
+    get remarketStatusColumnStyle() {
+        return `width: ${this.columnWidths.remarketStatus}px; min-width: ${MIN_COLUMN_WIDTHS.remarketStatus}px; flex: none;`;
+    }
+    get cancelledPremiumColumnStyle() {
+        return `width: ${this.columnWidths.cancelledPremium}px; min-width: ${MIN_COLUMN_WIDTHS.cancelledPremium}px; flex: none;`;
+    }
+    get producerColumnStyle() {
+        return `width: ${this.columnWidths.producer}px; min-width: ${MIN_COLUMN_WIDTHS.producer}px; flex: none;`;
+    }
+    get actionsColumnStyle() {
+        return `width: ${this.columnWidths.actions}px; min-width: ${MIN_COLUMN_WIDTHS.actions}px; flex: none;`;
+    }
+    get tableContainerClass() {
+        return this.isResizing ? 'custom-table-container resizing' : 'custom-table-container';
+    }
+    get tableContentStyle() {
+        const totalWidth = Object.values(this.columnWidths).reduce((sum, width) => sum + width, 0);
+        return `min-width: ${totalWidth}px; width: 100%;`;
+    }
+
+    // ==========================================
+    // Auto-Fit / Responsive Column Sizing
+    // ==========================================
+
+    setupResizeObserver() {
+        const scrollContainer = this.template.querySelector('.table-scroll-container');
+        if (!scrollContainer) {
+            this.teardownResizeObserver();
+            return;
+        }
+        if (this._resizeObserver) return;
+        this._resizeObserver = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+                const newWidth = entry.contentRect.width;
+                if (newWidth > 0 && Math.abs(newWidth - this._containerWidth) > 1) {
+                    this._containerWidth = newWidth;
+                    if (!this._hasPersistedWidths) {
+                        // No user-defined widths: always auto-fit
+                        this.fitColumnsToContainer();
+                    } else {
+                        // User has custom widths: only expand to fill extra space, never shrink
+                        const totalColumnWidth = Object.values(this.columnWidths).reduce((sum, w) => sum + w, 0);
+                        if (this._containerWidth > totalColumnWidth) {
+                            this.fitColumnsToContainer();
+                        }
+                    }
+                }
+            }
+        });
+        this._resizeObserver.observe(scrollContainer);
+    }
+
+    teardownResizeObserver() {
+        if (this._resizeObserver) {
+            this._resizeObserver.disconnect();
+            this._resizeObserver = null;
+        }
+    }
+
+    fitColumnsToContainer() {
+        if (this._containerWidth <= 0 || this.isResizing) return;
+        const columns = Object.keys(this.columnWidths);
+        const totalColumnWidth = columns.reduce((sum, col) => sum + this.columnWidths[col], 0);
+        if (totalColumnWidth <= 0) return;
+        if (Math.abs(this._containerWidth - totalColumnWidth) <= 2) return;
+        const scaleFactor = this._containerWidth / totalColumnWidth;
+        const newWidths = {};
+        let totalNewWidth = 0;
+        columns.forEach(col => {
+            const scaled = Math.round(this.columnWidths[col] * scaleFactor);
+            const minWidth = MIN_COLUMN_WIDTHS[col] || 100;
+            newWidths[col] = Math.max(minWidth, scaled);
+            totalNewWidth += newWidths[col];
+        });
+        const remainder = Math.round(this._containerWidth - totalNewWidth);
+        if (remainder !== 0) {
+            const adjustableCol = columns.reduce((best, col) => {
+                const room = newWidths[col] - (MIN_COLUMN_WIDTHS[col] || 100);
+                const bestRoom = newWidths[best] - (MIN_COLUMN_WIDTHS[best] || 100);
+                return room > bestRoom ? col : best;
+            });
+            newWidths[adjustableCol] = Math.max(
+                MIN_COLUMN_WIDTHS[adjustableCol] || 100,
+                newWidths[adjustableCol] + remainder
+            );
+        }
+        this.columnWidths = newWidths;
+    }
+
+    // ==========================================
+    // Column Resize Handlers
+    // ==========================================
+
+    handleResizeStart(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const column = event.currentTarget.dataset.column;
+        if (!column) return;
+        this.isResizing = true;
+        this._currentResizeColumn = column;
+        this._startX = event.clientX || (event.touches && event.touches[0]?.clientX) || 0;
+        this._startWidth = this.columnWidths[column];
+        document.addEventListener('mousemove', this._boundHandleResizeMove);
+        document.addEventListener('mouseup', this._boundHandleResizeEnd);
+        document.addEventListener('touchmove', this._boundHandleResizeMove, { passive: false });
+        document.addEventListener('touchend', this._boundHandleResizeEnd);
+    }
+
+    handleResizeMove(event) {
+        if (!this.isResizing || !this._currentResizeColumn) return;
+        event.preventDefault();
+        const currentX = event.clientX || (event.touches && event.touches[0]?.clientX) || 0;
+        const diff = currentX - this._startX;
+        const minWidth = MIN_COLUMN_WIDTHS[this._currentResizeColumn] || 100;
+        const newWidth = Math.max(minWidth, this._startWidth + diff);
+        this.columnWidths = { ...this.columnWidths, [this._currentResizeColumn]: newWidth };
+    }
+
+    handleResizeEnd() {
+        if (!this.isResizing) return;
+        this.cleanupResizeListeners();
+        this.isResizing = false;
+        this._currentResizeColumn = null;
+        this._startX = 0;
+        this._startWidth = 0;
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        this._justFinishedResizing = true;
+        setTimeout(() => { this._justFinishedResizing = false; }, 0);
+        this.saveColumnWidthsToStorage();
+    }
+
+    cleanupResizeListeners() {
+        document.removeEventListener('mousemove', this._boundHandleResizeMove);
+        document.removeEventListener('mouseup', this._boundHandleResizeEnd);
+        document.removeEventListener('touchmove', this._boundHandleResizeMove);
+        document.removeEventListener('touchend', this._boundHandleResizeEnd);
+    }
+
+    // ==========================================
+    // localStorage Persistence
+    // ==========================================
+
+    saveColumnWidthsToStorage() {
+        try {
+            localStorage.setItem(COLUMN_WIDTHS_STORAGE_KEY, JSON.stringify(this.columnWidths));
+            this._hasPersistedWidths = true;
+        } catch (e) { /* noop */ }
+    }
+
+    loadColumnWidthsFromStorage() {
+        try {
+            const saved = localStorage.getItem(COLUMN_WIDTHS_STORAGE_KEY);
+            if (saved) {
+                this.columnWidths = { ...DEFAULT_COLUMN_WIDTHS, ...JSON.parse(saved) };
+                this._hasPersistedWidths = true;
+            }
+        } catch (e) { this.columnWidths = { ...DEFAULT_COLUMN_WIDTHS }; }
+    }
+
+    @api
+    resetColumnWidths() {
+        this.columnWidths = { ...DEFAULT_COLUMN_WIDTHS };
+        this._hasPersistedWidths = false;
+        this.saveColumnWidthsToStorage();
+        this.fitColumnsToContainer();
+    }
 
     get hasPolicies() {
         return this.policies && this.policies.length > 0;
@@ -82,10 +376,18 @@ export default class Ri_customCancellationTable extends LightningElement {
             
             // Check if there's a superseding policy AND it's not a CCV policy
             // A policy has a valid superseding policy if:
-            // 1. VRNA__Superseded_By__c exists
-            // 2. The superseding policy's CCV_Policy__c field is false (not a CCV/shell)
+            // 1. VRNA__Superseded_By__c exists (the lookup ID)
+            // 2. VRNA__Superseded_By__r exists (user has access to the related record)
+            // 3. The superseding policy's CCV_Policy__c field is false (not a CCV/shell)
+            const hasSupersededId = !!(policy.VRNA__Superseded_By__c);
+            const hasAccessToSuperseded = policy.VRNA__Superseded_By__r != null;
             const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-            const hasSupersedingPolicy = !!(policy.VRNA__Superseded_By__c) && !isCCV;
+            
+            // User has access to a valid superseding policy (not CCV)
+            const hasSupersedingPolicy = hasSupersededId && hasAccessToSuperseded && !isCCV;
+            
+            // User has superseded ID but cannot access the record (no permission)
+            const hasMissingAccess = hasSupersededId && !hasAccessToSuperseded;
             
             // Format policy type with expiration date (similar to renewal pipeline)
             const policyType = getDisplayValue(policy.policyType || policy.VRNA__Policy_Type__c || '');
@@ -96,6 +398,38 @@ export default class Ri_customCancellationTable extends LightningElement {
                 ? `${policyType} - ${expirationDate}`
                 : policyType;
             
+            const noticeReceivedDate = policy.Cancellation_Notice_Received_Date__c
+                ? this.formatDate(policy.Cancellation_Notice_Received_Date__c)
+                : '';
+
+            const showNoRemarketIndicator = !hasSupersededId &&
+                (status === 'Cancelled' || status === 'Flat Cancelled');
+
+            // Remarket Status column logic
+            // hasRemarketShell: true only when a non-CCV superseding policy exists
+            // Priority order: no ID → no shell | missing access → Access Restricted | CCV → no shell | else → show status
+            let hasRemarketShell;
+            let remarketStatusValue;
+
+            if (!hasSupersededId) {
+                hasRemarketShell = false;
+                remarketStatusValue = null;
+            } else if (hasMissingAccess) {
+                hasRemarketShell = true;
+                remarketStatusValue = 'Access Restricted';
+            } else if (isCCV) {
+                hasRemarketShell = false;
+                remarketStatusValue = 'CCV Remarket Shell';
+            } else {
+                hasRemarketShell = true;
+                remarketStatusValue = policy.VRNA__Superseded_By__r?.VRNA__Status__c || 'Status Unknown';
+            }
+
+            const displayRemarketStatus = hasRemarketShell ? remarketStatusValue : (remarketStatusValue || 'No Remarket Shell');
+            const remarketEffectiveDate = hasRemarketShell && policy.remarketEffectiveDate
+                ? this.formatRemarketStatusDate(policy.remarketEffectiveDate, displayRemarketStatus)
+                : '';
+
             return {
                 ...policy,
                 displayPolicyType: displayPolicyTypeWithDate,
@@ -103,6 +437,7 @@ export default class Ri_customCancellationTable extends LightningElement {
                 displayPolicyNumber: policy.VRNA__Policy_Number__c || '',
                 displayCarrierName: policy.billingCompany || policy.VRNA__Billing_Company__r?.Name || '',
                 displayCarrierLink: policy.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '',
+                displayNoticeReceivedDate: noticeReceivedDate,
                 displayStatus: status,
                 displayCancellationDate: cancellationDateDisplay,
                 displayCancellationReason: policy.cancellationType || policy.Latest_Cancellation_Reason__c || '',
@@ -116,7 +451,14 @@ export default class Ri_customCancellationTable extends LightningElement {
                 statusColor: this.getStatusColor(status),
                 policyLink: policy.policyLink || policyLink,
                 accountLink: policy.accountLink || accountLink,
+                hasSupersededId: hasSupersededId,
                 hasSupersedingPolicy: hasSupersedingPolicy,
+                hasMissingAccess: hasMissingAccess,
+                showNoRemarketIndicator: showNoRemarketIndicator,
+                hasRemarketShell: hasRemarketShell,
+                displayRemarketStatus: displayRemarketStatus,
+                displayRemarketEffectiveDate: remarketEffectiveDate,
+                remarketStatusColor: this.getRemarketStatusColor(displayRemarketStatus),
                 showDropdown: this.openDropdownId === policy.Id
             };
         });
@@ -134,6 +476,11 @@ export default class Ri_customCancellationTable extends LightningElement {
         };
 
         return statusMap[status] || 'status-badge status-default';
+    }
+
+    getRemarketStatusColor(status) {
+        const color = this.remarketStatusColorMap[status]?.color || '#5A5F70';
+        return `color: ${color}`;
     }
 
     getStatusColor(status) {
@@ -225,6 +572,47 @@ export default class Ri_customCancellationTable extends LightningElement {
             month: 'short',
             day: '2-digit'
         });
+    }
+
+    /**
+     * @description Formats a remarket effective date with contextual text (matching renewal pipeline's formatStatusDate)
+     * @param {string} dateString - The date string in YYYY-MM-DD format
+     * @param {string} status - The remarket status value
+     * @returns {string} Formatted date with contextual suffix
+     */
+    formatRemarketStatusDate(dateString, status) {
+        if (!dateString) return '';
+
+        // Parse YYYY-MM-DD directly to avoid timezone conversion
+        const [year, month, day] = dateString.split('-').map(Number);
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const formattedDate = `${months[month - 1]} ${String(day).padStart(2, '0')}, ${year}`;
+
+        // For terminal statuses: show date only
+        if (status === 'Lost' || status === 'Not Written (Not Sold)' || status === 'Cancelled' ||
+            status === 'Flat Cancelled' || status === 'Expired') {
+            return formattedDate;
+        }
+
+        // For renewed/written/non-renewed statuses: show date only
+        if (status === 'Renewal' || status === 'Renewed' || status === 'New' ||
+            status === 'Non-Renewed' || status === 'Pending Cancellation') {
+            return formattedDate;
+        }
+
+        // Calculate diff in days using UTC to avoid DST issues
+        const dateUtc = Date.UTC(year, month - 1, day);
+        const now = new Date();
+        const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = Math.round((dateUtc - todayUtc) / (1000 * 60 * 60 * 24));
+
+        // For active statuses: show date with time context
+        if (diffDays > 0) {
+            return `${formattedDate} | Effective In ${diffDays} D`;
+        } else if (diffDays < 0) {
+            return `${formattedDate} | Overdue`;
+        }
+        return `${formattedDate} | Today`;
     }
 
     get totalPages() {
@@ -330,25 +718,26 @@ export default class Ri_customCancellationTable extends LightningElement {
     handleActions(event) {
         const policyId = event.currentTarget.dataset.id;
         const policy = this.policies.find(p => p.Id === policyId);
-        
-        // Check if policy has a superseding policy and it's not a CCV (shell) policy
-        if (policy && policy.VRNA__Superseded_By__c) {
-            const isCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c === true;
-            if (!isCCV) {
-                // Open drawer with superseding policy
-                this.supersededPolicyId = policy.VRNA__Superseded_By__c;
-                return;
-            }
+
+        if (!policy) {
+            return;
         }
-        
-        // If no valid superseding policy, dispatch the event as before
-        this.dispatchEvent(new CustomEvent('actionclick', {
-            detail: { policyId }
-        }));
+
+        if (policy.VRNA__Superseded_By__c) {
+            this.supersededPolicyId = policy.VRNA__Superseded_By__c;
+            this.drawerContext = 'remarket';
+            this.drawerOriginalPolicyName = policy.VRNA__Policy_Number__c || '';
+        } else {
+            this.supersededPolicyId = policyId;
+            this.drawerContext = 'cancelled-no-remarket';
+            this.drawerOriginalPolicyName = '';
+        }
     }
 
     handleCloseDrawer() {
         this.supersededPolicyId = '';
+        this.drawerContext = '';
+        this.drawerOriginalPolicyName = '';
     }
 
     handleReinstate(event) {
@@ -387,6 +776,146 @@ export default class Ri_customCancellationTable extends LightningElement {
         this.dispatchEvent(new CustomEvent('pagenavigate', {
             detail: { pageNumber: this.pageNumber }
         }));
+    }
+
+    /**
+     * @description Handle column header click for sorting
+     * @param {Event} event - Click event from column header
+     */
+    handleSort(event) {
+        // Suppress sort if a column resize just finished
+        if (this._justFinishedResizing) return;
+
+        const column = event.currentTarget.dataset.column;
+        
+        // Only handle sortable columns
+        if (!this.sortableColumns.has(column)) {
+            return;
+        }
+
+        // Toggle direction if same column, otherwise default to ASC
+        if (this.sortedBy === column) {
+            this.sortDirection = this.sortDirection === 'ASC' ? 'DESC' : 'ASC';
+        } else {
+            this.sortedBy = column;
+            this.sortDirection = 'ASC';
+        }
+
+        // Map UI field to database field
+        const dbField = this.fieldMapping[column] || column;
+
+        // Dispatch sortchange event to parent
+        this.dispatchEvent(new CustomEvent('sortchange', {
+            detail: {
+                sortBy: dbField,
+                sortDirection: this.sortDirection,
+                sortFields: dbField
+            }
+        }));
+    }
+
+    // Getters for template - header cell classes
+    get policyTypeHeaderClass() {
+        return this.sortableColumns.has('policyType') ? 'header-cell checkbox-cell sortable' : 'header-cell checkbox-cell';
+    }
+
+    get policyNumberHeaderClass() {
+        return this.sortableColumns.has('policyNumber') ? 'header-cell policy-number-cell sortable' : 'header-cell policy-number-cell';
+    }
+
+    get noticeReceivedDateHeaderClass() {
+        return this.sortableColumns.has('noticeReceivedDate') ? 'header-cell notice-received-cell sortable' : 'header-cell notice-received-cell';
+    }
+
+    get statusHeaderClass() {
+        return this.sortableColumns.has('status') ? 'header-cell status-cell sortable' : 'header-cell status-cell';
+    }
+
+    get cancellationDateHeaderClass() {
+        return this.sortableColumns.has('cancellationDate') ? 'header-cell cancellation-cell sortable' : 'header-cell cancellation-cell';
+    }
+
+    get remarketStatusHeaderClass() {
+        return this.sortableColumns.has('remarketStatus') ? 'header-cell remarket-status-cell sortable' : 'header-cell remarket-status-cell';
+    }
+
+    get premiumHeaderClass() {
+        return this.sortableColumns.has('cancelledPremium') ? 'header-cell premium-cell sortable' : 'header-cell premium-cell';
+    }
+
+    get producerHeaderClass() {
+        return this.sortableColumns.has('producer') ? 'header-cell producer-cell sortable' : 'header-cell producer-cell';
+    }
+
+    // Getters for sort icons visibility
+    get showPolicyTypeSortIcon() {
+        return this.sortableColumns.has('policyType');
+    }
+
+    get showPolicyNumberSortIcon() {
+        return this.sortableColumns.has('policyNumber');
+    }
+
+    get showNoticeReceivedDateSortIcon() {
+        return this.sortableColumns.has('noticeReceivedDate');
+    }
+
+    get showStatusSortIcon() {
+        return this.sortableColumns.has('status');
+    }
+
+    get showCancellationDateSortIcon() {
+        return this.sortableColumns.has('cancellationDate');
+    }
+
+    get showPremiumSortIcon() {
+        return this.sortableColumns.has('cancelledPremium');
+    }
+
+    get showProducerSortIcon() {
+        return this.sortableColumns.has('producer');
+    }
+
+    // Sort direction getters for each column
+    get policyTypeSortDirection() {
+        return this.sortedBy === 'policyType' ? this.sortDirection : 'NONE';
+    }
+
+    get policyNumberSortDirection() {
+        return this.sortedBy === 'policyNumber' ? this.sortDirection : 'NONE';
+    }
+
+    get noticeReceivedDateSortDirection() {
+        return this.sortedBy === 'noticeReceivedDate' ? this.sortDirection : 'NONE';
+    }
+
+    get statusSortDirection() {
+        return this.sortedBy === 'status' ? this.sortDirection : 'NONE';
+    }
+
+    get cancellationDateSortDirection() {
+        return this.sortedBy === 'cancellationDate' ? this.sortDirection : 'NONE';
+    }
+
+    get remarketStatusSortDirection() {
+        return this.sortedBy === 'remarketStatus' ? this.sortDirection : 'NONE';
+    }
+
+    get premiumSortDirection() {
+        return this.sortedBy === 'cancelledPremium' ? this.sortDirection : 'NONE';
+    }
+
+    get producerSortDirection() {
+        return this.sortedBy === 'producer' ? this.sortDirection : 'NONE';
+    }
+
+    /**
+     * @description Public API to reset sort state
+     */
+    @api
+    resetSortState() {
+        this.sortedBy = '';
+        this.sortDirection = '';
     }
 }
 

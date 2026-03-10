@@ -20,16 +20,98 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     }
     _policyId;
 
+    @api hasNoAccess = false;
+    @api errorType = '';
+
+    /**
+     * Drawer viewing context set by the parent table:
+     *   'cancelled-no-remarket' — viewing the cancelled policy itself (no remarket shell)
+     *   'remarket'              — viewing the remarket shell policy (superseded_by record)
+     *   ''                      — default / legacy behavior
+     */
+    @api drawerContext = '';
+
+    /** Original cancelled policy number shown in the remarket banner */
+    @api originalPolicyName = '';
+
     @track isOpen = false;
     @track recordTypeName;
     @track followUpCollapsed = false;
+    @track accessDeniedFromWire = false;
+    @track wireErrorType = '';
+
+    get isCancelledNoRemarket() {
+        return this.drawerContext === 'cancelled-no-remarket';
+    }
+
+    get isWrittenPolicy() {
+        return this.recordTypeName?.startsWith('Written');
+    }
+
+    get showStageContinuityPath() {
+        return !this.isWrittenPolicy;
+    }
+
+    get showAccessRestricted() {
+        if (this.hasNoAccess === true || this.hasNoAccess === 'true') {
+            return true;
+        }
+        return this.accessDeniedFromWire;
+    }
+
+    get effectiveErrorType() {
+        return this.errorType || this.wireErrorType || '403';
+    }
+
+    get showPolicyContent() {
+        return !this.showAccessRestricted && this.policyId;
+    }
+
+    get showNormalView() {
+        return !this.showAccessRestricted;
+    }
+
+    get showFollowUpContent() {
+        return !this.followUpCollapsed;
+    }
+
+    get showFollowUpSection() {
+        return this.isRemarketPolicy && !this.isCancelledNoRemarket;
+    }
+
+    get showEmptyState() {
+        return !this.showPolicyContent;
+    }
 
     @wire(getRecord, { recordId: '$policyId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
         if (data) {
             this.recordTypeName = getFieldValue(data, RECORD_TYPE_NAME_FIELD);
+            // Reset access denied flag on successful load
+            this.accessDeniedFromWire = false;
+            this.wireErrorType = '';
         } else if (error) {
-            console.error('Error fetching policy record type:', error);
+            // Check if this is an access/permission error
+            const errorBody = error.body || {};
+            const statusCode = error.status || errorBody.statusCode;
+            const errorMessage = errorBody.message || '';
+            
+            // Detect insufficient access errors
+            if (statusCode === 403 || 
+                statusCode === 'INSUFFICIENT_ACCESS' ||
+                errorMessage.includes('INSUFFICIENT_ACCESS') ||
+                errorMessage.includes('insufficient access') ||
+                errorMessage.includes('No access') ||
+                statusCode === 404 || 
+                errorMessage.includes('not found') ||
+                errorMessage.includes('does not exist')) {
+                    this.accessDeniedFromWire = true;
+                    this.wireErrorType = '403';
+            } else {
+                // Other errors - could be server error
+                this.accessDeniedFromWire = true;
+                this.wireErrorType = '500';
+            }
         }
     }
 
@@ -48,6 +130,10 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     handleClose() {
         this.isOpen = false;
         this._policyId = null;
+        this.accessDeniedFromWire = false;
+        this.wireErrorType = '';
+        this.drawerContext = '';
+        this.originalPolicyName = '';
         this.dispatchEvent(new CustomEvent('close'));
     }
 

@@ -20,6 +20,7 @@
                 <stringValue>Initiated</stringValue>
             </value>
         </inputParameters>
+        <nameSegment>RI_AscendCheckoutEmailChain</nameSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <description>Producers Insert Billings in Pending Stage of Policy for Agency Bill type. As soon as Billing is inserted, trigger Email notification to Finance Team</description>
@@ -57,6 +58,13 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Agency</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRAS__Direct_Bill_Statement__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <object>AcctSeed__Billing__c</object>

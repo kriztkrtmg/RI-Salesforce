@@ -25,7 +25,7 @@ public with sharing class RI_LinkedContactsController {
                    MailingAddress, LastModifiedDate, RecordTypeId, RecordType.Name
             FROM Contact
             WHERE AccountId = :accountId
-            ORDER BY Name, LastModifiedDate DESC
+            ORDER BY IsPrimaryContact__c DESC, LastModifiedDate DESC
         ];
     }
 }

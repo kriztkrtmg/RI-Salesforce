@@ -134,7 +134,7 @@ public with sharing class RI_AccountContactSyncHandler {
     }
     
     /**
-     * @description Performs DML update on accounts
+     * @description Performs DML update on accounts with partial success
      * @param accountsToUpdate List of accounts to update
      */
     private static void updateAccounts(List<Account> accountsToUpdate) {
@@ -144,10 +144,14 @@ public with sharing class RI_AccountContactSyncHandler {
         
         try {
             isProcessingContactToAccount = true;
-            update accountsToUpdate;
-            Logger.info('Successfully synced ' + accountsToUpdate.size() + ' accounts from primary contacts');
-        } catch (Exception e) {
-            Logger.error('Error syncing contacts to accounts: ' + e.getMessage());
+            Database.SaveResult[] results = Database.update(accountsToUpdate, false);
+            for (Integer i = 0; i < results.size(); i++) {
+                if (!results[i].isSuccess()) {
+                    Logger.error(
+                        'Failed to sync Account: ' + accountsToUpdate[i].Id + ' - ' + results[i].getErrors()[0].getMessage()
+                    );
+                }
+            }
         } finally {
             isProcessingContactToAccount = false;
             Logger.saveLog();
@@ -191,7 +195,7 @@ public with sharing class RI_AccountContactSyncHandler {
     }
     
     /**
-     * @description Performs DML update on contacts
+     * @description Performs DML update on contacts with partial success
      * @param contactsToUpdate List of contacts to update
      */
     private static void updateContacts(List<Contact> contactsToUpdate) {
@@ -201,10 +205,14 @@ public with sharing class RI_AccountContactSyncHandler {
         
         try {
             isProcessingAccountToContact = true;
-            update contactsToUpdate;
-            Logger.info('Successfully synced ' + contactsToUpdate.size() + ' primary contacts from accounts');
-        } catch (Exception e) {
-            Logger.error('Error syncing accounts to contacts: ' + e.getMessage());
+            Database.SaveResult[] results = Database.update(contactsToUpdate, false);
+            for (Integer i = 0; i < results.size(); i++) {
+                if (!results[i].isSuccess()) {
+                    Logger.error(
+                        'Failed to sync Contact: ' + contactsToUpdate[i].Id + ' - ' + results[i].getErrors()[0].getMessage()
+                    );
+                }
+            }
         } finally {
             isProcessingAccountToContact = false;
             Logger.saveLog();

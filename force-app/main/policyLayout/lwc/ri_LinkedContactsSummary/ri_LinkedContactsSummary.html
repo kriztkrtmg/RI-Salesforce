@@ -11,32 +11,51 @@
             <template if:true={contactsWithLinks}>
                 <template if:true={contactsWithLinks.length}>
                     <template for:each={contactsWithLinks} for:item="contact">
-                        <div key={contact.Id} class="slds-box slds-m-around_xx-small slds-grid slds-grid_align-spread">
-                            <div>
-                                <lightning-formatted-url
-                                    value={contact.contactUrl}
-                                    label={contact.Name}
-                                    class="slds-text-title_bold">
-                                </lightning-formatted-url>
-                                <template if:true={contact.Email}>
-                                    <div>Email: <a href={contact.emailHref}>{contact.Email}</a></div>
-                                </template>
-                                <template if:true={contact.Phone}>
-                                    <div>Phone: <a href={contact.phoneHref}>{contact.Phone}</a></div>
-                                </template>
-                                <template if:true={contact.Birthdate}>
-                                    <div>Birthdate: {contact.Birthdate}</div>
-                                </template>
-                                <template if:true={contact.VRNA__Primary_Role__c}>
-                                    <div>Primary Role: {contact.VRNA__Primary_Role__c}</div>
-                                </template>
-                                <template if:true={contact.IsPrimaryContact__c}>
-                                    <div>Primary Contact: Yes</div>
-                                </template>
+                        <div key={contact.Id} class="contact-pill">
+                            <!-- Row 1: Name + Primary Badge + Edit Icon -->
+                            <div class="contact-header">
+                                <div class="contact-name-section">
+                                    <lightning-formatted-url
+                                        value={contact.contactUrl}
+                                        label={contact.Name}
+                                        class="contact-name">
+                                    </lightning-formatted-url>
+                                    <template if:true={contact.IsPrimaryContact__c}>
+                                        <span class="primary-badge">Primary</span>
+                                    </template>
+                                </div>
+                                <lightning-button-icon 
+                                    icon-name="utility:edit" 
+                                    variant="bare" 
+                                    alternative-text="Edit" 
+                                    title="Edit Contact" 
+                                    onclick={handleEditContact} 
+                                    data-contact-id={contact.Id}
+                                    class="edit-icon">
+                                </lightning-button-icon>
                             </div>
-                            <div>
-                                <lightning-button-icon icon-name="utility:edit" variant="bare" alternative-text="Edit" title="Edit Contact" onclick={handleEditContact} data-contact-id={contact.Id}></lightning-button-icon>
-                            </div>
+                            <!-- Row 2: Email | Phone -->
+                            <template if:true={contact.hasEmailOrPhone}>
+                                <div class="contact-info-row">
+                                    <template if:true={contact.Email}>
+                                        <a href={contact.emailHref} class="contact-info-link">{contact.Email}</a>
+                                    </template>
+                                    <template if:true={contact.showSeparator}>
+                                        <span class="contact-info-separator">|</span>
+                                    </template>
+                                    <template if:true={contact.Phone}>
+                                        <a href={contact.phoneHref} class="contact-info-link">{contact.Phone}</a>
+                                    </template>
+                                </div>
+                            </template>
+                            <!-- Row 3: DOB -->
+                            <template if:true={contact.Birthdate}>
+                                <div class="contact-info-row">DOB: {contact.formattedBirthdate}</div>
+                            </template>
+                            <!-- Row 4: Primary Role -->
+                            <template if:true={contact.VRNA__Primary_Role__c}>
+                                <div class="contact-info-row">Role: {contact.VRNA__Primary_Role__c}</div>
+                            </template>
                         </div>
                     </template>
                 </template>

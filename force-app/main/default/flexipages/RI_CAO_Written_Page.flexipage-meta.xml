@@ -51,10 +51,6 @@
                 <identifier>RecordBinding_Consent_Provided_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-1e46477d-5a10-4b80-bc66-b38dd9678ca7</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -75,7 +71,7 @@
                 <identifier>RecordSubmitted_Date_cField4</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-c3b998cb-cde2-417f-b5b7-1d19f36be474</name>
+        <name>Facet-1e46477d-5a10-4b80-bc66-b38dd9678ca7</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -87,16 +83,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
                 <identifier>flexipage_column28</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-c3b998cb-cde2-417f-b5b7-1d19f36be474</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column29</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-3302226f-51d7-4808-ad56-09fa9621c1b0</name>
@@ -302,9 +288,6 @@
                     <name>relatedListFieldAliases</name>
                     <valueList>
                         <valueListItems>
-                            <value>NAME</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>Cash_Disbursement_Reference__c</value>
                         </valueListItems>
                         <valueListItems>
@@ -315,21 +298,6 @@
                         </valueListItems>
                         <valueListItems>
                             <value>Payable_Line_Transaction_Code__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Billing_Agency_Commission_Percent__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Billing_Actual_Agency_Commission__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Agent_commission_percent__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>AP_Disbursement_Net_Amount__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Payable_Payee__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -350,7 +318,7 @@
                     <value>Default</value>
                 </componentInstanceProperties>
                 <componentName>lst:dynamicRelatedList</componentName>
-                <identifier>lst_dynamicRelatedList4</identifier>
+                <identifier>lst_dynamicRelatedList7</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1404,6 +1372,16 @@
                 <identifier>RecordIs_differentiated_cField2</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.How_To_Access__c</fieldItem>
+                <identifier>RecordHow_To_Access_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-e2a7560a-1aac-4a16-95c0-08f3591d478b</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1864,6 +1842,16 @@
                 <identifier>RecordOld_Producer_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.RecordTypeId</fieldItem>
+                <identifier>RecordRecordTypeIdField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-32daf883-c1b1-40be-b6ad-30597f99d171</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1993,6 +1981,64 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Consent_Details__c</fieldItem>
+                <identifier>RecordConsent_Details_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Binding_Consent_Provided__c</fieldItem>
+                <identifier>RecordBinding_Consent_Provided_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Submitted_By__c</fieldItem>
+                <identifier>RecordSubmitted_By_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Submitted_Date__c</fieldItem>
+                <identifier>RecordSubmitted_Date_cField5</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-pieruahfmc9</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-pieruahfmc9</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column29</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-9uk6sru6qs6</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
@@ -2080,6 +2126,108 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection15</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-9uk6sru6qs6</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Consent Section</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection17</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>actionNames</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>adminFilters</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>Cash_Disbursement_Reference__c|NOT_EQUAL|</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>maxRecordsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>VRNA__Policy__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Commission_Statement_Details__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListDisplayType</name>
+                    <value>ADVGRID</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListFieldAliases</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>NAME</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Cash_Disbursement_Reference__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Cash_Disbursement_Payment_Status__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Payable_Line_Department__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Payable_Line_Transaction_Code__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Billing_Agency_Commission_Percent__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Billing_Actual_Agency_Commission__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Agent_commission_percent__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>AP_Disbursement_Net_Amount__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Payable_Payee__c</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListLabel</name>
+                    <value>Commission Details</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldAlias</name>
+                    <value>__DEFAULT__</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldOrder</name>
+                    <value>Default</value>
+                </componentInstanceProperties>
+                <componentName>lst:dynamicRelatedList</componentName>
+                <identifier>lst_dynamicRelatedList9</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-c322a82d-064a-435c-be39-f0ea95c2295c</name>
@@ -2887,13 +3035,121 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>actionNames</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>New</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>maxRecordsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>VRNA__Policy__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>VRNA__Coverages__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListDisplayType</name>
+                    <value>ADVGRID</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListFieldAliases</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>NAME</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Coverage__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Limit_1__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Deductible_1__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>LAST_UPDATE</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>UPDATEDBY_USER</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListLabel</name>
+                    <value>Coverages</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldAlias</name>
+                    <value>LAST_UPDATE</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldOrder</name>
+                    <value>Descending</value>
+                </componentInstanceProperties>
+                <componentName>lst:dynamicRelatedList</componentName>
+                <identifier>lst_dynamicRelatedList8</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Physical Damage</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Occupational Accident</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Motor Truck Cargo</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>VRNA:CommercialPropertyCoverage</componentName>
                 <identifier>VRNA_CommercialPropertyCoverage</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3 AND 4 AND 5</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
                         <rightValue>CL</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Physical Damage</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Occupational Accident</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Motor Truck Cargo</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Non-Trucking Liability</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -2903,12 +3159,6 @@
                 <componentName>VRNA:newPolicyLevelCoverage</componentName>
                 <identifier>VRNA_newPolicyLevelCoverage</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Physical Damage</rightValue>
-                    </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4970,10 +5220,20 @@
                 <componentName>ri_NAICSLookupHandler</componentName>
                 <identifier>c_ri_NAICSLookupHandler</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written CL</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Business_NAICS__c}</leftValue>
+                        <operator>EQUAL</operator>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 03-03-2026
+  @last modified by  : Ranjan Koirala
+-->
 <template>
     <lightning-card>
         <c-loading-status is-loading={isLoading} message="Loading activities..."></c-loading-status>
@@ -28,7 +35,7 @@
                             ></lightning-icon>
                         </button>
                         <template if:true={showDropdown}>
-                            <div class="custom-dropdown-menu">
+                            <div class="custom-dropdown-menu" style={dropdownMenuStyle}>
                                 <div
                                     class="dropdown-item"
                                     data-value="task"
@@ -51,17 +58,19 @@
                                     ></lightning-icon>
                                     <span>Event</span>
                                 </div>
-                                <div
-                                    class="dropdown-item"
-                                    data-value="call"
-                                    onclick={handleMenuSelect}
-                                >
-                                    <lightning-icon
-                                        icon-name="standard:voice_call"
-                                        size="small"
-                                    ></lightning-icon>
-                                    <span>Call</span>
-                                </div>
+                                <template if:true={showQuotes}>
+                                    <div
+                                        class="dropdown-item"
+                                        data-value="call"
+                                        onclick={handleMenuSelect}
+                                    >
+                                        <lightning-icon
+                                            icon-name="standard:voice_call"
+                                            size="small"
+                                        ></lightning-icon>
+                                        <span>Call</span>
+                                    </div>
+                                </template>
                                 <div
                                     class="dropdown-item"
                                     data-value="email"
@@ -108,9 +117,11 @@
                         >
                             Events
                         </span>
-                        <span class="filter-tag call-tag" data-type="Calls" onclick={filterByTags}>
-                            Calls
-                        </span>
+                        <template if:true={showCalls}>
+                            <span class="filter-tag call-tag" data-type="Calls" onclick={filterByTags}>
+                                Calls
+                            </span>
+                        </template>
                         <span
                             class="filter-tag email-tag"
                             data-type="Emails"
@@ -121,6 +132,16 @@
                         <span class="filter-tag note-tag" data-type="Notes" onclick={filterByTags}>
                             Notes
                         </span>
+                        <template if:true={showQuotes}>
+                            <span class="filter-tag quote-tag" data-type="Quotes" onclick={filterByTags}>
+                                Quotes
+                            </span>
+                        </template>
+                        <template if:true={showPolicyChanges}>
+                            <span class="filter-tag policychange-tag" data-type="PolicyChanges" onclick={filterByTags}>
+                                Policy Changes
+                            </span>
+                        </template>
                     </span>
                 </div>
             </div>
@@ -176,6 +197,16 @@
                                                                     Priority: {activity.priority}
                                                                 </span>
                                                             </template>
+                                                            <template if:true={activity.isQuote}>
+                                                                <span class="activity-status">
+                                                                    Status: {activity.status}
+                                                                </span>
+                                                            </template>
+                                                            <template if:true={activity.isPolicyChange}>
+                                                                <span class="activity-status">
+                                                                    Endorsement Effective Date: {activity.endorsementEffectiveDateFormatted}
+                                                                </span>
+                                                            </template>
                                                         </div>
                                                     </div>
                                                     <div class="header-right">
@@ -196,7 +227,7 @@
                                                                 <b>Due:</b>
                                                                 &nbsp;{activity.DueDateFormatted}
                                                             </div>
-                                                            <div>
+                                                            <!-- <div>
                                                                 <b>Related To:</b>
                                                                 <a
                                                                     href={activity.relatedToLink}
@@ -204,7 +235,7 @@
                                                                 >
                                                                     &nbsp;{activity.relatedToName}
                                                                 </a>
-                                                            </div>
+                                                            </div> -->
                                                             <div>
                                                                 <b>Assigned To:</b>
                                                                 <a
@@ -214,47 +245,32 @@
                                                                     &nbsp;{activity.assignedToName}
                                                                 </a>
                                                             </div>
-                                                            <div>
+                                                            <!-- <div>
                                                                 <b>Status:</b>
                                                                 &nbsp;{activity.status}
-                                                            </div>
+                                                            </div> -->
                                                             <div>
                                                                 <b>Priority:</b>
                                                                 &nbsp;{activity.priority}
                                                             </div>
                                                         </template>
                                                         <template if:true={activity.isEvent}>
-                                                            <div>
-                                                                <b>Start:</b>
-                                                                &nbsp;{activity.StartDateTimeFormatted}
-                                                            </div>
-                                                            <div>
-                                                                <b>End:</b>
-                                                                &nbsp;{activity.EndDateTimeFormatted}
-                                                            </div>
-                                                            <div>
-                                                                <b>Related To:</b>
-                                                                <a
-                                                                    href={activity.relatedToLink}
-                                                                    target="_blank"
-                                                                >
-                                                                    &nbsp;{activity.relatedToName}
-                                                                </a>
-                                                            </div>
-                                                            <div>
-                                                                <b>Assigned To:</b>
-                                                                <a
-                                                                    href={activity.assignedToLink}
-                                                                    target="_blank"
-                                                                >
-                                                                    &nbsp;{activity.assignedToName}
-                                                                </a>
-                                                            </div>
-                                                            <div>
-                                                                <b>Description:</b>
-                                                                &nbsp;{activity.description}
-                                                            </div>
                                                             <template if:true={activity.docLink}>
+                                                                <div>
+                                                                    <b>Uploaded By:</b>
+                                                                    <a
+                                                                        href={activity.assignedToLink}
+                                                                        target="_blank"
+                                                                    >
+                                                                        &nbsp;{activity.assignedToName}
+                                                                    </a>
+                                                                </div>
+                                                                <template if:true={activity.description}>
+                                                                    <div>
+                                                                        <b>Note:</b>
+                                                                        &nbsp;{activity.description}
+                                                                    </div>
+                                                                </template>
                                                                 <div>
                                                                     <b>Document:</b>
                                                                     <a
@@ -265,12 +281,37 @@
                                                                     </a>
                                                                 </div>
                                                             </template>
+                                                            <template if:false={activity.docLink}>
+                                                                <div>
+                                                                    <b>Start:</b>
+                                                                    &nbsp;{activity.StartDateTimeFormatted}
+                                                                </div>
+                                                                <div>
+                                                                    <b>End:</b>
+                                                                    &nbsp;{activity.EndDateTimeFormatted}
+                                                                </div>
+                                                                <div>
+                                                                    <b>Assigned To:</b>
+                                                                    <a
+                                                                        href={activity.assignedToLink}
+                                                                        target="_blank"
+                                                                    >
+                                                                        &nbsp;{activity.assignedToName}
+                                                                    </a>
+                                                                </div>
+                                                                <template if:true={activity.description}>
+                                                                    <div>
+                                                                        <b>Description:</b>
+                                                                        &nbsp;{activity.description}
+                                                                    </div>
+                                                                </template>
+                                                            </template>
                                                         </template>
                                                         <template if:true={activity.isEmail}>
-                                                            <div>
+                                                            <!-- <div>
                                                                 <b>Sent:</b>
                                                                 &nbsp;{activity.CreatedDateFormatted}
-                                                            </div>
+                                                            </div> -->
                                                             <div>
                                                                 <b>From:</b>
                                                                 &nbsp;{activity.fromName}
@@ -283,11 +324,11 @@
                                                                 <b>Subject:</b>
                                                                 &nbsp;{activity.subject}
                                                             </div>
-                                                            <div>
+                                                            <!-- <div>
                                                                 <b>Status:</b>
                                                                 &nbsp;{activity.status}
-                                                            </div>
-                                                            <div>
+                                                            </div> -->
+                                                            <!-- <div>
                                                                 <b>Related To:</b>
                                                                 <a
                                                                     href={activity.relatedToLink}
@@ -295,17 +336,17 @@
                                                                 >
                                                                     &nbsp;{activity.relatedToName}
                                                                 </a>
-                                                            </div>
+                                                            </div> -->
                                                             <div>
                                                                 <b>Description:</b>
                                                                 &nbsp;{activity.description}
                                                             </div>
                                                         </template>
                                                         <template if:true={activity.isNote}>
-                                                            <div>
+                                                            <!-- <div>
                                                                 <b>Priority:</b>
                                                                 &nbsp;{activity.priority}
-                                                            </div>
+                                                            </div> -->
                                                             <div>
                                                                 <b>Assigned To:</b>
                                                                 <a
@@ -315,7 +356,7 @@
                                                                     &nbsp;{activity.assignedToName}
                                                                 </a>
                                                             </div>
-                                                            <div>
+                                                            <!-- <div>
                                                                 <b>Related To:</b>
                                                                 <a
                                                                     href={activity.relatedToLink}
@@ -323,10 +364,38 @@
                                                                 >
                                                                     &nbsp;{activity.relatedToName}
                                                                 </a>
-                                                            </div>
+                                                            </div> -->
                                                             <div>
                                                                 <b>Content:</b>
                                                                 &nbsp;{activity.sanitizedDescription}
+                                                            </div>
+                                                        </template>
+                                                        <template if:true={activity.isQuote}>
+                                                            <div>
+                                                                <b>Term (Months):</b>
+                                                                &nbsp;{activity.term}
+                                                            </div>
+                                                            <template if:true={activity.sanitizedDescription}>
+                                                                <div>
+                                                                    <b>Comments:</b>
+                                                                    &nbsp;{activity.sanitizedDescription}
+                                                                </div>
+                                                            </template>
+                                                        </template>
+                                                        <template if:true={activity.isPolicyChange}>
+                                                            <div>
+                                                                <b>Status:</b>
+                                                                &nbsp;{activity.status}
+                                                            </div>
+                                                            <template if:true={activity.sanitizedDescription}>
+                                                                <div>
+                                                                    <b>Description:</b>
+                                                                    &nbsp;{activity.sanitizedDescription}
+                                                                </div>
+                                                            </template>
+                                                            <div>
+                                                                <b>App Updated:</b>
+                                                                &nbsp;{activity.appUpdatedDisplay}
                                                             </div>
                                                         </template>
                                                     </div>

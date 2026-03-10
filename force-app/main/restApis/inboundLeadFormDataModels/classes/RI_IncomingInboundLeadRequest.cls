@@ -1,7 +1,7 @@
 // This is a wrapper for the Incoming Inbound Lead Request coming from
 // Insured API
 @SuppressWarnings(
-    'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields,PMD.OneDeclarationPerLine'
+    'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields,PMD.OneDeclarationPerLine, PMD.ApexDoc'
 )
 public without sharing class RI_IncomingInboundLeadRequest {
     private static final String INSURANCE_TYPE_PERSONAL = 'PERSONAL';
@@ -70,6 +70,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
     private Boolean populateAssignedToForLeadBank = false;
     private Boolean forLeadBankIdentifier = false;
+    private String objectName;
+    private Id policyId;
+
+    /** Map of factTransactionId -> opportunityId (policy Id) for response when processing opportunities. */
+    public Map<String, String> factTransactionOpportunityIds = new Map<String, String>();
 
     public class NaicsCodeInfo {
         public String code, description, title;
@@ -100,6 +105,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
         Account insertedAccount = insertOrHandleDuplicateAccount(account);
 
+        if (null != opportunities && !opportunities.isEmpty()) {
+            mapAssets(insertedAccount);
+            update insertedAccount;
+        }
+
         return insertedAccount;
     }
 
@@ -111,8 +121,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
             if (sObjectType.equals(Schema.Account.SObjectType)) {
                 account = RI_AccountHelper.getAccountByAccountId(leadId);
+                objectName = 'Account';
             } else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
                 account = RI_AccountHelper.getAccountByPolicyId(leadId);
+                objectName = 'VRNA__Policy__c';
+                policyId = leadId;
             } else {
                 throw new InboundLeadRequestException(
                     'Unsupported record type for leadId: ' + sObjectType.getDescribe().getName()
@@ -125,6 +138,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
         if (null == account) {
             throw new InboundLeadRequestException(ACCOUNT_MISSING_MESSAGE);
         }
+
+        factTransactionOpportunityIds = new Map<String, String>();
 
         if (flowType == 'AGENT_ACQUISITION') {
             account = RI_AgentAcquisitionMapper.mapAgentAcquisitionForm(account, this);
@@ -177,7 +192,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.Outreach__c = outreachRequestId;
         }
 
-        update account;
+        try {
+            update account;
+        } catch (DmlException e) {
+            String msg = e.getMessage();
+            Logger.error(msg);
+            Logger.saveLog();
+        }
 
         if (String.isNotBlank(outreachRequestId)) {
             updateOutreachRequest();
@@ -316,6 +337,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
             if (accountId != null) {
                 account = RI_AccountHelper.getAccountByAccountId(accountId);
                 account.Has_Inbound_Lead_Submitted__c = false;
+                if (String.isNotBlank(leadDetailsLink)) {
+                    account.Summary_Download_Link__c = leadDetailsLink;
+                }
                 update account;
                 return account;
             }
@@ -386,7 +410,18 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 Boolean hasAssets = false;
                 if (String.isNotBlank(opportunityDetail.productType)) {
                     productTypesDesc.add(RI_LOBHelper.getLOB(opportunityDetail.productType));
-
+                    account.Type = 'Prospect';
+                    account.Has_Assets__c = true;
+                    policyId = mapAndSavePolicy(account, opportunityDetail);
+                    if (String.isNotBlank(opportunityDetail.factTransactionId) && policyId != null) {
+                        if (factTransactionOpportunityIds == null) {
+                            factTransactionOpportunityIds = new Map<String, String>();
+                        }
+                        factTransactionOpportunityIds.put(
+                            opportunityDetail.factTransactionId,
+                            String.valueOf(policyId)
+                        );
+                    }
                     switch on (opportunityDetail.productType) {
                         when 'AUTO' {
                             if (
@@ -453,12 +488,6 @@ public without sharing class RI_IncomingInboundLeadRequest {
                             }
                         }
                     }
-
-                    if (hasAssets) {
-                        account.Type = 'Prospect';
-                        account.Has_Assets__c = true;
-                        mapAndSavePolicy(account, opportunityDetail);
-                    }
                 }
             }
             if (!objectsToInsert.isEmpty()) {
@@ -475,6 +504,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
         Driver__c driver = new Driver__c();
         if (String.isNotBlank(autoDriver.dob)) {
             driver.Date_of_Birth__c = RI_Utils.convertEpochStringToDateWithTimeReset(autoDriver.dob);
+        }
+        if (policyId != null) {
+            driver.Policy__c = policyId;
         }
         driver.Driver_Id_IBLF__c = autoDriver.driverId;
         driver.Driver_License__c = String.isNotBlank(autoDriver.drivingLicenseNumber)
@@ -504,6 +536,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
     private Vehicle__c mapVehicle(RI_Vehicle autoVehicle) {
         Vehicle__c vehicle = new Vehicle__c();
+        if (policyId != null) {
+            vehicle.Policy__c = policyId;
+        }
         vehicle.Vehicle_Id_IBLF__c = autoVehicle.vehicleId;
         vehicle.Primary_Driver_IBLF__c = autoVehicle.primaryDriverId;
         vehicle.Make__c = String.isNotBlank(autoVehicle.make) ? autoVehicle.make : '';
@@ -576,11 +611,38 @@ public without sharing class RI_IncomingInboundLeadRequest {
         return vehicle;
     }
 
-    private void mapAndSavePolicy(Account account, RI_OpportunityDetail opportunityDetail) {
+    private Id mapAndSavePolicy(Account account, RI_OpportunityDetail opportunityDetail) {
         try {
-            VRNA__Policy__c policy = new VRNA__Policy__c(
-                RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType)
-            );
+            VRNA__Policy__c policy;
+            Boolean isUpdate = false;
+
+            if (String.isNotBlank(opportunityDetail.opportunityId)) {
+                List<VRNA__Policy__c> existing = [
+                    SELECT Id, VRNA__Account__c
+                    FROM VRNA__Policy__c
+                    WHERE Id = :opportunityDetail.opportunityId
+                    LIMIT 1
+                ];
+                if (existing.isEmpty()) {
+                    throw new InboundLeadRequestException(
+                        'Policy not found for opportunityId: ' + opportunityDetail.opportunityId
+                    );
+                }
+                policy = existing[0];
+                if (policy.VRNA__Account__c != account.Id) {
+                    throw new InboundLeadRequestException('Policy does not belong to the lead account');
+                }
+                isUpdate = true;
+            } else if (objectName == 'VRNA__Policy__c') {
+                policy = new VRNA__Policy__c(Id = leadId);
+                isUpdate = true;
+            } else {
+                policy = new VRNA__Policy__c(RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType));
+            }
+
+            if (!isUpdate) {
+                policy.RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType);
+            }
             policy.VRNA__Policy_Type__c = RI_LOBHelper.getLOB(opportunityDetail.productType);
             if (!String.isBlank(opportunityDetail.effectiveDate)) {
                 policy.VRNA__Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(
@@ -593,7 +655,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
                         opportunityDetail.effectiveDate
                     )
                     .addDays(365);
-            } else {
+            } else if (!isUpdate) {
                 policy.VRNA__Effective_Date__c = Date.today();
                 policy.VRNA__Expiration_Date__c = Date.today().addDays(365);
             }
@@ -628,11 +690,17 @@ public without sharing class RI_IncomingInboundLeadRequest {
             policy.OwnerId = account.OwnerId;
             policy.Is_Lead_Bank__c = this.forLeadBankIdentifier != null ? this.forLeadBankIdentifier : false;
 
-            insert policy;
+            if (isUpdate) {
+                update policy;
+            } else {
+                insert policy;
+            }
+            return policy.Id;
         } catch (Exception ex) {
             Logger.error(ex.getMessage(), ex);
             Logger.saveLog();
         }
+        return null;
     }
 
     private Property__c mapProperty(RI_HomeOpportunity home) {
@@ -640,6 +708,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
         Property__c property = new Property__c();
         if (home.purchaseAmount != null) {
             property.Purchase_Amount__c = home.purchaseAmount;
+        }
+        if (policyId != null) {
+            property.Policy__c = policyId;
         }
         property.Purchase_Year__c = String.isNotBlank(home.purchaseYear) ? home.purchaseYear : '';
         property.Trampoline_on_Premises__c = home.trampolineOnPremisesIndicator != null

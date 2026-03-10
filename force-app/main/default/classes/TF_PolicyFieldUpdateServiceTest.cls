@@ -2,9 +2,10 @@
  * @description       : Test class for TF_PolicyFieldUpdateService
  * @author            : Kishan Ghimire
  * @group             : Trigger Framework
- * @last modified on  : 07-17-2025
+ * @last modified on  : 02-03-2026
  * @last modified by  : Ranjan Koirala
  **/
+@SuppressWarnings('PMD.ApexUnitTestClassShouldHaveRunAs')
 @IsTest
 private class TF_PolicyFieldUpdateServiceTest {
     @TestSetup
@@ -15,7 +16,8 @@ private class TF_PolicyFieldUpdateServiceTest {
         testUser.VRNA__Branch__c = 'Platform';
         update testUser;
 
-        // Then, handle non-setup object operations in a separate context
+        // Use System.runAs to create a separate transaction context for non-setup objects
+        // This avoids MIXED_DML_OPERATION errors between User (setup) and Account (non-setup)
         System.runAs(testUser) {
             // Create test agency
             Agency__c testAgency = RI_TestUtility.createAgency('Test Agency');
@@ -32,7 +34,6 @@ private class TF_PolicyFieldUpdateServiceTest {
             testAccount2.Branch__c = 'HIG Insurance';
 
             Account testAccount3 = RI_TestUtility.createAccount('Test Account 3');
-            // No agency/branch set for this one
             testAccount3.Agency__c = null;
             testAccount3.Branch__c = null;
 
@@ -42,77 +43,57 @@ private class TF_PolicyFieldUpdateServiceTest {
 
     @IsTest
     static void testUpdateAgencyAndBranchWithNewPolicies() {
-        // Get the user with proper agency/branch
-        User testUser = [
-            SELECT Id, VRNA__Agency__c, VRNA__Branch__c
-            FROM User
-            WHERE VRNA__Agency__c = 'Renegade Insurance LLC'
+        // Get test account with agency
+        Account accountWithAgency = [
+            SELECT Id, Agency__c, Branch__c
+            FROM Account
+            WHERE Agency__c = 'Renegade Insurance LLC'
             LIMIT 1
         ];
 
-        System.runAs(testUser) {
-            // Get test accounts with specific criteria
-            Account accountWithAgency = [
-                SELECT Id, Agency__c, Branch__c
-                FROM Account
-                WHERE Agency__c = 'Renegade Insurance LLC'
-                LIMIT 1
-            ];
+        // Create policies without agency/branch
+        VRNA__Policy__c policy1 = RI_TestUtility.createPolicy(accountWithAgency.Id, 'New', false);
+        policy1.VRNA__Agency__c = null;
+        policy1.VRNA__Branch__c = null;
 
-            // Create policies without agency/branch
-            VRNA__Policy__c policy1 = RI_TestUtility.createPolicy(accountWithAgency.Id, 'New', false);
-            policy1.VRNA__Agency__c = null;
-            policy1.VRNA__Branch__c = null;
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy1 };
 
-            List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy1 };
+        Test.startTest();
+        TF_PolicyFieldUpdateService.updateAgencyAndBranch(policies, null);
+        Test.stopTest();
 
-            Test.startTest();
-            TF_PolicyFieldUpdateService.updateAgencyAndBranch(policies, null);
-            Test.stopTest();
-
-            // Verify that policy1 got agency/branch from account
-            System.assertEquals(
-                accountWithAgency.Agency__c,
-                policy1.VRNA__Agency__c,
-                'Policy should have agency from account: ' + accountWithAgency.Agency__c
-            );
-            System.assertEquals(
-                accountWithAgency.Branch__c,
-                policy1.VRNA__Branch__c,
-                'Policy should have branch from account: ' + accountWithAgency.Branch__c
-            );
-        }
+        // Verify that policy1 got agency/branch from account
+        System.assertEquals(
+            accountWithAgency.Agency__c,
+            policy1.VRNA__Agency__c,
+            'Policy should have agency from account: ' + accountWithAgency.Agency__c
+        );
+        System.assertEquals(
+            accountWithAgency.Branch__c,
+            policy1.VRNA__Branch__c,
+            'Policy should have branch from account: ' + accountWithAgency.Branch__c
+        );
     }
 
     @IsTest
     static void testUpdateAgencyAndBranchWithExistingAgencyBranch() {
-        // Get the user with proper agency/branch
-        User testUser = [
-            SELECT Id, VRNA__Agency__c, VRNA__Branch__c
-            FROM User
-            WHERE VRNA__Agency__c = 'Renegade Insurance LLC'
-            LIMIT 1
-        ];
+        // Get test account
+        Account testAccount = [SELECT Id, Agency__c, Branch__c FROM Account WHERE Agency__c != NULL LIMIT 1];
 
-        System.runAs(testUser) {
-            // Get test account
-            Account testAccount = [SELECT Id, Agency__c, Branch__c FROM Account WHERE Agency__c != NULL LIMIT 1];
+        // Create policy with existing agency/branch
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        policy.VRNA__Agency__c = 'Renegade Insurance';
+        policy.VRNA__Branch__c = 'HIG Insurance';
 
-            // Create policy with existing agency/branch
-            VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
-            policy.VRNA__Agency__c = 'Renegade Insurance';
-            policy.VRNA__Branch__c = 'HIG Insurance';
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
 
-            List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+        Test.startTest();
+        TF_PolicyFieldUpdateService.updateAgencyAndBranch(policies, null);
+        Test.stopTest();
 
-            Test.startTest();
-            TF_PolicyFieldUpdateService.updateAgencyAndBranch(policies, null);
-            Test.stopTest();
-
-            // Verify that existing values are preserved
-            System.assertEquals('Renegade Insurance', policy.VRNA__Agency__c, 'Existing agency should be preserved');
-            System.assertEquals('HIG Insurance', policy.VRNA__Branch__c, 'Existing branch should be preserved');
-        }
+        // Verify that existing values are preserved
+        System.assertEquals('Renegade Insurance', policy.VRNA__Agency__c, 'Existing agency should be preserved');
+        System.assertEquals('HIG Insurance', policy.VRNA__Branch__c, 'Existing branch should be preserved');
     }
 
     @IsTest
@@ -380,38 +361,29 @@ private class TF_PolicyFieldUpdateServiceTest {
 
     @IsTest
     static void testUpdateFollowUpCountWhenDateChanges() {
-        User testUser = [
-            SELECT Id, VRNA__Agency__c, VRNA__Branch__c
-            FROM User
-            WHERE VRNA__Agency__c = 'Renegade Insurance LLC'
-            LIMIT 1
-        ];
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
 
-        System.runAs(testUser) {
-            Account testAccount = [SELECT Id FROM Account LIMIT 1];
+        VRNA__Policy__c policy1 = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        policy1.Policy_Follow_Up_Date__c = Date.today();
+        policy1.Policy_Follow_Up_Count__c = 0;
+        insert policy1;
 
-            VRNA__Policy__c policy1 = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
-            policy1.Policy_Follow_Up_Date__c = Date.today();
-            policy1.Policy_Follow_Up_Count__c = 0;
-            insert policy1;
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy1 = policy1.clone(true);
+        oldPolicy1.Policy_Follow_Up_Date__c = Date.today();
+        oldPolicyMap.put(policy1.Id, oldPolicy1);
 
-            Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
-            VRNA__Policy__c oldPolicy1 = policy1.clone(true);
-            oldPolicy1.Policy_Follow_Up_Date__c = Date.today();
-            oldPolicyMap.put(policy1.Id, oldPolicy1);
+        policy1.Policy_Follow_Up_Date__c = Date.today().addDays(3);
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy1 };
 
-            policy1.Policy_Follow_Up_Date__c = Date.today().addDays(3);
-            List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy1 };
+        Test.startTest();
+        TF_PolicyFieldUpdateServiceSecond.updateFollowUpCount(policies, oldPolicyMap);
+        Test.stopTest();
 
-            Test.startTest();
-            TF_PolicyFieldUpdateServiceSecond.updateFollowUpCount(policies, oldPolicyMap);
-            Test.stopTest();
-
-            System.assertEquals(
-                1,
-                policy1.Policy_Follow_Up_Count__c,
-                'Follow-up count should increment from 0 to 1 when date changes'
-            );
-        }
+        System.assertEquals(
+            1,
+            policy1.Policy_Follow_Up_Count__c,
+            'Follow-up count should increment from 0 to 1 when date changes'
+        );
     }
 }

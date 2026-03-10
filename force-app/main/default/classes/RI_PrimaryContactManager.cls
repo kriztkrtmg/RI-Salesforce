@@ -232,7 +232,7 @@ public with sharing class RI_PrimaryContactManager {
         for (Contact con : contactsBeingUnmarked.values()) {
             Integer remaining = accountPrimaryCount.get(con.AccountId);
             if (remaining == null || remaining == 0) {
-                con.addError('Cannot unmark Primary Contact. At least one Primary Contact must exist on the Account. Please mark another contact as Primary first.');
+                con.addError('An account must have one Primary Contact. Selecting another contact as Primary will automatically unassign this contact.');
             }
         }
     }
@@ -244,7 +244,7 @@ public with sharing class RI_PrimaryContactManager {
     public static void validatePrimaryContactDelete(List<Contact> oldContacts) {
         for (Contact con : oldContacts) {
             if (con.IsPrimaryContact__c == true) {
-                con.addError('Cannot delete a Primary Contact. Please mark another contact as Primary first, then delete this contact.');
+                con.addError('This account requires a Primary Contact. Assign another Primary Contact before deleting this one.');
             }
         }
     }

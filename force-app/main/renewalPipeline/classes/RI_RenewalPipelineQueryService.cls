@@ -40,9 +40,24 @@ public with sharing class RI_RenewalPipelineQueryService {
         // Add new filters (skip expiration date conditions if reset)
         queryBuilder.addAllFilters(params, params.quickFilters);
 
-        // Sort by expiration date only
-        String orderByClause =
-            'VRNA__Expiration_Date__c ' + (params.sortDirection != null ? params.sortDirection : 'ASC');
+        // Custom Sorting Logic
+        // Default: Sort by expiration date
+        // User Override: When user clicks column header, sort by that field instead
+        String orderByClause;
+        if (params.sortBy == null || params.sortBy == 'VRNA__Expiration_Date__c') {
+            // Default sorting: Expiration date with optional status priority, NULLS LAST pushes null values to end
+            orderByClause =
+                'VRNA__Expiration_Date__c ' +
+                (params.sortDirection != null ? params.sortDirection : 'ASC') +
+                ' NULLS LAST';
+        } else {
+            // User clicked a different column header - use standard sorting utility
+            orderByClause = RI_PipelineSortingUtils.buildOrderByClause(
+                params.sortBy,
+                params.sortDirection,
+                RI_PipelineSortingUtils.PipelineType.RENEWAL
+            );
+        }
 
         queryBuilder.addOrderBy(orderByClause).addPagination(params.limitSize, params.offsetSize);
 
@@ -478,9 +493,10 @@ public with sharing class RI_RenewalPipelineQueryService {
             staticPendingQueryBuilder.addAllFilters(params);
         }
 
-        // Build OR condition: (superseded by is null) OR (superseded by status is in pending statuses)
+        // Build OR condition: (superseded by is null) OR (superseded by is CCV) OR (superseded by status is in pending statuses)
         List<String> pendingConditions = new List<String>();
         pendingConditions.add('VRNA__Superseded_By__c = null');
+        pendingConditions.add('VRNA__Superseded_By__r.CCV_Policy__c = true');
 
         if (pendingStatuses != null && !pendingStatuses.isEmpty()) {
             List<String> quotedPendingStatuses = new List<String>();

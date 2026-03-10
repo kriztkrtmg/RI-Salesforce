@@ -779,8 +779,7 @@ export default class RiRenewPolicy extends LightningElement {
     // If billing doesn't exist, policy goes to Pending status with a warning message
     get requiresBindingConsent() {
         return this.policyHasBilling && 
-               this.formData.billingType === 'Agency' && 
-               this.formData.billingFrequency === 'Annual';
+               this.formData.billingType === 'Agency';
     }
 
     /**

@@ -711,4 +711,19 @@ public class RI_PolicyPipelineExtractor_TEST {
             'Follow-up reason should be Quote Follow-Up'
         );
     }
+
+    /**
+     * @description Test sendPortalLinks through the Extractor
+     */
+    @isTest
+    static void testSendPortalLinks() {
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        Test.startTest();
+        RI_BulkActionResult result = RI_PolicyPipelineExtractor.sendPortalLinks(new List<String>{ testPolicy.Id });
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assertEquals(1, result.totalSelected, 'Total selected should be 1');
+    }
 }

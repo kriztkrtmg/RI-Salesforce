@@ -364,6 +364,7 @@ public with sharing class RI_AgentBioTestUtils {
         account.VRNA__Last_Name__c = 'Doe';
         account.Residence_Address__City__s = 'Atlanta';
         account.Residence_Address__StateCode__s = 'GA';
+        account.VRNA__License_State__c = 'GA';
         account.Years_In_Industry__c = 10;
         account.VRNA__Target_LOBs__c = 'Auto;Home';
         account.License_outside_your_resident_state__c = 'FL';
@@ -419,6 +420,7 @@ public with sharing class RI_AgentBioTestUtils {
         employeeAccount.VRNA__Last_Name__c = 'Doe';
         employeeAccount.Residence_Address__City__s = 'Atlanta';
         employeeAccount.Residence_Address__StateCode__s = 'GA';
+        employeeAccount.VRNA__License_State__c = 'GA';
         employeeAccount.Years_In_Industry__c = 10;
         employeeAccount.Agent_Bio__c = 'Existing bio';
         return employeeAccount;

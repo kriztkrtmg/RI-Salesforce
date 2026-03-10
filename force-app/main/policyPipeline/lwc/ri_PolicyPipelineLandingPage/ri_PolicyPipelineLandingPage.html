@@ -17,6 +17,7 @@
                   onquickfilterchange={handleQuickFilterChange} 
                   total-opportunities={totalOpportunities}
                   onfilterchange={handleFilterChange}
+                  onresetfilters={handleResetColumnWidths}
                   active-filter-sections={activeFilterSections}
                   onactivesectionschange={handleActiveSectionsChange}
                   >
@@ -85,7 +86,8 @@
                   page-number={pageNumber}
                   onpagenavigate={handlePageNavigate}
                   onrowselection={handleRowSelection}
-                  onactionclick={handleActionClick}>
+                  onactionclick={handleActionClick}
+                  onsortchange={handleSortChange}>
                </c-ri-_-policy-pipeline-custom-table>
             </div>
 

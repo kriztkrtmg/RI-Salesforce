@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Branch__c</fullName>
     <description>The Branch that this Account is associated to.</description>
@@ -32,6 +32,11 @@
                 <fullName>All-Star Insurance</fullName>
                 <default>false</default>
                 <label>All-Star Insurance</label>
+            </value>
+            <value>
+                <fullName>Apex P&amp;C Insurance Agency LLC</fullName>
+                <default>false</default>
+                <label>Apex P&amp;C Insurance Agency LLC</label>
             </value>
             <value>
                 <fullName>ApexShield</fullName>
@@ -69,6 +74,11 @@
                 <label>Chowdhury Coverage Services LLC</label>
             </value>
             <value>
+                <fullName>Collins3 Squared</fullName>
+                <default>false</default>
+                <label>Collins3 Squared</label>
+            </value>
+            <value>
                 <fullName>Durbin Creek Insurance</fullName>
                 <default>false</default>
                 <label>Durbin Creek Insurance</label>
@@ -104,16 +114,6 @@
                 <label>Golden Insurance</label>
             </value>
             <value>
-                <fullName>Harun Ciplak</fullName>
-                <default>false</default>
-                <label>Harun Ciplak</label>
-            </value>
-            <value>
-                <fullName>Hello Insurance LLC</fullName>
-                <default>false</default>
-                <label>Hello Insurance LLC</label>
-            </value>
-            <value>
                 <fullName>HIG Advisors LLC</fullName>
                 <default>false</default>
                 <label>HIG Advisors LLC</label>
@@ -122,6 +122,16 @@
                 <fullName>HIG Insurance</fullName>
                 <default>false</default>
                 <label>HIG Insurance</label>
+            </value>
+            <value>
+                <fullName>Harun Ciplak</fullName>
+                <default>false</default>
+                <label>Harun Ciplak</label>
+            </value>
+            <value>
+                <fullName>Hello Insurance LLC</fullName>
+                <default>false</default>
+                <label>Hello Insurance LLC</label>
             </value>
             <value>
                 <fullName>Hithkari, Inc</fullName>
@@ -139,11 +149,6 @@
                 <label>Insurance Holding Co.</label>
             </value>
             <value>
-                <fullName>Janus Insurance Group</fullName>
-                <default>false</default>
-                <label>Janus Insurance Group</label>
-            </value>
-            <value>
                 <fullName>JMH Enterprise LLC</fullName>
                 <default>false</default>
                 <label>JMH Enterprise LLC</label>
@@ -159,9 +164,19 @@
                 <label>JTB INSURANCE SERVICES LLC</label>
             </value>
             <value>
+                <fullName>Janus Insurance Group</fullName>
+                <default>false</default>
+                <label>Janus Insurance Group</label>
+            </value>
+            <value>
                 <fullName>Lauderdale Lakes</fullName>
                 <default>false</default>
                 <label>Lauderdale Lakes</label>
+            </value>
+            <value>
+                <fullName>Laurene Roberts Agency</fullName>
+                <default>false</default>
+                <label>Laurene Roberts Agency</label>
             </value>
             <value>
                 <fullName>Lawrence Golden Agency</fullName>
@@ -172,6 +187,11 @@
                 <fullName>Leon Insurance</fullName>
                 <default>false</default>
                 <label>Leon Insurance</label>
+            </value>
+            <value>
+                <fullName>Loyalty Insurance LLC</fullName>
+                <default>false</default>
+                <label>Loyalty Insurance LLC</label>
             </value>
             <value>
                 <fullName>Maximum Value Insurance</fullName>
@@ -192,6 +212,11 @@
                 <fullName>Morning Star Insurance Agency</fullName>
                 <default>false</default>
                 <label>Morning Star Insurance Agency</label>
+            </value>
+            <value>
+                <fullName>Munoz &amp; Munoz LLC</fullName>
+                <default>false</default>
+                <label>Munoz &amp; Munoz LLC</label>
             </value>
             <value>
                 <fullName>Pari Business Group</fullName>
@@ -224,6 +249,11 @@
                 <label>Savannah</label>
             </value>
             <value>
+                <fullName>Share Insurance LLC</fullName>
+                <default>false</default>
+                <label>Share Insurance LLC</label>
+            </value>
+            <value>
                 <fullName>Stratos Risk LLC</fullName>
                 <default>false</default>
                 <label>Stratos Risk LLC</label>
@@ -232,6 +262,11 @@
                 <fullName>Sui and Chin Agency</fullName>
                 <default>false</default>
                 <label>Sui and Chin Agency</label>
+            </value>
+            <value>
+                <fullName>Sundance Marketing Consultants Inc</fullName>
+                <default>false</default>
+                <label>Sundance Marketing Consultants Inc</label>
             </value>
             <value>
                 <fullName>The Ace Group</fullName>
@@ -269,6 +304,7 @@
                 <label>Wisco Insurance Group LLC</label>
             </value>
         </valueSetDefinition>
+
         <!-- Renegade Insurance -->
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
@@ -312,11 +348,11 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
-            <valueName>Janus Insurance Group</valueName>
+            <valueName>JSI &amp; Associates, LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
-            <valueName>JSI &amp; Associates, LLC</valueName>
+            <valueName>Janus Insurance Group</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
@@ -350,11 +386,15 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>ApexShield</valueName>
+            <valueName>All Coverage Insurance Solutions, Inc.</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>All Coverage Insurance Solutions, Inc.</valueName>
+            <valueName>Apex P&amp;C Insurance Agency LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>ApexShield</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -366,6 +406,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Bonham &amp; Associates LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Bound Insurance Agency, INC.</valueName>
         </valueSettings>
         <valueSettings>
@@ -374,7 +418,7 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>Bonham &amp; Associates LLC</valueName>
+            <valueName>Collins3 Squared</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -386,15 +430,15 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>HIG Advisors LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Harun Ciplak</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Hello Insurance LLC</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>HIG Advisors LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -414,15 +458,27 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Laurene Roberts Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Lawrence Golden Agency</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>Maximum Value Insurance</valueName>
+            <valueName>Loyalty Insurance LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Maximum valueName Insurance</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Moarefdoust Insurance Agency LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Munoz &amp; Munoz LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -438,7 +494,15 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Share Insurance LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Sui and Chin Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Sundance Marketing Consultants Inc</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>

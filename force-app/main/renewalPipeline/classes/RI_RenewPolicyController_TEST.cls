@@ -80,7 +80,16 @@ private class RI_RenewPolicyController_TEST {
             testPolicy.VRNA__Issuing_Carrier__c = billingCompanyAccount.Id;
             update testPolicy;
 
-            VRNA.customClone.cloneRemarketPolicy(testPolicy.Id);
+            cloneRemarketPolicyFuture(testPolicy.Id);
+        }
+    }
+
+    @Future
+    private static void cloneRemarketPolicyFuture(Id policyId) {
+        try {
+            VRNA.customClone.cloneRemarketPolicy(policyId);
+        } catch (Exception e) {
+            Logger.error('Error cloning remarket policy: ' + e.getMessage());
         }
     }
 
