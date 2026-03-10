@@ -8,6 +8,11 @@
  */
 public with sharing class RI_AthenaRecommendationController {
     /**
+     * @description JSON shape for empty state so the widget shows no recommendations without error (AC: no error when no recommendations).
+     */
+    private static final String EMPTY_RECOMMENDATIONS_JSON = '{"data":{"recommendations":[],"current_products":[]}}';
+
+    /**
      * @description Returns Athena recommendation response JSON for the given account
      *              and optional policy context.
      * @param accountId The Account Id (required).
@@ -15,9 +20,6 @@ public with sharing class RI_AthenaRecommendationController {
      * @return JSON string of the Athena API response (data.recommendations, etc.).
      * @throws AuraHandledException If there is an error getting recommendations.
      */
-    /** JSON shape for empty state so the widget shows no recommendations without error (AC: no error when no recommendations). */
-    private static final String EMPTY_RECOMMENDATIONS_JSON = '{"data":{"recommendations":[],"current_products":[]}}';
-
     @AuraEnabled(cacheable=false)
     public static String getRecommendations(Id accountId, Id policyId) {
         try {

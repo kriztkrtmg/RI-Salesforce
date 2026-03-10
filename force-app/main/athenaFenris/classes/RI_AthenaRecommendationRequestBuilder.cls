@@ -95,8 +95,10 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
     }
 
     /**
-     * description: Returns a list of product names (strings) representing policies for the given account.
-     * Used by controller to skip API call if account has no mappable products (e.g. commercial-only).
+     * @description Returns a list of product names (e.g. auto, home) for the account's active policies.
+     *              Used by the controller to skip the API call when empty (e.g. commercial-only accounts).
+     * @param accountId The Account Id to look up policies for.
+     * @return List of Athena product name strings; may be empty if no mappable policy types exist.
      */
     public static List<String> getCurrentProductsForAccount(Id accountId) {
         return getCurrentProducts(accountId);
@@ -104,6 +106,8 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
 
     /**
      * @description Returns a list of product names (strings) representing active policies for the given account.
+     * @param accountId The Account Id to query policies for.
+     * @return List of Athena product name strings (e.g. auto, home, umbrella).
      */
     private static List<String> getCurrentProducts(Id accountId) {
         List<String> products = new List<String>();
