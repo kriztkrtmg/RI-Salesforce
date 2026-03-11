@@ -6,8 +6,9 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import RECORD_TYPE_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordType.Name';
+import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 
-const POLICY_FIELDS = [RECORD_TYPE_NAME_FIELD];
+const POLICY_FIELDS = [RECORD_TYPE_NAME_FIELD, STATUS_FIELD];
 
 export default class Ri_supersededPolicyDrawer extends LightningElement {
     @api 
@@ -36,6 +37,7 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
 
     @track isOpen = false;
     @track recordTypeName;
+    @track policyStatus;
     @track followUpCollapsed = false;
     @track accessDeniedFromWire = false;
     @track wireErrorType = '';
@@ -79,6 +81,14 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
         return this.isRemarketPolicy && !this.isCancelledNoRemarket;
     }
 
+    /**
+     * Show Intake Form panel when policy status is Pre-Qualification or Quoting (matches CAO page visibility rules).
+     */
+    get showIntakeFormPanel() {
+        const status = (this.policyStatus || '').trim();
+        return status === 'Pre-Qualification' || status === 'Quoting';
+    }
+
     get showEmptyState() {
         return !this.showPolicyContent;
     }
@@ -87,6 +97,7 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     wiredPolicy({ error, data }) {
         if (data) {
             this.recordTypeName = getFieldValue(data, RECORD_TYPE_NAME_FIELD);
+            this.policyStatus = getFieldValue(data, STATUS_FIELD) || '';
             // Reset access denied flag on successful load
             this.accessDeniedFromWire = false;
             this.wireErrorType = '';
