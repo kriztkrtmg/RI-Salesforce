@@ -5,11 +5,6 @@
     <description>This will streamline the process of sharing the onboarding followup link with newly onboarded agents.</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Agent Onboarding Form Followup</name>
-    <packageVersions>
-        <majorNumber>1</majorNumber>
-        <minorNumber>957</minorNumber>
-        <namespace>VRNA</namespace>
-    </packageVersions>
     <style>none</style>
     <subject>Instructions to fill out Agent Details Link</subject>
     <type>visualforce</type>

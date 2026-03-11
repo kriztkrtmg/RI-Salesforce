@@ -4,11 +4,6 @@
     <available>true</available>
     <encodingKey>UTF-8</encodingKey>
     <name>Payment Successful – Policy</name>
-    <packageVersions>
-        <majorNumber>1</majorNumber>
-        <minorNumber>957</minorNumber>
-        <namespace>VRNA</namespace>
-    </packageVersions>
     <style>none</style>
     <subject>Payment Successful – {!relatedTo.Name}</subject>
     <type>visualforce</type>

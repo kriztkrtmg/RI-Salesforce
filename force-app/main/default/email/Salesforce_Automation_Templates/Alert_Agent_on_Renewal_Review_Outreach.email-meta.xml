@@ -6,11 +6,6 @@
         Outreach.</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Alert Agent on Renewal Review Outreach</name>
-    <packageVersions>
-        <majorNumber>1</majorNumber>
-        <minorNumber>957</minorNumber>
-        <namespace>VRNA</namespace>
-    </packageVersions>
     <style>none</style>
     <subject>Renewal Review Form Submitted - {!relatedTo.Name}</subject>
     <type>visualforce</type>

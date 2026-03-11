@@ -4,11 +4,6 @@
     <available>true</available>
     <encodingKey>UTF-8</encodingKey>
     <name>Successful Document Upload</name>
-    <packageVersions>
-        <majorNumber>1</majorNumber>
-        <minorNumber>957</minorNumber>
-        <namespace>VRNA</namespace>
-    </packageVersions>
     <style>none</style>
     <subject>Confirmation of Documents Received for Your {!Document_Request__c.Policy_Type__c} Policy</subject>
     <type>visualforce</type>
