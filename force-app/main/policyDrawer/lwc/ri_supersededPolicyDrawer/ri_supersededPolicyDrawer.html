@@ -56,8 +56,11 @@
                             </div>
 
                             <div class="drawer-sidebar-column">
-                                <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
+                                <!-- Policy Recommendations Section -->
+                                    <c-ri-_-policy-recommendations record-id={policyId}></c-ri-_-policy-recommendations>
 
+                                <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
+                                
                                 <!-- Follow Up Section — only when viewing a remarket policy (not cancelled-no-remarket) -->
                                 <template lwc:if={showFollowUpSection}>
                                     <div class="accordion-section">
