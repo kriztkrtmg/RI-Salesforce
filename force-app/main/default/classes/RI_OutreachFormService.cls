@@ -129,8 +129,10 @@ public with sharing class RI_OutreachFormService {
         newOutreach.FlowType__c = 'OUTREACH';
         newOutreach.Status__c = 'Created';
 
-        // Set owner to primary producer if available
-        if (policy.VRNA__Primary_Producer__c != null) {
+        // Set owner to primary producer only when current user is the producer (avoids insert failure when
+        // a non-owner/non-producer user creates the outreach, since assigning to another user can be restricted).
+        Id currentUserId = UserInfo.getUserId();
+        if (policy.VRNA__Primary_Producer__c != null && policy.VRNA__Primary_Producer__c == currentUserId) {
             newOutreach.OwnerId = policy.VRNA__Primary_Producer__c;
         }
 
@@ -226,13 +228,6 @@ public with sharing class RI_OutreachFormService {
         List<OutreachInfo> outreachList = new List<OutreachInfo>();
 
         try {
-            VRNA__Policy__c policy = [
-                SELECT VRNA__Account__c
-                FROM VRNA__Policy__c
-                WHERE Id = :policyId
-                LIMIT 1
-            ];
-
             List<Outreach__c> outreaches = [
                 SELECT
                     Id,
@@ -247,11 +242,7 @@ public with sharing class RI_OutreachFormService {
                     Status__c,
                     Product_Type__c
                 FROM Outreach__c
-                WHERE
-                    (Policy__c = :policyId
-                    OR Account__c = :policy.VRNA__Account__c)
-                    AND FlowType__c = 'OUTREACH'
-                    AND IsRemoved__c = FALSE
+                WHERE Policy__c = :policyId AND FlowType__c = 'OUTREACH' AND IsRemoved__c = FALSE
                 ORDER BY CreatedDate DESC
             ];
 

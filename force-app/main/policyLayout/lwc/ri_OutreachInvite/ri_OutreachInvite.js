@@ -9,8 +9,9 @@ import getProgressByOpportunityId from '@salesforce/apex/RI_ProgressService.getP
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import PRECIS_SUMMARY_LINK_FIELD from '@salesforce/schema/VRNA__Policy__c.Precis_Summary_Link__c';
 
-const POLICY_FIELDS = [ACCOUNT_FIELD, POLICY_TYPE_FIELD, DEPARTMENT_FIELD];
+const POLICY_FIELDS = [ACCOUNT_FIELD, POLICY_TYPE_FIELD, DEPARTMENT_FIELD, PRECIS_SUMMARY_LINK_FIELD];
 
 export default class RiOutreachInvite extends LightningElement {
     @api recordId;
@@ -22,6 +23,11 @@ export default class RiOutreachInvite extends LightningElement {
     _wiredOutreachesResult;
     isActivityModalOpen = false;
     isSendingReminder = false;
+    showReminderToast = false;
+    reminderToastVariant = 'success';
+    reminderToastTitle = '';
+    reminderToastMessage = '';
+    precisSummaryLink = '';
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
@@ -29,6 +35,7 @@ export default class RiOutreachInvite extends LightningElement {
             this.accountId = getFieldValue(data, ACCOUNT_FIELD);
             this.policyType = getFieldValue(data, POLICY_TYPE_FIELD);
             this.department = getFieldValue(data, DEPARTMENT_FIELD);
+            this.precisSummaryLink = getFieldValue(data, PRECIS_SUMMARY_LINK_FIELD) || '';
         } else if (error) {
             console.error('Error fetching policy:', error);
         }
@@ -113,9 +120,16 @@ export default class RiOutreachInvite extends LightningElement {
                                 : status;
         const productType = (o.productType || '').trim();
         const productTypeBadges = productType ? productType.split(';').map((s) => s.trim()).filter(Boolean) : [];
-        const statusVariant = statusUpper === 'COMPLETED' ? 'completed' : pct > 1 ? 'inprogress' : 'default';
         const emailDates = Array.isArray(o.emailSentDates) ? o.emailSentDates : [];
         const firstEmailOpened = o.firstEmailOpened === true;
+        const statusVariant =
+            statusUpper === 'COMPLETED'
+                ? 'completed'
+                : statusUpper === 'SENT' && firstEmailOpened
+                    ? 'opened'
+                    : pct > 1
+                        ? 'inprogress'
+                        : 'default';
         const lastRemindedDate = emailDates.length >= 2 ? emailDates[emailDates.length - 1] : null;
         const currentStepLabel = (this.progress && this.progress.currentHeaderName && String(this.progress.currentHeaderName).trim())
             ? String(this.progress.currentHeaderName).trim()
@@ -123,6 +137,7 @@ export default class RiOutreachInvite extends LightningElement {
         const progressStepDisplay = statusUpper === 'COMPLETED'
             ? 'Next Step: Verify Detail'
             : (currentStepLabel ? `Current step: ${currentStepLabel}` : 'Current step: ');
+        const precisLink = (this.precisSummaryLink || '').trim();
         return [{
             id: o.id,
             status,
@@ -130,14 +145,16 @@ export default class RiOutreachInvite extends LightningElement {
             statusVariant,
             productTypeBadges,
             sentDateLabel: this.formatSentDate(o.firstEmailSentDate || o.createdDate),
-            openedLabel: statusUpper === 'SENT' ? (firstEmailOpened ? 'Opened' : 'Not Opened Yet') : 'Opened',
+            openedLabel: statusUpper === 'SENT' ? (firstEmailOpened ? 'Opened' : 'Not Opened Yet') : 'Not Opened Yet',
             lastRemindedLabel: this.formatLastRemindedRelative(lastRemindedDate),
             sendReminderDisabled: statusUpper !== 'SENT' || this.isSendingReminder,
             currentStepLabel,
             progressStepDisplay,
             percentageComplete: pct,
             progressBarStyle,
-            outreachUrl: o.outreachUrl || ''
+            outreachUrl: o.outreachUrl || '',
+            showVerifyDetail: statusUpper === 'COMPLETED' && precisLink.length > 0,
+            showSendReminder: statusUpper !== 'COMPLETED'
         }];
     }
 
@@ -277,13 +294,19 @@ export default class RiOutreachInvite extends LightningElement {
         this.isSendingReminder = true;
         try {
             await sendReminderEmail({ outreachId });
-            this.showToast('Success', 'Reminder email sent.', 'success');
+            this.showReminderToast = true;
+            this.reminderToastVariant = 'success';
+            this.reminderToastTitle = 'Reminder Sent!';
+            this.reminderToastMessage = 'User has been notified via email.';
             if (this._wiredOutreachesResult) {
                 await refreshApex(this._wiredOutreachesResult);
             }
         } catch (error) {
             const message = error?.body?.message || error?.message || 'Failed to send reminder.';
-            this.showToast('Error', message, 'error');
+            this.showReminderToast = true;
+            this.reminderToastVariant = 'error';
+            this.reminderToastTitle = 'Failed';
+            this.reminderToastMessage = message;
         } finally {
             this.isSendingReminder = false;
         }
@@ -291,5 +314,15 @@ export default class RiOutreachInvite extends LightningElement {
 
     showToast(title, message, variant) {
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+
+    handleCloseReminderToast() {
+        this.showReminderToast = false;
+    }
+
+    handleVerifyDetail() {
+        if ((this.precisSummaryLink || '').trim()) {
+            window.open(this.precisSummaryLink.trim(), '_blank');
+        }
     }
 }

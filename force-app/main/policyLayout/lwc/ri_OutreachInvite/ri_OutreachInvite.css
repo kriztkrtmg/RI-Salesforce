@@ -103,14 +103,22 @@
     color: #B60554;
 }
 
+/* In Progress - Warning badge */
 .send-intake-badge-status[data-status-variant="inprogress"] {
-    background: #E8F0FE;
-    color: #1967D2;
+    background: #F9E3B6;
+    color: #8C4B02;
 }
 
+/* Completed - Success badge */
 .send-intake-badge-status[data-status-variant="completed"] {
-    background: #D4FAD4;
-    color: #0A5E0E;
+    background: #ACF3E4;
+    color: #056764;
+}
+
+/* Opened (Sent + email opened) - Informational badge */
+.send-intake-badge-status[data-status-variant="opened"] {
+    background: #D8E6FE;
+    color: #0B5CAB;
 }
 
 /* Badge - light (product types) */
@@ -291,6 +299,33 @@
     align-items: center;
     padding: 0;
     gap: 8px;
+}
+
+/* Verify Detail button - brand style, visible when outreach status is Completed (submitted) */
+.send-intake-btn-verify {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    gap: 8px;
+    width: 124px;
+    height: 32px;
+    background: #232a40;
+    border: none;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.send-intake-btn-verify:hover {
+    background: #1a2030;
 }
 
 /* Outline button */

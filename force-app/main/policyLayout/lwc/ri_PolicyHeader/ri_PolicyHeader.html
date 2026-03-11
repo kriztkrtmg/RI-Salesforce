@@ -1,5 +1,13 @@
 <template>
     <div class="policy-header-container">
+        <!-- Intake form toast (ri_Toast): upper right, success teal / error red -->
+        <c-ri_-toast
+            show={showIntakeFormToast}
+            variant={intakeFormToastVariant}
+            title={intakeFormToastTitle}
+            message={intakeFormToastMessage}
+            onclose={handleCloseIntakeFormToast}
+        ></c-ri_-toast>
         <!-- Top Row: Icon, Policy Info, and Actions -->
         <div class="header-top-row">
             <!-- Left: Icon and Policy Info -->
@@ -329,7 +337,8 @@
             account-id={accountId}
             is-open={isSendOutreachModalOpen}
             onclose={handleCloseSendOutreachModal}
-            onsuccess={handleCloseSendOutreachModal}>
+            onsuccess={handleCloseSendOutreachModal}
+            onintakeformtoast={handleIntakeFormToast}>
         </c-ri_-send-outreach-modal>
     </template>
 

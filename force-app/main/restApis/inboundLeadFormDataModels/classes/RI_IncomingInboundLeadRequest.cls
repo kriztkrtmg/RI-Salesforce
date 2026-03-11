@@ -336,7 +336,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
             }
             if (accountId != null) {
                 account = RI_AccountHelper.getAccountByAccountId(accountId);
-                account.Has_Inbound_Lead_Submitted__c = false;
+                account.Has_Inbound_Lead_Submitted__c = true;
                 if (String.isNotBlank(leadDetailsLink)) {
                     account.Summary_Download_Link__c = leadDetailsLink;
                 }
@@ -681,6 +681,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
             policy.VRNA__State_txt__c = account.ShippingStateCode;
             policy.VRNA__Postal_Code__c = account.ShippingPostalCode;
             policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
+            policy.Risk_Address__Street__s = account.ShippingStreet;
+            policy.Risk_Address__City__s = account.ShippingCity;
+            policy.Risk_Address__StateCode__s = account.ShippingStateCode;
+            policy.Risk_Address__PostalCode__s = account.ShippingPostalCode;
+            policy.Risk_Address__CountryCode__s = String.isNotBlank(account.ShippingCountryCode)
+                ? account.ShippingCountryCode
+                : 'US';
             policy.VRNA__Department__c = POLICY_INSURANCE_TYPE_TO_DEPARTMENT.get(insuranceType);
             policy.VRNA__Status__c = 'Pre-Qualification';
             policy.VRNA__Primary_Producer__c = account.OwnerId;
@@ -689,6 +696,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
             policy.VRNA__Account__c = account.Id;
             policy.OwnerId = account.OwnerId;
             policy.Is_Lead_Bank__c = this.forLeadBankIdentifier != null ? this.forLeadBankIdentifier : false;
+            if (String.isNotBlank(opportunityDetail.factTransactionId)) {
+                policy.Inbound_Lead_Opportunity_Id__c = opportunityDetail.factTransactionId;
+            }
 
             if (isUpdate) {
                 update policy;

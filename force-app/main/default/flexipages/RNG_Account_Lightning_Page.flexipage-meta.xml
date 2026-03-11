@@ -2423,11 +2423,11 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Summary_Download_Link__c</fieldItem>
-                <identifier>RecordSummary_Download_Link_cField</identifier>
+                <fieldItem>Record.Lead_Summary_Link__c</fieldItem>
+                <identifier>RecordLead_Summary_Link_cField</identifier>
                 <visibilityRule>
                     <criteria>
-                        <leftValue>{!Record.Summary_Download_Link__c}</leftValue>
+                        <leftValue>{!Record.Lead_Summary_Link__c}</leftValue>
                         <operator>NE</operator>
                     </criteria>
                 </visibilityRule>

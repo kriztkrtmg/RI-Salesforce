@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_custom_notification</name>
@@ -90,7 +90,7 @@
         <name>Send_email_to_client_on_lead_submission</name>
         <label>Send email to client on lead submission</label>
         <locationX>50</locationX>
-        <locationY>1403</locationY>
+        <locationY>1511</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -153,7 +153,7 @@
         <name>Check_if_account_has_a_contact</name>
         <label>Check if account has a contact</label>
         <locationX>182</locationX>
-        <locationY>1187</locationY>
+        <locationY>1295</locationY>
         <defaultConnectorLabel>If contact is null</defaultConnectorLabel>
         <rules>
             <name>Check_for_contact</name>
@@ -212,8 +212,7 @@
     <formulas>
         <name>Notificationbody</name>
         <dataType>String</dataType>
-        <expression
-		>&quot;Name: &quot; &amp; {!$Record.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!$Record.VRNA__Last_Name__c} 
+        <expression>&quot;Name: &quot; &amp; {!$Record.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!$Record.VRNA__Last_Name__c} 
 &amp; &quot; Inbound Lead Form Name: &quot; &amp; {!$Record.Inbound_Lead_Form__r.Name} 
 &amp; IF(
     NOT(ISBLANK({!$Record.Effective_Date__c})),
@@ -268,7 +267,7 @@
         <name>Get_client_email_template_ID</name>
         <label>Get client email template ID</label>
         <locationX>50</locationX>
-        <locationY>1295</locationY>
+        <locationY>1403</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Send_email_to_client_on_lead_submission</targetReference>
@@ -292,7 +291,7 @@
         <locationY>1079</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Check_if_account_has_a_contact</targetReference>
+            <targetReference>Update_Has_Inbound_Lead_Submitted_c</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -355,6 +354,22 @@
         <object>OrgWideEmailAddress</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordUpdates>
+        <name>Update_Has_Inbound_Lead_Submitted_c</name>
+        <label>Update Has_Inbound_Lead_Submitted__c</label>
+        <locationX>182</locationX>
+        <locationY>1187</locationY>
+        <connector>
+            <targetReference>Check_if_account_has_a_contact</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Has_Inbound_Lead_Submitted__c</field>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
     <start>
         <locationX>254</locationX>
         <locationY>0</locationY>

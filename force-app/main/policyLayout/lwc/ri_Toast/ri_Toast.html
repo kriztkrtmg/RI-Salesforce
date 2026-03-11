@@ -1,0 +1,51 @@
+<template>
+    <template lwc:if={show}>
+        <div class={toastWrapperClass} role="status" aria-live="polite">
+            <div class="toast-inner">
+                <div class="toast-icon">
+                    <template lwc:if={isSuccess}>
+                        <svg
+                            class="toast-icon-check"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden="true"
+                        >
+                            <rect width="24" height="24" rx="12" fill="#056764" />
+                            <path
+                                d="M10.0892 16.5692L5.52 11.9723C5.35385 11.8062 5.35385 11.5292 5.52 11.3631L6.12923 10.7538C6.29539 10.5877 6.57231 10.5877 6.73846 10.7538L10.1723 14.2154C10.2831 14.3262 10.4769 14.3262 10.5877 14.2154L17.3169 7.43077C17.4831 7.26461 17.76 7.26461 17.9262 7.43077L18.5354 8.04C18.7015 8.20615 18.7015 8.48308 18.5354 8.64923L10.6985 16.5692C10.5323 16.7631 10.2554 16.7631 10.0892 16.5692Z"
+                                fill="#ACF3E4"
+                            />
+                        </svg>
+                    </template>
+                    <template lwc:if={isError}>
+                        <lightning-icon
+                            icon-name="utility:error"
+                            alternative-text=""
+                            size="x-small"
+                            class="toast-icon-svg"
+                        ></lightning-icon>
+                    </template>
+                </div>
+                <div class="toast-text">
+                    <div class="toast-title">{title}</div>
+                    <div class="toast-message">{message}</div>
+                </div>
+                <button
+                    type="button"
+                    class="toast-close"
+                    onclick={handleClose}
+                    aria-label="Close"
+                >
+                    <lightning-icon
+                        icon-name="utility:close"
+                        alternative-text="Close"
+                        size="xx-small"
+                    ></lightning-icon>
+                </button>
+            </div>
+        </div>
+    </template>
+</template>

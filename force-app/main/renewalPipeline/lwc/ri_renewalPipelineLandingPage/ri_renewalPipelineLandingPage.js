@@ -9,7 +9,6 @@ import { LightningElement, track } from "lwc";
 import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
 import getRenewalPipelineCount from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCount";
 import getRenewalPipelineCounterData from '@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCounterData';
-import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
 import saveUserFilters from '@salesforce/apex/RI_PipelineCacheController.saveUserFilters';
@@ -66,22 +65,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		getCacheStats
 	}, 'RenewalPipeline');
 
-	dueToday = [];
-	futureDue = [];
-	overDue = [];
-	renewedData = [];
 	@track allPolicies = [];
 	error;
 	loading = true;
 	pageSize = DEFAULT_PAGE_SIZE;
 	pageNumber = 1;
-	totalDueTodayCount = 0;
-	totalFutureDueCount = 0;
-	totalOverDueCount = 0;
-	totalRenewedCount = 0;
 	_totalPolicyCount = undefined;
-	stayTunedImageUrl = imageUrl;
-	isModalOpen = false;
 	picklistLabelMap = {};
 	@track isSidebarVisible = true;
 	
@@ -103,7 +92,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	@track activeFilterSections = [];
 	@track filters = { ...DEFAULT_FILTERS };
 	@track counterData = {};
-	timeoutId;
 	@track hasFiltersFromMoreFilters = false;
 
 	// Lifecycle methods
@@ -123,11 +111,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	get totalPolicyCount() {
-		// Use the accurate total count from single query (matches data query) if available
-		// Otherwise fall back to sum of individual category counts
-		return this._totalPolicyCount !== undefined 
-			? this._totalPolicyCount 
-			: (this.totalDueTodayCount + this.totalFutureDueCount + this.totalOverDueCount + this.totalRenewedCount);
+		return this._totalPolicyCount !== undefined ? this._totalPolicyCount : 0;
 	}
 
 	handleToggleFilters() {
@@ -135,15 +119,21 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		this.isSidebarVisible = !this.isSidebarVisible;
 	}
 
-	handleRowSelection(event) {
-		// Handle row selection from table
+	handleRowSelection() {
+		// Row selection from custom table (reserved for future use)
 	}
 
-	handleActionClick(event) {
-		// Handle actions button click
-		const policyId = event.detail.policyId;
-		// You can open a modal or navigate to a different page here
+	handleActionClick() {
+		// Actions button click from custom table (reserved for future use)
 	}
+
+	handleResetColumnWidths() {
+		const tableComponent = this.template.querySelector('c-ri-_custom-renewal-table');
+		if (tableComponent && typeof tableComponent.resetColumnWidths === 'function') {
+			tableComponent.resetColumnWidths();
+		}
+	}
+
 
 	/**
 	 * @description Loads and merges filters from multiple sources (URL, Platform Cache, localStorage, defaults)
@@ -297,34 +287,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
-	 * @description Handles quick filter changes (e.g., tag filters)
-	 * @param {Event} event - The event object containing filter details
-	 */
-	async handleQuickFilterChange(event) {
-
-		// Create a completely new filters object to trigger reactivity
-		this.filters = {
-			...this.filters,
-			quickFilters: { ...event.detail.filters } // Create a new object reference
-		};
-
-		const quickFiltersComponent = this.template.querySelector('c-ri-_renewal-pipeline-quick-filters');
-		if (quickFiltersComponent) {
-			quickFiltersComponent.selectedQuickFilter = this.filters.quickFilters;
-		}
-
-		this.pageNumber = 1;
-		await this.init();
-
-		// Debounce persistFilters()
-		clearTimeout(this.timeoutId);
-		this.timeoutId = setTimeout(() => {
-			this.persistFilters();
-		}, 5000); // debounce delay (ms)
-	}
-
-	/**
-	 * @description Handles general filter changes
+	 * @description Handles general filter changes from the sidebar quick filter
 	 * @param {Event} event - The event object containing filter changes
 	 */
 	async handleFilterChange(event) {
@@ -348,33 +311,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		await this.resetToFirstPageAndRefresh();
 	}
 
-	/**
-	 * @description Resets all filters to their default values
-	 */
-	async handleResetFilters() {
-		this.filters = { ...DEFAULT_FILTERS };
-		this.hasFiltersFromMoreFilters = false;
-		
-		// Clear persisted filters
-		this.clearPersistedFilters();
 
-		// Reset table sort state and column widths
-		const tableComponent = this.template.querySelector('c-ri-_custom-renewal-table');
-		if (tableComponent) {
-			tableComponent.resetSortState();
-			tableComponent.resetColumnWidths();
-		}
-		
-		this.pageNumber = 1;
-		await this.init();
-	}
-
-	handleResetColumnWidths() {
-		const tableComponent = this.template.querySelector('c-ri-_custom-renewal-table');
-		if (tableComponent) {
-			tableComponent.resetColumnWidths();
-		}
-	}
 
 	/**
 	 * @description Handles search functionality
@@ -409,36 +346,13 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		}
 	}
 
-	/**
-	 * @description Opens the modal
-	 */
-	handleOpenModal() {
-		this.isModalOpen = true;
-	}
-
-	/**
-	 * @description Closes the modal
-	 */
-	handleCloseModal() {
-		this.isModalOpen = false;
-	}
-
-	/**
-	 * @description Handles refresh data event from the table component
-	 */
-	async handleRefreshData() {
-		await this.executeWithLoading(async () => {
-			await this.resetToFirstPageAndRefresh();
-		});
-	}
-
 	// Private methods
 	/**
 	 * @description Initializes the component by fetching data
 	 */
 	async init() {
 		await this.executeWithLoading(async () => {
-			await Promise.all([this.fetchTotalCount(), this.loadData('all'), this.loadCounterData()]);
+			await Promise.all([this.fetchTotalCount(), this.loadData(), this.loadCounterData()]);
 		});
 	}
 
@@ -448,25 +362,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async fetchTotalCount() {
 		try {
 			const countParams = this.buildApexParams(this.filters);
-			
-			// Get individual category counts for display purposes
-			const dueTodayCount = await getRenewalPipelineCount({ params: countParams , category: 'dueToday'});
-			const futureDueCount = await getRenewalPipelineCount({ params: countParams , category: 'futureDue'});
-			const overDueCount = await getRenewalPipelineCount({ params: countParams , category: 'overDue'});
-			const renewedCount = await getRenewalPipelineCount({ params: countParams , category: 'renewed'});
-			
-			// Get total count using same category as data query ('') to ensure accuracy
-			const totalCount = await getRenewalPipelineCount({ params: countParams , category: ''});
-			
-			const sumOfCategories = (dueTodayCount || 0) + (futureDueCount || 0) + (overDueCount || 0) + (renewedCount || 0);
-			
-			this.totalDueTodayCount = dueTodayCount;
-			this.totalFutureDueCount = futureDueCount;
-			this.totalOverDueCount = overDueCount;
-			this.totalRenewedCount = renewedCount;
-			
-			// Store the accurate total count that matches the data query
-			this._totalPolicyCount = totalCount;
+			this._totalPolicyCount = await getRenewalPipelineCount({ params: countParams, category: '' });
 		} catch (err) {
 			const errorMessage = this.extractErrorMessage(err);
 			console.error("Error fetching count:", errorMessage);
@@ -575,16 +471,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	/**
 	 * @description Loads the policy data with current filters and pagination
 	 */
-	async loadData(category) {
+	async loadData() {
 		try {
 			const params = this.buildQueryParams();
-			
-			// Combine all policies for the table view
-			const rawPolicies = await getRenewalPipelineData({ params: params, category: '' });
-			
-			// Transform the data to include all necessary fields
+			const rawPolicies = await getRenewalPipelineData({ params, category: '' });
 			this.allPolicies = this.transformPolicyData(rawPolicies);
-
 		} catch (err) {
 			console.error("Error loading data:", err);
 			throw err;
@@ -841,7 +732,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
-	 * @description Handles page navigation event from the renewal pipeline accordion component
+	 * @description Handles page navigation event from the custom renewal table
 	 * @param {Event} event - The event object containing page navigation details
 	 */
 	async handlePageNavigate(event) {
@@ -849,7 +740,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const { pageNumber } = event.detail;
 			await this.executeWithLoading(async () => {
 				this.pageNumber = pageNumber;
-				await this.loadData('all');
+				await this.loadData();
 			});
 		} catch (error) {
 			console.error('Error in handlePageNavigate:', error);
@@ -869,11 +760,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			await asyncFunction();
 		} catch (err) {
 			this.error = this.extractErrorMessage(err);
-			// this.policies = [];
-			this.dueToday = [];
-			this.futureDue = [];
-			this.overDue = [];
-			this.renewedData = [];
 		} finally {
 			this.loading = false;
 		}
@@ -930,17 +816,5 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		}
 	}
 
-	/**
-	 * @description Clears all persisted filters from Platform Cache, localStorage
-	 */
-	async clearPersistedFilters() {
-		try {
-			const userId = getCurrentUserId();
-			
-			// Use cross-browser clearing (Platform Cache + localStorage)
-			await this.cacheUtils.clearFiltersCrossBrowser(userId);
-		} catch (error) {
-			console.error('Error clearing persisted filters:', error);
-		}
-	}
+
 }

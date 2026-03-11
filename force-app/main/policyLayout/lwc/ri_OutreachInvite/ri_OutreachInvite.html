@@ -1,4 +1,12 @@
 <template>
+    <!-- Reminder toast (same as intake form success/error) -->
+    <c-ri_-toast
+        show={showReminderToast}
+        variant={reminderToastVariant}
+        title={reminderToastTitle}
+        message={reminderToastMessage}
+        onclose={handleCloseReminderToast}
+    ></c-ri_-toast>
     <!-- Intake Form Activity modal (layout matches Send Intake Form modal) -->
     <template lwc:if={isActivityModalOpen}>
         <section class="activity-modal-overlay" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="activity-modal-title" onclick={handleActivityOverlayClick}>
@@ -97,16 +105,20 @@
                         </div>
                     </div>
 
-                    <!-- Actions: View All Activity, Fill Intake Form, Send Reminder -->
+                    <!-- Actions: View All Activity, Verify Detail (when submitted), Send Reminder -->
                     <div class="send-intake-actions-row">
                         <a href="#" class="send-intake-link" onclick={handleViewAllActivity}>View All Activity</a>
                         <div class="send-intake-actions">
-                            <!-- <button type="button" class="send-intake-btn-outline" onclick={handleFillIntakeForm} data-url={card.outreachUrl}>
-                                Fill Intake Form
-                            </button> -->
-                            <button type="button" class="send-intake-btn-brand" onclick={handleSendReminder} disabled={card.sendReminderDisabled}>
-                                Send Reminder
-                            </button>
+                            <template lwc:if={card.showVerifyDetail}>
+                                <button type="button" class="send-intake-btn-verify" onclick={handleVerifyDetail}>
+                                    Verify Details
+                                </button>
+                            </template>
+                            <template lwc:if={card.showSendReminder}>
+                                <button type="button" class="send-intake-btn-brand" onclick={handleSendReminder} disabled={card.sendReminderDisabled}>
+                                    Send Reminder
+                                </button>
+                            </template>
                         </div>
                     </div>
                 </div>
