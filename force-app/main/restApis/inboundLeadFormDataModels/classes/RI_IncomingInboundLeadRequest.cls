@@ -107,6 +107,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
         if (null != opportunities && !opportunities.isEmpty()) {
             mapAssets(insertedAccount);
+            if (String.isNotBlank(leadDetailsLink)) {
+                insertedAccount.Summary_Download_Link__c = leadDetailsLink;
+            }
+            // Avoid re-triggering the IBLF notification flow: the flow sets Has_Inbound_Lead_Submitted__c
+            // to false after sending; our in-memory copy may still be true, so set false before this
+            // second update so we do not cause the flow to run again (and send duplicate notifications).
+            insertedAccount.Has_Inbound_Lead_Submitted__c = false;
             update insertedAccount;
         }
 
