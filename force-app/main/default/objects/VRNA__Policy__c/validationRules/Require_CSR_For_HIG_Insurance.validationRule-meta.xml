@@ -5,6 +5,7 @@
     <description
 	>The CSR is mandatory if the Branch equals to &apos;HIG Insurance&apos; for Written Policies.</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     ISPICKVAL(VRNA__Branch__c, &apos;HIG Insurance&apos;),
     ISBLANK(Customer_Service_Representative__c),
     OR(

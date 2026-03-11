@@ -5,6 +5,7 @@
     <description
 	>This validation rule requires differences between cancellation and effective date must be 0 or less to move the policy to flat canceled status.</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     ISPICKVAL(VRNA__Status__c, &quot;Flat Cancelled&quot;),
     ISCHANGED(VRNA__Status__c),
     OR(
