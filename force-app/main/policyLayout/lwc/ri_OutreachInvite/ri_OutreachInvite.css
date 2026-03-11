@@ -7,7 +7,6 @@
     padding: 20px;
     gap: 16px;
     width: 100%;
-    min-height: 188px;
     background: #FFFFFF;
     border: 1px solid #E6E9F0;
     border-radius: 8px;
@@ -80,45 +79,34 @@
     flex: none;
 }
 
-/* Default status pill (Created, Completed, etc.) */
+/* Status pill: single attribute data-pill controls color (default | sent | opened | inprogress | completed) */
 .send-intake-badge-status {
     background: #E6E9F0;
     color: #5A5F70;
 }
 
-.send-intake-badge-status[data-status="Sent"],
-.send-intake-badge-status[data-status="SENT"] {
-    background: #FDDDE3;
-    color: #B60554;
+/* Sent - light pink/red */
+.send-intake-badge-status[data-pill="sent"] {
+    background: #FADBD8;
+    color: #A93226;
 }
 
-.send-intake-badge-status[data-status="Created"] {
-    background: #E6E9F0;
-    color: #5A5F70;
+/* Opened - light blue */
+.send-intake-badge-status[data-pill="opened"] {
+    background: #EBF5FB;
+    color: #2874A6;
 }
 
-.send-intake-badge-status[data-status="ERROR"],
-.send-intake-badge-status[data-status="Error"] {
-    background: #FDDDE3;
-    color: #B60554;
+/* In Progress - light yellow-orange */
+.send-intake-badge-status[data-pill="inprogress"] {
+    background: #FCF3CF;
+    color: #B7950B;
 }
 
-/* In Progress - Warning badge */
-.send-intake-badge-status[data-status-variant="inprogress"] {
-    background: #F9E3B6;
-    color: #8C4B02;
-}
-
-/* Completed - Success badge */
-.send-intake-badge-status[data-status-variant="completed"] {
-    background: #ACF3E4;
-    color: #056764;
-}
-
-/* Opened (Sent + email opened) - Informational badge */
-.send-intake-badge-status[data-status-variant="opened"] {
-    background: #D8E6FE;
-    color: #0B5CAB;
+/* Completed - light green/teal */
+.send-intake-badge-status[data-pill="completed"] {
+    background: #E8F8F5;
+    color: #1D8348;
 }
 
 /* Badge - light (product types) */
