@@ -14,8 +14,6 @@ import getSynergyVDocsBaseUrl from '@salesforce/apex/RI_SynergyHttpService.getSy
  */
 const POLICY_TYPE_ICONS = {
     'Homeowners': 'custom:custom25',
-    'Home': 'custom:custom25',
-    'Auto': 'custom:custom32',
     'Personal Auto': 'custom:custom32',
     'Commercial Auto': 'custom:custom32',
     'Umbrella': 'standard:shield',
@@ -252,7 +250,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             accountName: policy.VRNA__Account__r?.Name || '',
             isAnchor: isFirst,
             isExpanded,
-            toggleIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+            toggleIcon: isExpanded ? 'utility:chevronup' : 'utility:chevrondown',
             proposals: formattedProposals,
             hasProposals: formattedProposals.length > 0,
             allSelected
@@ -842,7 +840,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             return {
                 ...card,
                 isExpanded,
-                toggleIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright',
+                toggleIcon: isExpanded ? 'utility:chevronup' : 'utility:chevrondown',
                 proposals,
                 allSelected
             };

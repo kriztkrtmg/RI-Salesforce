@@ -4,6 +4,33 @@
  */
 
 /* ============================================================
+   Page Header Banner
+   ============================================================ */
+
+.page-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 19px 40px;
+    gap: 10px;
+    height: 64px;
+    background: #ffffff;
+    border-bottom: 1px solid #e6e9f0;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.page-header-title {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 22px;
+    color: #232a40;
+    margin: 0;
+}
+
+/* ============================================================
    Page Wrapper & Layout
    ============================================================ */
 
@@ -25,8 +52,19 @@
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
-    padding: 0 2rem;
+    padding: 1.5rem 2rem;
     font-family: 'Archivo', 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow: hidden;
+}
+
+.content-card {
+    background: #ffffff;
+    border: 1px solid #e6e9f0;
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     overflow: hidden;
 }
 
@@ -153,8 +191,8 @@ button.footer-btn.footer-btn-primary:disabled {
 
 .section-header {
     flex-shrink: 0;
-    padding: 2rem 0 1.5rem 0;
-    background-color: #f4f6f9;
+    padding: 0 0 1.25rem 0;
+    background-color: transparent;
 }
 
 .section-title {
@@ -194,6 +232,7 @@ button.footer-btn.footer-btn-primary:disabled {
     border-radius: 8px;
     margin-bottom: 1rem;
     overflow: hidden;
+    padding: 0rem 0.75rem;
 }
 
 /* Policy Header */
@@ -201,7 +240,7 @@ button.footer-btn.footer-btn-primary:disabled {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.25rem 1.5rem;
+    padding: 1.25rem 0rem;
     gap: 0.75rem;
 }
 
@@ -284,17 +323,20 @@ button.footer-btn.footer-btn-primary:disabled {
 }
 
 .quoting-button {
-    padding: 0 1.25rem;
+    width: 229px;
     height: 32px;
+    padding: 0 1.25rem;
     font-size: 0.75rem;
     font-weight: 600;
     color: #232a40;
     background-color: #f5f7fc;
-    border: 1px solid #232a40;
-    border-radius: 12px;
+    border: transparent;
     cursor: pointer;
     transition: all 0.15s ease;
     white-space: nowrap;
+    flex: none;
+    order: 2;
+    flex-grow: 0;
 }
 
 .quoting-button:hover {
@@ -517,7 +559,7 @@ button.footer-btn.footer-btn-primary:disabled {
    ============================================================ */
 
 .add-quote-container {
-    padding: 1rem 0 0;
+    padding: 0.75rem 0 1rem;
 }
 
 .add-quote-button {
@@ -532,7 +574,7 @@ button.footer-btn.footer-btn-primary:disabled {
     color: #232a40;
     background-color: #ffffff;
     border: 1px solid #232a40;
-    border-radius: 8px;
+    border-radius: 12px;
     cursor: pointer;
     transition: all 0.15s ease;
 }

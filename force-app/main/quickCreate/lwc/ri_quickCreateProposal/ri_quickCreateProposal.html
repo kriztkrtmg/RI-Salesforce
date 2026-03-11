@@ -1,6 +1,11 @@
 <template>
     <div class="page-wrapper">
 
+        <!-- Page Header Banner -->
+        <div class="page-header">
+            <h2 class="page-header-title">Quick Proposal</h2>
+        </div>
+
         <!-- Full-page loading overlay — covers both content and footer -->
         <template lwc:if={isLoading}>
             <div class="loading-overlay">
@@ -161,6 +166,7 @@
         <!-- ===== Add Quotes Step ===== -->
         <template lwc:else>
             <div class="proposal-container">
+                <div class="content-card">
                 <!-- Header -->
                 <div class="section-header">
                     <h1 class="section-title">Add Quotes</h1>
@@ -347,6 +353,7 @@
                         </div>
                     </template>
                 </div>
+                </div><!-- /content-card -->
 
                 <!-- Add/Edit Quote Modal -->
                 <c-popup-modal

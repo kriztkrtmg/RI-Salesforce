@@ -9,6 +9,9 @@
 
     <!-- Action View — default -->
     <template lwc:else>
+    <div class="page-header">
+        <h2 class="page-header-title">Quick Create</h2>
+    </div>
     <div class="action-wrapper">
         <template lwc:if={isLoading}>
             <div class="loading-overlay">
@@ -52,7 +55,7 @@
                         aria-expanded={isQuotingExpanded}
                     >
                         <div class="section-icon section-icon--quoting">
-                            <lightning-icon icon-name="utility:pricebook" size="small"></lightning-icon>
+                            <lightning-icon icon-name="utility:price_book_entries" size="small"></lightning-icon>
                         </div>
                         <div class="section-info">
                             <span class="section-title">Start Quoting</span>
