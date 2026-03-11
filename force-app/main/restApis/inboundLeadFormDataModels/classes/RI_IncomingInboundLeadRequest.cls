@@ -89,7 +89,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         User agentUser = mapAccountOwner(account, inboundLeadForm);
 
         if (null != contact) {
-            mapAccount(account, agentUser);
+            mapAccount(account, agentUser, true); // new account: set address from intake form
         }
 
         if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
@@ -181,7 +181,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         User agentUser = mapAccountOwner(account, inboundLeadForm);
 
         if (null != contact) {
-            mapAccount(account, agentUser);
+            mapAccount(account, agentUser, false); // existing account: do not update address, only risk address on policy
         }
 
         if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
@@ -214,7 +214,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         return account;
     }
 
-    private void mapAccount(Account account, User agentUser) {
+    private void mapAccount(Account account, User agentUser, Boolean setAddressFromForm) {
         account.VRNA__Gender__c = contact.gender;
         account.VRNA__Email__c = contact.email;
         account.VRNA__Cell_Phone__c = contact.phoneNumber;
@@ -227,7 +227,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.VRNA__Birthdate__c = RI_Utils.convertEpochStringToDateWithTimeReset(contact.dob);
         }
 
-        if (contact.address != null) {
+        // Only set account address when creating new account (IBLF); for existing account skip so we only update policy risk address.
+        if (setAddressFromForm && contact.address != null) {
             account.ShippingStreet = account.BillingStreet = contact.address.line1;
             account.ShippingCity = account.BillingCity = contact.address.city;
             account.ShippingStateCode = account.BillingStateCode = contact.address.stateCode;
@@ -686,18 +687,21 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 policy.Lead_Assigned_To__c = account.OwnerId;
             }
 
-            policy.VRNA__Address_1__c = account.ShippingStreet;
-            policy.VRNA__City__c = account.ShippingCity;
-            policy.VRNA__State_txt__c = account.ShippingStateCode;
-            policy.VRNA__Postal_Code__c = account.ShippingPostalCode;
-            policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
-            policy.Risk_Address__Street__s = account.ShippingStreet;
-            policy.Risk_Address__City__s = account.ShippingCity;
-            policy.Risk_Address__StateCode__s = account.ShippingStateCode;
-            policy.Risk_Address__PostalCode__s = account.ShippingPostalCode;
-            policy.Risk_Address__CountryCode__s = String.isNotBlank(account.ShippingCountryCode)
-                ? account.ShippingCountryCode
-                : 'US';
+            // Use intake form address for risk address when available (e.g. existing account flow where account address is not updated).
+            if (this.contact != null && this.contact.address != null) {
+                policy.VRNA__Address_1__c = contact.address.line1;
+                policy.VRNA__City__c = contact.address.city;
+                policy.VRNA__State_txt__c = contact.address.stateCode;
+                policy.VRNA__Postal_Code__c = contact.address.zipCode;
+                policy.VRNA__Policy_Issuing_State_picklist__c = contact.address.stateCode;
+                policy.Risk_Address__Street__s = contact.address.line1;
+                policy.Risk_Address__City__s = contact.address.city;
+                policy.Risk_Address__StateCode__s = contact.address.stateCode;
+                policy.Risk_Address__PostalCode__s = contact.address.zipCode;
+                policy.Risk_Address__CountryCode__s = String.isNotBlank(contact.address.countryCode)
+                    ? contact.address.countryCode
+                    : 'US';
+            }
             policy.VRNA__Department__c = POLICY_INSURANCE_TYPE_TO_DEPARTMENT.get(insuranceType);
             policy.VRNA__Status__c = 'Pre-Qualification';
             policy.VRNA__Primary_Producer__c = account.OwnerId;
