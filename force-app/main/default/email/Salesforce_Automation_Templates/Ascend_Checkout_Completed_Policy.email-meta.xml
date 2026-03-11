@@ -4,6 +4,11 @@
     <available>true</available>
     <encodingKey>UTF-8</encodingKey>
     <name>Ascend Checkout Completed - Policy</name>
+    <packageVersions>
+        <majorNumber>3</majorNumber>
+        <minorNumber>294</minorNumber>
+        <namespace>AcctSeed</namespace>
+    </packageVersions>
     <style>none</style>
     <subject>Ascend Checkout Completed - Policy</subject>
     <type>visualforce</type>

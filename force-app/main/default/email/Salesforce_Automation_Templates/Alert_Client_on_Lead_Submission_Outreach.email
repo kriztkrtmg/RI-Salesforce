@@ -169,14 +169,16 @@
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:26px;word-break:break-word;">
-                        <apex:outputPanel>
+                        <apex:outputPanel >
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
                             Thank you for submitting the
                             <b>
                               <apex:outputText rendered="{!relatedTo.Product_Type__c == 'RENEWAL_PREPARATION'}" value="Renewal Preparation" />
                               <apex:outputText rendered="{!relatedTo.Product_Type__c == 'AGENT_ACQUISITION_FORM'}" value="Agent Acquisition" />
-                              <apex:outputText rendered="{!AND(relatedTo.Product_Type__c != 'RENEWAL_PREPARATION', relatedTo.Product_Type__c != 'AGENT_ACQUISITION_FORM')}" value="{!relatedTo.Product_Type__c}" />
-                              </b> request.
+                              <apex:outputText rendered="{!AND(relatedTo.Product_Type__c != 'RENEWAL_PREPARATION', relatedTo.Product_Type__c != 'AGENT_ACQUISITION_FORM')}" value="{!relatedTo.Policy__r.VRNA__Policy_Type__c}" />
+                            </b>
+                            <apex:outputText rendered="{!AND(relatedTo.Product_Type__c != 'RENEWAL_PREPARATION', relatedTo.Product_Type__c != 'AGENT_ACQUISITION_FORM')}" value=" policy" />
+                            request.
                           </div>
                         </apex:outputPanel>
                       </td>
