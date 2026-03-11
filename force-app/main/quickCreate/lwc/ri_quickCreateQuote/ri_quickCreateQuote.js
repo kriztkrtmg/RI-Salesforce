@@ -354,6 +354,13 @@ export default class RiQuickCreateQuote extends LightningElement {
     }
 
     /**
+     * Returns true only if all three coverage fields are filled
+     */
+    isCoverageComplete(coverage) {
+        return !!(coverage.Option__c && coverage.Coverage_Type__c && coverage.Coverage_Value__c?.trim());
+    }
+
+    /**
      * Creates a new empty coverage item for the list
      */
     createEmptyCoverageItem() {
@@ -421,9 +428,9 @@ export default class RiQuickCreateQuote extends LightningElement {
                     await deleteCoverages({ coverageIds: coverageIdsToDelete });
                 }
                 
-                // 2. Update existing coverages (ones with existingId still in list)
+                // 2. Update existing coverages (ones with existingId still in list, all fields filled)
                 const coveragesToUpdate = this.coverageList
-                    .filter(c => c.existingId)
+                    .filter(c => c.existingId && this.isCoverageComplete(c))
                     .map(c => ({
                         Id: c.existingId,
                         Option__c: c.Option__c,
@@ -439,8 +446,8 @@ export default class RiQuickCreateQuote extends LightningElement {
                     });
                 }
 
-                // 3. Insert new coverages (ones without existingId)
-                const newCoverages = this.coverageList.filter(c => !c.existingId).map(c => ({
+                // 3. Insert new coverages (ones without existingId, all fields filled)
+                const newCoverages = this.coverageList.filter(c => !c.existingId && this.isCoverageComplete(c)).map(c => ({
                     Option__c: c.Option__c,
                     Coverage_Type__c: c.Coverage_Type__c,
                     Coverage_Value__c: c.Coverage_Value__c
@@ -469,8 +476,9 @@ export default class RiQuickCreateQuote extends LightningElement {
 
                 quoteId = await createQuote({ quoteData });
 
-                if (quoteId && this.coverageList.length > 0) {
-                    const coveragesToCreate = this.coverageList.map(c => ({
+                const completeCoverages = this.coverageList.filter(c => this.isCoverageComplete(c));
+                if (quoteId && completeCoverages.length > 0) {
+                    const coveragesToCreate = completeCoverages.map(c => ({
                         Option__c: c.Option__c,
                         Coverage_Type__c: c.Coverage_Type__c,
                         Coverage_Value__c: c.Coverage_Value__c
