@@ -62,10 +62,6 @@ export default class RiQuickCreateQuote extends LightningElement {
     // Coverage section
     @track isCoverageSectionExpanded = false;
     @track coverageOptionOptions = [];
-    @track coverageTypeOptions = [];
-    @track selectedCoverageOption = '';
-    @track selectedCoverageType = '';
-    @track coverageValue = '';
     @track coverageList = [];
     
     // Track original coverage IDs for deletion detection in edit mode
@@ -74,10 +70,11 @@ export default class RiQuickCreateQuote extends LightningElement {
     // ============================================================
     // Private Properties
     // ============================================================
-    
+
     proposalRecordTypeId = '';
     proposedCoverageRecordTypeId = '';
     coverageTypePicklistData = null;
+    _nextCoverageId = 1;
 
     // ============================================================
     // Filter Criteria (same as ri_quickProposal)
@@ -181,11 +178,13 @@ export default class RiQuickCreateQuote extends LightningElement {
     })
     handleCoverageTypePicklist({ error, data }) {
         if (data) {
-            // Store the full picklist data for dependent filtering
             this.coverageTypePicklistData = data;
-            // If an option is already selected, filter the types
-            if (this.selectedCoverageOption) {
-                this.setCoverageTypeOptions(this.selectedCoverageOption);
+            // Re-compute type options for any existing rows that have an option selected
+            if (this.coverageList.length > 0) {
+                this.coverageList = this.coverageList.map(coverage => ({
+                    ...coverage,
+                    coverageTypeOptions: this.getCoverageTypeOptionsForOption(coverage.Option__c)
+                }));
             }
         } else if (error) {
             console.error('Error fetching coverage type picklist:', error);
@@ -215,14 +214,6 @@ export default class RiQuickCreateQuote extends LightningElement {
 
     get hasCoverages() {
         return this.coverageList && this.coverageList.length > 0;
-    }
-
-    get isAddCoverageDisabled() {
-        return !this.selectedCoverageOption || !this.selectedCoverageType || !this.coverageValue;
-    }
-
-    get isCoverageTypeDisabled() {
-        return !this.selectedCoverageOption;
     }
 
     get coverageCount() {
@@ -283,20 +274,36 @@ export default class RiQuickCreateQuote extends LightningElement {
             case 'comments':
                 this.comments = value;
                 break;
-            case 'coverageOption':
-                this.selectedCoverageOption = value;
-                this.selectedCoverageType = ''; // Reset type when option changes
-                this.setCoverageTypeOptions(value);
-                break;
-            case 'coverageType':
-                this.selectedCoverageType = value;
-                break;
-            case 'coverageValue':
-                this.coverageValue = value;
-                break;
             default:
                 break;
         }
+    }
+
+    handleCoverageFieldChange(event) {
+        const rowId = String(event.currentTarget.dataset.id);
+        const field = event.target.name;
+        const value = event.target.value;
+
+        this.coverageList = this.coverageList.map(coverage => {
+            if (String(coverage.id) !== rowId) return coverage;
+
+            const updated = { ...coverage };
+            if (field === 'coverageOption') {
+                updated.Option__c = value;
+                updated.Coverage_Type__c = '';
+                updated.coverageTypeOptions = this.getCoverageTypeOptionsForOption(value);
+                updated.isCoverageTypeDisabled = !value;
+            } else if (field === 'coverageType') {
+                updated.Coverage_Type__c = value;
+            } else if (field === 'coverageValue') {
+                updated.Coverage_Value__c = value;
+            }
+            return updated;
+        });
+    }
+
+    handleAddAnotherItem() {
+        this.coverageList = [...this.coverageList, this.createEmptyCoverageItem()];
     }
 
     /**
@@ -316,7 +323,12 @@ export default class RiQuickCreateQuote extends LightningElement {
         }
 
         this.isCoverageSectionExpanded = !this.isCoverageSectionExpanded;
-        
+
+        // Add an initial empty row when expanding with no coverages
+        if (this.isCoverageSectionExpanded && this.coverageList.length === 0) {
+            this.coverageList = [this.createEmptyCoverageItem()];
+        }
+
         // Auto-scroll to coverage section when expanded
         if (this.isCoverageSectionExpanded) {
             // Use setTimeout to wait for DOM to update
@@ -331,60 +343,37 @@ export default class RiQuickCreateQuote extends LightningElement {
     }
 
     /**
-     * Sets the coverage type options based on the selected option (dependent picklist)
+     * Returns coverage type options filtered by the selected option (dependent picklist)
      */
-    setCoverageTypeOptions(selectedOption) {
-        if (this.coverageTypePicklistData && selectedOption) {
-            const controllerValueIndex = this.coverageTypePicklistData.controllerValues[selectedOption];
-
-            // Filter dependent picklist values based on selected option
-            this.coverageTypeOptions = this.coverageTypePicklistData.values
-                .filter(item => item.validFor.includes(controllerValueIndex))
-                .map(item => ({
-                    label: item.label,
-                    value: item.value
-                }));
-        } else {
-            this.coverageTypeOptions = [];
-        }
+    getCoverageTypeOptionsForOption(selectedOption) {
+        if (!this.coverageTypePicklistData || !selectedOption) return [];
+        const controllerValueIndex = this.coverageTypePicklistData.controllerValues[selectedOption];
+        return this.coverageTypePicklistData.values
+            .filter(item => item.validFor.includes(controllerValueIndex))
+            .map(item => ({ label: item.label, value: item.value }));
     }
 
     /**
-     * Adds a coverage to the list
+     * Creates a new empty coverage item for the list
      */
-    handleAddCoverage() {
-        if (!this.selectedCoverageOption || !this.selectedCoverageType || !this.coverageValue) {
-            return;
-        }
-
-        // Find the labels for display
-        const optionLabel = this.coverageOptionOptions.find(o => o.value === this.selectedCoverageOption)?.label || this.selectedCoverageOption;
-        const typeLabel = this.coverageTypeOptions.find(t => t.value === this.selectedCoverageType)?.label || this.selectedCoverageType;
-
-        const newCoverage = {
-            id: Date.now(), // Temporary unique ID for UI
-            Option__c: this.selectedCoverageOption,
-            optionLabel: optionLabel,
-            Coverage_Type__c: this.selectedCoverageType,
-            typeLabel: typeLabel,
-            Coverage_Value__c: this.coverageValue
+    createEmptyCoverageItem() {
+        return {
+            id: this._nextCoverageId++,
+            existingId: null,
+            Option__c: '',
+            Coverage_Type__c: '',
+            Coverage_Value__c: '',
+            coverageTypeOptions: [],
+            isCoverageTypeDisabled: true
         };
-
-        this.coverageList = [...this.coverageList, newCoverage];
-
-        // Reset the input fields
-        this.selectedCoverageOption = '';
-        this.selectedCoverageType = '';
-        this.coverageValue = '';
-        this.coverageTypeOptions = [];
     }
 
     /**
-     * Removes a coverage from the list
+     * Removes a coverage row from the list
      */
     handleRemoveCoverage(event) {
-        const coverageId = parseInt(event.currentTarget.dataset.coverageId, 10);
-        this.coverageList = this.coverageList.filter(c => c.id !== coverageId);
+        const rowId = String(event.currentTarget.dataset.id);
+        this.coverageList = this.coverageList.filter(c => String(c.id) !== rowId);
     }
 
     handleCancel() {
@@ -432,7 +421,25 @@ export default class RiQuickCreateQuote extends LightningElement {
                     await deleteCoverages({ coverageIds: coverageIdsToDelete });
                 }
                 
-                // 2. Insert new coverages (ones without existingId)
+                // 2. Update existing coverages (ones with existingId still in list)
+                const coveragesToUpdate = this.coverageList
+                    .filter(c => c.existingId)
+                    .map(c => ({
+                        Id: c.existingId,
+                        Option__c: c.Option__c,
+                        Coverage_Type__c: c.Coverage_Type__c,
+                        Coverage_Value__c: c.Coverage_Value__c
+                    }));
+
+                if (coveragesToUpdate.length > 0) {
+                    await createOrUpdateCoverages({
+                        coverages: coveragesToUpdate,
+                        quoteId: quoteId,
+                        action: 'update'
+                    });
+                }
+
+                // 3. Insert new coverages (ones without existingId)
                 const newCoverages = this.coverageList.filter(c => !c.existingId).map(c => ({
                     Option__c: c.Option__c,
                     Coverage_Type__c: c.Coverage_Type__c,
@@ -527,14 +534,14 @@ export default class RiQuickCreateQuote extends LightningElement {
                     // Save original coverage IDs to track deletions
                     this._originalCoverageIds = existingCoverages.map(cov => cov.Id);
                     
-                    this.coverageList = existingCoverages.map((cov, index) => ({
-                        id: index,
+                    this.coverageList = existingCoverages.map(cov => ({
+                        id: this._nextCoverageId++,
                         existingId: cov.Id,
                         Option__c: cov.Option__c,
                         Coverage_Type__c: cov.Coverage_Type__c,
                         Coverage_Value__c: cov.Coverage_Value__c,
-                        optionLabel: cov.Option__c,
-                        typeLabel: cov.Coverage_Type__c
+                        coverageTypeOptions: this.getCoverageTypeOptionsForOption(cov.Option__c),
+                        isCoverageTypeDisabled: !cov.Option__c
                     }));
                     this.isCoverageSectionExpanded = true;
                 }
@@ -583,12 +590,8 @@ export default class RiQuickCreateQuote extends LightningElement {
 
         // Reset coverage fields
         this.isCoverageSectionExpanded = false;
-        this.selectedCoverageOption = '';
-        this.selectedCoverageType = '';
-        this.coverageValue = '';
         this.coverageList = [];
         this._originalCoverageIds = [];
-        this.coverageTypeOptions = [];
 
         // Clear record pickers
         const carrierPicker = this.template.querySelector('lightning-record-picker[data-id="carrierPicker"]');

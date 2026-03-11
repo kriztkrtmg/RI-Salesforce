@@ -214,15 +214,13 @@
     overflow: hidden;
 }
 
-/* Coverage Input Row - Fixed at top */
-.coverage-input-row {
+/* Coverage Item Rows */
+.coverage-item-row {
     display: flex;
     gap: 0.75rem;
     align-items: flex-end;
-    padding: 1rem;
-    background-color: #fff;
-    flex-shrink: 0;
-    border-bottom: 1px solid #e5e5e5;
+    padding: 1rem 1rem 0.75rem;
+    border-bottom: 1px solid #f0f0f0;
 }
 
 .coverage-field {
@@ -245,77 +243,33 @@
     flex-shrink: 0;
     display: flex;
     align-items: flex-end;
-    padding-bottom: 3px; /* Fine-tune alignment with input box */
+    padding-bottom: 3px;
 }
 
-.add-coverage-button {
-    display: flex;
+/* Add Another Item */
+.coverage-add-row {
+    padding: 0.75rem 1rem;
+}
+
+.add-another-button {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    background-color: #0176d3;
+    gap: 0.375rem;
+    background: none;
     border: none;
-    border-radius: 4px;
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    color: #0176d3;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.25rem 0;
 }
 
-.add-coverage-button:hover:not(:disabled) {
-    background-color: #014486;
+.add-another-button:hover {
+    text-decoration: underline;
 }
 
-.add-coverage-button:disabled {
-    background-color: #c9c9c9;
-    cursor: not-allowed;
-}
-
-.add-coverage-button lightning-icon {
-    --sds-c-icon-color-foreground-default: white;
-}
-
-/* Coverage Table */
-.coverage-table-container {
-    flex: 1;
-    overflow-y: auto;
-    border-top: none;
-}
-
-.coverage-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.8125rem;
-}
-
-.coverage-table th {
-    background-color: #f7f9fb;
-    padding: 0.625rem 0.75rem;
-    text-align: left;
-    font-weight: 600;
-    color: #3e3e3c;
-    border-bottom: 1px solid #e5e5e5;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-}
-
-.coverage-table td {
-    padding: 0.625rem 0.75rem;
-    border-bottom: 1px solid #f0f0f0;
-    color: #212a3f;
-}
-
-.coverage-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.coverage-table tbody tr:hover {
-    background-color: #f7f9fb;
-}
-
-.coverage-table .col-action {
-    width: 60px;
-    text-align: center;
+.add-another-button lightning-icon {
+    --sds-c-icon-color-foreground-default: #0176d3;
 }
 
 .remove-coverage-button {
@@ -341,13 +295,8 @@
 
 /* Responsive adjustments for coverage section */
 @media (max-width: 768px) {
-    .coverage-input-row {
+    .coverage-item-row {
         flex-wrap: wrap;
-    }
-
-    .coverage-field {
-        flex: 1 1 calc(50% - 0.375rem);
-        min-width: 140px;
     }
 
     .coverage-field.coverage-option,
@@ -359,9 +308,5 @@
     .coverage-action {
         flex: 0 0 100%;
         padding-top: 0.5rem;
-    }
-
-    .add-coverage-button {
-        width: 100%;
     }
 }

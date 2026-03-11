@@ -135,87 +135,64 @@
 
                 <template lwc:if={isCoverageSectionExpanded}>
                     <div class="coverage-section-content">
-                        <!-- Coverage Input Row -->
-                        <div class="coverage-input-row">
-                            <div class="coverage-field coverage-option">
-                                <lightning-combobox
-                                    name="coverageOption"
-                                    label="Option"
-                                    value={selectedCoverageOption}
-                                    options={coverageOptionOptions}
-                                    onchange={handleFieldChange}
-                                    placeholder="Select an Option"
-                                ></lightning-combobox>
-                            </div>
-                            <div class="coverage-field coverage-type">
-                                <lightning-combobox
-                                    name="coverageType"
-                                    label="Type"
-                                    value={selectedCoverageType}
-                                    options={coverageTypeOptions}
-                                    onchange={handleFieldChange}
-                                    placeholder="Select a Type"
-                                    disabled={isCoverageTypeDisabled}
-                                ></lightning-combobox>
-                            </div>
-                            <div class="coverage-field coverage-value">
-                                <lightning-input
-                                    type="text"
-                                    name="coverageValue"
-                                    label="Value"
-                                    value={coverageValue}
-                                    onchange={handleFieldChange}
-                                    placeholder="Enter value"
-                                ></lightning-input>
-                            </div>
-                            <div class="coverage-action">
-                                <button 
-                                    type="button"
-                                    class="add-coverage-button"
-                                    onclick={handleAddCoverage}
-                                    disabled={isAddCoverageDisabled}
-                                    title="Add coverage"
-                                >
-                                    <lightning-icon icon-name="utility:add" size="x-small"></lightning-icon>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Coverage Table -->
-                        <template lwc:if={hasCoverages}>
-                            <div class="coverage-table-container">
-                                <table class="coverage-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Option</th>
-                                            <th>Type</th>
-                                            <th>Value</th>
-                                            <th class="col-action">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template for:each={coverageList} for:item="coverage">
-                                            <tr key={coverage.id}>
-                                                <td>{coverage.optionLabel}</td>
-                                                <td>{coverage.typeLabel}</td>
-                                                <td>{coverage.Coverage_Value__c}</td>
-                                                <td class="col-action">
-                                                    <button 
-                                                        type="button"
-                                                        class="remove-coverage-button"
-                                                        data-coverage-id={coverage.id}
-                                                        onclick={handleRemoveCoverage}
-                                                        title="Remove"
-                                                    >
-                                                        <lightning-icon icon-name="utility:delete" size="x-small"></lightning-icon>
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
+                        <!-- Coverage Item Rows -->
+                        <template for:each={coverageList} for:item="coverage">
+                            <div key={coverage.id} class="coverage-item-row">
+                                <div class="coverage-field coverage-option">
+                                    <lightning-combobox
+                                        name="coverageOption"
+                                        label="Option"
+                                        value={coverage.Option__c}
+                                        options={coverageOptionOptions}
+                                        data-id={coverage.id}
+                                        onchange={handleCoverageFieldChange}
+                                        placeholder="Select an Option"
+                                    ></lightning-combobox>
+                                </div>
+                                <div class="coverage-field coverage-type">
+                                    <lightning-combobox
+                                        name="coverageType"
+                                        label="Type"
+                                        value={coverage.Coverage_Type__c}
+                                        options={coverage.coverageTypeOptions}
+                                        data-id={coverage.id}
+                                        onchange={handleCoverageFieldChange}
+                                        placeholder="Select a Type"
+                                        disabled={coverage.isCoverageTypeDisabled}
+                                    ></lightning-combobox>
+                                </div>
+                                <div class="coverage-field coverage-value">
+                                    <lightning-input
+                                        type="text"
+                                        name="coverageValue"
+                                        label="Value"
+                                        value={coverage.Coverage_Value__c}
+                                        data-id={coverage.id}
+                                        onchange={handleCoverageFieldChange}
+                                        placeholder="Enter value"
+                                    ></lightning-input>
+                                </div>
+                                <div class="coverage-action">
+                                    <button
+                                        type="button"
+                                        class="remove-coverage-button"
+                                        data-id={coverage.id}
+                                        onclick={handleRemoveCoverage}
+                                        title="Remove"
+                                    >
+                                        <lightning-icon icon-name="utility:delete" size="x-small"></lightning-icon>
+                                    </button>
+                                </div>
                             </div>
                         </template>
+
+                        <!-- Add Another Item -->
+                        <div class="coverage-add-row">
+                            <button type="button" class="add-another-button" onclick={handleAddAnotherItem}>
+                                <lightning-icon icon-name="utility:add" size="x-small"></lightning-icon>
+                                <span>Add another item</span>
+                            </button>
+                        </div>
                     </div>
                 </template>
             </div>
