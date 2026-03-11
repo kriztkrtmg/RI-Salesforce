@@ -625,7 +625,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
             if (String.isNotBlank(opportunityDetail.opportunityId)) {
                 List<VRNA__Policy__c> existing = [
-                    SELECT Id, VRNA__Account__c
+                    SELECT Id, VRNA__Account__c, VRNA__Policy_Type__c
                     FROM VRNA__Policy__c
                     WHERE Id = :opportunityDetail.opportunityId
                     LIMIT 1
@@ -650,7 +650,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
             if (!isUpdate) {
                 policy.RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType);
             }
-            policy.VRNA__Policy_Type__c = RI_LOBHelper.getLOB(opportunityDetail.productType);
+            // Set Policy Type only when creating a new policy (policy.Id null); do not overwrite on update. For trucking, leave null so user selects specific type.
+            if (policy.VRNA__Policy_Type__c == null) {
+                policy.VRNA__Policy_Type__c = RI_LOBHelper.getLOB(opportunityDetail.productType);
+            }
             if (!String.isBlank(opportunityDetail.effectiveDate)) {
                 policy.VRNA__Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(
                     opportunityDetail.effectiveDate
