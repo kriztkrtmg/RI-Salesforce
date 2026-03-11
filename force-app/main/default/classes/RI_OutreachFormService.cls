@@ -228,23 +228,7 @@ public with sharing class RI_OutreachFormService {
         List<OutreachInfo> outreachList = new List<OutreachInfo>();
 
         try {
-            List<Outreach__c> outreaches = [
-                SELECT
-                    Id,
-                    Name,
-                    Outreach_URL__c,
-                    Contact__c,
-                    Contact__r.Name,
-                    Contact__r.Email,
-                    Policy__c,
-                    CreatedDate,
-                    LastModifiedDate,
-                    Status__c,
-                    Product_Type__c
-                FROM Outreach__c
-                WHERE Policy__c = :policyId AND FlowType__c = 'OUTREACH' AND IsRemoved__c = FALSE
-                ORDER BY CreatedDate DESC
-            ];
+            List<Outreach__c> outreaches = new OutreachQueryHelper().queryByPolicy(policyId);
 
             Map<String, EmailDateInfo> emailDatesByPolicyContact = getEmailDatesByPolicyAndContact(outreaches);
 
@@ -385,5 +369,31 @@ public with sharing class RI_OutreachFormService {
         List<DateTime> allSentDates;
         Boolean firstEmailOpened;
         DateTime firstEmailOpenedDate;
+    }
+
+    /**
+     * Runs the outreach query without sharing so that all users who can access a policy
+     * can see its outreach records regardless of record ownership
+     */
+    private without sharing class OutreachQueryHelper {
+        List<Outreach__c> queryByPolicy(Id policyId) {
+            return [
+                SELECT
+                    Id,
+                    Name,
+                    Outreach_URL__c,
+                    Contact__c,
+                    Contact__r.Name,
+                    Contact__r.Email,
+                    Policy__c,
+                    CreatedDate,
+                    LastModifiedDate,
+                    Status__c,
+                    Product_Type__c
+                FROM Outreach__c
+                WHERE Policy__c = :policyId AND FlowType__c = 'OUTREACH' AND IsRemoved__c = FALSE
+                ORDER BY CreatedDate DESC
+            ];
+        }
     }
 }

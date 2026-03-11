@@ -6365,6 +6365,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Outreach__c.IsRemoved__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Outreach__c.Legacy_LeadId__c</field>
         <readable>true</readable>
     </fieldPermissions>
