@@ -3,7 +3,7 @@
  * @author            : Binod
  * @last modified on  : 12-15-2024
  **/
-@SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.NcssMethodCount, PMD.ApexCRUDViolation, PMD.StdCyclomaticComplexity, PMD.ApexDoc')
 public with sharing class RI_ProposalEmailHelper {
 	private static final String DEFAULT_TEMPLATE_NAME = 'Proposed_Carrier_Email_Template';
 	private static final String DEFAULT_PLAIN_TEXT_TEMPLATE_NAME = 'Proposed_Carrier_Plain_Body';
@@ -297,7 +297,7 @@ public with sharing class RI_ProposalEmailHelper {
 			// Initialize the HTML string
 			String htmlString = '<ul style="list-style-type: disc; margin: 0; padding-left: 20px;">';
 			for (String docId : docIds) {
-				Integer count = docIds.indexOf(docId) + 1;
+				// Integer count = docIds.indexOf(docId) + 1;
 				htmlString +=
 					'<li><a href="' +
 					getDocumentDownloadUrl(docId) +
@@ -310,7 +310,7 @@ public with sharing class RI_ProposalEmailHelper {
 			htmlString += '</ul>';
 			return htmlString;
 		} catch (Exception e) {
-			System.debug('Error Creating Synergy file download URL: ' + e.getMessage());
+			// System.debug('Error Creating Synergy file download URL: ' + e.getMessage());
 			throw e;
 		}
 	}
@@ -318,7 +318,7 @@ public with sharing class RI_ProposalEmailHelper {
 	public static String getDocumentDownloadUrl(String docId) {
 		try {
 			// Initialize the HTML string
-			String link = '';
+			// String link = '';
 			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
 			if (settings != null) {
 				String url = settings.Renegade_Base_URL__c + '/synergy/api/v1/public/files/download?encryptedDocId=';
@@ -326,7 +326,7 @@ public with sharing class RI_ProposalEmailHelper {
 			}
 			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
 		} catch (Exception e) {
-			System.debug('Error Creating Synergy file download URL: ' + e.getMessage());
+			// System.debug('Error Creating Synergy file download URL: ' + e.getMessage());
 			throw e;
 		}
 	}

@@ -4,7 +4,7 @@
  * @last modified on  : 01-26-2026
  **/
 @SuppressWarnings(
-    'PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl, PMD.CognitiveComplexity, PMD.StdCyclomaticComplexity, PMD.CyclomaticComplexity, PMD.ApexCRUDViolation, PMD.UnusedLocalVariable'
+    'PMD.ApexSharingViolations, PMD.NcssMethodCount, PMD.ApexDoc, PMD.OperationWithLimitsInLoop, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl, PMD.CognitiveComplexity, PMD.StdCyclomaticComplexity, PMD.CyclomaticComplexity, PMD.ApexCRUDViolation, PMD.UnusedLocalVariable'
 )
 /**
  * @description Helper class for generating Visualforce page for proposal

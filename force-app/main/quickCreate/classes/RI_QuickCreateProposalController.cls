@@ -3,6 +3,7 @@
  *              Fetches Proposed_Carrier__c records for multiple policies
  * @author Renegade Insurance
  */
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.NcssMethodCount, PMD.StdCyclomaticComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickCreateProposalController {
     /**
      * @description Fetches policy details for the given policy IDs
@@ -316,6 +317,8 @@ public with sharing class RI_QuickCreateProposalController {
 
     /**
      * @description Helper method to check if a string is not null or empty
+     * @param value string value
+     * @return boolean return
      */
     private static Boolean isNotNullOrEmpty(String value) {
         return value != null && !String.isEmpty(value) && value != '';

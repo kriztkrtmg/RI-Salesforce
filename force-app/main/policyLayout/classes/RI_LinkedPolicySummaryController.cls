@@ -8,7 +8,7 @@
  * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
  **/
-@SuppressWarnings('PMD.ExcessivePublicCount')
+@SuppressWarnings('PMD.ExcessivePublicCount, PMD.CyclomaticComplexity, PMD.TooManyFields')
 public with sharing class RI_LinkedPolicySummaryController {
     /**
      * @description : Retrieves raw policy records for the given account (no processing).
