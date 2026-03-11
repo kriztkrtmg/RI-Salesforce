@@ -1,3 +1,14 @@
+/**
+ * @description Test class for RI_ProposalEmailHelper
+ *
+ * Scenarios covered:
+ *  - generateEmailPreview: valid input with correct Map<String, List<String>> policiesAndProposals signature
+ *  - generateEmailPreview: all-null inputs returns null (guard clause)
+ *  - generateEmailPreview: empty policiesAndProposals map returns null (guard clause)
+ *  - generateEmailPreview: null selectedProposals with valid map returns null (guard clause)
+ *  - generateEmailPreview: null contactId with valid map and proposals returns null (guard clause)
+ *  - getDocumentDownloadUrl: valid docId with org settings returns non-null URL with expected base
+ */
 @IsTest
 private class RI_ProposalEmailHelper_TEST {
 	@testSetup
@@ -8,13 +19,11 @@ private class RI_ProposalEmailHelper_TEST {
 		Account carrier = RI_TestUtility.createCarrierAccount('Test Carrier Account');
 		insert carrier;
 
-		// Create a Policy
 		VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(account.Id, null, false);
 		insert testPolicy;
 
 		Contact contact = [SELECT Id FROM Contact WHERE AccountId = :account.Id LIMIT 1];
 
-		// Create Proposals
 		List<Proposed_Carrier__c> proposals = new List<Proposed_Carrier__c>();
 		for (Integer i = 0; i < 3; i++) {
 			proposals.add(
@@ -28,7 +37,6 @@ private class RI_ProposalEmailHelper_TEST {
 		}
 		insert proposals;
 
-		// Create Coverages
 		List<Proposed_Coverage__c> coverages = new List<Proposed_Coverage__c>();
 		for (Proposed_Carrier__c proposal : proposals) {
 			coverages.add(
@@ -49,6 +57,12 @@ private class RI_ProposalEmailHelper_TEST {
 		insert cryptoSetting;
 	}
 
+	/**
+	 * Verifies that generateEmailPreview returns a non-null EmailMessage when all required
+	 * inputs are provided using the current Map<String, List<String>> policiesAndProposals
+	 * signature. The method renders an email template; if no template is present in the test
+	 * org the body will be null but the EmailMessage wrapper itself must be non-null.
+	 */
 	@IsTest
 	static void testGenerateEmailPreviewValidInput() {
 		Contact testContact = [SELECT Id FROM Contact LIMIT 1];
@@ -59,7 +73,6 @@ private class RI_ProposalEmailHelper_TEST {
 			LIMIT 1
 		];
 
-		// Setup test data
 		List<Map<String, String>> selectedProposals = new List<Map<String, String>>{
 			new Map<String, String>{
 				'CarrierName' => testProposal.Carrier_Name__r.Name,
@@ -68,7 +81,11 @@ private class RI_ProposalEmailHelper_TEST {
 			}
 		};
 
-		String policyId = testPolicy.Id;
+		// New signature: Map<String, List<String>> policiesAndProposals
+		Map<String, List<String>> policiesAndProposals = new Map<String, List<String>>{
+			testPolicy.Id => new List<String>{ testProposal.Id }
+		};
+
 		Id contactId = testContact.Id;
 
 		List<Map<String, String>> additionalParams = new List<Map<String, String>>{
@@ -82,22 +99,25 @@ private class RI_ProposalEmailHelper_TEST {
 			testProposal.Id => new List<String>{ 'doc1', 'doc2' }
 		};
 
-		// Call method under test
+		Test.startTest();
 		RI_ProposalEmailHelper.EmailMessage result = RI_ProposalEmailHelper.generateEmailPreview(
 			selectedProposals,
 			additionalParams,
-			policyId,
+			policiesAndProposals,
 			contactId,
 			docIds
 		);
+		Test.stopTest();
 
-		// Verify result
-		System.assertNotEquals(null, result, 'EmailMessage should not be null');
+		System.assertNotEquals(null, result, 'EmailMessage should not be null when all valid inputs are provided');
 	}
 
+	/**
+	 * Verifies the null-guard: all five parameters null returns null without throwing.
+	 */
 	@IsTest
 	static void testGenerateEmailPreviewInvalidInput() {
-		// Call method with invalid inputs
+		Test.startTest();
 		RI_ProposalEmailHelper.EmailMessage result = RI_ProposalEmailHelper.generateEmailPreview(
 			null,
 			null,
@@ -105,8 +125,120 @@ private class RI_ProposalEmailHelper_TEST {
 			null,
 			null
 		);
+		Test.stopTest();
 
-		// Verify result
 		System.assertEquals(null, result, 'EmailMessage should be null for invalid inputs');
+	}
+
+	/**
+	 * Verifies that an empty (non-null) policiesAndProposals map triggers the guard clause
+	 * and returns null — confirming the isEmpty() check is exercised in addition to the
+	 * null check.
+	 */
+	@IsTest
+	static void testGenerateEmailPreviewEmptyPoliciesMap() {
+		Contact testContact = [SELECT Id FROM Contact LIMIT 1];
+		Proposed_Carrier__c testProposal = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
+
+		List<Map<String, String>> selectedProposals = new List<Map<String, String>>{
+			new Map<String, String>{ 'Id' => testProposal.Id }
+		};
+
+		// An empty map — the guard clause checks isEmpty() in addition to null
+		Map<String, List<String>> emptyPoliciesAndProposals = new Map<String, List<String>>();
+
+		Test.startTest();
+		RI_ProposalEmailHelper.EmailMessage result = RI_ProposalEmailHelper.generateEmailPreview(
+			selectedProposals,
+			null,
+			emptyPoliciesAndProposals,
+			testContact.Id,
+			null
+		);
+		Test.stopTest();
+
+		System.assertEquals(null, result, 'EmailMessage should be null when policiesAndProposals is empty');
+	}
+
+	/**
+	 * Verifies that a null selectedProposals list (with an otherwise valid map and contactId)
+	 * triggers the guard clause and returns null.
+	 */
+	@IsTest
+	static void testGenerateEmailPreviewNullSelectedProposals() {
+		Contact testContact = [SELECT Id FROM Contact LIMIT 1];
+		VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+		Proposed_Carrier__c testProposal = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
+
+		Map<String, List<String>> policiesAndProposals = new Map<String, List<String>>{
+			testPolicy.Id => new List<String>{ testProposal.Id }
+		};
+
+		Test.startTest();
+		RI_ProposalEmailHelper.EmailMessage result = RI_ProposalEmailHelper.generateEmailPreview(
+			null,
+			null,
+			policiesAndProposals,
+			testContact.Id,
+			null
+		);
+		Test.stopTest();
+
+		System.assertEquals(null, result, 'EmailMessage should be null when selectedProposals is null');
+	}
+
+	/**
+	 * Verifies that a null contactId (with a valid selectedProposals list and
+	 * policiesAndProposals map) triggers the guard clause and returns null.
+	 */
+	@IsTest
+	static void testGenerateEmailPreviewNullContactId() {
+		VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+		Proposed_Carrier__c testProposal = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
+
+		List<Map<String, String>> selectedProposals = new List<Map<String, String>>{
+			new Map<String, String>{ 'Id' => testProposal.Id }
+		};
+
+		Map<String, List<String>> policiesAndProposals = new Map<String, List<String>>{
+			testPolicy.Id => new List<String>{ testProposal.Id }
+		};
+
+		Test.startTest();
+		RI_ProposalEmailHelper.EmailMessage result = RI_ProposalEmailHelper.generateEmailPreview(
+			selectedProposals,
+			null,
+			policiesAndProposals,
+			null, // null contactId — should trigger guard
+			null
+		);
+		Test.stopTest();
+
+		System.assertEquals(null, result, 'EmailMessage should be null when contactId is null');
+	}
+
+	/**
+	 * Verifies that getDocumentDownloadUrl produces a non-null URL string containing both the
+	 * configured base URL and the expected Synergy download path when the custom settings
+	 * records are present. The encryption of 'someDocId' will vary but the URL structure
+	 * must match the documented contract.
+	 */
+	@IsTest
+	static void testGetDocumentDownloadUrl() {
+		// Renegade_Org_Settings__c (base URL 'https://example.com') and RI_Crypto_Key__c
+		// are inserted in testSetup — both are required by getDocumentDownloadUrl.
+		Test.startTest();
+		String downloadUrl = RI_ProposalEmailHelper.getDocumentDownloadUrl('someDocId');
+		Test.stopTest();
+
+		System.assertNotEquals(null, downloadUrl, 'Download URL should not be null');
+		System.assert(
+			downloadUrl.startsWith('https://example.com'),
+			'URL should start with the configured base URL; got: ' + downloadUrl
+		);
+		System.assert(
+			downloadUrl.contains('/synergy/api/v1/public/files/download?encryptedDocId='),
+			'URL should contain the expected Synergy download path segment'
+		);
 	}
 }
