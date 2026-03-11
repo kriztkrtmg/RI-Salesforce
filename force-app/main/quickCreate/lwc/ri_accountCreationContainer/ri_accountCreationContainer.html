@@ -7,20 +7,22 @@
 
         <!-- Custom Tab Navigation -->
         <div class="tab-container">
-            <button 
+            <button
                 class={personalTabClass}
                 data-tab="personal"
                 onclick={handleTabClick}
                 aria-selected={isPersonalTab}
-                role="tab">
+                role="tab"
+            >
                 Personal
             </button>
-            <button 
+            <button
                 class={commercialTabClass}
                 data-tab="commercial"
                 onclick={handleTabClick}
                 aria-selected={isCommercialTab}
-                role="tab">
+                role="tab"
+            >
                 Commercial
             </button>
             <div class="tab-spacer"></div>
@@ -30,16 +32,18 @@
         <div class="tab-content" role="tabpanel">
             <template lwc:if={isPersonalTab}>
                 <c-ri_personal-account-form
+                    initial-data={personalFormData}
                     onaccountcreated={handleAccountCreated}
-                    onformcancelled={handleFormCancelled}>
-                </c-ri_personal-account-form>
+                    onformcancelled={handleFormCancelled}
+                ></c-ri_personal-account-form>
             </template>
 
             <template lwc:if={isCommercialTab}>
                 <c-ri_commercial-account-form
+                    initial-data={commercialFormData}
                     onaccountcreated={handleAccountCreated}
-                    onformcancelled={handleFormCancelled}>
-                </c-ri_commercial-account-form>
+                    onformcancelled={handleFormCancelled}
+                ></c-ri_commercial-account-form>
             </template>
         </div>
     </div>

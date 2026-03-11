@@ -1,9 +1,16 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 03-09-2026
+  @last modified by  : Ranjan Koirala
+-->
 <template>
     <div class="quick-create-container">
         <header class="quick-create-header">
-            <h1 class="header-title">Submission</h1>
+            <h1 class="header-title">Quick Create</h1>
         </header>
-        
+
         <main class="quick-create-content">
             <!-- Account Search -->
             <template lwc:if={isAccountSearchStep}>
@@ -16,155 +23,438 @@
 
                     <div class="form-field">
                         <label class="field-label">
-                            Select Account
                             <span class="required-indicator">*</span>
+                            Select an account
                         </label>
 
                         <div class="search-input-container" data-dropdown-open={showDropdown}>
-                            <input type="text" class="search-input" placeholder="Select account" value={searchValue}
-                                oninput={handleSearchInput} onfocus={handleInputFocus} onblur={handleInputBlur}
-                                onkeydown={handleKeyDown} autocomplete="off" aria-expanded={showDropdown}
-                                aria-haspopup="listbox" role="combobox" disabled={isInputDisabled} />
+                            <input
+                                type="text"
+                                class="search-input"
+                                placeholder="Search by account name, first/last name, phone, or email..."
+                                value={searchValue}
+                                oninput={handleSearchInput}
+                                onfocus={handleInputFocus}
+                                onblur={handleInputBlur}
+                                onkeydown={handleKeyDown}
+                                autocomplete="off"
+                                aria-expanded={showDropdown}
+                                aria-haspopup="listbox"
+                                role="combobox"
+                                disabled={isInputDisabled}
+                            />
                             <template lwc:if={showSearchIcon}>
                                 <span class="search-icon">
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <circle cx="7" cy="7" r="5" stroke="#5A5F70" stroke-width="1.5" fill="none" />
-                                        <line x1="10.5" y1="10.5" x2="14" y2="14" stroke="#5A5F70" stroke-width="1.5"
-                                            stroke-linecap="round" />
+                                    <svg
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 16 16"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <circle
+                                            cx="7"
+                                            cy="7"
+                                            r="5"
+                                            stroke="#5A5F70"
+                                            stroke-width="1.5"
+                                            fill="none"
+                                        />
+                                        <line
+                                            x1="10.5"
+                                            y1="10.5"
+                                            x2="14"
+                                            y2="14"
+                                            stroke="#5A5F70"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                        />
                                     </svg>
                                 </span>
                             </template>
                             <template lwc:if={showClearButton}>
-                                <button class="clear-button" onmousedown={handleClearSelection} title="Clear selection">
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M12 4L4 12M4 4L12 12" stroke="#5A5F70" stroke-width="1.5"
-                                            stroke-linecap="round" />
+                                <button
+                                    class="clear-button"
+                                    onmousedown={handleClearSelection}
+                                    title="Clear selection"
+                                >
+                                    <svg
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 16 16"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M12 4L4 12M4 4L12 12"
+                                            stroke="#5A5F70"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                        />
                                     </svg>
                                 </button>
                             </template>
                         </div>
 
-                        <template lwc:if={showDropdown}>
-                          <div class="dropdown-wrapper" role="listbox">
-                            <div class="dropdown-container" onscroll={handleDropdownScroll}>
-                                <template lwc:if={isSearching}>
-                                    <div class="loading-container">
-                                        <lightning-spinner alternative-text="Searching..." size="small"
-                                            variant="brand"></lightning-spinner>
+                        <!-- Selected Account Card -->
+                        <template lwc:if={selectedAccount}>
+                            <div class="selected-account-card">
+                                <div class="selected-account-row">
+                                    <div class="account-icon">
+                                        <template lwc:if={selectedAccount.isPersonal}>
+                                            <div class="icon-circle personal-icon">
+                                                <svg
+                                                    width="16"
+                                                    height="16"
+                                                    viewBox="0 0 16 16"
+                                                    fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                >
+                                                    <path
+                                                        d="M8 8C9.65685 8 11 6.65685 11 5C11 3.34315 9.65685 2 8 2C6.34315 2 5 3.34315 5 5C5 6.65685 6.34315 8 8 8Z"
+                                                        fill="white"
+                                                    />
+                                                    <path
+                                                        d="M8 9C5.33 9 2 10.34 2 13V14H14V13C14 10.34 10.67 9 8 9Z"
+                                                        fill="white"
+                                                    />
+                                                </svg>
+                                            </div>
+                                        </template>
+                                        <template lwc:if={selectedAccount.isCommercial}>
+                                            <div class="icon-circle commercial-icon">
+                                                <svg
+                                                    width="19"
+                                                    height="16"
+                                                    viewBox="0 0 19 16"
+                                                    fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                >
+                                                    <path d="M3 4H7V16H3V4Z" fill="white" />
+                                                    <path d="M4 5H5V6H4V5Z" fill="#232A40" />
+                                                    <path d="M4 7H5V8H4V7Z" fill="#232A40" />
+                                                    <path d="M4 9H5V10H4V9Z" fill="#232A40" />
+                                                    <path d="M4 11H5V12H4V11Z" fill="#232A40" />
+                                                    <path d="M6 5H7V6H6V5Z" fill="#232A40" />
+                                                    <path d="M6 7H7V8H6V7Z" fill="#232A40" />
+                                                    <path d="M6 9H7V10H6V9Z" fill="#232A40" />
+                                                    <path d="M6 11H7V12H6V11Z" fill="#232A40" />
+                                                    <path d="M10 8H16V16H10V8Z" fill="white" />
+                                                    <path d="M11 9H12V10H11V9Z" fill="#232A40" />
+                                                    <path d="M11 11H12V12H11V11Z" fill="#232A40" />
+                                                    <path d="M13 9H14V10H13V9Z" fill="#232A40" />
+                                                    <path d="M13 11H14V12H13V11Z" fill="#232A40" />
+                                                </svg>
+                                            </div>
+                                        </template>
                                     </div>
-                                </template>
 
-                                <template lwc:if={hasAccounts}>
-                                    <template for:each={accounts} for:item="account" for:index="index">
-                                        <div key={account.id} class={account.itemClass} role="option"
-                                            data-id={account.id} data-index={index} onmousedown={handleAccountSelect}
-                                            onmouseenter={handleAccountHover}>
-                                            <div class="account-icon">
-                                                <template lwc:if={account.isPersonal}>
-                                                    <div class="icon-circle personal-icon">
-                                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <path
-                                                                d="M8 8C9.65685 8 11 6.65685 11 5C11 3.34315 9.65685 2 8 2C6.34315 2 5 3.34315 5 5C5 6.65685 6.34315 8 8 8Z"
-                                                                fill="white" />
-                                                            <path
-                                                                d="M8 9C5.33 9 2 10.34 2 13V14H14V13C14 10.34 10.67 9 8 9Z"
-                                                                fill="white" />
-                                                        </svg>
-                                                    </div>
+                                    <div class="selected-account-details">
+                                        <span class="account-name">
+                                            {selectedAccount.name} - {selectedAccount.accountType}
+                                        </span>
+                                        <span class="account-subtitle">
+                                            <template lwc:if={selectedAccount.phone}>
+                                                <strong>{selectedAccount.formattedPhone}</strong>
+                                            </template>
+                                            <template lwc:if={selectedAccount.email}>
+                                                <template lwc:if={selectedAccount.phone}>
+                                                    <span class="subtitle-separator">|</span>
                                                 </template>
-                                                <template lwc:if={account.isCommercial}>
-                                                    <div class="icon-circle commercial-icon">
-                                                        <svg width="19" height="16" viewBox="0 0 19 16" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <path d="M3 4H7V16H3V4Z" fill="white" />
-                                                            <path d="M4 5H5V6H4V5Z" fill="#232A40" />
-                                                            <path d="M4 7H5V8H4V7Z" fill="#232A40" />
-                                                            <path d="M4 9H5V10H4V9Z" fill="#232A40" />
-                                                            <path d="M4 11H5V12H4V11Z" fill="#232A40" />
-                                                            <path d="M6 5H7V6H6V5Z" fill="#232A40" />
-                                                            <path d="M6 7H7V8H6V7Z" fill="#232A40" />
-                                                            <path d="M6 9H7V10H6V9Z" fill="#232A40" />
-                                                            <path d="M6 11H7V12H6V11Z" fill="#232A40" />
-                                                            <path d="M10 8H16V16H10V8Z" fill="white" />
-                                                            <path d="M11 9H12V10H11V9Z" fill="#232A40" />
-                                                            <path d="M11 11H12V12H11V11Z" fill="#232A40" />
-                                                            <path d="M13 9H14V10H13V9Z" fill="#232A40" />
-                                                            <path d="M13 11H14V12H13V11Z" fill="#232A40" />
-                                                        </svg>
-                                                    </div>
+                                                <span>{selectedAccount.email}</span>
+                                            </template>
+                                            <template lwc:if={selectedAccount.formattedAddress}>
+                                                <template lwc:if={selectedAccount.hasPhoneOrEmail}>
+                                                    <span class="subtitle-separator">|</span>
                                                 </template>
-                                            </div>
+                                                <span>{selectedAccount.formattedAddress}</span>
+                                            </template>
+                                        </span>
+                                    </div>
 
-                                            <div class="account-details">
-                                                <span class="account-name">{account.name} - {account.accountType}</span>
-                                                <span class="account-subtitle">
-                                                    <template lwc:if={account.phone}>
-                                                            <strong>{account.formattedPhone}</strong>
-                                                    </template>
-                                                    <template lwc:if={account.email}>
-                                                        <template lwc:if={account.phone}>
-                                                            <span class="subtitle-separator"> | </span>
-                                                        </template>
-                                                            <span>{account.email}</span>
-                                                    </template>
-                                                    <template lwc:if={account.formattedAddress}>
-                                                        <template lwc:if={account.phone}>
-                                                            <span class="subtitle-separator"> | </span>
-                                                        </template>
-                                                        <template lwc:elseif={account.email}>
-                                                            <span class="subtitle-separator"> | </span>
-                                                        </template>
-                                                        <span>{account.formattedAddress}</span>
-                                                    </template>
-                                                </span>
-                                            </div>
+                                    <div class="selected-account-actions">
+                                        <template lwc:if={selectedAccount.phone}>
+                                            <a
+                                                class="action-button"
+                                                href={selectedAccountPhoneHref}
+                                                title="Call"
+                                            >
+                                                <svg
+                                                    width="17"
+                                                    height="17"
+                                                    viewBox="0 0 17 17"
+                                                    fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                >
+                                                    <path
+                                                        d="M3.54 1.5C3.6 2.53 3.79 3.53 4.1 4.47L3.03 5.54C2.55 4.26 2.24 2.91 2.1 1.5H3.54ZM12.52 12.91C13.48 13.22 14.48 13.41 15.5 13.47V14.89C14.09 14.75 12.74 14.44 11.47 13.97L12.52 12.91ZM4.5 0H1.5C0.95 0 0.5 0.45 0.5 1C0.5 9.84 7.66 17 16.5 17C17.05 17 17.5 16.55 17.5 16V13.01C17.5 12.46 17.05 12.01 16.5 12.01C15.23 12.01 13.99 11.8 12.83 11.41C12.72 11.37 12.6 11.36 12.49 11.36C12.21 11.36 11.94 11.47 11.73 11.67L9.71 13.69C7.03 12.33 4.67 9.98 3.31 7.29L5.33 5.27C5.62 4.98 5.7 4.57 5.58 4.2C5.19 3.01 4.99 1.76 4.99 0.5C5 0.22 4.78 0 4.5 0Z"
+                                                        fill="#232A40"
+                                                    />
+                                                </svg>
+                                            </a>
+                                        </template>
+                                        <template lwc:if={selectedAccount.email}>
+                                            <a
+                                                class="action-button"
+                                                href={selectedAccountEmailHref}
+                                                title="Email"
+                                            >
+                                                <svg
+                                                    width="20"
+                                                    height="16"
+                                                    viewBox="0 0 20 16"
+                                                    fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                >
+                                                    <path
+                                                        d="M18 0H2C0.9 0 0.01 0.9 0.01 2L0 14C0 15.1 0.9 16 2 16H18C19.1 16 20 15.1 20 14V2C20 0.9 19.1 0 18 0ZM18 4L10 9L2 4V2L10 7L18 2V4Z"
+                                                        fill="#232A40"
+                                                    />
+                                                </svg>
+                                            </a>
+                                        </template>
+                                        <button
+                                            class="selected-account-clear"
+                                            onmousedown={handleClearSelection}
+                                            title="Remove selection"
+                                        >
+                                            <svg
+                                                width="14"
+                                                height="14"
+                                                viewBox="0 0 14 14"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M11 3L3 11M3 3L11 11"
+                                                    stroke="#5A5F70"
+                                                    stroke-width="1.5"
+                                                    stroke-linecap="round"
+                                                />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template lwc:if={showDropdown}>
+                            <div class="dropdown-wrapper" role="listbox">
+                                <div class="dropdown-container" onscroll={handleDropdownScroll}>
+                                    <template lwc:if={isSearching}>
+                                        <div class="loading-container">
+                                            <lightning-spinner
+                                                alternative-text="Searching..."
+                                                size="small"
+                                                variant="brand"
+                                            ></lightning-spinner>
                                         </div>
                                     </template>
-                                </template>
 
-                                <template lwc:if={isLoadingMore}>
-                                    <div class="loading-more-container" data-loading-more="true">
-                                        <lightning-spinner alternative-text="Loading more..." size="small"
-                                            variant="brand"></lightning-spinner>
-                                    </div>
-                                </template>
+                                    <template lwc:if={hasAccounts}>
+                                        <template
+                                            for:each={accounts}
+                                            for:item="account"
+                                            for:index="index"
+                                        >
+                                            <div
+                                                key={account.id}
+                                                class={account.itemClass}
+                                                role="option"
+                                                data-id={account.id}
+                                                data-index={index}
+                                                onmousedown={handleAccountSelect}
+                                                onmouseenter={handleAccountHover}
+                                            >
+                                                <div class="account-icon">
+                                                    <template lwc:if={account.isPersonal}>
+                                                        <div class="icon-circle personal-icon">
+                                                            <svg
+                                                                width="16"
+                                                                height="16"
+                                                                viewBox="0 0 16 16"
+                                                                fill="none"
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                            >
+                                                                <path
+                                                                    d="M8 8C9.65685 8 11 6.65685 11 5C11 3.34315 9.65685 2 8 2C6.34315 2 5 3.34315 5 5C5 6.65685 6.34315 8 8 8Z"
+                                                                    fill="white"
+                                                                />
+                                                                <path
+                                                                    d="M8 9C5.33 9 2 10.34 2 13V14H14V13C14 10.34 10.67 9 8 9Z"
+                                                                    fill="white"
+                                                                />
+                                                            </svg>
+                                                        </div>
+                                                    </template>
+                                                    <template lwc:if={account.isCommercial}>
+                                                        <div class="icon-circle commercial-icon">
+                                                            <svg
+                                                                width="19"
+                                                                height="16"
+                                                                viewBox="0 0 19 16"
+                                                                fill="none"
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                            >
+                                                                <path
+                                                                    d="M3 4H7V16H3V4Z"
+                                                                    fill="white"
+                                                                />
+                                                                <path
+                                                                    d="M4 5H5V6H4V5Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M4 7H5V8H4V7Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M4 9H5V10H4V9Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M4 11H5V12H4V11Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M6 5H7V6H6V5Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M6 7H7V8H6V7Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M6 9H7V10H6V9Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M6 11H7V12H6V11Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M10 8H16V16H10V8Z"
+                                                                    fill="white"
+                                                                />
+                                                                <path
+                                                                    d="M11 9H12V10H11V9Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M11 11H12V12H11V11Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M13 9H14V10H13V9Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                                <path
+                                                                    d="M13 11H14V12H13V11Z"
+                                                                    fill="#232A40"
+                                                                />
+                                                            </svg>
+                                                        </div>
+                                                    </template>
+                                                </div>
 
-                                <template lwc:if={showMinCharMessage}>
-                                    <div class="min-char-message">
-                                        Enter 3 or more characters to search
-                                    </div>
-                                </template>
+                                                <div class="account-details">
+                                                    <span class="account-name">
+                                                        {account.name} - {account.accountType}
+                                                    </span>
+                                                    <span class="account-subtitle">
+                                                        <template lwc:if={account.phone}>
+                                                            <strong>
+                                                                {account.formattedPhone}
+                                                            </strong>
+                                                        </template>
+                                                        <template lwc:if={account.email}>
+                                                            <template lwc:if={account.phone}>
+                                                                <span class="subtitle-separator">
+                                                                    |
+                                                                </span>
+                                                            </template>
+                                                            <span>{account.email}</span>
+                                                        </template>
+                                                        <template lwc:if={account.formattedAddress}>
+                                                            <template lwc:if={account.phone}>
+                                                                <span class="subtitle-separator">
+                                                                    |
+                                                                </span>
+                                                            </template>
+                                                            <template lwc:elseif={account.email}>
+                                                                <span class="subtitle-separator">
+                                                                    |
+                                                                </span>
+                                                            </template>
+                                                            <span>{account.formattedAddress}</span>
+                                                        </template>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </template>
 
-                                <template lwc:if={showNoResults}>
-                                    <div class="no-results">
-                                        No accounts found matching "{searchValue}"
+                                    <template lwc:if={isLoadingMore}>
+                                        <div
+                                            class="loading-more-container"
+                                            data-loading-more="true"
+                                        >
+                                            <lightning-spinner
+                                                alternative-text="Loading more..."
+                                                size="small"
+                                                variant="brand"
+                                            ></lightning-spinner>
+                                        </div>
+                                    </template>
+
+                                    <template lwc:if={showMinCharMessage}>
+                                        <div class="min-char-message">
+                                            Enter 3 or more characters to search
+                                        </div>
+                                    </template>
+
+                                    <template lwc:if={showNoResults}>
+                                        <div class="no-results">
+                                            No accounts found matching "{searchValue}"
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <!-- Add new account - OUTSIDE the scrollable container -->
+                                <template lwc:if={showAddNewOption}>
+                                    <div class="dropdown-footer">
+                                        <div class="dropdown-divider"></div>
+                                        <div
+                                            class={addNewItemClass}
+                                            role="option"
+                                            onmousedown={handleAddNewAccount}
+                                            onmouseenter={handleAddNewHover}
+                                        >
+                                            <div class="add-new-icon">
+                                                <div class="icon-circle add-icon">
+                                                    <svg
+                                                        width="12"
+                                                        height="12"
+                                                        viewBox="0 0 12 12"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M6 1V11M1 6H11"
+                                                            stroke="#232A40"
+                                                            stroke-width="1.5"
+                                                            stroke-linecap="round"
+                                                        />
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <span class="add-new-text">
+                                                Add new account: "{addNewDisplayName}"
+                                            </span>
+                                        </div>
                                     </div>
                                 </template>
                             </div>
-
-                            <!-- Add new account - OUTSIDE the scrollable container -->
-                            <template lwc:if={showAddNewOption}>
-                                <div class="dropdown-footer">
-                                    <div class="dropdown-divider"></div>
-                                    <div class={addNewItemClass} role="option" onmousedown={handleAddNewAccount}
-                                        onmouseenter={handleAddNewHover}>
-                                        <div class="add-new-icon">
-                                            <div class="icon-circle add-icon">
-                                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"
-                                                    xmlns="http://www.w3.org/2000/svg">
-                                                    <path d="M6 1V11M1 6H11" stroke="#232A40" stroke-width="1.5"
-                                                        stroke-linecap="round" />
-                                                </svg>
-                                            </div>
-                                        </div>
-                                        <span class="add-new-text">Add new account: "{addNewDisplayName}"</span>
-                                    </div>
-                                </div>
-                            </template>
-                          </div>
                         </template>
                     </div>
                 </section>
@@ -175,9 +465,10 @@
                 <section class="form-section">
                     <c-ri_account-creation-container
                         initial-tab="personal"
+                        initial-data={initialFormData}
                         onformcancelled={handleAccountFormCancel}
-                        onaccountcreated={handleAccountCreated}>
-                    </c-ri_account-creation-container>
+                        onaccountcreated={handleAccountCreated}
+                    ></c-ri_account-creation-container>
                 </section>
             </template>
         </main>

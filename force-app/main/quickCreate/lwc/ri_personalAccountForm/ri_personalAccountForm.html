@@ -1,53 +1,111 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 03-10-2026
+  @last modified by  : Ranjan Koirala
+-->
 <template>
     <div class="form-container">
+        <!-- Full-form loading overlay -->
+        <template lwc:if={isProcessing}>
+            <div class="form-loading-overlay">
+                <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Submit Error Banner -->
+        <template lwc:if={submitError}>
+            <div class="submit-banner submit-banner-error" role="alert">
+                <lightning-icon
+                    icon-name="utility:error"
+                    size="x-small"
+                    variant="error"
+                    alternative-text="Error"
+                ></lightning-icon>
+                <span class="submit-banner-text">{submitError}</span>
+            </div>
+        </template>
+
+        <!-- Submit Success Banner -->
+        <template lwc:if={submitSuccess}>
+            <div class="submit-banner submit-banner-success" role="status">
+                <lightning-icon
+                    icon-name="utility:success"
+                    size="x-small"
+                    variant="success"
+                    alternative-text="Success"
+                ></lightning-icon>
+                <span class="submit-banner-text">{submitSuccess}</span>
+            </div>
+        </template>
+
         <!-- Document Upload Section -->
         <section class="document-upload-section">
             <p class="prefill-text">Pre-fill your application with existing policy documents</p>
-            
-            <div class="upload-dropzone"
-                 ondragover={handleDragOver}
-                 ondragleave={handleDragLeave}
-                 ondrop={handleFileDrop}>
+
+            <div
+                class="upload-dropzone"
+                ondragover={handleDragOver}
+                ondragleave={handleDragLeave}
+                ondrop={handleFileDrop}
+            >
                 <div class="upload-content">
-                    <h3 class="upload-heading">Drag & drop your file here (dec-page, binders, etc.)</h3>
+                    <h3 class="upload-heading">
+                        Drag & drop your file here (dec-page, binders, etc.)
+                    </h3>
                     <p class="upload-subtext">PDF, JPEG, JPG formats, up to 50MB</p>
                 </div>
-                <button class="browse-button" onclick={handleBrowseClick}>
-                    Browse Files
-                </button>
-                <input 
-                    type="file" 
-                    class="file-input" 
+                <button class="browse-button" onclick={handleBrowseClick}>Browse Files</button>
+                <input
+                    type="file"
+                    class="file-input"
                     accept=".pdf,.jpeg,.jpg"
                     onchange={handleFileUpload}
-                    aria-hidden="true"/>
+                    aria-hidden="true"
+                />
             </div>
         </section>
 
         <!-- Account Information Form -->
         <section class="form-section">
-            <!-- Row 1: Lead Source & Partner Name -->
-            <div class="form-row two-columns">
+            <!-- Row 1: Lead Source & Dependent Field -->
+            <div class={leadSourceRowClass}>
                 <div class="form-field">
                     <label class="field-label">
                         <span class="required-asterisk">*</span>
                         <span class="label-text">Lead Source</span>
                     </label>
                     <div class="select-wrapper">
-                        <select 
+                        <select
                             class={leadSourceInputClass}
                             data-field="leadSource"
                             value={formData.leadSource}
                             onchange={handleLeadSourceChange}
-                            aria-required="true">
-                            <option value="">Placeholder text...</option>
+                            aria-required="true"
+                        >
+                            <option value="">Select Lead Source...</option>
                             <template for:each={leadSourceOptions} for:item="option">
-                                <option key={option.value} value={option.value}>{option.label}</option>
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
                             </template>
                         </select>
                         <span class="select-icon">
-                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="#5C5C5C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 14 14"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M3.5 5.25L7 8.75L10.5 5.25"
+                                    stroke="#5C5C5C"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
                             </svg>
                         </span>
                     </div>
@@ -56,23 +114,49 @@
                     </template>
                 </div>
 
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Partner Name</span>
-                    </label>
-                    <input 
-                        type="text" 
-                        class={partnerNameInputClass}
-                        data-field="partnerName"
-                        placeholder="Placeholder text..."
-                        value={formData.partnerName}
-                        onchange={handlePartnerLookup}
-                        aria-required="true"/>
-                    <template lwc:if={errors.partnerName}>
-                        <span class="error-message">{errors.partnerName}</span>
-                    </template>
-                </div>
+                <!-- Customer Name - Lookup to Customer Account (when Referral Customer) -->
+                <template lwc:if={showCustomerLookup}>
+                    <div class="form-field record-picker-field">
+                        <label class="field-label">
+                            <span class="required-asterisk">*</span>
+                            <span class="label-text">Customer Name</span>
+                        </label>
+                        <lightning-record-picker
+                            label="Customer Name"
+                            placeholder="Search customer name..."
+                            object-api-name="Account"
+                            value={formData.customerAccountId}
+                            filter={customerAccountFilter}
+                            onchange={handleCustomerSelected}
+                            required
+                            variant="label-hidden"
+                            data-id="customerAccountId"
+                            message-when-value-missing="Customer Name is required"
+                        ></lightning-record-picker>
+                    </div>
+                </template>
+
+                <!-- Partner Name - Lookup to Partner Account (when Referral Partner) -->
+                <template lwc:if={showPartnerLookup}>
+                    <div class="form-field record-picker-field">
+                        <label class="field-label">
+                            <span class="required-asterisk">*</span>
+                            <span class="label-text">Partner Name</span>
+                        </label>
+                        <lightning-record-picker
+                            label="Partner Name"
+                            placeholder="Search referral partner..."
+                            object-api-name="Partner__c"
+                            value={formData.partnerAccountId}
+                            filter={partnerAccountFilter}
+                            onchange={handlePartnerSelected}
+                            required
+                            variant="label-hidden"
+                            data-id="partnerAccountId"
+                            message-when-value-missing="Referral Partner is required"
+                        ></lightning-record-picker>
+                    </div>
+                </template>
             </div>
 
             <!-- Row 2: Insured Name -->
@@ -82,14 +166,15 @@
                         <span class="required-asterisk">*</span>
                         <span class="label-text">Insured Name</span>
                     </label>
-                    <input 
-                        type="text" 
+                    <input
+                        type="text"
                         class={insuredNameInputClass}
                         data-field="insuredName"
-                        placeholder="Placeholder text..."
+                        placeholder="Enter insured name..."
                         value={formData.insuredName}
                         onchange={handleInputChange}
-                        aria-required="true"/>
+                        aria-required="true"
+                    />
                     <template lwc:if={errors.insuredName}>
                         <span class="error-message">{errors.insuredName}</span>
                     </template>
@@ -100,160 +185,24 @@
         <!-- Mailing Address Section -->
         <section class="form-section">
             <h2 class="section-header">Mailing Address</h2>
-
-            <!-- Search Address -->
-            <div class="form-row full-width">
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Search Address</span>
-                    </label>
-                    <div class="input-with-icon">
-                        <input 
-                            type="text" 
-                            class={searchAddressInputClass}
-                            data-field="searchAddress"
-                            placeholder="Search from address lookup..."
-                            value={formData.searchAddress}
-                            onchange={handleAddressSearch}
-                            aria-required="true"/>
-                        <span class="input-icon">
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="7" cy="7" r="5" stroke="#5C5C5C" stroke-width="1.5" fill="none"/>
-                                <line x1="10.5" y1="10.5" x2="14" y2="14" stroke="#5C5C5C" stroke-width="1.5" stroke-linecap="round"/>
-                            </svg>
-                        </span>
-                    </div>
-                    <template lwc:if={errors.searchAddress}>
-                        <span class="error-message">{errors.searchAddress}</span>
-                    </template>
-                </div>
-            </div>
-
-            <!-- Street Address -->
-            <div class="form-row full-width">
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Street Address</span>
-                    </label>
-                    <div class="select-wrapper">
-                        <input 
-                            type="text" 
-                            class={streetAddressInputClass}
-                            data-field="streetAddress"
-                            placeholder="Placeholder text..."
-                            value={formData.streetAddress}
-                            onchange={handleInputChange}
-                            aria-required="true"/>
-                        <span class="select-icon">
-                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="#5C5C5C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </span>
-                    </div>
-                    <template lwc:if={errors.streetAddress}>
-                        <span class="error-message">{errors.streetAddress}</span>
-                    </template>
-                </div>
-            </div>
-
-            <!-- City & State/Province -->
-            <div class="form-row two-columns">
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">City</span>
-                    </label>
-                    <input 
-                        type="text" 
-                        class={cityInputClass}
-                        data-field="city"
-                        placeholder="Placeholder text..."
-                        value={formData.city}
-                        onchange={handleInputChange}
-                        aria-required="true"/>
-                    <template lwc:if={errors.city}>
-                        <span class="error-message">{errors.city}</span>
-                    </template>
-                </div>
-
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">State / Province</span>
-                    </label>
-                    <div class="select-wrapper">
-                        <select 
-                            class={stateInputClass}
-                            data-field="state"
-                            value={formData.state}
-                            onchange={handleInputChange}
-                            aria-required="true">
-                            <option value="">Placeholder text...</option>
-                            <template for:each={stateOptions} for:item="option">
-                                <option key={option.value} value={option.value}>{option.label}</option>
-                            </template>
-                        </select>
-                        <span class="select-icon">
-                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="#5C5C5C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </span>
-                    </div>
-                    <template lwc:if={errors.state}>
-                        <span class="error-message">{errors.state}</span>
-                    </template>
-                </div>
-            </div>
-
-            <!-- Zip Code & Country -->
-            <div class="form-row two-columns">
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Zip Code / Postal Code</span>
-                    </label>
-                    <input 
-                        type="text" 
-                        class={zipCodeInputClass}
-                        data-field="zipCode"
-                        placeholder="Placeholder text..."
-                        value={formData.zipCode}
-                        onchange={handleInputChange}
-                        aria-required="true"/>
-                    <template lwc:if={errors.zipCode}>
-                        <span class="error-message">{errors.zipCode}</span>
-                    </template>
-                </div>
-
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Country</span>
-                    </label>
-                    <div class="select-wrapper">
-                        <select 
-                            class={countryInputClass}
-                            data-field="country"
-                            value={formData.country}
-                            onchange={handleInputChange}
-                            aria-required="true">
-                            <option value="">Placeholder text...</option>
-                            <template for:each={countryOptions} for:item="option">
-                                <option key={option.value} value={option.value}>{option.label}</option>
-                            </template>
-                        </select>
-                        <span class="select-icon">
-                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="#5C5C5C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </span>
-                    </div>
-                    <template lwc:if={errors.country}>
-                        <span class="error-message">{errors.country}</span>
-                    </template>
-                </div>
+            <div class="address-container" data-error-anchor="address">
+                <lightning-input-address
+                    address-label="Address"
+                    street-label="Street"
+                    city-label="City"
+                    province-label="State/Province"
+                    country-label="Country"
+                    postal-code-label="ZIP Code"
+                    street={formData.streetAddress}
+                    city={formData.city}
+                    province={formData.state}
+                    country={formData.country}
+                    postal-code={formData.zipCode}
+                    onchange={handleAddressChange}
+                    show-address-lookup
+                    required
+                    message-when-value-missing="Address is required"
+                ></lightning-input-address>
             </div>
         </section>
 
@@ -267,26 +216,28 @@
                     <label class="field-label">
                         <span class="label-text">First Name</span>
                     </label>
-                    <input 
-                        type="text" 
+                    <input
+                        type="text"
                         class="form-input"
                         data-field="firstName"
-                        placeholder="Placeholder text..."
+                        placeholder="Enter first name..."
                         value={formData.firstName}
-                        onchange={handleInputChange}/>
+                        onchange={handleInputChange}
+                    />
                 </div>
 
                 <div class="form-field">
                     <label class="field-label">
                         <span class="label-text">Last Name</span>
                     </label>
-                    <input 
-                        type="text" 
+                    <input
+                        type="text"
                         class="form-input"
                         data-field="lastName"
-                        placeholder="Placeholder text..."
+                        placeholder="Enter last name..."
                         value={formData.lastName}
-                        onchange={handleInputChange}/>
+                        onchange={handleInputChange}
+                    />
                 </div>
             </div>
 
@@ -297,14 +248,15 @@
                         <span class="required-asterisk">*</span>
                         <span class="label-text">Email</span>
                     </label>
-                    <input 
-                        type="email" 
+                    <input
+                        type="email"
                         class={emailInputClass}
                         data-field="email"
-                        placeholder="Placeholder text..."
+                        placeholder="Enter email address..."
                         value={formData.email}
                         onchange={handleInputChange}
-                        aria-required="true"/>
+                        aria-required="true"
+                    />
                     <template lwc:if={errors.email}>
                         <span class="error-message">{errors.email}</span>
                     </template>
@@ -315,14 +267,16 @@
                         <span class="required-asterisk">*</span>
                         <span class="label-text">Phone Number</span>
                     </label>
-                    <input 
-                        type="tel" 
+                    <input
+                        type="tel"
                         class={phoneInputClass}
                         data-field="phone"
-                        placeholder="Placeholder text..."
+                        placeholder="Enter phone number (NXX-NXX-XXXX)..."
                         value={formData.phone}
-                        onchange={handleInputChange}
-                        aria-required="true"/>
+                        oninput={handlePhoneInput}
+                        maxlength="12"
+                        aria-required="true"
+                    />
                     <template lwc:if={errors.phone}>
                         <span class="error-message">{errors.phone}</span>
                     </template>
@@ -331,20 +285,28 @@
         </section>
 
         <!-- Modal Footer -->
-        <footer class="modal-footer">
-            <div class="footer-actions">
-                <button class="btn-cancel" onclick={handleCancel}>
-                    Cancel
-                </button>
-                <button class="btn-primary" onclick={handleAddAccount} disabled={isProcessing}>
-                    <template lwc:if={isProcessing}>
-                        <lightning-spinner alternative-text="Processing..." size="small"></lightning-spinner>
-                    </template>
-                    <template lwc:else>
-                        Add Account
-                    </template>
-                </button>
-            </div>
-        </footer>
+        <template lwc:if={showFooter}>
+            <footer class="modal-footer">
+                <div class="footer-actions">
+                    <button class="btn-cancel" onclick={handleCancel} type="button">Cancel</button>
+                    <button
+                        class="btn-primary"
+                        onclick={handleAddAccount}
+                        type="button"
+                    >
+                        <template lwc:if={isProcessing}>Saving...</template>
+                        <template lwc:else>Add Account</template>
+                    </button>
+                </div>
+            </footer>
+        </template>
     </div>
+
+    <!-- Duplicate Account Modal -->
+    <c-ri_duplicate-account-modal
+        show={showDuplicateWarning}
+        accounts={duplicateAccounts}
+        onclose={handleDuplicateModalClose}
+        onselectaccount={handleDuplicateSelected}
+    ></c-ri_duplicate-account-modal>
 </template>

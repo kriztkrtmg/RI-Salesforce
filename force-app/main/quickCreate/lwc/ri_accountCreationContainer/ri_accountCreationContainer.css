@@ -15,7 +15,7 @@
     align-items: flex-start;
     padding: 24px;
     gap: 20px;
-    background: #FFFFFF;
+    background: #ffffff;
     border-radius: 12px;
     width: 100%;
     max-width: 973px;
@@ -31,7 +31,7 @@
 }
 
 .header-title {
-    font-family: 'Archivo', sans-serif;
+    font-family: "Archivo", sans-serif;
     font-style: normal;
     font-weight: 700;
     font-size: 20px;
@@ -51,7 +51,7 @@
     align-items: flex-start;
     padding: 0;
     width: 100%;
-    background: #FFFFFF;
+    background: #ffffff;
 }
 
 .tab-button {
@@ -62,10 +62,14 @@
     justify-content: center;
     padding: 0 12px;
     height: 40px;
-    background: #FFFFFF;
+    background: #ffffff;
     border: none;
     cursor: pointer;
-    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
     font-style: normal;
     font-weight: 590;
     font-size: 14px;
@@ -83,25 +87,25 @@
 }
 
 .tab-active {
-    color: #232A40;
-    border-bottom: 3px solid #232A40;
+    color: #232a40;
+    border-bottom: 3px solid #232a40;
 }
 
 .tab-inactive {
-    color: #5C5C5C;
-    border-bottom: 1px solid #C9C9C9;
+    color: #5c5c5c;
+    border-bottom: 1px solid #c9c9c9;
 }
 
 .tab-inactive:hover {
-    color: #232A40;
-    background: #F7F7F7;
+    color: #232a40;
+    background: #f7f7f7;
 }
 
 .tab-spacer {
     flex: 1;
     height: 40px;
-    background: #FFFFFF;
-    border-bottom: 1px solid #C9C9C9;
+    background: #ffffff;
+    border-bottom: 1px solid #c9c9c9;
 }
 
 /* =========================================================================

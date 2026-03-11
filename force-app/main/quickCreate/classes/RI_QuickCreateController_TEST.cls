@@ -1,0 +1,785 @@
+/**
+ * @description Test class for RI_QuickCreateController
+ *              Tests account search and retrieval functionality
+ * @author Sumee
+ * @date 2026-02-02
+ */
+@IsTest
+private class RI_QuickCreateController_TEST {
+    @TestSetup
+    static void setupTestData() {
+        User adminUser = RI_TestUtility.createAdminUser();
+        System.runAs(adminUser) {
+            // Create Individual (Personal) Account using utility
+            Account personalAccount = RI_TestUtility.createAccount('John Doe Personal Test');
+            personalAccount.Phone = '5551234567';
+            personalAccount.VRNA__Email__c = 'john.doe@test.com';
+            personalAccount.BillingStreet = '123 Main St';
+            personalAccount.BillingCity = 'San Francisco';
+            personalAccount.BillingState = 'California';
+            personalAccount.BillingStateCode = 'CA';
+            personalAccount.BillingPostalCode = '94105';
+            insert personalAccount;
+
+            // Create Business (Commercial) Account
+            Account businessAccount = RI_TestUtility.createAccount('Acme Corp Business Test');
+            businessAccount.RecordTypeId = RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT;
+            businessAccount.Phone = '5559876543';
+            businessAccount.VRNA__Email__c = 'info@acme.com';
+            businessAccount.BillingStreet = '456 Oak Ave';
+            businessAccount.BillingCity = 'Los Angeles';
+            businessAccount.BillingState = null;
+            businessAccount.BillingStateCode = null;
+            businessAccount.BillingPostalCode = '90001';
+            insert businessAccount;
+
+            // Create Account with no address
+            Account noAddressAccount = RI_TestUtility.createAccount('No Address Test Account');
+            noAddressAccount.BillingStreet = null;
+            noAddressAccount.BillingCity = null;
+            noAddressAccount.BillingState = null;
+            noAddressAccount.BillingStateCode = null;
+            noAddressAccount.BillingPostalCode = null;
+            insert noAddressAccount;
+
+            // Create Contacts for the accounts using utility
+            Contact personalContact = RI_TestUtility.createContactFromAccount(personalAccount);
+            personalContact.FirstName = 'Jane';
+            personalContact.LastName = 'Smith';
+            personalContact.Email = 'jane.smith@contact.com';
+            personalContact.Phone = '4441112222';
+            personalContact.MobilePhone = '4443334444';
+            insert personalContact;
+
+            Contact businessContact = RI_TestUtility.createContactFromAccount(businessAccount);
+            businessContact.FirstName = 'Bob';
+            businessContact.LastName = 'Johnson';
+            businessContact.Email = 'bob.johnson@acme.com';
+            businessContact.Phone = '3332221111';
+            insert businessContact;
+        }
+    }
+
+    private static User getAdminUser() {
+        return [
+            SELECT Id
+            FROM User
+            WHERE Profile.Name = 'System Administrator' AND IsActive = TRUE
+            LIMIT 1
+        ];
+    }
+
+    @IsTest
+    static void testSearchAccountsNullSearchTerm() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts(null, 0);
+            Test.stopTest();
+
+            System.assertEquals(0, results.size(), 'Null search term should return empty list');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsBlankSearchTerm() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts('', 0);
+            Test.stopTest();
+
+            System.assertEquals(0, results.size(), 'Blank search term should return empty list');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsTooShortSearchTerm() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts('Jo', 0);
+            Test.stopTest();
+
+            System.assertEquals(0, results.size(), 'Search term less than 3 chars should return empty list');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsByAccountName() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            // Set SOSL results for the test
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+            Test.setFixedSearchResults(new List<Id>{ testAccount.Id });
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts('John', 0);
+            Test.stopTest();
+
+            System.assert(results.size() > 0, 'Should find account by name');
+            System.assertEquals('Personal', results[0].accountType, 'Account type should be Personal');
+            System.assertEquals(true, results[0].isPersonal, 'isPersonal should be true');
+            System.assertEquals(false, results[0].isCommercial, 'isCommercial should be false');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsByBusinessAccountName() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%Acme Corp%' LIMIT 1];
+            Test.setFixedSearchResults(new List<Id>{ testAccount.Id });
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts('Acme', 0);
+            Test.stopTest();
+
+            System.assert(results.size() > 0, 'Should find business account by name');
+            System.assertEquals('Business', results[0].accountType, 'Account type should be Business');
+            System.assertEquals(false, results[0].isPersonal, 'isPersonal should be false');
+            System.assertEquals(true, results[0].isCommercial, 'isCommercial should be true');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsByContactName() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Contact testContact = [SELECT Id, AccountId FROM Contact WHERE FirstName = 'Jane' LIMIT 1];
+            Test.setFixedSearchResults(new List<Id>{ testContact.Id });
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts('Jane', 0);
+            Test.stopTest();
+
+            System.assertNotEquals(null, results, 'Results should not be null');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsByContactEmail() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Contact testContact = [SELECT Id, AccountId FROM Contact WHERE Email = 'jane.smith@contact.com' LIMIT 1];
+            Test.setFixedSearchResults(new List<Id>{ testContact.Id });
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts(
+                'jane.smith',
+                0
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, results, 'Results should not be null');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsByPhoneNumberFormatted() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Contact testContact = [SELECT Id, AccountId FROM Contact WHERE Phone = '4441112222' LIMIT 1];
+            Test.setFixedSearchResults(new List<Id>{ testContact.Id });
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts(
+                '(444) 111-2222',
+                0
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, results, 'Results should not be null for formatted phone');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsByPhoneNumberUnformatted() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Contact testContact = [SELECT Id, AccountId FROM Contact WHERE Phone = '4441112222' LIMIT 1];
+            Test.setFixedSearchResults(new List<Id>{ testContact.Id });
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts(
+                '4441112222',
+                0
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, results, 'Results should not be null for unformatted phone');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsWithOffset() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+            Test.setFixedSearchResults(new List<Id>{ testAccount.Id });
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts('John', 10);
+            Test.stopTest();
+
+            System.assertNotEquals(null, results, 'Results should not be null');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsWithNullOffset() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+            Test.setFixedSearchResults(new List<Id>{ testAccount.Id });
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts(
+                'John',
+                null
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, results, 'Results should not be null with null offset');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsNoResults() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.setFixedSearchResults(new List<Id>());
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts(
+                'XYZ123NonExistent',
+                0
+            );
+            Test.stopTest();
+
+            System.assertEquals(0, results.size(), 'Non-existent search should return empty list');
+        }
+    }
+
+    @IsTest
+    static void testGetAccountByIdNullId() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            RI_QuickCreateController.AccountWrapper result = RI_QuickCreateController.getAccountById(null);
+            Test.stopTest();
+
+            System.assertEquals(null, result, 'Null ID should return null');
+        }
+    }
+
+    @IsTest
+    static void testGetAccountByIdBlankId() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            RI_QuickCreateController.AccountWrapper result = RI_QuickCreateController.getAccountById('');
+            Test.stopTest();
+
+            System.assertEquals(null, result, 'Blank ID should return null');
+        }
+    }
+
+    @IsTest
+    static void testGetAccountByIdValidPersonalAccount() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id, Name FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            Test.startTest();
+            RI_QuickCreateController.AccountWrapper result = RI_QuickCreateController.getAccountById(testAccount.Id);
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'Should return account wrapper');
+            System.assertEquals(testAccount.Id, result.id, 'ID should match');
+            System.assertEquals('Personal', result.accountType, 'Account type should be Personal');
+            System.assertEquals(true, result.isPersonal, 'isPersonal should be true');
+            System.assertEquals('5551234567', result.phone, 'Phone should match');
+            System.assertEquals('john.doe@test.com', result.email, 'Email should match');
+        }
+    }
+
+    @IsTest
+    static void testGetAccountByIdValidBusinessAccount() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id, Name FROM Account WHERE Name LIKE '%Acme Corp%' LIMIT 1];
+
+            Test.startTest();
+            RI_QuickCreateController.AccountWrapper result = RI_QuickCreateController.getAccountById(testAccount.Id);
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'Should return account wrapper');
+            System.assertEquals('Business', result.accountType, 'Account type should be Business');
+            System.assertEquals(true, result.isCommercial, 'isCommercial should be true');
+        }
+    }
+
+    @IsTest
+    static void testGetAccountByIdAccountWithNoAddress() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%No Address%' LIMIT 1];
+
+            Test.startTest();
+            RI_QuickCreateController.AccountWrapper result = RI_QuickCreateController.getAccountById(testAccount.Id);
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'Should return account wrapper');
+            System.assertEquals('', result.formattedAddress, 'Address should be empty');
+        }
+    }
+
+    @IsTest
+    static void testAddressFormattingFullAddress() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            Test.startTest();
+            RI_QuickCreateController.AccountWrapper result = RI_QuickCreateController.getAccountById(testAccount.Id);
+            Test.stopTest();
+
+            // Should contain street, city, state, zip
+            System.assert(result.formattedAddress.contains('123 Main St'), 'Should contain street');
+            System.assert(result.formattedAddress.contains('San Francisco'), 'Should contain city');
+            System.assert(result.formattedAddress.contains('94105'), 'Should contain zip');
+        }
+    }
+
+    @IsTest
+    static void testAddressFormattingPartialAddress() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%Acme Corp%' LIMIT 1];
+
+            Test.startTest();
+            RI_QuickCreateController.AccountWrapper result = RI_QuickCreateController.getAccountById(testAccount.Id);
+            Test.stopTest();
+
+            // Should handle null state gracefully
+            System.assert(result.formattedAddress.contains('Los Angeles'), 'Should contain city');
+            System.assert(result.formattedAddress.contains('90001'), 'Should contain zip');
+        }
+    }
+
+    // =========================================================================
+    // CREATE PERSONAL ACCOUNT TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testCreatePersonalAccountSuccess() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            RI_QuickCreatePayload payload = buildPersonalPayload(
+                'Test Personal Account',
+                'Website',
+                'Test',
+                'User',
+                'test@example.com',
+                '5551234567',
+                '100 Test St',
+                'Test City',
+                'CA',
+                '90001',
+                'US'
+            );
+
+            Test.startTest();
+            RI_QuickCreateController.AccountCreationResult result = RI_QuickCreateController.createPersonalAccount(
+                payload
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'Result should not be null');
+            System.assertEquals(true, result.isSuccess, 'Should be successful');
+            System.assertNotEquals(null, result.accountId, 'Account ID should not be null');
+            System.assertNotEquals(null, result.contactId, 'Contact ID should not be null');
+            System.assertEquals('Test Personal Account', result.accountName, 'Account name should match');
+
+            // Verify Account was created
+            Account createdAccount = [
+                SELECT Id, Name, Phone, VRNA__Email__c, RecordType.DeveloperName
+                FROM Account
+                WHERE Id = :result.accountId
+            ];
+            System.assertEquals('Test Personal Account', createdAccount.Name);
+            System.assertEquals('Individual_Account_Suspect_Prospect', createdAccount.RecordType.DeveloperName);
+
+            // Verify Contact was created
+            Contact createdContact = [
+                SELECT Id, FirstName, LastName, AccountId
+                FROM Contact
+                WHERE Id = :result.contactId
+            ];
+            System.assertEquals('Test', createdContact.FirstName);
+            System.assertEquals('User', createdContact.LastName);
+            System.assertEquals(result.accountId, createdContact.AccountId);
+        }
+    }
+
+    @IsTest
+    static void testCreatePersonalAccountWithReferralCustomer() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account existingCustomer = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            RI_QuickCreatePayload payload = buildPersonalPayload(
+                'Referral Test Account',
+                'Customer Referral',
+                'Referral',
+                'Test',
+                'referral@example.com',
+                '5559876543',
+                '200 Referral St',
+                'Referral City',
+                'NY',
+                '10001',
+                'US'
+            );
+            payload.accountDetails.selectedCustomerId = existingCustomer.Id;
+
+            Test.startTest();
+            RI_QuickCreateController.AccountCreationResult result = RI_QuickCreateController.createPersonalAccount(
+                payload
+            );
+            Test.stopTest();
+
+            System.assertEquals(true, result.isSuccess, 'Should be successful');
+
+            // Verify Customer_Name__c was set
+            Account createdAccount = [SELECT Id, Customer_Name__c FROM Account WHERE Id = :result.accountId];
+            System.assertEquals(
+                existingCustomer.Id,
+                createdAccount.Customer_Name__c,
+                'Customer_Name__c should be set to customer account'
+            );
+        }
+    }
+
+    @IsTest
+    static void testCreatePersonalAccountWithNewPartner() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            RI_QuickCreatePayload payload = buildPersonalPayload(
+                'Partner Referral Account',
+                'Referral Partner',
+                'Partner',
+                'Referral',
+                'partner@example.com',
+                '5551112222',
+                '300 Partner St',
+                'Partner City',
+                'TX',
+                '75001',
+                'US'
+            );
+            payload.accountDetails.newPartnerName = 'New Test Partner';
+
+            Test.startTest();
+            RI_QuickCreateController.AccountCreationResult result = RI_QuickCreateController.createPersonalAccount(
+                payload
+            );
+            Test.stopTest();
+
+            System.assertEquals(true, result.isSuccess, 'Should be successful');
+
+            // Verify new partner record was created
+            List<Partner__c> partners = [SELECT Id, Name FROM Partner__c WHERE Name = 'New Test Partner'];
+            System.assertEquals(1, partners.size(), 'Partner record should be created');
+
+            // Verify Partner__c was set on the account
+            Account createdAccount = [SELECT Id, Partner__c FROM Account WHERE Id = :result.accountId];
+            System.assertEquals(partners[0].Id, createdAccount.Partner__c, 'Partner__c should be set to new partner');
+        }
+    }
+
+    @IsTest
+    static void testCreatePersonalAccountNullPayload() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createPersonalAccount(null);
+                System.assert(false, 'Should have thrown exception');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage().length() > 0, 'Should have error message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testCreatePersonalAccountWithoutLastName() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            RI_QuickCreatePayload payload = buildPersonalPayload(
+                'No LastName Account',
+                'Website',
+                'OnlyFirst',
+                '',
+                'nolast@example.com',
+                '5553334444',
+                '400 Test St',
+                'Test City',
+                'FL',
+                '33101',
+                'US'
+            );
+
+            Test.startTest();
+            RI_QuickCreateController.AccountCreationResult result = RI_QuickCreateController.createPersonalAccount(
+                payload
+            );
+            Test.stopTest();
+
+            System.assertEquals(true, result.isSuccess, 'Should be successful');
+
+            // Verify Contact uses insuredName as LastName fallback
+            Contact createdContact = [SELECT Id, LastName FROM Contact WHERE Id = :result.contactId];
+            System.assertEquals('No LastName Account', createdContact.LastName, 'Should use insuredName as LastName');
+        }
+    }
+
+    // =========================================================================
+    // CREATE COMMERCIAL ACCOUNT TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testCreateCommercialAccountSuccess() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            RI_QuickCreatePayload payload = buildCommercialPayload(
+                'Test Commercial LLC',
+                'Website',
+                '5559998888',
+                'Business',
+                'Owner',
+                'biz@example.com',
+                '5557776666',
+                '500 Business Blvd',
+                'Commerce City',
+                'IL',
+                '60601',
+                'US'
+            );
+
+            Test.startTest();
+            RI_QuickCreateController.AccountCreationResult result = RI_QuickCreateController.createCommercialAccount(
+                payload
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'Result should not be null');
+            System.assertEquals(true, result.isSuccess, 'Should be successful');
+            System.assertEquals('Test Commercial LLC', result.accountName, 'Account name should match');
+
+            // Verify Account was created with business suspect/prospect record type
+            Account createdAccount = [
+                SELECT Id, Name, RecordType.DeveloperName
+                FROM Account
+                WHERE Id = :result.accountId
+            ];
+            System.assertEquals('Test Commercial LLC', createdAccount.Name);
+            System.assertEquals('Business_Account_Suspect_Prospect', createdAccount.RecordType.DeveloperName);
+        }
+    }
+
+    @IsTest
+    static void testCreateCommercialAccountNullPayload() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createCommercialAccount(null);
+                System.assert(false, 'Should have thrown exception');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage().length() > 0, 'Should have error message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    // =========================================================================
+    // CHECK DUPLICATE ACCOUNT TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testCheckDuplicateAccountNoDuplicates() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            RI_QuickSubmissionService.DuplicateAccountResult result = RI_QuickCreateController.checkDuplicateAccount(
+                'Completely',
+                'Unique',
+                '',
+                'unique@neverexists.com',
+                '0000000000',
+                'Personal'
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'Result should not be null');
+        }
+    }
+
+    @IsTest
+    static void testCheckDuplicateAccountNullParams() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            RI_QuickSubmissionService.DuplicateAccountResult result = RI_QuickCreateController.checkDuplicateAccount(
+                null,
+                null,
+                null,
+                null,
+                null,
+                'Personal'
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'Result should not be null');
+        }
+    }
+
+    @IsTest
+    static void testCheckDuplicateAccountWithExistingName() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            RI_QuickSubmissionService.DuplicateAccountResult result = RI_QuickCreateController.checkDuplicateAccount(
+                'John',
+                'Doe',
+                '',
+                'john.doe@test.com',
+                '5551234567',
+                'Personal'
+            );
+            Test.stopTest();
+
+            // Result depends on org configuration
+            System.assertNotEquals(null, result, 'Result should not be null');
+        }
+    }
+
+    @IsTest
+    static void testCheckDuplicateAccountCommercial() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            RI_QuickSubmissionService.DuplicateAccountResult result = RI_QuickCreateController.checkDuplicateAccount(
+                '',
+                '',
+                'Acme Corp Business Test',
+                'info@acme.com',
+                '5559876543',
+                'Commercial'
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'Result should not be null');
+        }
+    }
+
+    // =========================================================================
+    // WRAPPER CLASS TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testAccountCreationResultWrapper() {
+        RI_QuickCreateController.AccountCreationResult result = new RI_QuickCreateController.AccountCreationResult();
+        result.accountId = '001000000000001';
+        result.contactId = '003000000000001';
+        result.accountName = 'Test Account';
+        result.isSuccess = true;
+
+        System.assertEquals('001000000000001', result.accountId);
+        System.assertEquals('003000000000001', result.contactId);
+        System.assertEquals('Test Account', result.accountName);
+        System.assertEquals(true, result.isSuccess);
+    }
+
+    // =========================================================================
+    // HELPER METHODS
+    // =========================================================================
+
+    private static RI_QuickCreatePayload buildPersonalPayload(
+        String insuredName,
+        String leadSource,
+        String firstName,
+        String lastName,
+        String email,
+        String phone,
+        String street,
+        String city,
+        String state,
+        String postalCode,
+        String country
+    ) {
+        RI_QuickCreatePayload payload = new RI_QuickCreatePayload();
+        payload.department = 'Personal';
+
+        RI_QuickCreatePayload.AccountDetails details = new RI_QuickCreatePayload.AccountDetails();
+        details.insuredName = insuredName;
+        details.leadSource = leadSource;
+        details.firstName = firstName;
+        details.lastName = lastName;
+        details.email = email;
+        details.phone = phone;
+
+        RI_QuickCreatePayload.AddressDetails address = new RI_QuickCreatePayload.AddressDetails();
+        address.street = street;
+        address.city = city;
+        address.state = state;
+        address.postalCode = postalCode;
+        address.country = country;
+        details.address = address;
+
+        payload.accountDetails = details;
+        return payload;
+    }
+
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    private static RI_QuickCreatePayload buildCommercialPayload(
+        String businessName,
+        String leadSource,
+        String businessPhone,
+        String firstName,
+        String lastName,
+        String email,
+        String phone,
+        String street,
+        String city,
+        String state,
+        String postalCode,
+        String country
+    ) {
+        RI_QuickCreatePayload payload = new RI_QuickCreatePayload();
+        payload.department = 'Commercial';
+
+        RI_QuickCreatePayload.AccountDetails details = new RI_QuickCreatePayload.AccountDetails();
+        details.businessName = businessName;
+        details.leadSource = leadSource;
+        details.businessPhone = businessPhone;
+        details.firstName = firstName;
+        details.lastName = lastName;
+        details.email = email;
+        details.phone = phone;
+
+        RI_QuickCreatePayload.AddressDetails address = new RI_QuickCreatePayload.AddressDetails();
+        address.street = street;
+        address.city = city;
+        address.state = state;
+        address.postalCode = postalCode;
+        address.country = country;
+        details.address = address;
+
+        payload.accountDetails = details;
+        return payload;
+    }
+}
