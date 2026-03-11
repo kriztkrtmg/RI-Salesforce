@@ -1,4 +1,5 @@
 import { LightningElement, api, wire } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import getContactsOnAccount from '@salesforce/apex/RI_LinkedContactsController.getContactsOnAccount';
@@ -309,14 +310,10 @@ export default class RiSendOutreachModal extends LightningElement {
                 contactId: this.selectedContactId || null
             });
             this.dispatchEvent(
-                new CustomEvent('intakeformtoast', {
-                    bubbles: true,
-                    composed: true,
-                    detail: {
-                        variant: 'success',
-                        title: 'Intake Form Sent!',
-                        message: 'User has been notified via email.'
-                    }
+                new ShowToastEvent({
+                    variant: 'success',
+                    title: 'Intake Form Sent!',
+                    message: 'User has been notified via email.'
                 })
             );
             window.postMessage({
@@ -329,14 +326,10 @@ export default class RiSendOutreachModal extends LightningElement {
             this.handleClose();
         } catch (err) {
             this.dispatchEvent(
-                new CustomEvent('intakeformtoast', {
-                    bubbles: true,
-                    composed: true,
-                    detail: {
-                        variant: 'error',
-                        title: 'Failed',
-                        message: err.body?.message || 'Failed to create outreach.'
-                    }
+                new ShowToastEvent({
+                    variant: 'error',
+                    title: 'Failed',
+                    message: err.body?.message || 'Failed to create outreach.'
                 })
             );
         } finally {

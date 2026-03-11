@@ -1,12 +1,4 @@
 <template>
-    <!-- Reminder toast (same as intake form success/error) -->
-    <c-ri_-toast
-        show={showReminderToast}
-        variant={reminderToastVariant}
-        title={reminderToastTitle}
-        message={reminderToastMessage}
-        onclose={handleCloseReminderToast}
-    ></c-ri_-toast>
     <!-- Intake Form Activity modal (layout matches Send Intake Form modal) -->
     <template lwc:if={isActivityModalOpen}>
         <section class="activity-modal-overlay" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="activity-modal-title" onclick={handleActivityOverlayClick}>
@@ -64,7 +56,7 @@
                     <div class="send-intake-header-row">
                         <div class="send-intake-title-wrap">
                             <h3 class="send-intake-title">Intake Form</h3>
-                            <span class="send-intake-badge send-intake-badge-status" data-status={card.status} data-status-variant={card.statusVariant}>{card.statusLabel}</span>
+                            <span class="send-intake-badge send-intake-badge-status" data-pill={card.statusVariant}>{card.statusLabel}</span>
                         </div>
                         <div class="send-intake-badges">
                             <template for:each={card.productTypeBadges} for:item="badge">
@@ -94,10 +86,12 @@
                         </template>
                     </div>
 
-                    <!-- Progress: current step + % + bar -->
+                    <!-- Progress: current step (only when present) + % + bar -->
                     <div class="send-intake-progress-wrap">
                         <div class="send-intake-progress-labels">
-                            <span class="send-intake-progress-step">{card.progressStepDisplay}</span>
+                            <template lwc:if={card.showCurrentStepLabel}>
+                                <span class="send-intake-progress-step">{card.progressStepDisplay}</span>
+                            </template>
                             <span class="send-intake-progress-pct">{card.percentageComplete}% Complete</span>
                         </div>
                         <div class="send-intake-progress-bar-track">

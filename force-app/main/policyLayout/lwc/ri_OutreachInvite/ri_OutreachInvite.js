@@ -2,6 +2,7 @@ import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import currentUserId from '@salesforce/user/Id';
 import getOutreachesForPolicy from '@salesforce/apex/RI_OutreachFormService.getOutreachesForPolicy';
 import sendReminderEmail from '@salesforce/apex/RI_OutreachFormService.sendReminderEmail';
 import getProgressByOpportunityId from '@salesforce/apex/RI_ProgressService.getProgressByOpportunityId';
@@ -23,10 +24,6 @@ export default class RiOutreachInvite extends LightningElement {
     _wiredOutreachesResult;
     isActivityModalOpen = false;
     isSendingReminder = false;
-    showReminderToast = false;
-    reminderToastVariant = 'success';
-    reminderToastTitle = '';
-    reminderToastMessage = '';
     precisSummaryLink = '';
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
@@ -121,22 +118,24 @@ export default class RiOutreachInvite extends LightningElement {
         const productType = (o.productType || '').trim();
         const productTypeBadges = productType ? productType.split(';').map((s) => s.trim()).filter(Boolean) : [];
         const emailDates = Array.isArray(o.emailSentDates) ? o.emailSentDates : [];
-        const firstEmailOpened = o.firstEmailOpened === true;
         const statusVariant =
             statusUpper === 'COMPLETED'
                 ? 'completed'
-                : statusUpper === 'SENT' && firstEmailOpened
+                : statusUpper === 'SUBMITTED'
                     ? 'opened'
-                    : pct > 1
-                        ? 'inprogress'
-                        : 'default';
+                    : statusUpper === 'SENT'
+                        ? (pct > 1 ? 'inprogress' : 'sent')
+                        : pct > 1
+                            ? 'inprogress'
+                            : 'default';
         const lastRemindedDate = emailDates.length >= 2 ? emailDates[emailDates.length - 1] : null;
         const currentStepLabel = (this.progress && this.progress.currentHeaderName && String(this.progress.currentHeaderName).trim())
             ? String(this.progress.currentHeaderName).trim()
             : '';
         const progressStepDisplay = statusUpper === 'COMPLETED'
             ? 'Next Step: Verify Detail'
-            : (currentStepLabel ? `Current step: ${currentStepLabel}` : 'Current step: ');
+            : (currentStepLabel ? `Current step: ${currentStepLabel}` : '');
+        const showCurrentStepLabel = statusUpper === 'COMPLETED' || currentStepLabel.length > 0;
         const precisLink = (this.precisSummaryLink || '').trim();
         return [{
             id: o.id,
@@ -145,11 +144,17 @@ export default class RiOutreachInvite extends LightningElement {
             statusVariant,
             productTypeBadges,
             sentDateLabel: this.formatSentDate(o.firstEmailSentDate || o.createdDate),
-            openedLabel: statusUpper === 'SENT' ? (firstEmailOpened ? 'Opened' : 'Not Opened Yet') : 'Not Opened Yet',
+            openedLabel:
+                statusUpper === 'COMPLETED' || statusUpper === 'SUBMITTED'
+                    ? 'Opened'
+                    : statusUpper === 'SENT'
+                        ? (pct > 1 ? 'Opened' : 'Not Opened Yet')
+                        : 'Not Opened Yet',
             lastRemindedLabel: this.formatLastRemindedRelative(lastRemindedDate),
             sendReminderDisabled: statusUpper !== 'SENT' || this.isSendingReminder,
             currentStepLabel,
             progressStepDisplay,
+            showCurrentStepLabel,
             percentageComplete: pct,
             progressBarStyle,
             outreachUrl: o.outreachUrl || '',
@@ -222,8 +227,8 @@ export default class RiOutreachInvite extends LightningElement {
         if (!this.outreaches.length) return [];
         const o = this.outreaches[0];
         const statusUpper = (o.status || '').toUpperCase();
-        const contactName = o.contactName || 'Customer';
-        const contactDisplay = contactName.trim() || 'Customer';
+        const contactDisplay = (o.contactName || '').trim() || 'Customer';
+        const creatorDisplay = o.createdById === currentUserId ? 'You' : (o.createdByName || 'Unknown');
         const items = [];
 
         const pct = this.progress != null && this.progress.completionPercentage != null
@@ -245,24 +250,24 @@ export default class RiOutreachInvite extends LightningElement {
         // Build order: sent, opened, reminded, submitted — then reverse so display is bottom→top: sent at bottom, submitted at top
         const emailDates = Array.isArray(o.emailSentDates) ? o.emailSentDates : [];
         const firstDate = emailDates.length > 0 ? emailDates[0] : (o.firstEmailSentDate || o.createdDate);
-        addItem('sent', 'utility:email', 'grey', 'Intake form sent to the customer', `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(firstDate));
+        addItem('sent', 'utility:email', 'grey', `Intake form sent to ${contactDisplay}`, `${creatorDisplay} sent email to ${contactDisplay}`, this.formatActivityTimestamp(firstDate));
 
         if (o.firstEmailOpenedDate || (statusUpper === 'COMPLETED' || pct > 0)) {
             const openedDate = o.firstEmailOpenedDate || o.lastModifiedDate || o.createdDate;
-            addItem('opened', 'utility:email_open', 'grey', 'Customer opened the link', `${contactDisplay} dropped-off on Contact Details`, this.formatActivityTimestamp(openedDate));
+            addItem('opened', 'utility:email_open', 'grey', `${contactDisplay} opened the link`, `${contactDisplay} started filling out the form`, this.formatActivityTimestamp(openedDate));
         }
 
         if (emailDates.length > 1) {
             for (let i = 1; i < emailDates.length; i++) {
-                addItem(`reminder-${i}`, 'utility:reminder', 'grey', "You've sent a reminder to customer", `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(emailDates[i]));
+                addItem(`reminder-${i}`, 'utility:reminder', 'grey', `Reminder sent to ${contactDisplay}`, `${creatorDisplay} sent email to ${contactDisplay}`, this.formatActivityTimestamp(emailDates[i]));
             }
         } else if (o.lastReminderSentDate) {
-            addItem('reminder', 'utility:reminder', 'grey', "You've sent a reminder to customer", `You sent email to ${contactDisplay}`, this.formatActivityTimestamp(o.lastReminderSentDate));
+            addItem('reminder', 'utility:reminder', 'grey', `Reminder sent to ${contactDisplay}`, `${creatorDisplay} sent email to ${contactDisplay}`, this.formatActivityTimestamp(o.lastReminderSentDate));
         }
 
         if (statusUpper === 'COMPLETED') {
             const submittedDate = o.lastModifiedDate || o.createdDate;
-            addItem('submitted', 'utility:success', 'green', 'Intake form submitted', `${contactDisplay} completed the Intake form`, this.formatActivityTimestamp(submittedDate));
+            addItem('submitted', 'utility:success', 'green', `${contactDisplay} submitted intake form`, `${contactDisplay} completed the form`, this.formatActivityTimestamp(submittedDate));
         }
 
         const ordered = items.reverse();
@@ -294,19 +299,25 @@ export default class RiOutreachInvite extends LightningElement {
         this.isSendingReminder = true;
         try {
             await sendReminderEmail({ outreachId });
-            this.showReminderToast = true;
-            this.reminderToastVariant = 'success';
-            this.reminderToastTitle = 'Reminder Sent!';
-            this.reminderToastMessage = 'User has been notified via email.';
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    variant: 'success',
+                    title: 'Reminder Sent!',
+                    message: 'User has been notified via email.'
+                })
+            );
             if (this._wiredOutreachesResult) {
                 await refreshApex(this._wiredOutreachesResult);
             }
         } catch (error) {
             const message = error?.body?.message || error?.message || 'Failed to send reminder.';
-            this.showReminderToast = true;
-            this.reminderToastVariant = 'error';
-            this.reminderToastTitle = 'Failed';
-            this.reminderToastMessage = message;
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    variant: 'error',
+                    title: 'Failed',
+                    message
+                })
+            );
         } finally {
             this.isSendingReminder = false;
         }
@@ -314,10 +325,6 @@ export default class RiOutreachInvite extends LightningElement {
 
     showToast(title, message, variant) {
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
-    }
-
-    handleCloseReminderToast() {
-        this.showReminderToast = false;
     }
 
     handleVerifyDetail() {

@@ -190,12 +190,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isMortgageEmailModalOpen = false;
     isSendOutreachModalOpen = false;
 
-    // Intake form toast (ri_Toast)
-    showIntakeFormToast = false;
-    intakeFormToastVariant = 'success';
-    intakeFormToastTitle = '';
-    intakeFormToastMessage = '';
-
     changeRequestRecordTypeIds = { pl: null, cl: null };
 
     // Dynamic Actions (all 3 sections driven by Custom Metadata)
@@ -1538,18 +1532,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         if (this._wiredOutreachesResult) {
             refreshApex(this._wiredOutreachesResult);
         }
-    }
-
-    handleIntakeFormToast(event) {
-        const { variant, title, message } = event.detail || {};
-        this.showIntakeFormToast = true;
-        this.intakeFormToastVariant = variant === 'error' ? 'error' : 'success';
-        this.intakeFormToastTitle = title || (variant === 'error' ? 'Failed' : 'Intake Form Sent!');
-        this.intakeFormToastMessage = message || '';
-    }
-
-    handleCloseIntakeFormToast() {
-        this.showIntakeFormToast = false;
     }
 
     handleWon() {

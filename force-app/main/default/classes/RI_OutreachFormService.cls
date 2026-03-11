@@ -196,6 +196,10 @@ public with sharing class RI_OutreachFormService {
         @AuraEnabled
         public String contactEmail;
         @AuraEnabled
+        public Id createdById;
+        @AuraEnabled
+        public String createdByName;
+        @AuraEnabled
         public DateTime createdDate;
         @AuraEnabled
         public String status;
@@ -237,8 +241,15 @@ public with sharing class RI_OutreachFormService {
                 info.id = outreach.Id;
                 info.name = outreach.Name;
                 info.outreachUrl = outreach.Outreach_URL__c;
-                info.contactName = outreach.Contact__r?.Name;
+                info.contactName = String.isNotBlank(outreach.Contact__r?.Name)
+                    ? outreach.Contact__r.Name
+                    : (String.isNotBlank(outreach.Account__r?.Name) ? outreach.Account__r.Name : null);
+                if (info.contactName == null) {
+                    info.contactName = 'Customer';
+                }
                 info.contactEmail = outreach.Contact__r?.Email;
+                info.createdById = outreach.CreatedById;
+                info.createdByName = outreach.CreatedBy?.Name;
                 info.createdDate = outreach.CreatedDate;
                 info.lastModifiedDate = outreach.LastModifiedDate;
                 String key = buildPolicyEmailKey(outreach.Policy__c, outreach.Contact__r?.Email);
@@ -385,7 +396,11 @@ public with sharing class RI_OutreachFormService {
                     Contact__c,
                     Contact__r.Name,
                     Contact__r.Email,
+                    Account__c,
+                    Account__r.Name,
                     Policy__c,
+                    CreatedById,
+                    CreatedBy.Name,
                     CreatedDate,
                     LastModifiedDate,
                     Status__c,
