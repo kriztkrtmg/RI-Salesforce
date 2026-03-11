@@ -4,7 +4,7 @@
     <description>Formula URL for lead summary: base URL from Renegade Org Settings plus /public/api/v1/summaries/lead/{Account Id}.</description>
     <externalId>false</externalId>
     <formula>IF(
-    NOT(ISBLANK($Setup.Renegade_Org_Settings__c.Renegade_Base_URL__c)),
+    NOT(ISBLANK(Id)) &amp;&amp; NOT(ISBLANK($Setup.Renegade_Org_Settings__c.Renegade_Base_URL__c)),
     $Setup.Renegade_Org_Settings__c.Renegade_Base_URL__c &amp; &quot;/precis/public/api/v1/summaries/lead/&quot; &amp; CASESAFEID(Id),
     &quot;&quot;
 )</formula>

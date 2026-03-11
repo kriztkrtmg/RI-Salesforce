@@ -1697,7 +1697,6 @@
                     <criteria>
                         <leftValue>{!Record.Inbound_Lead_Opportunity_Id__c}</leftValue>
                         <operator>NE</operator>
-                        <rightValue></rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4029,6 +4028,22 @@
                         <leftValue>{!Record.VRNA__Department__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Trucking</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Precis_Summary_Link__c</fieldItem>
+                <identifier>RecordPrecis_Summary_Link_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Inbound_Lead_Opportunity_Id__c}</leftValue>
+                        <operator>NE</operator>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
