@@ -25,7 +25,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     // ============================================================
     
     // TODO: Replace with @api accountId once LWC is integrated on the page layout
-    @api accountId = '001Ou00000fXT8UIAW'; // Hardcoded for development
+    @api accountId = '001Ou00000hcNKdIAM'; // Hardcoded for development
     
     _showTitle = true;
     @api
