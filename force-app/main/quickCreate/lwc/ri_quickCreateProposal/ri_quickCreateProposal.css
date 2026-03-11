@@ -447,15 +447,20 @@ button.footer-btn.footer-btn-primary:disabled {
 
 /* File column styles */
 .file-link {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
     color: #191919;
     text-decoration: underline;
     font-size: 0.75rem;
     font-weight: 500;
+    text-align: left;
 }
 
 .file-link:hover {
-    text-decoration: underline;
-    color: #232a40;
+    color: #667eea;
 }
 
 .no-file {
