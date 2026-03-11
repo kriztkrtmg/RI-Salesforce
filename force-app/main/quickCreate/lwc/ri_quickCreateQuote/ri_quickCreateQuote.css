@@ -55,6 +55,7 @@
     color: #1a202c;
     margin: 0;
     letter-spacing: -0.01em;
+    text-align: center;
 }
 
 /* ============================================================
@@ -134,6 +135,133 @@
 }
 
 /* ============================================================
+   File Upload Area
+   ============================================================ */
+
+.upload-area {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border: 1.5px dashed #cbd5e0;
+    border-radius: 8px;
+    background: #fafbfc;
+    margin-bottom: 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    min-height: 2.75rem;
+}
+
+.upload-area:hover,
+.upload-area--dragover {
+    border-color: #667eea;
+    background-color: #f0f0ff;
+}
+
+/* Hidden native input */
+.upload-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+.upload-area-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 20px;
+    background: #ffffff;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #2d3748;
+    white-space: nowrap;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.upload-area-label:hover {
+    border-color: #667eea;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.12);
+}
+
+.upload-icon {
+    --sds-c-icon-color-foreground-default: #4a5568;
+    flex-shrink: 0;
+}
+
+.upload-btn-text {
+    font-size: 0.8125rem;
+}
+
+.upload-drop-hint {
+    font-size: 0.8125rem;
+    color: #a0aec0;
+}
+
+/* File selected / uploaded state */
+.upload-area-file {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.upload-file-icon {
+    flex-shrink: 0;
+    --sds-c-icon-color-foreground-default: #4a5568;
+}
+
+.upload-file-name {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #2d3748;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+}
+
+.upload-file-badge {
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #276749;
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+}
+
+.upload-change-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background-color 0.12s ease;
+}
+
+.upload-change-btn:hover {
+    background-color: #fed7d7;
+}
+
+.upload-change-btn lightning-icon {
+    --sds-c-icon-color-foreground-default: #718096;
+}
+
+/* ============================================================
    Two-column Grid
    ============================================================ */
 
@@ -141,11 +269,6 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 1.75rem;
-}
-
-.form-column {
-    display: flex;
-    flex-direction: column;
 }
 
 /* ============================================================
@@ -156,16 +279,16 @@
     margin-bottom: 1.125rem;
 }
 
-.form-field:last-child {
-    margin-bottom: 0;
+/* Spans both grid columns */
+.form-field-full {
+    grid-column: 1 / -1;
 }
 
-.form-field-comments {
-    flex: 1;
-}
-
-.form-field-comments lightning-textarea {
-    height: 100%;
+/* Additional Notes hint text */
+.field-hint {
+    margin: 0.375rem 0 0;
+    font-size: 0.75rem;
+    color: #718096;
 }
 
 /* ============================================================
@@ -188,58 +311,49 @@
 
 .coverage-section {
     margin-top: 1.5rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    overflow: hidden;
     flex: 1;
     display: flex;
     flex-direction: column;
 }
 
-/* Header — clean, no background fill */
+/* Header — borderless, no background */
 .coverage-section-header {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     width: 100%;
-    padding: 0.875rem 1rem;
-    background-color: #f8fafc;
+    padding: 0.5rem 0;
+    background: none;
     border: none;
-    border-bottom: 1px solid transparent;
     cursor: pointer;
     text-align: left;
-    transition: background-color 0.12s ease;
+    transition: opacity 0.12s ease;
 }
 
 .coverage-section-header:hover {
-    background-color: #f1f5f9;
-}
-
-.coverage-section-header[aria-expanded='true'] {
-    border-bottom-color: #e2e8f0;
+    opacity: 0.8;
 }
 
 .coverage-section-header-disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: not-allowed;
 }
 
 .coverage-section-header-disabled:hover {
-    background-color: #f8fafc;
+    opacity: 0.4;
 }
 
 .coverage-toggle-icon {
     flex-shrink: 0;
-    --sds-c-icon-color-foreground-default: #718096;
+    --sds-c-icon-color-foreground-default: #4a5568;
 }
 
 .coverage-section-title {
     flex: 1;
-    font-size: 0.8125rem;
+    font-size: 0.9375rem;
     font-weight: 600;
-    color: #2d3748;
-    letter-spacing: 0.005em;
-    text-transform: uppercase;
+    color: #1a202c;
+    letter-spacing: -0.01em;
 }
 
 .coverage-count-badge {
@@ -265,6 +379,7 @@
     display: flex;
     flex-direction: column;
     overflow-y: auto;
+    margin-top: 0.5rem;
 }
 
 .coverage-section-content::-webkit-scrollbar {

@@ -15,12 +15,19 @@ import PROPOSED_COVERAGE_OBJECT from '@salesforce/schema/Proposed_Coverage__c';
 import COVERAGE_OPTION_FIELD from '@salesforce/schema/Proposed_Coverage__c.Option__c';
 import COVERAGE_TYPE_FIELD from '@salesforce/schema/Proposed_Coverage__c.Coverage_Type__c';
 
-// Apex
+// Apex - Quote
 import createQuote from '@salesforce/apex/RI_QuickCreateProposalController.createQuote';
 import updateQuote from '@salesforce/apex/RI_QuickCreateProposalController.updateQuote';
 import createOrUpdateCoverages from '@salesforce/apex/RI_QuickCreateProposalController.createOrUpdateCoverages';
 import deleteCoverages from '@salesforce/apex/RI_QuickCreateProposalController.deleteCoverages';
 import getCoverages from '@salesforce/apex/RI_QuickCreateProposalController.getCoverages';
+
+// Apex - Document Upload (VDocs / Synergy)
+import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
+import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
+import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
+import getQuoteDocuments from '@salesforce/apex/RI_QuickCreateProposalController.getQuoteDocuments';
+import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
 
 export default class RiQuickCreateQuote extends LightningElement {
     // ============================================================
@@ -66,6 +73,15 @@ export default class RiQuickCreateQuote extends LightningElement {
     
     // Track original coverage IDs for deletion detection in edit mode
     _originalCoverageIds = [];
+
+
+    // File upload
+    @track fileData = null;
+    @track fileName = '';
+    @track fileExtension = '';
+    @track existingFileName = '';
+    @track existingDocId = '';
+    @track isDragOver = false;
 
     // ============================================================
     // Private Properties
@@ -236,6 +252,22 @@ export default class RiQuickCreateQuote extends LightningElement {
             : 'coverage-section-header';
     }
 
+    get fileAccept() {
+        return '.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg';
+    }
+
+    get hasExistingFile() {
+        return !!(this.existingFileName && !this.fileData);
+    }
+
+    get uploadAreaClass() {
+        return this.isDragOver ? 'upload-area upload-area--dragover' : 'upload-area';
+    }
+
+    get displayFileName() {
+        return this.fileName || this.existingFileName || '';
+    }
+
     /**
      * Returns the title/tooltip for the coverage section header
      */
@@ -277,6 +309,61 @@ export default class RiQuickCreateQuote extends LightningElement {
             default:
                 break;
         }
+    }
+
+    handleFileChange(event) {
+        const file = event.target.files[0];
+        if (file) {
+            this.fileName = file.name;
+            this.fileData = file;
+            this.fileExtension = file.name.split('.').pop();
+        }
+    }
+
+    handleDragOver(event) {
+        event.preventDefault();
+        this.isDragOver = true;
+    }
+
+    handleDragLeave() {
+        this.isDragOver = false;
+    }
+
+    handleDrop(event) {
+        event.preventDefault();
+        this.isDragOver = false;
+        const file = event.dataTransfer?.files[0];
+        if (file) {
+            this.fileName = file.name;
+            this.fileData = file;
+            this.fileExtension = file.name.split('.').pop();
+        }
+    }
+
+    async handleClearFile() {
+        // If the file is already persisted in VDocs, delete it from the server
+        if (this.existingDocId) {
+            try {
+                this.isLoading = true;
+                await deleteDocument({ docId: this.existingDocId });
+                this.existingFileName = '';
+                this.existingDocId = '';
+                // Notify parent immediately so the table clears regardless of save/cancel/close
+                this.dispatchEvent(new CustomEvent('filecleared', {
+                    detail: { quoteId: this._proposalData?.id, policyId: this.policyId }
+                }));
+            } catch (error) {
+                console.error('Error deleting document:', error);
+                this.showToast('Error', 'Failed to remove file: ' + (error?.body?.message || error?.message), 'error');
+                return;
+            } finally {
+                this.isLoading = false;
+            }
+        }
+        // Clear any locally-selected (not yet uploaded) file
+        this.fileData = null;
+        this.fileName = '';
+        this.fileExtension = '';
     }
 
     handleCoverageFieldChange(event) {
@@ -358,6 +445,77 @@ export default class RiQuickCreateQuote extends LightningElement {
      */
     isCoverageComplete(coverage) {
         return !!(coverage.Option__c && coverage.Coverage_Type__c && coverage.Coverage_Value__c?.trim());
+    }
+
+    /**
+     * Loads existing document for this quote from VDocs
+     */
+    async loadExistingFile(quoteId) {
+        try {
+            // Use non-cacheable getQuoteDocuments to always get fresh results from VDocs
+            // (searchDocuments is cacheable and returns stale empty results within the same session)
+            const docs = await getQuoteDocuments({ quoteId });
+            if (docs && docs.length > 0) {
+                this.existingFileName = docs[0].fileName;
+                this.existingDocId = docs[0].docId;
+            } else {
+                this.existingFileName = '';
+                this.existingDocId = '';
+            }
+        } catch (error) {
+            console.error('Error loading file for quote:', error);
+        }
+    }
+
+    /**
+     * Uploads the selected file to VDocs, linked to the given quote record
+     */
+    async doFileUpload(quoteId) {
+        if (!this.fileData) return;
+
+        const documentUploadRequest = {
+            fileName: this.fileName,
+            fileExtension: this.fileExtension,
+            recordId: quoteId,
+            documentType: 'QUOTE',
+            comments: '',
+            customDocumentTypeName: 'Custom'
+        };
+
+        const uploadFileRequestMeta = await prepareUploadRequest({ documentUploadRequest });
+        await this._performFileUpload(this.fileData, uploadFileRequestMeta);
+
+        // After successful upload, fetch the doc metadata so we have the real docId
+        // (needed for delete on the × button and for passing to parent via quotecreated)
+        this.fileData = null;
+        this.fileName = '';
+        this.fileExtension = '';
+        await this.loadExistingFile(quoteId);
+    }
+
+    _performFileUpload(file, uploadFileRequestMeta) {
+        if (!file || !uploadFileRequestMeta) {
+            return Promise.reject(new Error('File or metadata is missing'));
+        }
+
+        return Promise.all([getSynergyToken(), getUploadUrl()])
+            .then(([token, url]) => {
+                const myHeaders = new Headers();
+                myHeaders.append('Authorization', 'Bearer ' + token);
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('uploadFileRequestMeta', uploadFileRequestMeta);
+                return fetch(url, { method: 'POST', headers: myHeaders, body: formData, redirect: 'follow' });
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`Upload failed: HTTP ${response.status}`);
+                return response.json();
+            })
+            .then(result => {
+                if (result && !Object.values(result).includes('Successfully linked file')) {
+                    throw new Error('Upload failed: unexpected response');
+                }
+            });
     }
 
     /**
@@ -461,6 +619,16 @@ export default class RiQuickCreateQuote extends LightningElement {
                     });
                 }
 
+                // Upload file if one was selected
+                if (this.fileData) {
+                    try {
+                        await this.doFileUpload(quoteId);
+                    } catch (fileError) {
+                        console.error('File upload failed:', fileError);
+                        this.showToast('Warning', 'Quote saved but file upload failed: ' + fileError.message, 'warning');
+                    }
+                }
+
                 this.showToast('Success', 'Quote updated successfully', 'success');
             } else {
                 // Create new quote
@@ -491,15 +659,28 @@ export default class RiQuickCreateQuote extends LightningElement {
                     });
                 }
 
+                // Upload file if one was selected
+                if (this.fileData) {
+                    try {
+                        await this.doFileUpload(quoteId);
+                    } catch (fileError) {
+                        console.error('File upload failed:', fileError);
+                        this.showToast('Warning', 'Quote saved but file upload failed: ' + fileError.message, 'warning');
+                    }
+                }
+
                 this.showToast('Success', 'Quote created successfully', 'success');
             }
 
             if (quoteId) {
+                // Capture file info before resetForm clears it (set by doFileUpload → loadExistingFile)
+                const uploadedFileName = this.existingFileName;
+                const uploadedDocId = this.existingDocId;
                 this.resetForm();
-                
-                // Dispatch event to notify parent
+
+                // Dispatch event to notify parent (include file info for immediate table update)
                 this.dispatchEvent(new CustomEvent('quotecreated', {
-                    detail: { quoteId, policyId: this.policyId }
+                    detail: { quoteId, policyId: this.policyId, fileName: uploadedFileName, docId: uploadedDocId }
                 }));
             } else {
                 throw new Error('Failed to save quote');
@@ -534,8 +715,9 @@ export default class RiQuickCreateQuote extends LightningElement {
         // Reset original coverage IDs
         this._originalCoverageIds = [];
         
-        // Load existing coverages if in edit mode
+        // Load existing file and coverages if in edit mode
         if (data.id) {
+            this.loadExistingFile(data.id); // non-blocking, updates UI when ready
             try {
                 const existingCoverages = await getCoverages({ quoteId: data.id });
                 if (existingCoverages && existingCoverages.length > 0) {
@@ -561,27 +743,30 @@ export default class RiQuickCreateQuote extends LightningElement {
     
     validateForm() {
         let isValid = true;
-        const missingFields = [];
+        const errors = [];
 
         if (!this.selectedCarrierId) {
-            missingFields.push('Issuing Carrier');
+            errors.push('Issuing Carrier is required');
             isValid = false;
         }
-        if (!this.premium) {
-            missingFields.push('Premium');
+        if (!this.premium && this.premium !== 0) {
+            errors.push('Premium is required');
+            isValid = false;
+        } else if (parseFloat(this.premium) < 0) {
+            errors.push('Premium cannot be negative');
             isValid = false;
         }
         if (!this.term) {
-            missingFields.push('Term');
+            errors.push('Term is required');
             isValid = false;
         }
         if (!this.status) {
-            missingFields.push('Status');
+            errors.push('Status is required');
             isValid = false;
         }
 
         if (!isValid) {
-            this.errorMessage = `Please fill in required fields: ${missingFields.join(', ')}`;
+            this.errorMessage = errors.join('. ');
         }
 
         return isValid;
@@ -600,6 +785,14 @@ export default class RiQuickCreateQuote extends LightningElement {
         this.isCoverageSectionExpanded = false;
         this.coverageList = [];
         this._originalCoverageIds = [];
+
+        // Reset file fields
+        this.fileData = null;
+        this.fileName = '';
+        this.fileExtension = '';
+        this.existingFileName = '';
+        this.existingDocId = '';
+        this.isDragOver = false;
 
         // Clear record pickers
         const carrierPicker = this.template.querySelector('lightning-record-picker[data-id="carrierPicker"]');

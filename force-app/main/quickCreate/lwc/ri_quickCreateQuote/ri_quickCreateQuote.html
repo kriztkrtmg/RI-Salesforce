@@ -23,92 +23,122 @@
 
         <!-- Form Fields -->
         <div class="form-body">
+            <!-- File Upload Area -->
+            <div
+                class={uploadAreaClass}
+                ondragover={handleDragOver}
+                ondragleave={handleDragLeave}
+                ondrop={handleDrop}
+            >
+                <template lwc:if={displayFileName}>
+                    <!-- File selected or already uploaded -->
+                    <div class="upload-area-file">
+                        <lightning-icon icon-name="doctype:attachment" size="x-small" class="upload-file-icon"></lightning-icon>
+                        <span class="upload-file-name">{displayFileName}</span>
+                        <template lwc:if={hasExistingFile}>
+                            <span class="upload-file-badge">Uploaded</span>
+                        </template>
+                        <button type="button" class="upload-change-btn" onclick={handleClearFile} title="Remove file">
+                            <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
+                        </button>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <!-- No file yet -->
+                    <label class="upload-area-label">
+                        <input
+                            type="file"
+                            accept={fileAccept}
+                            onchange={handleFileChange}
+                            class="upload-input"
+                        />
+                        <lightning-icon icon-name="utility:upload" size="x-small" class="upload-icon"></lightning-icon>
+                        <span class="upload-btn-text">Upload Quote Document</span>
+                    </label>
+                    <span class="upload-drop-hint">Or drop files here</span>
+                </template>
+            </div>
+
             <div class="form-grid">
-                <!-- Left Column -->
-                <div class="form-column">
-                    <!-- Issuing Carrier -->
-                    <div class="form-field">
-                        <lightning-record-picker
-                            data-id="carrierPicker"
-                            label="Issuing Carrier"
-                            placeholder="Search Carrier Account..."
-                            object-api-name="Account"
-                            value={selectedCarrierId}
-                            onchange={handleCarrierChange}
-                            filter={carrierAccountFilterCriteria}
-                            field-level-help="If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
-                            required
-                        ></lightning-record-picker>
-                    </div>
-
-                    <!-- Billing Company -->
-                    <div class="form-field">
-                        <lightning-record-picker
-                            data-id="billingPicker"
-                            label="Billing Company"
-                            placeholder="Search Billing Company Account..."
-                            object-api-name="Account"
-                            value={selectedBillingCompanyId}
-                            onchange={handleBillingCompanyChange}
-                            filter={billingCompanyAccountFilterCriteria}
-                            field-level-help="If the billing company you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
-                        ></lightning-record-picker>
-                    </div>
-
-                    <!-- Premium -->
-                    <div class="form-field">
-                        <lightning-input
-                            type="number"
-                            name="premium"
-                            label="Premium (in $)"
-                            value={premium}
-                            onchange={handleFieldChange}
-                            formatter="currency"
-                            step="0.01"
-                            required
-                        ></lightning-input>
-                    </div>
+                <!-- Row 1: Issuing Carrier | Term -->
+                <div class="form-field">
+                    <lightning-record-picker
+                        data-id="carrierPicker"
+                        label="Issuing Carrier"
+                        placeholder="Search Carrier Account..."
+                        object-api-name="Account"
+                        value={selectedCarrierId}
+                        onchange={handleCarrierChange}
+                        filter={carrierAccountFilterCriteria}
+                        field-level-help="If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
+                        required
+                    ></lightning-record-picker>
+                </div>
+                <div class="form-field">
+                    <lightning-input
+                        type="number"
+                        name="term"
+                        label="Term (in months)"
+                        value={term}
+                        onchange={handleFieldChange}
+                        min="1"
+                        required
+                    ></lightning-input>
                 </div>
 
-                <!-- Right Column -->
-                <div class="form-column">
-                    <!-- Term -->
-                    <div class="form-field">
-                        <lightning-input
-                            type="number"
-                            name="term"
-                            label="Term (in months)"
-                            value={term}
-                            onchange={handleFieldChange}
-                            min="1"
-                            required
-                        ></lightning-input>
-                    </div>
+                <!-- Row 2: Billing Company | Status -->
+                <div class="form-field">
+                    <lightning-record-picker
+                        data-id="billingPicker"
+                        label="Billing Company"
+                        placeholder="Search Billing Company Account..."
+                        object-api-name="Account"
+                        value={selectedBillingCompanyId}
+                        onchange={handleBillingCompanyChange}
+                        filter={billingCompanyAccountFilterCriteria}
+                        field-level-help="If the billing company you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
+                    ></lightning-record-picker>
+                </div>
+                <div class="form-field">
+                    <lightning-combobox
+                        name="status"
+                        label="Status"
+                        value={status}
+                        options={statusOptions}
+                        onchange={handleFieldChange}
+                        placeholder="Select an Option"
+                        required
+                    ></lightning-combobox>
+                </div>
 
-                    <!-- Status -->
-                    <div class="form-field">
-                        <lightning-combobox
-                            name="status"
-                            label="Status"
-                            value={status}
-                            options={statusOptions}
-                            onchange={handleFieldChange}
-                            placeholder="Select an Option"
-                            required
-                        ></lightning-combobox>
-                    </div>
+                <!-- Row 3: Premium (half width) -->
+                <div class="form-field">
+                    <lightning-input
+                        type="number"
+                        name="premium"
+                        label="Premium (in $)"
+                        value={premium}
+                        onchange={handleFieldChange}
+                        formatter="currency"
+                        step="0.01"
+                        min="0"
+                        required
+                    ></lightning-input>
+                </div>
 
-                    <!-- Comments -->
-                    <div class="form-field form-field-comments">
-                        <lightning-textarea
-                            name="comments"
-                            label="Comments"
-                            value={comments}
-                            onchange={handleFieldChange}
-                            placeholder="Add the highlights for this quote here..."
-                            max-length="32000"
-                        ></lightning-textarea>
-                    </div>
+                <!-- Row 4: Additional Notes (full width) -->
+                <div class="form-field form-field-full">
+                    <lightning-textarea
+                        name="comments"
+                        label="Additional Notes"
+                        value={comments}
+                        onchange={handleFieldChange}
+                        placeholder="Add the highlights for this quote here..."
+                        max-length="32000"
+                    ></lightning-textarea>
+                    <p class="field-hint">
+                        ⚡ Additional notes are added to the email being sent in proposal
+                    </p>
                 </div>
             </div>
 

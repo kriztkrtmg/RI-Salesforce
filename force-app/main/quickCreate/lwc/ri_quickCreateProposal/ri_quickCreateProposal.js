@@ -5,6 +5,9 @@ import getPolicyDetails from '@salesforce/apex/RI_QuickCreateProposalController.
 import getProposalsForPolicies from '@salesforce/apex/RI_QuickCreateProposalController.getProposalsForPolicies';
 import deleteProposal from '@salesforce/apex/RI_QuickCreateProposalController.deleteProposal';
 import getContactsForRecord from '@salesforce/apex/RI_EmailController.getContactsForRecord';
+import getQuoteDocuments from '@salesforce/apex/RI_QuickCreateProposalController.getQuoteDocuments';
+import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
+import getSynergyVDocsBaseUrl from '@salesforce/apex/RI_SynergyHttpService.getSynergyVDocsBaseUrl';
 
 /**
  * Policy icon mapping based on policy type
@@ -33,6 +36,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     _expandedPolicies = new Set();
     _selectedProposals = new Map(); // Map<policyId, Set<proposalId>>
     _policyRecordsMap = new Map(); // Map<policyId, raw SObject record>
+    _proposalFilesMap = new Map(); // Map<proposalId, {fileName, docId}>
     
     @api
     get policies() {
@@ -200,16 +204,20 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 this._policyRecordsMap.set(policy.Id, policy);
             });
 
+            // Load file info for all proposals (non-blocking — updates cards when ready)
+            const allProposalIds = Object.values(proposalsMap).flat().map(p => p.Id);
+            this.loadFilesForProposals(allProposalIds, policyRecords, proposalsMap);
+
             // Use policyRecords order (sorted by CreatedDate ASC - oldest first)
             // The first policy (oldest) will be the Anchor
             this.policyCards = policyRecords.map((policy, index) => {
                 const proposals = proposalsMap[policy.Id] || [];
-                
+
                 // Initialize selected proposals for this policy
                 if (!this._selectedProposals.has(policy.Id)) {
                     this._selectedProposals.set(policy.Id, new Set());
                 }
-                
+
                 return this.buildPolicyCard(policy, proposals, index === 0);
             });
             
@@ -254,8 +262,85 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     /**
      * Formats a proposal for display
      */
+    /**
+     * Loads document info for each proposal from VDocs in parallel.
+     * Once loaded, rebuilds policyCards so the File column updates automatically.
+     */
+    async loadFilesForProposals(proposalIds, policyRecords, proposalsMap) {
+        if (!proposalIds || proposalIds.length === 0) return;
+
+        const results = await Promise.allSettled(
+            proposalIds.map(id =>
+                getQuoteDocuments({ quoteId: id })
+                    .then(docs => ({ id, docs }))
+            )
+        );
+
+        results.forEach(result => {
+            if (result.status === 'fulfilled') {
+                const { id, docs } = result.value;
+                if (docs?.length > 0) {
+                    this._proposalFilesMap.set(id, { fileName: docs[0].fileName, docId: docs[0].docId });
+                } else {
+                    // No file on server — always trust the non-cacheable response
+                    this._proposalFilesMap.set(id, { fileName: '', docId: '' });
+                }
+            }
+        });
+
+        // Rebuild cards with updated file info
+        this.policyCards = policyRecords.map((policy, index) => {
+            const proposals = proposalsMap[policy.Id] || [];
+            return this.buildPolicyCard(policy, proposals, index === 0);
+        });
+    }
+
+    /**
+     * Handles file download when user clicks a file link in the table
+     */
+    async handleFileDownload(event) {
+        const docId = event.currentTarget.dataset.docId;
+        const fileName = event.currentTarget.dataset.fileName;
+        if (!docId) return;
+
+        try {
+            const [baseUrl, token] = await Promise.all([
+                getSynergyVDocsBaseUrl(),
+                getSynergyToken()
+            ]);
+
+            // Use the same download-multiple endpoint with a single docId
+            const downloadUrl = `${baseUrl}/download-multiple`;
+            const response = await fetch(downloadUrl, {
+                method: 'POST',
+                headers: {
+                    Authorization: 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ docIds: [docId] })
+            });
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const byteArray = await response.arrayBuffer();
+            const blob = new Blob([byteArray]);
+            const objectUrl = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            anchor.href = objectUrl;
+            // download-multiple returns a ZIP when called from existing usage;
+            // use the original file name and let the browser handle content-type
+            anchor.download = fileName || 'document';
+            anchor.click();
+            URL.revokeObjectURL(objectUrl);
+        } catch (error) {
+            console.error('Error downloading file:', error);
+            this.dispatchEvent(new ShowToastEvent({ title: 'Error', message: 'File download failed: ' + error.message, variant: 'error' }));
+        }
+    }
+
     formatProposal(proposal, selectedSet) {
         const proposalId = proposal.Id;
+        const fileInfo = this._proposalFilesMap.get(proposalId);
         return {
             id: proposalId,
             carrierName: proposal.Carrier_Name__r?.Name || proposal.carrierName || '-',
@@ -270,10 +355,9 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             status: proposal.Status__c || '',
             policyId: proposal.Policy__c || '',
             selected: selectedSet.has(proposalId),
-            // File placeholder - empty for now
-            hasFile: false,
-            fileName: '',
-            fileUrl: ''
+            hasFile: !!(fileInfo?.fileName),
+            fileName: fileInfo?.fileName || '',
+            docId: fileInfo?.docId || ''
         };
     }
 
@@ -441,6 +525,26 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     /**
      * Closes the Add/Edit Quote modal
      */
+    /**
+     * Handles file deletion from inside the quote form — clears the table entry immediately,
+     * regardless of whether the user saves, cancels, or closes the modal.
+     */
+    handleFileCleared(event) {
+        const { quoteId } = event.detail;
+        if (!quoteId) return;
+
+        this._proposalFilesMap.set(quoteId, { fileName: '', docId: '' });
+
+        // Patch the affected proposal row in-place so the table updates immediately
+        this.policyCards = this.policyCards.map(card => ({
+            ...card,
+            proposals: card.proposals.map(p => {
+                if (p.id !== quoteId) return p;
+                return { ...p, hasFile: false, fileName: '', docId: '' };
+            })
+        }));
+    }
+
     handleCloseAddQuoteModal() {
         this.isAddQuoteModalOpen = false;
         this.selectedPolicyForQuote = null;
@@ -458,16 +562,22 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Handles successful quote creation/update - refreshes the policy data
      */
     handleQuoteCreated(event) {
-        const { policyId } = event.detail;
+        const { policyId, quoteId, fileName, docId } = event.detail;
         const action = this.isEditMode ? 'updated' : 'created';
         console.log(`Quote ${action} for policy:`, policyId);
-        
+
+        // Always update the file map from the event — this clears stale entries when a file
+        // was deleted (fileName will be ''), and pre-populates when a file was uploaded.
+        if (quoteId) {
+            this._proposalFilesMap.set(quoteId, { fileName: fileName || '', docId: docId || '' });
+        }
+
         // Close the modal
         this.isAddQuoteModalOpen = false;
         this.selectedPolicyForQuote = null;
         this.isEditMode = false;
         this.proposalToEdit = null;
-        
+
         // Refresh the policies to show the new/updated quote
         this.initializePolicies();
     }

@@ -268,7 +268,13 @@
                                                             <td class="col-comments">{proposal.commentsDisplay}</td>
                                                             <td class="col-file">
                                                                 <template lwc:if={proposal.hasFile}>
-                                                                    <a href={proposal.fileUrl} class="file-link">{proposal.fileName}</a>
+                                                                    <button
+                                                                        class="file-link"
+                                                                        data-doc-id={proposal.docId}
+                                                                        data-file-name={proposal.fileName}
+                                                                        onclick={handleFileDownload}
+                                                                        title="Download file"
+                                                                    >{proposal.fileName}</button>
                                                                 </template>
                                                                 <template lwc:else>
                                                                     <span class="no-file">-</span>
@@ -356,6 +362,7 @@
                             proposal-data={proposalToEdit}
                             oncancel={handleCloseAddQuoteModal}
                             onquotecreated={handleQuoteCreated}
+                            onfilecleared={handleFileCleared}
                         ></c-ri_quick-create-quote>
                     </template>
                 </c-popup-modal>

@@ -297,6 +297,24 @@ public with sharing class RI_QuickCreateProposalController {
     }
 
     /**
+     * @description Fetches document metadata for a given quote ID from VDocs (non-cacheable)
+     *              Used by the Quick Create Proposal table to populate the File column fresh on each load.
+     * @param quoteId ID of the Proposed_Carrier__c record
+     * @return List of document search response DTOs
+     */
+    @AuraEnabled
+    public static List<RI_SynergyDocumentSearchResponseDto> getQuoteDocuments(Id quoteId) {
+        if (quoteId == null) {
+            return new List<RI_SynergyDocumentSearchResponseDto>();
+        }
+        try {
+            return RI_DocumentUploadController.searchDocuments(quoteId, 'QUOTE', null);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching documents: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Helper method to check if a string is not null or empty
      */
     private static Boolean isNotNullOrEmpty(String value) {
