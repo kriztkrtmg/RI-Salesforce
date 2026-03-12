@@ -6,7 +6,18 @@
   @last modified by  : Ranjan Koirala
 -->
 <template>
-    <div class="quick-create-container">
+    <!-- Action Step: render ri_quickCreateAction with the selected account -->
+    <template lwc:if={isAccountActionStep}>
+        <c-ri_quick-create-action
+            account-id={selectedAccountId}
+            show-title="false"
+        ></c-ri_quick-create-action>
+    </template>
+
+    <!-- Account Search / Creation Steps -->
+    <template lwc:else>
+    <div class="qc-page-wrapper">
+        <div class="quick-create-container">
         <header class="quick-create-header">
             <h1 class="header-title">Quick Create</h1>
         </header>
@@ -472,5 +483,28 @@
                 </section>
             </template>
         </main>
+        </div>
+
+        <!-- Footer: only when an account has been selected -->
+        <template lwc:if={selectedAccount}>
+            <div class="qc-page-footer">
+                <div class="qc-footer-inner">
+                    <button
+                        class="qc-footer-btn qc-footer-btn-secondary"
+                        onclick={handleSaveAndExit}
+                    >
+                        Save and Exit
+                    </button>
+                    <button
+                        class="qc-footer-btn qc-footer-btn-primary"
+                        onclick={handleContinue}
+                        disabled={isContinueDisabled}
+                    >
+                        Continue
+                    </button>
+                </div>
+            </div>
+        </template>
     </div>
+    </template>
 </template>

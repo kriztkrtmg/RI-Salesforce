@@ -7,12 +7,16 @@
  * @module ri_quickCreate
  */
 import { LightningElement, api, track } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import searchAccounts from '@salesforce/apex/RI_QuickCreateController.searchAccounts';
 import getAccountById from '@salesforce/apex/RI_QuickCreateController.getAccountById';
+import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 
 // Constants
 const STEP_ACCOUNT_SEARCH = 'account_search';
 const STEP_ACCOUNT_CREATION = 'account_creation';
+const STEP_ACCOUNT_ACTION = 'account_action';
 const KEY_ARROW_UP = 'ArrowUp';
 const KEY_ARROW_DOWN = 'ArrowDown';
 const KEY_ENTER = 'Enter';
@@ -24,7 +28,7 @@ const BLUR_DELAY_MS = 200;
 const PAGE_SIZE = 10;
 const SCROLL_THRESHOLD_PX = 50;
 
-export default class Ri_quickCreate extends LightningElement {
+export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     // Public API Properties
     @api
     get recordId() {
@@ -48,6 +52,8 @@ export default class Ri_quickCreate extends LightningElement {
     @track isFocused = false;
     @track activeIndex = -1;
     @track addNewHasFocus = false;
+    @track _isCheckingPolicies = false;
+    @track _accountHasPolicies = false;
 
     // Private Properties
     _recordId = '';
@@ -59,6 +65,7 @@ export default class Ri_quickCreate extends LightningElement {
     _currentSearchTerm = '';
     _hasSearched = false;
     _initialFormData = null;
+    _anchorPolicyId = null;
 
     // Lifecycle Hooks
     connectedCallback() {
@@ -76,6 +83,18 @@ export default class Ri_quickCreate extends LightningElement {
 
     get isAccountCreationStep() {
         return this.currentStep === STEP_ACCOUNT_CREATION;
+    }
+
+    get isAccountActionStep() {
+        return this.currentStep === STEP_ACCOUNT_ACTION;
+    }
+
+    get selectedAccountId() {
+        return this.selectedAccount?.id || null;
+    }
+
+    get isContinueDisabled() {
+        return !this.selectedAccount || this._isCheckingPolicies;
     }
 
     get accountType() {
@@ -357,6 +376,7 @@ export default class Ri_quickCreate extends LightningElement {
         this.activeIndex = -1;
         this.addNewHasFocus = false;
         this.errorMessage = '';
+        this.checkPoliciesForAccount(account.id);
         this.dispatchEvent(
             new CustomEvent('accountselected', {
                 detail: {
@@ -380,6 +400,9 @@ export default class Ri_quickCreate extends LightningElement {
         this._currentOffset = 0;
         this._hasMoreData = false;
         this._currentSearchTerm = '';
+        this._accountHasPolicies = false;
+        this._anchorPolicyId = null;
+        this._isCheckingPolicies = false;
         requestAnimationFrame(() => {
             const input = this.template.querySelector('.search-input');
             if (input) {
@@ -503,6 +526,66 @@ export default class Ri_quickCreate extends LightningElement {
         }
     }
 
+    // Footer Handlers
+    handleSaveAndExit() {
+        if (this._anchorPolicyId) {
+            this[NavigationMixin.Navigate]({
+                type: 'standard__recordPage',
+                attributes: {
+                    recordId: this._anchorPolicyId,
+                    objectApiName: 'VRNA__Policy__c',
+                    actionName: 'view',
+                },
+            });
+        } else {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'No Opportunity',
+                    message: 'There is no opportunity for this account.',
+                    variant: 'warning',
+                })
+            );
+        }
+    }
+
+    handleContinue() {
+        if (this.isContinueDisabled) return;
+        if (!this._accountHasPolicies) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'No Opportunity',
+                    message: 'There is no opportunity for this account.',
+                    variant: 'warning',
+                })
+            );
+            return;
+        }
+        this.currentStep = STEP_ACCOUNT_ACTION;
+    }
+
+    // Policy Check
+    async checkPoliciesForAccount(accountId) {
+        this._isCheckingPolicies = true;
+        this._accountHasPolicies = false;
+        this._anchorPolicyId = null;
+        try {
+            const policies = await getRawPolicies({ accountId });
+            if (policies && policies.length > 0) {
+                this._accountHasPolicies = true;
+                const sorted = [...policies].sort((a, b) => {
+                    const dateA = new Date(a.VRNA__Effective_Date__c || a.CreatedDate);
+                    const dateB = new Date(b.VRNA__Effective_Date__c || b.CreatedDate);
+                    return dateA - dateB;
+                });
+                this._anchorPolicyId = sorted[0].Id;
+            }
+        } catch (error) {
+            this._accountHasPolicies = false;
+        } finally {
+            this._isCheckingPolicies = false;
+        }
+    }
+
     // Utility Methods
     transformAccountForDisplay(account, index) {
         return {
@@ -614,6 +697,9 @@ export default class Ri_quickCreate extends LightningElement {
         this._hasMoreData = false;
         this._currentSearchTerm = '';
         this._initialFormData = null;
+        this._accountHasPolicies = false;
+        this._anchorPolicyId = null;
+        this._isCheckingPolicies = false;
     }
 
     handleError(error, contextMessage) {
