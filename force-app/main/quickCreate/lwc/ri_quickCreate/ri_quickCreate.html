@@ -471,6 +471,54 @@
                 </section>
             </template>
 
+            <!-- Opportunity Information: shown when account selected -->
+            <template lwc:if={selectedAccount}>
+                <section class="form-section opp-section">
+                    <h2 class="section-title">Opportunity Information</h2>
+
+                    <template lwc:if={_isCheckingPolicies}>
+                        <div class="opp-loading">
+                            <lightning-spinner
+                                alternative-text="Loading policies..."
+                                size="small"
+                                variant="brand"
+                            ></lightning-spinner>
+                        </div>
+                    </template>
+
+                    <template lwc:else>
+                        <template lwc:if={hasAccountPolicies}>
+                            <div class="opp-policy-list">
+                                <template for:each={accountPolicies} for:item="policy">
+                                    <div key={policy.id} class="opp-policy-item">
+                                        <div class="opp-policy-icon-wrapper">
+                                            <c-ri_quick-create-policy-icon
+                                                policy-type={policy.policyType}
+                                            ></c-ri_quick-create-policy-icon>
+                                        </div>
+                                        <div class="opp-policy-details">
+                                            <div class="opp-policy-title-row">
+                                                <span class="opp-policy-name">{policy.policyName}</span>
+                                                <template lwc:if={policy.isAnchor}>
+                                                    <span class="opp-badge opp-badge--anchor">Anchor</span>
+                                                </template>
+                                                <template lwc:if={policy.hasStatus}>
+                                                    <span class="opp-badge opp-badge--status">{policy.status}</span>
+                                                </template>
+                                            </div>
+                                            <span class="opp-policy-meta">{policy.policyMeta}</span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <button class="opp-add-lob-btn" onclick={handleAddNewLob}>
+                            + Add new LOB
+                        </button>
+                    </template>
+                </section>
+            </template>
+
             <!-- Account Creation Step -->
             <template lwc:if={isAccountCreationStep}>
                 <section class="form-section">

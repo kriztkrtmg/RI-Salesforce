@@ -615,6 +615,140 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
 }
 
 /* ============================================================================
+   OPPORTUNITY INFORMATION SECTION
+   ============================================================================ */
+
+.opp-section {
+    margin-top: 4px;
+    padding-top: 24px;
+    border-top: 1px solid #e6e9f0;
+}
+
+.opp-loading {
+    display: flex;
+    justify-content: center;
+    padding: 16px 0;
+}
+
+.opp-policy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.opp-policy-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.opp-policy-list::-webkit-scrollbar-track {
+    background: var(--qc-bg-secondary);
+    border-radius: 4px;
+}
+
+.opp-policy-list::-webkit-scrollbar-thumb {
+    background: #b8bcc8;
+    border-radius: 4px;
+}
+
+.opp-policy-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid #e6e9f0;
+    border-radius: 8px;
+}
+
+.opp-policy-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.opp-policy-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.opp-policy-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.opp-policy-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #232a40;
+    line-height: 1.25rem;
+}
+
+.opp-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    border-radius: 1rem;
+    line-height: 1rem;
+    height: 1.25rem;
+    white-space: nowrap;
+}
+
+.opp-badge--anchor {
+    background-color: #eb9b37;
+    color: #ffffff;
+}
+
+.opp-badge--status {
+    background-color: #fcf2cf;
+    color: #914123;
+}
+
+.opp-add-lob-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    margin-top: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #232a40;
+    background-color: #ffffff;
+    border: 1.5px solid #232a40;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    font-family: inherit;
+}
+
+.opp-add-lob-btn:hover {
+    background-color: #f5f7fc;
+}
+
+.opp-policy-meta {
+    font-size: 0.75rem;
+    color: #5a5f70;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1rem;
+}
+
+/* ============================================================================
    RESPONSIVE ADJUSTMENTS
    ============================================================================ */
 

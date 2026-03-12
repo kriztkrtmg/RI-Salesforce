@@ -54,6 +54,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     @track addNewHasFocus = false;
     @track _isCheckingPolicies = false;
     @track _accountHasPolicies = false;
+    @track _accountPolicies = [];
 
     // Private Properties
     _recordId = '';
@@ -95,6 +96,14 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
 
     get isContinueDisabled() {
         return !this.selectedAccount || this._isCheckingPolicies;
+    }
+
+    get accountPolicies() {
+        return this._accountPolicies;
+    }
+
+    get hasAccountPolicies() {
+        return this._accountPolicies && this._accountPolicies.length > 0;
     }
 
     get accountType() {
@@ -403,6 +412,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this._accountHasPolicies = false;
         this._anchorPolicyId = null;
         this._isCheckingPolicies = false;
+        this._accountPolicies = [];
         requestAnimationFrame(() => {
             const input = this.template.querySelector('.search-input');
             if (input) {
@@ -563,11 +573,17 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this.currentStep = STEP_ACCOUNT_ACTION;
     }
 
+    handleAddNewLob() {
+        // eslint-disable-next-line no-console
+        console.log('Add new LOB button clicked');
+    }
+
     // Policy Check
     async checkPoliciesForAccount(accountId) {
         this._isCheckingPolicies = true;
         this._accountHasPolicies = false;
         this._anchorPolicyId = null;
+        this._accountPolicies = [];
         try {
             const policies = await getRawPolicies({ accountId });
             if (policies && policies.length > 0) {
@@ -578,11 +594,57 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                     return dateA - dateB;
                 });
                 this._anchorPolicyId = sorted[0].Id;
+                this._accountPolicies = sorted.map((policy, index) => {
+                    const policyType = policy.VRNA__Policy_Type__c || '';
+                    const effectiveDate = this.formatPolicyDate(policy.VRNA__Effective_Date__c);
+                    const status = policy.VRNA__Status__c || '';
+                    return {
+                        id: policy.Id,
+                        policyName: policyType || policy.Name || 'Unknown Policy',
+                        policyType,
+                        policyMeta: `Effective Date: ${effectiveDate}`,
+                        status,
+                        hasStatus: !!status,
+                        isAnchor: index === 0,
+                    };
+                });
             }
         } catch (error) {
             this._accountHasPolicies = false;
+            this._accountPolicies = [];
         } finally {
             this._isCheckingPolicies = false;
+        }
+    }
+
+    getPolicyIcon(policyType) {
+        const icons = {
+            'Homeowners': 'custom:custom25',
+            'Personal Auto': 'custom:custom32',
+            'Commercial Auto': 'custom:custom32',
+            'Umbrella': 'standard:shield',
+            'Personal Umbrella': 'standard:shield',
+            'Commercial': 'standard:business_hours',
+        };
+        if (!policyType) return 'standard:policy';
+        for (const [key, icon] of Object.entries(icons)) {
+            if (policyType.toLowerCase().includes(key.toLowerCase())) {
+                return icon;
+            }
+        }
+        return 'standard:policy';
+    }
+
+    formatPolicyDate(dateValue) {
+        if (!dateValue) return '-';
+        try {
+            return new Date(dateValue).toLocaleDateString('en-US', {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric',
+            });
+        } catch (e) {
+            return dateValue;
         }
     }
 
@@ -700,6 +762,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this._accountHasPolicies = false;
         this._anchorPolicyId = null;
         this._isCheckingPolicies = false;
+        this._accountPolicies = [];
     }
 
     handleError(error, contextMessage) {
