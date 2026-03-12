@@ -1,3 +1,34 @@
+/* ============================================================
+   Page Header Banner
+   ============================================================ */
+
+.page-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 19px 40px;
+    gap: 10px;
+    height: 64px;
+    background: #ffffff;
+    border-bottom: 1px solid #e6e9f0;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.page-header-title {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 22px;
+    color: #232a40;
+    margin: 0;
+}
+
+/* ============================================================
+   Content Container
+   ============================================================ */
+
 .quick-create-container {
     padding: 24px 40px;
     background: #F8F9FA;

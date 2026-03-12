@@ -390,7 +390,7 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
 }
 
 /* ──────────────────────────────────────────────────── */
-/* Button Styling (per Figma: Rectangle 19237 footer)   */
+/* Button Styling (aligned with ri_quickCreateProposal) */
 /* ──────────────────────────────────────────────────── */
 .save-exit-button,
 .back-button,
@@ -398,50 +398,58 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
     font-family: 'Archivo', Arial, sans-serif;
     font-weight: 600;
     font-size: 14px;
-    line-height: 20px;
-    padding: 10px 24px;
+    height: 40px;
+    padding: 0 1rem;
     border-radius: 8px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     outline: none;
     border: none;
+    white-space: nowrap;
 }
 
-/* Save and Exit – light gray (secondary) */
+/* Save and Exit – filled neutral */
 .save-exit-button {
-    background: #EEF1F7;
-    color: #2E333D;
+    background-color: #e6e9f0;
+    color: #232a40;
 }
 
 .save-exit-button:hover:not(:disabled) {
-    background: #E0E4EC;
+    background-color: #d8dce5;
 }
 
-/* Back – light gray (secondary) */
+/* Back – filled neutral */
 .back-button {
-    background: #EEF1F7;
-    color: #2E333D;
+    background-color: #e6e9f0;
+    color: #232a40;
 }
 
 .back-button:hover:not(:disabled) {
-    background: #E0E4EC;
+    background-color: #d8dce5;
 }
 
-/* Save and Continue – dark primary (CTA) */
+/* Save and Continue – dark navy filled (CTA) */
 .continue-button {
-    background: #2E333D;
-    color: #FFFFFF;
+    background-color: #232a40;
+    color: #ffffff;
+    min-width: 294px;
 }
 
 .continue-button:hover:not(:disabled) {
-    background: #232A40;
+    background-color: #1a1f30;
 }
 
 .save-exit-button:disabled,
-.back-button:disabled,
-.continue-button:disabled {
+.back-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.continue-button:disabled {
+    background-color: #c9c9c9;
+    color: #ffffff;
+    cursor: not-allowed;
+    opacity: 0.7;
 }
 
 /* ──────────────────────────────────────────────────── */

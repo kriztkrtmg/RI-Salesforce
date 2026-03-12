@@ -308,24 +308,25 @@
 }
 
 /* ──────────────────────────────────────────────────── */
-/* Button                                              */
+/* Button (aligned with ri_quickCreateProposal)        */
 /* ──────────────────────────────────────────────────── */
 .save-exit-button {
     font-family: 'Archivo', Arial, sans-serif;
     font-weight: 600;
     font-size: 14px;
-    line-height: 19px;
-    color: #232A40;
-    background: #E6E9F0;
+    color: #232a40;
+    background-color: #e6e9f0;
     border: none;
     border-radius: 8px;
-    padding: 10px 24px;
+    height: 40px;
+    padding: 0 1rem;
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition: all 0.15s ease;
+    white-space: nowrap;
 }
 
 .save-exit-button:hover {
-    background: #D1D6E5;
+    background-color: #d8dce5;
 }
 
 .save-exit-button:focus {
