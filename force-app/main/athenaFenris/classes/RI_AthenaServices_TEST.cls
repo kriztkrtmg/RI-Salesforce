@@ -64,6 +64,7 @@ private class RI_AthenaServices_TEST {
      *              by inspecting the request endpoint to determine which response to return.
      */
     private class AthenaSuccessMock implements HttpCalloutMock {
+        /** @description Returns 200 with token or recommendations based on endpoint. */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -80,6 +81,7 @@ private class RI_AthenaServices_TEST {
 
     /** @description Mock that returns 401 Unauthorized for auth token requests. */
     private class AuthFailMock implements HttpCalloutMock {
+        /** @description Returns 401 with access_denied error body. */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -91,6 +93,7 @@ private class RI_AthenaServices_TEST {
 
     /** @description Mock that returns 200 but with no access_token in the body. */
     private class AuthEmptyTokenMock implements HttpCalloutMock {
+        /** @description Returns 200 with token_type and expires_in but no access_token. */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -102,6 +105,7 @@ private class RI_AthenaServices_TEST {
 
     /** @description Mock that returns 200 for auth but 400 for the recommendations endpoint. */
     private class RecommendationFailMock implements HttpCalloutMock {
+        /** @description Returns 200 for auth token, 400 with validation error for recommendations. */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
