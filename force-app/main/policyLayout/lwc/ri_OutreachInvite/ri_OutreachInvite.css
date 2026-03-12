@@ -7,7 +7,6 @@
     padding: 20px;
     gap: 16px;
     width: 100%;
-    min-height: 188px;
     background: #FFFFFF;
     border: 1px solid #E6E9F0;
     border-radius: 8px;
@@ -80,37 +79,34 @@
     flex: none;
 }
 
-/* Default status pill (Created, Completed, etc.) */
+/* Status pill: single attribute data-pill controls color (default | sent | opened | inprogress | completed) */
 .send-intake-badge-status {
     background: #E6E9F0;
     color: #5A5F70;
 }
 
-.send-intake-badge-status[data-status="Sent"],
-.send-intake-badge-status[data-status="SENT"] {
-    background: #FDDDE3;
-    color: #B60554;
+/* Sent - light pink/red */
+.send-intake-badge-status[data-pill="sent"] {
+    background: #FADBD8;
+    color: #A93226;
 }
 
-.send-intake-badge-status[data-status="Created"] {
-    background: #E6E9F0;
-    color: #5A5F70;
+/* Opened - light blue */
+.send-intake-badge-status[data-pill="opened"] {
+    background: #EBF5FB;
+    color: #2874A6;
 }
 
-.send-intake-badge-status[data-status="ERROR"],
-.send-intake-badge-status[data-status="Error"] {
-    background: #FDDDE3;
-    color: #B60554;
+/* In Progress - light yellow-orange */
+.send-intake-badge-status[data-pill="inprogress"] {
+    background: #FCF3CF;
+    color: #B7950B;
 }
 
-.send-intake-badge-status[data-status-variant="inprogress"] {
-    background: #E8F0FE;
-    color: #1967D2;
-}
-
-.send-intake-badge-status[data-status-variant="completed"] {
-    background: #D4FAD4;
-    color: #0A5E0E;
+/* Completed - light green/teal */
+.send-intake-badge-status[data-pill="completed"] {
+    background: #E8F8F5;
+    color: #1D8348;
 }
 
 /* Badge - light (product types) */
@@ -291,6 +287,33 @@
     align-items: center;
     padding: 0;
     gap: 8px;
+}
+
+/* Verify Detail button - brand style, visible when outreach status is Completed (submitted) */
+.send-intake-btn-verify {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    gap: 8px;
+    width: 124px;
+    height: 32px;
+    background: #232a40;
+    border: none;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.send-intake-btn-verify:hover {
+    background: #1a2030;
 }
 
 /* Outline button */

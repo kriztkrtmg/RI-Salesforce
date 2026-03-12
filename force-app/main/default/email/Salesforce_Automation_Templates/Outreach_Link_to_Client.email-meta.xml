@@ -11,7 +11,7 @@
         <namespace>VRNA</namespace>
     </packageVersions>
     <style>none</style>
-    <subject>Let&apos;s find the best quote for you, {!relatedTo.Account.Name}</subject>
+    <subject>Let&apos;s find the best quote for you, {!recipient.FirstName}!</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>
