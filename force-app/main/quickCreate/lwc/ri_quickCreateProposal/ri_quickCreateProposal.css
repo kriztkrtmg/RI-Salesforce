@@ -38,10 +38,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 400px;
-    height: calc(100vh - 180px); /* Account for SF header/navigation */
+    min-height: 100vh;
     background-color: #f4f6f9;
-    overflow: hidden;
 }
 
 .proposal-container {
@@ -52,9 +50,8 @@
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
-    padding: 1.5rem 2rem;
+    padding: 1.5rem 2rem 6rem 2rem; /* bottom padding accounts for fixed footer */
     font-family: 'Archivo', 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    overflow: hidden;
 }
 
 .content-card {
@@ -64,13 +61,10 @@
     padding: 1.5rem 2rem;
     display: flex;
     flex-direction: column;
-    flex: 1;
-    overflow: hidden;
 }
 
 /* Scrollable content area for policy cards */
 .policies-scroll-container {
-    flex: 1;
     overflow-y: auto;
     padding-bottom: 1rem;
 }
@@ -85,9 +79,13 @@
     align-items: center;
     background-color: #ffffff;
     border-top: 1px solid #e6e9f0;
-    flex-shrink: 0;
     height: 80px;
-    margin-top: auto;
+    position: fixed;
+    bottom: 2.4rem;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .footer-inner {
@@ -158,7 +156,7 @@ button.footer-btn.footer-btn-primary:disabled {
 }
 
 .loading-overlay {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     right: 0;
@@ -169,7 +167,7 @@ button.footer-btn.footer-btn-primary:disabled {
     justify-content: center;
     gap: 1.5rem;
     background: rgba(255, 255, 255, 0.95);
-    z-index: 100;
+    z-index: 1100;
 }
 
 .loading-overlay lightning-spinner {
@@ -714,6 +712,7 @@ button.footer-btn.footer-btn-primary:disabled {
         height: auto;
         min-height: 64px;
         padding: 0.75rem 0;
+        bottom: 2.4rem;
     }
 
     .footer-inner {
@@ -798,18 +797,14 @@ button.footer-btn.footer-btn-primary:disabled {
     line-height: 1.4;
 }
 
-/* Fills remaining vertical space so the slider has room to render */
+/* Preview step content area */
 .preview-content-area {
-    flex: 1;
     overflow: hidden;
-    min-height: 0;
 }
 
-/* Email step content area — scrollable two-column layout */
+/* Email step content area — two-column layout */
 .email-content-area {
-    flex: 1;
     overflow: hidden;
-    min-height: 0;
 }
 
 /* ============================================================

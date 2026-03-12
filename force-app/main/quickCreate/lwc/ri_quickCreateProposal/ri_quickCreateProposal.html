@@ -6,14 +6,6 @@
             <h2 class="page-header-title">Quick Proposal</h2>
         </div>
 
-        <!-- Full-page loading overlay — covers both content and footer -->
-        <template lwc:if={isLoading}>
-            <div class="loading-overlay">
-                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
-                <p class="loading-text">{loadingMessage}</p>
-            </div>
-        </template>
-
         <!-- ===== Success Step: Confetti ===== -->
         <template lwc:if={showSuccessStep}>
             <div class="success-step">
@@ -428,6 +420,14 @@
                         </template>
                     </div>
                 </div>
+            </div>
+        </template>
+
+        <!-- Full-page loading overlay — rendered last to paint above all siblings including fixed footer -->
+        <template lwc:if={isLoading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                <p class="loading-text">{loadingMessage}</p>
             </div>
         </template>
     </div>
