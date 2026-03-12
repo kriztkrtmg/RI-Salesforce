@@ -648,8 +648,15 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: #f3f4f6;
 	border-radius: 8px;
+}
+
+.modal-icon-vehicle {
+	background: #fef3c7;
+}
+
+.modal-icon-driver {
+	background: #d1fae5;
 }
 
 .modal-list-item-icon lightning-icon {
