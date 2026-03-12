@@ -4,6 +4,19 @@
  */
 public with sharing class RI_CustomerPortalInviteController {
     /**
+     * @description Ensures the Customer Portal link exists on the Account by generating it if missing.
+     * Call this when displaying the invite card so the link is available before the first email is sent.
+     * @param accountId The Account ID to generate the portal link for
+     */
+    @AuraEnabled
+    public static void ensurePortalLink(Id accountId) {
+        if (accountId == null) {
+            return;
+        }
+        RI_Account_SetInsuredUrl.setInsuredUrl(new List<Id>{ accountId });
+    }
+
+    /**
      * @description Get the latest email message for customer portal invitation
      * @param accountId The Account ID to query email messages for
      * @return EmailInviteInfo wrapper with email status and date

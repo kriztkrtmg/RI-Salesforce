@@ -57,6 +57,17 @@ private class RI_CustomerPortalInviteController_TEST {
     }
 
     /**
+     * @description Test ensurePortalLink with null does not throw
+     */
+    @isTest
+    static void testEnsurePortalLinkNullId() {
+        Test.startTest();
+        RI_CustomerPortalInviteController.ensurePortalLink(null);
+        Test.stopTest();
+        // No exception expected
+    }
+
+    /**
      * @description Test failure case when no email messages exist
      */
     @isTest
