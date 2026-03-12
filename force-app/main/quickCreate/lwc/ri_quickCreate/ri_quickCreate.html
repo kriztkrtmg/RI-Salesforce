@@ -11,6 +11,7 @@
         <c-ri_quick-create-action
             account-id={selectedAccountId}
             show-title="false"
+            open-submission-policy-id={openSubmissionPolicyId}
         ></c-ri_quick-create-action>
     </template>
 
@@ -552,6 +553,19 @@
                     </button>
                 </div>
             </div>
+
+        <!-- Policy Information modal (Add new LOB) -->
+        <c-popup-modal
+            is-open={showPolicyModal}
+            size="large"
+            onclosemodal={handleClosePolicyModal}
+        >
+            <c-ri_policy-information-modal
+                oncancel={handleClosePolicyModal}
+                onsavenewpolicy={handleSaveNewPolicy}
+                onsavewonpolicy={handleSaveWonPolicy}
+            ></c-ri_policy-information-modal>
+        </c-popup-modal>
         </template>
     </div>
     </template>

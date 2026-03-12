@@ -55,6 +55,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     @track _isCheckingPolicies = false;
     @track _accountHasPolicies = false;
     @track _accountPolicies = [];
+    @track showPolicyModal = false;
+    @track openSubmissionPolicyId = null;
 
     // Private Properties
     _recordId = '';
@@ -574,8 +576,22 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     handleAddNewLob() {
-        // eslint-disable-next-line no-console
-        console.log('Add new LOB button clicked');
+        this.showPolicyModal = true;
+    }
+
+    handleClosePolicyModal() {
+        this.showPolicyModal = false;
+    }
+
+    handleSaveNewPolicy() {
+        this.showPolicyModal = false;
+        this.currentStep = STEP_ACCOUNT_ACTION;
+    }
+
+    handleSaveWonPolicy() {
+        this.showPolicyModal = false;
+        this.openSubmissionPolicyId = this._anchorPolicyId;
+        this.currentStep = STEP_ACCOUNT_ACTION;
     }
 
     // Policy Check
@@ -763,6 +779,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this._anchorPolicyId = null;
         this._isCheckingPolicies = false;
         this._accountPolicies = [];
+        this.showPolicyModal = false;
+        this.openSubmissionPolicyId = null;
     }
 
     handleError(error, contextMessage) {

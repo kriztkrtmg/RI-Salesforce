@@ -1,0 +1,237 @@
+<!--
+  @description Policy Information modal (New Policy / Won Policy tabs) per Figma design
+  @author      Cursor
+-->
+<template>
+    <div class="policy-info-modal">
+        <header class="policy-info-header">
+            <h2 class="policy-info-title">Policy Information</h2>
+        </header>
+
+        <div class="policy-info-tabs">
+            <button
+                type="button"
+                class="policy-info-tab"
+                class:policy-info-tab--active={isNewPolicyTab}
+                onclick={handleTabNewPolicy}
+            >
+                New Policy
+            </button>
+            <button
+                type="button"
+                class="policy-info-tab"
+                class:policy-info-tab--active={isWonPolicyTab}
+                onclick={handleTabWonPolicy}
+            >
+                Won Policy
+            </button>
+        </div>
+
+        <div class="policy-info-body">
+            <!-- New Policy tab -->
+            <template lwc:if={isNewPolicyTab}>
+                <div class="policy-info-form policy-info-form--two-col">
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">
+                            <span class="policy-info-required">*</span>
+                            Policy / Coverage Type
+                        </label>
+                        <lightning-combobox
+                            name="policyCoverageType"
+                            value={newPolicy.policyCoverageType}
+                            placeholder="Placeholder text..."
+                            options={policyTypeOptions}
+                            onchange={handleNewPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">
+                            <span class="policy-info-required">*</span>
+                            LOB's Parent Policy
+                        </label>
+                        <lightning-combobox
+                            name="lobParentPolicy"
+                            value={newPolicy.lobParentPolicy}
+                            placeholder="Placeholder text..."
+                            options={parentPolicyOptions}
+                            onchange={handleNewPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">
+                            <span class="policy-info-required">*</span>
+                            Effective Date
+                        </label>
+                        <lightning-input
+                            type="date"
+                            name="effectiveDate"
+                            value={newPolicy.effectiveDate}
+                            onchange={handleNewPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-input>
+                    </div>
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">
+                            <span class="policy-info-required">*</span>
+                            Target Premium
+                        </label>
+                        <lightning-input
+                            type="text"
+                            name="targetPremium"
+                            value={newPolicy.targetPremium}
+                            placeholder="Placeholder text..."
+                            onchange={handleNewPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-input>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Won Policy tab -->
+            <template lwc:if={isWonPolicyTab}>
+                <div class="policy-info-form policy-info-form--won">
+                    <div class="policy-info-form policy-info-form--two-col">
+                        <div class="policy-info-field">
+                            <label class="policy-info-label">
+                                <span class="policy-info-required">*</span>
+                                Policy / Coverage Type
+                            </label>
+                            <lightning-combobox
+                                name="policyCoverageType"
+                                value={wonPolicy.policyCoverageType}
+                                placeholder="Placeholder text..."
+                                options={policyTypeOptions}
+                                onchange={handleWonPolicyFieldChange}
+                                variant="label-hidden"
+                                class="policy-info-input"
+                            ></lightning-combobox>
+                        </div>
+                        <div class="policy-info-field">
+                            <label class="policy-info-label">
+                                <span class="policy-info-required">*</span>
+                                LOB's Parent Policy
+                            </label>
+                            <lightning-combobox
+                                name="lobParentPolicy"
+                                value={wonPolicy.lobParentPolicy}
+                                placeholder="Placeholder text..."
+                                options={parentPolicyOptions}
+                                onchange={handleWonPolicyFieldChange}
+                                variant="label-hidden"
+                                class="policy-info-input"
+                            ></lightning-combobox>
+                        </div>
+                    </div>
+                    <div class="policy-info-form policy-info-form--two-col">
+                        <div class="policy-info-field">
+                            <label class="policy-info-label">
+                                <span class="policy-info-required">*</span>
+                                Effective Date
+                            </label>
+                            <lightning-input
+                                type="date"
+                                name="effectiveDate"
+                                value={wonPolicy.effectiveDate}
+                                onchange={handleWonPolicyFieldChange}
+                                variant="label-hidden"
+                                class="policy-info-input"
+                            ></lightning-input>
+                        </div>
+                        <div class="policy-info-field">
+                            <label class="policy-info-label">
+                                <span class="policy-info-required">*</span>
+                                Expiration Date
+                            </label>
+                            <lightning-input
+                                type="date"
+                                name="expirationDate"
+                                value={wonPolicy.expirationDate}
+                                onchange={handleWonPolicyFieldChange}
+                                variant="label-hidden"
+                                class="policy-info-input"
+                            ></lightning-input>
+                        </div>
+                    </div>
+                    <div class="policy-info-form policy-info-form--two-col">
+                        <div class="policy-info-field">
+                            <label class="policy-info-label">
+                                <span class="policy-info-required">*</span>
+                                Carrier
+                            </label>
+                            <lightning-input
+                                type="text"
+                                name="carrier"
+                                value={wonPolicy.carrier}
+                                placeholder="Placeholder text..."
+                                onchange={handleWonPolicyFieldChange}
+                                variant="label-hidden"
+                                class="policy-info-input"
+                            ></lightning-input>
+                        </div>
+                        <div class="policy-info-field">
+                            <label class="policy-info-label">
+                                <span class="policy-info-required">*</span>
+                                Premium Amount
+                            </label>
+                            <lightning-input
+                                type="text"
+                                name="premiumAmount"
+                                value={wonPolicy.premiumAmount}
+                                placeholder="Placeholder text..."
+                                onchange={handleWonPolicyFieldChange}
+                                variant="label-hidden"
+                                class="policy-info-input"
+                            ></lightning-input>
+                        </div>
+                    </div>
+                    <div class="policy-info-form policy-info-form--two-col">
+                        <div class="policy-info-field">
+                            <label class="policy-info-label">
+                                <span class="policy-info-required">*</span>
+                                Policy Number
+                            </label>
+                            <lightning-input
+                                type="text"
+                                name="policyNumber"
+                                value={wonPolicy.policyNumber}
+                                placeholder="Placeholder text..."
+                                onchange={handleWonPolicyFieldChange}
+                                variant="label-hidden"
+                                class="policy-info-input"
+                            ></lightning-input>
+                        </div>
+                        <div class="policy-info-field">
+                            <label class="policy-info-label">
+                                <span class="policy-info-required">*</span>
+                                Policy Bound Date
+                            </label>
+                            <lightning-input
+                                type="date"
+                                name="policyBoundDate"
+                                value={wonPolicy.policyBoundDate}
+                                onchange={handleWonPolicyFieldChange}
+                                variant="label-hidden"
+                                class="policy-info-input"
+                            ></lightning-input>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <footer class="policy-info-footer">
+            <button type="button" class="policy-info-btn policy-info-btn--neutral" onclick={handleCancel}>
+                Cancel
+            </button>
+            <button type="button" class="policy-info-btn policy-info-btn--brand" onclick={handleSaveInformation}>
+                Save Information
+            </button>
+        </footer>
+    </div>
+</template>

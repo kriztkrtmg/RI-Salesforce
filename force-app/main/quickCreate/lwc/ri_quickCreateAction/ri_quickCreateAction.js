@@ -25,7 +25,10 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     // ============================================================
     
     @api accountId;
-    
+
+    /** When set, open the Submission view with this policy ID (e.g. after Save from Won Policy in Add LOB modal). */
+    @api openSubmissionPolicyId;
+
     _showTitle = true;
     @api
     get showTitle() {
@@ -65,6 +68,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
 
     @track showSubmissionView = false;
     submissionPolicyId = null;
+    _submissionOpenedFromProp = false;
 
     // ============================================================
     // Wire Service
@@ -78,6 +82,11 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         if (data) {
             this.processPolicies(data);
             this.errorMessage = '';
+            if (this.openSubmissionPolicyId && !this._submissionOpenedFromProp) {
+                this._submissionOpenedFromProp = true;
+                this.submissionPolicyId = this.openSubmissionPolicyId;
+                this.showSubmissionView = true;
+            }
         } else if (error) {
             this.errorMessage = this.extractErrorMessage(error);
             this.policies = [];
