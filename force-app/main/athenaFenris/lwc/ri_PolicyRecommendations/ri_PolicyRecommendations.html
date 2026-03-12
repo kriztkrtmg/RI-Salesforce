@@ -126,23 +126,329 @@
 										<span class="savings">Saves {rec.savingsFormatted}/yr</span>
 									</template>
 								</div>
-								<!-- View Details -->
-								<button type="button" class="view-details" data-id={rec.id} onclick={handleViewDetails}>
-									{rec.viewDetailsLabel}
-								</button>
-								<template if:true={rec.isExpanded}>
-									<div class="details-expanded">
-										<template if:true={rec.reason}>
-											<p class="reason">{rec.reason}</p>
+							<!-- View Details -->
+							<button type="button" class="view-details" data-id={rec.id} onclick={handleOpenModal}>
+								View Details
+							</button>
+						</div>
+					</div>
+				</template>
+			</div>
+		</template>
+	</div>
+	</div>
+
+	<!-- Detail Modal -->
+	<template if:true={isModalOpen}>
+		<div class="modal-backdrop" onclick={handleCloseModal}></div>
+		<div class="modal-container" role="dialog" aria-modal="true" aria-label="Policy Recommendation">
+			<div class="modal-header">
+				<h2 class="modal-title">Policy Recommendation</h2>
+				<button type="button" class="modal-close-btn" onclick={handleCloseModal} aria-label="Close">
+					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+						<path d="M18 6L6 18M6 6L18 18" stroke="#5A5F70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+					</svg>
+				</button>
+			</div>
+			<div class="modal-body">
+				<!-- Loading state -->
+				<template if:true={isModalLoading}>
+					<div class="modal-loading">
+						<h3 class="modal-product-title">{modalRec.productDisplayName} Insurance</h3>
+						<div class="modal-loading-items">
+							<div class="modal-loading-row">
+								<lightning-spinner alternative-text="Loading" size="small" class="modal-spinner"></lightning-spinner>
+								<span>Fetching Information from Fenris Lookup...</span>
+							</div>
+							<div class="modal-loading-row">
+								<lightning-spinner alternative-text="Loading" size="small" class="modal-spinner"></lightning-spinner>
+								<span>Populating related information...</span>
+							</div>
+						</div>
+						<div class="modal-loading-placeholders">
+							<div class="placeholder-block"></div>
+							<div class="placeholder-block"></div>
+						</div>
+					</div>
+				</template>
+
+				<!-- Loaded state -->
+				<template if:false={isModalLoading}>
+					<!-- Product title + priority + tags -->
+					<div class="modal-product-header">
+						<h3 class="modal-product-title">{modalRec.productDisplayName} Insurance</h3>
+						<div class="modal-tags">
+							<span class="badge badge_{modalRec.priorityClass}">{modalRec.priority}</span>
+							<template if:true={modalRec.talk_track}>
+								<span class="modal-talk-track">{modalRec.talk_track}</span>
+							</template>
+						</div>
+					</div>
+
+					<!-- Likelihood progress -->
+					<div class="modal-likelihood">
+						<div class="modal-likelihood-value">{modalRec.propensityPercent}%</div>
+						<div class="progress-track modal-progress-track">
+							<div class="progress-fill" style={modalRec.progressStyle}></div>
+						</div>
+						<div class="modal-likelihood-label">{modalLikelihoodLabel}</div>
+					</div>
+
+					<!-- Why this recommendation (all product types) -->
+					<template if:true={modalRec.reason}>
+						<div class="modal-reason-section">
+							<h4 class="modal-section-heading">WHY THIS RECOMMENDATION?</h4>
+							<p class="modal-reason-text">{modalRec.reason}</p>
+							<template if:true={modalRec.next_best_time}>
+								<span class="modal-best-time-tag">Best Time: {modalRec.next_best_time}</span>
+							</template>
+						</div>
+					</template>
+
+					<!-- ═══ AUTO: Vehicles + Drivers ═══ -->
+					<template if:true={isModalProductAuto}>
+						<template if:true={hasModalVehicles}>
+							<div class="modal-list-section">
+								<h4 class="modal-section-heading">{modalVehiclesCount} vehicles has been added from the lookup</h4>
+								<template for:each={modalVehicles} for:item="v">
+									<div key={v.id} class="modal-list-item">
+										<div class="modal-list-item-icon">
+											<lightning-icon icon-name="standard:car" size="small"></lightning-icon>
+										</div>
+										<div class="modal-list-item-info">
+											<div class="modal-list-item-name">
+												{v.display}
+												<template if:false={v.removed}>
+													<span class="modal-check">&#10003;</span>
+												</template>
+											</div>
+											<div class="modal-list-item-meta">
+												<template if:true={v.confidence}>
+													<span class="modal-confidence modal-confidence_{v.confidenceClass}">~ {v.confidenceLabel}</span>
+												</template>
+												<template if:true={v.vin}>
+													<span class="modal-meta-text">VIN: {v.vin}</span>
+												</template>
+												<template if:true={v.ownership}>
+													<span class="modal-meta-text">{v.ownership}</span>
+												</template>
+											</div>
+										</div>
+										<template if:false={v.removed}>
+											<button type="button" class="modal-remove-btn" data-idx={v.id} data-type="vehicle" onclick={handleRemoveItem}>
+												Remove <span class="modal-remove-x">&#215;</span>
+											</button>
+										</template>
+										<template if:true={v.removed}>
+											<button type="button" class="modal-add-btn" data-idx={v.id} data-type="vehicle" onclick={handleRestoreItem}>
+												Add Vehicle
+											</button>
 										</template>
 									</div>
 								</template>
 							</div>
-						</div>
+						</template>
+
+						<template if:true={hasModalDrivers}>
+							<div class="modal-list-section">
+								<h4 class="modal-section-heading">{modalDriversCount} drivers has been added from the lookup</h4>
+								<template for:each={modalDrivers} for:item="d">
+									<div key={d.id} class="modal-list-item">
+										<div class="modal-list-item-icon">
+											<lightning-icon icon-name="standard:user" size="small"></lightning-icon>
+										</div>
+										<div class="modal-list-item-info">
+											<div class="modal-list-item-name">
+												{d.display}
+												<template if:false={d.removed}>
+													<span class="modal-check">&#10003;</span>
+												</template>
+											</div>
+											<div class="modal-list-item-meta">
+												<template if:true={d.gender}><span class="modal-meta-text">{d.gender}</span></template>
+												<template if:true={d.age}><span class="modal-meta-text">| {d.age} yrs</span></template>
+												<template if:true={d.marital_status}><span class="modal-meta-text">| {d.marital_status}</span></template>
+											</div>
+										</div>
+										<template if:false={d.removed}>
+											<button type="button" class="modal-remove-btn" data-idx={d.id} data-type="driver" onclick={handleRemoveItem}>
+												Remove <span class="modal-remove-x">&#215;</span>
+											</button>
+										</template>
+										<template if:true={d.removed}>
+											<button type="button" class="modal-add-btn" data-idx={d.id} data-type="driver" onclick={handleRestoreItem}>
+												Add Driver
+											</button>
+										</template>
+									</div>
+								</template>
+							</div>
+						</template>
 					</template>
-				</div>
-			</template>
+
+					<!-- ═══ UMBRELLA: Supporting Details ═══ -->
+					<template if:true={isModalProductUmbrella}>
+						<template if:true={hasSupportingDetails}>
+							<div class="modal-supporting-section">
+								<h4 class="modal-section-heading">SUPPORTING DETAILS</h4>
+								<div class="modal-supporting-grid">
+									<template if:true={modalRec.vehicle_count}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Vehicle Count</span>
+											<span class="modal-supporting-value">{modalRec.vehicle_count}</span>
+										</div>
+									</template>
+								<template if:true={modalRec.has_teen_driver_display}>
+									<div class="modal-supporting-item">
+										<span class="modal-supporting-label">Has Teen Driver</span>
+										<span class="modal-supporting-value">{modalRec.has_teen_driver_display}</span>
+									</div>
+								</template>
+									<template if:true={modalRec.net_worth}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Net Worth</span>
+											<span class="modal-supporting-value">{modalRec.net_worth}</span>
+										</div>
+									</template>
+								</div>
+							</div>
+						</template>
+					</template>
+
+					<!-- ═══ HOME / FLOOD: Home Details ═══ -->
+					<template if:true={isModalProductHome}>
+						<template if:true={hasHomeDetails}>
+							<div class="modal-supporting-section">
+								<h4 class="modal-section-heading">HOME DETAILS</h4>
+								<div class="modal-supporting-grid">
+									<template if:true={modalHomeDetails.property_type}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Property Type</span>
+											<span class="modal-supporting-value">{modalHomeDetails.property_type}</span>
+										</div>
+									</template>
+									<template if:true={modalHomeDetails.year_built}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Year Built</span>
+											<span class="modal-supporting-value">{modalHomeDetails.year_built}</span>
+										</div>
+									</template>
+									<template if:true={modalHomeDetails.square_footage}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Square Footage</span>
+											<span class="modal-supporting-value">{modalHomeDetails.square_footage}</span>
+										</div>
+									</template>
+									<template if:true={modalHomeDetails.roof_type}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Roof Type</span>
+											<span class="modal-supporting-value">{modalHomeDetails.roof_type}</span>
+										</div>
+									</template>
+									<template if:true={modalHomeDetails.construction_type}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Construction</span>
+											<span class="modal-supporting-value">{modalHomeDetails.construction_type}</span>
+										</div>
+									</template>
+									<template if:true={modalHomeDetails.estimated_value}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Est. Value</span>
+											<span class="modal-supporting-value">{modalHomeDetails.estimated_value}</span>
+										</div>
+									</template>
+									<template if:true={modalHomeDetails.flood_zone}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Flood Zone</span>
+											<span class="modal-supporting-value">{modalHomeDetails.flood_zone}</span>
+										</div>
+									</template>
+									<template if:true={modalHomeDetails.pool}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Pool</span>
+											<span class="modal-supporting-value">{modalHomeDetails.pool}</span>
+										</div>
+									</template>
+									<template if:true={modalHomeDetails.stories}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Stories</span>
+											<span class="modal-supporting-value">{modalHomeDetails.stories}</span>
+										</div>
+									</template>
+								</div>
+							</div>
+						</template>
+					</template>
+
+					<!-- ═══ RENTERS: Renter-specific details (if any from Fenris) ═══ -->
+					<template if:true={isModalProductRenters}>
+						<template if:true={hasRenterDetails}>
+							<div class="modal-supporting-section">
+								<h4 class="modal-section-heading">RENTER DETAILS</h4>
+								<div class="modal-supporting-grid">
+									<template if:true={modalRenterDetails.property_type}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Property Type</span>
+											<span class="modal-supporting-value">{modalRenterDetails.property_type}</span>
+										</div>
+									</template>
+									<template if:true={modalRenterDetails.unit_type}>
+										<div class="modal-supporting-item">
+											<span class="modal-supporting-label">Unit Type</span>
+											<span class="modal-supporting-value">{modalRenterDetails.unit_type}</span>
+										</div>
+									</template>
+								</div>
+							</div>
+						</template>
+					</template>
+
+					<!-- ═══ GENERIC FALLBACK: structured sections from Fenris supporting_details ═══ -->
+					<template if:true={hasGenericSections}>
+						<template for:each={genericSections} for:item="section">
+							<div key={section.key} class="modal-supporting-section">
+								<h4 class="modal-section-heading">{section.title}</h4>
+
+								<!-- Key-value grid (flat properties) -->
+								<template if:true={section.hasItems}>
+									<div class="modal-supporting-grid">
+										<template for:each={section.items} for:item="item">
+											<div key={item.key} class="modal-supporting-item">
+												<span class="modal-supporting-label">{item.label}</span>
+												<span class="modal-supporting-value">{item.value}</span>
+											</div>
+										</template>
+									</div>
+								</template>
+
+								<!-- Person cards (arrays like household_members) -->
+								<template if:true={section.hasMembers}>
+									<template for:each={section.members} for:item="m">
+										<div key={m.key} class="modal-member-card">
+											<div class="modal-list-item-icon">
+												<lightning-icon icon-name="standard:user" size="small"></lightning-icon>
+											</div>
+											<div class="modal-member-info">
+												<span class="modal-member-name">{m.name}</span>
+												<span class="modal-member-meta">{m.meta}</span>
+											</div>
+										</div>
+									</template>
+								</template>
+							</div>
+						</template>
+					</template>
+				</template>
+			</div>
+
+			<!-- Modal footer -->
+			<div class="modal-footer">
+				<button type="button" class="modal-cancel-btn" onclick={handleCloseModal}>Cancel</button>
+				<template if:false={isAccountContext}>
+					<button type="button" class="modal-start-quoting-btn" onclick={handleStartQuoting} disabled={isModalLoading}>Start Quoting</button>
+				</template>
+			</div>
 		</div>
-	</div>
+	</template>
 	</template>
 </template>

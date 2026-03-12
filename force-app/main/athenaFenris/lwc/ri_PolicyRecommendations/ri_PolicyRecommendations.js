@@ -1,11 +1,15 @@
 import { LightningElement, api, track, wire } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import getRecommendations from '@salesforce/apex/RI_AthenaRecommendationController.getRecommendations';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import POLICY_ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 
-export default class RiPolicyRecommendations extends LightningElement {
-	/** Optional override: "account" | "policy". If not set, record type is auto-detected from recordId. */
+const MODAL_LOADING_DELAY_MS = 1800;
+
+const CONFIDENCE_THRESHOLDS = { high: 75, medium: 50 };
+
+export default class RiPolicyRecommendations extends NavigationMixin(LightningElement) {
 	@api context = '';
 	_accountId;
 	@api
@@ -22,9 +26,20 @@ export default class RiPolicyRecommendations extends LightningElement {
 	@track currentProducts = [];
 	@track isLoading = true;
 	@track errorMessage = null;
-	@track expandedId = null;
 	_lastAccountId = null;
 	_lastPolicyId = null;
+
+	// Modal state
+	@track isModalOpen = false;
+	@track isModalLoading = false;
+	@track _modalRecId = null;
+	@track modalVehicles = [];
+	@track modalDrivers = [];
+	@track modalHomeDetails = {};
+	@track modalRenterDetails = {};
+	@track genericSections = [];
+
+	_rawResponseData = null;
 
 	_recordId;
 	@api
@@ -36,7 +51,6 @@ export default class RiPolicyRecommendations extends LightningElement {
 		if (!value) this.isLoading = false;
 	}
 
-	/** When recordId is set, wire runs. Policy field on Policy → data. On Account → error, so we treat as account. */
 	get effectiveRecordId() {
 		return this._recordId && String(this._recordId).length > 0 ? this._recordId : null;
 	}
@@ -70,11 +84,6 @@ export default class RiPolicyRecommendations extends LightningElement {
 		else if (!this._recordId && !this.accountId) this.isLoading = false;
 	}
 
-	get hasAccountId() {
-		const id = this.accountId || this.recordId;
-		return id != null && String(id).length > 0;
-	}
-
 	@api
 	refresh() {
 		if (this._lastAccountId) this.loadRecommendationsWithIds(this._lastAccountId, this._lastPolicyId);
@@ -104,17 +113,24 @@ export default class RiPolicyRecommendations extends LightningElement {
 				this.errorMessage = null;
 				const parsed = JSON.parse(jsonStr);
 				const data = parsed?.data ?? {};
+				this._rawResponseData = data;
 				const recs = data.recommendations ?? [];
+				// ─── FIX: flatten supporting_details into each rec and keep _sd reference ───
 				this.recommendations = (Array.isArray(recs) ? recs : [])
 					.filter((r) => r && r.eligible !== false)
-					.map((r, idx) => ({
-						...r,
-						id: r.product + '_' + idx,
-						propensityPercent: Math.round((r.propensity_score ?? 0) * 100),
-						priorityClass: (r.priority || '').toLowerCase().replace(/_/g, '-'),
-						premiumFormatted: this.formatCurrency(r.estimated_premium),
-						savingsFormatted: this.formatCurrency(r.estimated_savings)
-					}));
+					.map((r, idx) => {
+						const sd = r.supporting_details || {};
+						return {
+							...r,
+							...sd,       // flatten so vehicle_count, net_worth, has_teen_driver etc. are top-level for template bindings
+							_sd: sd,     // keep a clean reference for _populate* methods
+							id: r.product + '_' + idx,
+							propensityPercent: Math.round((r.propensity_score ?? 0) * 100),
+							priorityClass: (r.priority || '').toLowerCase().replace(/_/g, '-'),
+							premiumFormatted: this.formatCurrency(r.estimated_premium),
+							savingsFormatted: this.formatCurrency(r.estimated_savings)
+						};
+					});
 				this.currentProducts = data.current_products ?? [];
 				this.isLoading = false;
 			})
@@ -135,7 +151,7 @@ export default class RiPolicyRecommendations extends LightningElement {
 	}
 
 	formatCurrency(val) {
-		if (val == null || val === '') return '—';
+		if (val == null || val === '') return '\u2014';
 		const n = Number(val);
 		if (isNaN(n)) return String(val);
 		return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
@@ -154,21 +170,20 @@ export default class RiPolicyRecommendations extends LightningElement {
 		return 'Current products: ' + this.currentProducts.join(', ');
 	}
 
-	handleViewDetails(event) {
-		const id = event.currentTarget?.dataset?.id;
-		this.expandedId = this.expandedId === id ? null : id;
+	get isAccountContext() {
+		if (this.context && this.context.toLowerCase() === 'account') return true;
+		if (!this._lastPolicyId && this._lastAccountId) return true;
+		return false;
 	}
 
+	// ─── Card list getter ───
 	get cardList() {
 		return this.recommendations.map((r, idx) => {
-			const isExpanded = this.expandedId === r.id;
 			const pct = r.propensityPercent != null ? r.propensityPercent : 0;
 			const p = String(r.product || '').toLowerCase();
 			const svgPrefix = 'ri_rec_' + idx + '_';
 			return {
 				...r,
-				isExpanded,
-				viewDetailsLabel: isExpanded ? 'Hide' : 'View Details',
 				productDisplayName: this.capitalizeProduct(r.product),
 				productIcon: this.getProductIcon(r.product),
 				progressStyle: `width: ${Math.min(100, Math.max(0, pct))}%`,
@@ -191,15 +206,371 @@ export default class RiPolicyRecommendations extends LightningElement {
 	getProductIcon(product) {
 		if (!product) return 'standard:product';
 		const p = String(product).toLowerCase();
-		// Map product to icon name: car (auto), house (home/flood), insurance (umbrella), heart (life)
 		const map = {
 			auto: 'standard:car',
 			home: 'standard:home',
-			flood: 'standard:home', // house; shows house with water
-			umbrella: 'standard:insurance', // excess liability / umbrella
-			life: 'utility:heart', // life insurance; renders reliably
+			flood: 'standard:home',
+			umbrella: 'standard:insurance',
+			life: 'utility:heart',
 			renters: 'standard:home'
 		};
 		return map[p] || 'standard:product';
+	}
+
+	// ─── Modal logic ───
+
+	get modalRec() {
+		if (!this._modalRecId) return {};
+		const rec = this.recommendations.find((r) => r.id === this._modalRecId);
+		if (!rec) return {};
+		const pct = rec.propensityPercent != null ? rec.propensityPercent : 0;
+		const teenDriver = rec.has_teen_driver;
+		return {
+			...rec,
+			productDisplayName: this.capitalizeProduct(rec.product),
+			progressStyle: `width: ${Math.min(100, Math.max(0, pct))}%`,
+			has_teen_driver_display: teenDriver === true || teenDriver === 'true' ? 'Yes' : teenDriver === false || teenDriver === 'false' ? 'No' : teenDriver
+		};
+	}
+
+	get modalLikelihoodLabel() {
+		const pct = this.modalRec?.propensityPercent ?? 0;
+		if (pct >= 75) return 'High likelihood to convert';
+		if (pct >= 40) return 'Medium likelihood to convert';
+		return 'Low likelihood to convert';
+	}
+
+	// ─── Product-type-aware modal getters ───
+	get _modalProduct() {
+		return String(this.modalRec?.product || '').toLowerCase();
+	}
+
+	get isModalProductAuto() {
+		return this._modalProduct === 'auto';
+	}
+
+	get isModalProductUmbrella() {
+		return this._modalProduct === 'umbrella';
+	}
+
+	get isModalProductHome() {
+		const p = this._modalProduct;
+		return p === 'home' || p === 'flood';
+	}
+
+	get isModalProductRenters() {
+		return this._modalProduct === 'renters';
+	}
+
+	get hasSupportingDetails() {
+		const r = this.modalRec;
+		return !!(r.vehicle_count || r.has_teen_driver || r.net_worth);
+	}
+
+	get hasHomeDetails() {
+		const h = this.modalHomeDetails || {};
+		return Object.values(h).some((v) => v != null && v !== '');
+	}
+
+	get hasRenterDetails() {
+		const r = this.modalRenterDetails || {};
+		return Object.values(r).some((v) => v != null && v !== '');
+	}
+
+	get hasGenericSections() {
+		return this.genericSections && this.genericSections.length > 0;
+	}
+
+	get hasModalVehicles() {
+		return this.modalVehicles && this.modalVehicles.length > 0;
+	}
+
+	get hasModalDrivers() {
+		return this.modalDrivers && this.modalDrivers.length > 0;
+	}
+
+	get modalVehiclesCount() {
+		return (this.modalVehicles || []).filter((v) => !v.removed).length;
+	}
+
+	get modalDriversCount() {
+		return (this.modalDrivers || []).filter((d) => !d.removed).length;
+	}
+
+	handleOpenModal(event) {
+		const recId = event.currentTarget?.dataset?.id;
+		if (!recId) return;
+		this._modalRecId = recId;
+		this.isModalOpen = true;
+		this.isModalLoading = true;
+		this.modalVehicles = [];
+		this.modalDrivers = [];
+		this.modalHomeDetails = {};
+		this.modalRenterDetails = {};
+		this.genericSections = [];
+
+		// eslint-disable-next-line @lwc/lwc/no-async-operation
+		setTimeout(() => {
+			this._populateModalData(recId);
+			this.isModalLoading = false;
+		}, MODAL_LOADING_DELAY_MS);
+	}
+
+	handleCloseModal() {
+		this.isModalOpen = false;
+		this._modalRecId = null;
+		this.modalVehicles = [];
+		this.modalDrivers = [];
+		this.modalHomeDetails = {};
+		this.modalRenterDetails = {};
+		this.genericSections = [];
+	}
+
+	_populateModalData(recId) {
+		const rec = this.recommendations.find((r) => r.id === recId);
+		if (!rec) return;
+
+		const product = String(rec.product || '').toLowerCase();
+
+		if (product === 'auto') {
+			this._populateAutoData(rec);
+		} else if (product === 'umbrella') {
+			// Umbrella uses the dedicated Supporting Details template only
+		} else if (product === 'home' || product === 'flood') {
+			this._populateHomeData(rec);
+		} else if (product === 'renters') {
+			this._populateRenterData(rec);
+		} else {
+			this._populateGenericDetails(rec);
+		}
+	}
+
+	// ─── FIX: all _populate* methods now read from rec._sd ───
+
+	_populateAutoData(rec) {
+		const sd = rec._sd || {};
+		const vehicles = sd.vehicles || [];
+		const drivers = sd.drivers || [];
+
+		this.modalVehicles = vehicles.map((v, i) => {
+			const year = v.year || '';
+			const make = v.make || '';
+			const model = v.model || '';
+			const rawConf = v.confidence != null ? Number(v.confidence) : null;
+			// confidence from Fenris is 0-100 (not 0-1), guard against both formats
+			const conf = rawConf != null ? (rawConf <= 1 ? Math.round(rawConf * 100) : Math.round(rawConf)) : null;
+			return {
+				id: 'v_' + i,
+				display: `${year} ${make} ${model}`.trim() || 'Vehicle ' + (i + 1),
+				vin: v.vin || null,
+				ownership: v.ownership || v.lease_status || null,
+				confidence: conf,
+				confidenceLabel: conf != null ? conf + '% confidence' : '',
+				confidenceClass: this._confidenceClass(conf),
+				removed: false,
+				_raw: v
+			};
+		});
+
+		this.modalDrivers = drivers.map((d, i) => {
+			const firstName = d.first_name || d.firstName || '';
+			const lastName = d.last_name || d.lastName || '';
+			return {
+				id: 'd_' + i,
+				display: `${firstName} ${lastName}`.trim() || 'Driver ' + (i + 1),
+				gender: d.gender || null,
+				age: d.age != null ? String(d.age) : null,
+				marital_status: d.marital_status || d.maritalStatus || null,
+				removed: false,
+				_raw: d
+			};
+		});
+	}
+
+	_populateHomeData(rec) {
+		const sd = rec._sd || {};
+		const home = sd.home_details || sd.property || sd.home || {};
+		this.modalHomeDetails = {
+			property_type: home.property_type || home.propertyType || null,
+			year_built: home.year_built || home.yearBuilt || null,
+			square_footage: home.square_footage || home.squareFootage || home.sqft || null,
+			roof_type: home.roof_type || home.roofType || null,
+			construction_type: home.construction_type || home.constructionType || null,
+			estimated_value: home.estimated_value || home.estimatedValue || home.value || null,
+			flood_zone: home.flood_zone || home.floodZone || null,
+			pool: home.pool != null ? String(home.pool) : null,
+			stories: home.stories != null ? String(home.stories) : null
+		};
+	}
+
+	_populateRenterData(rec) {
+		const sd = rec._sd || {};
+		const renter = sd.renter_details || sd.rental || sd.renter || {};
+		this.modalRenterDetails = {
+			property_type: renter.property_type || renter.propertyType || null,
+			unit_type: renter.unit_type || renter.unitType || null
+		};
+	}
+
+	_populateGenericDetails(rec) {
+		const details = rec._sd || {};
+		const sections = [];
+
+		const skipTopLevel = new Set([
+			'vehicles', 'fenris_vehicles', 'drivers', 'fenris_drivers',
+			'home_details', 'property', 'home', 'renter_details', 'rental', 'renter'
+		]);
+
+		for (const [key, val] of Object.entries(details)) {
+			if (skipTopLevel.has(key) || val == null || val === '') continue;
+
+			if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object') {
+				sections.push(this._buildMemberSection(key, val));
+			} else if (typeof val === 'object' && !Array.isArray(val)) {
+				sections.push(this._buildObjectSection(key, val));
+			} else {
+				const existing = sections.find((s) => s.key === '_general');
+				const item = {
+					key,
+					label: this._formatLabel(key),
+					value: this._formatValue(val)
+				};
+				if (existing) {
+					existing.items.push(item);
+				} else {
+					sections.unshift({
+						key: '_general',
+						title: 'DETAILS',
+						items: [item],
+						hasItems: true,
+						members: [],
+						hasMembers: false
+					});
+				}
+			}
+		}
+
+		this.genericSections = sections.filter(
+			(s) => (s.items && s.items.length > 0) || (s.members && s.members.length > 0)
+		);
+	}
+
+	_buildObjectSection(key, obj) {
+		const items = [];
+		for (const [k, v] of Object.entries(obj)) {
+			if (v == null || v === '') continue;
+			if (typeof v === 'object' && !Array.isArray(v)) {
+				for (const [nk, nv] of Object.entries(v)) {
+					if (nv != null && nv !== '') {
+						items.push({ key: k + '_' + nk, label: this._formatLabel(nk), value: this._formatValue(nv) });
+					}
+				}
+			} else {
+				items.push({ key: k, label: this._formatLabel(k), value: this._formatValue(v) });
+			}
+		}
+		return {
+			key,
+			title: this._formatLabel(key).toUpperCase(),
+			items,
+			hasItems: items.length > 0,
+			members: [],
+			hasMembers: false
+		};
+	}
+
+	_buildMemberSection(key, arr) {
+		const members = arr.map((item, i) => {
+			const firstName = item.first_name || item.firstName || '';
+			const lastName = item.last_name || item.lastName || '';
+			const name = `${firstName} ${lastName}`.trim() || 'Member ' + (i + 1);
+			const metaParts = [];
+			if (item.date_of_birth || item.dateOfBirth) metaParts.push('DOB: ' + (item.date_of_birth || item.dateOfBirth));
+			if (item.age != null) metaParts.push(item.age + ' yrs');
+			if (item.gender) metaParts.push(item.gender);
+			if (item.relationship) metaParts.push(item.relationship);
+			return { key: key + '_' + i, name, meta: metaParts.join(' \u00B7 ') };
+		});
+		return {
+			key,
+			title: this._formatLabel(key).toUpperCase(),
+			items: [],
+			hasItems: false,
+			members,
+			hasMembers: members.length > 0
+		};
+	}
+
+	_formatLabel(key) {
+		return key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+	}
+
+	_formatValue(val) {
+		if (val === true) return 'Yes';
+		if (val === false) return 'No';
+		if (Array.isArray(val)) return val.join(', ');
+		return String(val);
+	}
+
+	_confidenceClass(pct) {
+		if (pct == null) return 'low';
+		if (pct >= CONFIDENCE_THRESHOLDS.high) return 'high';
+		if (pct >= CONFIDENCE_THRESHOLDS.medium) return 'medium';
+		return 'low';
+	}
+
+	handleRemoveItem(event) {
+		const id = event.currentTarget.dataset.idx;
+		const type = event.currentTarget.dataset.type;
+		if (type === 'vehicle') {
+			this.modalVehicles = this.modalVehicles.map((v) => (v.id === id ? { ...v, removed: true } : v));
+		} else {
+			this.modalDrivers = this.modalDrivers.map((d) => (d.id === id ? { ...d, removed: true } : d));
+		}
+	}
+
+	handleRestoreItem(event) {
+		const id = event.currentTarget.dataset.idx;
+		const type = event.currentTarget.dataset.type;
+		if (type === 'vehicle') {
+			this.modalVehicles = this.modalVehicles.map((v) => (v.id === id ? { ...v, removed: false } : v));
+		} else {
+			this.modalDrivers = this.modalDrivers.map((d) => (d.id === id ? { ...d, removed: false } : d));
+		}
+	}
+
+	handleStartQuoting() {
+		const rec = this.modalRec;
+		if (!rec || !rec.product) return;
+
+		const activeVehicles = (this.modalVehicles || []).filter((v) => !v.removed).map((v) => v._raw);
+		const activeDrivers = (this.modalDrivers || []).filter((d) => !d.removed).map((d) => d._raw);
+
+		const quotingPayload = {
+			product: rec.product,
+			accountId: this._lastAccountId,
+			policyId: this._lastPolicyId || null,
+			vehicles: activeVehicles,
+			drivers: activeDrivers,
+			source: 'fenris_recommendation'
+		};
+
+		this.dispatchEvent(
+			new CustomEvent('startquoting', {
+				detail: quotingPayload,
+				bubbles: true,
+				composed: true
+			})
+		);
+
+		this.dispatchEvent(
+			new ShowToastEvent({
+				title: 'Starting Quoting',
+				message: `Launching quoting for ${this.capitalizeProduct(rec.product)} Insurance with ${activeVehicles.length} vehicle(s) and ${activeDrivers.length} driver(s).`,
+				variant: 'success'
+			})
+		);
+
+		this.handleCloseModal();
 	}
 }

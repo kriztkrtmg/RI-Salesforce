@@ -374,18 +374,452 @@
 	box-shadow: 0 0 0 2px #5f9ffe;
 }
 
-/* Expanded details (reason / talk track) */
-.details-expanded {
-	width: 100%;
-	padding-top: 8px;
+/* ─── Modal ─── */
+.modal-backdrop {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.45);
+	z-index: 9000;
+}
+
+.modal-container {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 9001;
+	width: 640px;
+	max-width: 90vw;
+	max-height: 85vh;
+	display: flex;
+	flex-direction: column;
+	background: #ffffff;
+	border-radius: 12px;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+	overflow: hidden;
+	font-family: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.modal-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 20px 24px 16px;
+	border-bottom: 1px solid #e6e9f0;
+}
+
+.modal-title {
+	font-weight: 600;
+	font-size: 18px;
+	line-height: 24px;
+	color: #111827;
+	margin: 0;
+}
+
+.modal-close-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	border-radius: 6px;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+
+.modal-close-btn:hover {
+	background: #f3f4f6;
+}
+
+.modal-body {
+	flex: 1;
+	overflow-y: auto;
+	padding: 24px;
+}
+
+.modal-footer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+	padding: 16px 24px;
 	border-top: 1px solid #e6e9f0;
 }
 
-.reason {
-	font-family: 'Archivo', sans-serif;
-	font-weight: 400;
-	font-size: 12px;
-	line-height: 16px;
+/* ── Loading state ── */
+.modal-loading {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.modal-loading-items {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.modal-loading-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 14px;
 	color: #6b7280;
-	margin: 0;
+}
+
+.modal-spinner {
+	width: 20px;
+	height: 20px;
+	flex-shrink: 0;
+}
+
+.modal-loading-placeholders {
+	display: flex;
+	gap: 16px;
+}
+
+.placeholder-block {
+	flex: 1;
+	height: 80px;
+	background: #f3f4f6;
+	border-radius: 8px;
+	animation: shimmer 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes shimmer {
+	0% { opacity: 0.6; }
+	100% { opacity: 1; }
+}
+
+/* ── Loaded state ── */
+.modal-product-header {
+	margin-bottom: 20px;
+}
+
+.modal-product-title {
+	font-weight: 700;
+	font-size: 20px;
+	line-height: 28px;
+	color: #111827;
+	margin: 0 0 8px;
+}
+
+.modal-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.modal-talk-track {
+	font-size: 13px;
+	color: #5a5f70;
+	line-height: 17px;
+}
+
+/* Likelihood in modal */
+.modal-likelihood {
+	border: 1px solid #e6e9f0;
+	border-radius: 8px;
+	padding: 16px;
+	margin-bottom: 20px;
+}
+
+.modal-likelihood-value {
+	font-weight: 700;
+	font-size: 28px;
+	line-height: 36px;
+	color: #111827;
+	margin-bottom: 8px;
+}
+
+.modal-progress-track {
+	height: 6px;
+	margin-bottom: 6px;
+}
+
+.modal-likelihood-label {
+	font-size: 13px;
+	color: #6b7280;
+}
+
+/* Reason section */
+.modal-reason-section {
+	border: 1px solid #e6e9f0;
+	border-radius: 8px;
+	padding: 16px;
+	margin-bottom: 20px;
+	border-left: 3px solid #6660e0;
+}
+
+.modal-section-heading {
+	font-weight: 600;
+	font-size: 11px;
+	line-height: 16px;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: #6b7280;
+	margin: 0 0 8px;
+}
+
+.modal-reason-text {
+	font-size: 14px;
+	line-height: 22px;
+	color: #374151;
+	margin: 0 0 12px;
+}
+
+.modal-best-time-tag {
+	display: inline-block;
+	padding: 4px 10px;
+	background: #ecfdf5;
+	border: 1px solid #a7f3d0;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 500;
+	color: #047857;
+}
+
+/* Supporting details */
+.modal-supporting-section {
+	border: 1px solid #e6e9f0;
+	border-radius: 8px;
+	padding: 16px;
+	margin-bottom: 20px;
+}
+
+.modal-supporting-grid {
+	display: flex;
+	gap: 24px;
+	flex-wrap: wrap;
+}
+
+.modal-supporting-item {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 100px;
+}
+
+.modal-supporting-label {
+	font-size: 12px;
+	color: #6b7280;
+}
+
+.modal-supporting-value {
+	font-weight: 600;
+	font-size: 14px;
+	color: #111827;
+}
+
+/* ── Vehicle / Driver list ── */
+.modal-list-section {
+	margin-bottom: 20px;
+}
+
+.modal-list-section .modal-section-heading {
+	font-size: 13px;
+	font-weight: 400;
+	text-transform: none;
+	letter-spacing: 0;
+	color: #6b7280;
+	margin-bottom: 12px;
+}
+
+.modal-list-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 0;
+	border-bottom: 1px solid #f3f4f6;
+}
+
+.modal-list-item:last-child {
+	border-bottom: none;
+}
+
+.modal-list-item-icon {
+	flex-shrink: 0;
+	width: 40px;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #f3f4f6;
+	border-radius: 8px;
+}
+
+.modal-list-item-icon lightning-icon {
+	--slds-c-icon-color-foreground-default: #6b7280;
+}
+
+.modal-list-item-info {
+	flex: 1;
+	min-width: 0;
+}
+
+.modal-list-item-name {
+	font-weight: 600;
+	font-size: 14px;
+	color: #111827;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.modal-check {
+	color: #059669;
+	font-size: 14px;
+}
+
+.modal-list-item-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 2px;
+}
+
+.modal-confidence {
+	font-size: 12px;
+	font-weight: 500;
+	padding: 1px 6px;
+	border-radius: 4px;
+}
+
+.modal-confidence_high {
+	background: #ecfdf5;
+	color: #047857;
+}
+
+.modal-confidence_medium {
+	background: #fef9c3;
+	color: #a16207;
+}
+
+.modal-confidence_low {
+	background: #fef2f2;
+	color: #b91c1c;
+}
+
+.modal-meta-text {
+	font-size: 12px;
+	color: #6b7280;
+}
+
+.modal-remove-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 12px;
+	background: #ffffff;
+	border: 1px solid #e5e7eb;
+	border-radius: 6px;
+	font-size: 13px;
+	color: #374151;
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s;
+	white-space: nowrap;
+}
+
+.modal-remove-btn:hover {
+	background: #fef2f2;
+	border-color: #fca5a5;
+	color: #b91c1c;
+}
+
+.modal-remove-x {
+	font-size: 16px;
+	line-height: 1;
+	color: #ef4444;
+}
+
+.modal-add-btn {
+	display: inline-flex;
+	align-items: center;
+	padding: 6px 12px;
+	background: #ecfdf5;
+	border: 1px solid #a7f3d0;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 500;
+	color: #047857;
+	cursor: pointer;
+	transition: background 0.15s;
+	white-space: nowrap;
+}
+
+.modal-add-btn:hover {
+	background: #d1fae5;
+}
+
+/* Modal footer buttons */
+.modal-cancel-btn {
+	padding: 8px 20px;
+	background: #ffffff;
+	border: 1px solid #d1d5db;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 500;
+	color: #374151;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+
+.modal-cancel-btn:hover {
+	background: #f3f4f6;
+}
+
+.modal-start-quoting-btn {
+	padding: 8px 20px;
+	background: #111827;
+	border: none;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 500;
+	color: #ffffff;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+
+.modal-start-quoting-btn:hover {
+	background: #1f2937;
+}
+
+.modal-start-quoting-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* ── Member cards (Household Members, etc.) ── */
+.modal-member-card {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 0;
+	border-bottom: 1px solid #f3f4f6;
+}
+
+.modal-member-card:last-child {
+	border-bottom: none;
+}
+
+.modal-member-info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.modal-member-name {
+	font-weight: 600;
+	font-size: 14px;
+	color: #111827;
+}
+
+.modal-member-meta {
+	font-size: 12px;
+	color: #6b7280;
 }
