@@ -159,6 +159,16 @@ public class RI_OutreachFormService_TEST {
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
         insert testPolicy;
 
+        // Mock callouts: after-insert trigger enqueues RI_OutreachPostQueueable which performs auth + outreach POST
+        HttpResponse httpResponse = new HttpResponse();
+        httpResponse.setStatusCode(200);
+        httpResponse.setBody(OUTREACH_POST_RESPONSE);
+        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
+            RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(OUTREACH_POST_RESPONSE)
+        );
+        mock.addResponse(httpResponse);
+        Test.setMock(HttpCalloutMock.class, mock);
+
         // Step 2: Call the method being tested
         Test.startTest();
 
@@ -229,6 +239,16 @@ public class RI_OutreachFormService_TEST {
         newContact.Email = 'test@country.com1';
         newContact.AccountId = testAccount.Id;
         insert newContact; // Insert new contact
+
+        // Mock callouts: after-insert trigger enqueues RI_OutreachPostQueueable which performs auth + outreach POST
+        HttpResponse httpResponse = new HttpResponse();
+        httpResponse.setStatusCode(200);
+        httpResponse.setBody(OUTREACH_POST_RESPONSE);
+        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
+            RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(OUTREACH_POST_RESPONSE)
+        );
+        mock.addResponse(httpResponse);
+        Test.setMock(HttpCalloutMock.class, mock);
 
         // Step 2: Call createOutreach
         Test.startTest();
