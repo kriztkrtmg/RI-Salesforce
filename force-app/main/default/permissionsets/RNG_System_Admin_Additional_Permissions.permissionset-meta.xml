@@ -8819,7 +8819,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-    <fieldPermissions>
         <editable>true</editable>
         <field>Branch_Metric__c.Is_User_Branch__c</field>
         <readable>true</readable>
