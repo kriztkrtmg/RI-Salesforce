@@ -247,9 +247,6 @@ export default class RiDocumentManagerUploader extends LightningElement {
         group.files = [...group.files, ...newFiles];
         this.groupedFilesByType = [...this.groupedFilesByType];
 
-        // Clear notes after adding files
-        this.currentFileNotes = '';
-
         // Clear any previous errors
         this.fileError = '';
     }
@@ -288,12 +285,16 @@ export default class RiDocumentManagerUploader extends LightningElement {
         this.isUploading = true;
 
         try {
+            // Capture the current notes value at upload time so notes entered after
+            // file selection are included (fixes notes not appearing when added after upload)
+            const finalNotes = (this.currentFileNotes || '').trim();
+
             // Flatten all files from all groups
             const allFiles = this.groupedFilesByType.flatMap(group => group.files);
-            
+
             // Indicate in logs that a bulk upload is starting
             // Note: uses Logger on the server side via the uploadSingleFile call chain.
-            await this.uploadFilesSequentially(allFiles);
+            await this.uploadFilesSequentially(allFiles, finalNotes);
             
             // Don't clear form here - parent will handle it when closing modal
             // This ensures form stays visible until modal closes
@@ -304,7 +305,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
         }
     }
 
-    async uploadFilesSequentially(files) {
+    async uploadFilesSequentially(files, finalNotes) {
         let successCount = 0;
         let failureCount = 0;
         const failedFiles = [];
@@ -312,7 +313,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
 
         for (const file of files) {
             try {
-                const uploadResult = await this.uploadSingleFile(file);
+                const uploadResult = await this.uploadSingleFile(file, finalNotes);
                 successCount++;
                 if (uploadResult) {
                     successfulUploads.push(uploadResult);
@@ -358,9 +359,9 @@ export default class RiDocumentManagerUploader extends LightningElement {
         }
     }
 
-    async uploadSingleFile(fileData) {
+    async uploadSingleFile(fileData, finalNotes) {
         try {
-            const trimmedNotes = (fileData.notes || '').trim();
+            const trimmedNotes = finalNotes || (fileData.notes || '').trim();
 
             const documentUploadRequest = {
                 fileName: fileData.name,
