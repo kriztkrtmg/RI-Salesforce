@@ -1,0 +1,20 @@
+<template>
+    <div class="preview-wrapper">
+        <!-- Slider — shown once slides are ready -->
+        <template if:true={hasSlides}>
+            <c-ri_quick-create-html-slider
+                html-contents={slides}
+                drag-threshold="50"
+                onslidechange={handleSlideChange}
+                onslideinitialize={handleSlideChange}
+            ></c-ri_quick-create-html-slider>
+        </template>
+
+        <!-- Pages Selected count (immediately below slider) -->
+        <template lwc:if={pagesSelectedLabel}>
+            <div class="pages-info">
+                <span class="pages-count">{pagesSelectedLabel}</span>
+            </div>
+        </template>
+    </div>
+</template>

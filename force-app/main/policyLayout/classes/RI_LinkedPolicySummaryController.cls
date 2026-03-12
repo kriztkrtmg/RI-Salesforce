@@ -8,7 +8,7 @@
  * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
  **/
-@SuppressWarnings('PMD.ExcessivePublicCount')
+@SuppressWarnings('PMD.ExcessivePublicCount, PMD.CyclomaticComplexity, PMD.TooManyFields')
 public with sharing class RI_LinkedPolicySummaryController {
     /**
      * @description : Retrieves raw policy records for the given account (no processing).
@@ -47,6 +47,7 @@ public with sharing class RI_LinkedPolicySummaryController {
                     Risk_Address__Street__s,
                     RecordType.DeveloperName,
                     VRNA__Department__c,
+                    VRNA__Policy_Issuing_State_picklist__c,
                     Active_Policy__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :accountId AND CCV_Policy__c = FALSE AND VRNA__Package_Type__c != 'Package LOB'

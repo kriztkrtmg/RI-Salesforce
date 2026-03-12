@@ -17,7 +17,8 @@ import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
 import deleteProposal from "@salesforce/apex/RI_QuickProposal.deleteProposal";
 import fetchPDF from "@salesforce/apex/RI_DocuSealSubmissionController.fetchPDF";
 import generateEmailPreview from "@salesforce/apex/RI_ProposalEmailHelper.generateEmailPreview";
-import generateHtmlContentForProposalPages from "@salesforce/apex/RI_ProposalVisualForcePageHelper.generateHtmlContentForProposalPages";
+// Moved to ri_proposalPreviewModal — kept for reference
+// import generateHtmlContentForProposalPages from "@salesforce/apex/RI_ProposalVisualForcePageHelper.generateHtmlContentForProposalPages";
 import generatePagePreview from "@salesforce/apex/RI_ProposalVisualForcePageHelper.generatePagePreview";
 import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
 import getContactsForRecord from "@salesforce/apex/RI_EmailController.getContactsForRecord";
@@ -161,6 +162,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	// Tracked slides array
 	@track slides = [];
 	selectedSlidesArray = [];
+	// Map of policyId -> [proposalIds] passed to ri_proposalPreviewModal
+	@track previewPoliciesAndProposals = null;
+	// Map of policyId -> [proposalIds] passed to ri_proposalEmailSendModal (triggers email/PDF flow)
+	@track emailSendPoliciesAndProposals = null;
 	selectedCoverageRowId = null;
 	documentType = "QUOTE";
 	docId = "";
@@ -563,6 +568,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 								: (record.Carrier_Name__r && record.Carrier_Name__r.Name ? record.Carrier_Name__r.Name : "N/A"),
 						Carrier_Name__c: record.Carrier_Name__c,
 						Billing_Company__c: record.Billing_Company__c,
+						Policy__c: record.Policy__c,
 						selected: false
 					};
 				});
@@ -706,6 +712,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.isDisabledPreview = false;
 			this.templateResponse = "";
 			this.slides = [];
+			this.previewPoliciesAndProposals = null;
 			this.pdfFileName = "";
 			this.proposalHtmlContent = "";
 		} else {
@@ -714,6 +721,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.templateResponse = "";
 			this.pdfFileName = "";
 			this.slides = [];
+			this.previewPoliciesAndProposals = null;
 		}
 		this.dispatchStatusChangeEvent();
 
@@ -1042,18 +1050,77 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		}
 	}
 
-	handleAllSlideEvents(event) {
-		if (event.detail.selectedSlides !== null) {
-			this.selectedSlidesArray = event.detail.selectedSlides;
-			console.log(JSON.stringify(this.selectedSlidesArray));
-		}
-	}
-
+	/* Old handlePreviewProposalWrapper — replaced by ri_proposalEmailSendModal
 	handlePreviewProposalWrapper() {
 		this.handlePreviewProposal();
 		this.handlePreviewPDF();
 	}
+	*/
 
+	/**
+	 * Builds the policiesAndProposals map and passes it to ri_proposalPreviewModal.
+	 * For the single-policy flow, the map has one entry: { selectedPolicyId: [proposalIds] }
+	 */
+	handlePreviewProposalPages() {
+		if (this.selectedProposal.length > 0) {
+			const proposalIds = this.selectedProposal.map((p) => p.Id);
+			const policyId = this.selectedPolicyId;
+			// Build the map structure expected by ri_proposalPreviewModal
+			this.previewPoliciesAndProposals = { [policyId]: proposalIds };
+		}
+	}
+
+	/**
+	 * Handles the 'previewcomplete' event from ri_proposalPreviewModal.
+	 * Receives selectedSlides and triggers the email/send modal.
+	 */
+	handlePreviewComplete(event) {
+		this.selectedSlidesArray = event.detail.selectedSlides || [];
+		this.previewPoliciesAndProposals = null;
+		// Trigger the email/send modal by setting policiesAndProposals
+		const policiesAndProposals = { [this.selectedPolicyId]: this.selectedProposal.map((p) => p.Id) };
+		this.emailSendPoliciesAndProposals = policiesAndProposals;
+	}
+
+	/**
+	 * Handles the 'previewclose' event from ri_proposalPreviewModal.
+	 * Resets the preview state without proceeding.
+	 */
+	handlePreviewModalClose() {
+		this.previewPoliciesAndProposals = null;
+	}
+
+	/**
+	 * Handles the 'loadingchange' event from ri_proposalPreviewModal.
+	 * Toggles the parent's full-page loading overlay (c-loading-status).
+	 */
+	handlePreviewLoadingChange(event) {
+		this.isLoading = event.detail.isLoading;
+	}
+
+	/**
+	 * Handles 'sendsuccess' event from ri_proposalEmailSendModal.
+	 */
+	handleEmailSendSuccess() {
+		this.emailSendPoliciesAndProposals = null;
+		this.handleCloseModal();
+	}
+
+	/**
+	 * Handles 'close' event from ri_proposalEmailSendModal.
+	 */
+	handleEmailSendClose() {
+		this.emailSendPoliciesAndProposals = null;
+	}
+
+	/**
+	 * Handles 'loadingchange' from ri_proposalEmailSendModal.
+	 */
+	handleEmailSendLoadingChange(event) {
+		this.isLoading = event.detail.isLoading;
+	}
+
+	/* Old handlePreviewProposalPages — kept commented for reference
 	async handlePreviewProposalPages() {
 		this.isLoading = true;
 
@@ -1068,7 +1135,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			let pagesMaps = new Map();
 
 			try {
-				// Generate preview
 				const result = await generateHtmlContentForProposalPages({
 					selectedProposals: this.selectedProposal,
 					policyId: this.selectedPolicyId,
@@ -1113,7 +1179,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				templatePromises.push(templatePromise);
 			});
 
-			// Wait for all `createTemplate` calls to finish
 			Promise.all(templatePromises)
 				.catch((error) => {
 					this.isLoading = false;
@@ -1132,7 +1197,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						this.isLoading = false;
 						this.previewProposalPages = true;
 					} else {
-						// go to the Email preview directly if proposalPreviewDetails is empty
 						this.isLoading = false;
 						this.handlePreviewProposalWrapper();
 						console.warn("proposalPreviewDetails is empty, no slides added.");
@@ -1140,6 +1204,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				});
 		}
 	}
+	*/
 
 	handlePreviewProposal() {
 		this.isLoading = true;
@@ -1159,10 +1224,15 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				})
 				.finally(() => {
 					// Generate email preview regardless of the docIds result
+					// Build policiesAndProposals map — use previewPoliciesAndProposals if available (multi-policy),
+					// otherwise fall back to single-policy map from selectedPolicyId
+					const policiesAndProposals = this.previewPoliciesAndProposals || {
+						[this.selectedPolicyId]: this.selectedProposal.map((p) => p.Id)
+					};
 					generateEmailPreview({
 						selectedProposals: this.selectedProposal,
 						additionalParams: this.additionalParams,
-						policyId: this.selectedPolicyId,
+						policiesAndProposals: policiesAndProposals,
 						contactId: this.selectedContactId,
 						docIds: this.docIds
 					})
@@ -1205,6 +1275,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		// Close the modal and reset its state
 		this.isPreviewModalOpen = false;
 		this.previewProposalPages = false;
+		this.previewPoliciesAndProposals = null;
+		this.emailSendPoliciesAndProposals = null;
 		this.isCoveragePreviewModalOpen = false;
 		this.resetCoverageDetail();
 	}
@@ -1233,6 +1305,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					];
 				}
 
+				// For single-policy, selectedPolicyId is the whatId.
+				// For multi-policy (ri_quickCreateProposal), whatId should be the oldest policy (by CreatedDate)
+				// — the Apex email helper already uses the oldest policy for template merge fields.
 				await sendEmailWithFiles({ request: {
 					toAddress: null,
 					fromAddress: "donotreply@renegadeinsurance.com",
@@ -2227,10 +2302,13 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		try {
 			console.log("Generating preview...");
 			// Generate preview
+			// Build policiesAndProposals map for generatePagePreview
+			const policiesAndProposals = this.previewPoliciesAndProposals || {
+				[this.selectedPolicyId]: this.selectedProposal.map((p) => p.Id)
+			};
 			const result = await generatePagePreview({
-				selectedProposals: this.selectedProposal,
+				policiesAndProposals: policiesAndProposals,
 				additionalParams: this.additionalParams,
-				policyId: this.selectedPolicyId,
 				contactId: this.selectedContactId,
 				docIds: this.docIds,
 				selectedPageSections: this.selectedSlidesArray
