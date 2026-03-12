@@ -687,20 +687,27 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 policy.Lead_Assigned_To__c = account.OwnerId;
             }
 
-            // Use intake form address for risk address when available (e.g. existing account flow where account address is not updated).
-            if (this.contact != null && this.contact.address != null) {
-                policy.VRNA__Address_1__c = contact.address.line1;
-                policy.VRNA__City__c = contact.address.city;
-                policy.VRNA__State_txt__c = contact.address.stateCode;
-                policy.VRNA__Postal_Code__c = contact.address.zipCode;
-                policy.VRNA__Policy_Issuing_State_picklist__c = contact.address.stateCode;
-                policy.Risk_Address__Street__s = contact.address.line1;
-                policy.Risk_Address__City__s = contact.address.city;
-                policy.Risk_Address__StateCode__s = contact.address.stateCode;
-                policy.Risk_Address__PostalCode__s = contact.address.zipCode;
-                policy.Risk_Address__CountryCode__s = String.isNotBlank(contact.address.countryCode)
-                    ? contact.address.countryCode
-                    : 'US';
+            // Trucking: billing (contact) → policy mailing; physical address → policy risk address.
+            if (insuranceType == INSURANCE_TYPE_TRUCKING && opportunityDetail.trucking != null) {
+                mapTruckingPolicyAddresses(policy, account, opportunityDetail.trucking);
+            } else {
+                // Use intake form address when available (e.g. existing account flow where account address is not updated).
+                if (this.contact != null && this.contact.address != null) {
+                    policy.VRNA__Address_1__c = contact.address.line1;
+                    policy.VRNA__City__c = contact.address.city;
+                    policy.VRNA__State_txt__c = contact.address.stateCode;
+                    policy.VRNA__Postal_Code__c = contact.address.zipCode;
+                    policy.VRNA__Policy_Issuing_State_picklist__c = contact.address.stateCode;
+                    policy.Risk_Address__Street__s = contact.address.line1;
+                    policy.Risk_Address__City__s = contact.address.city;
+                    policy.Risk_Address__StateCode__s = contact.address.stateCode;
+                    policy.Risk_Address__PostalCode__s = contact.address.zipCode;
+                    policy.Risk_Address__CountryCode__s = String.isNotBlank(contact.address.countryCode)
+                        ? contact.address.countryCode
+                        : 'US';
+                } else {
+                    setPolicyAddressFromAccount(policy, account);
+                }
             }
             policy.VRNA__Department__c = POLICY_INSURANCE_TYPE_TO_DEPARTMENT.get(insuranceType);
             policy.VRNA__Status__c = 'Pre-Qualification';
@@ -725,6 +732,58 @@ public without sharing class RI_IncomingInboundLeadRequest {
             Logger.saveLog();
         }
         return null;
+    }
+
+    /**
+     * @description For trucking inbound: map billing (contact address) to policy mailing; physical address to policy risk address.
+     */
+    private void mapTruckingPolicyAddresses(VRNA__Policy__c policy, Account account, RI_TruckingOpportunity trucking) {
+        // Physical address → policy risk address
+        if (trucking.physicalAddress != null) {
+            policy.VRNA__Address_1__c = trucking.physicalAddress.line1;
+            policy.VRNA__City__c = trucking.physicalAddress.city;
+            policy.VRNA__State_txt__c = trucking.physicalAddress.stateCode;
+            policy.VRNA__Postal_Code__c = trucking.physicalAddress.zipCode;
+            policy.VRNA__Policy_Issuing_State_picklist__c = trucking.physicalAddress.stateCode;
+            policy.Risk_Address__Street__s = trucking.physicalAddress.line1;
+            policy.Risk_Address__City__s = trucking.physicalAddress.city;
+            policy.Risk_Address__StateCode__s = trucking.physicalAddress.stateCode;
+            policy.Risk_Address__PostalCode__s = trucking.physicalAddress.zipCode;
+            policy.Risk_Address__CountryCode__s = String.isNotBlank(trucking.physicalAddress.countryCode)
+                ? trucking.physicalAddress.countryCode
+                : 'US';
+        } else if (this.contact != null && this.contact.address != null) {
+            policy.Risk_Address__Street__s = contact.address.line1;
+            policy.Risk_Address__City__s = contact.address.city;
+            policy.Risk_Address__StateCode__s = contact.address.stateCode;
+            policy.Risk_Address__PostalCode__s = contact.address.zipCode;
+            policy.Risk_Address__CountryCode__s = String.isNotBlank(contact.address.countryCode)
+                ? contact.address.countryCode
+                : 'US';
+        } else {
+            policy.Risk_Address__Street__s = account.ShippingStreet;
+            policy.Risk_Address__City__s = account.ShippingCity;
+            policy.Risk_Address__StateCode__s = account.ShippingStateCode;
+            policy.Risk_Address__PostalCode__s = account.ShippingPostalCode;
+            policy.Risk_Address__CountryCode__s = String.isNotBlank(account.ShippingCountryCode)
+                ? account.ShippingCountryCode
+                : 'US';
+        }
+    }
+
+    private void setPolicyAddressFromAccount(VRNA__Policy__c policy, Account account) {
+        policy.VRNA__Address_1__c = account.ShippingStreet;
+        policy.VRNA__City__c = account.ShippingCity;
+        policy.VRNA__State_txt__c = account.ShippingStateCode;
+        policy.VRNA__Postal_Code__c = account.ShippingPostalCode;
+        policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
+        policy.Risk_Address__Street__s = account.ShippingStreet;
+        policy.Risk_Address__City__s = account.ShippingCity;
+        policy.Risk_Address__StateCode__s = account.ShippingStateCode;
+        policy.Risk_Address__PostalCode__s = account.ShippingPostalCode;
+        policy.Risk_Address__CountryCode__s = String.isNotBlank(account.ShippingCountryCode)
+            ? account.ShippingCountryCode
+            : 'US';
     }
 
     private Property__c mapProperty(RI_HomeOpportunity home) {
