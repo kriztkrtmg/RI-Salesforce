@@ -2,7 +2,8 @@
   @description       : This component is used to display the carriers available for quoting.
   @author            : Christopher Thokar
   @group             : Rating and Quoting
-  @last modified on  : 06-03-2025
+  @last modified on  : 03-11-2026
+  @last modified by  : Sumee
 -->
 <template>
   <!-- showHeaderInfo will be true only if we have carriers available for rater -->
@@ -19,6 +20,24 @@
         </lightning-button-icon>
       </div>
     </div>
+    <template if:true={validationError}>
+      <div class="validation-banner slds-notify slds-notify_alert slds-alert_warning" role="alert">
+        <span class="slds-assistive-text">warning</span>
+        <lightning-icon icon-name="utility:warning" alternative-text="warning" variant="warning" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+        <h2>
+          <strong>{validationError.title}</strong>&nbsp;{validationError.message}
+        </h2>
+        <div class="slds-notify__close">
+          <lightning-button-icon
+            icon-name="utility:close"
+            alternative-text="Close"
+            variant="bare-inverse"
+            size="small"
+            onclick={dismissValidationError}>
+          </lightning-button-icon>
+        </div>
+      </div>
+    </template>
     <div class={showCarriersClass}>
       <div class="slds-form-element slds-p-left_medium quick-quote">
         <label class="slds-checkbox_toggle slds-grid">

@@ -1,7 +1,6 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import { NavigationMixin } from 'lightning/navigation';
-import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import getCarrierAttribute from '@salesforce/apex/RI_RNQ_Controller.getCarrierAttribute';
 import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromPolicyType';
 import createQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.createQuoteRequestRecord';
@@ -38,6 +37,8 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     @track confirmEffectiveDate = false;
     @track hideAppointment = true; // Default to true (hide column) until we know for sure
     @track skipEffectiveDateConfirmation = false; // track if we need to continue to quote wizard
+    @track validationError = null;
+    _errorTimerId;
 
     carrierListNotLoaded = true;
 
@@ -194,9 +195,8 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         this.quickQuote = event.target.checked;
     }
 
-    // This function is dispatched by quotingCarrierSelectionController lwc
     handleCarrierSelection(event){
-        // Cleanup selectedCarrierCodes because we'll have updated selected carriers in event
+        this.validationError = null;
         this.selectedCarrierCodes = [];
         const selectedCarriers = event.detail;
         selectedCarriers.forEach(selectedCarrier => {
@@ -373,21 +373,53 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         return this.showCarriers ? 'utility:up' : 'utility:down';
     }
 
-    // Confirming selected carriers have credentials set or not
+    dismissValidationError() {
+        this._clearErrorTimer();
+        this.validationError = null;
+    }
+
+    _clearErrorTimer() {
+        if (this._errorTimerId) {
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            clearTimeout(this._errorTimerId);
+            this._errorTimerId = undefined;
+        }
+    }
+
+    _showValidationError(title, message) {
+        this._clearErrorTimer();
+        this.validationError = { title, message };
+
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        this._errorTimerId = setTimeout(() => {
+            this.validationError = null;
+            this._errorTimerId = undefined;
+        }, 7000);
+
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => {
+            const banner = this.template.querySelector('.validation-banner');
+            if (banner) {
+                banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 0);
+    }
+
+    disconnectedCallback() {
+        this._clearErrorTimer();
+    }
+
     validateSelectedCarriers(){
-        // At least one carrier should be selected
+        this.validationError = null;
+
         if(this.selectedCarrierCodes.length == 0) {
-            this.dispatchEvent(
-                new ShowToastEvent({
-                    title: "Carrier(s) Selection Required",
-                    message: "Please select one or more Carriers to continue",
-                    variant: "warning",
-                    mode: "dismissable"
-                })
+            this._showValidationError(
+                "Carrier(s) Selection Required:",
+                "Please select one or more Carriers to continue."
             );
             return false;
         }
-        // Check carrierSelector class in html to get providerOptions (carriers)
+
         const providerOptions = this.template.querySelector('.carrierSelector').providerOptions;
         let credentialsSet = true;
         providerOptions.forEach(provider => {
@@ -397,15 +429,11 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                 }
             };
         });
-        // If any one of selected carriers doesn't have credentials set
+
         if(!credentialsSet){
-            this.dispatchEvent(
-                new ShowToastEvent({
-                    title: "Set Credentials",
-                    message: "Please set login credentials for all the selected carriers.",
-                    variant: "warning",
-                    mode: "dismissable"
-                })
+            this._showValidationError(
+                "Set Credentials:",
+                "Please set login credentials for all the selected carriers."
             );
             return false;
         }

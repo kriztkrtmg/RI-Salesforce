@@ -89,7 +89,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         User agentUser = mapAccountOwner(account, inboundLeadForm);
 
         if (null != contact) {
-            mapAccount(account, agentUser);
+            mapAccount(account, agentUser, true); // new account: set address from intake form
         }
 
         if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
@@ -107,6 +107,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
         if (null != opportunities && !opportunities.isEmpty()) {
             mapAssets(insertedAccount);
+            if (String.isNotBlank(leadDetailsLink)) {
+                insertedAccount.Summary_Download_Link__c = leadDetailsLink;
+            }
+            // Avoid re-triggering the IBLF notification flow: the flow sets Has_Inbound_Lead_Submitted__c
+            // to false after sending; our in-memory copy may still be true, so set false before this
+            // second update so we do not cause the flow to run again (and send duplicate notifications).
+            insertedAccount.Has_Inbound_Lead_Submitted__c = false;
             update insertedAccount;
         }
 
@@ -174,7 +181,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         User agentUser = mapAccountOwner(account, inboundLeadForm);
 
         if (null != contact) {
-            mapAccount(account, agentUser);
+            mapAccount(account, agentUser, false); // existing account: do not update address, only risk address on policy
         }
 
         if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
@@ -207,7 +214,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         return account;
     }
 
-    private void mapAccount(Account account, User agentUser) {
+    private void mapAccount(Account account, User agentUser, Boolean setAddressFromForm) {
         account.VRNA__Gender__c = contact.gender;
         account.VRNA__Email__c = contact.email;
         account.VRNA__Cell_Phone__c = contact.phoneNumber;
@@ -220,7 +227,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.VRNA__Birthdate__c = RI_Utils.convertEpochStringToDateWithTimeReset(contact.dob);
         }
 
-        if (contact.address != null) {
+        // Only set account address when creating new account (IBLF); for existing account skip so we only update policy risk address.
+        if (setAddressFromForm && contact.address != null) {
             account.ShippingStreet = account.BillingStreet = contact.address.line1;
             account.ShippingCity = account.BillingCity = contact.address.city;
             account.ShippingStateCode = account.BillingStateCode = contact.address.stateCode;
@@ -336,7 +344,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
             }
             if (accountId != null) {
                 account = RI_AccountHelper.getAccountByAccountId(accountId);
-                account.Has_Inbound_Lead_Submitted__c = false;
+                account.Has_Inbound_Lead_Submitted__c = true;
                 if (String.isNotBlank(leadDetailsLink)) {
                     account.Summary_Download_Link__c = leadDetailsLink;
                 }
@@ -618,7 +626,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
             if (String.isNotBlank(opportunityDetail.opportunityId)) {
                 List<VRNA__Policy__c> existing = [
-                    SELECT Id, VRNA__Account__c
+                    SELECT Id, VRNA__Account__c, VRNA__Policy_Type__c
                     FROM VRNA__Policy__c
                     WHERE Id = :opportunityDetail.opportunityId
                     LIMIT 1
@@ -643,7 +651,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
             if (!isUpdate) {
                 policy.RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType);
             }
-            policy.VRNA__Policy_Type__c = RI_LOBHelper.getLOB(opportunityDetail.productType);
+            // Set Policy Type only when creating a new policy (policy.Id null); do not overwrite on update. For trucking, leave null so user selects specific type.
+            if (policy.VRNA__Policy_Type__c == null) {
+                policy.VRNA__Policy_Type__c = RI_LOBHelper.getLOB(opportunityDetail.productType);
+            }
             if (!String.isBlank(opportunityDetail.effectiveDate)) {
                 policy.VRNA__Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(
                     opportunityDetail.effectiveDate
@@ -676,11 +687,21 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 policy.Lead_Assigned_To__c = account.OwnerId;
             }
 
-            policy.VRNA__Address_1__c = account.ShippingStreet;
-            policy.VRNA__City__c = account.ShippingCity;
-            policy.VRNA__State_txt__c = account.ShippingStateCode;
-            policy.VRNA__Postal_Code__c = account.ShippingPostalCode;
-            policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
+            // Use intake form address for risk address when available (e.g. existing account flow where account address is not updated).
+            if (this.contact != null && this.contact.address != null) {
+                policy.VRNA__Address_1__c = contact.address.line1;
+                policy.VRNA__City__c = contact.address.city;
+                policy.VRNA__State_txt__c = contact.address.stateCode;
+                policy.VRNA__Postal_Code__c = contact.address.zipCode;
+                policy.VRNA__Policy_Issuing_State_picklist__c = contact.address.stateCode;
+                policy.Risk_Address__Street__s = contact.address.line1;
+                policy.Risk_Address__City__s = contact.address.city;
+                policy.Risk_Address__StateCode__s = contact.address.stateCode;
+                policy.Risk_Address__PostalCode__s = contact.address.zipCode;
+                policy.Risk_Address__CountryCode__s = String.isNotBlank(contact.address.countryCode)
+                    ? contact.address.countryCode
+                    : 'US';
+            }
             policy.VRNA__Department__c = POLICY_INSURANCE_TYPE_TO_DEPARTMENT.get(insuranceType);
             policy.VRNA__Status__c = 'Pre-Qualification';
             policy.VRNA__Primary_Producer__c = account.OwnerId;
@@ -689,6 +710,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
             policy.VRNA__Account__c = account.Id;
             policy.OwnerId = account.OwnerId;
             policy.Is_Lead_Bank__c = this.forLeadBankIdentifier != null ? this.forLeadBankIdentifier : false;
+            if (String.isNotBlank(opportunityDetail.factTransactionId)) {
+                policy.Inbound_Lead_Opportunity_Id__c = opportunityDetail.factTransactionId;
+            }
 
             if (isUpdate) {
                 update policy;
