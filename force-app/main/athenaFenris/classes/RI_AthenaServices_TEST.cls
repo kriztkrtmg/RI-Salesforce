@@ -1,7 +1,8 @@
 /**
  * @description Unified test class for all Athena/Fenris Apex classes:
  *              RI_AthenaAuthService, RI_AthenaRecommendationService,
- *              RI_AthenaRecommendationRequestBuilder, RI_AthenaRecommendationController.
+ *              RI_AthenaRecommendationRequestBuilder, RI_AthenaRecommendationController,
+ *              RI_AthenaQuotingController.
  *              Uses inner HttpCalloutMock implementations for Auth0 token and Athena API responses.
  * @group Athena
  * @author Sumee
@@ -19,13 +20,40 @@ private class RI_AthenaServices_TEST {
         '{"data":{"recommendations":[' +
         '{"product":"auto","priority":"Critical","propensity_score":0.9,"estimated_premium":2400,' +
         '"estimated_savings":120,"reason":"Multi-vehicle household","next_best_time":"At Renewal (45 days)",' +
-        '"talk_track":"Murdock Household","vehicles":[{"year":"2020","make":"Honda","model":"CRV","vin":"1HGBH41JXMN109186","confidence":0.9}],' +
-        '"drivers":[{"first_name":"John","last_name":"Smith","age":55,"gender":"Male","marital_status":"Married"}]},' +
+        '"talk_track":"Murdock Household","eligible":true,' +
+        '"supporting_details":{' +
+        '"vehicles":[{"year":"2020","make":"Honda","model":"CRV","vin":"1HGBH41JXMN109186","confidence":90}],' +
+        '"drivers":[{"first_name":"John","last_name":"Smith","age":55,"gender":"Male","marital_status":"Married"}],' +
+        '"vehicle_count":1}},' +
         '{"product":"umbrella","priority":"High","propensity_score":0.8,"estimated_premium":350,' +
-        '"vehicle_count":3,"has_teen_driver":true,"net_worth":"$250,000 - $499,999",' +
+        '"eligible":true,' +
+        '"supporting_details":{' +
+        '"vehicle_count":3,"has_teen_driver":true,"net_worth":"$250,000 - $499,999"},' +
         '"reason":"High net worth / property value"}' +
         '],"current_products":["home"]}}';
     private static final String EMPTY_RECOMMENDATIONS = '{"data":{"recommendations":[],"current_products":[]}}';
+
+    // ────────────────────────────────────────────────────
+    // FIX: date format changed from ISO (1970-06-15) to Fenris format (MM/dd/yyyy)
+    //      gender and marital_status added to match DTO field expectations
+    // ────────────────────────────────────────────────────
+    private static final String MOCK_VEHICLES_JSON =
+        '[{"vin":"1HGBH41JXMN109186","make":"Honda","model":"CRV","year":"2020","confidence":90,' +
+        '"fuel_type":"Gasoline","annual_mileage":12000,"body_type":"SUV","lease_indicator":true},' +
+        '{"vin":"5YJSA1E26MF123456","make":"Tesla","model":"Model S","year":"2023","confidence":75}]';
+
+    private static final String MOCK_DRIVERS_JSON =
+        '[{"first_name":"John","last_name":"Smith",' +
+        '"date_of_birth":"06/15/1970","gender":"Male","marital_status":"Married","member_code":"Primary Household Member"},' +
+        '{"first_name":"Jane","last_name":"Smith","middle_name":"M",' +
+        '"date_of_birth":"03/22/1985","gender":"Female","marital_status":"Single"}]';
+
+    // Extra variant using ISO date format to verify normalizeDob works in both directions
+    private static final String MOCK_DRIVERS_JSON_ISO_DATES =
+        '[{"first_name":"John","last_name":"Smith",' +
+        '"date_of_birth":"1970-06-15","gender":"Male","marital_status":"Married","member_code":"Primary Household Member"},' +
+        '{"first_name":"Jane","last_name":"Smith","middle_name":"M",' +
+        '"date_of_birth":"1985-03-22","gender":"Female","marital_status":"Single"}]';
 
     // ────────────────────────────────────────────────────
     // Mock implementations
@@ -36,7 +64,6 @@ private class RI_AthenaServices_TEST {
      *              by inspecting the request endpoint to determine which response to return.
      */
     private class AthenaSuccessMock implements HttpCalloutMock {
-        /** @description Returns 200 with token or recommendations based on endpoint. */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -53,7 +80,6 @@ private class RI_AthenaServices_TEST {
 
     /** @description Mock that returns 401 Unauthorized for auth token requests. */
     private class AuthFailMock implements HttpCalloutMock {
-        /** @description Returns 401 with access_denied error body. */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -65,7 +91,6 @@ private class RI_AthenaServices_TEST {
 
     /** @description Mock that returns 200 but with no access_token in the body. */
     private class AuthEmptyTokenMock implements HttpCalloutMock {
-        /** @description Returns 200 with token_type and expires_in but no access_token. */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -77,7 +102,6 @@ private class RI_AthenaServices_TEST {
 
     /** @description Mock that returns 200 for auth but 400 for the recommendations endpoint. */
     private class RecommendationFailMock implements HttpCalloutMock {
-        /** @description Returns 200 for auth token, 400 with validation error for recommendations. */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -505,5 +529,216 @@ private class RI_AthenaServices_TEST {
             recs.size(),
             'Account with no policies should return empty recommendations without API call'
         );
+    }
+
+    // ────────────────────────────────────────────────────
+    // RI_AthenaQuotingController Tests
+    // ────────────────────────────────────────────────────
+
+    @IsTest
+    static void quotingControllerSavesVehiclesAndDrivers() {
+        Account acc = getTestAccount();
+
+        Test.startTest();
+        RI_AthenaQuotingController.saveFenrisAssetsToAccount(acc.Id, MOCK_VEHICLES_JSON, MOCK_DRIVERS_JSON);
+        Test.stopTest();
+
+        List<Vehicle__c> vehicles = [
+            SELECT Id, VIN__c, Make__c, Model__c, Year__c, Lookup_Source__c
+            FROM Vehicle__c
+            WHERE Account__c = :acc.Id
+        ];
+        System.assertEquals(2, vehicles.size(), 'Should create 2 vehicles');
+        for (Vehicle__c v : vehicles) {
+            System.assertEquals('FENRIS', v.Lookup_Source__c, 'Lookup source should be FENRIS');
+        }
+
+        List<Driver__c> drivers = [
+            SELECT Id, First_Name__c, Last_Name__c, Lookup_Source__c
+            FROM Driver__c
+            WHERE Account__c = :acc.Id
+        ];
+        System.assertEquals(2, drivers.size(), 'Should create 2 drivers');
+        for (Driver__c d : drivers) {
+            System.assertEquals('FENRIS', d.Lookup_Source__c, 'Lookup source should be FENRIS');
+        }
+    }
+
+    @IsTest
+    static void quotingControllerVehiclesOnly() {
+        Account acc = getTestAccount();
+
+        Test.startTest();
+        RI_AthenaQuotingController.saveFenrisAssetsToAccount(acc.Id, MOCK_VEHICLES_JSON, null);
+        Test.stopTest();
+
+        List<Vehicle__c> vehicles = [SELECT Id FROM Vehicle__c WHERE Account__c = :acc.Id];
+        System.assertEquals(2, vehicles.size(), 'Should create 2 vehicles');
+
+        List<Driver__c> drivers = [SELECT Id FROM Driver__c WHERE Account__c = :acc.Id];
+        System.assertEquals(0, drivers.size(), 'No drivers should be created when driversJson is null');
+    }
+
+    @IsTest
+    static void quotingControllerDriversOnly() {
+        Account acc = getTestAccount();
+
+        Test.startTest();
+        RI_AthenaQuotingController.saveFenrisAssetsToAccount(acc.Id, null, MOCK_DRIVERS_JSON);
+        Test.stopTest();
+
+        List<Vehicle__c> vehicles = [SELECT Id FROM Vehicle__c WHERE Account__c = :acc.Id];
+        System.assertEquals(0, vehicles.size(), 'No vehicles should be created when vehiclesJson is null');
+
+        List<Driver__c> drivers = [SELECT Id FROM Driver__c WHERE Account__c = :acc.Id];
+        System.assertEquals(2, drivers.size(), 'Should create 2 drivers');
+    }
+
+    @IsTest
+    static void quotingControllerNullAccountThrowsException() {
+        Boolean exceptionThrown = false;
+
+        Test.startTest();
+        try {
+            RI_AthenaQuotingController.saveFenrisAssetsToAccount(null, MOCK_VEHICLES_JSON, MOCK_DRIVERS_JSON);
+        } catch (AuraHandledException e) {
+            exceptionThrown = true;
+        }
+        Test.stopTest();
+
+        System.assert(exceptionThrown, 'AuraHandledException should be thrown for null accountId');
+    }
+
+    @IsTest
+    static void quotingControllerBothNullJsonsHandledGracefully() {
+        Account acc = getTestAccount();
+
+        Test.startTest();
+        RI_AthenaQuotingController.saveFenrisAssetsToAccount(acc.Id, null, null);
+        Test.stopTest();
+
+        List<Vehicle__c> vehicles = [SELECT Id FROM Vehicle__c WHERE Account__c = :acc.Id];
+        System.assertEquals(0, vehicles.size(), 'No vehicles when both JSONs are null');
+
+        List<Driver__c> drivers = [SELECT Id FROM Driver__c WHERE Account__c = :acc.Id];
+        System.assertEquals(0, drivers.size(), 'No drivers when both JSONs are null');
+    }
+
+    @IsTest
+    static void quotingControllerEmptyArrayJsonsHandledGracefully() {
+        Account acc = getTestAccount();
+
+        Test.startTest();
+        RI_AthenaQuotingController.saveFenrisAssetsToAccount(acc.Id, '[]', '[]');
+        Test.stopTest();
+
+        List<Vehicle__c> vehicles = [SELECT Id FROM Vehicle__c WHERE Account__c = :acc.Id];
+        System.assertEquals(0, vehicles.size(), 'Empty array should not create vehicles');
+    }
+
+    @IsTest
+    static void quotingControllerDeduplicatesVehiclesByVin() {
+        Account acc = getTestAccount();
+
+        Vehicle__c existing = new Vehicle__c(
+            Account__c = acc.Id,
+            VIN__c = '1HGBH41JXMN109186',
+            Make__c = 'OldMake',
+            Year__c = '2019',
+            Lookup_Source__c = 'Manual'
+        );
+        insert existing;
+
+        Test.startTest();
+        RI_AthenaQuotingController.saveFenrisAssetsToAccount(acc.Id, MOCK_VEHICLES_JSON, null);
+        Test.stopTest();
+
+        List<Vehicle__c> vehicles = [
+            SELECT Id, VIN__c, Make__c, Year__c, Lookup_Source__c
+            FROM Vehicle__c
+            WHERE Account__c = :acc.Id
+            ORDER BY VIN__c
+        ];
+        System.assertEquals(2, vehicles.size(), 'Should have 2 vehicles (1 updated + 1 new), not 3');
+
+        Vehicle__c updatedVehicle = null;
+        for (Vehicle__c v : vehicles) {
+            if (v.VIN__c == '1HGBH41JXMN109186') {
+                updatedVehicle = v;
+                break;
+            }
+        }
+        System.assertNotEquals(null, updatedVehicle, 'Original vehicle should still exist');
+        System.assertEquals('FENRIS', updatedVehicle.Lookup_Source__c, 'Lookup source should be updated to FENRIS');
+    }
+
+    @IsTest
+    static void quotingControllerDeduplicatesDriversByName() {
+        Account acc = getTestAccount();
+
+        // FIX: added Gender__c and Marital_Status__c to match DTO field expectations
+        //      so the dedup logic in RI_LookupPersistAutoData can match on all key fields
+        Driver__c existing = new Driver__c(
+            Account__c = acc.Id,
+            First_Name__c = 'John',
+            Last_Name__c = 'Smith',
+            Gender__c = 'Male',
+            Marital_Status__c = 'Married',
+            Lookup_Source__c = 'Manual'
+        );
+        insert existing;
+
+        Test.startTest();
+        RI_AthenaQuotingController.saveFenrisAssetsToAccount(acc.Id, null, MOCK_DRIVERS_JSON);
+        Test.stopTest();
+
+        List<Driver__c> drivers = [
+            SELECT Id, First_Name__c, Last_Name__c, Lookup_Source__c
+            FROM Driver__c
+            WHERE Account__c = :acc.Id
+        ];
+        System.assertEquals(2, drivers.size(), 'Should have 2 drivers (1 updated + 1 new), not 3');
+
+        Driver__c updatedDriver = null;
+        for (Driver__c d : drivers) {
+            if (d.First_Name__c == 'John' && d.Last_Name__c == 'Smith') {
+                updatedDriver = d;
+                break;
+            }
+        }
+        System.assertNotEquals(null, updatedDriver, 'Original driver should still exist');
+        System.assertEquals('FENRIS', updatedDriver.Lookup_Source__c, 'Lookup source should be updated to FENRIS');
+    }
+
+    // ────────────────────────────────────────────────────
+    // RI_AthenaQuotingController — normalizeDob coverage
+    // ────────────────────────────────────────────────────
+
+    @IsTest
+    static void quotingControllerAcceptsIsoDatesAndNormalizes() {
+        Account acc = getTestAccount();
+
+        // Uses ISO date format (yyyy-MM-dd) — normalizeDob should convert to MM/dd/yyyy
+        Test.startTest();
+        RI_AthenaQuotingController.saveFenrisAssetsToAccount(acc.Id, null, MOCK_DRIVERS_JSON_ISO_DATES);
+        Test.stopTest();
+
+        List<Driver__c> drivers = [SELECT Id FROM Driver__c WHERE Account__c = :acc.Id];
+        System.assertEquals(2, drivers.size(), 'Should create 2 drivers from ISO date format input');
+    }
+
+    @IsTest
+    static void quotingControllerHandlesNullDobGracefully() {
+        Account acc = getTestAccount();
+
+        // Drivers with no date_of_birth at all
+        String driversNoDob = '[{"first_name":"Alex","last_name":"Jones","gender":"Male","marital_status":"Single"}]';
+
+        Test.startTest();
+        RI_AthenaQuotingController.saveFenrisAssetsToAccount(acc.Id, null, driversNoDob);
+        Test.stopTest();
+
+        List<Driver__c> drivers = [SELECT Id FROM Driver__c WHERE Account__c = :acc.Id];
+        System.assertEquals(1, drivers.size(), 'Should create driver even when date_of_birth is absent');
     }
 }

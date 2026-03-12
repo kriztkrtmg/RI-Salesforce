@@ -17,6 +17,14 @@
 			</div>
 			<div class="divider"></div>
 
+		<!-- Inline status banner -->
+		<template if:true={hasStatus}>
+			<div class={statusBannerClass} role="status">
+				<span class="status-banner-text">{_statusMessage}</span>
+				<button type="button" class="status-banner-close" onclick={handleDismissStatus} aria-label="Dismiss">&#215;</button>
+			</div>
+		</template>
+
 		<div class="body">
 			<!-- Loading -->
 			<template if:true={isLoading}>
@@ -223,15 +231,12 @@
 												</template>
 											</div>
 											<div class="modal-list-item-meta">
-												<template if:true={v.confidence}>
-													<span class="modal-confidence modal-confidence_{v.confidenceClass}">~ {v.confidenceLabel}</span>
-												</template>
-												<template if:true={v.vin}>
-													<span class="modal-meta-text">VIN: {v.vin}</span>
-												</template>
-												<template if:true={v.ownership}>
-													<span class="modal-meta-text">{v.ownership}</span>
-												</template>
+											<template if:true={v.confidence}>
+												<span class={v.confidenceBadgeClass}>~ {v.confidenceLabel}</span>
+											</template>
+											<template if:true={v.metaLine}>
+												<span class="modal-meta-text">{v.metaLine}</span>
+											</template>
 											</div>
 										</div>
 										<template if:false={v.removed}>

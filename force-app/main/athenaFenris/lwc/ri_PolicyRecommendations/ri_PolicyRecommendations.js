@@ -1,7 +1,10 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { publish, MessageContext } from 'lightning/messageService';
+import OPEN_CHANNEL from '@salesforce/messageChannel/OpenChannel__c';
 import getRecommendations from '@salesforce/apex/RI_AthenaRecommendationController.getRecommendations';
+import saveFenrisAssetsToAccount from '@salesforce/apex/RI_AthenaQuotingController.saveFenrisAssetsToAccount';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import POLICY_ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 
@@ -10,6 +13,9 @@ const MODAL_LOADING_DELAY_MS = 1800;
 const CONFIDENCE_THRESHOLDS = { high: 75, medium: 50 };
 
 export default class RiPolicyRecommendations extends NavigationMixin(LightningElement) {
+	@wire(MessageContext)
+	messageContext;
+
 	@api context = '';
 	_accountId;
 	@api
@@ -38,6 +44,11 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	@track modalHomeDetails = {};
 	@track modalRenterDetails = {};
 	@track genericSections = [];
+
+	// Inline status banner (replaces page-level toasts)
+	@track _statusMessage = null;
+	@track _statusVariant = 'success';
+	_statusTimer = null;
 
 	_rawResponseData = null;
 
@@ -174,6 +185,39 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		if (this.context && this.context.toLowerCase() === 'account') return true;
 		if (!this._lastPolicyId && this._lastAccountId) return true;
 		return false;
+	}
+
+	// ─── Inline status banner ───
+
+	get hasStatus() {
+		return this._statusMessage != null;
+	}
+
+	get statusBannerClass() {
+		return 'status-banner status-banner_' + (this._statusVariant || 'success');
+	}
+
+	_showStatus(message, variant = 'success', autoHideMs = 5000) {
+		if (this._statusTimer) {
+			clearTimeout(this._statusTimer);
+		}
+		this._statusMessage = message;
+		this._statusVariant = variant;
+		if (autoHideMs > 0) {
+			// eslint-disable-next-line @lwc/lwc/no-async-operation
+			this._statusTimer = setTimeout(() => {
+				this._statusMessage = null;
+				this._statusTimer = null;
+			}, autoHideMs);
+		}
+	}
+
+	handleDismissStatus() {
+		if (this._statusTimer) {
+			clearTimeout(this._statusTimer);
+			this._statusTimer = null;
+		}
+		this._statusMessage = null;
 	}
 
 	// ─── Card list getter ───
@@ -349,24 +393,44 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 
 	_populateAutoData(rec) {
 		const sd = rec._sd || {};
-		const vehicles = sd.vehicles || [];
-		const drivers = sd.drivers || [];
+		const vehicles = sd.vehicles || rec.vehicles || [];
+		const drivers = sd.drivers || rec.drivers || [];
 
 		this.modalVehicles = vehicles.map((v, i) => {
 			const year = v.year || '';
 			const make = v.make || '';
 			const model = v.model || '';
 			const rawConf = v.confidence != null ? Number(v.confidence) : null;
-			// confidence from Fenris is 0-100 (not 0-1), guard against both formats
 			const conf = rawConf != null ? (rawConf <= 1 ? Math.round(rawConf * 100) : Math.round(rawConf)) : null;
+
+			const vin = v.vin || v.VIN || v.vehicle_identification_number || null;
+
+			let ownership = v.ownership || v.ownership_type || v.ownershipType || v.lease_status || v.leaseStatus || null;
+			if (!ownership && v.lease_indicator === true) {
+				ownership = 'Leased';
+			} else if (!ownership && v.lease_indicator === false) {
+				ownership = 'Owned';
+			}
+
+			const metaParts = [];
+			if (vin) {
+				metaParts.push('VIN: ' + vin);
+			}
+			if (ownership) {
+				metaParts.push(ownership);
+			}
+
+			const confClass = this._confidenceClass(conf);
 			return {
 				id: 'v_' + i,
 				display: `${year} ${make} ${model}`.trim() || 'Vehicle ' + (i + 1),
-				vin: v.vin || null,
-				ownership: v.ownership || v.lease_status || null,
+				vin: vin,
+				ownership: ownership,
+				metaLine: metaParts.length > 0 ? metaParts.join(' \u2022 ') : null,
 				confidence: conf,
 				confidenceLabel: conf != null ? conf + '% confidence' : '',
-				confidenceClass: this._confidenceClass(conf),
+				confidenceClass: confClass,
+				confidenceBadgeClass: 'modal-confidence modal-confidence_' + confClass,
 				removed: false,
 				_raw: v
 			};
@@ -543,34 +607,49 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const rec = this.modalRec;
 		if (!rec || !rec.product) return;
 
+		const product = String(rec.product || '').toLowerCase();
 		const activeVehicles = (this.modalVehicles || []).filter((v) => !v.removed).map((v) => v._raw);
 		const activeDrivers = (this.modalDrivers || []).filter((d) => !d.removed).map((d) => d._raw);
 
-		const quotingPayload = {
-			product: rec.product,
-			accountId: this._lastAccountId,
-			policyId: this._lastPolicyId || null,
-			vehicles: activeVehicles,
-			drivers: activeDrivers,
-			source: 'fenris_recommendation'
-		};
-
-		this.dispatchEvent(
-			new CustomEvent('startquoting', {
-				detail: quotingPayload,
-				bubbles: true,
-				composed: true
-			})
-		);
-
-		this.dispatchEvent(
-			new ShowToastEvent({
-				title: 'Starting Quoting',
-				message: `Launching quoting for ${this.capitalizeProduct(rec.product)} Insurance with ${activeVehicles.length} vehicle(s) and ${activeDrivers.length} driver(s).`,
-				variant: 'success'
-			})
-		);
-
 		this.handleCloseModal();
+
+		if (product === 'auto' && (activeVehicles.length > 0 || activeDrivers.length > 0)) {
+			this._saveFenrisDataThenQuote(product, activeVehicles, activeDrivers);
+		} else {
+			this._publishStartQuoting(product);
+		}
+	}
+
+	async _saveFenrisDataThenQuote(product, vehicles, drivers) {
+		this._showStatus('Saving vehicle and driver data\u2026', 'info', 0);
+		try {
+			await saveFenrisAssetsToAccount({
+				accountId: this._lastAccountId,
+				vehiclesJson: vehicles.length > 0 ? JSON.stringify(vehicles) : null,
+				driversJson: drivers.length > 0 ? JSON.stringify(drivers) : null
+			});
+		} catch (error) {
+			const msg = error.body?.message || error.message || 'Unknown error';
+			this._showStatus('Could not pre-save Fenris data: ' + msg, 'warning', 6000);
+		}
+		this._publishStartQuoting(product);
+	}
+
+	_publishStartQuoting(product) {
+		publish(this.messageContext, OPEN_CHANNEL, {
+			boundary: this._recordId || this._lastPolicyId,
+			key: 'athena_start_quoting',
+			value: {
+				product,
+				accountId: this._lastAccountId,
+				policyId: this._lastPolicyId,
+				source: 'fenris_recommendation'
+			}
+		});
+		this._showStatus(
+			`Opening quoting for ${this.capitalizeProduct(product)} Insurance\u2026`,
+			'success',
+			4000
+		);
 	}
 }

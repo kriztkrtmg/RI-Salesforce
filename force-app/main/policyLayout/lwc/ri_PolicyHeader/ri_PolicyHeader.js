@@ -5,6 +5,8 @@ import { NavigationMixin } from 'lightning/navigation';
 import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { subscribe, unsubscribe, MessageContext } from 'lightning/messageService';
+import OPEN_CHANNEL from '@salesforce/messageChannel/OpenChannel__c';
 import CHANGE_REQUEST_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
 import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
 import POLICY_RECORD_TYPE_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordTypeId';
@@ -142,8 +144,13 @@ const DEFAULT_STATUS_BADGE = { label: '', bgColor: '#F5F7FC', textColor: '#19191
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
+    @wire(MessageContext)
+    messageContext;
+
     @api recordId;
     @api isDashboardView = false;
+
+    _athenaSubscription = null;
 
     // State variables
     policyRecord;
@@ -322,6 +329,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this._boundHandleScroll = this.handleScroll.bind(this);
         document.addEventListener('click', this._boundHandleOutsideClick);
         window.addEventListener('scroll', this._boundHandleScroll, true);
+
+        this._athenaSubscription = subscribe(this.messageContext, OPEN_CHANNEL, (message) => {
+            if (message.key === 'athena_start_quoting' && (!message.boundary || message.boundary === this.recordId)) {
+                this._handleAthenaStartQuoting(message.value);
+            }
+        });
     }
 
     renderedCallback() {
@@ -369,6 +382,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
         if (this._boundHandleScroll) {
             window.removeEventListener('scroll', this._boundHandleScroll, true);
+        }
+        if (this._athenaSubscription) {
+            unsubscribe(this._athenaSubscription);
+            this._athenaSubscription = null;
         }
     }
 
@@ -1477,6 +1494,21 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleStartQuoting() {
         this.isExploreMarketsModalOpen = true;
+    }
+
+    _handleAthenaStartQuoting(payload) {
+        this.isExploreMarketsModalOpen = true;
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => {
+            try {
+                const marketAccess = this.template.querySelector('c-ri-_-policy-pipeline-market-access');
+                if (marketAccess && typeof marketAccess.autoLaunchQuotingTool === 'function') {
+                    marketAccess.autoLaunchQuotingTool();
+                }
+            } catch (err) {
+                /* modal is open — agent can click "Quote on Salesforce" manually */
+            }
+        }, 600);
     }
 
     handleQuoteAssist() {
