@@ -45,10 +45,8 @@ export default class RiOutreachInvite extends LightningElement {
         if (data) {
             this.outreaches = Array.isArray(data) ? data : [];
             if (this.outreaches.length > 0 && this.recordId) {
-                const status = (this.outreaches[0].status || '').toUpperCase();
-                if (status !== 'COMPLETED') {
-                    this.loadProgress();
-                }
+                // Always load progress: when not completed for %, when completed for "opened" activity (createdDate)
+                this.loadProgress();
             }
         } else if (error) {
             console.error('Error fetching outreaches:', error);
