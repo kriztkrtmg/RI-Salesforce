@@ -1,0 +1,100 @@
+<!--
+  @description       : Master LWC for Quick Create Submission
+  @author            : Renegade Engineering
+  @group             : Quick Create Submission
+  @last modified on  : 02-02-2026
+  @last modified by  : Renegade Engineering
+-->
+<template>
+    <!-- Error Banner -->
+    <template if:true={errorMessage}>
+        <div class="error-banner" role="alert">
+            <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error">
+                <span class="slds-assistive-text">error</span>
+                <div class="slds-media">
+                    <div class="slds-media__figure">
+                        <lightning-icon 
+                            icon-name="utility:error" 
+                            alternative-text="Error" 
+                            size="small" 
+                            variant="error">
+                        </lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <h2 class="slds-text-heading_small">{errorTitle}</h2>
+                        <div class="slds-text-body_small">{errorMessage}</div>
+                    </div>
+                    <div class="slds-media__figure slds-media__figure_reverse">
+                        <lightning-button-icon
+                            icon-name="utility:close"
+                            variant="bare-inverse"
+                            alternative-text="Close"
+                            onclick={handleCloseError}
+                            class="slds-m-left_x-small">
+                        </lightning-button-icon>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Loading State -->
+    <template if:true={isInitializing}>
+        <div class="slds-align_absolute-center" style="height: 50vh;">
+            <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+        </div>
+    </template>
+
+    <!-- Content -->
+    <template if:false={isInitializing}>
+        <div class="quick-create-container">
+            <!-- Step 1: Policy & Billing -->
+            <template if:true={isStepPolicyBilling}>
+                <c-ri-_-quick-create-submission-policy-billing
+                    account={account}
+                    policy={policy}
+                    onpolicybillingcomplete={handlePolicyBillingComplete}
+                    onbackclick={handleBackClick}
+                    onshowerror={handleShowError}>
+                </c-ri-_-quick-create-submission-policy-billing>
+            </template>
+
+            <!-- Step 2: Documents -->
+            <template if:true={isStepDocuments}>
+                <c-ri-_-quick-create-submission-documents
+                    account={account}
+                    policy={policy}
+                    has-billing-record={policyHasBilling}
+                    ondocumentscomplete={handleDocumentsComplete}
+                    onbackclick={handleDocumentsBackClick}
+                    onsaveandexit={handleSaveAndExit}
+                    onshowerror={handleShowError}>
+                </c-ri-_-quick-create-submission-documents>
+            </template>
+
+            <!-- Step 3: Confirmation -->
+            <template if:true={isStepConfirmation}>
+                <c-ri-_-quick-create-submission-confirmation
+                    account={account}
+                    policy={policy}
+                    has-billing-record={policyHasBilling}
+                    onconfirmsubmission={handleConfirmSubmission}
+                    onbackclick={handleConfirmationBackClick}
+                    onsaveandexit={handleSaveAndExit}
+                    oneditstep={handleEditStep}
+                    onshowerror={handleShowError}>
+                </c-ri-_-quick-create-submission-confirmation>
+            </template>
+
+            <!-- Step 4: Success -->
+            <template if:true={isStepSuccess}>
+                <c-ri-_-quick-create-submission-success
+                    policy={policy}
+                    is-status-pending={submissionStatusPending}
+                    pending-message={submissionPendingMessage}
+                    onsaveandexit={handleSaveAndExit}>
+                </c-ri-_-quick-create-submission-success>
+            </template>
+        </div>
+    </template>
+</template>

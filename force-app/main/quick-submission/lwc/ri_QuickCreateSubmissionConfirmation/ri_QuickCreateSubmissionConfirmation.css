@@ -1,0 +1,313 @@
+/* ──────────────────────────────────────────────────── */
+/* Page Container                                      */
+/* ──────────────────────────────────────────────────── */
+.page-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px 120px 24px;
+    background: transparent;
+    min-height: 100vh;
+    position: relative;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Main Card                                           */
+/* ──────────────────────────────────────────────────── */
+.confirmation-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 12px;
+    box-shadow: 0 0 1.49px rgba(0, 0, 0, 0.09),
+                0 1.4px 1.5px rgba(0, 0, 0, 0.09),
+                0 -1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.page-title {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 30px;
+    color: #000000;
+    margin: 0 0 24px 0;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Summary Sections                                    */
+/* ──────────────────────────────────────────────────── */
+.summary-section {
+    padding: 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.section-border {
+    border-bottom: 1px solid #E6E9F0;
+}
+
+.section-header-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-title {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 24px;
+    color: #000000;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.edit-icon {
+    --slds-c-icon-color-foreground-default: #5A5F70;
+    cursor: pointer;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Summary Fields Grid                                 */
+/* ──────────────────────────────────────────────────── */
+.summary-fields {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.summary-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 160px;
+    flex-shrink: 0;
+}
+
+.field-label {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+}
+
+.field-value {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: normal;
+    color: #191919;
+}
+
+.field-value-link {
+    text-decoration: underline;
+}
+
+.empty-message {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 13px;
+    color: #5A5F70;
+    margin: 0;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Consent Card                                        */
+/* ──────────────────────────────────────────────────── */
+.consent-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 12px;
+    box-shadow: 0 0 1.49px rgba(0, 0, 0, 0.09),
+                0 1.4px 1.5px rgba(0, 0, 0, 0.09),
+                0 -1px 1px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.consent-title {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 30px;
+    color: #000000;
+    margin: 0;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Consent Conditions                                  */
+/* ──────────────────────────────────────────────────── */
+.consent-conditions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.consent-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.consent-check-icon {
+    --slds-c-icon-color-foreground-default: #58C070;
+    flex-shrink: 0;
+}
+
+.consent-text {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 18px;
+    color: #191919;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Consent Divider & Checkbox                          */
+/* ──────────────────────────────────────────────────── */
+.consent-divider {
+    border-top: 1px solid #E6E9F0;
+}
+
+.consent-checkbox-wrapper {
+    display: flex;
+    align-items: flex-start;
+}
+
+.consent-checkbox {
+    --slds-c-checkbox-color-background-checked: #232A40;
+    --slds-c-checkbox-color-border: #5C5C5C;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Bottom Navigation – Fixed Footer (same as Policy Billing / Documents) */
+/* ──────────────────────────────────────────────────── */
+.bottom-navigation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px 40px;
+    background: #FFFFFF;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+    position: fixed;
+    bottom: 2.4rem;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    border-top: 1px solid #E8EBF0;
+}
+
+.nav-content-wrapper {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Button Styling (light gray secondary, dark primary)   */
+/* ──────────────────────────────────────────────────── */
+.save-exit-button,
+.back-button,
+.confirm-button {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+    border: none;
+}
+
+.save-exit-button {
+    background: #EEF1F7;
+    color: #2E333D;
+}
+
+.save-exit-button:hover:not(:disabled) {
+    background: #E0E4EC;
+}
+
+.back-button {
+    background: #EEF1F7;
+    color: #2E333D;
+}
+
+.back-button:hover:not(:disabled) {
+    background: #E0E4EC;
+}
+
+.confirm-button {
+    background: #2E333D;
+    color: #FFFFFF;
+}
+
+.confirm-button:hover:not(:disabled) {
+    background: #232A40;
+}
+
+.save-exit-button:disabled,
+.back-button:disabled,
+.confirm-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Accessibility                                       */
+/* ──────────────────────────────────────────────────── */
+.save-exit-button:focus,
+.back-button:focus,
+.confirm-button:focus {
+    outline: 2px solid #88BAD9;
+    outline-offset: 2px;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Responsive                                          */
+/* ──────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .summary-fields {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .summary-field {
+        width: 100%;
+    }
+
+    .nav-content-wrapper {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .nav-left,
+    .nav-right {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .save-exit-button,
+    .back-button,
+    .confirm-button {
+        width: 100%;
+    }
+}

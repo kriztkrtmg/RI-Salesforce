@@ -1,0 +1,16 @@
+<template>
+    <div class="documents-container">
+        <c-ri_document-manager
+            record-id={policy.Id}
+            object-api-name="VRNA__Policy__c"
+            is-submitting={isSubmitting}
+            is-in-modal={isInModal}
+            show-back-button
+            show-navigation-footer
+            show-save-and-exit-button
+            continue-button-label="Save and Continue"
+            onbackclick={handleBackClick}
+            oncompletesubmission={handleCompleteSubmission}>
+        </c-ri_document-manager>
+    </div>
+</template>

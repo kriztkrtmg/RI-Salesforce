@@ -1,0 +1,30 @@
+.quick-create-container {
+    padding: 24px 40px;
+    background: #F8F9FA;
+    min-height: 100vh;
+}
+
+/* Error Banner */
+.error-banner {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    margin-bottom: 1rem;
+    animation: slideDown 0.3s ease-out;
+}
+
+.error-banner .slds-notify {
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
