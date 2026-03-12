@@ -4,8 +4,8 @@ import getAccountAndPolicyForSubmission from '@salesforce/apex/RI_QuickSubmissio
 import hasBillingRecord from '@salesforce/apex/RI_QuickSubmissionService.hasBillingRecord';
 
 export default class Ri_QuickCreateSubmission extends LightningElement {
-    accountId = '001Oy00000sQDPYIA4';
-    policyId = 'a0WOy00000An7LxMAJ';
+    @api accountId;
+    @api policyId;
 
     @track currentStepIndex = 0;
     @track account = null;
@@ -128,6 +128,8 @@ export default class Ri_QuickCreateSubmission extends LightningElement {
     handleBackClick() {
         if (this.currentStepIndex > 0) {
             this.currentStepIndex--;
+        } else {
+            this.dispatchEvent(new CustomEvent('back'));
         }
     }
 

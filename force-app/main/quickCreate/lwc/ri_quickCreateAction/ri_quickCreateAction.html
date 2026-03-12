@@ -7,6 +7,15 @@
         ></c-ri_quick-create-proposal>
     </template>
 
+    <!-- Submission View — rendered when Go to Submission is clicked -->
+    <template lwc:elseif={showSubmissionView}>
+        <c-ri_-quick-create-submission
+            account-id={accountId}
+            policy-id={submissionPolicyId}
+            onback={handleSubmissionBack}
+        ></c-ri_-quick-create-submission>
+    </template>
+
     <!-- Action View — default -->
     <template lwc:else>
     <div class="page-header">

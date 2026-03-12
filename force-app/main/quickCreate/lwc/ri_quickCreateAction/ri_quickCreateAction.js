@@ -64,6 +64,9 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     @track showProposalView = false;
     @track proposalPolicyIds = [];
 
+    @track showSubmissionView = false;
+    submissionPolicyId = null;
+
     // ============================================================
     // Wire Service
     // ============================================================
@@ -352,13 +355,21 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     }
 
     /**
-     * Handles Goto Submission button click
+     * Handles Goto Submission button click — passes selected policy ID to ri_QuickCreateSubmission
      */
     handleGotoSubmission() {
         if (this._selectedSubmissionPolicyId) {
-            console.log('Goto Submission for policy:', this._selectedSubmissionPolicyId);
-            // TODO: Navigate to submission flow
+            this.submissionPolicyId = this._selectedSubmissionPolicyId;
+            this.showSubmissionView = true;
         }
+    }
+
+    /**
+     * Handles Back event from ri_QuickCreateSubmission — returns to action view.
+     */
+    handleSubmissionBack() {
+        this.showSubmissionView = false;
+        this._showTitle = false;
     }
 
     /**
