@@ -4,11 +4,8 @@
 .policy-info-modal {
     display: flex;
     flex-direction: column;
+    height: 100%;
     background: var(--qc-bg-primary, #fff);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 -1px 1.7px 0 rgba(0, 0, 0, 0.03), 0 5.7px 5.9px 0 rgba(0, 0, 0, 0.07),
-        0 0 5.9px 0 rgba(0, 0, 0, 0.07);
 }
 
 .policy-info-header {
@@ -33,13 +30,13 @@
 
 .policy-info-tab {
     height: 40px;
-    padding: 0 12px;
+    padding: 0 16px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 400;
     color: #5c5c5c;
     background: transparent;
     border: none;
-    border-bottom: 1px solid #c9c9c9;
+    border-bottom: 3px solid transparent;
     margin-bottom: -1px;
     cursor: pointer;
     font-family: inherit;
@@ -50,15 +47,17 @@
 }
 
 .policy-info-tab--active {
+    font-weight: 700;
     color: #232a40;
     border-bottom: 3px solid #232a40;
 }
 
 .policy-info-body {
+    flex: 1;
+    min-height: 0;
     padding: 16px;
     overflow-x: hidden;
     overflow-y: auto;
-    max-height: 60vh;
 }
 
 .policy-info-form {
@@ -101,11 +100,23 @@
 
 .policy-info-footer {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
     gap: 8px;
-    padding: 16px 12px;
+    padding: 12px 16px;
     border-top: 1px solid #c9c9c9;
     background: #fff;
+}
+
+.policy-info-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.policy-info-error {
+    font-size: 13px;
+    color: #b60554;
+    margin: 0;
 }
 
 .policy-info-btn {

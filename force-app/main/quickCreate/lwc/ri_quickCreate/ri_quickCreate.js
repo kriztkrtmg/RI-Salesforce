@@ -585,7 +585,9 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
 
     handleSaveNewPolicy() {
         this.showPolicyModal = false;
-        this.currentStep = STEP_ACCOUNT_ACTION;
+        if (this.selectedAccountId) {
+            this.checkPoliciesForAccount(this.selectedAccountId);
+        }
     }
 
     handleSaveWonPolicy() {

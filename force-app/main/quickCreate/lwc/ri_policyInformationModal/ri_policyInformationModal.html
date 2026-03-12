@@ -39,7 +39,7 @@
                         <lightning-combobox
                             name="policyCoverageType"
                             value={newPolicy.policyCoverageType}
-                            placeholder="Placeholder text..."
+                            placeholder="Select..."
                             options={policyTypeOptions}
                             onchange={handleNewPolicyFieldChange}
                             variant="label-hidden"
@@ -47,25 +47,7 @@
                         ></lightning-combobox>
                     </div>
                     <div class="policy-info-field">
-                        <label class="policy-info-label">
-                            <span class="policy-info-required">*</span>
-                            LOB's Parent Policy
-                        </label>
-                        <lightning-combobox
-                            name="lobParentPolicy"
-                            value={newPolicy.lobParentPolicy}
-                            placeholder="Placeholder text..."
-                            options={parentPolicyOptions}
-                            onchange={handleNewPolicyFieldChange}
-                            variant="label-hidden"
-                            class="policy-info-input"
-                        ></lightning-combobox>
-                    </div>
-                    <div class="policy-info-field">
-                        <label class="policy-info-label">
-                            <span class="policy-info-required">*</span>
-                            Effective Date
-                        </label>
+                        <label class="policy-info-label">Effective Date</label>
                         <lightning-input
                             type="date"
                             name="effectiveDate"
@@ -84,7 +66,7 @@
                             type="text"
                             name="targetPremium"
                             value={newPolicy.targetPremium}
-                            placeholder="Placeholder text..."
+                            placeholder="0.00"
                             onchange={handleNewPolicyFieldChange}
                             variant="label-hidden"
                             class="policy-info-input"
@@ -105,30 +87,13 @@
                             <lightning-combobox
                                 name="policyCoverageType"
                                 value={wonPolicy.policyCoverageType}
-                                placeholder="Placeholder text..."
+                                placeholder="Select..."
                                 options={policyTypeOptions}
                                 onchange={handleWonPolicyFieldChange}
                                 variant="label-hidden"
                                 class="policy-info-input"
                             ></lightning-combobox>
                         </div>
-                        <div class="policy-info-field">
-                            <label class="policy-info-label">
-                                <span class="policy-info-required">*</span>
-                                LOB's Parent Policy
-                            </label>
-                            <lightning-combobox
-                                name="lobParentPolicy"
-                                value={wonPolicy.lobParentPolicy}
-                                placeholder="Placeholder text..."
-                                options={parentPolicyOptions}
-                                onchange={handleWonPolicyFieldChange}
-                                variant="label-hidden"
-                                class="policy-info-input"
-                            ></lightning-combobox>
-                        </div>
-                    </div>
-                    <div class="policy-info-form policy-info-form--two-col">
                         <div class="policy-info-field">
                             <label class="policy-info-label">
                                 <span class="policy-info-required">*</span>
@@ -143,6 +108,8 @@
                                 class="policy-info-input"
                             ></lightning-input>
                         </div>
+                    </div>
+                    <div class="policy-info-form policy-info-form--two-col">
                         <div class="policy-info-field">
                             <label class="policy-info-label">
                                 <span class="policy-info-required">*</span>
@@ -157,8 +124,6 @@
                                 class="policy-info-input"
                             ></lightning-input>
                         </div>
-                    </div>
-                    <div class="policy-info-form policy-info-form--two-col">
                         <div class="policy-info-field">
                             <label class="policy-info-label">
                                 <span class="policy-info-required">*</span>
@@ -174,6 +139,8 @@
                                 class="policy-info-input"
                             ></lightning-input>
                         </div>
+                    </div>
+                    <div class="policy-info-form policy-info-form--two-col">
                         <div class="policy-info-field">
                             <label class="policy-info-label">
                                 <span class="policy-info-required">*</span>
@@ -183,14 +150,12 @@
                                 type="text"
                                 name="premiumAmount"
                                 value={wonPolicy.premiumAmount}
-                                placeholder="Placeholder text..."
+                                placeholder="0.00"
                                 onchange={handleWonPolicyFieldChange}
                                 variant="label-hidden"
                                 class="policy-info-input"
                             ></lightning-input>
                         </div>
-                    </div>
-                    <div class="policy-info-form policy-info-form--two-col">
                         <div class="policy-info-field">
                             <label class="policy-info-label">
                                 <span class="policy-info-required">*</span>
@@ -206,6 +171,8 @@
                                 class="policy-info-input"
                             ></lightning-input>
                         </div>
+                    </div>
+                    <div class="policy-info-form policy-info-form--two-col">
                         <div class="policy-info-field">
                             <label class="policy-info-label">
                                 <span class="policy-info-required">*</span>
@@ -226,12 +193,23 @@
         </div>
 
         <footer class="policy-info-footer">
-            <button type="button" class="policy-info-btn policy-info-btn--neutral" onclick={handleCancel}>
-                Cancel
-            </button>
-            <button type="button" class="policy-info-btn policy-info-btn--brand" onclick={handleSaveInformation}>
-                Save Information
-            </button>
+            <template lwc:if={errorMessage}>
+                <p class="policy-info-error">{errorMessage}</p>
+            </template>
+            <div class="policy-info-footer-actions">
+                <button type="button" class="policy-info-btn policy-info-btn--neutral" onclick={handleCancel}>
+                    Cancel
+                </button>
+                <button
+                    type="button"
+                    class="policy-info-btn policy-info-btn--brand"
+                    onclick={handleSaveInformation}
+                    disabled={isSaveDisabled}
+                >
+                    <template lwc:if={isLoading}>Saving...</template>
+                    <template lwc:else>Save Information</template>
+                </button>
+            </div>
         </footer>
     </div>
 </template>

@@ -379,6 +379,55 @@ public with sharing class RI_QuickCreateController {
     }
 
     /**
+     * @description Creates a new Policy record with Pre-Qualification status for the given account.
+     * @param accountId  The Account to link the policy to
+     * @param policyType VRNA__Policy_Type__c picklist value (required)
+     * @param effectiveDate ISO date string for VRNA__Effective_Date__c (optional)
+     * @param targetPremium Decimal value for VRNA__Target_Premium__c (required)
+     * @return Id of the newly created policy
+     */
+    @AuraEnabled
+    public static String createPolicy(
+        String accountId,
+        String policyType,
+        String effectiveDate,
+        Decimal targetPremium
+    ) {
+        if (String.isBlank(accountId)) {
+            RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
+        }
+        if (String.isBlank(policyType)) {
+            RI_ExceptionUtils.throwAuraHandledException('Policy Coverage Type is required');
+        }
+        if (targetPremium == null) {
+            RI_ExceptionUtils.throwAuraHandledException('Target Premium is required');
+        }
+
+        try {
+            Id recordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+                .get('Prospective_PL')
+                .getRecordTypeId();
+
+            VRNA__Policy__c policy = new VRNA__Policy__c();
+            policy.VRNA__Account__c = accountId;
+            policy.VRNA__Policy_Type__c = policyType;
+            policy.VRNA__Status__c = 'Pre-Qualification';
+            policy.VRNA__Target_Premium__c = targetPremium;
+            policy.RecordTypeId = recordTypeId;
+
+            if (String.isNotBlank(effectiveDate)) {
+                policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
+            }
+
+            insert as user policy;
+            return policy.Id;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error creating policy: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
      * @description Checks for duplicate accounts using the same fuzzy matching logic
      *              as Quick Submission. Delegates to RI_QuickSubmissionDuplicateAccountHelper.
      * @param firstName First name (Personal accounts)

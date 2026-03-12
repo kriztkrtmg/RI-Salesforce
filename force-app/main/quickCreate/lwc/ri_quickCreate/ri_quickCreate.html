@@ -557,10 +557,11 @@
         <!-- Policy Information modal (Add new LOB) -->
         <c-popup-modal
             is-open={showPolicyModal}
-            size="large"
+            size="medium"
             onclosemodal={handleClosePolicyModal}
         >
             <c-ri_policy-information-modal
+                account-id={selectedAccountId}
                 oncancel={handleClosePolicyModal}
                 onsavenewpolicy={handleSaveNewPolicy}
                 onsavewonpolicy={handleSaveWonPolicy}
