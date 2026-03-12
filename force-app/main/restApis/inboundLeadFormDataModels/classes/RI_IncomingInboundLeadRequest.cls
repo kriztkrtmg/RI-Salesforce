@@ -86,10 +86,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
         account.Type = 'Suspect';
 
         Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
-        User agentUser = mapAccountOwner(account, inboundLeadForm);
+        User agentUser = mapAccountOwner(account, inboundLeadForm, true);
 
         if (null != contact) {
-            mapAccount(account, agentUser, true); // new account: set address from intake form
+            mapAccount(account, agentUser, true, true); // new account: set address from intake form
         }
 
         if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
@@ -178,10 +178,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
         */
 
         Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
-        User agentUser = mapAccountOwner(account, inboundLeadForm);
+        // When leadId is a policy (intake form sent for existing policy), do not reassign account/policy
+        // to the form sender—preserve existing Primary Producer, Agency, and Branch.
+        Boolean isExistingPolicyFlow = (objectName == 'VRNA__Policy__c');
+        User agentUser = mapAccountOwner(account, inboundLeadForm, !isExistingPolicyFlow);
 
         if (null != contact) {
-            mapAccount(account, agentUser, false); // existing account: do not update address, only risk address on policy
+            mapAccount(account, agentUser, false, !isExistingPolicyFlow); // existing account: do not update address, only risk address on policy
         }
 
         if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
@@ -214,7 +217,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
         return account;
     }
 
-    private void mapAccount(Account account, User agentUser, Boolean setAddressFromForm) {
+    private void mapAccount(
+        Account account,
+        User agentUser,
+        Boolean setAddressFromForm,
+        Boolean setAgencyBranchFromAgent
+    ) {
         account.VRNA__Gender__c = contact.gender;
         account.VRNA__Email__c = contact.email;
         account.VRNA__Cell_Phone__c = contact.phoneNumber;
@@ -243,15 +251,18 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.Summary_Download_Link__c = leadDetailsLink;
         }
 
-        if (!String.isBlank(agentUser.VRNA__Agency__c)) {
-            account.Agency__c = agentUser.VRNA__Agency__c;
-        } else {
-            account.Agency__c = 'Renegade Insurance LLC';
-        }
-        if (!String.isBlank(agentUser.VRNA__Branch__c)) {
-            account.Branch__c = agentUser.VRNA__Branch__c;
-        } else {
-            account.Branch__c = 'Platform';
+        // When intake form is submitted for an existing policy, do not overwrite Agency/Branch from form sender.
+        if (setAgencyBranchFromAgent && agentUser != null) {
+            if (!String.isBlank(agentUser.VRNA__Agency__c)) {
+                account.Agency__c = agentUser.VRNA__Agency__c;
+            } else {
+                account.Agency__c = 'Renegade Insurance LLC';
+            }
+            if (!String.isBlank(agentUser.VRNA__Branch__c)) {
+                account.Branch__c = agentUser.VRNA__Branch__c;
+            } else {
+                account.Branch__c = 'Platform';
+            }
         }
     }
 
@@ -277,7 +288,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
     }
 
     @TestVisible
-    private User mapAccountOwner(Account account, Inbound_Lead_Form__c inboundLeadForm) {
+    private User mapAccountOwner(Account account, Inbound_Lead_Form__c inboundLeadForm, Boolean assignOwnerToAgent) {
         User agentUser;
 
         if (inboundLeadForm != null && inboundLeadForm.Is_Marketing__c && !String.isBlank(contact.address.stateCode)) {
@@ -294,7 +305,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         } else if (String.isNotBlank(agentEmail)) {
             agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
         }
-        if (agentUser != null) {
+        if (agentUser != null && assignOwnerToAgent) {
             account.OwnerId = agentUser.Id;
         }
         return agentUser;
@@ -671,16 +682,20 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 policy.VRNA__Expiration_Date__c = Date.today().addDays(365);
             }
 
-            if (!String.isBlank(account.Agency__c)) {
-                policy.VRNA__Agency__c = account.Agency__c;
-            } else {
-                policy.VRNA__Agency__c = 'Renegade Insurance LLC';
-            }
+            // When updating an existing policy (intake form submitted for existing policy), preserve
+            // Primary Producer, Agency, and Branch—do not overwrite with the form sender.
+            if (!isUpdate) {
+                if (!String.isBlank(account.Agency__c)) {
+                    policy.VRNA__Agency__c = account.Agency__c;
+                } else {
+                    policy.VRNA__Agency__c = 'Renegade Insurance LLC';
+                }
 
-            if (!String.isBlank(account.Agency__c)) {
-                policy.VRNA__Branch__c = account.Branch__c;
-            } else {
-                policy.VRNA__Branch__c = 'Platform';
+                if (!String.isBlank(account.Agency__c)) {
+                    policy.VRNA__Branch__c = account.Branch__c;
+                } else {
+                    policy.VRNA__Branch__c = 'Platform';
+                }
             }
 
             if (this.populateAssignedToForLeadBank != null && this.populateAssignedToForLeadBank) {
@@ -711,11 +726,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
             }
             policy.VRNA__Department__c = POLICY_INSURANCE_TYPE_TO_DEPARTMENT.get(insuranceType);
             policy.VRNA__Status__c = 'Pre-Qualification';
-            policy.VRNA__Primary_Producer__c = account.OwnerId;
-            policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
-            policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
+            if (!isUpdate) {
+                policy.VRNA__Primary_Producer__c = account.OwnerId;
+                policy.OwnerId = account.OwnerId;
+                policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
+                policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
+            }
             policy.VRNA__Account__c = account.Id;
-            policy.OwnerId = account.OwnerId;
             policy.Is_Lead_Bank__c = this.forLeadBankIdentifier != null ? this.forLeadBankIdentifier : false;
             if (String.isNotBlank(opportunityDetail.factTransactionId)) {
                 policy.Inbound_Lead_Opportunity_Id__c = opportunityDetail.factTransactionId;
