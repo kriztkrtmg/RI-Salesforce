@@ -146,10 +146,11 @@ public class RI_OutreachFormService_TEST {
             RI_OutreachFormService.updateOutreachStatus('COMPLETED', outreach.Id);
         }
 
-        Test.stopTest();
-
+        // Assert before Test.stopTest() to verify the synchronous update succeeded,
+        // before the async RI_OutreachPostQueueable (enqueued on insert) overwrites the status.
         Outreach__c outreachToTest = [SELECT Id, Status__c FROM Outreach__c WHERE Id = :outreach.Id];
         System.assertEquals('COMPLETED', outreachToTest.Status__c, 'Outreach not completed');
+        Test.stopTest();
     }
 
     @isTest
