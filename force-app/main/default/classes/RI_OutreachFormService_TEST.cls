@@ -142,10 +142,10 @@ public class RI_OutreachFormService_TEST {
             RI_OutreachFormService.updateOutreachStatus('COMPLETED', outreach.Id);
         }
 
-        Outreach__c outreachToTest = [SELECT Id, Status__c FROM Outreach__c WHERE Id = :outreach.Id];
-
-        System.assertEquals('COMPLETED', outreachToTest.Status__c, 'Outreach not completed');
         Test.stopTest();
+
+        Outreach__c outreachToTest = [SELECT Id, Status__c FROM Outreach__c WHERE Id = :outreach.Id];
+        System.assertEquals('COMPLETED', outreachToTest.Status__c, 'Outreach not completed');
     }
 
     @isTest
