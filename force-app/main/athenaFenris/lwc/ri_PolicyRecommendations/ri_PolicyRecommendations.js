@@ -45,6 +45,9 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	@track isModalOpen = false;
 	@track isModalLoading = false;
 	@track _modalRecId = null;
+	/** When set, modal shows this message (and spinner) instead of content during Start Quoting flow */
+	@track modalSubmitStatus = null;
+	@track modalSubmitVariant = 'info';
 	@track modalVehicles = [];
 	@track modalDrivers = [];
 	@track modalHomeDetails = {};
@@ -317,6 +320,10 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		return !!(r.vehicle_count || r.has_teen_driver || r.net_worth);
 	}
 
+	get isModalStartQuotingDisabled() {
+		return this.isModalLoading || !!this.modalSubmitStatus;
+	}
+
 	get hasHomeDetails() {
 		const h = this.modalHomeDetails || {};
 		return Object.values(h).some((v) => v != null && v !== '');
@@ -369,11 +376,17 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	handleCloseModal() {
 		this.isModalOpen = false;
 		this._modalRecId = null;
+		this.modalSubmitStatus = null;
 		this.modalVehicles = [];
 		this.modalDrivers = [];
 		this.modalHomeDetails = {};
 		this.modalRenterDetails = {};
 		this.genericSections = [];
+	}
+
+	_setModalStatus(message, variant = 'info') {
+		this.modalSubmitStatus = message;
+		this.modalSubmitVariant = variant;
 	}
 
 	_populateModalData(recId) {
@@ -617,19 +630,18 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const activeVehicles = (this.modalVehicles || []).filter((v) => !v.removed).map((v) => v._raw);
 		const activeDrivers = (this.modalDrivers || []).filter((d) => !d.removed).map((d) => d._raw);
 
-		this.handleCloseModal();
 		this._createPolicyThenQuote(product, activeVehicles, activeDrivers);
 	}
 
 	async _createPolicyThenQuote(product, vehicles, drivers) {
 		const accountId = this._lastAccountId;
 		if (!accountId) {
-			this._showStatus('Account is required to start quoting.', 'warning', 5000);
+			this._setModalStatus('Account is required to start quoting.', 'warning');
 			return;
 		}
 		const policyType = PRODUCT_TO_POLICY_TYPE[product];
 		if (!policyType) {
-			this._showStatus(`Unknown product "${product}" for policy creation.`, 'warning', 5000);
+			this._setModalStatus(`Unknown product "${product}" for policy creation.`, 'warning');
 			return;
 		}
 		const effectiveDate = new Date().toISOString().slice(0, 10);
@@ -639,21 +651,21 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 			VRNA__Effective_Date__c: effectiveDate,
 			Creation_Source__c: 'Cross-sell'
 		};
-		this._showStatus('Creating policy\u2026', 'info', 0);
+		this._setModalStatus('Creating policy\u2026', 'info');
 		let newPolicyId;
 		try {
 			newPolicyId = await createAccountOrPolicy({ accountData });
 		} catch (error) {
 			const msg = error.body?.message || error.message || 'Unknown error';
-			this._showStatus('Could not create policy: ' + msg, 'warning', 6000);
+			this._setModalStatus('Could not create policy: ' + msg, 'warning');
 			return;
 		}
 		if (!newPolicyId) {
-			this._showStatus('Policy creation did not return an ID.', 'warning', 5000);
+			this._setModalStatus('Policy creation did not return an ID.', 'warning');
 			return;
 		}
 		if (product === 'auto' && (vehicles.length > 0 || drivers.length > 0)) {
-			this._showStatus('Saving vehicle and driver data\u2026', 'info', 0);
+			this._setModalStatus('Saving vehicle and driver data\u2026', 'info');
 			try {
 				await saveFenrisAssetsToAccount({
 					accountId,
@@ -662,10 +674,14 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 				});
 			} catch (error) {
 				const msg = error.body?.message || error.message || 'Unknown error';
-				this._showStatus('Could not pre-save Fenris data: ' + msg, 'warning', 6000);
+				this._setModalStatus('Could not pre-save Fenris data: ' + msg, 'warning');
+				return;
 			}
 		}
-		this._showStatus(`Opening quoting for ${this.capitalizeProduct(product)} Insurance\u2026`, 'success', 3000);
+		this._setModalStatus(
+			`Opening quoting for ${this.capitalizeProduct(product)} Insurance\u2026`,
+			'success'
+		);
 		this[NavigationMixin.Navigate]({
 			type: 'standard__recordPage',
 			attributes: {

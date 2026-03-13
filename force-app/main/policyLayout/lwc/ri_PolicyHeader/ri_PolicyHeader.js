@@ -1,7 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue, updateRecord, deleteRecord } from 'lightning/uiRecordApi';
 import { refreshApex } from '@salesforce/apex';
-import { NavigationMixin } from 'lightning/navigation';
+import { CurrentPageReference, NavigationMixin } from 'lightning/navigation';
 import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -323,6 +323,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
     }
 
+    @wire(CurrentPageReference)
+    wiredPageRef({ data }) {
+        this._pageRef = data;
+        this._maybeOpenQuotingFromState();
+    }
+
     // ==================== LIFECYCLE HOOKS ====================
     connectedCallback() {
         this._boundHandleOutsideClick = this.handleOutsideClick.bind(this);
@@ -343,6 +349,18 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             this._previousRecordId = this.recordId;
             this._hasRefreshed = false;
         }
+        this._maybeOpenQuotingFromState();
+    }
+
+    _maybeOpenQuotingFromState() {
+        if (!this._pageRef || !this.recordId || this._openQuotingFromStateDone) return;
+        const state = this._pageRef.state || {};
+        const openQuoting = state.openQuoting === '1' || state.openQuoting === true;
+        if (!openQuoting) return;
+        this._openQuotingFromStateDone = true;
+        // Defer so Explore Markets modal and market access are rendered
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => this._handleAthenaStartQuoting({}), 800);
     }
 
     async refreshData() {

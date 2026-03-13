@@ -502,6 +502,24 @@
 	color: #6b7280;
 }
 
+.modal-submit-state .modal-loading-center {
+	gap: 16px;
+}
+
+.modal-submit-message {
+	font-size: 15px;
+	font-weight: 500;
+	color: #374151;
+}
+
+.modal-submit-message_success {
+	color: #059669;
+}
+
+.modal-submit-message_warning {
+	color: #b45309;
+}
+
 .modal-loading-placeholders {
 	display: flex;
 	justify-content: center;

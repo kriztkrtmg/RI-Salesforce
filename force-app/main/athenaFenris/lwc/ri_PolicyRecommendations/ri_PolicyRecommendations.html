@@ -149,26 +149,42 @@
 				</button>
 			</div>
 			<div class="modal-body">
-				<!-- Loading state -->
-				<template if:true={isModalLoading}>
-					<div class="modal-loading">
+				<!-- Start Quoting submitting state (spinner + status inside modal) -->
+				<template if:true={modalSubmitStatus}>
+					<div class="modal-loading modal-submit-state">
 						<h3 class="modal-product-title">{modalRec.productDisplayName} Insurance</h3>
 						<div class="modal-loading-center">
 							<div class="modal-loading-spinner" role="status" aria-label="Loading"></div>
 							<div class="modal-loading-items">
-								<span class="modal-loading-text">Fetching Information from Fenris Lookup...</span>
-								<span class="modal-loading-text">Populating related information...</span>
+								<span class="modal-loading-text modal-submit-message modal-submit-message_{modalSubmitVariant}">{modalSubmitStatus}</span>
 							</div>
-						</div>
-						<div class="modal-loading-placeholders">
-							<div class="placeholder-block"></div>
-							<div class="placeholder-block"></div>
 						</div>
 					</div>
 				</template>
 
-				<!-- Loaded state -->
+				<!-- Loading state (initial modal data fetch) -->
+				<template if:true={isModalLoading}>
+					<template if:false={modalSubmitStatus}>
+						<div class="modal-loading">
+							<h3 class="modal-product-title">{modalRec.productDisplayName} Insurance</h3>
+							<div class="modal-loading-center">
+								<div class="modal-loading-spinner" role="status" aria-label="Loading"></div>
+								<div class="modal-loading-items">
+									<span class="modal-loading-text">Fetching Information from Fenris Lookup...</span>
+									<span class="modal-loading-text">Populating related information...</span>
+								</div>
+							</div>
+							<div class="modal-loading-placeholders">
+								<div class="placeholder-block"></div>
+								<div class="placeholder-block"></div>
+							</div>
+						</div>
+					</template>
+				</template>
+
+				<!-- Loaded state (no submitting, not loading) -->
 				<template if:false={isModalLoading}>
+				<template if:false={modalSubmitStatus}>
 					<!-- Product title + priority + tags -->
 					<div class="modal-product-header">
 						<h3 class="modal-product-title">{modalRec.productDisplayName} Insurance</h3>
@@ -438,13 +454,14 @@
 						</template>
 					</template>
 				</template>
+				</template>
 			</div>
 
 			<!-- Modal footer -->
 			<div class="modal-footer">
 				<button type="button" class="modal-cancel-btn" onclick={handleCloseModal}>Cancel</button>
 				<template if:false={isAccountContext}>
-					<button type="button" class="modal-start-quoting-btn" onclick={handleStartQuoting} disabled={isModalLoading}>Start Quoting</button>
+					<button type="button" class="modal-start-quoting-btn" onclick={handleStartQuoting} disabled={isModalStartQuotingDisabled}>Start Quoting</button>
 				</template>
 			</div>
 		</div>

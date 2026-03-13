@@ -176,7 +176,13 @@ public with sharing class RI_QuickProposal {
                     accountId
                 );
             }
-            policy.VRNA__Status__c = 'Pre-Qualification';
+            String creationSource = accountData.containsKey('Creation_Source__c')
+                ? (String) accountData.get('Creation_Source__c')
+                : null;
+            policy.VRNA__Status__c = isNotNullOrEmpty(creationSource) &&
+                'Cross-sell'.equalsIgnoreCase(creationSource.trim())
+                ? 'Quoting'
+                : 'Pre-Qualification';
             if (
                 accountData.containsKey('VRNA__Effective_Date__c') &&
                 isNotNullOrEmpty((String) accountData.get('VRNA__Effective_Date__c'))
