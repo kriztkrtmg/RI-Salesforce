@@ -1,7 +1,9 @@
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getCustomerPortalInviteInfo from '@salesforce/apex/RI_CustomerPortalInviteController.getCustomerPortalInviteInfo';
+import ensurePortalLink from '@salesforce/apex/RI_CustomerPortalInviteController.ensurePortalLink';
 import getContactsOnAccount from '@salesforce/apex/RI_LinkedContactsController.getContactsOnAccount';
 
 // Policy fields
@@ -23,6 +25,7 @@ export default class RiCustomerPortalInvite extends LightningElement {
     wiredAccountResult;
     contacts = [];
     showModal = false;
+    _portalLinkEnsureRequested = false;
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredPolicy({ error, data }) {
@@ -39,6 +42,21 @@ export default class RiCustomerPortalInvite extends LightningElement {
         const { error, data } = result;
         if (data) {
             this.accountRecord = data;
+            const link = getFieldValue(data, INSURED_APP_LINK_FIELD);
+            const noLinkYet = !link || String(link).trim() === '';
+            if (
+                !this._portalLinkEnsureRequested &&
+                this.accountId &&
+                noLinkYet
+            ) {
+                this._portalLinkEnsureRequested = true;
+                ensurePortalLink({ accountId: this.accountId })
+                    .then(() => refreshApex(this.wiredAccountResult))
+                    .catch((e) => {
+                        this._portalLinkEnsureRequested = false;
+                        console.error('Error ensuring portal link:', e);
+                    });
+            }
         } else if (error) {
             console.error('Error fetching account:', error);
         }
