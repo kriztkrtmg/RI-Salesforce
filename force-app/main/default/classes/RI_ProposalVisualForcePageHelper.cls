@@ -282,7 +282,10 @@ public class RI_ProposalVisualForcePageHelper {
      * @return Contact The contact
      */
     private Contact fetchContact(String contactId) {
-        return contactId != null ? [SELECT Id, Name, Phone FROM Contact WHERE Id = :contactId LIMIT 1] : null;
+        if (contactId == null)
+            return null;
+        List<Contact> contacts = [SELECT Id, Name, Phone FROM Contact WHERE Id = :contactId LIMIT 1];
+        return contacts.isEmpty() ? null : contacts[0];
     }
 
     /**
@@ -291,23 +294,24 @@ public class RI_ProposalVisualForcePageHelper {
      * @return VRNA__Policy__c The policy
      */
     private VRNA__Policy__c fetchPolicy(String policyId) {
-        return policyId != null
-            ? [
-                  SELECT
-                      Id,
-                      Name,
-                      VRNA__Primary_Producer__c,
-                      VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c,
-                      VRNA__Account_Manager__c,
-                      VRNA__Account_Manager__r.SF_18_Digit_User_ID__c,
-                      VRNA__Policy_Type__c,
-                      VRNA__Department__c,
-                      Agency_Phones__c
-                  FROM VRNA__Policy__c
-                  WHERE Id = :policyId
-                  LIMIT 1
-              ]
-            : null;
+        if (policyId == null)
+            return null;
+        List<VRNA__Policy__c> policies = [
+            SELECT
+                Id,
+                Name,
+                VRNA__Primary_Producer__c,
+                VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c,
+                VRNA__Account_Manager__c,
+                VRNA__Account_Manager__r.SF_18_Digit_User_ID__c,
+                VRNA__Policy_Type__c,
+                VRNA__Department__c,
+                Agency_Phones__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policyId
+            LIMIT 1
+        ];
+        return policies.isEmpty() ? null : policies[0];
     }
 
     /**
@@ -322,28 +326,29 @@ public class RI_ProposalVisualForcePageHelper {
             policy.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c != null
             ? policy.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c
             : policy.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c;
-        return sfUserId != null
-            ? [
-                  SELECT
-                      Id,
-                      Name,
-                      VRNA__First_Name__c,
-                      VRNA__Last_Name__c,
-                      VRNA__Email__c,
-                      Phone,
-                      VRNA__Cell_Phone__c,
-                      LinkedIn_Profile_URL__c,
-                      Experience__c,
-                      Approach__c,
-                      Certifications__c,
-                      Community_Involvement__c,
-                      Expertise__c,
-                      Agent_Bio__c
-                  FROM Account
-                  WHERE VRNA__Producers_User_Record__c = :sfUserId
-                  LIMIT 1
-              ]
-            : null;
+        if (sfUserId == null)
+            return null;
+        List<Account> accounts = [
+            SELECT
+                Id,
+                Name,
+                VRNA__First_Name__c,
+                VRNA__Last_Name__c,
+                VRNA__Email__c,
+                Phone,
+                VRNA__Cell_Phone__c,
+                LinkedIn_Profile_URL__c,
+                Experience__c,
+                Approach__c,
+                Certifications__c,
+                Community_Involvement__c,
+                Expertise__c,
+                Agent_Bio__c
+            FROM Account
+            WHERE VRNA__Producers_User_Record__c = :sfUserId
+            LIMIT 1
+        ];
+        return accounts.isEmpty() ? null : accounts[0];
     }
 
     /**
