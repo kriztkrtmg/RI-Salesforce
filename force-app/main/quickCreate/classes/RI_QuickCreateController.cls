@@ -397,7 +397,8 @@ public with sharing class RI_QuickCreateController {
         Decimal targetPremium,
         String primaryProducerId,
         String accountManagerId,
-        Boolean house
+        Boolean house,
+        Boolean isCommercial
     ) {
         if (String.isBlank(accountId)) {
             RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
@@ -410,9 +411,8 @@ public with sharing class RI_QuickCreateController {
         }
 
         try {
-            Id recordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
-                .get('Prospective_PL')
-                .getRecordTypeId();
+            String rtDevName = (isCommercial == true) ? 'Prospective_P_C' : 'Prospective_PL';
+            Id recordTypeId = UTILS_RecordTypeCache.getRecordTypeId('VRNA__Policy__c', rtDevName);
 
             VRNA__Policy__c policy = new VRNA__Policy__c();
             policy.VRNA__Account__c = accountId;
@@ -467,7 +467,8 @@ public with sharing class RI_QuickCreateController {
         String policyBoundDate,
         String primaryProducerId,
         String accountManagerId,
-        Boolean house
+        Boolean house,
+        Boolean isCommercial
     ) {
         if (String.isBlank(accountId)) {
             RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
@@ -477,9 +478,8 @@ public with sharing class RI_QuickCreateController {
         }
 
         try {
-            Id recordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
-                .get('Prospective_PL')
-                .getRecordTypeId();
+            String rtDevName = (isCommercial == true) ? 'Prospective_P_C' : 'Prospective_PL';
+            Id recordTypeId = UTILS_RecordTypeCache.getRecordTypeId('VRNA__Policy__c', rtDevName);
 
             VRNA__Policy__c policy = new VRNA__Policy__c();
             policy.VRNA__Account__c = accountId;
@@ -558,6 +558,59 @@ public with sharing class RI_QuickCreateController {
             RI_ExceptionUtils.throwAuraHandledException('Error checking for duplicates: ' + e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * @description Retrieves the Primary Producer and Account Manager for prefill.
+     *              Primary Producer = logged-in User Id (if user is a producer).
+     *              Account Manager  = VRNA__Account_Manager__c for Personal accounts,
+     *                                 CL_Account_Manager__c for Commercial accounts,
+     *                                 from the logged-in user's Employee Account record.
+     *              Mirrors the logic in Veruna_Personal_Track flow.
+     * @param isCommercial True for commercial (Business) accounts, false for personal
+     * @return Map with keys 'primaryProducerId' and 'accountManagerId'
+     */
+    @AuraEnabled(cacheable=true)
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static Map<String, String> getLoggedInUserEmployeeInfo(Boolean isCommercial) {
+        Map<String, String> result = new Map<String, String>();
+        try {
+            Id currentUserId = UserInfo.getUserId();
+
+            // Primary Producer = current user if they are flagged as a producer
+            User currentUser = [
+                SELECT Id, VRNA__Producer__c
+                FROM User
+                WHERE Id = :currentUserId
+                LIMIT 1
+            ];
+            if (currentUser.VRNA__Producer__c == true) {
+                result.put('primaryProducerId', String.valueOf(currentUserId));
+            }
+
+            // Account Manager field differs by line of business
+            List<Account> employeeAccounts = [
+                SELECT Id, VRNA__Account_Manager__c, CL_Account_Manager__c
+                FROM Account
+                WHERE
+                    VRNA__Producers_User_Record__c = :currentUserId
+                    AND VRNA__Account_Manager__c != NULL
+                ORDER BY CreatedDate DESC
+                LIMIT 1
+            ];
+            if (!employeeAccounts.isEmpty()) {
+                Account emp = employeeAccounts[0];
+                Id accountManagerId = (isCommercial == true)
+                    ? emp.CL_Account_Manager__c
+                    : emp.VRNA__Account_Manager__c;
+                if (accountManagerId != null) {
+                    result.put('accountManagerId', String.valueOf(accountManagerId));
+                }
+            }
+        } catch (Exception e) {
+            // Return empty map on failure – fields remain unpopulated
+        }
+        return result;
     }
 
     /**

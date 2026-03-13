@@ -127,7 +127,11 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     get accountType() {
-        return 'Personal';
+        return this.selectedAccount?.accountType || 'Personal';
+    }
+
+    get selectedAccountType() {
+        return this.selectedAccount?.accountType || 'Personal';
     }
 
     get initialFormData() {
