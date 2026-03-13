@@ -4,10 +4,10 @@ export default class Ri_quickCreatePolicyIcon extends LightningElement {
     @api policyType = '';
 
     get isHomeowners() {
-        return (this.policyType || '').toLowerCase().includes('homeowner');
+        return this.policyType === 'Homeowners';
     }
 
     get isAuto() {
-        return (this.policyType || '').toLowerCase().includes('auto');
+        return this.policyType === 'Personal Auto';
     }
 }
