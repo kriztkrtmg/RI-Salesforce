@@ -21,6 +21,12 @@ public with sharing class RI_ProgressService {
         public Long totalAnswered;
         @AuraEnabled
         public String currentHeaderName;
+        /** When the flow progress was first created (e.g. ISO-8601 or epoch string from API). */
+        @AuraEnabled
+        public String createdDate;
+        /** When the flow progress was last updated. */
+        @AuraEnabled
+        public String lastModifiedDate;
     }
 
     /**

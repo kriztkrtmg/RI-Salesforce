@@ -45,10 +45,8 @@ export default class RiOutreachInvite extends LightningElement {
         if (data) {
             this.outreaches = Array.isArray(data) ? data : [];
             if (this.outreaches.length > 0 && this.recordId) {
-                const status = (this.outreaches[0].status || '').toUpperCase();
-                if (status !== 'COMPLETED') {
-                    this.loadProgress();
-                }
+                // Always load progress: when not completed for %, when completed for "opened" activity (createdDate)
+                this.loadProgress();
             }
         } else if (error) {
             console.error('Error fetching outreaches:', error);
@@ -252,9 +250,9 @@ export default class RiOutreachInvite extends LightningElement {
         const firstDate = emailDates.length > 0 ? emailDates[0] : (o.firstEmailSentDate || o.createdDate);
         addItem('sent', 'utility:email', 'grey', `Intake form sent to ${contactDisplay}`, `${creatorDisplay} sent email to ${contactDisplay}`, this.formatActivityTimestamp(firstDate));
 
-        if (o.firstEmailOpenedDate || (statusUpper === 'COMPLETED' || pct > 0)) {
-            const openedDate = o.firstEmailOpenedDate || o.lastModifiedDate || o.createdDate;
-            addItem('opened', 'utility:email_open', 'grey', `${contactDisplay} opened the link`, `${contactDisplay} started filling out the form`, this.formatActivityTimestamp(openedDate));
+        // Show "customer opened the link" when flow progress exists and has a createdDate (customer started the form).
+        if (this.progress != null && this.progress.createdDate != null) {
+            addItem('opened', 'utility:email_open', 'grey', `${contactDisplay} opened the link`, `${contactDisplay} started filling out the form`, this.formatActivityTimestamp(this.progress.createdDate));
         }
 
         if (emailDates.length > 1) {
@@ -329,7 +327,7 @@ export default class RiOutreachInvite extends LightningElement {
 
     handleVerifyDetail() {
         if ((this.precisSummaryLink || '').trim()) {
-            window.open(this.precisSummaryLink.trim(), '_blank');
+            window.open(this.precisSummaryLink.trim(), '_self');
         }
     }
 }
