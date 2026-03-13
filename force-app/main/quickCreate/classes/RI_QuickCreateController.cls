@@ -384,6 +384,9 @@ public with sharing class RI_QuickCreateController {
      * @param policyType VRNA__Policy_Type__c picklist value (required)
      * @param effectiveDate ISO date string for VRNA__Effective_Date__c (optional)
      * @param targetPremium Decimal value for VRNA__Target_Premium__c (required)
+     * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
+     * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
+     * @param house Whether policy is House (VRNA__House__c) (optional)
      * @return Id of the newly created policy
      */
     @AuraEnabled
@@ -391,7 +394,10 @@ public with sharing class RI_QuickCreateController {
         String accountId,
         String policyType,
         String effectiveDate,
-        Decimal targetPremium
+        Decimal targetPremium,
+        String primaryProducerId,
+        String accountManagerId,
+        Boolean house
     ) {
         if (String.isBlank(accountId)) {
             RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
@@ -418,11 +424,102 @@ public with sharing class RI_QuickCreateController {
             if (String.isNotBlank(effectiveDate)) {
                 policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
             }
+            if (String.isNotBlank(primaryProducerId)) {
+                policy.VRNA__Primary_Producer__c = primaryProducerId;
+            }
+            if (String.isNotBlank(accountManagerId)) {
+                policy.VRNA__Account_Manager__c = accountManagerId;
+            }
+            if (house == true) {
+                policy.VRNA__House__c = true;
+            }
 
             insert as user policy;
             return policy.Id;
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error creating policy: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Creates a Won (bound) policy record from the Policy Information modal.
+     * @param accountId    The Account to link the policy to (required)
+     * @param policyType   VRNA__Policy_Type__c picklist value (required)
+     * @param effectiveDate    ISO date string for VRNA__Effective_Date__c (optional)
+     * @param expirationDate   ISO date string for VRNA__Expiration_Date__c (optional)
+     * @param carrierId        Account Id for VRNA__Issuing_Carrier__c (optional)
+     * @param premiumAmount    Decimal for VRNA__Initial_Premium_Amount__c (optional)
+     * @param policyNumber     VRNA__Policy_Number__c value (optional)
+     * @param policyBoundDate  ISO date string for Date_Bound__c (optional)
+     * @return Id of the newly created policy
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static String createWonPolicy(
+        String accountId,
+        String policyType,
+        String effectiveDate,
+        String expirationDate,
+        String carrierId,
+        Decimal premiumAmount,
+        String policyNumber,
+        String policyBoundDate,
+        String primaryProducerId,
+        String accountManagerId,
+        Boolean house
+    ) {
+        if (String.isBlank(accountId)) {
+            RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
+        }
+        if (String.isBlank(policyType)) {
+            RI_ExceptionUtils.throwAuraHandledException('Policy Coverage Type is required');
+        }
+
+        try {
+            Id recordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+                .get('Prospective_PL')
+                .getRecordTypeId();
+
+            VRNA__Policy__c policy = new VRNA__Policy__c();
+            policy.VRNA__Account__c = accountId;
+            policy.VRNA__Policy_Type__c = policyType;
+            policy.VRNA__Status__c = 'Proposal';
+            policy.RecordTypeId = recordTypeId;
+            // policy.Creation_Source__c = 'Quick_Create';
+
+            if (String.isNotBlank(effectiveDate)) {
+                policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
+            }
+            if (String.isNotBlank(expirationDate)) {
+                policy.VRNA__Expiration_Date__c = Date.valueOf(expirationDate);
+            }
+            if (String.isNotBlank(carrierId)) {
+                policy.VRNA__Issuing_Carrier__c = carrierId;
+            }
+            if (premiumAmount != null) {
+                policy.VRNA__Initial_Premium_Amount__c = premiumAmount;
+            }
+            if (String.isNotBlank(policyNumber)) {
+                policy.VRNA__Policy_Number__c = policyNumber;
+            }
+            if (String.isNotBlank(policyBoundDate)) {
+                policy.Date_Bound__c = Date.valueOf(policyBoundDate);
+            }
+            if (String.isNotBlank(primaryProducerId)) {
+                policy.VRNA__Primary_Producer__c = primaryProducerId;
+            }
+            if (String.isNotBlank(accountManagerId)) {
+                policy.VRNA__Account_Manager__c = accountManagerId;
+            }
+            if (house == true) {
+                policy.VRNA__House__c = true;
+            }
+
+            insert as user policy;
+            return policy.Id;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error creating won policy: ' + e.getMessage());
             return null;
         }
     }

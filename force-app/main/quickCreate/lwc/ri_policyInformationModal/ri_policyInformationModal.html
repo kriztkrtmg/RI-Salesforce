@@ -11,16 +11,14 @@
         <div class="policy-info-tabs">
             <button
                 type="button"
-                class="policy-info-tab"
-                class:policy-info-tab--active={isNewPolicyTab}
+                class={newPolicyTabClass}
                 onclick={handleTabNewPolicy}
             >
                 New Policy
             </button>
             <button
                 type="button"
-                class="policy-info-tab"
-                class:policy-info-tab--active={isWonPolicyTab}
+                class={wonPolicyTabClass}
                 onclick={handleTabWonPolicy}
             >
                 Won Policy
@@ -39,7 +37,6 @@
                         <lightning-combobox
                             name="policyCoverageType"
                             value={newPolicy.policyCoverageType}
-                            placeholder="Select..."
                             options={policyTypeOptions}
                             onchange={handleNewPolicyFieldChange}
                             variant="label-hidden"
@@ -63,14 +60,59 @@
                             Target Premium
                         </label>
                         <lightning-input
-                            type="text"
                             name="targetPremium"
                             value={newPolicy.targetPremium}
-                            placeholder="0.00"
+                            type="number"
+                            formatter="currency"
+                            step="0.01"
+                            min="0.1"
                             onchange={handleNewPolicyFieldChange}
                             variant="label-hidden"
                             class="policy-info-input"
                         ></lightning-input>
+                    </div>
+                    <div class="policy-info-field slds-form-element">
+                        <label class="policy-info-label">Primary Producer</label>
+                        <lightning-record-picker
+                            name="primaryProducerId"
+                            label="Primary Producer"
+                            variant="label-hidden"
+                            object-api-name="User"
+                            value={newPolicy.primaryProducerId}
+                            onchange={handlePrimaryProducerChange}
+                            filter={primaryProducerFilter}
+                            class="policy-info-input"
+                            data-id="primaryProducerPicker"
+                        ></lightning-record-picker>
+                    </div>
+                    <div class="policy-info-field slds-form-element">
+                        <label class="policy-info-label">Account Manager</label>
+                        <lightning-record-picker
+                            name="accountManagerId"
+                            label="Account Manager"
+                            variant="label-hidden"
+                            object-api-name="User"
+                            value={newPolicy.accountManagerId}
+                            onchange={handleAccountManagerChange}
+                            filter={accountManagerFilter}
+                            class="policy-info-input"
+                            data-id="accountManagerPicker"
+                        ></lightning-record-picker>
+                    </div>
+                    <div class="policy-info-field policy-info-field--toggle">
+                        <label class="policy-info-label">House</label>
+                        <div class="policy-info-toggle-row">
+                            <lightning-input
+                                type="toggle"
+                                name="house"
+                                label="House"
+                                variant="label-hidden"
+                                checked={newPolicy.house}
+                                onchange={handleNewPolicyFieldChange}
+                                message-toggle-active=""
+                                message-toggle-inactive=""
+                            ></lightning-input>
+                        </div>
                     </div>
                 </div>
             </template>
@@ -124,20 +166,24 @@
                                 class="policy-info-input"
                             ></lightning-input>
                         </div>
-                        <div class="policy-info-field">
+                        <div class="policy-info-field slds-form-element">
                             <label class="policy-info-label">
                                 <span class="policy-info-required">*</span>
                                 Carrier
                             </label>
-                            <lightning-input
-                                type="text"
-                                name="carrier"
-                                value={wonPolicy.carrier}
-                                placeholder="Placeholder text..."
-                                onchange={handleWonPolicyFieldChange}
+                            <lightning-record-picker
+                                label="Carrier"
                                 variant="label-hidden"
+                                object-api-name="Account"
+                                value={wonPolicy.carrierId}
+                                placeholder="Type and search carrier here..."
+                                onchange={handleCarrierChange}
+                                filter={carrierFilter}
+                                display-info={carrierDisplayInfo}
+                                matching-info={carrierMatchingInfo}
                                 class="policy-info-input"
-                            ></lightning-input>
+                                data-id="carrierPicker"
+                            ></lightning-record-picker>
                         </div>
                     </div>
                     <div class="policy-info-form policy-info-form--two-col">
@@ -147,10 +193,12 @@
                                 Premium Amount
                             </label>
                             <lightning-input
-                                type="text"
+                                type="number"
+                                formatter="currency"
+                                step="0.01"
+                                min="0.1"
                                 name="premiumAmount"
                                 value={wonPolicy.premiumAmount}
-                                placeholder="0.00"
                                 onchange={handleWonPolicyFieldChange}
                                 variant="label-hidden"
                                 class="policy-info-input"
@@ -186,6 +234,51 @@
                                 variant="label-hidden"
                                 class="policy-info-input"
                             ></lightning-input>
+                        </div>
+                    </div>
+                    <div class="policy-info-form policy-info-form--two-col">
+                        <div class="policy-info-field slds-form-element">
+                            <label class="policy-info-label">Primary Producer</label>
+                            <lightning-record-picker
+                                label="Primary Producer"
+                                variant="label-hidden"
+                                object-api-name="User"
+                                value={wonPolicy.primaryProducerId}
+                                placeholder="Search Primary Producers..."
+                                onchange={handleWonPrimaryProducerChange}
+                                filter={primaryProducerFilter}
+                                class="policy-info-input"
+                                data-id="wonPrimaryProducerPicker"
+                            ></lightning-record-picker>
+                        </div>
+                        <div class="policy-info-field slds-form-element">
+                            <label class="policy-info-label">Account Manager</label>
+                            <lightning-record-picker
+                                label="Account Manager"
+                                variant="label-hidden"
+                                object-api-name="User"
+                                value={wonPolicy.accountManagerId}
+                                placeholder="Search Account Managers..."
+                                onchange={handleWonAccountManagerChange}
+                                filter={accountManagerFilter}
+                                class="policy-info-input"
+                                data-id="wonAccountManagerPicker"
+                            ></lightning-record-picker>
+                        </div>
+                        <div class="policy-info-field policy-info-field--toggle">
+                            <label class="policy-info-label">House</label>
+                            <div class="policy-info-toggle-row">
+                                <lightning-input
+                                    type="toggle"
+                                    name="wonHouse"
+                                    label="House"
+                                    variant="label-hidden"
+                                    checked={wonPolicy.house}
+                                    onchange={handleWonPolicyToggleChange}
+                                    message-toggle-active=""
+                                    message-toggle-inactive=""
+                                ></lightning-input>
+                            </div>
                         </div>
                     </div>
                 </div>

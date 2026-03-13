@@ -10,6 +10,7 @@ import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
 import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import createPolicy from '@salesforce/apex/RI_QuickCreateController.createPolicy';
+import createWonPolicy from '@salesforce/apex/RI_QuickCreateController.createWonPolicy';
 
 const TAB_NEW = 'new';
 const TAB_WON = 'won';
@@ -25,16 +26,22 @@ export default class Ri_policyInformationModal extends LightningElement {
     @track newPolicy = {
         policyCoverageType: '',
         effectiveDate: '',
-        targetPremium: ''
+        targetPremium: '',
+        primaryProducerId: '',
+        accountManagerId: '',
+        house: false
     };
     @track wonPolicy = {
         policyCoverageType: '',
         effectiveDate: '',
         expirationDate: '',
-        carrier: '',
+        carrierId: '',
         premiumAmount: '',
         policyNumber: '',
-        policyBoundDate: ''
+        policyBoundDate: '',
+        primaryProducerId: '',
+        accountManagerId: '',
+        house: false
     };
 
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
@@ -61,8 +68,56 @@ export default class Ri_policyInformationModal extends LightningElement {
         return this.activeTab === TAB_WON;
     }
 
+    get newPolicyTabClass() {
+        return this.activeTab === TAB_NEW ? 'policy-info-tab policy-info-tab--active' : 'policy-info-tab';
+    }
+
+    get wonPolicyTabClass() {
+        return this.activeTab === TAB_WON ? 'policy-info-tab policy-info-tab--active' : 'policy-info-tab';
+    }
+
     get isSaveDisabled() {
         return this.isLoading;
+    }
+
+    get primaryProducerFilter() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'VRNA__Producer__c',
+                    operator: 'eq',
+                    value: true
+                }
+            ]
+        };
+    }
+
+    get accountManagerFilter() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'VRNA__Account_Manager__c',
+                    operator: 'eq',
+                    value: true
+                }
+            ]
+        };
+    }
+
+    get carrierFilter() {
+        return {
+            criteria: [
+                { fieldPath: 'VRNA__Issuing_Carrier__c', operator: 'eq', value: true }
+            ]
+        };
+    }
+
+    get carrierDisplayInfo() {
+        return { primaryField: 'Name' };
+    }
+
+    get carrierMatchingInfo() {
+        return { primaryField: { fieldPath: 'Name' } };
     }
 
     handleTabNewPolicy() {
@@ -77,8 +132,40 @@ export default class Ri_policyInformationModal extends LightningElement {
 
     handleNewPolicyFieldChange(event) {
         const name = event.target.name;
-        const value = event.target.value || '';
+        const value =
+            event.target.type === 'checkbox' || event.target.type === 'toggle'
+                ? event.target.checked
+                : (event.target.value || '');
         this.newPolicy = { ...this.newPolicy, [name]: value };
+    }
+
+    handlePrimaryProducerChange(event) {
+        const recordId = event.detail?.recordId || '';
+        this.newPolicy = { ...this.newPolicy, primaryProducerId: recordId };
+    }
+
+    handleAccountManagerChange(event) {
+        const recordId = event.detail?.recordId || '';
+        this.newPolicy = { ...this.newPolicy, accountManagerId: recordId };
+    }
+
+    handleCarrierChange(event) {
+        const recordId = event.detail?.recordId || '';
+        this.wonPolicy = { ...this.wonPolicy, carrierId: recordId };
+    }
+
+    handleWonPrimaryProducerChange(event) {
+        const recordId = event.detail?.recordId || '';
+        this.wonPolicy = { ...this.wonPolicy, primaryProducerId: recordId };
+    }
+
+    handleWonAccountManagerChange(event) {
+        const recordId = event.detail?.recordId || '';
+        this.wonPolicy = { ...this.wonPolicy, accountManagerId: recordId };
+    }
+
+    handleWonPolicyToggleChange(event) {
+        this.wonPolicy = { ...this.wonPolicy, house: event.target.checked };
     }
 
     handleWonPolicyFieldChange(event) {
@@ -92,10 +179,11 @@ export default class Ri_policyInformationModal extends LightningElement {
     }
 
     async handleSaveInformation() {
+        this.dispatchEvent(new CustomEvent('saving', { bubbles: true, composed: true }));
         if (this.activeTab === TAB_NEW) {
             await this.saveNewPolicy();
         } else {
-            this.dispatchEvent(new CustomEvent('savewonpolicy', { detail: { ...this.wonPolicy } }));
+            await this.saveWonPolicy();
         }
     }
 
@@ -104,16 +192,19 @@ export default class Ri_policyInformationModal extends LightningElement {
 
         if (!this.newPolicy.policyCoverageType) {
             this.errorMessage = 'Policy / Coverage Type is required.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
         if (!this.newPolicy.targetPremium) {
             this.errorMessage = 'Target Premium is required.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
 
         const targetPremiumNum = parseFloat(this.newPolicy.targetPremium);
         if (isNaN(targetPremiumNum) || targetPremiumNum < 0) {
             this.errorMessage = 'Target Premium must be a valid positive number.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
 
@@ -123,12 +214,59 @@ export default class Ri_policyInformationModal extends LightningElement {
                 accountId: this.accountId,
                 policyType: this.newPolicy.policyCoverageType,
                 effectiveDate: this.newPolicy.effectiveDate || null,
-                targetPremium: targetPremiumNum
+                targetPremium: targetPremiumNum,
+                primaryProducerId: this.newPolicy.primaryProducerId || null,
+                accountManagerId: this.newPolicy.accountManagerId || null,
+                house: this.newPolicy.house === true
             });
             this.dispatchEvent(new CustomEvent('savenewpolicy', { detail: { newPolicyId } }));
         } catch (error) {
             this.errorMessage =
                 error?.body?.message || error?.message || 'An error occurred while saving the policy.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    async saveWonPolicy() {
+        this.errorMessage = '';
+
+        if (!this.wonPolicy.policyCoverageType) {
+            this.errorMessage = 'Policy / Coverage Type is required.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+            return;
+        }
+
+        const premiumNum = this.wonPolicy.premiumAmount
+            ? parseFloat(this.wonPolicy.premiumAmount)
+            : null;
+        if (this.wonPolicy.premiumAmount && (isNaN(premiumNum) || premiumNum < 0)) {
+            this.errorMessage = 'Premium Amount must be a valid positive number.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+            return;
+        }
+
+        this.isLoading = true;
+        try {
+            const wonPolicyId = await createWonPolicy({
+                accountId: this.accountId,
+                policyType: this.wonPolicy.policyCoverageType,
+                effectiveDate: this.wonPolicy.effectiveDate || null,
+                expirationDate: this.wonPolicy.expirationDate || null,
+                carrierId: this.wonPolicy.carrierId || null,
+                premiumAmount: premiumNum ?? null,
+                policyNumber: this.wonPolicy.policyNumber || null,
+                policyBoundDate: this.wonPolicy.policyBoundDate || null,
+                primaryProducerId: this.wonPolicy.primaryProducerId || null,
+                accountManagerId: this.wonPolicy.accountManagerId || null,
+                house: this.wonPolicy.house === true
+            });
+            this.dispatchEvent(new CustomEvent('savewonpolicy', { detail: { wonPolicyId } }));
+        } catch (error) {
+            this.errorMessage =
+                error?.body?.message || error?.message || 'An error occurred while saving the policy.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
         } finally {
             this.isLoading = false;
         }

@@ -6,9 +6,10 @@
  *
  * @module ri_quickCreate
  */
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { refreshApex } from '@salesforce/apex';
 import searchAccounts from '@salesforce/apex/RI_QuickCreateController.searchAccounts';
 import getAccountById from '@salesforce/apex/RI_QuickCreateController.getAccountById';
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
@@ -57,6 +58,9 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     @track _accountPolicies = [];
     @track showPolicyModal = false;
     @track openSubmissionPolicyId = null;
+    @track showPolicySaveSpinner = false;
+    @track policySaveSpinnerMessage = '';
+    @track _currentAccountId = null;
 
     // Private Properties
     _recordId = '';
@@ -69,6 +73,20 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     _hasSearched = false;
     _initialFormData = null;
     _anchorPolicyId = null;
+    _wiredPoliciesResult = null;
+
+    @wire(getRawPolicies, { accountId: '$_currentAccountId' })
+    wiredPolicies(result) {
+        this._wiredPoliciesResult = result;
+        const { data, error } = result;
+        if (data) {
+            this._processPolicies(data);
+        } else if (error) {
+            this._accountHasPolicies = false;
+            this._accountPolicies = [];
+        }
+        this._isCheckingPolicies = false;
+    }
 
     // Lifecycle Hooks
     connectedCallback() {
@@ -387,7 +405,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this.activeIndex = -1;
         this.addNewHasFocus = false;
         this.errorMessage = '';
-        this.checkPoliciesForAccount(account.id);
+        this._isCheckingPolicies = true;
+        this._currentAccountId = account.id;
         this.dispatchEvent(
             new CustomEvent('accountselected', {
                 detail: {
@@ -415,6 +434,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this._anchorPolicyId = null;
         this._isCheckingPolicies = false;
         this._accountPolicies = [];
+        this._currentAccountId = null;
         requestAnimationFrame(() => {
             const input = this.template.querySelector('.search-input');
             if (input) {
@@ -581,57 +601,65 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
 
     handleClosePolicyModal() {
         this.showPolicyModal = false;
+        this.showPolicySaveSpinner = false;
+        this.policySaveSpinnerMessage = '';
+    }
+
+    handlePolicySaveStart() {
+        this.policySaveSpinnerMessage = 'Hold on tight, policy is being added';
+        this.showPolicySaveSpinner = true;
+    }
+
+    handlePolicySaveError() {
+        this.showPolicySaveSpinner = false;
+        this.policySaveSpinnerMessage = '';
     }
 
     handleSaveNewPolicy() {
+        this.showPolicySaveSpinner = false;
+        this.policySaveSpinnerMessage = '';
         this.showPolicyModal = false;
-        if (this.selectedAccountId) {
-            this.checkPoliciesForAccount(this.selectedAccountId);
+        if (this._wiredPoliciesResult) {
+            refreshApex(this._wiredPoliciesResult);
         }
     }
 
-    handleSaveWonPolicy() {
+    handleSaveWonPolicy(event) {
+        this.showPolicySaveSpinner = false;
+        this.policySaveSpinnerMessage = '';
         this.showPolicyModal = false;
-        this.openSubmissionPolicyId = this._anchorPolicyId;
+        this.openSubmissionPolicyId = event.detail?.wonPolicyId || null;
         this.currentStep = STEP_ACCOUNT_ACTION;
     }
 
-    // Policy Check
-    async checkPoliciesForAccount(accountId) {
-        this._isCheckingPolicies = true;
-        this._accountHasPolicies = false;
-        this._anchorPolicyId = null;
-        this._accountPolicies = [];
-        try {
-            const policies = await getRawPolicies({ accountId });
-            if (policies && policies.length > 0) {
-                this._accountHasPolicies = true;
-                const sorted = [...policies].sort((a, b) => {
-                    const dateA = new Date(a.VRNA__Effective_Date__c || a.CreatedDate);
-                    const dateB = new Date(b.VRNA__Effective_Date__c || b.CreatedDate);
-                    return dateA - dateB;
-                });
-                this._anchorPolicyId = sorted[0].Id;
-                this._accountPolicies = sorted.map((policy, index) => {
-                    const policyType = policy.VRNA__Policy_Type__c || '';
-                    const effectiveDate = this.formatPolicyDate(policy.VRNA__Effective_Date__c);
-                    const status = policy.VRNA__Status__c || '';
-                    return {
-                        id: policy.Id,
-                        policyName: policyType || policy.Name || 'Unknown Policy',
-                        policyType,
-                        policyMeta: `Effective Date: ${effectiveDate}`,
-                        status,
-                        hasStatus: !!status,
-                        isAnchor: index === 0,
-                    };
-                });
-            }
-        } catch (error) {
+    // Policy Processing
+    _processPolicies(policies) {
+        if (policies && policies.length > 0) {
+            this._accountHasPolicies = true;
+            const sorted = [...policies].sort((a, b) => {
+                const dateA = new Date(a.VRNA__Effective_Date__c || a.CreatedDate);
+                const dateB = new Date(b.VRNA__Effective_Date__c || b.CreatedDate);
+                return dateA - dateB;
+            });
+            this._anchorPolicyId = sorted[0].Id;
+            this._accountPolicies = sorted.map((policy, index) => {
+                const policyType = policy.VRNA__Policy_Type__c || '';
+                const effectiveDate = this.formatPolicyDate(policy.VRNA__Effective_Date__c);
+                const status = policy.VRNA__Status__c || '';
+                return {
+                    id: policy.Id,
+                    policyName: policyType || policy.Name || 'Unknown Policy',
+                    policyType,
+                    policyMeta: `Effective Date: ${effectiveDate}`,
+                    status,
+                    hasStatus: !!status,
+                    isAnchor: index === 0,
+                };
+            });
+        } else {
             this._accountHasPolicies = false;
+            this._anchorPolicyId = null;
             this._accountPolicies = [];
-        } finally {
-            this._isCheckingPolicies = false;
         }
     }
 
@@ -783,6 +811,10 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this._accountPolicies = [];
         this.showPolicyModal = false;
         this.openSubmissionPolicyId = null;
+        this.showPolicySaveSpinner = false;
+        this.policySaveSpinnerMessage = '';
+        this._currentAccountId = null;
+        this._wiredPoliciesResult = null;
     }
 
     handleError(error, contextMessage) {

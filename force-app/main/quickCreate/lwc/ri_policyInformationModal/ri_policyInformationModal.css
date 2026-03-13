@@ -29,17 +29,19 @@
 }
 
 .policy-info-tab {
+    position: relative;
     height: 40px;
-    padding: 0 16px;
+    padding: 0 12px;
     font-size: 14px;
-    font-weight: 400;
+    font-weight: 600;
     color: #5c5c5c;
     background: transparent;
     border: none;
-    border-bottom: 3px solid transparent;
+    border-bottom: 1px solid #c9c9c9;
     margin-bottom: -1px;
     cursor: pointer;
     font-family: inherit;
+    z-index: 0;
 }
 
 .policy-info-tab:hover {
@@ -47,9 +49,9 @@
 }
 
 .policy-info-tab--active {
-    font-weight: 700;
     color: #232a40;
     border-bottom: 3px solid #232a40;
+    z-index: 1;
 }
 
 .policy-info-body {
@@ -96,6 +98,34 @@
 
 .policy-info-input {
     --slds-c-input-radius-border: 8px;
+}
+
+.policy-info-field lightning-record-picker {
+    width: 100%;
+}
+
+.policy-info-field--toggle {
+    grid-column: 1 / -1;
+}
+
+.policy-info-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+/* Toggle switch colors: ON = Ebony Clay, OFF = Ebony Clay/300 (match QuickCreateSubmissionPolicyBilling) */
+.policy-info-modal lightning-input[type="toggle"] {
+    --slds-c-checkbox-toggle-color-background-checked: #232a40;
+    --slds-c-checkbox-toggle-color-background: #8f9fc5;
+}
+
+.policy-info-modal lightning-input[type="toggle"] .slds-checkbox_faux {
+    background-color: #8f9fc5;
+}
+
+.policy-info-modal lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
+    background-color: #232a40;
 }
 
 .policy-info-footer {
