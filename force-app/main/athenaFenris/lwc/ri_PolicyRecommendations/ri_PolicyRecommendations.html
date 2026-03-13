@@ -110,9 +110,6 @@
 										</div>
 										<div class="card-titles">
 											<span class="product-name">{rec.productDisplayName}</span>
-											<template if:true={rec.next_best_time}>
-												<span class="timing">{rec.next_best_time}</span>
-											</template>
 										</div>
 									</div>
 									<span class="badge badge_{rec.priorityClass}">{rec.priority}</span>
@@ -126,13 +123,6 @@
 									<div class="progress-track">
 										<div class="progress-fill" style={rec.progressStyle}></div>
 									</div>
-								</div>
-								<!-- Financial: est. premium + savings -->
-								<div class="financial-row">
-									<span class="premium">Est. premium: <strong>{rec.premiumFormatted}</strong>/yr</span>
-									<template if:true={rec.estimated_savings}>
-										<span class="savings">Saves {rec.savingsFormatted}/yr</span>
-									</template>
 								</div>
 							<!-- View Details -->
 							<button type="button" class="view-details" data-id={rec.id} onclick={handleOpenModal}>
@@ -163,14 +153,11 @@
 				<template if:true={isModalLoading}>
 					<div class="modal-loading">
 						<h3 class="modal-product-title">{modalRec.productDisplayName} Insurance</h3>
-						<div class="modal-loading-items">
-							<div class="modal-loading-row">
-								<lightning-spinner alternative-text="Loading" size="small" class="modal-spinner"></lightning-spinner>
-								<span>Fetching Information from Fenris Lookup...</span>
-							</div>
-							<div class="modal-loading-row">
-								<lightning-spinner alternative-text="Loading" size="small" class="modal-spinner"></lightning-spinner>
-								<span>Populating related information...</span>
+						<div class="modal-loading-center">
+							<div class="modal-loading-spinner" role="status" aria-label="Loading"></div>
+							<div class="modal-loading-items">
+								<span class="modal-loading-text">Fetching Information from Fenris Lookup...</span>
+								<span class="modal-loading-text">Populating related information...</span>
 							</div>
 						</div>
 						<div class="modal-loading-placeholders">
@@ -207,9 +194,6 @@
 						<div class="modal-reason-section">
 							<h4 class="modal-section-heading">WHY THIS RECOMMENDATION?</h4>
 							<p class="modal-reason-text">{modalRec.reason}</p>
-							<template if:true={modalRec.next_best_time}>
-								<span class="modal-best-time-tag">Best Time: {modalRec.next_best_time}</span>
-							</template>
 						</div>
 					</template>
 

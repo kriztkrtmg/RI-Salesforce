@@ -1,10 +1,9 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
-import { publish, MessageContext } from 'lightning/messageService';
-import OPEN_CHANNEL from '@salesforce/messageChannel/OpenChannel__c';
 import getRecommendations from '@salesforce/apex/RI_AthenaRecommendationController.getRecommendations';
 import saveFenrisAssetsToAccount from '@salesforce/apex/RI_AthenaQuotingController.saveFenrisAssetsToAccount';
+import createAccountOrPolicy from '@salesforce/apex/RI_QuickProposal.createAccountOrPolicy';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import POLICY_ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 
@@ -12,10 +11,17 @@ const MODAL_LOADING_DELAY_MS = 1800;
 
 const CONFIDENCE_THRESHOLDS = { high: 75, medium: 50 };
 
-export default class RiPolicyRecommendations extends NavigationMixin(LightningElement) {
-	@wire(MessageContext)
-	messageContext;
+/** Fenris product key -> VRNA__Policy__c.VRNA__Policy_Type__c (for createAccountOrPolicy) */
+const PRODUCT_TO_POLICY_TYPE = {
+	auto: 'Personal Auto',
+	home: 'Homeowners',
+	flood: 'Flood',
+	umbrella: 'Personal Umbrella',
+	renters: 'Renters',
+	life: 'Life'
+};
 
+export default class RiPolicyRecommendations extends NavigationMixin(LightningElement) {
 	@api context = '';
 	_accountId;
 	@api
@@ -612,44 +618,62 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const activeDrivers = (this.modalDrivers || []).filter((d) => !d.removed).map((d) => d._raw);
 
 		this.handleCloseModal();
-
-		if (product === 'auto' && (activeVehicles.length > 0 || activeDrivers.length > 0)) {
-			this._saveFenrisDataThenQuote(product, activeVehicles, activeDrivers);
-		} else {
-			this._publishStartQuoting(product);
-		}
+		this._createPolicyThenQuote(product, activeVehicles, activeDrivers);
 	}
 
-	async _saveFenrisDataThenQuote(product, vehicles, drivers) {
-		this._showStatus('Saving vehicle and driver data\u2026', 'info', 0);
+	async _createPolicyThenQuote(product, vehicles, drivers) {
+		const accountId = this._lastAccountId;
+		if (!accountId) {
+			this._showStatus('Account is required to start quoting.', 'warning', 5000);
+			return;
+		}
+		const policyType = PRODUCT_TO_POLICY_TYPE[product];
+		if (!policyType) {
+			this._showStatus(`Unknown product "${product}" for policy creation.`, 'warning', 5000);
+			return;
+		}
+		const effectiveDate = new Date().toISOString().slice(0, 10);
+		const accountData = {
+			AccountId: accountId,
+			VRNA__Policy_Type__c: policyType,
+			VRNA__Effective_Date__c: effectiveDate,
+			Creation_Source__c: 'Cross-sell'
+		};
+		this._showStatus('Creating policy\u2026', 'info', 0);
+		let newPolicyId;
 		try {
-			await saveFenrisAssetsToAccount({
-				accountId: this._lastAccountId,
-				vehiclesJson: vehicles.length > 0 ? JSON.stringify(vehicles) : null,
-				driversJson: drivers.length > 0 ? JSON.stringify(drivers) : null
-			});
+			newPolicyId = await createAccountOrPolicy({ accountData });
 		} catch (error) {
 			const msg = error.body?.message || error.message || 'Unknown error';
-			this._showStatus('Could not pre-save Fenris data: ' + msg, 'warning', 6000);
+			this._showStatus('Could not create policy: ' + msg, 'warning', 6000);
+			return;
 		}
-		this._publishStartQuoting(product);
-	}
-
-	_publishStartQuoting(product) {
-		publish(this.messageContext, OPEN_CHANNEL, {
-			boundary: this._recordId || this._lastPolicyId,
-			key: 'athena_start_quoting',
-			value: {
-				product,
-				accountId: this._lastAccountId,
-				policyId: this._lastPolicyId,
-				source: 'fenris_recommendation'
+		if (!newPolicyId) {
+			this._showStatus('Policy creation did not return an ID.', 'warning', 5000);
+			return;
+		}
+		if (product === 'auto' && (vehicles.length > 0 || drivers.length > 0)) {
+			this._showStatus('Saving vehicle and driver data\u2026', 'info', 0);
+			try {
+				await saveFenrisAssetsToAccount({
+					accountId,
+					vehiclesJson: vehicles.length > 0 ? JSON.stringify(vehicles) : null,
+					driversJson: drivers.length > 0 ? JSON.stringify(drivers) : null
+				});
+			} catch (error) {
+				const msg = error.body?.message || error.message || 'Unknown error';
+				this._showStatus('Could not pre-save Fenris data: ' + msg, 'warning', 6000);
 			}
+		}
+		this._showStatus(`Opening quoting for ${this.capitalizeProduct(product)} Insurance\u2026`, 'success', 3000);
+		this[NavigationMixin.Navigate]({
+			type: 'standard__recordPage',
+			attributes: {
+				recordId: newPolicyId,
+				objectApiName: 'VRNA__Policy__c',
+				actionName: 'view'
+			},
+			state: { openQuoting: '1' }
 		});
-		this._showStatus(
-			`Opening quoting for ${this.capitalizeProduct(product)} Insurance\u2026`,
-			'success',
-			4000
-		);
 	}
 }
