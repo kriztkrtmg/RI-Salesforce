@@ -111,8 +111,11 @@ public class RI_OutreachFormService_TEST {
 
         Contact contact = RI_TestUtility.createContact();
         contact.OwnerId = adminUser.Id;
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(account.Id, null, false);
         System.runAs(adminUser) {
             insert account;
+            testPolicy.VRNA__Account__c = account.Id;
+            insert testPolicy;
             contact.AccountId = account.Id;
             contact.Email = 'test@test.com';
             insert contact;
@@ -122,6 +125,7 @@ public class RI_OutreachFormService_TEST {
         outreach.OwnerId = adminUser.Id;
         outreach.Account__c = account.Id;
         outreach.Contact__c = contact.Id;
+        outreach.Policy__c = testPolicy.Id;
         outreach.Id = null;
         outreach.Status__c = 'CREATED';
         System.runAs(adminUser) {
@@ -142,8 +146,9 @@ public class RI_OutreachFormService_TEST {
             RI_OutreachFormService.updateOutreachStatus('COMPLETED', outreach.Id);
         }
 
+        // Assert before Test.stopTest() to verify the synchronous update succeeded,
+        // before the async RI_OutreachPostQueueable (enqueued on insert) overwrites the status.
         Outreach__c outreachToTest = [SELECT Id, Status__c FROM Outreach__c WHERE Id = :outreach.Id];
-
         System.assertEquals('COMPLETED', outreachToTest.Status__c, 'Outreach not completed');
         Test.stopTest();
     }

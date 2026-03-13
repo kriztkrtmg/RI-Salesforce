@@ -101,10 +101,12 @@ public with sharing class RI_OutreachFormService {
         policy = [
             SELECT
                 Id,
+                OwnerId,
                 VRNA__Account__c,
                 VRNA__Account__r.Name,
                 VRNA__Account__r.VRNA__Email__c,
-                VRNA__Primary_Producer__c
+                VRNA__Primary_Producer__c,
+                VRNA__Account_Manager__c
             FROM VRNA__Policy__c
             WHERE Id = :policyId
             LIMIT 1
@@ -129,11 +131,13 @@ public with sharing class RI_OutreachFormService {
         newOutreach.FlowType__c = 'OUTREACH';
         newOutreach.Status__c = 'Created';
 
-        // Set owner to primary producer only when current user is the producer (avoids insert failure when
-        // a non-owner/non-producer user creates the outreach, since assigning to another user can be restricted).
-        Id currentUserId = UserInfo.getUserId();
-        if (policy.VRNA__Primary_Producer__c != null && policy.VRNA__Primary_Producer__c == currentUserId) {
+        // Set owner: Primary Producer, else Account Manager, else Policy Owner (so form link/agent is always the right rep).
+        if (policy.VRNA__Primary_Producer__c != null) {
             newOutreach.OwnerId = policy.VRNA__Primary_Producer__c;
+        } else if (policy.VRNA__Account_Manager__c != null) {
+            newOutreach.OwnerId = policy.VRNA__Account_Manager__c;
+        } else {
+            newOutreach.OwnerId = policy.OwnerId;
         }
 
         if (contactId != null) {
