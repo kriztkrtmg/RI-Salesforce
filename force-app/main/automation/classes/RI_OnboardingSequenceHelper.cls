@@ -26,14 +26,20 @@ public with sharing class RI_OnboardingSequenceHelper {
     }
 
     /**
-     * @description Gets active automations for the specified object type
-     * @param objectType The object type
+     * @description Gets active automations for the specified object type.
+     * When on a Policy record page, also returns Policy Change automations (run per policy via endorsements).
+     * @param objectType The object type of the current record (e.g. VRNA__Policy__c, Account)
      * @return List<Communication_Automation__c> List of active automations
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static List<Communication_Automation__c> getActiveAutomationsForObjectType(String objectType) {
         if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
             return new List<Communication_Automation__c>();
+        }
+
+        Set<String> targetTypes = new Set<String>{ objectType };
+        if (objectType == 'VRNA__Policy__c') {
+            targetTypes.add('VRNA__Change_Request_Endorsement__c');
         }
 
         return [
@@ -81,7 +87,7 @@ public with sharing class RI_OnboardingSequenceHelper {
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
-            WHERE Is_Active__c = TRUE AND Target_Object__c = :objectType AND Schedule_Frequency__c != 'Immediate'
+            WHERE Is_Active__c = TRUE AND Target_Object__c IN :targetTypes AND Schedule_Frequency__c != 'Immediate'
         ];
     }
 
@@ -168,6 +174,12 @@ public with sharing class RI_OnboardingSequenceHelper {
         } else if (objectType == 'Account') {
             Account acc = (Account) record;
             return acc.VRNA__Primary_Producer__c;
+        } else if (objectType == 'VRNA__Change_Request_Endorsement__c') {
+            SObject policyRef = record.getSObject('VRNA__Policy__r');
+            if (policyRef != null && policyRef.get('VRNA__House__c') == true) {
+                return (Id) policyRef.get('VRNA__Account_Manager__c');
+            }
+            return (Id) (policyRef != null ? policyRef.get('VRNA__Primary_Producer__c') : null);
         }
 
         return null;
@@ -256,6 +268,7 @@ public with sharing class RI_OnboardingSequenceHelper {
         // Include fields needed for producer eligibility filtering
         Map<String, String> objectQueries = new Map<String, String>{
             'VRNA__Policy__c' => 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c, Customer_Service_Representative__c, VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c FROM VRNA__Policy__c',
+            'VRNA__Change_Request_Endorsement__c' => 'SELECT Id, Name, VRNA__Policy__c, VRNA__Policy__r.VRNA__Primary_Producer__c, VRNA__Policy__r.VRNA__House__c, VRNA__Policy__r.VRNA__Account_Manager__c FROM VRNA__Change_Request_Endorsement__c',
             'Account' => 'SELECT Id, Name, Type, Industry, VRNA__Primary_Producer__c FROM Account',
             'Contact' => 'SELECT Id, Name, Email, AccountId, Account.Name FROM Contact',
             'Opportunity' => 'SELECT Id, Name, AccountId, Account.Name, StageName, Amount FROM Opportunity',
@@ -317,20 +330,38 @@ public with sharing class RI_OnboardingSequenceHelper {
             );
             Logger.info('Targeted where clause: ' + targetedWhereClause);
 
-            // Append communication flags for relevant objects
+            // Append communication flags for the automation's target object
+            String targetObject = automation.Target_Object__c;
             String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
                 targetedWhereClause,
-                objectType
+                targetObject
             );
             Logger.info('Final where clause: ' + finalWhereClause);
 
-            // Build and execute the query to check if the record matches
-            String query = buildRecordQuery(objectType);
-            query += ' WHERE Id = \'' + record.Id + '\' AND (' + finalWhereClause + ') LIMIT 1';
+            List<SObject> matchingRecords = new List<SObject>();
 
-            Logger.info('Executing criteria query: ' + query);
-
-            List<SObject> matchingRecords = Database.query(query);
+            // Policy Change automation on Policy page: check if this policy has any matching endorsement
+            if (targetObject == 'VRNA__Change_Request_Endorsement__c' && objectType == 'VRNA__Policy__c') {
+                String endQuery =
+                    'SELECT Id FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = \'' +
+                    String.escapeSingleQuotes(record.Id) +
+                    '\' AND (' +
+                    finalWhereClause +
+                    ') LIMIT 1';
+                Logger.info('Executing policy-change criteria query (endorsements for policy): ' + endQuery);
+                matchingRecords = Database.query(endQuery);
+            } else {
+                // Build and execute the query to check if the record matches
+                String query = buildRecordQuery(objectType);
+                query +=
+                    ' WHERE Id = \'' +
+                    String.escapeSingleQuotes(record.Id) +
+                    '\' AND (' +
+                    finalWhereClause +
+                    ') LIMIT 1';
+                Logger.info('Executing criteria query: ' + query);
+                matchingRecords = Database.query(query);
+            }
 
             Boolean matches = !matchingRecords.isEmpty();
             Logger.info(
@@ -343,15 +374,9 @@ public with sharing class RI_OnboardingSequenceHelper {
                     ' matching records)'
             );
 
-            // If record matches where clause, also check producer eligibility
-            if (matches && !matchingRecords.isEmpty()) {
-                List<SObject> filteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
-                    matchingRecords,
-                    objectType
-                );
-                matches = !filteredRecords.isEmpty();
-                Logger.info('Record ' + record.Id + ' after producer eligibility check: ' + matches);
-            }
+            // Do NOT apply producer eligibility here so onboarding visibility matches the
+            // "Records Matching Condition" list (which also omits producer eligibility).
+            // The scheduler still applies producer eligibility when sending.
 
             return matches;
         } catch (Exception e) {
@@ -383,7 +408,7 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.nextExecutionTime = automation.Next_Execution_Time__c;
         data.isActive = automation.Is_Active__c;
         data.isCompleted = automation.Last_Execution_Time__c != null;
-        data.appliesTo = getObjectTypeLabel(objectType);
+        data.appliesTo = getObjectTypeLabel(automation.Target_Object__c);
         data.formattedExecutionDate = RI_OnboardingSequenceUtils.formatExecutionDate(automation.Execution_Time__c);
         data.statusClass = RI_OnboardingSequenceUtils.getStatusClass(automation);
         data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
@@ -459,6 +484,8 @@ public with sharing class RI_OnboardingSequenceHelper {
             return 'Policy';
         } else if (objectApiName == 'Account') {
             return 'Account';
+        } else if (objectApiName == 'VRNA__Change_Request_Endorsement__c') {
+            return 'Policy Change';
         }
         // Fallback: return the API name if not recognized
         return objectApiName;

@@ -123,6 +123,13 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
                 );
                 return (List<sObject>) eligiblePolicies;
             }
+            when 'VRNA__Change_Request_Endorsement__c' {
+                // Policy Change automation: records are already resolved to policies
+                List<VRNA__Policy__c> eligiblePolicies = RI_CommAutomationEligibilityHelper.filterPoliciesByProducerEligibility(
+                    (List<VRNA__Policy__c>) records
+                );
+                return (List<sObject>) eligiblePolicies;
+            }
             when 'Account' {
                 List<Account> eligibleAccounts = RI_CommAutomationEligibilityHelper.filterAccountsByProducerEligibility(
                     (List<Account>) records

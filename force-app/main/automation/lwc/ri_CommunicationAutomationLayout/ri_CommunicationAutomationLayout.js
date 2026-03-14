@@ -877,7 +877,9 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     // Helper methods
     getTargetObjectLabel(targetObjectValue) {
         const objectMap = {
-            'VRNA__Policy__c': 'Policy'
+            'VRNA__Policy__c': 'Policy',
+            'Account': 'Account',
+            'VRNA__Change_Request_Endorsement__c': 'Policy Change'
         };
         return objectMap[targetObjectValue] || targetObjectValue;
     }

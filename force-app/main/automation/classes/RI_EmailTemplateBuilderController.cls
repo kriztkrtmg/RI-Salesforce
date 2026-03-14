@@ -49,7 +49,12 @@ public with sharing class RI_EmailTemplateBuilderController {
             }
 
             // Add target object fields using actual object names
-            if (targetObjectType == 'VRNA__Policy__c' || targetObjectType == 'Policy') {
+            if (
+                targetObjectType == 'VRNA__Policy__c' ||
+                targetObjectType == 'Policy' ||
+                targetObjectType == 'VRNA__Change_Request_Endorsement__c'
+            ) {
+                // Policy Change: communication uses Policy for sender/recipient and merge fields
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('VRNA__Policy__c'));
             } else if (targetObjectType == 'Account') {
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('Account'));

@@ -15,6 +15,10 @@ public with sharing class RI_CommAutomationLogUtility {
             when 'VRNA__Policy__c' {
                 logRecord.Policy__c = targetRecord.Id;
             }
+            when 'VRNA__Change_Request_Endorsement__c' {
+                // Policy Change: targetRecord is the resolved Policy
+                logRecord.Policy__c = targetRecord.Id;
+            }
             when 'Account' {
                 logRecord.Account__c = targetRecord.Id;
             }
@@ -54,7 +58,8 @@ public with sharing class RI_CommAutomationLogUtility {
         }
 
         try {
-            if (targetObjectType == 'VRNA__Policy__c') {
+            if (targetObjectType == 'VRNA__Policy__c' || targetObjectType == 'VRNA__Change_Request_Endorsement__c') {
+                // Policy Change: recordIds are policy IDs (resolved from endorsements)
                 for (VRNA__Policy__c policy : [
                     SELECT Id
                     FROM VRNA__Policy__c

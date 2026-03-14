@@ -612,7 +612,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     getTargetObjectLabel(targetObjectValue) {
         const objectMap = {
             'VRNA__Policy__c': 'Policy',
-            'Account': 'Account'
+            'Account': 'Account',
+            'VRNA__Change_Request_Endorsement__c': 'Policy Change'
         };
         return objectMap[targetObjectValue] || targetObjectValue;
     }

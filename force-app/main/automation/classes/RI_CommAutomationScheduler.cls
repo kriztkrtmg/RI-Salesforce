@@ -75,8 +75,20 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public void execute(Database.BatchableContext context, List<sObject> scope) {
         try {
+            List<sObject> recordsToProcess = scope;
+            // Policy Change: query returns endorsements; resolve to policies and run same policy automation
+            if (this.automation != null && this.automation.Target_Object__c == 'VRNA__Change_Request_Endorsement__c') {
+                List<VRNA__Policy__c> policies = RI_CommAutomationSchedulerHelper.resolvePolicyChangeEndorsementsToPolicies(
+                    scope
+                );
+                recordsToProcess = new List<sObject>();
+                for (VRNA__Policy__c p : policies) {
+                    recordsToProcess.add(p);
+                }
+            }
+
             RI_CommAutomationSchedulerProcessor.SchedulerProcessingResult result = RI_CommAutomationSchedulerProcessor.processRecords(
-                scope,
+                recordsToProcess,
                 this.automation,
                 Date.today()
             );
