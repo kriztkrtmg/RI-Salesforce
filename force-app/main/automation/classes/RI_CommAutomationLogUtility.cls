@@ -81,7 +81,7 @@ public with sharing class RI_CommAutomationLogUtility {
     }
 
     /**
-     * @description Inserts log records with proper error handling
+     * @description Bulk insert of log records (single DML call). Callers must collect records and call once at the end; no DML in loop.
      * @param logsToInsert List of log records to insert
      */
     public static void insertLogs(List<RI_Log__c> logsToInsert) {
@@ -95,9 +95,36 @@ public with sharing class RI_CommAutomationLogUtility {
         }
 
         try {
-            Database.insert(logsToInsert, false);
-
-            Logger.info('Inserted ' + logsToInsert.size() + ' automation log records');
+            Database.SaveResult[] results = Database.insert(logsToInsert, false);
+            Integer failed = 0;
+            for (Integer i = 0; i < results.size(); i++) {
+                if (!results[i].isSuccess()) {
+                    failed++;
+                    for (Database.Error err : results[i].getErrors()) {
+                        Logger.error(
+                            'RI_Log__c insert failed for record ' +
+                                i +
+                                ': ' +
+                                err.getStatusCode() +
+                                ' - ' +
+                                err.getMessage()
+                        );
+                    }
+                }
+            }
+            if (failed == 0) {
+                Logger.info('Inserted ' + logsToInsert.size() + ' automation log records');
+            } else {
+                Logger.warn(
+                    'Inserted ' +
+                        (logsToInsert.size() - failed) +
+                        ' of ' +
+                        logsToInsert.size() +
+                        ' automation log records; ' +
+                        failed +
+                        ' failed (check errors above)'
+                );
+            }
         } catch (Exception e) {
             Logger.error('Exception inserting automation logs: ' + e.getMessage(), e);
         }

@@ -36,6 +36,27 @@ public with sharing class RI_CommAutomationBatchProcessor {
             targetRecordsMap
         );
 
+        // When no emails/tasks/SMS were sent, write per-record or single run-summary log so run history shows the execution
+        Boolean noCommunications =
+            result.emailMessages.isEmpty() &&
+            result.tasksToInsert.isEmpty() &&
+            result.smsDetailWrappers.isEmpty();
+        if (noCommunications && !result.processedRecordIds.isEmpty()) {
+            List<RI_CommAutomationProcessingHelper.RecordSkipInfo> reasonsToLog = result.recordSkipReasons != null &&
+                !result.recordSkipReasons.isEmpty()
+                ? result.recordSkipReasons
+                : buildFallbackSkipReasons(result.processedRecordIds);
+            if (!reasonsToLog.isEmpty()) {
+                RI_CommAutomationLoggingHelper.logRunSummaryPerRecord(automation, reasonsToLog, targetRecordsMap);
+            } else {
+                RI_CommAutomationLoggingHelper.logRunSummaryWhenNoCommunications(
+                    automation,
+                    result.processedRecordIds.size(),
+                    0
+                );
+            }
+        }
+
         // Mark records as successfully processed
         successfullyProcessedRecordIds.addAll(result.processedRecordIds);
 
@@ -78,8 +99,27 @@ public with sharing class RI_CommAutomationBatchProcessor {
             result.emailMessages,
             result.tasks,
             result.smsDetailWrappers,
-            result.processedRecordIds
+            result.processedRecordIds,
+            result.recordSkipReasons != null
+                ? result.recordSkipReasons
+                : new List<RI_CommAutomationProcessingHelper.RecordSkipInfo>()
         );
+    }
+
+    /**
+     * @description Fallback when recordSkipReasons was not populated: build one skip reason per processed record ID.
+     */
+    private static List<RI_CommAutomationProcessingHelper.RecordSkipInfo> buildFallbackSkipReasons(
+        Set<String> processedRecordIds
+    ) {
+        List<RI_CommAutomationProcessingHelper.RecordSkipInfo> reasons = new List<RI_CommAutomationProcessingHelper.RecordSkipInfo>();
+        if (processedRecordIds == null || processedRecordIds.isEmpty()) {
+            return reasons;
+        }
+        for (String recordId : processedRecordIds) {
+            reasons.add(new RI_CommAutomationProcessingHelper.RecordSkipInfo(recordId, 'No communication sent'));
+        }
+        return reasons;
     }
 
     /**
@@ -193,6 +233,7 @@ public with sharing class RI_CommAutomationBatchProcessor {
         public List<Task> tasksToInsert;
         public List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers;
         public Set<String> processedRecordIds;
+        public List<RI_CommAutomationProcessingHelper.RecordSkipInfo> recordSkipReasons;
 
         /**
          * @description Constructor for BatchProcessingResult
@@ -200,18 +241,23 @@ public with sharing class RI_CommAutomationBatchProcessor {
          * @param tasksToInsert List of tasks to insert
          * @param smsDetailWrappers List of SMS detail wrappers to send
          * @param processedRecordIds Set of successfully processed record IDs
+         * @param recordSkipReasons Per-record reasons when no communication was sent (for RI_Log__c)
          */
         @SuppressWarnings('PMD.ExcessiveParameterList')
         public BatchProcessingResult(
             List<Messaging.SingleEmailMessage> emailMessages,
             List<Task> tasksToInsert,
             List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers,
-            Set<String> processedRecordIds
+            Set<String> processedRecordIds,
+            List<RI_CommAutomationProcessingHelper.RecordSkipInfo> recordSkipReasons
         ) {
             this.emailMessages = emailMessages;
             this.tasksToInsert = tasksToInsert;
             this.smsDetailWrappers = smsDetailWrappers;
             this.processedRecordIds = processedRecordIds;
+            this.recordSkipReasons = recordSkipReasons != null
+                ? recordSkipReasons
+                : new List<RI_CommAutomationProcessingHelper.RecordSkipInfo>();
         }
     }
 }
