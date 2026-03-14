@@ -234,6 +234,15 @@
 
                                                     <!-- Action Buttons -->
                                                     <div class="action-section">
+                                                        <!-- View Button - Always visible, including when automation is active -->
+                                                        <lightning-button-icon
+                                                            icon-name="utility:preview"
+                                                            variant="bare"
+                                                            alternative-text="View Automation"
+                                                            onclick={handleViewAutomation}
+                                                            data-id={automation.Id}
+                                                            class="view-button"
+                                                        ></lightning-button-icon>
                                                         <!-- Edit Button - Always visible -->
                                                         <lightning-button-icon
                                                             icon-name="utility:edit"
@@ -583,6 +592,7 @@
         show-modal={showAddAutomationModal}
         record-id={recordId}
         is-editing={isEditing}
+        is-view-mode={isViewMode}
         editing-automation-id={editingAutomationId}
         onclose={handleCloseAddAutomationModal}
         onautomationcreated={handleAutomationCreated}

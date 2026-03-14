@@ -35,6 +35,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track selectedAutomation = null;
     @track showAddAutomationModal = false;
     @track isEditing = false;
+    @track isViewMode = false;
     @track editingAutomationId = null;
     @track searchTerm = '';
     @track selectedFilters = [];
@@ -536,6 +537,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     handleCloseAddAutomationModal() {
         this.showAddAutomationModal = false;
         this.isEditing = false;
+        this.isViewMode = false;
         this.editingAutomationId = null; // This resets both editing and cloning state
     }
 
@@ -605,6 +607,24 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         }
     }
 
+    // View automation handler - opens same modal in read-only mode (allowed even when active)
+    handleViewAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        if (!automationId) {
+            return;
+        }
+        this.isViewMode = true;
+        this.isEditing = true;
+        this.editingAutomationId = automationId;
+        this.showAddAutomationModal = true;
+        setTimeout(() => {
+            const modal = this.template.querySelector('c-ri-_-add-automation-modal');
+            if (modal && modal.loadAutomationData) {
+                modal.loadAutomationData();
+            }
+        }, 200);
+    }
+
     // Edit automation handler
     async handleEditAutomation(event) {
         const automationId = event.currentTarget.dataset.id;
@@ -621,6 +641,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             
             // Set editing mode and show modal
             this.isEditing = true;
+            this.isViewMode = false;
             this.editingAutomationId = automationId;
             this.showAddAutomationModal = true;
             
@@ -643,6 +664,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         
         try {
             // Set cloning mode and show modal
+            this.isViewMode = false;
             this.isEditing = false; // Not editing, creating a clone
             this.editingAutomationId = automationId; // Use this to load the data to clone
             this.showAddAutomationModal = true;

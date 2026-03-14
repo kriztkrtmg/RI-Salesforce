@@ -41,6 +41,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     // Modal state
     @track showAddAutomationModal = false;
     @track isEditing = false;
+    @track isViewMode = false;
     @track editingAutomationId = null;
     
     // Records modal state
@@ -751,6 +752,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
 
         switch (action) {
+            case 'view':
+                this.handleViewAutomation(automationId);
+                break;
             case 'edit':
                 this.handleEditAutomation({ currentTarget: { dataset: { id: automationId } } });
                 break;
@@ -763,6 +767,22 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             default:
                 break;
         }
+    }
+
+    handleViewAutomation(automationId) {
+        if (!automationId) {
+            return;
+        }
+        this.isViewMode = true;
+        this.isEditing = true;
+        this.editingAutomationId = automationId;
+        this.showAddAutomationModal = true;
+        setTimeout(() => {
+            const modal = this.template.querySelector('c-ri-_-add-automation-modal');
+            if (modal && modal.loadAutomationData) {
+                modal.loadAutomationData();
+            }
+        }, 200);
     }
 
     async handleEditAutomation(event) {
@@ -783,6 +803,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             }
             
             // Set editing mode and show modal
+            this.isViewMode = false;
             this.isEditing = true;
             this.editingAutomationId = automationId;
             this.showAddAutomationModal = true;
@@ -811,6 +832,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return;
         }
 
+        this.isViewMode = false;
         this.isEditing = false;
         this.editingAutomationId = automationId;
         this.showAddAutomationModal = true;
@@ -983,6 +1005,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     handleCloseAddAutomationModal() {
         this.showAddAutomationModal = false;
         this.isEditing = false;
+        this.isViewMode = false;
         this.editingAutomationId = null;
     }
 
