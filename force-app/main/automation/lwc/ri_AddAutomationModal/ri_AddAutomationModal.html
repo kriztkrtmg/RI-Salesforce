@@ -15,9 +15,16 @@
                         <lightning-icon icon-name="utility:close" size="small" alternative-text="Close"></lightning-icon>
                     </button>
                 </header>
-                <template if:false={isLoadingAutomationData}>
-                    <div class="agentic-modal-content">
-                        <!-- Form content -->
+                <div class="agentic-modal-content">
+                    <!-- Loading state: full content area with spinner -->
+                    <template if:true={isLoadingAutomationData}>
+                        <div class="modal-loading-state">
+                            <lightning-spinner alternative-text="Loading" size="medium" class="modal-loading-spinner"></lightning-spinner>
+                            <p class="modal-loading-text">Loading automation...</p>
+                        </div>
+                    </template>
+                    <!-- Form content when not loading -->
+                    <template if:false={isLoadingAutomationData}>
                         <div class="workflow-container">
                                 <!-- Permission Section -->
                                 <template if:true={permissionSectionVisible}>
@@ -193,13 +200,8 @@
                                     ></c-ri-_-communication-types-section>
                                 </div>
                         </div>
-                        
-                        <!-- Loading overlay -->
-                        <template if:true={isLoadingAutomationData}>
-                            <div class="loading-overlay"></div>
-                        </template>
-                    </div>
-                </template>
+                    </template>
+                </div>
                 <footer class="agentic-modal-footer">
                     <lightning-button
                         label={closeButtonLabel}

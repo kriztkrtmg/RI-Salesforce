@@ -459,7 +459,10 @@
                                 <!-- Schedule Date/Time -->
                                 <div class="card-schedule">
                                     <template if:true={automation.formattedNextExecution}>
-                                        <div class="schedule-label">{automation.scheduleLabel}</div>
+                                        <div class="schedule-label">
+                                            <span class="schedule-label-full">{automation.scheduleLabel}</span>
+                                            <span class="schedule-label-short">{automation.scheduleLabelShort}</span>
+                                        </div>
                                         <div class="schedule-time">
                                             {automation.formattedNextExecution}
                                         </div>

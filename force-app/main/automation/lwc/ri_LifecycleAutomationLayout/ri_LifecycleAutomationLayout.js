@@ -412,6 +412,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 // subscriptionCount will be loaded lazily when the subscriber pill is opened
                 const showSubscriptionPill = wrapper.showSubscriptionPill === true;
 
+                const scheduleLabelShort =
+                    scheduleLabel === 'Last Execution' ? 'Last' : 'Next';
+
                 return {
                     ...automation,
                     userActivationId: wrapper.userActivationId,
@@ -426,6 +429,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     formattedNextExecution: this.formatDateTime(scheduleSource),
                     timelineDate: this.formatDateForTimeline(scheduleSource),
                     scheduleLabel,
+                    scheduleLabelShort,
                     scheduleFrequencyLabel,
                     scheduleFrequencyIcon,
                     automationTypeLabel,
