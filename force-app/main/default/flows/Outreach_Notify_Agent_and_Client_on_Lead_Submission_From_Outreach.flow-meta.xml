@@ -67,21 +67,21 @@
             </value>
         </inputParameters>
         <inputParameters>
-            <name>relatedRecordId</name>
+            <name>emailTemplateId</name>
             <value>
-                <elementReference>$Record.Account__c</elementReference>
+                <elementReference>Get_agent_email_template_ID.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>$Record.Account__r.OwnerId</elementReference>
+                <elementReference>$Record.OwnerId</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
-            <name>emailTemplateId</name>
+            <name>relatedRecordId</name>
             <value>
-                <elementReference>Get_agent_email_template_ID.Id</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
@@ -185,7 +185,7 @@
             <assignToReference>Notification_recipient_Ids</assignToReference>
             <operator>Add</operator>
             <value>
-                <elementReference>$Record.Account__r.OwnerId</elementReference>
+                <elementReference>$Record.OwnerId</elementReference>
             </value>
         </assignmentItems>
         <connector>

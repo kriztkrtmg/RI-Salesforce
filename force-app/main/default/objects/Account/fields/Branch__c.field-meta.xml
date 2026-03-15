@@ -284,6 +284,11 @@
                 <label>Trueguard Insurance Services LLC</label>
             </value>
             <value>
+                <fullName>TurnPro Risk Advisors LLC</fullName>
+                <default>false</default>
+                <label>TurnPro Risk Advisors LLC</label>
+            </value>
+            <value>
                 <fullName>United Insurance Group LLC</fullName>
                 <default>false</default>
                 <label>United Insurance Group LLC</label>
@@ -292,6 +297,11 @@
                 <fullName>Vest Agency</fullName>
                 <default>false</default>
                 <label>Vest Agency</label>
+            </value>
+            <value>
+                <fullName>Watchtower Insurance LLC</fullName>
+                <default>false</default>
+                <label>Watchtower Insurance LLC</label>
             </value>
             <value>
                 <fullName>Windi Attales</fullName>
@@ -518,11 +528,19 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>TurnPro Risk Advisors LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>United Insurance Group LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Vest Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Watchtower Insurance LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
