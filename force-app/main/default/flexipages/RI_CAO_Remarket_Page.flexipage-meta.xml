@@ -5796,10 +5796,16 @@
                 <componentName>flexipage:tab</componentName>
                 <identifier>detailTab3</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
                         <rightValue>Remarket PL</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Remarket Benefits</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
