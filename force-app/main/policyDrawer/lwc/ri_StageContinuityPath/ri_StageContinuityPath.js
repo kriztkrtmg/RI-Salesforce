@@ -186,12 +186,12 @@ export default class Ri_StageContinuityPath extends LightningElement {
         return this.recordTypeName?.toLowerCase().includes('remarket') || false;
     }
 
-    get selectedPolicies(){
-        return [{
+    get selectedPolicy() {
+        return {
             Id: this.effectivePolicyId,
             Name: this.policyName,
-            VRNA__Expiration_Date__c: this.expirationDate
-        }];
+            VRNA__Expiration_Date__c: this.expirationDate,
+        };
     }
 
     get markAsLostPipelineType() {
@@ -286,6 +286,10 @@ export default class Ri_StageContinuityPath extends LightningElement {
 
     handleCloseMarkAsLostModal() {
         this.isMarkAsLostModalOpen = false;
+    }
+
+    handleCancelMarkAsLost() {
+        this.template.querySelector('[data-id="markAsLostModal"]').handleClose();
     }
 
     async handleMarkAsLost(event) {

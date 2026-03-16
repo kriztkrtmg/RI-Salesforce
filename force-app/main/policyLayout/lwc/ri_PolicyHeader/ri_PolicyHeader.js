@@ -1395,12 +1395,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     // }
 
     // ==================== MODAL DATA GETTERS ====================
-    get selectedPolicies() {
-        return [{
+    get selectedPolicy() {
+        return {
             Id: this.recordId,
             Name: getFieldValue(this.policyRecord, NAME_FIELD),
-            VRNA__Expiration_Date__c: getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD)
-        }];
+            VRNA__Expiration_Date__c: getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD),
+        };
     }
 
     get policyActionRow() {
@@ -2058,6 +2058,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleCloseMarkAsLostModal() {
         this.isMarkAsLostModalOpen = false;
+    }
+
+    handleCancelMarkAsLost() {
+        this.template.querySelector('[data-id="markAsLostModal"]').handleClose();
     }
 
     async handleMarkAsLost(event) {

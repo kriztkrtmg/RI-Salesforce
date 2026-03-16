@@ -133,9 +133,13 @@
         </c-popup-modal>
     
         <!-- Mark as Lost Modal -->
-        <c-popup-modal is-open={isMarkAsLostModalOpen} onclosemodal={handleCloseMarkAsLostModal} size="large">
-            <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedPolicies} is-loading={isMarkAsLostLoading}
+        <c-popup-modal data-id="markAsLostModal" is-open={isMarkAsLostModalOpen} onclosemodal={handleCloseMarkAsLostModal} size="medium">
+            <!-- <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedPolicies} is-loading={isMarkAsLostLoading}
                 pipeline-type={markAsLostPipelineType}
-                onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost>
+                onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost> -->
+            <c-ri-_policy-mark-as-lost policy={selectedPolicy} is-loading={isMarkAsLostLoading}
+                pipeline-type={markAsLostPipelineType}
+                onmarkaslost={handleMarkAsLost}
+                oncancelmodal={handleCancelMarkAsLost}></c-ri-_policy-mark-as-lost>
         </c-popup-modal>
 </template>
