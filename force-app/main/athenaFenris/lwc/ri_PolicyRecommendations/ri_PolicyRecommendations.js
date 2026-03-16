@@ -54,6 +54,13 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	@track modalRenterDetails = {};
 	@track genericSections = [];
 
+	/** Quick Create: which recommendation panels are collapsed (panelId -> true). Default all expanded. */
+	@track _collapsedPanelIds = {};
+	/** When set, modal auto-triggers Start Quoting after loading (e.g. from Quick Create inline panel) */
+	_inlineStartQuotingRecId = null;
+	/** Quick Create: rec id while "Add Policy" is in progress (shows loading on that panel's button). */
+	@track _creatingPolicyRecId = null;
+
 	// Inline status banner (replaces page-level toasts)
 	@track _statusMessage = null;
 	@track _statusVariant = 'success';
@@ -76,7 +83,39 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	}
 
 	get shouldShowComponents() {
+		if (this.isQuickCreateContext && this.accountId) return true;
 		return this.recommendations && this.recommendations.length > 0;
+	}
+
+	get isQuickCreateContext() {
+		return (this.context || '').toString().toLowerCase() === 'quickcreate';
+	}
+
+	get headerClass() {
+		return 'header';
+	}
+
+	/** True when body content (cards or inline panels) should be visible. Quick Create has no section-level collapse. */
+	get showBodyContent() {
+		return true;
+	}
+
+	/** Inline detail view models for Quick Create (one per recommendation); only used when context is QuickCreate. */
+		get quickCreateDetailPanels() {
+		if (!this.isQuickCreateContext || !Array.isArray(this.recommendations)) return [];
+		const collapsed = this._collapsedPanelIds || {};
+		const creatingId = this._creatingPolicyRecId || null;
+		return this.recommendations.map((rec) => {
+			const vm = this._getDetailViewModel(rec);
+			const isCollapsed = !!collapsed[rec.id];
+			return {
+				...vm,
+				isCollapsed,
+				isPanelExpanded: !isCollapsed,
+				caretLabel: isCollapsed ? 'Expand' : 'Collapse',
+				isCreating: creatingId === rec.id
+			};
+		});
 	}
 
 	@wire(getRecord, { recordId: '$effectiveRecordId', fields: [POLICY_ACCOUNT_FIELD] })
@@ -373,12 +412,17 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		setTimeout(() => {
 			this._populateModalData(recId);
 			this.isModalLoading = false;
+			if (this._inlineStartQuotingRecId === recId) {
+				this._inlineStartQuotingRecId = null;
+				this.handleStartQuoting();
+			}
 		}, MODAL_LOADING_DELAY_MS);
 	}
 
 	handleCloseModal() {
 		this.isModalOpen = false;
 		this._modalRecId = null;
+		this._inlineStartQuotingRecId = null;
 		this.modalSubmitStatus = null;
 		this.modalVehicles = [];
 		this.modalDrivers = [];
@@ -541,6 +585,150 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		);
 	}
 
+	/**
+	 * Builds a single recommendation's detail view model for Quick Create inline panels.
+	 * Returns product display fields plus product-specific data (vehicles, drivers, homeDetails, etc.).
+	 */
+	_getDetailViewModel(rec) {
+		if (!rec) return {};
+		const product = String(rec.product || '').toLowerCase();
+		const pct = rec.propensityPercent != null ? rec.propensityPercent : 0;
+		const teenDriver = rec.has_teen_driver;
+		const likelihoodLabel =
+			pct >= 75 ? 'High likelihood to convert' : pct >= 40 ? 'Medium likelihood to convert' : 'Low likelihood to convert';
+
+		const base = {
+			...rec,
+			productDisplayName: this.capitalizeProduct(rec.product),
+			progressStyle: `width: ${Math.min(100, Math.max(0, pct))}%`,
+			likelihoodLabel,
+			has_teen_driver_display:
+				teenDriver === true || teenDriver === 'true' ? 'Yes' : teenDriver === false || teenDriver === 'false' ? 'No' : teenDriver,
+			showStartQuoting: ['auto', 'home', 'flood'].includes(product),
+			cardButtonLabel: ['auto', 'home', 'flood'].includes(product) ? 'Start Quoting' : 'View Details',
+			actionButtonLabel: this._getQuickCreateActionLabel(product),
+			isAuto: product === 'auto',
+			isUmbrella: product === 'umbrella',
+			isHome: product === 'home' || product === 'flood',
+			isRenters: product === 'renters'
+		};
+
+		if (product === 'auto') {
+			const { vehicles, drivers } = this._buildAutoDetail(rec);
+			base.vehicles = vehicles;
+			base.drivers = drivers;
+			base.hasVehicles = vehicles.length > 0;
+			base.hasDrivers = drivers.length > 0;
+			base.vehiclesCount = vehicles.length;
+			base.driversCount = drivers.length;
+		} else if (product === 'umbrella') {
+			base.hasSupportingDetails = !!(rec.vehicle_count || rec.has_teen_driver != null || rec.net_worth);
+		} else if (product === 'home' || product === 'flood') {
+			base.homeDetails = this._buildHomeDetail(rec);
+			base.hasHomeDetails = Object.values(base.homeDetails || {}).some((v) => v != null && v !== '');
+		} else if (product === 'renters') {
+			base.renterDetails = this._buildRenterDetail(rec);
+			base.hasRenterDetails = Object.values(base.renterDetails || {}).some((v) => v != null && v !== '');
+		} else {
+			base.genericSections = this._buildGenericDetailSections(rec);
+			base.hasGenericSections = (base.genericSections || []).length > 0;
+		}
+		return base;
+	}
+
+	_buildAutoDetail(rec) {
+		const sd = rec._sd || {};
+		const vehicles = (sd.vehicles || rec.vehicles || []).map((v, i) => {
+			const year = v.year || '';
+			const make = v.make || '';
+			const model = v.model || '';
+			const rawConf = v.confidence != null ? Number(v.confidence) : null;
+			const conf = rawConf != null ? (rawConf <= 1 ? Math.round(rawConf * 100) : Math.round(rawConf)) : null;
+			const vin = v.vin || v.VIN || v.vehicle_identification_number || null;
+			let ownership = v.ownership || v.ownership_type || v.ownershipType || v.lease_status || v.leaseStatus || null;
+			if (!ownership && v.lease_indicator === true) ownership = 'Leased';
+			else if (!ownership && v.lease_indicator === false) ownership = 'Owned';
+			const metaParts = [];
+			if (vin) metaParts.push('VIN: ' + vin);
+			if (ownership) metaParts.push(ownership);
+			const confClass = this._confidenceClass(conf);
+			return {
+				id: 'v_' + i,
+				display: `${year} ${make} ${model}`.trim() || 'Vehicle ' + (i + 1),
+				metaLine: metaParts.length > 0 ? metaParts.join(' \u2022 ') : null,
+				confidence: conf,
+				confidenceLabel: conf != null ? conf + '% confidence' : '',
+				confidenceBadgeClass: 'modal-confidence modal-confidence_' + confClass,
+				_raw: v
+			};
+		});
+		const drivers = (sd.drivers || rec.drivers || []).map((d, i) => ({
+			id: 'd_' + i,
+			display: `${d.first_name || d.firstName || ''} ${d.last_name || d.lastName || ''}`.trim() || 'Driver ' + (i + 1),
+			gender: d.gender || null,
+			age: d.age != null ? String(d.age) : null,
+			marital_status: d.marital_status || d.maritalStatus || null,
+			_raw: d
+		}));
+		return { vehicles, drivers };
+	}
+
+	_buildHomeDetail(rec) {
+		const sd = rec._sd || {};
+		const home = sd.home_details || sd.property || sd.home || {};
+		return {
+			property_type: home.property_type || home.propertyType || null,
+			year_built: home.year_built || home.yearBuilt || null,
+			square_footage: home.square_footage || home.squareFootage || home.sqft || null,
+			roof_type: home.roof_type || home.roofType || null,
+			construction_type: home.construction_type || home.constructionType || null,
+			estimated_value: home.estimated_value || home.estimatedValue || home.value || null,
+			flood_zone: home.flood_zone || home.floodZone || null,
+			pool: home.pool != null ? String(home.pool) : null,
+			stories: home.stories != null ? String(home.stories) : null
+		};
+	}
+
+	_buildRenterDetail(rec) {
+		const sd = rec._sd || {};
+		const renter = sd.renter_details || sd.rental || sd.renter || {};
+		return {
+			property_type: renter.property_type || renter.propertyType || null,
+			unit_type: renter.unit_type || renter.unitType || null
+		};
+	}
+
+	_buildGenericDetailSections(rec) {
+		const details = rec._sd || {};
+		const sections = [];
+		const skipTopLevel = new Set([
+			'vehicles', 'fenris_vehicles', 'drivers', 'fenris_drivers',
+			'home_details', 'property', 'home', 'renter_details', 'rental', 'renter'
+		]);
+		for (const [key, val] of Object.entries(details)) {
+			if (skipTopLevel.has(key) || val == null || val === '') continue;
+			if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object') {
+				sections.push(this._buildMemberSection(key, val));
+			} else if (typeof val === 'object' && !Array.isArray(val)) {
+				sections.push(this._buildObjectSection(key, val));
+			} else {
+				const existing = sections.find((s) => s.key === '_general');
+				const item = { key, label: this._formatLabel(key), value: this._formatValue(val) };
+				if (existing) existing.items.push(item);
+				else
+					sections.unshift({
+						key: '_general',
+						title: 'DETAILS',
+						items: [item],
+						hasItems: true,
+						members: [],
+						hasMembers: false
+					});
+			}
+		}
+		return sections.filter((s) => (s.items && s.items.length > 0) || (s.members && s.members.length > 0));
+	}
+
 	_buildObjectSection(key, obj) {
 		const items = [];
 		for (const [k, v] of Object.entries(obj)) {
@@ -625,6 +813,107 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		}
 	}
 
+	/** Quick Create only: "Add [Product] Policy" for every product; Policy page keeps Start Quoting / View Details. */
+	_getQuickCreateActionLabel(product) {
+		const p = String(product || '').toLowerCase();
+		if (p === 'auto') return 'Add Auto Policy';
+		if (p === 'home') return 'Add Homeowners Policy';
+		if (p === 'flood') return 'Add Flood Policy';
+		if (p === 'umbrella') return 'Add Umbrella Policy';
+		if (p === 'life') return 'Add Life Policy';
+		if (p === 'renters') return 'Add Renters Policy';
+		const name = (product && this.capitalizeProduct(product)) || 'Policy';
+		return `Add ${name} Policy`;
+	}
+
+	handleTogglePanel(event) {
+		event.stopPropagation();
+		const id = event.currentTarget?.dataset?.panelId;
+		if (!id) return;
+		this._collapsedPanelIds = { ...this._collapsedPanelIds, [id]: !this._collapsedPanelIds[id] };
+	}
+
+	handleInlineViewDetails(event) {
+		const recId = event.currentTarget?.dataset?.recId;
+		if (recId) this.handleOpenModal({ currentTarget: { dataset: { id: recId } } });
+	}
+
+	handleInlineStartQuoting(event) {
+		const recId = event.currentTarget?.dataset?.recId;
+		if (!recId) return;
+		this._inlineStartQuotingRecId = recId;
+		this.handleOpenModal({ currentTarget: { dataset: { id: recId } } });
+	}
+
+	/** Quick Create only: create policy and add to Opportunity Information (no redirect, no modal). */
+	async handleQuickCreateAddPolicy(event) {
+		const recId = event.currentTarget?.dataset?.recId;
+		if (!recId || !this.isQuickCreateContext) return;
+		const rec = this.recommendations.find((r) => r.id === recId);
+		if (!rec || !rec.product) return;
+		const product = String(rec.product || '').toLowerCase();
+		const sd = rec._sd || {};
+		const vehicles = (sd.vehicles || rec.vehicles || []).map((v) => v);
+		const drivers = (sd.drivers || rec.drivers || []).map((d) => d);
+		this._creatingPolicyRecId = recId;
+		try {
+			const result = await this._createPolicyOnly(this._lastAccountId, product, vehicles, drivers);
+			if (result && result.policyId) {
+				this.dispatchEvent(
+					new CustomEvent('lobadded', {
+						bubbles: true,
+						composed: true,
+						detail: { policyId: result.policyId, policyType: result.policyType }
+					})
+				);
+				/* Remove this recommendation from the list so it no longer shows in Suggested LOBs */
+				this.recommendations = this.recommendations.filter((r) => r.id !== recId);
+			}
+		} finally {
+			this._creatingPolicyRecId = null;
+		}
+	}
+
+	/**
+	 * Creates a cross-sell policy (and saves auto assets if needed). Returns { policyId, policyType } or null.
+	 * Does not navigate or set modal status.
+	 */
+	async _createPolicyOnly(accountId, product, vehicles, drivers) {
+		if (!accountId) return null;
+		const policyType = PRODUCT_TO_POLICY_TYPE[product];
+		if (!policyType) return null;
+		const effectiveDate = new Date().toISOString().slice(0, 10);
+		const accountData = {
+			AccountId: accountId,
+			VRNA__Policy_Type__c: policyType,
+			VRNA__Effective_Date__c: effectiveDate,
+			Creation_Source__c: 'Cross-sell'
+		};
+		let newPolicyId;
+		try {
+			newPolicyId = await createAccountOrPolicy({ accountData });
+		} catch (err) {
+			const msg = err.body?.message || err.message || 'Unknown error';
+			this.dispatchEvent(
+				new ShowToastEvent({ title: 'Error', message: msg, variant: 'error' })
+			);
+			return null;
+		}
+		if (!newPolicyId) return null;
+		if (product === 'auto' && (vehicles.length > 0 || drivers.length > 0)) {
+			try {
+				await saveFenrisAssetsToAccount({
+					accountId,
+					vehiclesJson: vehicles.length > 0 ? JSON.stringify(vehicles) : null,
+					driversJson: drivers.length > 0 ? JSON.stringify(drivers) : null
+				});
+			} catch (err) {
+				// Non-blocking: policy was created
+			}
+		}
+		return { policyId: newPolicyId, policyType };
+	}
+
 	handleStartQuoting() {
 		const rec = this.modalRec;
 		if (!rec || !rec.product) return;
@@ -642,44 +931,11 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 			this._setModalStatus('Account is required to start quoting.', 'warning');
 			return;
 		}
-		const policyType = PRODUCT_TO_POLICY_TYPE[product];
-		if (!policyType) {
-			this._setModalStatus(`Unknown product "${product}" for policy creation.`, 'warning');
-			return;
-		}
-		const effectiveDate = new Date().toISOString().slice(0, 10);
-		const accountData = {
-			AccountId: accountId,
-			VRNA__Policy_Type__c: policyType,
-			VRNA__Effective_Date__c: effectiveDate,
-			Creation_Source__c: 'Cross-sell'
-		};
 		this._setModalStatus('Creating policy\u2026', 'info');
-		let newPolicyId;
-		try {
-			newPolicyId = await createAccountOrPolicy({ accountData });
-		} catch (error) {
-			const msg = error.body?.message || error.message || 'Unknown error';
-			this._setModalStatus('Could not create policy: ' + msg, 'warning');
+		const result = await this._createPolicyOnly(accountId, product, vehicles, drivers);
+		if (!result || !result.policyId) {
+			this._setModalStatus('Could not create policy.', 'warning');
 			return;
-		}
-		if (!newPolicyId) {
-			this._setModalStatus('Policy creation did not return an ID.', 'warning');
-			return;
-		}
-		if (product === 'auto' && (vehicles.length > 0 || drivers.length > 0)) {
-			this._setModalStatus('Saving vehicle and driver data\u2026', 'info');
-			try {
-				await saveFenrisAssetsToAccount({
-					accountId,
-					vehiclesJson: vehicles.length > 0 ? JSON.stringify(vehicles) : null,
-					driversJson: drivers.length > 0 ? JSON.stringify(drivers) : null
-				});
-			} catch (error) {
-				const msg = error.body?.message || error.message || 'Unknown error';
-				this._setModalStatus('Could not pre-save Fenris data: ' + msg, 'warning');
-				return;
-			}
 		}
 		this._setModalStatus(
 			`Opening quoting for ${this.capitalizeProduct(product)} Insurance\u2026`,
@@ -688,7 +944,7 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		this[NavigationMixin.Navigate]({
 			type: 'standard__recordPage',
 			attributes: {
-				recordId: newPolicyId,
+				recordId: result.policyId,
 				objectApiName: 'VRNA__Policy__c',
 				actionName: 'view'
 			},

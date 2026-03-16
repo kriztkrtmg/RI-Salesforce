@@ -1,8 +1,9 @@
 <template>
 	<template if:true={shouldShowComponents}>
 		<div class="container">
-		<!-- Header: icon + title - gradient box with icon -->
-			<div class="header">
+		<!-- Header + divider: hidden on Quick Create (parent uses "Suggested LOBs" only) -->
+			<template if:false={isQuickCreateContext}>
+			<div class={headerClass}>
 				<div class="header-icon" title="Policy Recommendations">
 					<!-- Solid fill #6660E0 so icon shows in LWC Shadow DOM (gradient url() can fail to resolve) -->
 					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="header-logo-svg" role="img" aria-label="Policy Recommendations">
@@ -16,6 +17,7 @@
 				<h2 class="title">Policy Recommendations</h2>
 			</div>
 			<div class="divider"></div>
+			</template>
 
 		<!-- Inline status banner -->
 		<template if:true={hasStatus}>
@@ -41,12 +43,252 @@
 				</div>
 			</template>
 
-			<!-- Current products -->
-			<template if:true={currentProductsLabel}>
-				<p class="current-products">{currentProductsLabel}</p>
+			<!-- Body content: hidden when Quick Create section is collapsed -->
+			<template if:true={showBodyContent}>
+			<!-- Current products: hidden on Quick Create -->
+			<template if:false={isQuickCreateContext}>
+				<template if:true={currentProductsLabel}>
+					<p class="current-products">{currentProductsLabel}</p>
+				</template>
 			</template>
 
-			<!-- Recommendation cards (Figma Recommendation Card) -->
+			<!-- Quick Create expanded: inline detail panels (modal-style content per recommendation) -->
+			<template if:true={isQuickCreateContext}>
+				<template if:false={isLoading}>
+				<template if:false={hasError}>
+					<template if:true={hasRecommendations}>
+						<div class="qc-detail-panels">
+							<template for:each={quickCreateDetailPanels} for:item="panel">
+								<div key={panel.id} class="qc-detail-panel" class:qc-panel-collapsed={panel.isCollapsed}>
+									<!-- Per-panel header row: title + badge left, caret right (design: collapsible on each LOB) -->
+									<div class="qc-panel-header-row" data-panel-id={panel.id} onclick={handleTogglePanel} role="button" tabindex="0">
+										<div class="qc-panel-header-left">
+											<h3 class="modal-product-title qc-panel-title">{panel.productDisplayName} Insurance</h3>
+											<span class="badge badge_{panel.priorityClass}">{panel.priority}</span>
+										</div>
+										<button type="button" class="qc-panel-caret" data-panel-id={panel.id} onclick={handleTogglePanel} aria-expanded={panel.isPanelExpanded} aria-label={panel.caretLabel} title={panel.caretLabel}>
+											<svg class="qc-caret-svg" class:qc-caret-collapsed={panel.isCollapsed} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+												<path d="M6 15l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+											</svg>
+										</button>
+									</div>
+									<template if:false={panel.isCollapsed}>
+									<div class="qc-panel-body">
+									<div class="modal-likelihood qc-panel-likelihood">
+										<div class="modal-likelihood-value">{panel.propensityPercent}%</div>
+										<div class="progress-track modal-progress-track">
+											<div class="progress-fill" style={panel.progressStyle}></div>
+										</div>
+										<div class="modal-likelihood-label">{panel.likelihoodLabel}</div>
+									</div>
+									<template if:true={panel.reason}>
+										<div class="modal-reason-section">
+											<h4 class="modal-section-heading">WHY THIS RECOMMENDATION?</h4>
+											<p class="modal-reason-text">{panel.reason}</p>
+										</div>
+									</template>
+									<!-- Auto: vehicles + drivers -->
+									<template if:true={panel.isAuto}>
+										<template if:true={panel.hasVehicles}>
+											<div class="modal-list-section">
+												<h4 class="modal-section-heading">{panel.vehiclesCount} vehicles has been added from the lookup</h4>
+												<template for:each={panel.vehicles} for:item="v">
+													<div key={v.id} class="modal-list-item qc-panel-item">
+														<div class="modal-list-item-icon modal-icon-vehicle">
+															<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+																<path d="M19.715 9.72H19.165L18.62 8.5C18.535 8.306 18.394 8.141 18.217 8.026C18.039 7.91 17.832 7.849 17.62 7.85H7L7.055 7.6L7.11 7.35H17.61C17.917 7.35 18.218 7.439 18.476 7.606C18.734 7.772 18.938 8.01 19.065 8.29L19.715 9.72Z" fill="#5A5F70"/>
+																<path d="M7.33 8.77L6.91 10.67H11.96L11.845 11.17H6.285L6.93 8.27H12.5L12.385 8.77H7.33Z" fill="#5A5F70"/>
+																<path d="M13.425 8.77L13.005 10.67H15.735L15.62 11.17H12.38L13.025 8.27H16.275L16.16 8.77H13.425Z" fill="#5A5F70"/>
+																<path d="M5.88 10.67L5.85 10.81L5.785 11.11V11.17H3.6C3.083 11.172 2.58 11.341 2.166 11.651C1.753 11.962 1.451 12.398 1.305 12.895L1.15 13.43L1.005 13.93L0.845 14.5H4.035L3.925 15H0.18L0.825 12.775C0.998 12.171 1.362 11.64 1.862 11.26C2.362 10.881 2.972 10.674 3.6 10.67H5.88Z" fill="#5A5F70"/>
+																<path d="M17.585 16.245C16.81 16.245 16.067 15.938 15.519 15.39C14.971 14.842 14.664 14.099 14.664 13.324C14.664 12.55 14.971 11.807 15.519 11.259C16.067 10.711 16.81 10.404 17.585 10.404C18.36 10.404 19.103 10.711 19.651 11.259C20.199 11.807 20.506 12.55 20.506 13.324C20.506 14.099 20.199 14.842 19.651 15.39C19.103 15.938 18.36 16.245 17.585 16.245Z" fill="#5A5F70"/>
+																<path d="M6.5 16.245C5.725 16.245 4.982 15.938 4.434 15.39C3.886 14.842 3.579 14.099 3.579 13.324C3.579 12.55 3.886 11.807 4.434 11.259C4.982 10.711 5.725 10.404 6.5 10.404C7.275 10.404 8.018 10.711 8.566 11.259C9.114 11.807 9.421 12.55 9.421 13.324C9.421 14.099 9.114 14.842 8.566 15.39C8.018 15.938 7.275 16.245 6.5 16.245Z" fill="#5A5F70"/>
+															</svg>
+														</div>
+														<div class="modal-list-item-info">
+															<div class="modal-list-item-name">{v.display}</div>
+															<template if:true={v.metaLine}>
+																<div class="modal-list-item-meta"><span class="modal-meta-text">{v.metaLine}</span></div>
+															</template>
+														</div>
+													</div>
+												</template>
+											</div>
+										</template>
+										<template if:true={panel.hasDrivers}>
+											<div class="modal-list-section">
+												<h4 class="modal-section-heading">{panel.driversCount} drivers has been added from the lookup</h4>
+												<template for:each={panel.drivers} for:item="d">
+													<div key={d.id} class="modal-list-item qc-panel-item">
+														<div class="modal-list-item-icon modal-icon-driver">
+															<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+																<path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12Z" fill="#5A5F70"/>
+																<path d="M12 14C7.59 14 4 15.79 4 18V20H20V18C20 15.79 16.41 14 12 14Z" fill="#5A5F70"/>
+															</svg>
+														</div>
+														<div class="modal-list-item-info">
+															<div class="modal-list-item-name">{d.display}</div>
+															<div class="modal-list-item-meta">
+																<template if:true={d.gender}><span class="modal-meta-text">{d.gender}</span></template>
+																<template if:true={d.age}><span class="modal-meta-text">| {d.age} yrs</span></template>
+																<template if:true={d.marital_status}><span class="modal-meta-text">| {d.marital_status}</span></template>
+															</div>
+														</div>
+													</div>
+												</template>
+											</div>
+										</template>
+									</template>
+									<!-- Umbrella: supporting details -->
+									<template if:true={panel.isUmbrella}>
+										<template if:true={panel.hasSupportingDetails}>
+											<div class="modal-supporting-section">
+												<h4 class="modal-section-heading">SUPPORTING DETAILS</h4>
+												<div class="modal-supporting-grid">
+													<template if:true={panel.vehicle_count}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Vehicle Count</span>
+															<span class="modal-supporting-value">{panel.vehicle_count}</span>
+														</div>
+													</template>
+													<template if:true={panel.has_teen_driver_display}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Has Teen Driver</span>
+															<span class="modal-supporting-value">{panel.has_teen_driver_display}</span>
+														</div>
+													</template>
+													<template if:true={panel.net_worth}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Net Worth</span>
+															<span class="modal-supporting-value">{panel.net_worth}</span>
+														</div>
+													</template>
+												</div>
+											</div>
+										</template>
+									</template>
+									<!-- Home/Flood: home details -->
+									<template if:true={panel.isHome}>
+										<template if:true={panel.hasHomeDetails}>
+											<div class="modal-supporting-section">
+												<h4 class="modal-section-heading">HOME DETAILS</h4>
+												<div class="modal-supporting-grid">
+													<template if:true={panel.homeDetails.property_type}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Property Type</span>
+															<span class="modal-supporting-value">{panel.homeDetails.property_type}</span>
+														</div>
+													</template>
+													<template if:true={panel.homeDetails.year_built}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Year Built</span>
+															<span class="modal-supporting-value">{panel.homeDetails.year_built}</span>
+														</div>
+													</template>
+													<template if:true={panel.homeDetails.square_footage}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Square Footage</span>
+															<span class="modal-supporting-value">{panel.homeDetails.square_footage}</span>
+														</div>
+													</template>
+													<template if:true={panel.homeDetails.roof_type}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Roof Type</span>
+															<span class="modal-supporting-value">{panel.homeDetails.roof_type}</span>
+														</div>
+													</template>
+													<template if:true={panel.homeDetails.estimated_value}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Est. Value</span>
+															<span class="modal-supporting-value">{panel.homeDetails.estimated_value}</span>
+														</div>
+													</template>
+													<template if:true={panel.homeDetails.flood_zone}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Flood Zone</span>
+															<span class="modal-supporting-value">{panel.homeDetails.flood_zone}</span>
+														</div>
+													</template>
+												</div>
+											</div>
+										</template>
+									</template>
+									<!-- Renters -->
+									<template if:true={panel.isRenters}>
+										<template if:true={panel.hasRenterDetails}>
+											<div class="modal-supporting-section">
+												<h4 class="modal-section-heading">RENTER DETAILS</h4>
+												<div class="modal-supporting-grid">
+													<template if:true={panel.renterDetails.property_type}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Property Type</span>
+															<span class="modal-supporting-value">{panel.renterDetails.property_type}</span>
+														</div>
+													</template>
+													<template if:true={panel.renterDetails.unit_type}>
+														<div class="modal-supporting-item">
+															<span class="modal-supporting-label">Unit Type</span>
+															<span class="modal-supporting-value">{panel.renterDetails.unit_type}</span>
+														</div>
+													</template>
+												</div>
+											</div>
+										</template>
+									</template>
+									<!-- Generic sections -->
+									<template if:true={panel.hasGenericSections}>
+										<template for:each={panel.genericSections} for:item="section">
+											<div key={section.key} class="modal-supporting-section">
+												<h4 class="modal-section-heading">{section.title}</h4>
+												<template if:true={section.hasItems}>
+													<div class="modal-supporting-grid">
+														<template for:each={section.items} for:item="item">
+															<div key={item.key} class="modal-supporting-item">
+																<span class="modal-supporting-label">{item.label}</span>
+																<span class="modal-supporting-value">{item.value}</span>
+															</div>
+														</template>
+													</div>
+												</template>
+												<template if:true={section.hasMembers}>
+													<template for:each={section.members} for:item="m">
+														<div key={m.key} class="modal-member-card">
+															<div class="modal-list-item-icon">
+																<lightning-icon icon-name="standard:user" size="small"></lightning-icon>
+															</div>
+															<div class="modal-member-info">
+																<span class="modal-member-name">{m.name}</span>
+																<span class="modal-member-meta">{m.meta}</span>
+															</div>
+														</div>
+													</template>
+												</template>
+											</div>
+										</template>
+									</template>
+									<!-- Quick Create only: single "Add [Product] Policy" for all; adds to Opportunity Info, no redirect -->
+									<div class="qc-panel-actions">
+										<template if:true={panel.isCreating}>
+											<button type="button" class="view-details qc-panel-btn qc-panel-btn--loading" disabled aria-busy="true">Adding…</button>
+										</template>
+										<template if:false={panel.isCreating}>
+											<button type="button" class="view-details qc-panel-btn" data-rec-id={panel.id} onclick={handleQuickCreateAddPolicy}>{panel.actionButtonLabel}</button>
+										</template>
+									</div>
+									</div>
+									</template>
+								</div>
+							</template>
+						</div>
+					</template>
+					<template if:false={hasRecommendations}>
+						<p class="qc-empty-message">No recommendations.</p>
+					</template>
+				</template>
+				</template>
+			</template>
+
+			<!-- Policy page: recommendation cards (Figma Recommendation Card) -->
+			<template if:false={isQuickCreateContext}>
 			<template if:true={hasRecommendations}>
 				<div class="cards">
 					<template for:each={cardList} for:item="rec">
@@ -132,6 +374,8 @@
 					</div>
 				</template>
 			</div>
+			</template>
+			</template>
 		</template>
 	</div>
 	</div>
