@@ -1,8 +1,8 @@
-<messaging:emailTemplate subject="Quote Request Submitted" recipientType="Contact" relatedToType="Account">
-<messaging:htmlEmailBody>
+<messaging:emailTemplate subject="Your Request is under review!" recipientType="Contact" relatedToType="Account">
+<messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-<title>Quote Request Submitted</title>
+<title>Your Request is under review!</title>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"></meta>
 <meta name="viewport" content="width=device-width, initial-scale=1"></meta>
 <!--[if !mso]><!-->
@@ -56,10 +56,10 @@ img { border:0; height:auto; line-height:100%; outline:none; text-decoration:non
 </td>
 </tr>
 <tr>
-<td align="center" style="font-family:NoirNo1,sans-serif;font-size:15px;font-weight:700;line-height:20px;color:#232A40;padding-bottom:8px;">Quote Request Submitted!</td>
+<td align="center" style="font-family:NoirNo1,sans-serif;font-size:15px;font-weight:700;line-height:20px;color:#232A40;padding-bottom:8px;">Your Request is under review!</td>
 </tr>
 <tr>
-<td align="center" style="font-family:NoirNo1,sans-serif;font-size:14px;font-weight:400;line-height:20px;color:#232A40;padding:0 8px;">Our agent will be reviewing your information and will be in touch with your quote options.</td>
+<td align="center" style="font-family:NoirNo1,sans-serif;font-size:14px;font-weight:400;line-height:20px;color:#232A40;padding:0 8px;">I'm reviewing your information and will be in touch with your options.</td>
 </tr>
 </table>
 </div>
@@ -73,22 +73,22 @@ img { border:0; height:auto; line-height:100%; outline:none; text-decoration:non
 </table>
 </div>
 
-<div style="font-size:14px;font-weight:400;line-height:22px;color:#232A40;padding-bottom:24px;">You can track your quote requests and reach out to me anytime by logging into the customer portal.</div>
+<div style="font-size:14px;font-weight:400;line-height:22px;color:#232A40;padding-bottom:24px;">You can track the status of your request at any time through the customer portal.</div>
 
 <!-- CTA Button -->
 <table width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td align="center" style="padding-bottom:24px;">
-<table cellpadding="0" cellspacing="0" border="0"><tr>
-<td align="center" style="background:#232A40;border-radius:32px;">
-<a href="{{CustomerPortalLink}}" target="_blank" style="display:inline-block;color:#FFFFFF;font-family:NoirNo1,sans-serif;font-size:16px;font-weight:600;line-height:24px;padding:14px 48px;text-decoration:none;white-space:nowrap;">Track Your Status &nbsp;&#8594;</a>
+<tr><td style="padding-bottom:24px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td align="center" width="100%" style="background:#232A40;border-radius:32px;">
+<a href="{{CustomerPortalLink}}" target="_blank" style="display:block;width:100%;color:#FFFFFF;font-family:NoirNo1,sans-serif;font-size:16px;font-weight:600;line-height:24px;padding:14px 24px;text-decoration:none;white-space:nowrap;text-align:center;box-sizing:border-box;">Track Your Status &nbsp;&#8594;</a>
 </td>
 </tr></table>
 </td></tr>
 </table>
 
-<div style="border-top:1px solid #E6E9F0;margin-bottom:20px;"></div>
+<div style="border-top:1px solid #E0E0E0;margin:24px 0;"></div>
 
-<div style="font-size:13px;font-weight:400;line-height:20px;color:#5A5F70;padding-bottom:20px;">For help, reach us at <a href="mailto:support@renegadeinsurance.com" style="color:#232A40;text-decoration:underline;font-weight:600;">support@renegadeinsurance.com</a></div>
+<div style="font-size:13px;font-weight:400;line-height:20px;color:#5A5F70;padding-bottom:20px;">For help, reach out to me at <a href="{{AgentEmail}}" style="color:#232A40;text-decoration:underline;font-weight:600;">{{AgentEmail}}</a></div>
 
 <div style="font-size:14px;line-height:22px;color:#191919;">Best,<br/><b>Team Renegade</b></div>
 

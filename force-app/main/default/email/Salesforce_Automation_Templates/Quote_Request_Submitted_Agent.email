@@ -1,5 +1,5 @@
 <messaging:emailTemplate subject="Quote Request Submitted - {!relatedTo.Name}" recipientType="User" relatedToType="Account">
-<messaging:htmlEmailBody>
+<messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <title>Quote Request Submitted</title>
@@ -45,7 +45,7 @@ img { border:0; height:auto; line-height:100%; outline:none; text-decoration:non
 
 <div style="font-size:16px;font-weight:600;line-height:24px;color:#191919;padding-bottom:16px;">Hi <b>{{AgentFirstName}}</b>,</div>
 
-<div style="font-size:14px;font-weight:400;line-height:22px;color:#232A40;padding-bottom:24px;">Congratulations, you have received new quote request from our Renegade customer portal. Below are the details of the quote request.</div>
+<div style="font-size:14px;font-weight:400;line-height:22px;color:#232A40;padding-bottom:24px;">Congratulations, A new quote request has been submitted through the Renegade customer portal. Below are the details of the quote request. </div>
 
 <!-- Checkmark card -->
 <div style="border:1px solid #ECEFF6;border-radius:12px;padding:20px 16px;margin-bottom:16px;">
@@ -70,20 +70,20 @@ img { border:0; height:auto; line-height:100%; outline:none; text-decoration:non
 </table>
 </div>
 
-<div style="font-size:14px;font-weight:400;line-height:22px;color:#232A40;padding-bottom:24px;">You can track your quote requests and reach out to me anytime by logging into the customer portal.</div>
+<div style="font-size:14px;font-weight:400;line-height:22px;color:#232A40;padding-bottom:24px;">Access the full details and manage the request in the Salesforce portal.</div>
 
 <!-- CTA Button -->
 <table width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td align="center" style="padding-bottom:24px;">
-<table cellpadding="0" cellspacing="0" border="0"><tr>
-<td align="center" style="background:#232A40;border-radius:32px;">
-<a href="{{AccountUrl}}" target="_blank" style="display:inline-block;color:#FFFFFF;font-family:NoirNo1,sans-serif;font-size:16px;font-weight:600;line-height:24px;padding:14px 48px;text-decoration:none;white-space:nowrap;">View Lead Details &nbsp;&#8594;</a>
+<tr><td style="padding-bottom:24px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td align="center" width="100%" style="background:#232A40;border-radius:32px;">
+<a href="{{AccountUrl}}" target="_blank" style="display:block;width:100%;color:#FFFFFF;font-family:NoirNo1,sans-serif;font-size:16px;font-weight:600;line-height:24px;padding:14px 24px;text-decoration:none;white-space:nowrap;text-align:center;box-sizing:border-box;">View Details &nbsp;&#8594;</a>
 </td>
 </tr></table>
 </td></tr>
 </table>
 
-<div style="font-size:13px;font-weight:400;line-height:20px;color:#5A5F70;padding-bottom:24px;">To download the lead details <a href="{{AccountUrl}}" style="color:#232A40;text-decoration:underline;font-weight:600;">Click here</a></div>
+<div style="border-top:1px solid #E0E0E0;margin:24px 0;"></div>
 
 <div style="font-size:14px;line-height:22px;color:#191919;">Best,<br/><b>Team Renegade</b></div>
 
