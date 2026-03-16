@@ -13,6 +13,7 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
         'Homeowners' => 'home',
         'Renters' => 'renters',
         'Umbrella' => 'umbrella',
+        'Personal Umbrella' => 'umbrella',
         'Life' => 'life'
     };
 

@@ -140,6 +140,8 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 					.filter((r) => r && r.eligible !== false)
 					.map((r, idx) => {
 						const sd = r.supporting_details || {};
+						const p = String(r.product || '').toLowerCase();
+						const showStartQuotingOnCard = ['auto', 'home', 'flood'].includes(p);
 						return {
 							...r,
 							...sd,       // flatten so vehicle_count, net_worth, has_teen_driver etc. are top-level for template bindings
@@ -148,7 +150,8 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 							propensityPercent: Math.round((r.propensity_score ?? 0) * 100),
 							priorityClass: (r.priority || '').toLowerCase().replace(/_/g, '-'),
 							premiumFormatted: this.formatCurrency(r.estimated_premium),
-							savingsFormatted: this.formatCurrency(r.estimated_savings)
+							savingsFormatted: this.formatCurrency(r.estimated_savings),
+							cardButtonLabel: showStartQuotingOnCard ? 'Start Quoting' : 'View Details'
 						};
 					});
 				this.currentProducts = data.current_products ?? [];
