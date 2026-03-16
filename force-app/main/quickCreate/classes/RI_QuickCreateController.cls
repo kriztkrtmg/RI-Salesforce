@@ -358,7 +358,6 @@ public with sharing class RI_QuickCreateController {
                     RecordType.Name,
                     RecordType.DeveloperName,
                     Phone,
-                    VRNA__Cell_Phone__c,
                     VRNA__Email__c,
                     ShippingStreet,
                     ShippingCity,

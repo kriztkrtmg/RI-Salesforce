@@ -201,17 +201,6 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
 }
 
 /* ============================================================================
-   ERROR MESSAGE
-   ============================================================================ */
-
-.error-message {
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--qc-error-color);
-    margin-top: 4px;
-}
-
-/* ============================================================================
    SUBMIT BANNERS (Error / Success)
    ============================================================================ */
 
@@ -565,23 +554,8 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
     text-overflow: ellipsis;
 }
 
-.account-record-type {
-    font-weight: 700;
-}
-
 .subtitle-separator {
     color: var(--qc-text-secondary);
-}
-
-.icon-text-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.subtitle-icon {
-    flex-shrink: 0;
-    --slds-c-icon-color-foreground-default: var(--qc-text-secondary);
 }
 
 /* ============================================================================

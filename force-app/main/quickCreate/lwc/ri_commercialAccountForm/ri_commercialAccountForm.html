@@ -7,13 +7,6 @@
 -->
 <template>
     <div class="form-container">
-        <!-- Full-form loading overlay -->
-        <template lwc:if={isProcessing}>
-            <div class="form-loading-overlay">
-                <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
-            </div>
-        </template>
-
         <!-- Submit Error Banner -->
         <template lwc:if={submitError}>
             <div class="submit-banner submit-banner-error" role="alert">
@@ -408,8 +401,20 @@
             <footer class="modal-footer">
                 <div class="footer-actions">
                     <button class="btn-cancel" onclick={handleCancel} type="button">Cancel</button>
-                    <button class="btn-primary" onclick={handleAddAccount} type="button">
-                        <template lwc:if={isProcessing}>Saving...</template>
+                    <button
+                        class="btn-primary"
+                        onclick={handleAddAccount}
+                        type="button"
+                        disabled={isProcessing}
+                    >
+                        <template lwc:if={isProcessing}>
+                            <lightning-spinner
+                                alternative-text="Saving"
+                                size="small"
+                                class="btn-spinner"
+                            ></lightning-spinner>
+                            Saving...
+                        </template>
                         <template lwc:else>Add Account</template>
                     </button>
                 </div>

@@ -19,18 +19,16 @@
     width: 100%;
 }
 
-.form-loading-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(255, 255, 255, 0.7);
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
+.btn-spinner {
+    display: inline-flex;
+    margin-right: 6px;
+    --slds-c-spinner-color-1: #ffffff;
+    --slds-c-spinner-color-2: rgba(255, 255, 255, 0.4);
+}
+
+.btn-primary:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
 }
 
 /* =========================================================================

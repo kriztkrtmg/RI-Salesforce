@@ -204,27 +204,29 @@ export function transformDuplicateAccount(dupResult) {
     } else if (devName.includes('business') || devName.includes('commercial')) {
         lineOfBusiness = 'Commercial';
     }
+    const EMPTY = '-';
+    const address = [
+        acct.ShippingStreet,
+        acct.ShippingCity,
+        acct.ShippingStateCode,
+        acct.ShippingPostalCode,
+    ]
+        .filter(Boolean)
+        .join(', ');
     return {
         id: acct.Id,
-        name: acct.Name,
-        recordType: acct.RecordType ? acct.RecordType.Name : '',
-        lineOfBusiness,
-        phone: acct.Phone || acct.VRNA__Cell_Phone__c || '',
-        email: acct.VRNA__Email__c || '',
-        formattedAddress: [
-            acct.ShippingStreet,
-            acct.ShippingCity,
-            acct.ShippingStateCode,
-            acct.ShippingPostalCode,
-        ]
-            .filter(Boolean)
-            .join(', '),
+        name: acct.Name || EMPTY,
+        recordType: acct.RecordType ? acct.RecordType.Name : EMPTY,
+        lineOfBusiness: lineOfBusiness || EMPTY,
+        phone: acct.Phone || EMPTY,
+        email: acct.VRNA__Email__c || EMPTY,
+        formattedAddress: address || EMPTY,
         accountManager: acct.VRNA__Account_Manager__r
             ? acct.VRNA__Account_Manager__r.Name
-            : '',
+            : EMPTY,
         producer: acct.VRNA__Primary_Producer__r
             ? acct.VRNA__Primary_Producer__r.Name
-            : '',
+            : EMPTY,
     };
 }
 
