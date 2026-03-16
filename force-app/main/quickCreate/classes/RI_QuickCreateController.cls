@@ -356,6 +356,7 @@ public with sharing class RI_QuickCreateController {
                     Id,
                     Name,
                     RecordType.Name,
+                    RecordType.DeveloperName,
                     Phone,
                     VRNA__Cell_Phone__c,
                     VRNA__Email__c,
@@ -592,17 +593,13 @@ public with sharing class RI_QuickCreateController {
             List<Account> employeeAccounts = [
                 SELECT Id, VRNA__Account_Manager__c, CL_Account_Manager__c
                 FROM Account
-                WHERE
-                    VRNA__Producers_User_Record__c = :currentUserId
-                    AND VRNA__Account_Manager__c != NULL
+                WHERE VRNA__Producers_User_Record__c = :currentUserId AND VRNA__Account_Manager__c != NULL
                 ORDER BY CreatedDate DESC
                 LIMIT 1
             ];
             if (!employeeAccounts.isEmpty()) {
                 Account emp = employeeAccounts[0];
-                Id accountManagerId = (isCommercial == true)
-                    ? emp.CL_Account_Manager__c
-                    : emp.VRNA__Account_Manager__c;
+                Id accountManagerId = (isCommercial == true) ? emp.CL_Account_Manager__c : emp.VRNA__Account_Manager__c;
                 if (accountManagerId != null) {
                     result.put('accountManagerId', String.valueOf(accountManagerId));
                 }

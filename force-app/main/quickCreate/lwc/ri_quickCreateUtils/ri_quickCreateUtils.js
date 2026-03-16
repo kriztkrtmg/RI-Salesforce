@@ -21,7 +21,11 @@ export const FEIN_REGEX = /^\d{2}-\d{7}$/;
 
 export const MAX_FILE_SIZE_MB = 50;
 export const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
-export const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/jpg'];
+export const ALLOWED_FILE_TYPES = [
+    'application/pdf',
+    'image/jpeg',
+    'image/jpg',
+];
 export const ALLOWED_EXTENSIONS = ['.pdf', '.jpeg', '.jpg'];
 
 // =========================================================================
@@ -100,11 +104,17 @@ export function validateRequired(formData, requiredFields) {
 export function validateConditionalFields(formData) {
     const errors = {};
     let isValid = true;
-    if (formData.leadSource === 'Customer Referral' && !formData.customerAccountId) {
+    if (
+        formData.leadSource === 'Customer Referral' &&
+        !formData.customerAccountId
+    ) {
         errors.customerAccountId = 'Please select a customer account';
         isValid = false;
     }
-    if (formData.leadSource === 'Referral Partner' && !formData.partnerAccountId) {
+    if (
+        formData.leadSource === 'Referral Partner' &&
+        !formData.partnerAccountId
+    ) {
         errors.partnerAccountId = 'Please select a referral partner';
         isValid = false;
     }
@@ -121,7 +131,8 @@ export function validateFileFormat(file) {
     const fileName = file.name.toLowerCase();
     const extension = '.' + fileName.split('.').pop();
     const isValidType =
-        ALLOWED_FILE_TYPES.includes(fileType) || ALLOWED_EXTENSIONS.includes(extension);
+        ALLOWED_FILE_TYPES.includes(fileType) ||
+        ALLOWED_EXTENSIONS.includes(extension);
     if (!isValidType) {
         return {
             isValid: false,
@@ -184,10 +195,20 @@ export function transformDuplicateAccount(dupResult) {
     if (!acct) {
         return null;
     }
+    const devName = acct.RecordType
+        ? (acct.RecordType.DeveloperName || '').toLowerCase()
+        : '';
+    let lineOfBusiness = '';
+    if (devName.includes('individual') || devName.includes('personal')) {
+        lineOfBusiness = 'Personal';
+    } else if (devName.includes('business') || devName.includes('commercial')) {
+        lineOfBusiness = 'Commercial';
+    }
     return {
         id: acct.Id,
         name: acct.Name,
         recordType: acct.RecordType ? acct.RecordType.Name : '',
+        lineOfBusiness,
         phone: acct.Phone || acct.VRNA__Cell_Phone__c || '',
         email: acct.VRNA__Email__c || '',
         formattedAddress: [
@@ -222,11 +243,15 @@ export function scrollToFirstError(template) {
     const banner = template.querySelector('.submit-banner-error');
     if (banner) candidates.push(banner);
 
-    template.querySelectorAll('.error-message').forEach((el) => candidates.push(el));
+    template
+        .querySelectorAll('.error-message')
+        .forEach((el) => candidates.push(el));
 
     const addressCmp = template.querySelector('lightning-input-address');
     if (addressCmp && !addressCmp.checkValidity()) {
-        const addressAnchor = template.querySelector('[data-error-anchor="address"]');
+        const addressAnchor = template.querySelector(
+            '[data-error-anchor="address"]'
+        );
         if (addressAnchor) candidates.push(addressAnchor);
     }
 
@@ -270,6 +295,11 @@ export function extractAuraError(error) {
  * @param {string} [baseClass='form-input']
  * @returns {string}
  */
-export function getInputClass(hasAttemptedSave, errors, field, baseClass = 'form-input') {
+export function getInputClass(
+    hasAttemptedSave,
+    errors,
+    field,
+    baseClass = 'form-input'
+) {
     return hasAttemptedSave && errors[field] ? `${baseClass} error` : baseClass;
 }

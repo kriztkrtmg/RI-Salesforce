@@ -21,14 +21,6 @@ export default class Ri_duplicateAccountModal extends LightningElement {
     @api accounts = [];
 
     // =========================================================================
-    // COMPUTED PROPERTIES
-    // =========================================================================
-
-    get firstAccountId() {
-        return this.accounts.length > 0 ? this.accounts[0].id : '';
-    }
-
-    // =========================================================================
     // EVENT HANDLERS
     // =========================================================================
 
