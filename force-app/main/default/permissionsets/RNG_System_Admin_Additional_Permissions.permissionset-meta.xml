@@ -6304,6 +6304,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Calculated_Annualized_Premium__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.CCV_Policy__c</field>
         <readable>true</readable>
@@ -8806,6 +8811,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Branch_Metric__c.Branch_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Branch_Metric__c.IsLastDayOfMonth__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
