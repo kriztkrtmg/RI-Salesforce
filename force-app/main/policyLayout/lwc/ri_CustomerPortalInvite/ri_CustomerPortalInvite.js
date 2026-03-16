@@ -1,18 +1,24 @@
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { refreshApex } from '@salesforce/apex';
 import getCustomerPortalInviteInfo from '@salesforce/apex/RI_CustomerPortalInviteController.getCustomerPortalInviteInfo';
 import getContactsOnAccount from '@salesforce/apex/RI_LinkedContactsController.getContactsOnAccount';
+import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 
 // Policy fields
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 
 // Account fields for invite status
+import IS_INSURED_APP_LINK_SENT_FIELD from '@salesforce/schema/Account.Is_Insured_App_Link_Sent__c';
 import INSURED_APP_LINK_FIELD from '@salesforce/schema/Account.Insured_App_Link__c';
 
 const POLICY_FIELDS = [ACCOUNT_FIELD];
 
-const ACCOUNT_FIELDS = ['Account.Insured_App_Link__c'];
+const ACCOUNT_FIELDS = [
+    'Account.Is_Insured_App_Link_Sent__c',
+    'Account.Insured_App_Link__c'
+];
 
 export default class RiCustomerPortalInvite extends LightningElement {
     @api recordId; // Policy ID
@@ -22,6 +28,7 @@ export default class RiCustomerPortalInvite extends LightningElement {
     wiredEmailInfoResult;
     wiredAccountResult;
     contacts = [];
+    isLoading = false;
     showModal = false;
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
@@ -193,6 +200,17 @@ export default class RiCustomerPortalInvite extends LightningElement {
         return normalized;
     }
 
+    get buttonText() {
+        if (this.isLoading) {
+            return 'Sending...';
+        }
+        
+        const linkSent = this.accountRecord ? 
+            getFieldValue(this.accountRecord, IS_INSURED_APP_LINK_SENT_FIELD) : false;
+        
+        return linkSent ? 'Send Link Again' : 'Send Invite Link';
+    }
+
     get showInviteButton() {
         return !this.hasPortalLink;
     }
@@ -210,8 +228,40 @@ export default class RiCustomerPortalInvite extends LightningElement {
         }
     }
 
+    async handleSendLink() {
+        if (!this.recordId) {
+            this.showToast('Error', 'Policy ID not found', 'error');
+            return;
+        }
+
+        this.isLoading = true;
+        
+        try {
+            const result = await sendPortalLinks({ policyIds: [this.recordId] });
+            
+            if (result.success) {
+                this.showModal = false; // Close modal on success
+                this.showToast('Success', 'Portal link sent successfully', 'success');
+                await refreshApex(this.wiredAccountResult);
+                await refreshApex(this.wiredEmailInfoResult);
+            } else {
+                const errorMessage = result.policyResults && result.policyResults[0] 
+                    ? result.policyResults[0].reason 
+                    : 'Failed to send portal link';
+                this.showToast('Error', errorMessage, 'error');
+            }
+        } catch (error) {
+            const errorMessage = error?.body?.message || error?.message || 'Unknown error';
+            this.showToast('Error', 'Error sending portal link: ' + errorMessage, 'error');
+            console.error('Error sending portal link:', error);
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
     handleCloseModal() {
         this.showModal = false;
+        this.isLoading = false;
     }
 
     showToast(title, message, variant) {
@@ -223,4 +273,3 @@ export default class RiCustomerPortalInvite extends LightningElement {
         this.dispatchEvent(event);
     }
 }
-
