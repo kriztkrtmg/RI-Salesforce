@@ -101,10 +101,12 @@ public with sharing class RI_OutreachFormService {
         policy = [
             SELECT
                 Id,
+                OwnerId,
                 VRNA__Account__c,
                 VRNA__Account__r.Name,
                 VRNA__Account__r.VRNA__Email__c,
-                VRNA__Primary_Producer__c
+                VRNA__Primary_Producer__c,
+                VRNA__Account_Manager__c
             FROM VRNA__Policy__c
             WHERE Id = :policyId
             LIMIT 1
@@ -129,9 +131,13 @@ public with sharing class RI_OutreachFormService {
         newOutreach.FlowType__c = 'OUTREACH';
         newOutreach.Status__c = 'Created';
 
-        // Set owner to primary producer if available
+        // Set owner: Primary Producer, else Account Manager, else Policy Owner (so form link/agent is always the right rep).
         if (policy.VRNA__Primary_Producer__c != null) {
             newOutreach.OwnerId = policy.VRNA__Primary_Producer__c;
+        } else if (policy.VRNA__Account_Manager__c != null) {
+            newOutreach.OwnerId = policy.VRNA__Account_Manager__c;
+        } else {
+            newOutreach.OwnerId = policy.OwnerId;
         }
 
         if (contactId != null) {
@@ -194,6 +200,10 @@ public with sharing class RI_OutreachFormService {
         @AuraEnabled
         public String contactEmail;
         @AuraEnabled
+        public Id createdById;
+        @AuraEnabled
+        public String createdByName;
+        @AuraEnabled
         public DateTime createdDate;
         @AuraEnabled
         public String status;
@@ -226,34 +236,7 @@ public with sharing class RI_OutreachFormService {
         List<OutreachInfo> outreachList = new List<OutreachInfo>();
 
         try {
-            VRNA__Policy__c policy = [
-                SELECT VRNA__Account__c
-                FROM VRNA__Policy__c
-                WHERE Id = :policyId
-                LIMIT 1
-            ];
-
-            List<Outreach__c> outreaches = [
-                SELECT
-                    Id,
-                    Name,
-                    Outreach_URL__c,
-                    Contact__c,
-                    Contact__r.Name,
-                    Contact__r.Email,
-                    Policy__c,
-                    CreatedDate,
-                    LastModifiedDate,
-                    Status__c,
-                    Product_Type__c
-                FROM Outreach__c
-                WHERE
-                    (Policy__c = :policyId
-                    OR Account__c = :policy.VRNA__Account__c)
-                    AND FlowType__c = 'OUTREACH'
-                    AND IsRemoved__c = FALSE
-                ORDER BY CreatedDate DESC
-            ];
+            List<Outreach__c> outreaches = new OutreachQueryHelper().queryByPolicy(policyId);
 
             Map<String, EmailDateInfo> emailDatesByPolicyContact = getEmailDatesByPolicyAndContact(outreaches);
 
@@ -262,8 +245,15 @@ public with sharing class RI_OutreachFormService {
                 info.id = outreach.Id;
                 info.name = outreach.Name;
                 info.outreachUrl = outreach.Outreach_URL__c;
-                info.contactName = outreach.Contact__r?.Name;
+                info.contactName = String.isNotBlank(outreach.Contact__r?.Name)
+                    ? outreach.Contact__r.Name
+                    : (String.isNotBlank(outreach.Account__r?.Name) ? outreach.Account__r.Name : null);
+                if (info.contactName == null) {
+                    info.contactName = 'Customer';
+                }
                 info.contactEmail = outreach.Contact__r?.Email;
+                info.createdById = outreach.CreatedById;
+                info.createdByName = outreach.CreatedBy?.Name;
                 info.createdDate = outreach.CreatedDate;
                 info.lastModifiedDate = outreach.LastModifiedDate;
                 String key = buildPolicyEmailKey(outreach.Policy__c, outreach.Contact__r?.Email);
@@ -394,5 +384,35 @@ public with sharing class RI_OutreachFormService {
         List<DateTime> allSentDates;
         Boolean firstEmailOpened;
         DateTime firstEmailOpenedDate;
+    }
+
+    /**
+     * Runs the outreach query without sharing so that all users who can access a policy
+     * can see its outreach records regardless of record ownership
+     */
+    private without sharing class OutreachQueryHelper {
+        List<Outreach__c> queryByPolicy(Id policyId) {
+            return [
+                SELECT
+                    Id,
+                    Name,
+                    Outreach_URL__c,
+                    Contact__c,
+                    Contact__r.Name,
+                    Contact__r.Email,
+                    Account__c,
+                    Account__r.Name,
+                    Policy__c,
+                    CreatedById,
+                    CreatedBy.Name,
+                    CreatedDate,
+                    LastModifiedDate,
+                    Status__c,
+                    Product_Type__c
+                FROM Outreach__c
+                WHERE Policy__c = :policyId AND FlowType__c = 'OUTREACH' AND IsRemoved__c = FALSE
+                ORDER BY CreatedDate DESC
+            ];
+        }
     }
 }

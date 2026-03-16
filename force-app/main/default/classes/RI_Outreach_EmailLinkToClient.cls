@@ -52,10 +52,13 @@ public with sharing class RI_Outreach_EmailLinkToClient {
     }
 
     private static OrgWideEmailAddress getOwea() {
-        if (Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
-            return [SELECT Id FROM OrgWideEmailAddress WHERE Address = 'donotreply@renegadeinsurance.com' LIMIT 1];
-        }
-        return null;
+        List<OrgWideEmailAddress> listOwea = [
+            SELECT Id
+            FROM OrgWideEmailAddress
+            WHERE Address = 'donotreply@renegadeinsurance.com'
+            LIMIT 1
+        ];
+        return listOwea.isEmpty() ? null : listOwea[0];
     }
 
     private static Map<Id, Contact> getContactMap(List<Outreach__c> newOutreaches) {

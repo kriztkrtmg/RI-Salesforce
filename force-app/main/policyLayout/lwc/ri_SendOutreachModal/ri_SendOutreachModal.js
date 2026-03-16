@@ -1,7 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getContactsOnAccount from '@salesforce/apex/RI_LinkedContactsController.getContactsOnAccount';
 import createOutreachWithContact from '@salesforce/apex/RI_OutreachFormService.createOutreachWithContact';
 
@@ -309,11 +309,13 @@ export default class RiSendOutreachModal extends LightningElement {
                 policyId: this.policyId,
                 contactId: this.selectedContactId || null
             });
-            this.dispatchEvent(new ShowToastEvent({
-                title: 'Success',
-                message: 'Outreach created successfully.',
-                variant: 'success'
-            }));
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    variant: 'success',
+                    title: 'Intake Form Sent!',
+                    message: 'User has been notified via email.'
+                })
+            );
             window.postMessage({
                 source: 'ri_sendoutreach',
                 action: 'refreshOutreachInvite',
@@ -323,11 +325,13 @@ export default class RiSendOutreachModal extends LightningElement {
             this.dispatchEvent(new CustomEvent('success'));
             this.handleClose();
         } catch (err) {
-            this.dispatchEvent(new ShowToastEvent({
-                title: 'Error',
-                message: err.body?.message || 'Failed to create outreach.',
-                variant: 'error'
-            }));
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    variant: 'error',
+                    title: 'Failed',
+                    message: err.body?.message || 'Failed to create outreach.'
+                })
+            );
         } finally {
             this.isSaving = false;
         }
