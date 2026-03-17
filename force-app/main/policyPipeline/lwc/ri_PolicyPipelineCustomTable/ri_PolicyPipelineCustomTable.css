@@ -583,11 +583,10 @@
     line-height: 16px;
     color: #191919;
     text-decoration: none;
+    width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    flex-shrink: 1;
-    min-width: 0;
 }
 
 .policy-link:hover {

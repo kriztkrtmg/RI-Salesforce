@@ -126,11 +126,13 @@ public with sharing class RI_PolicyHelper {
         }
 
         clonedPolicy.Policy_Identifier_Tag__c = 'Winback';
+        clonedPolicy.NB_Policy_Follow_Up_Reason__c = 'Win-Back Follow-Up';
         clonedPolicy.VRNA__Status__c = 'Pre-Qualification';
         clonedPolicy.OwnerId = originalPolicy.OwnerId;
 
         if (String.isNotBlank(nextXDate)) {
             clonedPolicy.VRNA__Next_X_Date__c = Date.valueOf(nextXDate);
+            clonedPolicy.NB_Policy_Follow_Up_Date__c = Date.valueOf(nextXDate);
         }
 
         clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;

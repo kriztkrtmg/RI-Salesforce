@@ -179,7 +179,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isSetXDateModalOpen = false;
     isSetXDateLoading = false;
     nextXDateValue = null;
-    winbackValue = false;
     isChangeRecordTypeModalOpen = false;
     isChangeRecordTypeLoading = false;
     selectedRecordTypeId = null;
@@ -1522,7 +1521,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     handleSetXDate() {
         this.isDropdownOpen = false;
         this.nextXDateValue = getFieldValue(this.policyRecord, NEXT_X_DATE_FIELD);
-        this.winbackValue = false;
         this.isSetXDateModalOpen = true;
     }
 
@@ -1555,35 +1553,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isSetXDateModalOpen = false;
     }
 
-    handleXDateChange(event) {
-        this.nextXDateValue = event.target.value;
-    }
-
-    handleWinbackChange(event) {
-        this.winbackValue = event.target.checked;
-    }
-
-    async handleSaveXDate() {
-        if (this.nextXDateValue) {
-            const selectedDate = this.toMidnight(new Date(this.nextXDateValue));
-            if (selectedDate < this.getTodayMidnight()) {
-                this.dispatchEvent(
-                    new ShowToastEvent({
-                        title: 'Error',
-                        message: 'Next X-Date cannot be in the past. Please select today or a future date.',
-                        variant: 'error'
-                    })
-                );
-                return;
-            }
-        }
+    async handleSaveXDate(event) {
+        const { nextXDate, winback } = event.detail;
 
         this.isSetXDateLoading = true;
         try {
             await updateXDate({
                 policyId: this.recordId,
-                nextXDate: this.nextXDateValue,
-                winback: this.winbackValue
+                nextXDate: nextXDate,
+                winback: winback
             });
             this.isSetXDateModalOpen = false;
             this.dispatchEvent(
