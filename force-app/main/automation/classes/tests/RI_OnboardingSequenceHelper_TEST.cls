@@ -81,7 +81,7 @@ private class RI_OnboardingSequenceHelper_TEST {
     @IsTest
     static void testValidateRecord() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Type__c, Target_Object__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -220,7 +220,7 @@ private class RI_OnboardingSequenceHelper_TEST {
     @IsTest
     static void testMatchesRecordCriteria() {
         Communication_Automation__c automation = [
-            SELECT Id, Name, Where_Clause__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Name, Where_Clause__c, Target_Object__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -249,7 +249,7 @@ private class RI_OnboardingSequenceHelper_TEST {
     @IsTest
     static void testMatchesRecordCriteriaWithEmptyWhereClause() {
         Communication_Automation__c automation = [
-            SELECT Id, Name, Where_Clause__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Name, Where_Clause__c, Target_Object__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -274,6 +274,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -389,6 +390,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -440,6 +442,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -475,6 +478,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -512,6 +516,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -550,6 +555,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -617,6 +623,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -677,6 +684,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -744,6 +752,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -825,6 +834,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -903,6 +913,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -994,6 +1005,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,

@@ -22,6 +22,11 @@
                 <default>false</default>
                 <label>Account</label>
             </value>
+            <value>
+                <fullName>VRNA__Change_Request_Endorsement__c</fullName>
+                <default>false</default>
+                <label>Policy Change</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField> 

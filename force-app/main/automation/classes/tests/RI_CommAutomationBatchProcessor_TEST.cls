@@ -383,7 +383,8 @@ private class RI_CommAutomationBatchProcessor_TEST {
             emailMessages,
             tasks,
             new List<RI_CommAutomationSMSHelper.SMSDetailWrapper>(),
-            recordIds
+            recordIds,
+            new List<RI_CommAutomationProcessingHelper.RecordSkipInfo>()
         );
         Test.stopTest();
 

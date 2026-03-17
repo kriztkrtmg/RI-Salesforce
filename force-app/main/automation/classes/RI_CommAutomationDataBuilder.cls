@@ -57,6 +57,10 @@ public with sharing class RI_CommAutomationDataBuilder {
                 when 'VRNA__Policy__c' {
                     collectPolicyIds(targetRecord, producerIds, accountManagerIds, accountIds, csrIds);
                 }
+                when 'VRNA__Change_Request_Endorsement__c' {
+                    // Policy Change: scope is already resolved to policies
+                    collectPolicyIds(targetRecord, producerIds, accountManagerIds, accountIds, csrIds);
+                }
                 when 'Account' {
                     collectAccountIds(targetRecord, producerIds, accountManagerIds, accountIds, csrIds);
                 }
