@@ -64,6 +64,11 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
         return true;
     }
     
+    @api
+    autoLaunchQuotingTool() {
+        this.handleQuoteOnSalesforce();
+    }
+
     handleQuoteOnSalesforce() {
         const quotingTool = this.template.querySelector('c-ri_quoting-tool-side-pane');
         if (quotingTool) {
