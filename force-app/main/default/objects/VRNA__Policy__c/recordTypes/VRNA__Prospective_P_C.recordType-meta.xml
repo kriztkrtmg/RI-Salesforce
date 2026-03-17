@@ -1794,11 +1794,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>TurnPro Risk Advisors LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>United Insurance Group LLC</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Vest Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Watchtower Insurance LLC</fullName>
             <default>false</default>
         </values>
         <values>
