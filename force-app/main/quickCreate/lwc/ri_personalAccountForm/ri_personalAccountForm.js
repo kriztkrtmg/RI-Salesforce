@@ -28,6 +28,7 @@ import {
     scrollToSuccessBanner,
     extractAuraError,
     getInputClass,
+    parseDocument,
 } from 'c/ri_quickCreateUtils';
 
 export default class Ri_personalAccountForm extends LightningElement {
@@ -69,8 +70,8 @@ export default class Ri_personalAccountForm extends LightningElement {
     @track errors = {};
     @track isProcessing = false;
     @track hasAttemptedSave = false;
-    @track isDragOver = false;
-    @track uploadedFile = null;
+    @track isParsing = false;
+    @track parsingError = null;
     @track duplicateAccounts = [];
     @track showDuplicateWarning = false;
     @track submitError = '';
@@ -164,6 +165,10 @@ export default class Ri_personalAccountForm extends LightningElement {
         return !this.showDuplicateWarning;
     }
 
+    get showUploadDropzone() {
+        return !this.isParsing;
+    }
+
     // =========================================================================
     // COMPUTED PROPERTIES - INPUT CLASSES
     // =========================================================================
@@ -187,12 +192,6 @@ export default class Ri_personalAccountForm extends LightningElement {
 
     get phoneInputClass() {
         return getInputClass(this.hasAttemptedSave, this.errors, 'phone');
-    }
-
-    get dropzoneClass() {
-        return this.isDragOver
-            ? 'upload-dropzone drag-over'
-            : 'upload-dropzone';
     }
 
     // =========================================================================
@@ -224,8 +223,7 @@ export default class Ri_personalAccountForm extends LightningElement {
         if (file) {
             const validation = validateFileFormat(file);
             if (validation.isValid) {
-                this.uploadedFile = file;
-                this.handlePreFillData(null);
+                this.parseAndPrefill(file);
             } else {
                 this.showFileError(validation.message);
             }
@@ -235,25 +233,21 @@ export default class Ri_personalAccountForm extends LightningElement {
     handleDragOver(event) {
         event.preventDefault();
         event.stopPropagation();
-        this.isDragOver = true;
     }
 
     handleDragLeave(event) {
         event.preventDefault();
         event.stopPropagation();
-        this.isDragOver = false;
     }
 
     handleFileDrop(event) {
         event.preventDefault();
         event.stopPropagation();
-        this.isDragOver = false;
         const files = event.dataTransfer.files;
         if (files && files.length > 0) {
             const validation = validateFileFormat(files[0]);
             if (validation.isValid) {
-                this.uploadedFile = files[0];
-                this.handlePreFillData(null);
+                this.parseAndPrefill(files[0]);
             } else {
                 this.showFileError(validation.message);
             }
@@ -267,10 +261,33 @@ export default class Ri_personalAccountForm extends LightningElement {
         }
     }
 
+    async parseAndPrefill(file) {
+        this.parsingError = null;
+        const result = await parseDocument(file, (state) => {
+            this.isParsing = state.isParsing;
+            this.parsingError = state.error;
+        });
+        if (result && result.personal) {
+            this.handlePreFillData(result.personal);
+        }
+    }
+
     handlePreFillData(data) {
         if (data) {
             if (data.insuredName) {
                 this.formData.insuredName = data.insuredName;
+            }
+            if (data.firstName) {
+                this.formData.firstName = data.firstName;
+            }
+            if (data.lastName) {
+                this.formData.lastName = data.lastName;
+            }
+            if (data.email) {
+                this.formData.email = data.email;
+            }
+            if (data.phone) {
+                this.formData.phone = data.phone;
             }
             if (data.address) {
                 this.formData.streetAddress = data.address.street || '';
@@ -279,12 +296,7 @@ export default class Ri_personalAccountForm extends LightningElement {
                 this.formData.zipCode = data.address.zipCode || '';
                 this.formData.country = data.address.country || '';
             }
-            if (data.contact) {
-                this.formData.firstName = data.contact.firstName || '';
-                this.formData.lastName = data.contact.lastName || '';
-                this.formData.email = data.contact.email || '';
-                this.formData.phone = data.contact.phone || '';
-            }
+            this.formData = { ...this.formData };
         }
     }
 
@@ -644,7 +656,6 @@ export default class Ri_personalAccountForm extends LightningElement {
         };
         this.errors = {};
         this.hasAttemptedSave = false;
-        this.uploadedFile = null;
         this.duplicateAccounts = [];
         this.showDuplicateWarning = false;
         this._skipDuplicateCheck = false;
@@ -652,8 +663,7 @@ export default class Ri_personalAccountForm extends LightningElement {
     }
 
     showFileError(message) {
-        // eslint-disable-next-line no-console
-        console.error('File error:', message);
+        this.parsingError = message;
     }
 
     handleError(error, contextMessage) {

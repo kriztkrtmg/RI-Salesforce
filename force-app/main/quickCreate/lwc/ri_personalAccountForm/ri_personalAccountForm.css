@@ -32,6 +32,85 @@
 }
 
 /* =========================================================================
+   DOCUMENT PARSING ANIMATION
+   ========================================================================= */
+
+@keyframes parsing-pulse {
+    0%,
+    100% {
+        opacity: 0.5;
+        transform: scale(0.96);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes parsing-dot-bounce {
+    0%,
+    80%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.35;
+    }
+    40% {
+        transform: translateY(-7px);
+        opacity: 1;
+    }
+}
+
+.parsing-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+    min-height: 300px;
+    padding: 48px 0;
+}
+
+.parsing-icon {
+    animation: parsing-pulse 2s ease-in-out infinite;
+    color: #232a40;
+}
+
+.parsing-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.parsing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #232a40;
+    animation: parsing-dot-bounce 1.4s ease-in-out infinite;
+}
+
+.parsing-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.parsing-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+.parsing-label {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #5a5f70;
+    margin: 0;
+}
+
+/* =========================================================================
    DOCUMENT UPLOAD SECTION
    ========================================================================= */
 
@@ -589,17 +668,5 @@
     .btn-cancel,
     .btn-primary {
         flex: 1;
-    }
-
-    .dup-modal-wrapper {
-        width: 95%;
-    }
-
-    .dup-modal-container {
-        max-height: 90vh;
-    }
-
-    .dup-details-grid {
-        grid-template-columns: 1fr;
     }
 }

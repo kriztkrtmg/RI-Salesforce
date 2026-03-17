@@ -209,11 +209,27 @@ export default class Ri_accountCreationContainer extends LightningElement {
                 ? this._personalFormState || {}
                 : this._commercialFormState || {};
 
+        // Current form's shared fields always override the target
         SHARED_FIELDS.forEach((field) => {
-            if (sourceState[field] && !targetState[field]) {
+            if (sourceState[field]) {
                 targetState[field] = sourceState[field];
             }
         });
+
+        // Map insuredName (personal) ↔ businessName (commercial), always overriding
+        if (
+            fromTab === TAB_PERSONAL &&
+            toTab === TAB_COMMERCIAL &&
+            sourceState.insuredName
+        ) {
+            targetState.businessName = sourceState.insuredName;
+        } else if (
+            fromTab === TAB_COMMERCIAL &&
+            toTab === TAB_PERSONAL &&
+            sourceState.businessName
+        ) {
+            targetState.insuredName = sourceState.businessName;
+        }
 
         if (toTab === TAB_PERSONAL) {
             this._personalFormState = { ...targetState };

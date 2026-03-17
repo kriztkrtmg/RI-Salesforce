@@ -305,3 +305,9 @@ export function getInputClass(
 ) {
     return hasAttemptedSave && errors[field] ? `${baseClass} error` : baseClass;
 }
+
+// =========================================================================
+// DOCUMENT PARSER (re-exported from ri_documentParserService)
+// =========================================================================
+
+export { parseDocument } from './ri_documentParserService';
