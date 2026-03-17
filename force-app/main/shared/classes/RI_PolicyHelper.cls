@@ -18,6 +18,11 @@ public with sharing class RI_PolicyHelper {
     public static final String REMARKET_BENEFITS = 'Remarket_Basic_Benefits';
     public static final String WRITTEN_PL = 'Written_PL';
     public static final String REMARKET_PL = 'Remarket_PL';
+    public static final String PROSPECTIVE_PL = 'Prospective_PL';
+    public static final String PROSPECTIVE_COMMERCIAL = 'Prospective_P_C';
+    public static final String PROSPECTIVE_PL_LOB = 'Prospective_PL_LOB';
+    public static final String PROSPECTIVE_COMMERCIAL_LOB = 'Prospective_P_C_LOB';
+    public static final String PROSPECTIVE_BENEFITS = 'Prospective_Basic_Benefits';
 
     private static final Map<String, RecordTypeInfo> POLICY_RECORD_TYPE_INFOS = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName();
     public static final Map<String, Id> PL_TO_RTID = new Map<String, Id>{
@@ -30,7 +35,12 @@ public with sharing class RI_PolicyHelper {
         REMARKET_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL_LOB).getRecordTypeId(),
         WRITTEN_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL_LOB).getRecordTypeId(),
         REMARKET_BENEFITS => POLICY_RECORD_TYPE_INFOS.get(REMARKET_BENEFITS).getRecordTypeId(),
-        WRITTEN_BENIFITS => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_BENIFITS).getRecordTypeId()
+        WRITTEN_BENIFITS => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_BENIFITS).getRecordTypeId(),
+        PROSPECTIVE_PL => POLICY_RECORD_TYPE_INFOS.get(PROSPECTIVE_PL).getRecordTypeId(),
+        PROSPECTIVE_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(PROSPECTIVE_COMMERCIAL).getRecordTypeId(),
+        PROSPECTIVE_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(PROSPECTIVE_PL_LOB).getRecordTypeId(),
+        PROSPECTIVE_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(PROSPECTIVE_COMMERCIAL_LOB).getRecordTypeId(),
+        PROSPECTIVE_BENEFITS => POLICY_RECORD_TYPE_INFOS.get(PROSPECTIVE_BENEFITS).getRecordTypeId()
     };
 
     private static final Map<Id, Id> WRITTEN_TO_REMARKET_RT_MAP = new Map<Id, Id>{
@@ -39,6 +49,24 @@ public with sharing class RI_PolicyHelper {
         PL_TO_RTID.get(WRITTEN_COMMERCIAL_LOB) => PL_TO_RTID.get(REMARKET_COMMERCIAL_LOB),
         PL_TO_RTID.get(WRITTEN_PL_LOB) => PL_TO_RTID.get(REMARKET_PL_LOB),
         PL_TO_RTID.get(WRITTEN_BENIFITS) => PL_TO_RTID.get(REMARKET_BENEFITS)
+    };
+
+    public static final Map<String, Id> SOURCE_TO_PROSPECTIVE_RT_MAP = new Map<String, Id>{
+        WRITTEN_PL => PL_TO_RTID.get(PROSPECTIVE_PL),
+        WRITTEN_COMMERCIAL => PL_TO_RTID.get(PROSPECTIVE_COMMERCIAL),
+        WRITTEN_PL_LOB => PL_TO_RTID.get(PROSPECTIVE_PL_LOB),
+        WRITTEN_COMMERCIAL_LOB => PL_TO_RTID.get(PROSPECTIVE_COMMERCIAL_LOB),
+        WRITTEN_BENIFITS => PL_TO_RTID.get(PROSPECTIVE_BENEFITS),
+        REMARKET_PL => PL_TO_RTID.get(PROSPECTIVE_PL),
+        REMARKET_COMMERCIAL => PL_TO_RTID.get(PROSPECTIVE_COMMERCIAL),
+        REMARKET_PL_LOB => PL_TO_RTID.get(PROSPECTIVE_PL_LOB),
+        REMARKET_COMMERCIAL_LOB => PL_TO_RTID.get(PROSPECTIVE_COMMERCIAL_LOB),
+        REMARKET_BENEFITS => PL_TO_RTID.get(PROSPECTIVE_BENEFITS),
+        PROSPECTIVE_PL => PL_TO_RTID.get(PROSPECTIVE_PL),
+        PROSPECTIVE_COMMERCIAL => PL_TO_RTID.get(PROSPECTIVE_COMMERCIAL),
+        PROSPECTIVE_PL_LOB => PL_TO_RTID.get(PROSPECTIVE_PL_LOB),
+        PROSPECTIVE_COMMERCIAL_LOB => PL_TO_RTID.get(PROSPECTIVE_COMMERCIAL_LOB),
+        PROSPECTIVE_BENEFITS => PL_TO_RTID.get(PROSPECTIVE_BENEFITS)
     };
 
     private static final Integer MAX_NAME_LENGTH = 80;
@@ -77,6 +105,40 @@ public with sharing class RI_PolicyHelper {
         clonedPolicy.VRNA__Billing_Company__c = originalPolicy.VRNA__Billing_Company__c;
         clonedPolicy.VRNA__Billing_Frequency__c = originalPolicy.VRNA__Billing_Frequency__c;
         clonedPolicy.VRNA__Billing_Type__c = originalPolicy.VRNA__Billing_Type__c;
+        clonedPolicy.Lookup_Source__c = null;
+
+        return clonedPolicy;
+    }
+
+    /**
+     * @description Clones a policy for winback with appropriate Prospective record type mapping
+     * @param originalPolicy The original policy to clone
+     * @param nextXDate The next X-date string to set on the winback policy (nullable)
+     * @return VRNA__Policy__c The cloned policy configured as a winback prospect
+     */
+    public static VRNA__Policy__c getPolicyClonedForWinback(VRNA__Policy__c originalPolicy, String nextXDate) {
+        VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
+
+        String sourceRtDevName = originalPolicy.RecordType.DeveloperName;
+        Id prospectiveRtId = SOURCE_TO_PROSPECTIVE_RT_MAP.get(sourceRtDevName);
+        if (prospectiveRtId != null) {
+            clonedPolicy.RecordTypeId = prospectiveRtId;
+        }
+
+        clonedPolicy.Is_Winback__c = true;
+        clonedPolicy.VRNA__Status__c = 'Pre-Qualification';
+        clonedPolicy.OwnerId = originalPolicy.OwnerId;
+
+        if (String.isNotBlank(nextXDate)) {
+            clonedPolicy.VRNA__Next_X_Date__c = Date.valueOf(nextXDate);
+        }
+
+        clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
+        clonedPolicy.VRNA__Expiration_Date__c = null;
+
+        // Null out fields that shouldn't carry over
+        clonedPolicy.VRNA__Prior_Expired_Policy__c = null;
+        clonedPolicy.VRNA__Superseded_By__c = null;
         clonedPolicy.Lookup_Source__c = null;
 
         return clonedPolicy;

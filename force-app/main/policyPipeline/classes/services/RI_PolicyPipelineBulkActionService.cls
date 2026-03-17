@@ -134,7 +134,40 @@ public without sharing class RI_PolicyPipelineBulkActionService {
      * @param policyNextXDates Map of source policy Id to nextXDate string for the new winback prospect
      */
     private static void createWinbackPolicies(Map<Id, String> policyNextXDates) {
-        // TODO: Clone each policy, set Is_Winback__c = true, and apply policyNextXDates values
+        List<VRNA__Policy__c> sourcePolicies = [
+            SELECT Id, RecordType.DeveloperName, RecordTypeId, Name, OwnerId,
+                VRNA__Account__c, VRNA__Account_Manager__c, VRNA__Agency__c,
+                VRNA__Address_1__c, VRNA__Address_2__c, VRNA__City__c,
+                VRNA__State_txt__c, VRNA__Postal_Code__c, VRNA__Country_Insured__c,
+                Risk_Address__Street__s, Risk_Address__City__s,
+                Risk_Address__StateCode__s, Risk_Address__PostalCode__s,
+                Risk_Address__CountryCode__s,
+                VRNA__Billing_Company__c, VRNA__Branch__c,
+                VRNA__Business_Phone__c, VRNA__Department__c,
+                VRNA__FEIN_or_SSN__c, VRNA__First_Named_Insured__c,
+                VRNA__Homeowner_Policy_Type__c, VRNA__House__c,
+                VRNA__Individual__c, VRNA__Issuing_Carrier__c,
+                VRNA__Non_Admitted__c, VRNA__Package_Type__c,
+                VRNA__Policy_Description__c, VRNA__Policy_Issuing_State_picklist__c,
+                VRNA__Policy_Type__c, VRNA__Primary_Producer__c,
+                VRNA__Sub_Producer__c, VRNA__Sub_Producer_2__c,
+                Primary_Contact__c, Customer_Service_Representative__c,
+                UW_Contact__c, Pay_Mode__c, Policy_Term__c,
+                Detailed_Operation_Descriptions__c, VRNA__NAICS_Code__c,
+                VRNA__Expiration_Date__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyNextXDates.keySet()
+        ];
+
+        List<VRNA__Policy__c> winbackPolicies = new List<VRNA__Policy__c>();
+        for (VRNA__Policy__c source : sourcePolicies) {
+            String nextXDate = policyNextXDates.get(source.Id);
+            winbackPolicies.add(RI_PolicyHelper.getPolicyClonedForWinback(source, nextXDate));
+        }
+
+        if (!winbackPolicies.isEmpty()) {
+            insert winbackPolicies;
+        }
     }
 
     /**
