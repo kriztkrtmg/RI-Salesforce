@@ -158,6 +158,12 @@ public class RI_PolicyPipelineExtractorDto {
     public Boolean houseFilter { get; set; }
 
     /**
+     * @description Winback filter flag
+     */
+    @AuraEnabled
+    public Boolean winbackFilter { get; set; }
+
+    /**
      * @description List of selected branch filters for filtering
      */
     @AuraEnabled

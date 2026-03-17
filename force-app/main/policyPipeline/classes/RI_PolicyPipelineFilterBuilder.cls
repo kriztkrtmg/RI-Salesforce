@@ -23,6 +23,9 @@ public class RI_PolicyPipelineFilterBuilder {
         //Add house filter condition
         addHouseCondition(params.houseFilter, conditions);
 
+        //Add winback filter condition
+        addWinbackCondition(params.winbackFilter, conditions);
+
         //Add branch filter condition
         addPicklistCondition(extractBranchValues(params.branchFilter), 'VRNA__Branch__c', conditions);
 
@@ -89,6 +92,17 @@ public class RI_PolicyPipelineFilterBuilder {
     private static void addHouseCondition(Boolean houseFilter, List<String> conditions) {
         if (houseFilter != null) {
             conditions.add('VRNA__House__c = ' + houseFilter);
+        }
+    }
+
+    /**
+     * @description Adds winback filter condition
+     * @param winbackFilter Boolean flag (null = all, true = winback only, false = non-winback)
+     * @param conditions List to add the condition to
+     */
+    private static void addWinbackCondition(Boolean winbackFilter, List<String> conditions) {
+        if (winbackFilter != null) {
+            conditions.add('Is_Winback__c = ' + winbackFilter);
         }
     }
 

@@ -333,6 +333,19 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         return this.localFilters.houseFilter === false ? 'house-segment-button house-segment-active' : 'house-segment-button';
     }
 
+    get winbackAllButtonClass() {
+        const isSelected = this.localFilters.winbackFilter === null || this.localFilters.winbackFilter === undefined || this.localFilters.winbackFilter === '';
+        return isSelected ? 'house-segment-button house-segment-active' : 'house-segment-button';
+    }
+
+    get winbackYesButtonClass() {
+        return this.localFilters.winbackFilter === true ? 'house-segment-button house-segment-active' : 'house-segment-button';
+    }
+
+    get winbackNoButtonClass() {
+        return this.localFilters.winbackFilter === false ? 'house-segment-button house-segment-active' : 'house-segment-button';
+    }
+
     get isApplyButtonDisabled() {
         // Compare current state with initial state
         return JSON.stringify(this.localFilters) === JSON.stringify(this._initialFilterState);
@@ -369,6 +382,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             accountManagerFilter: filters.accountManagerFilter || [],
             csrFilter: filters.csrFilter || [],
             houseFilter: filters.houseFilter !== undefined && filters.houseFilter !== null ? filters.houseFilter : null,
+            winbackFilter: filters.winbackFilter !== undefined && filters.winbackFilter !== null ? filters.winbackFilter : null,
             branchFilter: normalizeFilterArray(filters.branchFilter),
             departmentFilter: normalizeFilterArray(filters.departmentFilter),
             lobFilter: normalizeFilterArray(filters.lobFilter),
@@ -1145,6 +1159,17 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         }
     }
 
+    handleWinbackFilterChange(event) {
+        const value = event.currentTarget.dataset.value;
+        if (value === 'all') {
+            this.localFilters.winbackFilter = null;
+        } else if (value === 'yes') {
+            this.localFilters.winbackFilter = true;
+        } else if (value === 'no') {
+            this.localFilters.winbackFilter = false;
+        }
+    }
+
     // Apply and Reset Handlers
     handleApplyFilters() {
         // Validate date ranges and premium min/max before applying
@@ -1256,6 +1281,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             accountManagerFilter: [],
             csrFilter: [],
             houseFilter: null,
+            winbackFilter: null,
             branchFilter: [],
             departmentFilter: [],
             lobFilter: [],
