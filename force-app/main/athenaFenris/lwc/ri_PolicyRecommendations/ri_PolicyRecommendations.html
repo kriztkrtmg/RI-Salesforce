@@ -67,19 +67,22 @@
 											<span class="badge badge_{panel.priorityClass}">{panel.priority}</span>
 										</div>
 										<button type="button" class="qc-panel-caret" data-panel-id={panel.id} onclick={handleTogglePanel} aria-expanded={panel.isPanelExpanded} aria-label={panel.caretLabel} title={panel.caretLabel}>
-											<svg class="qc-caret-svg" class:qc-caret-collapsed={panel.isCollapsed} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+											<svg class={panel.caretSvgClass} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 												<path d="M6 15l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 											</svg>
 										</button>
 									</div>
 									<template if:false={panel.isCollapsed}>
 									<div class="qc-panel-body">
-									<div class="modal-likelihood qc-panel-likelihood">
-										<div class="modal-likelihood-value">{panel.propensityPercent}%</div>
-										<div class="progress-track modal-progress-track">
+									<!-- Likelihood to convert: same layout as Policy page for uniformity -->
+									<div class="likelihood-wrap qc-panel-likelihood">
+										<div class="likelihood-row">
+											<span class="likelihood-label">Likelihood to convert</span>
+											<span class="likelihood-pct">{panel.propensityPercent}%</span>
+										</div>
+										<div class="progress-track">
 											<div class="progress-fill" style={panel.progressStyle}></div>
 										</div>
-										<div class="modal-likelihood-label">{panel.likelihoodLabel}</div>
 									</div>
 									<template if:true={panel.reason}>
 										<div class="modal-reason-section">
@@ -111,9 +114,14 @@
 																	<span class="modal-check">&#10003;</span>
 																</template>
 															</div>
-															<template if:true={v.metaLine}>
-																<div class="modal-list-item-meta"><span class="modal-meta-text">{v.metaLine}</span></div>
-															</template>
+															<div class="modal-list-item-meta">
+																<template if:true={v.confidence}>
+																	<span class={v.confidenceBadgeClass}>~ {v.confidenceLabel}</span>
+																</template>
+																<template if:true={v.metaLine}>
+																	<span class="modal-meta-text">{v.metaLine}</span>
+																</template>
+															</div>
 														</div>
 														<template if:false={v.removed}>
 															<button type="button" class="modal-remove-btn" data-rec-id={panel.id} data-idx={v.id} data-type="vehicle" onclick={handleQCRemoveItem}>

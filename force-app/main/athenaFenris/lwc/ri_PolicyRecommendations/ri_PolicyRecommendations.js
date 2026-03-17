@@ -126,6 +126,7 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 			const activeDriversCount = drivers.filter((d) => !d.removed).length;
 			return {
 				...vm,
+				propensityPercent: vm.propensityPercent != null ? vm.propensityPercent : Math.round((rec.propensity_score ?? 0) * 100),
 				vehicles,
 				drivers,
 				vehiclesCount: activeVehiclesCount,
@@ -133,6 +134,7 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 				isCollapsed,
 				isPanelExpanded: !isCollapsed,
 				caretLabel: isCollapsed ? 'Expand' : 'Collapse',
+				caretSvgClass: isCollapsed ? 'qc-caret-svg qc-caret-collapsed' : 'qc-caret-svg',
 				isCreating: creatingId === rec.id
 			};
 		});

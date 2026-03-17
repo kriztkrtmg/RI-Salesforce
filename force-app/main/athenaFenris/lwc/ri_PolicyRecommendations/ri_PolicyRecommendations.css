@@ -114,7 +114,7 @@
 	transition: transform 0.2s ease;
 }
 .qc-caret-svg.qc-caret-collapsed {
-	transform: rotate(-90deg);
+	transform: rotate(180deg);
 }
 .qc-panel-body {
 	padding: 16px;
