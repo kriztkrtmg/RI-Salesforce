@@ -56,6 +56,8 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 
 	/** Quick Create: which recommendation panels are collapsed (panelId -> true). Default all expanded. */
 	@track _collapsedPanelIds = {};
+	/** Quick Create: removed vehicle/driver ids per rec (recId -> { vehicles: { vId: true }, drivers: { dId: true } }). */
+	@track _qcRemovedItems = {};
 	/** When set, modal auto-triggers Start Quoting after loading (e.g. from Quick Create inline panel) */
 	_inlineStartQuotingRecId = null;
 	/** Quick Create: rec id while "Add Policy" is in progress (shows loading on that panel's button). */
@@ -103,15 +105,31 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	}
 
 	/** Inline detail view models for Quick Create (one per recommendation); only used when context is QuickCreate. */
-		get quickCreateDetailPanels() {
+	get quickCreateDetailPanels() {
 		if (!this.isQuickCreateContext || !Array.isArray(this.recommendations)) return [];
 		const collapsed = this._collapsedPanelIds || {};
 		const creatingId = this._creatingPolicyRecId || null;
+		const qcRemoved = this._qcRemovedItems || {};
 		return this.recommendations.map((rec) => {
 			const vm = this._getDetailViewModel(rec);
+			const recRemoved = qcRemoved[rec.id] || {};
+			const vehicles = (vm.vehicles || []).map((v) => ({
+				...v,
+				removed: !!(recRemoved.vehicles && recRemoved.vehicles[v.id])
+			}));
+			const drivers = (vm.drivers || []).map((d) => ({
+				...d,
+				removed: !!(recRemoved.drivers && recRemoved.drivers[d.id])
+			}));
 			const isCollapsed = !!collapsed[rec.id];
+			const activeVehiclesCount = vehicles.filter((v) => !v.removed).length;
+			const activeDriversCount = drivers.filter((d) => !d.removed).length;
 			return {
 				...vm,
+				vehicles,
+				drivers,
+				vehiclesCount: activeVehiclesCount,
+				driversCount: activeDriversCount,
 				isCollapsed,
 				isPanelExpanded: !isCollapsed,
 				caretLabel: isCollapsed ? 'Expand' : 'Collapse',
@@ -818,6 +836,44 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		}
 	}
 
+	/** Quick Create: mark vehicle or driver as removed for a recommendation panel. */
+	handleQCRemoveItem(event) {
+		const recId = event.currentTarget.dataset.recId;
+		const id = event.currentTarget.dataset.idx;
+		const type = event.currentTarget.dataset.type;
+		if (!recId || !id || !type) return;
+		const recRemoved = this._qcRemovedItems[recId] || { vehicles: {}, drivers: {} };
+		if (type === 'vehicle') {
+			this._qcRemovedItems = {
+				...this._qcRemovedItems,
+				[recId]: { ...recRemoved, vehicles: { ...recRemoved.vehicles, [id]: true } }
+			};
+		} else {
+			this._qcRemovedItems = {
+				...this._qcRemovedItems,
+				[recId]: { ...recRemoved, drivers: { ...recRemoved.drivers, [id]: true } }
+			};
+		}
+	}
+
+	/** Quick Create: restore (un-remove) vehicle or driver. */
+	handleQCRestoreItem(event) {
+		const recId = event.currentTarget.dataset.recId;
+		const id = event.currentTarget.dataset.idx;
+		const type = event.currentTarget.dataset.type;
+		if (!recId || !id || !type) return;
+		const recRemoved = this._qcRemovedItems[recId] || { vehicles: {}, drivers: {} };
+		if (type === 'vehicle') {
+			const vehicles = { ...recRemoved.vehicles };
+			delete vehicles[id];
+			this._qcRemovedItems = { ...this._qcRemovedItems, [recId]: { ...recRemoved, vehicles } };
+		} else {
+			const drivers = { ...recRemoved.drivers };
+			delete drivers[id];
+			this._qcRemovedItems = { ...this._qcRemovedItems, [recId]: { ...recRemoved, drivers } };
+		}
+	}
+
 	/** Quick Create only: "Add [Product] Policy" for every product; Policy page keeps Start Quoting / View Details. */
 	_getQuickCreateActionLabel(product) {
 		const p = String(product || '').toLowerCase();
@@ -858,8 +914,20 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		if (!rec || !rec.product) return;
 		const product = String(rec.product || '').toLowerCase();
 		const sd = rec._sd || {};
-		const vehicles = (sd.vehicles || rec.vehicles || []).map((v) => v);
-		const drivers = (sd.drivers || rec.drivers || []).map((d) => d);
+		let vehicles, drivers;
+		if (product === 'auto') {
+			const { vehicles: vList, drivers: dList } = this._buildAutoDetail(rec);
+			const qcRemoved = this._qcRemovedItems[recId] || {};
+			vehicles = vList
+				.filter((v) => !qcRemoved.vehicles || !qcRemoved.vehicles[v.id])
+				.map((v) => v._raw);
+			drivers = dList
+				.filter((d) => !qcRemoved.drivers || !qcRemoved.drivers[d.id])
+				.map((d) => d._raw);
+		} else {
+			vehicles = (sd.vehicles || rec.vehicles || []).map((v) => v);
+			drivers = (sd.drivers || rec.drivers || []).map((d) => d);
+		}
 		this._creatingPolicyRecId = recId;
 		this.dispatchEvent(
 			new CustomEvent('lobaddstart', { bubbles: true, composed: true, detail: { product } })
@@ -908,7 +976,6 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const accountData = {
 			AccountId: accountId,
 			VRNA__Policy_Type__c: policyType,
-			VRNA__Effective_Date__c: effectiveDate,
 			Creation_Source__c: 'Cross-sell'
 		};
 		let newPolicyId;

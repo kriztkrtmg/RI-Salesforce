@@ -87,7 +87,7 @@
 											<p class="modal-reason-text">{panel.reason}</p>
 										</div>
 									</template>
-									<!-- Auto: vehicles + drivers -->
+									<!-- Auto: vehicles + drivers (with Remove / Add back like Policy page modal) -->
 									<template if:true={panel.isAuto}>
 										<template if:true={panel.hasVehicles}>
 											<div class="modal-list-section">
@@ -105,11 +105,26 @@
 															</svg>
 														</div>
 														<div class="modal-list-item-info">
-															<div class="modal-list-item-name">{v.display}</div>
+															<div class="modal-list-item-name">
+																{v.display}
+																<template if:false={v.removed}>
+																	<span class="modal-check">&#10003;</span>
+																</template>
+															</div>
 															<template if:true={v.metaLine}>
 																<div class="modal-list-item-meta"><span class="modal-meta-text">{v.metaLine}</span></div>
 															</template>
 														</div>
+														<template if:false={v.removed}>
+															<button type="button" class="modal-remove-btn" data-rec-id={panel.id} data-idx={v.id} data-type="vehicle" onclick={handleQCRemoveItem}>
+																Remove <span class="modal-remove-x">&#215;</span>
+															</button>
+														</template>
+														<template if:true={v.removed}>
+															<button type="button" class="modal-add-btn" data-rec-id={panel.id} data-idx={v.id} data-type="vehicle" onclick={handleQCRestoreItem}>
+																Add Vehicle
+															</button>
+														</template>
 													</div>
 												</template>
 											</div>
@@ -126,13 +141,28 @@
 															</svg>
 														</div>
 														<div class="modal-list-item-info">
-															<div class="modal-list-item-name">{d.display}</div>
+															<div class="modal-list-item-name">
+																{d.display}
+																<template if:false={d.removed}>
+																	<span class="modal-check">&#10003;</span>
+																</template>
+															</div>
 															<div class="modal-list-item-meta">
 																<template if:true={d.gender}><span class="modal-meta-text">{d.gender}</span></template>
 																<template if:true={d.age}><span class="modal-meta-text">| {d.age} yrs</span></template>
 																<template if:true={d.marital_status}><span class="modal-meta-text">| {d.marital_status}</span></template>
 															</div>
 														</div>
+														<template if:false={d.removed}>
+															<button type="button" class="modal-remove-btn" data-rec-id={panel.id} data-idx={d.id} data-type="driver" onclick={handleQCRemoveItem}>
+																Remove <span class="modal-remove-x">&#215;</span>
+															</button>
+														</template>
+														<template if:true={d.removed}>
+															<button type="button" class="modal-add-btn" data-rec-id={panel.id} data-idx={d.id} data-type="driver" onclick={handleQCRestoreItem}>
+																Add Driver
+															</button>
+														</template>
 													</div>
 												</template>
 											</div>
