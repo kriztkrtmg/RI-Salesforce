@@ -23,19 +23,6 @@
         <!-- Scrollable Body -->
         <div class="body">
             <div class="form-body">
-                <!-- Next X-Date -->
-                <div class="form-cell">
-                    <lightning-input
-                        type="date"
-                        label="Next X-Date"
-                        value={policyData.nextXDate}
-                        min={minDate}
-                        onchange={handleXDateChange}
-                        required
-                        disabled={isLoading}
-                    ></lightning-input>
-                </div>
-
                 <!-- Winback Checkbox -->
                 <div class="checkbox-row">
                     <label class="checkbox-label">
@@ -55,6 +42,22 @@
                         <div class="tooltip-box">This will create a new Winback prospective policy</div>
                     </div>
                 </div>
+
+                <!-- Next X-Date (shown only when Winback is checked) -->
+                <template if:true={policyData.winback}>
+                    <div class="form-cell">
+                        <lightning-input
+                            type="date"
+                            label="Next X-date"
+                            name="nextXDate"
+                            value={policyData.nextXDate}
+                            onchange={handleXDateChange}
+                            min={minDate}
+                            required
+                            disabled={isLoading}
+                        ></lightning-input>
+                    </div>
+                </template>
             </div>
         </div>
 

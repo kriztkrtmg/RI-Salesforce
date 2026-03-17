@@ -21,7 +21,21 @@ export default class Ri_policySetXDate extends LightningElement {
     }
 
     handleWinbackChange(event) {
-        this.policyData = { ...this.policyData, winback: event.target.checked };
+        const winback = event.target.checked;
+        this.policyData = {
+            ...this.policyData,
+            winback,
+            nextXDate: winback ? this.policyData.nextXDate : null
+        };
+        if (winback) {
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            setTimeout(() => {
+                const body = this.template.querySelector('.body');
+                if (body) {
+                    body.scrollTop = body.scrollHeight;
+                }
+            }, 50);
+        }
     }
 
     handleCancel() {
@@ -47,6 +61,7 @@ export default class Ri_policySetXDate extends LightningElement {
 
     get isSaveDisabled() {
         if (this.isLoading) return true;
+        if (!this.policyData.winback) return true;
         if (!this.policyData.nextXDate) return true;
         const selectedDate = new Date(this.policyData.nextXDate);
         selectedDate.setHours(0, 0, 0, 0);
