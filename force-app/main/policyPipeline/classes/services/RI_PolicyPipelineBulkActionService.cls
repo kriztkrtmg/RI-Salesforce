@@ -46,24 +46,68 @@ public without sharing class RI_PolicyPipelineBulkActionService {
     public static void markAsLost(List<RI_MarkAsLostDto> lostPoliciesData) {
         try {
             List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
+            Map<Id, String> winbackPolicyNextXDates = new Map<Id, String>();
+
+            List<Id> policyIdList = new List<Id>();
+            for (RI_MarkAsLostDto p : lostPoliciesData) {
+                policyIdList.add(Id.valueOf(p.policyId));
+            }
+            Map<Id, VRNA__Policy__c> existingPolicies = new Map<Id, VRNA__Policy__c>([
+                SELECT Id, RecordType.DeveloperName, VRNA__Status__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :policyIdList
+            ]);
+
             for (RI_MarkAsLostDto policy : lostPoliciesData) {
                 VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf(policy.policyId));
                 policyToUpdate.Lost_Reason__c = policy.lostReason;
                 policyToUpdate.Detailed_Lost_Reason__c = policy.detailedLostReason;
-                policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
-                if (policy.nextXDate != null && policy.nextXDate.trim() != '') {
-                    policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(policy.nextXDate);
-                    if (policy.pipelineType != null && policy.pipelineType == 'renewal_pipeline') {
-                        policyToUpdate.Policy_Follow_Up_Date__c = Date.valueOf(policy.nextXDate);
-                        policyToUpdate.Policy_Follow_Up_Reason__c = 'Account Review Follow-Up';
-                    }
+
+                if (String.isNotBlank(policy.saveEffort)) {
+                    policyToUpdate.Save_Effort__c = policy.saveEffort;
                 }
+
+                VRNA__Policy__c existing = existingPolicies.get(Id.valueOf(policy.policyId));
+                String rtDevName = existing?.RecordType?.DeveloperName ?? '';
+                String currentStatus = existing?.VRNA__Status__c ?? '';
+
+                Boolean shouldUpdateStatus =
+                    rtDevName.containsIgnoreCase('Prospective') ||
+                    rtDevName.containsIgnoreCase('Remarket') ||
+                    (rtDevName.containsIgnoreCase('Written') && currentStatus != 'Cancelled');
+
+                if (shouldUpdateStatus) {
+                    policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
+                }
+
+                if (policy.winback == true) {
+                    if (String.isNotBlank(policy.nextXDate)) {
+                        policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(policy.nextXDate);
+                    }
+                    policyToUpdate.Has_Winback_Prospect__c = true;
+                    winbackPolicyNextXDates.put(Id.valueOf(policy.policyId), policy.nextXDate);
+                }
+
                 policies.add(policyToUpdate);
             }
+
             update policies;
+
+            if (!winbackPolicyNextXDates.isEmpty()) {
+                createWinbackPolicies(winbackPolicyNextXDates);
+            }
         } catch (Exception e) {
             throw new AuraHandledException('Error marking policies as lost: ' + e.getMessage());
         }
+    }
+
+    /**
+     * @description Creates new Winback prospective policies cloned from the given lost policies
+     * @param policyIds List of policy IDs to create Winback policies for
+     */
+    private static void createWinbackPolicies(Map<Id, String> policyNextXDates) {
+        // TODO: Clone each policy, set Is_Winback__c = true, and apply policyNextXDates values
+        // policyNextXDates: Map of source policy Id → nextXDate string for the new winback prospect
     }
 
     /**
