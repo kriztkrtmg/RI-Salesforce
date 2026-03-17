@@ -454,25 +454,51 @@
     <!-- Set X-Date Modal -->
     <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small"
         disable-close={isSetXDateLoading} allow-overflow>
-        <div class="slds-p-around_medium set-x-date-modal-container">
+        <div class="set-x-date-modal-container">
             <template lwc:if={isSetXDateLoading}>
                 <div class="loading-overlay">
                     <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
                 </div>
             </template>
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Set X-Date</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
-                    Set the Next X-Date for this policy.
-                </p>
+
+            <!-- Fixed Header -->
+            <div class="xdate-modal-header">
+                <h1 class="xdate-title">Set X-Date</h1>
+                <p class="xdate-subtitle">Set the Next X-Date for this policy.</p>
             </div>
-            <div class="slds-form-element slds-m-top_medium">
-                <lightning-input type="date" label="Next X-Date" value={nextXDateValue} min={minDate}
-                    onchange={handleXDateChange} required disabled={isSetXDateLoading}></lightning-input>
+
+            <div class="xdate-divider"></div>
+
+            <!-- Scrollable Body -->
+            <div class="xdate-body">
+                <div class="slds-form-element">
+                    <lightning-input type="date" label="Next X-Date" value={nextXDateValue} min={minDate}
+                        onchange={handleXDateChange} required disabled={isSetXDateLoading}></lightning-input>
+                </div>
+                <div class="checkbox-row slds-m-top_large">
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="custom-checkbox" checked={winbackValue}
+                            onchange={handleWinbackChange} disabled={isSetXDateLoading} />
+                        <span class="checkbox-text">Winback</span>
+                    </label>
+                    <div class="tooltip-wrapper">
+                        <svg class="info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                            fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        <div class="tooltip-box">This will create a new Winback prospective policy</div>
+                    </div>
+                </div>
             </div>
-            <div class="slds-m-top_large slds-text-align_right">
+
+            <div class="xdate-divider"></div>
+
+            <!-- Fixed Footer -->
+            <div class="xdate-footer">
                 <lightning-button variant="neutral" label="Cancel" onclick={handleCloseSetXDateModal}
-                    class="slds-m-right_small" disabled={isSetXDateLoading}></lightning-button>
+                    disabled={isSetXDateLoading}></lightning-button>
                 <lightning-button variant="brand" label="Save" onclick={handleSaveXDate}
                     disabled={isSetXDateLoading}></lightning-button>
             </div>

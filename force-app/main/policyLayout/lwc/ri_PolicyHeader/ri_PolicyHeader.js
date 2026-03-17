@@ -11,6 +11,7 @@ import POLICY_RECORD_TYPE_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.Reco
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import updateXDate from '@salesforce/apex/RI_PolicyPipelineExtractor.updateXDate';
 // import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
 import getActionsForPolicy from '@salesforce/apex/RI_PolicyActionConfigController.getActionsForPolicy';
 import getOutreachesForPolicy from '@salesforce/apex/RI_OutreachFormService.getOutreachesForPolicy';
@@ -89,7 +90,8 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Status__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
     'VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c',
-    'VRNA__Policy__c.Payment_Type__c'
+    'VRNA__Policy__c.Payment_Type__c',
+    'VRNA__Policy__c.Has_Winback_Prospect__c'
 ];
 
 // Status constants for button visibility
@@ -177,6 +179,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isSetXDateModalOpen = false;
     isSetXDateLoading = false;
     nextXDateValue = null;
+    winbackValue = false;
     isChangeRecordTypeModalOpen = false;
     isChangeRecordTypeLoading = false;
     selectedRecordTypeId = null;
@@ -1519,6 +1522,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     handleSetXDate() {
         this.isDropdownOpen = false;
         this.nextXDateValue = getFieldValue(this.policyRecord, NEXT_X_DATE_FIELD);
+        this.winbackValue = false;
         this.isSetXDateModalOpen = true;
     }
 
@@ -1555,32 +1559,45 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.nextXDateValue = event.target.value;
     }
 
+    handleWinbackChange(event) {
+        this.winbackValue = event.target.checked;
+    }
+
     async handleSaveXDate() {
         if (this.nextXDateValue) {
             const selectedDate = this.toMidnight(new Date(this.nextXDateValue));
             if (selectedDate < this.getTodayMidnight()) {
-                this.dispatchEvent(new ShowToastEvent({
-                    title: 'Error',
-                    message: 'Next X-Date cannot be in the past. Please select today or a future date.',
-                    variant: 'error'
-                }));
+                this.dispatchEvent(
+                    new ShowToastEvent({
+                        title: 'Error',
+                        message: 'Next X-Date cannot be in the past. Please select today or a future date.',
+                        variant: 'error'
+                    })
+                );
                 return;
             }
         }
 
         this.isSetXDateLoading = true;
         try {
-            await updateRecord({
-                fields: {
-                    Id: this.recordId,
-                    [NEXT_X_DATE_FIELD.fieldApiName]: this.nextXDateValue
-                }
+            await updateXDate({
+                policyId: this.recordId,
+                nextXDate: this.nextXDateValue,
+                winback: this.winbackValue
             });
             this.isSetXDateModalOpen = false;
-            this.dispatchEvent(new ShowToastEvent({ title: 'Success', message: 'Next X-Date updated successfully', variant: 'success' }));
+            this.dispatchEvent(
+                new ShowToastEvent({ title: 'Success', message: 'Next X-Date updated successfully', variant: 'success' })
+            );
             refreshApex(this.wiredPolicyResult);
         } catch (error) {
-            this.dispatchEvent(new ShowToastEvent({ title: 'Error', message: error.body?.message || 'Failed to update Next X-Date', variant: 'error' }));
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: error.body?.message || 'Failed to update Next X-Date',
+                    variant: 'error'
+                })
+            );
         } finally {
             this.isSetXDateLoading = false;
         }
@@ -2236,6 +2253,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             //     return this.showCreateComplianceTask;
             case 'handleSendDecPageAndInvoiceToMortgagee':
                 return this.showSendDecPageAndInvoiceToMortgagee;
+            case 'handleSetXDate':
+                return !this.hasWinBackProspect;
             default:
                 // No edge conditions - action passes
                 return true;
@@ -2243,6 +2262,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     // ==================== DYNAMIC ACTION VISIBILITY GETTERS ====================
+
+    get hasWinBackProspect() {
+        return getFieldValue(this.policyRecord, 'VRNA__Policy__c.Has_Winback_Prospect__c') === true;
+    }
 
     /**
      * True when the policy has a latest outreach that is NOT in error (disable Send Intake Form only then).

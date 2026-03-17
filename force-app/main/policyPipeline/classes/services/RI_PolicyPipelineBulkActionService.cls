@@ -102,12 +102,39 @@ public without sharing class RI_PolicyPipelineBulkActionService {
     }
 
     /**
+     * @description Updates the Next X-Date for a policy and optionally creates a Winback prospect
+     * @param policyId The ID of the policy to update
+     * @param nextXDate The next X-Date value to set
+     * @param winback Whether to flag as winback and create a winback prospect policy
+     */
+    public static void updateXDate(String policyId, String nextXDate, Boolean winback) {
+        try {
+            VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf(policyId));
+            policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(nextXDate);
+
+            Map<Id, String> winbackPolicyNextXDates = new Map<Id, String>();
+
+            if (winback == true) {
+                policyToUpdate.Has_Winback_Prospect__c = true;
+                winbackPolicyNextXDates.put(Id.valueOf(policyId), nextXDate);
+            }
+
+            update policyToUpdate;
+
+            if (!winbackPolicyNextXDates.isEmpty()) {
+                createWinbackPolicies(winbackPolicyNextXDates);
+            }
+        } catch (Exception e) {
+            throw new AuraHandledException('Error updating X-Date: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Creates new Winback prospective policies cloned from the given lost policies
-     * @param policyIds List of policy IDs to create Winback policies for
+     * @param policyNextXDates Map of source policy Id to nextXDate string for the new winback prospect
      */
     private static void createWinbackPolicies(Map<Id, String> policyNextXDates) {
         // TODO: Clone each policy, set Is_Winback__c = true, and apply policyNextXDates values
-        // policyNextXDates: Map of source policy Id → nextXDate string for the new winback prospect
     }
 
     /**
