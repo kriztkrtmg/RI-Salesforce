@@ -79,6 +79,8 @@ export default class Ri_policyMarkAsLost extends LightningElement {
                     lostReason: this.policyData.lostReason,
                     nextXDate: this.policyData.nextXDate,
                     detailedLostReason: this.policyData.detailedLostReason,
+                    saveEffort: this.policyData.saveEffort,
+                    winback: this.policyData.winback,
                     pipelineType: this.pipelineType,
                 },
             ];
