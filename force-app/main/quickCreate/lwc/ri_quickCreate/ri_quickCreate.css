@@ -26,6 +26,7 @@
 
 .qc-page-wrapper {
     position: relative;
+    padding-bottom: 140px;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -72,6 +73,12 @@
         "Segoe UI",
         Roboto,
         sans-serif;
+}
+
+.qc-recommendations-section {
+    margin-top: 16px;
+    padding-top: 20px;
+    border-top: 1px solid #e6e9f0;
 }
 
 button.qc-footer-btn.qc-footer-btn-secondary {
@@ -155,6 +162,7 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
     flex: 1;
     padding: 24px;
     background: #ffffff;
+    padding-bottom: 140px;
     border-radius: 12px;
     box-shadow: 0px 2px 8px rgba(35, 42, 64, 0.1);
     max-width: 973px;
@@ -722,6 +730,11 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
 .opp-badge--status {
     background-color: #fcf2cf;
     color: #914123;
+}
+
+.opp-badge--from-recommended {
+    background-color: #e3f2fd;
+    color: #4a5568;
 }
 
 .opp-add-lob-btn {

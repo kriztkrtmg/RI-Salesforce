@@ -58,6 +58,7 @@
 	flex-direction: column;
 	gap: 16px;
 	width: 100%;
+	padding-top: 16px; /* space so first card is not flush with section top */
 }
 .qc-detail-panel {
 	width: 100%;

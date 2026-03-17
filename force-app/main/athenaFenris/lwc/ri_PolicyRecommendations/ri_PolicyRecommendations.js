@@ -82,8 +82,10 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		return this._recordId && String(this._recordId).length > 0 ? this._recordId : null;
 	}
 
+	/** Policy page: hide when no recommendations. Quick Create: show while loading, then hide when no recommendations. */
 	get shouldShowComponents() {
-		if (this.isQuickCreateContext && this.accountId) return true;
+		if (this.isQuickCreateContext && this.accountId)
+			return this.isLoading || (this.recommendations && this.recommendations.length > 0);
 		return this.recommendations && this.recommendations.length > 0;
 	}
 
@@ -161,6 +163,7 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 			this.recommendations = [];
 			this.currentProducts = [];
 			this.errorMessage = null;
+			if (this.isQuickCreateContext) this._dispatchSuggestedLobsChanged();
 			return;
 		}
 		this._lastAccountId = accountId;
@@ -195,12 +198,14 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 					});
 				this.currentProducts = data.current_products ?? [];
 				this.isLoading = false;
+				if (this.isQuickCreateContext) this._dispatchSuggestedLobsChanged();
 			})
 			.catch((err) => {
 				this.recommendations = [];
 				this.currentProducts = [];
 				this.isLoading = false;
 				this.errorMessage = err.body?.message || err.message || 'Failed to load recommendations.';
+				if (this.isQuickCreateContext) this._dispatchSuggestedLobsChanged();
 				this.dispatchEvent(
 					new ShowToastEvent({
 						title: 'Error',
@@ -856,6 +861,9 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const vehicles = (sd.vehicles || rec.vehicles || []).map((v) => v);
 		const drivers = (sd.drivers || rec.drivers || []).map((d) => d);
 		this._creatingPolicyRecId = recId;
+		this.dispatchEvent(
+			new CustomEvent('lobaddstart', { bubbles: true, composed: true, detail: { product } })
+		);
 		try {
 			const result = await this._createPolicyOnly(this._lastAccountId, product, vehicles, drivers);
 			if (result && result.policyId) {
@@ -868,10 +876,24 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 				);
 				/* Remove this recommendation from the list so it no longer shows in Suggested LOBs */
 				this.recommendations = this.recommendations.filter((r) => r.id !== recId);
+				if (this.isQuickCreateContext) this._dispatchSuggestedLobsChanged();
 			}
 		} finally {
 			this._creatingPolicyRecId = null;
+			this.dispatchEvent(new CustomEvent('lobaddcomplete', { bubbles: true, composed: true }));
 		}
+	}
+
+	/** Notify Quick Create parent whether Suggested LOBs section should be visible (has any recommendations). */
+	_dispatchSuggestedLobsChanged() {
+		const hasRecommendations = this.recommendations && this.recommendations.length > 0;
+		this.dispatchEvent(
+			new CustomEvent('suggestedlobschanged', {
+				bubbles: true,
+				composed: true,
+				detail: { hasRecommendations }
+			})
+		);
 	}
 
 	/**
