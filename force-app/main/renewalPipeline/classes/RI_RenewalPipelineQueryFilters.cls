@@ -336,8 +336,11 @@ public class RI_RenewalPipelineQueryFilters {
             for (String status : lostStatusList) {
                 quotedLostStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
             }
+            // Only count as Lost when superseding policy is lost status AND not CCV-checked
             statusConditions.add(
-                'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedLostStatuses, ',') + ')'
+                '(VRNA__Superseded_By__r.VRNA__Status__c IN (' +
+                    String.join(quotedLostStatuses, ',') +
+                    ') AND VRNA__Superseded_By__r.CCV_Policy__c = false)'
             );
         }
 

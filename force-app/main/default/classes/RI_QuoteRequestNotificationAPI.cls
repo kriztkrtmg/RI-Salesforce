@@ -73,6 +73,8 @@ global with sharing class RI_QuoteRequestNotificationAPI {
                 VRNA__Primary_Producer__r.Name,
                 VRNA__Primary_Producer__r.FirstName,
                 VRNA__Primary_Producer__r.IsActive,
+                VRNA__Primary_Producer__r.Email,
+                VRNA__Account_Manager__r.Email,
                 Insured_App_Link__c
             FROM Account
             WHERE Id = :accountId
@@ -101,10 +103,13 @@ global with sharing class RI_QuoteRequestNotificationAPI {
         String agentFirstName = producerIsActive
             ? safe(acc.VRNA__Primary_Producer__r.FirstName)
             : (acc.VRNA__Account_Manager__c != null ? safe(acc.VRNA__Account_Manager__r.FirstName) : '');
+        String agentEmailAddress = producerIsActive
+            ? safe(acc.VRNA__Primary_Producer__r.Email)
+            : (acc.VRNA__Account_Manager__c != null ? safe(acc.VRNA__Account_Manager__r.Email) : '');
         String clientName = String.isNotBlank(acc.VRNA__First_Name__c) ? acc.VRNA__First_Name__c : acc.Name;
         String customerPortalLink = String.isNotBlank(acc.Insured_App_Link__c)
             ? acc.Insured_App_Link__c
-            : 'https://customer.renegadeinsurance.com/auth/login';
+            : getCustomerPortalLoginUrl();
         String submittedDate = Datetime.now().format('MMMM dd, yyyy');
         Id contactId = getContactIdForAccount(accountId);
 
@@ -150,6 +155,7 @@ global with sharing class RI_QuoteRequestNotificationAPI {
                 customerHtml = customerHtml.replace('{{PolicyTypes}}', safe(policyTypesDisplay));
                 customerHtml = customerHtml.replace('{{SubmittedDate}}', safe(submittedDate));
                 customerHtml = customerHtml.replace('{{CustomerPortalLink}}', safe(customerPortalLink));
+                customerHtml = customerHtml.replace('{{AgentEmail}}', safe(agentEmailAddress));
 
                 Messaging.SingleEmailMessage customerEmail = new Messaging.SingleEmailMessage();
                 customerEmail.setTargetObjectId(contactId);
@@ -170,6 +176,18 @@ global with sharing class RI_QuoteRequestNotificationAPI {
 
     private static String safe(String val) {
         return val != null ? val : '';
+    }
+
+    /**
+     * @description Returns the customer portal login URL from Custom Label Insured_App_Base_URL, or a default.
+     */
+    private static String getCustomerPortalLoginUrl() {
+        String base = Label.Insured_App_Base_URL;
+        if (String.isNotBlank(base)) {
+            String normalized = base.replaceAll('/+$', '');
+            return normalized + '/auth/login';
+        }
+        return 'https://customer.renegadeinsurance.com/auth/login';
     }
 
     private static Id getContactIdForAccount(Id accountId) {
