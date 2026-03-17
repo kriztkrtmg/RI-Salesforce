@@ -65,7 +65,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         leadSourceFilter: [],
         referralPartnerFilter: [],
         houseFilter: null,
-        winbackFilter: null,
+        policyIdentifierTagFilter: [],
         branchFilter: [],
         departmentFilter: [],
         lobFilter: [],
@@ -132,7 +132,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             'departmentFilter',
             'agencyBusinessTypeFilter',
             'leadSourceFilter',
-            'referralPartnerFilter'
+            'referralPartnerFilter',
+            'policyIdentifierTagFilter'
         ];
 
         for (const filterKey of arrayFilters) {
@@ -145,11 +146,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         // Check houseFilter - only return true if boolean is true or false (not null)
         // If "All" is selected, houseFilter is null, which we count as no filter
         if (filters.houseFilter === true || filters.houseFilter === false) {
-            return true;
-        }
-
-        // Check winbackFilter
-        if (filters.winbackFilter === true || filters.winbackFilter === false) {
             return true;
         }
 
@@ -221,7 +217,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 leadSourceFilter: [],
                 referralPartnerFilter: [],
                 houseFilter: null,
-                winbackFilter: null,
+                policyIdentifierTagFilter: [],
                 branchFilter: [],
                 departmentFilter: [],
             };
@@ -266,8 +262,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         if (this.filters.houseFilter) {
             activeSections.push('house');
         }
-        if (this.filters.winbackFilter === true || this.filters.winbackFilter === false) {
-            activeSections.push('winback');
+        if (this.filters.policyIdentifierTagFilter?.length > 0) {
+            activeSections.push('policyIdentifierTag');
         }
         if (this.filters.branchFilter?.length > 0) {
             activeSections.push('branch');
@@ -344,13 +340,11 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
                 leadSourceFilter: this.filters.leadSourceFilter,
                 referralPartnerFilter: this.filters.referralPartnerFilter,
+                policyIdentifierTagFilter: this.filters.policyIdentifierTagFilter,
             };
             // Only include houseFilter if it's not null (null means "All" - don't filter)
             if (this.filters.houseFilter !== null && this.filters.houseFilter !== undefined) {
                 countParams.houseFilter = this.filters.houseFilter;
-            }
-            if (this.filters.winbackFilter !== null && this.filters.winbackFilter !== undefined) {
-                countParams.winbackFilter = this.filters.winbackFilter;
             }
             const count = await getPolicyPipelineCount({
                 params: countParams,
@@ -390,6 +384,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
                 leadSourceFilter: this.filters.leadSourceFilter,
                 referralPartnerFilter: this.filters.referralPartnerFilter,
+                policyIdentifierTagFilter: this.filters.policyIdentifierTagFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -397,9 +392,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             // Only include houseFilter if it's not null (null means "All" - don't filter)
             if (this.filters.houseFilter !== null && this.filters.houseFilter !== undefined) {
                 params.houseFilter = this.filters.houseFilter;
-            }
-            if (this.filters.winbackFilter !== null && this.filters.winbackFilter !== undefined) {
-                params.winbackFilter = this.filters.winbackFilter;
             }
             const data = await getPolicyPipelineData({ params: params });
 
@@ -490,6 +482,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
                 leadSourceFilter: this.filters.leadSourceFilter,
                 referralPartnerFilter: this.filters.referralPartnerFilter,
+                policyIdentifierTagFilter: this.filters.policyIdentifierTagFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -497,9 +490,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             // Only include houseFilter if it's not null (null means "All" - don't filter)
             if (this.filters.houseFilter !== null && this.filters.houseFilter !== undefined) {
                 params.houseFilter = this.filters.houseFilter;
-            }
-            if (this.filters.winbackFilter !== null && this.filters.winbackFilter !== undefined) {
-                params.winbackFilter = this.filters.winbackFilter;
             }
             const totalOpportunitiesData = await getTotalOpportunityData({ params: params });
             this.totalOpportunities = totalOpportunitiesData;
@@ -559,7 +549,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             accountManagerFilter: [],
             csrFilter: [],
             houseFilter: null,
-            winbackFilter: null,
+            policyIdentifierTagFilter: [],
             branchFilter: [],
             departmentFilter: [],
             agencyBusinessTypeFilter: [],

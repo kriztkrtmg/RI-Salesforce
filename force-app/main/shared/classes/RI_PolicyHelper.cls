@@ -125,7 +125,7 @@ public with sharing class RI_PolicyHelper {
             clonedPolicy.RecordTypeId = prospectiveRtId;
         }
 
-        clonedPolicy.Is_Winback__c = true;
+        clonedPolicy.Policy_Identifier_Tag__c = 'Winback';
         clonedPolicy.VRNA__Status__c = 'Pre-Qualification';
         clonedPolicy.OwnerId = originalPolicy.OwnerId;
 

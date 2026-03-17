@@ -8,6 +8,7 @@ import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Departmen
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import { tagColors, statusColors } from 'c/ri_PolicyPipelineUtils';
 import AGENCY_BUSINESS_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Business_Type__c';
+import POLICY_IDENTIFIER_TAG_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Identifier_Tag__c';
 import LEAD_SOURCE_FIELD from '@salesforce/schema/Account.VRNA__Referral_Source__c';
 import PARTNER_NAME_FIELD from '@salesforce/schema/Partner__c.Name';
 
@@ -55,6 +56,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     
     @track selectedBranchPills = [];
     @track selectedDepartmentPills = [];
+    @track policyIdentifierTagOptions = [];
+    allPolicyIdentifierTagOptions = [];
+    @track selectedPolicyIdentifierTagPills = [];
     
     @track isMoreFiltersOpen = false;
     
@@ -151,6 +155,17 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             this.allAgencyBusinessTypeOptions = this.agencyBusinessTypeOptions = filtered;
         } else if (error) {
             console.error('Error getting picklist values for VRNA__Agency_Business_Type__c:', error);
+        }
+    }
+
+    @wire(getPicklistValues, { recordTypeId: Ri_PolicyPipelineQuickFilters.MASTER_RECORD_TYPE_ID, fieldApiName: POLICY_IDENTIFIER_TAG_FIELD })
+    wiredPolicyIdentifierTagPicklistValues({ error, data }) {
+        if (data) {
+            this.allPolicyIdentifierTagOptions = this.policyIdentifierTagOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for Policy_Identifier_Tag__c:', error);
         }
     }
 
@@ -333,17 +348,12 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         return this.localFilters.houseFilter === false ? 'house-segment-button house-segment-active' : 'house-segment-button';
     }
 
-    get winbackAllButtonClass() {
-        const isSelected = this.localFilters.winbackFilter === null || this.localFilters.winbackFilter === undefined || this.localFilters.winbackFilter === '';
-        return isSelected ? 'house-segment-button house-segment-active' : 'house-segment-button';
-    }
-
-    get winbackYesButtonClass() {
-        return this.localFilters.winbackFilter === true ? 'house-segment-button house-segment-active' : 'house-segment-button';
-    }
-
-    get winbackNoButtonClass() {
-        return this.localFilters.winbackFilter === false ? 'house-segment-button house-segment-active' : 'house-segment-button';
+    get availablePolicyIdentifierTagOptions() {
+        const selectedValues = this.localFilters.policyIdentifierTagFilter || [];
+        const selectedStringValues = selectedValues.map(val =>
+            typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
+        );
+        return this.policyIdentifierTagOptions.filter(option => !selectedStringValues.includes(option.value));
     }
 
     get isApplyButtonDisabled() {
@@ -382,7 +392,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             accountManagerFilter: filters.accountManagerFilter || [],
             csrFilter: filters.csrFilter || [],
             houseFilter: filters.houseFilter !== undefined && filters.houseFilter !== null ? filters.houseFilter : null,
-            winbackFilter: filters.winbackFilter !== undefined && filters.winbackFilter !== null ? filters.winbackFilter : null,
+            policyIdentifierTagFilter: normalizeFilterArray(filters.policyIdentifierTagFilter),
             branchFilter: normalizeFilterArray(filters.branchFilter),
             departmentFilter: normalizeFilterArray(filters.departmentFilter),
             lobFilter: normalizeFilterArray(filters.lobFilter),
@@ -424,9 +434,10 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             );
         }
 
-        // Initialize branch, department pills
+        // Initialize branch, department, policy identifier tag pills
         this.updateBranchPills();
         this.updateDepartmentPills();
+        this.updatePolicyIdentifierTagPills();
     }
 
     // Update value attributes on date inputs based on localFilters
@@ -473,6 +484,15 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             // Extract string value if it's an object
             const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
             const option = this.allDepartmentOptions.find(opt => opt.value === value);
+            return { label: option ? option.label : value, name: value };
+        });
+    }
+
+    updatePolicyIdentifierTagPills() {
+        const tagFilter = this.localFilters.policyIdentifierTagFilter || [];
+        this.selectedPolicyIdentifierTagPills = tagFilter.map(item => {
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            const option = this.allPolicyIdentifierTagOptions.find(opt => opt.value === value);
             return { label: option ? option.label : value, name: value };
         });
     }
@@ -1159,15 +1179,30 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         }
     }
 
-    handleWinbackFilterChange(event) {
-        const value = event.currentTarget.dataset.value;
-        if (value === 'all') {
-            this.localFilters.winbackFilter = null;
-        } else if (value === 'yes') {
-            this.localFilters.winbackFilter = true;
-        } else if (value === 'no') {
-            this.localFilters.winbackFilter = false;
+    handlePolicyIdentifierTagChange(event) {
+        const selectedValue = event.target.value;
+        if (selectedValue) {
+            let tagFilter = [...(this.localFilters.policyIdentifierTagFilter || [])];
+            const exists = tagFilter.some(item => {
+                const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return value === selectedValue;
+            });
+            if (!exists) {
+                tagFilter.push(selectedValue);
+                this.localFilters.policyIdentifierTagFilter = tagFilter;
+                this.updatePolicyIdentifierTagPills();
+            }
+            event.target.value = '';
         }
+    }
+
+    handleRemovePolicyIdentifierTag(event) {
+        const removedValue = event.detail.item.name;
+        this.localFilters.policyIdentifierTagFilter = (this.localFilters.policyIdentifierTagFilter || []).filter(item => {
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            return value !== removedValue;
+        });
+        this.updatePolicyIdentifierTagPills();
     }
 
     // Apply and Reset Handlers
@@ -1281,7 +1316,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             accountManagerFilter: [],
             csrFilter: [],
             houseFilter: null,
-            winbackFilter: null,
+            policyIdentifierTagFilter: [],
             branchFilter: [],
             departmentFilter: [],
             lobFilter: [],
@@ -1289,7 +1324,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             leadSourceFilter: [],
             referralPartnerFilter: []
         };
-        
+
         // Clear validation errors
         this.effectiveDateFromError = '';
         this.effectiveDateToError = '';
@@ -1358,6 +1393,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.selectedCSRs = [];
         this.selectedBranchPills = [];
         this.selectedDepartmentPills = [];
+        this.selectedPolicyIdentifierTagPills = [];
         this.selectedReferralPartners = [];
 
         // Notify parent that filters were reset (distinct from a regular filter change)

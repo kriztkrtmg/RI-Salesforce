@@ -511,6 +511,69 @@
     color: #191919 !important;
 }
 
+/* Policy Name Row - holds policy link and identifier tag side by side */
+.policy-name-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Identifier Tag Badge - matches status badge design */
+.identifier-tag-badge {
+    display: inline-flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 16px;
+    gap: 10px;
+    height: 20px;
+    border-radius: 38px;
+    flex: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #E6E9F0;
+}
+
+.identifier-tag-label {
+    font-family: 'Instrument Sans', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    text-transform: capitalize;
+    white-space: nowrap;
+    color: #191919;
+}
+
+/* Anchor */
+.identifier-tag-badge[data-tag="Anchor"] {
+    background: #DBEAFE !important;
+}
+.identifier-tag-label[data-tag="Anchor"] {
+    color: #1E40AF !important;
+}
+
+/* CrossSell */
+.identifier-tag-badge[data-tag="CrossSell"] {
+    background: #CCFBF1 !important;
+}
+.identifier-tag-label[data-tag="CrossSell"] {
+    color: #0F766E !important;
+}
+
+/* Winback */
+.identifier-tag-badge[data-tag="Winback"] {
+    background: #FCE7F3 !important;
+}
+.identifier-tag-label[data-tag="Winback"] {
+    color: #BE185D !important;
+}
+
 /* Policy Link */
 .policy-link {
     font-family: 'Archivo', Arial, sans-serif;
@@ -520,10 +583,11 @@
     line-height: 16px;
     color: #191919;
     text-decoration: none;
-    width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    flex-shrink: 1;
+    min-width: 0;
 }
 
 .policy-link:hover {

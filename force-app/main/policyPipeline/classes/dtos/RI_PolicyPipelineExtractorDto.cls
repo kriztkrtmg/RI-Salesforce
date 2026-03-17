@@ -158,10 +158,10 @@ public class RI_PolicyPipelineExtractorDto {
     public Boolean houseFilter { get; set; }
 
     /**
-     * @description Winback filter flag
+     * @description Policy Identifier Tag filter (e.g., Anchor, CrossSell, Winback)
      */
     @AuraEnabled
-    public Boolean winbackFilter { get; set; }
+    public List<String> policyIdentifierTagFilter { get; set; }
 
     /**
      * @description List of selected branch filters for filtering

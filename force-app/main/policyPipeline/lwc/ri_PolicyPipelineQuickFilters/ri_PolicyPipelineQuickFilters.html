@@ -351,29 +351,28 @@
                                 </button>
                             </div>
                         </div>
-                        <!-- Winback Filter -->
+                        <!-- Policy Identifier Tag Filter -->
                         <div class="filter-group">
-                            <label class="filter-label">Winback</label>
-                            <div class="house-segmented-control">
-                                <button
-                                    class={winbackAllButtonClass}
-                                    data-value="all"
-                                    onclick={handleWinbackFilterChange}>
-                                    All
-                                </button>
-                                <button
-                                    class={winbackYesButtonClass}
-                                    data-value="yes"
-                                    onclick={handleWinbackFilterChange}>
-                                    Yes
-                                </button>
-                                <button
-                                    class={winbackNoButtonClass}
-                                    data-value="no"
-                                    onclick={handleWinbackFilterChange}>
-                                    No
-                                </button>
+                            <label class="filter-label">Identifier Tag</label>
+                            <div class="dropdown-container">
+                                <select
+                                    name="policyIdentifierTagFilter"
+                                    onchange={handlePolicyIdentifierTagChange}
+                                    value=""
+                                    class="custom-select">
+                                    <option value="">Select Identifier</option>
+                                    <template for:each={availablePolicyIdentifierTagOptions} for:item="option">
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    </template>
+                                </select>
                             </div>
+                            <template if:true={selectedPolicyIdentifierTagPills.length}>
+                                <lightning-pill-container
+                                    items={selectedPolicyIdentifierTagPills}
+                                    onitemremove={handleRemovePolicyIdentifierTag}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
                         </div>
                         <!-- User Lookup Fields -->
                         <div class="lookup-fields-group">

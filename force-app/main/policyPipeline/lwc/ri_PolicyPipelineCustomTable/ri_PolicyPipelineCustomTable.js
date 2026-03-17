@@ -444,6 +444,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                     }
                 }
             }
+            const identifierTag = policy.Policy_Identifier_Tag__c || '';
             return {
                 ...policy,
                 displayStatus: displayStatus,
@@ -451,6 +452,8 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                 accountLink: policy.accountLink || '',
                 displayPolicyName: formatPolicyLabel(policy.VRNA__Policy_Type__c, policy.VRNA__Expiration_Date__c) || policy.Name || '',
                 policyLink: policy.policyLink || '',
+                displayIdentifierTag: identifierTag,
+                hasIdentifierTag: !!identifierTag,
                 displayAddedDate: addedDate,
                 displayEffectiveDate: effectiveDate,
                 formattedPremium: this.formatCurrency(policy.VRNA__Target_Premium__c),
