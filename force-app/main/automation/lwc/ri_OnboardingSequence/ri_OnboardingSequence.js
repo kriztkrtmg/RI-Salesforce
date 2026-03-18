@@ -180,40 +180,68 @@ export default class RiOnboardingSequence extends LightningElement {
                 }
                 
                 
+                // Primary channel for card icon/border: sms > email > task (call)
+                const hasSms = !!automation.smsTemplate || automation.hasSMS;
+                const hasEmail = !!automation.emailTemplateId || automation.hasEmail;
+                const hasTask = !!automation.taskSubject || automation.hasTask;
+                let primaryChannel = 'email';
+                if (hasSms) primaryChannel = 'sms';
+                else if (hasEmail) primaryChannel = 'email';
+                else if (hasTask) primaryChannel = 'task';
+
+                const isStandard = automation.automationType === 'System Automation';
+                const baseCanManage = automation.isAdmin === true || automation.isOwner === true;
+                const canManageOnboarding = baseCanManage && !isStandard;
+
                 // Create a new object with computed properties
                 const fullDescription = automation.isReschedule
                     ? automation.rescheduleReason
                     : (automation.description || automation.appliesTo || 'No description');
-                const isStandard = automation.automationType === 'System Automation';
-                const baseCanManage = automation.isAdmin === true || automation.isOwner === true;
-                // For standard automations, disable management actions even for admin/owner
-                const canManageOnboarding = baseCanManage && !isStandard;
                 const enhancedAutomation = {
                     ...automation,
-                    isEnabled: automation.isOnboardingEnabled, // Use the onboarding status
+                    isEnabled: automation.isOnboardingEnabled,
                     formattedExecutionDateTime: formattedExecutionDateTime,
                     displayExecutionTime: displayExecutionTime,
-                    executionDate: executionDate, // Store for sorting
+                    executionDate: executionDate,
                     displayDescription: this.truncateDescription(fullDescription),
                     fullDescription: fullDescription,
                     canManageOnboarding,
                     manageDisabled: !canManageOnboarding,
                     isStandard: isStandard,
                     toggleDisabled: !canManageOnboarding,
-                    timelineDate
+                    timelineDate,
+                    primaryChannel,
+                    isSmsPrimary: primaryChannel === 'sms',
+                    isEmailPrimary: primaryChannel === 'email',
+                    isCallPrimary: primaryChannel === 'task',
+                    cardBorderClass:
+                        primaryChannel === 'sms'
+                            ? 'lifecycle-card-border-sms'
+                            : primaryChannel === 'email'
+                                ? 'lifecycle-card-border-email'
+                                : 'lifecycle-card-border-call'
                 };
-                
+
                 this.allAutomations.push(enhancedAutomation);
             } catch (error) {
                 console.error('Error processing automation:', automation, error);
-                // Add as fallback
+                const primaryChannel = automation.hasSMS ? 'sms' : automation.hasEmail ? 'email' : 'task';
+                const fallbackCanManage = (automation.isAdmin === true || automation.isOwner === true) && automation.automationType !== 'System Automation';
                 const enhancedAutomation = {
                     ...automation,
-                    isEnabled: automation.isOnboardingEnabled || true, // Default to true if not set
+                    isEnabled: automation.isOnboardingEnabled != null ? automation.isOnboardingEnabled : true,
                     formattedExecutionDateTime: automation.formattedExecutionDate || '',
                     displayExecutionTime: automation.formattedExecutionDate || '',
                     executionDate: null,
-                    displayDescription: automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description')
+                    displayDescription: automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description'),
+                    fullDescription: automation.description || automation.appliesTo || 'No description',
+                    canManageOnboarding: fallbackCanManage,
+                    manageDisabled: !fallbackCanManage,
+                    primaryChannel,
+                    isSmsPrimary: primaryChannel === 'sms',
+                    isEmailPrimary: primaryChannel === 'email',
+                    isCallPrimary: primaryChannel === 'task',
+                    cardBorderClass: primaryChannel === 'sms' ? 'lifecycle-card-border-sms' : primaryChannel === 'email' ? 'lifecycle-card-border-email' : 'lifecycle-card-border-call'
                 };
                 this.allAutomations.push(enhancedAutomation);
             }
@@ -347,6 +375,13 @@ export default class RiOnboardingSequence extends LightningElement {
         this.showPreviewModal = false;
         this.selectedAutomation = null;
         this.selectedChannel = null;
+    }
+
+    handleChannelKeydown(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            this.handleChannelClick(event);
+        }
     }
 
     handleChannelClick(event) {
@@ -687,22 +722,19 @@ export default class RiOnboardingSequence extends LightningElement {
     }
 
     get sortedAutomations() {
-        // Sort automations by execution date (triggering soon first)
-        return [...this.allAutomations].sort((a, b) => {
-            // If both have execution dates, sort by date
+        // Sort automations by execution date (triggering soon first), then add day labels
+        const sorted = [...this.allAutomations].sort((a, b) => {
             if (a.executionDate && b.executionDate) {
                 return a.executionDate.getTime() - b.executionDate.getTime();
             }
-            // If only one has execution date, prioritize the one with date
-            if (a.executionDate && !b.executionDate) {
-                return -1;
-            }
-            if (!a.executionDate && b.executionDate) {
-                return 1;
-            }
-            // If neither has execution date, sort by name
+            if (a.executionDate && !b.executionDate) return -1;
+            if (!a.executionDate && b.executionDate) return 1;
             return (a.name || '').localeCompare(b.name || '');
         });
+        return sorted.map((item, index) => ({
+            ...item,
+            dayLabel: item.executionDate ? 'D' + item.executionDate.getDate() : 'D' + (index + 1)
+        }));
     }
 
     get isLoading() {

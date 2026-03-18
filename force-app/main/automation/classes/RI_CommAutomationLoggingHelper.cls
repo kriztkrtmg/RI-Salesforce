@@ -31,7 +31,7 @@ public with sharing class RI_CommAutomationLoggingHelper {
             logRecord.Communication_Automation__c = automation.Id;
             logRecord.Job_Id__c = automation.Job_Id__c;
             logRecord.Action__c = 'Email Sent';
-            logRecord.Record_ID__c = automation.Id;
+            logRecord.Record_ID__c = targetRecord != null ? String.valueOf(targetRecord.get('Id')) : null;
             logRecord.SObject_Type__c = automation.Target_Object__c;
 
             if (result.isSuccess()) {
@@ -89,7 +89,7 @@ public with sharing class RI_CommAutomationLoggingHelper {
             logRecord.Communication_Automation__c = automation.Id;
             logRecord.Action__c = 'Task Created';
             logRecord.Job_Id__c = automation.Job_Id__c;
-            logRecord.Record_ID__c = automation.Id;
+            logRecord.Record_ID__c = task.WhatId != null ? String.valueOf(task.WhatId) : null;
             logRecord.SObject_Type__c = automation.Target_Object__c;
 
             if (result.isSuccess()) {
@@ -163,7 +163,7 @@ public with sharing class RI_CommAutomationLoggingHelper {
             logRecord.Communication_Automation__c = automation.Id;
             logRecord.Action__c = 'SMS Sent';
             logRecord.Job_Id__c = automation.Job_Id__c;
-            logRecord.Record_ID__c = automation.Id;
+            logRecord.Record_ID__c = wrapper.targetRecordId != null ? String.valueOf(wrapper.targetRecordId) : null;
             logRecord.SObject_Type__c = automation.Target_Object__c;
 
             // Note: We don't have individual SMS send results, so we assume success based on overall count
