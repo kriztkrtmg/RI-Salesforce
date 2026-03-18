@@ -47,7 +47,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     @track errorMessage = '';
     
     // Section expansion states - accordion behavior (only one open at a time)
-    @track isQuotingExpanded = true;
+    @track isQuotingExpanded = false;
     @track isProposalExpanded = false;
     @track isSubmissionExpanded = false;
     
