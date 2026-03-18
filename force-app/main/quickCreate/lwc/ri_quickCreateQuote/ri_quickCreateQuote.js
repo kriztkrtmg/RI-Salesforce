@@ -6,10 +6,6 @@ import { LightningElement, api, track, wire } from 'lwc';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
-// Schema - Proposed Carrier
-import PROPOSAL_OBJECT from '@salesforce/schema/Proposed_Carrier__c';
-import STATUS_FIELD from '@salesforce/schema/Proposed_Carrier__c.Status__c';
-
 // Schema - Proposed Coverage
 import PROPOSED_COVERAGE_OBJECT from '@salesforce/schema/Proposed_Coverage__c';
 import COVERAGE_OPTION_FIELD from '@salesforce/schema/Proposed_Coverage__c.Option__c';
@@ -56,14 +52,12 @@ export default class RiQuickCreateQuote extends LightningElement {
     
     @track isLoading = false;
     @track errorMessage = '';
-    @track statusOptions = [];
-    
+
     // Form fields
     @track selectedCarrierId = '';
     @track selectedBillingCompanyId = '';
     @track premium = '';
     @track term = '';
-    @track status = '';
     @track comments = '';
 
     // Coverage section
@@ -87,7 +81,6 @@ export default class RiQuickCreateQuote extends LightningElement {
     // Private Properties
     // ============================================================
 
-    proposalRecordTypeId = '';
     proposedCoverageRecordTypeId = '';
     coverageTypePicklistData = null;
     _nextCoverageId = 1;
@@ -134,33 +127,29 @@ export default class RiQuickCreateQuote extends LightningElement {
     };
 
     // ============================================================
+    // Lifecycle
+    // ============================================================
+
+    renderedCallback() {
+        // Sync native <select> elements with coverage data values
+        if (this.isCoverageSectionExpanded && this.coverageList.length > 0) {
+            this.coverageList.forEach(coverage => {
+                const optionSelect = this.template.querySelector(`select[data-id="${coverage.id}"][data-field="coverageOption"]`);
+                if (optionSelect && optionSelect.value !== coverage.Option__c) {
+                    optionSelect.value = coverage.Option__c;
+                }
+                const typeSelect = this.template.querySelector(`select[data-id="${coverage.id}"][data-field="coverageType"]`);
+                if (typeSelect && typeSelect.value !== coverage.Coverage_Type__c) {
+                    typeSelect.value = coverage.Coverage_Type__c;
+                }
+            });
+        }
+    }
+
+    // ============================================================
     // Wire Adapters
     // ============================================================
     
-    @wire(getObjectInfo, { objectApiName: PROPOSAL_OBJECT })
-    handleProposalObjectInfo({ error, data }) {
-        if (data) {
-            this.proposalRecordTypeId = data.defaultRecordTypeId;
-        } else if (error) {
-            console.error('Error fetching Proposed_Carrier__c object info:', error);
-        }
-    }
-
-    @wire(getPicklistValues, {
-        recordTypeId: '$proposalRecordTypeId',
-        fieldApiName: STATUS_FIELD
-    })
-    handleStatusPicklist({ error, data }) {
-        if (data) {
-            this.statusOptions = data.values.map(item => ({
-                label: item.label,
-                value: item.value
-            }));
-        } else if (error) {
-            console.error('Error fetching status picklist:', error);
-        }
-    }
-
     // Coverage Object Info
     @wire(getObjectInfo, { objectApiName: PROPOSED_COVERAGE_OBJECT })
     handleCoverageObjectInfo({ error, data }) {
@@ -199,7 +188,7 @@ export default class RiQuickCreateQuote extends LightningElement {
             if (this.coverageList.length > 0) {
                 this.coverageList = this.coverageList.map(coverage => ({
                     ...coverage,
-                    coverageTypeOptions: this.getCoverageTypeOptionsForOption(coverage.Option__c)
+                    coverageTypeOptions: this._buildTypeOptions(coverage.Option__c, coverage.Coverage_Type__c)
                 }));
             }
         } else if (error) {
@@ -217,7 +206,7 @@ export default class RiQuickCreateQuote extends LightningElement {
     }
 
     get isSaveDisabled() {
-        return this.isLoading || !this.selectedCarrierId || !this.premium || !this.term || !this.status;
+        return this.isLoading || !this.selectedCarrierId || !this.premium || !this.term;
     }
 
     get saveButtonLabel() {
@@ -240,7 +229,7 @@ export default class RiQuickCreateQuote extends LightningElement {
      * Returns true if the coverage section should be disabled (required fields not populated)
      */
     get isCoverageSectionDisabled() {
-        return !this.selectedCarrierId || !this.premium || !this.term || !this.status;
+        return !this.selectedCarrierId || !this.premium || !this.term;
     }
 
     /**
@@ -299,9 +288,6 @@ export default class RiQuickCreateQuote extends LightningElement {
                 break;
             case 'term':
                 this.term = value;
-                break;
-            case 'status':
-                this.status = value;
                 break;
             case 'comments':
                 this.comments = value;
@@ -375,14 +361,7 @@ export default class RiQuickCreateQuote extends LightningElement {
             if (String(coverage.id) !== rowId) return coverage;
 
             const updated = { ...coverage };
-            if (field === 'coverageOption') {
-                updated.Option__c = value;
-                updated.Coverage_Type__c = '';
-                updated.coverageTypeOptions = this.getCoverageTypeOptionsForOption(value);
-                updated.isCoverageTypeDisabled = !value;
-            } else if (field === 'coverageType') {
-                updated.Coverage_Type__c = value;
-            } else if (field === 'coverageValue') {
+            if (field === 'coverageValue') {
                 updated.Coverage_Value__c = value;
             }
             return updated;
@@ -391,6 +370,62 @@ export default class RiQuickCreateQuote extends LightningElement {
 
     handleAddAnotherItem() {
         this.coverageList = [...this.coverageList, this.createEmptyCoverageItem()];
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => {
+            const addBtn = this.template.querySelector('.coverage-add-row');
+            if (addBtn) {
+                addBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }, 50);
+    }
+
+    /**
+     * When a coverage select is focused, scroll the form so the coverage section
+     * header is at the top — maximizing space below for the native dropdown popup.
+     */
+    handleSelectFocus() {
+        const coverageSection = this.template.querySelector('.coverage-section');
+        const formBody = this.template.querySelector('.form-body');
+        if (coverageSection && formBody) {
+            const sectionTop = coverageSection.offsetTop - formBody.offsetTop;
+            formBody.scrollTo({ top: sectionTop, behavior: 'smooth' });
+        }
+    }
+
+    /**
+     * Handles native <select> change for Option and Type fields.
+     */
+    handleNativeSelectChange(event) {
+        const rowId = String(event.target.dataset.id);
+        const field = event.target.dataset.field;
+        const value = event.target.value;
+
+        this.coverageList = this.coverageList.map(coverage => {
+            if (String(coverage.id) !== rowId) return coverage;
+
+            const updated = { ...coverage };
+            if (field === 'coverageOption') {
+                updated.Option__c = value;
+                updated.Coverage_Type__c = '';
+                updated.coverageTypeOptions = this._buildTypeOptions(value, '');
+                updated.isCoverageTypeDisabled = !value;
+            } else if (field === 'coverageType') {
+                updated.Coverage_Type__c = value;
+                updated.coverageTypeOptions = this._buildTypeOptions(updated.Option__c, value);
+            }
+            updated.typeSelectClass = updated.isCoverageTypeDisabled ? 'native-select native-select--disabled' : 'native-select';
+            return updated;
+        });
+    }
+
+    /**
+     * Builds type options with `selected` flag for the native <select>.
+     */
+    _buildTypeOptions(optionValue, selectedTypeValue) {
+        return this.getCoverageTypeOptionsForOption(optionValue).map(opt => ({
+            ...opt,
+            selected: opt.value === selectedTypeValue
+        }));
     }
 
     /**
@@ -402,7 +437,7 @@ export default class RiQuickCreateQuote extends LightningElement {
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: 'Required Fields Missing',
-                    message: 'Please fill in Issuing Carrier, Premium, Term, and Status before adding coverages.',
+                    message: 'Please fill in Issuing Carrier, Premium, and Term before adding coverages.',
                     variant: 'warning'
                 })
             );
@@ -416,14 +451,15 @@ export default class RiQuickCreateQuote extends LightningElement {
             this.coverageList = [this.createEmptyCoverageItem()];
         }
 
-        // Auto-scroll to coverage section when expanded
+        // Scroll coverage section to the top of the modal so dropdowns have room
         if (this.isCoverageSectionExpanded) {
-            // Use setTimeout to wait for DOM to update
             // eslint-disable-next-line @lwc/lwc/no-async-operation
             setTimeout(() => {
                 const coverageSection = this.template.querySelector('.coverage-section');
-                if (coverageSection) {
-                    coverageSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const formBody = this.template.querySelector('.form-body');
+                if (coverageSection && formBody) {
+                    const sectionTop = coverageSection.offsetTop - formBody.offsetTop;
+                    formBody.scrollTo({ top: sectionTop, behavior: 'smooth' });
                 }
             }, 50);
         }
@@ -529,7 +565,8 @@ export default class RiQuickCreateQuote extends LightningElement {
             Coverage_Type__c: '',
             Coverage_Value__c: '',
             coverageTypeOptions: [],
-            isCoverageTypeDisabled: true
+            isCoverageTypeDisabled: true,
+            typeSelectClass: 'native-select native-select--disabled'
         };
     }
 
@@ -565,7 +602,6 @@ export default class RiQuickCreateQuote extends LightningElement {
                     Billing_Company__c: this.selectedBillingCompanyId || '',
                     Premium__c: String(this.premium),
                     Policy_Term__c: String(this.term),
-                    Status__c: this.status,
                     Comments__c: this.comments || ''
                 };
 
@@ -631,13 +667,12 @@ export default class RiQuickCreateQuote extends LightningElement {
 
                 this.showToast('Success', 'Quote updated successfully', 'success');
             } else {
-                // Create new quote
+                // Create new quote — Status__c defaults to "Received from Carrier" via field metadata
                 const quoteData = {
                     Carrier_Name__c: this.selectedCarrierId,
                     Billing_Company__c: this.selectedBillingCompanyId || null,
                     Premium__c: String(this.premium),
                     Policy_Term__c: String(this.term),
-                    Status__c: this.status,
                     Comments__c: this.comments || '',
                     Policy__c: this.policyId
                 };
@@ -709,7 +744,6 @@ export default class RiQuickCreateQuote extends LightningElement {
         this.selectedBillingCompanyId = data.billingCompanyId || '';
         this.premium = data.premium || '';
         this.term = data.policyTerm || '';
-        this.status = data.status || '';
         this.comments = data.comments || '';
         
         // Reset original coverage IDs
@@ -730,8 +764,9 @@ export default class RiQuickCreateQuote extends LightningElement {
                         Option__c: cov.Option__c,
                         Coverage_Type__c: cov.Coverage_Type__c,
                         Coverage_Value__c: cov.Coverage_Value__c,
-                        coverageTypeOptions: this.getCoverageTypeOptionsForOption(cov.Option__c),
-                        isCoverageTypeDisabled: !cov.Option__c
+                        coverageTypeOptions: this._buildTypeOptions(cov.Option__c, cov.Coverage_Type__c),
+                        isCoverageTypeDisabled: !cov.Option__c,
+                        typeSelectClass: !cov.Option__c ? 'native-select native-select--disabled' : 'native-select'
                     }));
                     this.isCoverageSectionExpanded = true;
                 }
@@ -760,10 +795,6 @@ export default class RiQuickCreateQuote extends LightningElement {
             errors.push('Term is required');
             isValid = false;
         }
-        if (!this.status) {
-            errors.push('Status is required');
-            isValid = false;
-        }
 
         if (!isValid) {
             this.errorMessage = errors.join('. ');
@@ -777,7 +808,6 @@ export default class RiQuickCreateQuote extends LightningElement {
         this.selectedBillingCompanyId = '';
         this.premium = '';
         this.term = '';
-        this.status = '';
         this.comments = '';
         this.errorMessage = '';
 

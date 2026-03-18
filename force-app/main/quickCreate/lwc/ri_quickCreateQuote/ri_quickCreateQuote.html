@@ -86,7 +86,7 @@
                     ></lightning-input>
                 </div>
 
-                <!-- Row 2: Billing Company | Status -->
+                <!-- Row 2: Billing Company | Premium -->
                 <div class="form-field">
                     <lightning-record-picker
                         data-id="billingPicker"
@@ -99,19 +99,6 @@
                         field-level-help="If the billing company you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
                     ></lightning-record-picker>
                 </div>
-                <div class="form-field">
-                    <lightning-combobox
-                        name="status"
-                        label="Status"
-                        value={status}
-                        options={statusOptions}
-                        onchange={handleFieldChange}
-                        placeholder="Select an Option"
-                        required
-                    ></lightning-combobox>
-                </div>
-
-                <!-- Row 3: Premium (half width) -->
                 <div class="form-field">
                     <lightning-input
                         type="number"
@@ -126,7 +113,7 @@
                     ></lightning-input>
                 </div>
 
-                <!-- Row 4: Additional Notes (full width) -->
+                <!-- Row 3: Additional Notes (full width) -->
                 <div class="form-field form-field-full">
                     <lightning-textarea
                         name="comments"
@@ -169,27 +156,45 @@
                         <template for:each={coverageList} for:item="coverage">
                             <div key={coverage.id} class="coverage-item-row">
                                 <div class="coverage-field coverage-option">
-                                    <lightning-combobox
-                                        name="coverageOption"
-                                        label="Option"
-                                        value={coverage.Option__c}
-                                        options={coverageOptionOptions}
-                                        data-id={coverage.id}
-                                        onchange={handleCoverageFieldChange}
-                                        placeholder="Select an Option"
-                                    ></lightning-combobox>
+                                    <label class="native-select-label">Option</label>
+                                    <div class="native-select-wrapper">
+                                        <select
+                                            class="native-select"
+                                            data-id={coverage.id}
+                                            data-field="coverageOption"
+                                            onchange={handleNativeSelectChange}
+                                            onfocus={handleSelectFocus}
+                                        >
+                                            <option value="">Select an Option</option>
+                                            <template for:each={coverageOptionOptions} for:item="opt">
+                                                <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                                            </template>
+                                        </select>
+                                        <svg class="native-select-icon" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M4.5 6.5l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                    </div>
                                 </div>
                                 <div class="coverage-field coverage-type">
-                                    <lightning-combobox
-                                        name="coverageType"
-                                        label="Type"
-                                        value={coverage.Coverage_Type__c}
-                                        options={coverage.coverageTypeOptions}
-                                        data-id={coverage.id}
-                                        onchange={handleCoverageFieldChange}
-                                        placeholder="Select a Type"
-                                        disabled={coverage.isCoverageTypeDisabled}
-                                    ></lightning-combobox>
+                                    <label class="native-select-label">Type</label>
+                                    <div class="native-select-wrapper">
+                                        <select
+                                            class={coverage.typeSelectClass}
+                                            data-id={coverage.id}
+                                            data-field="coverageType"
+                                            onchange={handleNativeSelectChange}
+                                            onfocus={handleSelectFocus}
+                                            disabled={coverage.isCoverageTypeDisabled}
+                                        >
+                                            <option value="">Select a Type</option>
+                                            <template for:each={coverage.coverageTypeOptions} for:item="opt">
+                                                <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                                            </template>
+                                        </select>
+                                        <svg class="native-select-icon" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M4.5 6.5l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                    </div>
                                 </div>
                                 <div class="coverage-field coverage-value">
                                     <lightning-input

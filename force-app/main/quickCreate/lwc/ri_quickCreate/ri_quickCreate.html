@@ -10,7 +10,6 @@
     <template lwc:if={isAccountActionStep}>
         <c-ri_quick-create-action
             account-id={selectedAccountId}
-            show-title="false"
             open-submission-policy-id={openSubmissionPolicyId}
         ></c-ri_quick-create-action>
     </template>
@@ -575,6 +574,9 @@
                             </template>
 
                             <template lwc:else>
+                                <button class="opp-add-lob-btn" onclick={handleAddNewLob}>
+                                    + Add new LOB
+                                </button>
                                 <template lwc:if={hasAccountPolicies}>
                                     <div class="opp-policy-list">
                                         <template for:each={accountPolicies} for:item="policy">
@@ -612,9 +614,6 @@
                                         </template>
                                     </div>
                                 </template>
-                                <button class="opp-add-lob-btn" onclick={handleAddNewLob}>
-                                    + Add new LOB
-                                </button>
                             </template>
                         </section>
                     </template>

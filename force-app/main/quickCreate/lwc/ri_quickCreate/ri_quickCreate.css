@@ -641,23 +641,6 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 300px;
-    overflow-y: auto;
-    padding-right: 2px;
-}
-
-.opp-policy-list::-webkit-scrollbar {
-    width: 6px;
-}
-
-.opp-policy-list::-webkit-scrollbar-track {
-    background: var(--qc-bg-secondary);
-    border-radius: 4px;
-}
-
-.opp-policy-list::-webkit-scrollbar-thumb {
-    background: #b8bcc8;
-    border-radius: 4px;
 }
 
 .opp-policy-item {
