@@ -2,8 +2,8 @@
   @description       : 
   @author            : Ranjan Koirala
   @group             : 
-  @last modified on  : 03-10-2026
-  @last modified by  : Sumee
+  @last modified on  : 02-24-2026
+  @last modified by  : Ranjan Koirala
 -->
 <template>
     <template lwc:if={isOpen}>
@@ -39,12 +39,6 @@
                     <template lwc:if={showPolicyContent}>
                         <div class="drawer-body">
                             <div class="drawer-main-column">
-                                <!-- Intake Form panel above progress indicator (matches CAO page layout) -->
-                                <template lwc:if={showIntakeFormPanel}>
-                                    <div class="drawer-section drawer-intake-form-section">
-                                        <c-ri-_-outreach-invite record-id={policyId}></c-ri-_-outreach-invite>
-                                    </div>
-                                </template>
                                 <template lwc:if={showStageContinuityPath}>
                                     <div class="drawer-section">
                                         <c-ri-_-stage-continuity-path policy-id={policyId}></c-ri-_-stage-continuity-path>
@@ -56,11 +50,8 @@
                             </div>
 
                             <div class="drawer-sidebar-column">
-                                <!-- Policy Recommendations Section -->
-                                    <c-ri-_-policy-recommendations record-id={policyId}></c-ri-_-policy-recommendations>
-
                                 <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
-
+                                
                                 <!-- Follow Up Section — only when viewing a remarket policy (not cancelled-no-remarket) -->
                                 <template lwc:if={showFollowUpSection}>
                                     <div class="accordion-section">

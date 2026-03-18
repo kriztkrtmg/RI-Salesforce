@@ -2,10 +2,6 @@
  * @description RI_LookupPersistAutoData
  * @author Sushant Babu Luitel
  * @date 2025-06-11
- * @author Sumee
- * @last modified on  : 03-12-2026
- * @last modified by  : Sumee
- * @last modified reason: fixed parseToSFDate to handle both Fenris (MM/dd/yyyy) and ISO (yyyy-MM-dd) date formats.
  */
 public with sharing class RI_LookupPersistAutoData {
     /**
@@ -141,42 +137,15 @@ public with sharing class RI_LookupPersistAutoData {
     }
 
     /**
-     * @description Parses a date string to a Salesforce Date, handling both formats
-     *              that arrive from Fenris and from internal callers:
-     *
-     *              - Fenris native format : MM/dd/yyyy  (e.g. "05/20/1970")
-     *              - ISO 8601 format      : yyyy-MM-dd  (e.g. "1970-05-20")
-     *
-     *              Date.valueOf() only accepts yyyy-MM-dd, so MM/dd/yyyy strings
-     *              are split and reassembled before parsing.
-     *              Returns null for blank input or any unparseable value rather than
-     *              throwing, so a bad date on one driver never blocks the whole batch.
-     *
-     * @param dateString Raw date string from Fenris or DTO.
-     * @return Parsed Date, or null if blank or unparseable.
+     * @description parse to SF date
+     * @param dateString
+     * @return Date
      */
     private static Date parseToSFDate(String dateString) {
         if (String.isBlank(dateString)) {
             return null;
         }
-
-        try {
-            // Fenris MM/dd/yyyy format — split and reassemble as yyyy-MM-dd for Date.valueOf()
-            if (dateString.contains('/')) {
-                List<String> parts = dateString.split('/');
-                if (parts.size() == 3) {
-                    // parts[0]=MM, parts[1]=dd, parts[2]=yyyy
-                    String isoDate = parts[2] + '-' + parts[0].leftPad(2, '0') + '-' + parts[1].leftPad(2, '0');
-                    return Date.valueOf(isoDate);
-                }
-            }
-
-            // ISO yyyy-MM-dd format — Date.valueOf() handles this directly
-            return Date.valueOf(dateString);
-        } catch (Exception e) {
-            Logger.error('parseToSFDate: could not parse "' + dateString + '": ' + e.getMessage());
-            return null;
-        }
+        return Date.valueOf(dateString);
     }
 
     /**
