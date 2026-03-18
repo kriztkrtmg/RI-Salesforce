@@ -72,6 +72,29 @@ public class RI_QuickProposal_TEST {
             System.assertEquals(true, e.getMessage() != null, 'Exception message should contain error details');
         }
     }
+
+    @isTest
+    public static void testCreatePolicyWithCrossSellSource() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        Map<String, String> accountData = new Map<String, String>();
+        accountData.put('AccountId', account.Id);
+        accountData.put('VRNA__Policy_Type__c', 'Personal Auto');
+        accountData.put('VRNA__Effective_Date__c', String.valueOf(Date.today()));
+        accountData.put('Creation_Source__c', 'Cross-sell');
+        Test.startTest();
+        Id policyId = RI_QuickProposal.createAccountOrPolicy(accountData);
+        Test.stopTest();
+        System.assertNotEquals(null, policyId, 'Policy should be created');
+        VRNA__Policy__c createdPolicy = [
+            SELECT Id, VRNA__Status__c, Creation_Source__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policyId
+        ];
+        System.assertEquals('Quoting', createdPolicy.VRNA__Status__c, 'Cross-sell policy should be in Quoting status');
+        System.assertEquals('Cross-sell', createdPolicy.Creation_Source__c, 'Creation source should be Cross-sell');
+    }
+
     @isTest
     public static void testCreateQuote() {
         // Insert a mock Policy record since it's required for the test
