@@ -10,6 +10,7 @@ const SLIDE_ORDER = new Map([
     ['thankYou', 7]
 ]);
 const OPTIONAL_SLIDE = new Set(['riskOverview', 'appointedCarriers']);
+const SLIDE_GAP = 28; // Must match CSS .slides gap value
 
 function isOptionalSlide(imageId) {
     if (OPTIONAL_SLIDE.has(imageId)) return true;
@@ -45,8 +46,10 @@ function isPreSelected(imageId, preSelectedSet) {
 
 /**
  * @description Quick Create variant of htmlSlider.
- *              Identical behaviour but does NOT render the built-in
- *              "Pages selected: X/Y" label — the parent owns that label.
+ *              Uses button-based navigation instead of horizontal scroll.
+ *              Checkboxes below each slide handle selection/deselection.
+ *              Required (non-optional) slides always remain selected.
+ *              Clicking a slide image opens a full-size preview overlay.
  */
 export default class Ri_quickCreateHtmlSlider extends LightningElement {
     @track slides = [];
@@ -67,12 +70,22 @@ export default class Ri_quickCreateHtmlSlider extends LightningElement {
     longPressTimeout;
     @track isLongPressTriggered = false;
 
+    // Navigation button states
+    @track isScrollLeftDisabled = true;
+    @track isScrollRightDisabled = false;
+    _scrollListenerAttached = false;
+
     @api dragThreshold = 50;
     _htmlContents = [];
+
+    // ============================================================
+    // Lifecycle Hooks
+    // ============================================================
 
     connectedCallback() {
         this.resizeObserver = new ResizeObserver(() => {
             this.updateVisibleSlidesCount();
+            this._updateNavButtons();
         });
 
         Promise.resolve().then(() => {
@@ -86,12 +99,42 @@ export default class Ri_quickCreateHtmlSlider extends LightningElement {
             this.updateVisibleSlidesCount();
         }
         this.renderCurrentSlide();
+        this._attachScrollListener();
+        this._updateNavButtons();
     }
 
     disconnectedCallback() {
         if (this.resizeObserver) {
             this.resizeObserver.disconnect();
         }
+        const viewport = this.template.querySelector('.slides-viewport');
+        if (viewport) {
+            viewport.removeEventListener('scroll', this._handleViewportScroll);
+        }
+    }
+
+    // ============================================================
+    // Scroll Listener for Navigation Button State
+    // ============================================================
+
+    _attachScrollListener() {
+        if (this._scrollListenerAttached) return;
+        const viewport = this.template.querySelector('.slides-viewport');
+        if (viewport) {
+            viewport.addEventListener('scroll', this._handleViewportScroll);
+            this._scrollListenerAttached = true;
+        }
+    }
+
+    _handleViewportScroll = () => {
+        this._updateNavButtons();
+    };
+
+    _updateNavButtons() {
+        const viewport = this.template.querySelector('.slides-viewport');
+        if (!viewport) return;
+        this.isScrollLeftDisabled = viewport.scrollLeft <= 0;
+        this.isScrollRightDisabled = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 1;
     }
 
     updateVisibleSlidesCount = () => {
@@ -120,6 +163,15 @@ export default class Ri_quickCreateHtmlSlider extends LightningElement {
         });
     };
 
+    // ============================================================
+    // Getters
+    // ============================================================
+
+    get pagesSelectedLabel() {
+        if (!this.slides || this.slides.length === 0) return '';
+        return `Pages Selected: ${this.selectedSlideMap.size}/${this.slides.length}`;
+    }
+
     @api
     get htmlContents() {
         return this._htmlContents;
@@ -142,6 +194,10 @@ export default class Ri_quickCreateHtmlSlider extends LightningElement {
         this.renderCurrentSlide();
     }
 
+    // ============================================================
+    // Slide Initialization & Rendering
+    // ============================================================
+
     _initializeSlides(contents) {
         if (!contents || !Array.isArray(contents) || contents.length === 0) {
             console.error('[ri_quickCreateHtmlSlider] No valid slides provided:', contents);
@@ -158,7 +214,10 @@ export default class Ri_quickCreateHtmlSlider extends LightningElement {
                         : '',
                     image: content.image,
                     order: getSlideOrder(content.imageId),
-                    slideClassValue: ''
+                    slideClassValue: '',
+                    isChecked: false,
+                    isRequired: false,
+                    checkboxClass: 'slide-checkbox'
                 };
             })
             .sort((a, b) => a.order - b.order);
@@ -173,9 +232,21 @@ export default class Ri_quickCreateHtmlSlider extends LightningElement {
 
     _updateSlideClasses() {
         this.slides = this.slides.map((slide) => {
+            const isChecked = this.selectedSlideMap.has(slide.imageId);
+            const isRequired = !isOptionalSlide(slide.imageId);
+            let checkboxClass = 'slide-checkbox';
+            if (isChecked) {
+                checkboxClass += ' slide-checkbox--checked';
+                if (isRequired) {
+                    checkboxClass += ' slide-checkbox--required';
+                }
+            }
             return {
                 ...slide,
-                slideClassValue: this.selectedSlideMap.has(slide.imageId) ? 'slide selected' : 'slide'
+                slideClassValue: isChecked ? 'slide selected' : 'slide',
+                isChecked,
+                isRequired,
+                checkboxClass
             };
         });
     }
@@ -193,14 +264,32 @@ export default class Ri_quickCreateHtmlSlider extends LightningElement {
         }, 0);
     }
 
+    // ============================================================
+    // Event Handlers — Slide Click (opens full-size preview)
+    // ============================================================
+
     handleSlideClick(event) {
         if (this.isLongPressTriggered) {
             this.isLongPressTriggered = false;
             return;
         }
+        const imageId = event.currentTarget.dataset.imageId;
+        const slide = this.slides.find((s) => s.imageId === imageId);
+        if (slide && slide.image) {
+            this.previewImage = slide.image;
+            this.isPreviewVisible = true;
+        }
+    }
 
+    // ============================================================
+    // Event Handlers — Checkbox (toggles selection)
+    // ============================================================
+
+    handleCheckboxClick(event) {
+        event.stopPropagation();
         const imageId = event.currentTarget.dataset.imageId;
 
+        // Required slides cannot be deselected
         if (!isOptionalSlide(imageId)) {
             return;
         }
@@ -216,6 +305,30 @@ export default class Ri_quickCreateHtmlSlider extends LightningElement {
         this.renderCurrentSlide();
         this._dispatchSlideChangeEvent();
     }
+
+    // ============================================================
+    // Event Handlers — Navigation Buttons
+    // ============================================================
+
+    handleScrollLeft() {
+        const viewport = this.template.querySelector('.slides-viewport');
+        if (!viewport) return;
+        const slideItem = viewport.querySelector('.slide-item');
+        const scrollAmount = slideItem ? slideItem.offsetWidth + SLIDE_GAP : 250;
+        viewport.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+    }
+
+    handleScrollRight() {
+        const viewport = this.template.querySelector('.slides-viewport');
+        if (!viewport) return;
+        const slideItem = viewport.querySelector('.slide-item');
+        const scrollAmount = slideItem ? slideItem.offsetWidth + SLIDE_GAP : 250;
+        viewport.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+
+    // ============================================================
+    // Long Press Handlers (kept for touch-device preview)
+    // ============================================================
 
     handleLongPressStart(event) {
         const imageId = event.currentTarget.dataset.imageId;
@@ -237,6 +350,10 @@ export default class Ri_quickCreateHtmlSlider extends LightningElement {
     closePreview() {
         this.isPreviewVisible = false;
     }
+
+    // ============================================================
+    // Event Dispatchers
+    // ============================================================
 
     _dispatchSlideChangeEvent() {
         this.dispatchEvent(
