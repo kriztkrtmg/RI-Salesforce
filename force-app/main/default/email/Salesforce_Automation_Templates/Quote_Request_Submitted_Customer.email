@@ -33,7 +33,7 @@ img { border:0; height:auto; line-height:100%; outline:none; text-decoration:non
 <table width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td align="center" style="border-radius:16px 16px 0 0;padding:28px 24px;">
-<img src="{!URLFOR($Resource.RenegadeLogoDark)}" alt="Renegade™" width="160" style="display:block;height:auto;max-width:160px;color:#232A40;font-family:NoirNo1,serif;font-size:26px;font-weight:700;" />
+<img src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" alt="Renegade™" width="160" style="display:block;height:auto;max-width:160px;" />
 </td>
 </tr>
 </table>
@@ -52,7 +52,7 @@ img { border:0; height:auto; line-height:100%; outline:none; text-decoration:non
 <table width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td align="center" style="padding-bottom:12px;">
-<img src="{!URLFOR($Resource.RenegadeCheckmark)}" alt="✓" width="55" height="55" style="display:block;margin:0 auto;border:0;outline:none;" />
+<img src="https://insured.s3.amazonaws.com/templates/email/static/checkmark.png" alt="✓" width="55" height="55" style="display:block;margin:0 auto;border:0;outline:none;" />
 </td>
 </tr>
 <tr>
@@ -100,7 +100,7 @@ img { border:0; height:auto; line-height:100%; outline:none; text-decoration:non
 <table width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td align="center" style="border-radius:0 0 16px 16px;padding:28px 24px;">
-<img src="{!URLFOR($Resource.RenegadeIconDark)}" alt="Renegade" width="48" style="display:block;margin:0 auto 12px;height:auto;max-width:48px;" />
+<img src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png" alt="Renegade" width="48" style="display:block;margin:0 auto 12px;height:auto;max-width:48px;" />
 <div style="font-family:NoirNo1,sans-serif;font-size:12px;line-height:18px;color:#232A40;text-align:center;">Renegade Insurance, LLC, 189 S, Orange Ave.,<br/>Suite 1650 Orlando, FL 32801</div>
 </td>
 </tr>
