@@ -475,6 +475,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             staticLostQueryBuilder.addCustomCondition(
                 'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedLostStatuses, ',') + ')'
             );
+            staticLostQueryBuilder.addCustomCondition('VRNA__Superseded_By__r.CCV_Policy__c = false');
         }
         String staticLostQuery = staticLostQueryBuilder.build();
         Integer staticLost = Database.countQuery(staticLostQuery);
