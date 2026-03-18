@@ -5,6 +5,7 @@
     <description>Ensures data integrity by requiring the Risk Address field (Risk_Address__c) to be populated before a
         Prospective Policy record can be moved to the &quot;Written (Sold)&quot; or &quot;New&quot; status.</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
             OR(
                 ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
                 ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),

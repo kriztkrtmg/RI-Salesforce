@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule is put in place so that the producer profile cannot change the House Account checkbox on the Policy.</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
      ISCHANGED(VRNA__House__c),
      $Profile.Name = &quot;RNG Producer&quot;
 )</errorConditionFormula>
