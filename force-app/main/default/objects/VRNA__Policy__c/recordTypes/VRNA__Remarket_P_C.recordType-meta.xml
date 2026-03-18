@@ -851,10 +851,6 @@
             <fullName>Wholesale</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Cross-sell</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>MVRs_provided_with_Quote_if_applicable__c</picklist>

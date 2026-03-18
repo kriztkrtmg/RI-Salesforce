@@ -5179,21 +5179,6 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>accountId</name>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>context</name>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>policyId</name>
-                </componentInstanceProperties>
-                <componentName>ri_PolicyRecommendations</componentName>
-                <identifier>c_ri_PolicyRecommendations</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>VRNA__Policy__c.Id</value>
                 </componentInstanceProperties>
