@@ -45,6 +45,45 @@ public with sharing class TF_PolicyFieldUpdateService {
     }
 
     /**
+     * @description Sets NB_Policy_Follow_Up_Date__c to today on insert for Prospective record type policies
+     * @param current List of newly inserted Policy records
+     */
+    public static void updateNBFollowUpDate(List<SObject> current) {
+        for (SObject record : current) {
+            VRNA__Policy__c policy = (VRNA__Policy__c) record;
+            if (isProspectivePolicy(policy) && policy.NB_Policy_Follow_Up_Date__c == null) {
+                policy.NB_Policy_Follow_Up_Date__c = Date.today();
+                policy.NB_Policy_Follow_Up_Reason__c = 'Quote Follow-Up';
+            }
+        }
+    }
+
+    /**
+     * @description Sets Cancellation_Policy_Follow_Up_Date__c to Cancellation_Notice_Received_Date__c
+     *              when that field is first populated (was null, now has a value)
+     * @param current List of updated Policy records
+     * @param historyMap Map of old Policy records by ID
+     */
+    public static void updateCancellationFollowUpDate(List<SObject> current, Map<Id, SObject> historyMap) {
+        if (historyMap == null) {
+            return;
+        }
+        for (SObject record : current) {
+            VRNA__Policy__c policy = (VRNA__Policy__c) record;
+            VRNA__Policy__c oldPolicy = (VRNA__Policy__c) historyMap.get(policy.Id);
+            if (oldPolicy == null) {
+                continue;
+            }
+            Boolean wasNull = oldPolicy.Cancellation_Notice_Received_Date__c == null;
+            Boolean nowSet = policy.Cancellation_Notice_Received_Date__c != null;
+            if (wasNull && nowSet) {
+                policy.Cancellation_Policy_Follow_Up_Date__c = policy.Cancellation_Notice_Received_Date__c;
+                policy.Cancellation_Policy_Follow_Up_Reason__c = 'Quote Follow-Up';
+            }
+        }
+    }
+
+    /**
      * @description Updates Commission Status for late submissions
      * @param current List of Policy records
      * @param historyMap Map of old Policy records by ID (optional - null for before insert)

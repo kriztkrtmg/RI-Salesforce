@@ -182,6 +182,25 @@ public class RI_PolicyPipelineExtractorDto {
     public List<String> lobFilter { get; set; }
 
     /**
+     * @description Due bucket filter values ('Due Today', 'Overdue', 'Future Due')
+     * filters by NB_Policy_Follow_Up_Date__c
+     */
+    @AuraEnabled
+    public List<String> dueBucketFilter { get; set; }
+
+    /**
+     * @description Start date for follow-up date range filter (NB_Policy_Follow_Up_Date__c)
+     */
+    @AuraEnabled
+    public String followUpDateFromFilter { get; set; }
+
+    /**
+     * @description End date for follow-up date range filter (NB_Policy_Follow_Up_Date__c)
+     */
+    @AuraEnabled
+    public String followUpDateToFilter { get; set; }
+
+    /**
      * @description Inner class to represent billing company filter data
      */
     public class BillingCompanyFilter {

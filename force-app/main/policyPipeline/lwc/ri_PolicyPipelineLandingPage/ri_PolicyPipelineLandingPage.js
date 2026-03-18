@@ -30,7 +30,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     @track modals = {
         filter: false,
         bulkAction: false,
-        followUp: false,
         markAsLost: false,
         documentRequest: false,
         exploreMarkets: false,
@@ -56,6 +55,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         expirationDateToFilter: '',
         effectiveDateFromFilter: '',
         effectiveDateToFilter: '',
+        followUpDateFromFilter: '',
+        followUpDateToFilter: '',
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
         primaryProducerFilter: [],
@@ -321,6 +322,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 expirationDateToFilter: this.filters.expirationDateToFilter,
                 effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
                 effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                followUpDateFromFilter: this.filters.followUpDateFromFilter || '',
+                followUpDateToFilter: this.filters.followUpDateToFilter || '',
                 initialPremiumMinimumFilter:
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
@@ -334,6 +337,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
                 leadSourceFilter: this.filters.leadSourceFilter,
                 referralPartnerFilter: this.filters.referralPartnerFilter,
+                dueBucketFilter: this.filters.dueBucketFilter || [],
             };
             // Only include houseFilter if it's not null (null means "All" - don't filter)
             if (this.filters.houseFilter !== null && this.filters.houseFilter !== undefined) {
@@ -364,6 +368,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 expirationDateToFilter: this.filters.expirationDateToFilter,
                 effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
                 effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                followUpDateFromFilter: this.filters.followUpDateFromFilter || '',
+                followUpDateToFilter: this.filters.followUpDateToFilter || '',
                 initialPremiumMinimumFilter:
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
@@ -377,6 +383,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
                 leadSourceFilter: this.filters.leadSourceFilter,
                 referralPartnerFilter: this.filters.referralPartnerFilter,
+                dueBucketFilter: this.filters.dueBucketFilter || [],
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -461,6 +468,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 expirationDateToFilter: this.filters.expirationDateToFilter,
                 effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
                 effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                followUpDateFromFilter: this.filters.followUpDateFromFilter || '',
+                followUpDateToFilter: this.filters.followUpDateToFilter || '',
                 initialPremiumMinimumFilter:
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
@@ -534,6 +543,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             expirationDateToFilter: '',
             effectiveDateFromFilter: '',
             effectiveDateToFilter: '',
+            followUpDateFromFilter: '',
+            followUpDateToFilter: '',
             initialPremiumMinimumFilter: '',
             initialPremiumMaximumFilter: '',
             primaryProducerFilter: [],
@@ -588,6 +599,10 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
      * @description Handles page navigation event from the custom table component
      * @param {Event} event - The event object containing page navigation details
      */
+    handleFollowUpUpdated() {
+        this.loadData();
+    }
+
     async handlePageNavigate(event) {
         try {
             const { pageNumber } = event.detail;
@@ -663,4 +678,5 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         this.pageNumber = 1;
         await this.init();
     }
+
 }

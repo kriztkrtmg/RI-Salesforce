@@ -118,6 +118,20 @@
                             </template>
                             <div class="resize-handle" data-column="producer" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
+                        <div class={followUpHeaderClass} style={followUpColumnStyle} data-column="followUpDate" onclick={handleSort}>
+                            <span class="header-label">Follow-up Date / Reason</span>
+                            <template lwc:if={showFollowUpSortIcon}>
+                                <span class="sort-icon-container" data-direction={followUpSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="followUp" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
+                        </div>
                         <div class={remarketStatusHeaderClass} style={remarketStatusColumnStyle} data-column="remarketStatus" onclick={handleSort}>
                             <span class="header-label">Remarket Status</span>
                             <template lwc:if={showRemarketStatusSortIcon}>
@@ -241,6 +255,14 @@
                                 </div>
                             </div>
 
+                            <!-- Follow-up Date / Reason -->
+                            <div class="data-cell followup-cell" style={followUpColumnStyle}>
+                                <div class="followup-info">
+                                    <div class="followup-date">{policy.displayFollowUpDate}</div>
+                                    <div class="followup-reason">{policy.displayFollowUpReason}</div>
+                                </div>
+                            </div>
+
                             <!-- Remarket Status -->
                             <div class="data-cell remarket-status-cell" style={remarketStatusColumnStyle}>
                                 <div class="remarket-status-wrapper">
@@ -311,7 +333,10 @@
         policy-id={supersededPolicyId}
         drawer-context={drawerContext}
         original-policy-name={drawerOriginalPolicyName}
-        onclose={handleCloseDrawer}>
+        pipeline-context="cancellation"
+        follow-up-policy-id={followUpPolicyId}
+        onclose={handleCloseDrawer}
+        onfollowupupdated={handleFollowUpUpdated}>
     </c-ri-_superseded-policy-drawer>
 </template>
 

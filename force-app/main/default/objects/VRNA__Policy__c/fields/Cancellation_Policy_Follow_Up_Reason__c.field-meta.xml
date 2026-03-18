@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cancellation_Policy_Follow_Up_Reason__c</fullName>
+    <description>Follow-up reason for Cancellation Pipeline.</description>
+    <externalId>false</externalId>
+    <label>Cancellation Policy Follow Up Reason</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Outreach Follow-Up</fullName>
+                <default>false</default>
+                <label>Outreach Follow-Up</label>
+            </value>
+            <value>
+                <fullName>Quote Follow-Up</fullName>
+                <default>true</default>
+                <label>Quote Follow-Up</label>
+            </value>
+            <value>
+                <fullName>Proposal Follow-Up</fullName>
+                <default>false</default>
+                <label>Proposal Follow-Up</label>
+            </value>
+            <value>
+                <fullName>Payment Follow-Up</fullName>
+                <default>false</default>
+                <label>Payment Follow-Up</label>
+            </value>
+            <value>
+                <fullName>Win-Back Follow-Up</fullName>
+                <default>false</default>
+                <label>Win-Back Follow-Up</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

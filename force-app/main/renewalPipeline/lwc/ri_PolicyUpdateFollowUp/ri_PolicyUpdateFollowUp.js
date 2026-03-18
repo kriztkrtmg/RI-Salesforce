@@ -4,14 +4,41 @@ import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 var DT = new Date();
 const TODAY_DATE = `${DT.getFullYear()}-${String(DT.getMonth() + 1).padStart(2, "0")}-${String(DT.getDate()).padStart(2, "0")}`;
+
+// Map pipeline type to the picklist field that holds the follow-up reason options
+const REASON_FIELD_MAP = {
+    new_business: 'NB_Policy_Follow_Up_Reason__c',
+    cancellation: 'Cancellation_Policy_Follow_Up_Reason__c',
+};
+const DEFAULT_REASON_FIELD = 'Policy_Follow_Up_Reason__c';
+
 export default class Ri_PolicyUpdateFollowUp extends LightningElement {
     @api selectedPolicies = [];
     @api isLoading;
+    /**
+     * Controls which set of follow-up fields to read/write.
+     * Accepted values: 'new_business' | 'cancellation' | undefined (defaults to renewal)
+     */
+    @api pipelineType;
     @track policiesData = [];
     followUpReasonOptions = [];
     @track isPicklistLoading = true;
     @track validationError = '';
     todaysDate = TODAY_DATE;
+
+    get reasonFieldApiName() {
+        return REASON_FIELD_MAP[this.pipelineType] || DEFAULT_REASON_FIELD;
+    }
+
+    get modalTitle() {
+        if (this.pipelineType === 'new_business') {
+            return 'Update NB Follow-Up';
+        }
+        if (this.pipelineType === 'cancellation') {
+            return 'Update Cancellation Follow-Up';
+        }
+        return 'Update Follow-Up';
+    }
 
     connectedCallback() {
         if (this.selectedPolicies) {
@@ -22,7 +49,7 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
                 currentFollowUpReason: this.getFollowUpReason(policy),
                 newFollowUpDate: null,
                 newFollowUpReason: this.getFollowUpReason(policy),
-                currentFollowUpNote: policy?.Policy_Follow_Up_Notes__c || '',
+                currentFollowUpNote: this.getCurrentFollowUpNote(policy),
                 newFollowUpNote: '',
                 supersededPolicy: (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
                     ? policy?.VRNA__Superseded_By__c
@@ -40,16 +67,20 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
 
     @wire(getPicklistLabels, {
         sObjectName: 'VRNA__Policy__c',
-        fieldApiNames: ['Policy_Follow_Up_Reason__c'],
+        fieldApiNames: '$reasonFieldApiNames',
     })
     wiredPicklistValues({ data, error }) {
         if (data) {
-            this.followUpReasonOptions = Object.entries(data.Policy_Follow_Up_Reason__c).map(
-                ([label, value]) => ({
-                    label: label,
-                    value: value,
-                })
-            );
+            const fieldKey = this.reasonFieldApiName;
+            const fieldData = data[fieldKey];
+            if (fieldData) {
+                this.followUpReasonOptions = Object.entries(fieldData).map(
+                    ([label, value]) => ({
+                        label: label,
+                        value: value,
+                    })
+                );
+            }
             this.isPicklistLoading = false;
         }
         if (error) {
@@ -57,6 +88,10 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
             this.isPicklistLoading = false;
             console.error('Error fetching picklist values:', error);
         }
+    }
+
+    get reasonFieldApiNames() {
+        return [this.reasonFieldApiName];
     }
 
     get showLoading() {
@@ -80,15 +115,16 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
 
             // Validate against today's date first
             const isBeforeToday = this.isDateBeforeToday(selectedDate);
-            const validation = this.validateFollowUpDates(this.policiesData[policyIndex]);
+            // const validation = this.validateFollowUpDates(this.policiesData[policyIndex]);
 
             if(isBeforeToday) {
                 this.policiesData[policyIndex].isValid = false;
                 this.policiesData[policyIndex].validationMessage = `Value must be ${this.formatDate(this.todaysDate)} or later.`;
-            } else {
-                this.policiesData[policyIndex].isValid = validation.isValid;
-                this.policiesData[policyIndex].validationMessage = validation.message;
             }
+            //  else {
+            //     this.policiesData[policyIndex].isValid = validation.isValid;
+            //     this.policiesData[policyIndex].validationMessage = validation.message;
+            // }
 
             // Update global error message
             if (!this.policiesData[policyIndex].isValid) {
@@ -157,7 +193,8 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
                 priorExpiredPolicy: policy.priorExpiredPolicy,
                 currentFollowUpNote: policy.currentFollowUpNote,
                 newFollowUpNote: policy.newFollowUpNote,
-                context: policy.context
+                context: policy.context,
+                fieldContext: this.pipelineType || null
             }));
 
             // Expand records: if supersededPolicy or priorExpiredPolicy exists, create a record for it
@@ -251,6 +288,17 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
     }
 
     getFollowUpDate(policy) {
+        if (this.pipelineType === 'new_business') {
+            return policy?.NB_Policy_Follow_Up_Date__c
+                ? this.formatDate(policy.NB_Policy_Follow_Up_Date__c)
+                : '';
+        }
+        if (this.pipelineType === 'cancellation') {
+            return policy?.Cancellation_Policy_Follow_Up_Date__c
+                ? this.formatDate(policy.Cancellation_Policy_Follow_Up_Date__c)
+                : '';
+        }
+        // Default: renewal — reads from superseding policy when Non-Renewed
         return (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
             ? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c
                 ? this.formatDate(policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c) : "")
@@ -258,9 +306,25 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
     }
 
     getFollowUpReason(policy) {
+        if (this.pipelineType === 'new_business') {
+            return policy?.NB_Policy_Follow_Up_Reason__c || null;
+        }
+        if (this.pipelineType === 'cancellation') {
+            return policy?.Cancellation_Policy_Follow_Up_Reason__c || null;
+        }
         return (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
             ? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Reason__c || null)
             : (policy?.Policy_Follow_Up_Reason__c || null);
+    }
+
+    getCurrentFollowUpNote(policy) {
+        if (this.pipelineType === 'new_business') {
+            return policy?.NB_Policy_Follow_Up_Notes__c || '';
+        }
+        if (this.pipelineType === 'cancellation') {
+            return policy?.Cancellation_Policy_Follow_Up_Notes__c || '';
+        }
+        return policy?.Policy_Follow_Up_Notes__c || '';
     }
 
     getCalculatedEffectiveDate(policy) {
