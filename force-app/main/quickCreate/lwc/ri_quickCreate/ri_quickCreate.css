@@ -77,8 +77,24 @@
 
 .qc-recommendations-section {
     margin-top: 16px;
-    padding-top: 20px;
-    border-top: 1px solid #e6e9f0;
+    padding: 16px;
+    padding-bottom: 24px;
+    border-top: 1px solid #e5e7eb;
+    background: #f5feff;
+    border-radius: 8px;
+}
+
+/* Suggested LOBs header: neutral (no green), matches section styling */
+.qc-recommendations-section .section-title {
+    background: transparent;
+    color: #111827;
+    margin: 0 0 16px 0;
+    padding: 0 0 8px 0;
+    border-radius: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    border-bottom: 1px solid #e5e7eb;
 }
 
 button.qc-footer-btn.qc-footer-btn-secondary {

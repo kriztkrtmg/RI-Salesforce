@@ -64,7 +64,9 @@
 									<div class="qc-panel-header-row" data-panel-id={panel.id} onclick={handleTogglePanel} role="button" tabindex="0">
 										<div class="qc-panel-header-left">
 											<h3 class="modal-product-title qc-panel-title">{panel.productDisplayName} Insurance</h3>
-											<span class="badge badge_{panel.priorityClass}">{panel.priority}</span>
+											<template if:false={isQuickCreateContext}>
+												<span class="badge badge_{panel.priorityClass}">{panel.priority}</span>
+											</template>
 										</div>
 										<button type="button" class="qc-panel-caret" data-panel-id={panel.id} onclick={handleTogglePanel} aria-expanded={panel.isPanelExpanded} aria-label={panel.caretLabel} title={panel.caretLabel}>
 											<svg class={panel.caretSvgClass} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -74,18 +76,19 @@
 									</div>
 									<template if:false={panel.isCollapsed}>
 									<div class="qc-panel-body">
-									<!-- Likelihood to convert: same layout as Policy page for uniformity -->
-									<div class="likelihood-wrap qc-panel-likelihood">
-										<div class="likelihood-row">
-											<span class="likelihood-label">Likelihood to convert</span>
-											<span class="likelihood-pct">{panel.propensityPercent}%</span>
-										</div>
-										<div class="progress-track">
-											<div class="progress-fill" style={panel.progressStyle}></div>
+									<!-- Quick Create: block 1 – likelihood (design: % top, indicator middle, label bottom) -->
+									<div class="qc-likelihood-block">
+										<div class="likelihood-wrap qc-panel-likelihood">
+											<div class="qc-likelihood-pct">{panel.propensityPercent}%</div>
+											<div class="progress-track qc-progress-track">
+												<div class="progress-fill qc-progress-fill" style={panel.progressStyle}></div>
+											</div>
+											<div class="qc-likelihood-label">{panel.likelihoodLabel}</div>
 										</div>
 									</div>
+									<!-- Block 2 – why this recommendation (separate block) -->
 									<template if:true={panel.reason}>
-										<div class="modal-reason-section">
+										<div class="modal-reason-section qc-reason-block">
 											<h4 class="modal-section-heading">WHY THIS RECOMMENDATION?</h4>
 											<p class="modal-reason-text">{panel.reason}</p>
 										</div>
