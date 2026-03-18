@@ -594,6 +594,49 @@ private class RI_OnboardingSequenceHelper_TEST {
     }
 
     @IsTest
+    static void testBuildRecordAutomationsListExcludesDailyAutomationAlreadyRunToday() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        Communication_Automation__c dailyAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Daily Already Run',
+            'VRNA__Policy__c'
+        );
+        dailyAutomation.Schedule_Frequency__c = 'Daily';
+        dailyAutomation.Where_Clause__c = 'Id != null';
+        insert dailyAutomation;
+
+        insert new RI_Log__c(
+            Communication_Automation__c = dailyAutomation.Id,
+            Action__c = 'Email Sent',
+            Status__c = 'Success',
+            Policy__c = policy.Id,
+            Record_ID__c = policy.Id,
+            SObject_Type__c = 'VRNA__Policy__c'
+        );
+
+        List<Communication_Automation__c> automations = [
+            SELECT Id, Name, Schedule_Frequency__c, Where_Clause__c, Target_Object__c
+            FROM Communication_Automation__c
+            WHERE Id = :dailyAutomation.Id
+        ];
+
+        Test.startTest();
+        List<RI_OnboardingSequenceController.AutomationData> recordAutomations = RI_OnboardingSequenceHelper.buildRecordAutomationsList(
+            automations,
+            policy,
+            'VRNA__Policy__c'
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, recordAutomations, 'Should return list');
+        System.assertEquals(
+            0,
+            recordAutomations.size(),
+            'Daily automation already run today should be excluded from onboarding list'
+        );
+    }
+
+    @IsTest
     static void testBuildAutomationDataWithSMSAutomation() {
         // Create test data within this test method
         Account testAccount = RI_TestUtility.createAccount('Test Account');

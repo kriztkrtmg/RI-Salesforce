@@ -198,17 +198,45 @@ public with sharing class RI_OnboardingSequenceHelper {
         String objectType
     ) {
         List<RI_OnboardingSequenceController.AutomationData> recordAutomations = new List<RI_OnboardingSequenceController.AutomationData>();
+        String recordId = (String) record.get('Id');
 
+        // 1. First pass: query check only – collect automations that match criteria and their Daily IDs
+        List<Communication_Automation__c> feasibleAutomations = new List<Communication_Automation__c>();
+        Set<Id> feasibleDailyAutomationIds = new Set<Id>();
         for (Communication_Automation__c automation : automations) {
             try {
-                if (matchesRecordCriteria(automation, record, objectType)) {
-                    RI_OnboardingSequenceController.AutomationData data = buildAutomationData(
-                        automation,
-                        record,
-                        objectType
-                    );
-                    recordAutomations.add(data);
+                if (!matchesRecordCriteria(automation, record, objectType)) {
+                    continue;
                 }
+                feasibleAutomations.add(automation);
+                if (automation.Schedule_Frequency__c == 'Daily') {
+                    feasibleDailyAutomationIds.add(automation.Id);
+                }
+            } catch (Exception e) {
+                Logger.error('Error checking automation criteria: ' + e.getMessage(), e);
+            }
+        }
+
+        // 2. Single query: which of the feasible Daily automations have already been triggered for this record today?
+        Set<Id> alreadyRunToday = getAutomationIdsAlreadyRunForRecordToday(recordId, feasibleDailyAutomationIds);
+
+        // 3. Second pass: only show automations that are not triggered today (or not Daily)
+        for (Communication_Automation__c automation : feasibleAutomations) {
+            try {
+                if (automation.Schedule_Frequency__c == 'Daily' && alreadyRunToday.contains(automation.Id)) {
+                    Logger.info(
+                        'Skipping automation ' +
+                            automation.Name +
+                            ' in onboarding: already ran for this record today (daily frequency).'
+                    );
+                    continue;
+                }
+                RI_OnboardingSequenceController.AutomationData data = buildAutomationData(
+                    automation,
+                    record,
+                    objectType
+                );
+                recordAutomations.add(data);
             } catch (Exception e) {
                 Logger.error('Error building automation data: ' + e.getMessage(), e);
             }
@@ -383,6 +411,46 @@ public with sharing class RI_OnboardingSequenceHelper {
             Logger.error('Error checking record criteria: ' + e.getMessage(), e);
             return false;
         }
+    }
+
+    /**
+     * @description Returns automation IDs (from the given set) that have already run for this record today.
+     *              Single query by Communication_Automation__c IN :automationIds (same pattern as lifecycle history).
+     *              Only pass feasible automation IDs (those that already passed the criteria check).
+     * @param recordId The target record ID (Policy, Account, PCH, etc.)
+     * @param automationIds Feasible Daily automation IDs to check (e.g. those that matched criteria)
+     * @return Set<Id> Automation IDs that have at least one successful Email Sent, SMS Sent, or Task Created log for this record today
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static Set<Id> getAutomationIdsAlreadyRunForRecordToday(String recordId, Set<Id> automationIds) {
+        Set<Id> result = new Set<Id>();
+        if (String.isBlank(recordId) || automationIds == null || automationIds.isEmpty()) {
+            return result;
+        }
+        if (!Schema.sObjectType.RI_Log__c.isAccessible()) {
+            return result;
+        }
+        try {
+            Id recordIdAsId = (Id) recordId;
+            List<RI_Log__c> logs = [
+                SELECT Communication_Automation__c
+                FROM RI_Log__c
+                WHERE
+                    Communication_Automation__c IN :automationIds
+                    AND CreatedDate = TODAY
+                    AND Status__c = 'Success'
+                    AND Action__c IN ('Email Sent', 'SMS Sent', 'Task Created')
+                    AND (Policy__c = :recordIdAsId
+                    OR Account__c = :recordIdAsId
+                    OR Record_ID__c = :recordId)
+            ];
+            for (RI_Log__c log : logs) {
+                result.add(log.Communication_Automation__c);
+            }
+        } catch (Exception e) {
+            Logger.warn('Could not query RI_Log__c for already-run automations: ' + e.getMessage());
+        }
+        return result;
     }
 
     /**
