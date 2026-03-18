@@ -110,11 +110,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
             if (String.isNotBlank(leadDetailsLink)) {
                 insertedAccount.Summary_Download_Link__c = leadDetailsLink;
             }
-            // Avoid re-triggering the IBLF notification flow: the flow sets Has_Inbound_Lead_Submitted__c
-            // to false after sending; our in-memory copy may still be true, so set false before this
-            // second update so we do not cause the flow to run again (and send duplicate notifications).
-            insertedAccount.Has_Inbound_Lead_Submitted__c = false;
-            update insertedAccount;
+            // Re-query so the update sends a full Account row; VRAS.AccountPaymentPreference (BeforeUpdate) NPEs on partial rows.
+            Account toUpdate = RI_AccountHelper.getAccountByAccountId(insertedAccount.Id);
+            toUpdate.Summary_Download_Link__c = insertedAccount.Summary_Download_Link__c;
+            toUpdate.Has_Inbound_Lead_Submitted__c = false;
+            setPaymentPreferenceIfNull(toUpdate);
+            update toUpdate;
+            return toUpdate;
         }
 
         return insertedAccount;
@@ -198,12 +200,18 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
         account.Has_Inbound_Lead_Submitted__c = true;
 
+        // Re-query and merge our changes so the update sends a full Account row; VRAS.AccountPaymentPreference (BeforeUpdate) NPEs on partial rows.
+        Account toUpdate = RI_AccountHelper.getAccountByAccountId(account.Id);
+        toUpdate.Has_Inbound_Lead_Submitted__c = true;
+        setPaymentPreferenceIfNull(toUpdate);
         if (String.isNotBlank(outreachRequestId)) {
             account.Outreach__c = outreachRequestId;
+        } else {
+            toUpdate.Outreach__c = null;
+            toUpdate.Inbound_Lead_Form__c = insuredFormId;
         }
-
         try {
-            update account;
+            update toUpdate;
         } catch (DmlException e) {
             String msg = e.getMessage();
             Logger.error(msg);
@@ -214,7 +222,17 @@ public without sharing class RI_IncomingInboundLeadRequest {
             updateOutreachRequest();
         }
 
-        return account;
+        return toUpdate;
+    }
+
+    /**
+     * Set VRAS__Payment_Preference__c to default 'ACH' when null so VRAS.AccountPaymentPreference
+     * (BeforeUpdate) does not throw NullPointerException.
+     */
+    private void setPaymentPreferenceIfNull(Account account) {
+        if (account.get('VRAS__Payment_Preference__c') == null) {
+            account.put('VRAS__Payment_Preference__c', 'ACH');
+        }
     }
 
     private void mapAccount(
@@ -354,13 +372,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 }
             }
             if (accountId != null) {
-                account = RI_AccountHelper.getAccountByAccountId(accountId);
-                account.Has_Inbound_Lead_Submitted__c = true;
-                if (String.isNotBlank(leadDetailsLink)) {
-                    account.Summary_Download_Link__c = leadDetailsLink;
-                }
-                update account;
-                return account;
+                return RI_AccountHelper.getAccountByAccountId(accountId);
             }
         }
         Logger.error(errors.toString());
@@ -538,6 +550,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         driver.Marital_Status__c = String.isNotBlank(autoDriver.maritalStatus) ? autoDriver.maritalStatus : '';
         driver.Gender__c = String.isNotBlank(autoDriver.gender) ? autoDriver.gender : '';
         driver.Occupation__c = String.isNotBlank(autoDriver.occupationClass) ? autoDriver.occupationClass : '';
+        driver.Education_Level__c = String.isNotBlank(autoDriver.educationLevel) ? autoDriver.educationLevel : null;
         driver.State__c = String.isNotBlank(autoDriver.licensedState) ? autoDriver.licensedState : '';
         driver.Primary_Driver__c = autoDriver.primaryDriverIndicator != null
             ? autoDriver.primaryDriverIndicator
