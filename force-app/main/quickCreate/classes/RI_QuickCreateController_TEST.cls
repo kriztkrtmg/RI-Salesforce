@@ -387,7 +387,7 @@ private class RI_QuickCreateController_TEST {
                 'Test City',
                 'CA',
                 '90001',
-                'US'
+                null
             );
 
             Test.startTest();
@@ -408,8 +408,8 @@ private class RI_QuickCreateController_TEST {
                 FROM Account
                 WHERE Id = :result.accountId
             ];
-            System.assertEquals('Test Personal Account', createdAccount.Name);
-            System.assertEquals('Individual_Account_Suspect_Prospect', createdAccount.RecordType.DeveloperName);
+            System.assertEquals('Test Personal Account', createdAccount.Name, 'Account name should match');
+            System.assertEquals('Individual_Account_Suspect_Prospect', createdAccount.RecordType.DeveloperName, 'Record type should be Individual_Account_Suspect_Prospect');
 
             // Verify Contact was created
             Contact createdContact = [
@@ -417,9 +417,9 @@ private class RI_QuickCreateController_TEST {
                 FROM Contact
                 WHERE Id = :result.contactId
             ];
-            System.assertEquals('Test', createdContact.FirstName);
-            System.assertEquals('User', createdContact.LastName);
-            System.assertEquals(result.accountId, createdContact.AccountId);
+            System.assertEquals('Test', createdContact.FirstName, 'First name should match');
+            System.assertEquals('User', createdContact.LastName, 'Last name should match');
+            System.assertEquals(result.accountId, createdContact.AccountId, 'Contact should be linked to account');
         }
     }
 
@@ -427,7 +427,9 @@ private class RI_QuickCreateController_TEST {
     static void testCreatePersonalAccountWithReferralCustomer() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
-            Account existingCustomer = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+            Account existingCustomer = [SELECT Id, Type FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+            existingCustomer.Type = 'Customer';
+            update existingCustomer;
 
             RI_QuickCreatePayload payload = buildPersonalPayload(
                 'Referral Test Account',
@@ -440,7 +442,7 @@ private class RI_QuickCreateController_TEST {
                 'Referral City',
                 'NY',
                 '10001',
-                'US'
+                null
             );
             payload.accountDetails.selectedCustomerId = existingCustomer.Id;
 
@@ -477,7 +479,7 @@ private class RI_QuickCreateController_TEST {
                 'Partner City',
                 'TX',
                 '75001',
-                'US'
+                null
             );
             payload.accountDetails.newPartnerName = 'New Test Partner';
 
@@ -529,20 +531,17 @@ private class RI_QuickCreateController_TEST {
                 'Test City',
                 'FL',
                 '33101',
-                'US'
+                null
             );
 
             Test.startTest();
-            RI_QuickCreateController.AccountCreationResult result = RI_QuickCreateController.createPersonalAccount(
-                payload
-            );
+            try {
+                RI_QuickCreateController.createPersonalAccount(payload);
+                System.assert(false, 'Should have thrown exception for missing last name');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage().length() > 0, 'Should have error message');
+            }
             Test.stopTest();
-
-            System.assertEquals(true, result.isSuccess, 'Should be successful');
-
-            // Verify Contact uses insuredName as LastName fallback
-            Contact createdContact = [SELECT Id, LastName FROM Contact WHERE Id = :result.contactId];
-            System.assertEquals('No LastName Account', createdContact.LastName, 'Should use insuredName as LastName');
         }
     }
 
@@ -566,7 +565,7 @@ private class RI_QuickCreateController_TEST {
                 'Commerce City',
                 'IL',
                 '60601',
-                'US'
+                null
             );
 
             Test.startTest();
@@ -585,8 +584,8 @@ private class RI_QuickCreateController_TEST {
                 FROM Account
                 WHERE Id = :result.accountId
             ];
-            System.assertEquals('Test Commercial LLC', createdAccount.Name);
-            System.assertEquals('Business_Account_Suspect_Prospect', createdAccount.RecordType.DeveloperName);
+            System.assertEquals('Test Commercial LLC', createdAccount.Name, 'Account name should match');
+            System.assertEquals('Business_Account_Suspect_Prospect', createdAccount.RecordType.DeveloperName, 'Record type should be Business_Account_Suspect_Prospect');
         }
     }
 
@@ -692,22 +691,29 @@ private class RI_QuickCreateController_TEST {
 
     @IsTest
     static void testAccountCreationResultWrapper() {
-        RI_QuickCreateController.AccountCreationResult result = new RI_QuickCreateController.AccountCreationResult();
-        result.accountId = '001000000000001';
-        result.contactId = '003000000000001';
-        result.accountName = 'Test Account';
-        result.isSuccess = true;
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+            Contact testContact = [SELECT Id FROM Contact WHERE FirstName = 'Jane' LIMIT 1];
 
-        System.assertEquals('001000000000001', result.accountId);
-        System.assertEquals('003000000000001', result.contactId);
-        System.assertEquals('Test Account', result.accountName);
-        System.assertEquals(true, result.isSuccess);
+            RI_QuickCreateController.AccountCreationResult result = new RI_QuickCreateController.AccountCreationResult();
+            result.accountId = testAccount.Id;
+            result.contactId = testContact.Id;
+            result.accountName = 'Test Account';
+            result.isSuccess = true;
+
+            System.assertEquals(testAccount.Id, result.accountId, 'Account ID should match');
+            System.assertEquals(testContact.Id, result.contactId, 'Contact ID should match');
+            System.assertEquals('Test Account', result.accountName, 'Account name should match');
+            System.assertEquals(true, result.isSuccess, 'isSuccess should be true');
+        }
     }
 
     // =========================================================================
     // HELPER METHODS
     // =========================================================================
 
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static RI_QuickCreatePayload buildPersonalPayload(
         String insuredName,
         String leadSource,

@@ -5,14 +5,24 @@
  * @author Renegade Insurance
  * @since 2026-03
  */
-public with sharing class RI_QuickCreateAccountHelper {
+@SuppressWarnings('PMD.CyclomaticComplexity')
+ public with sharing class RI_QuickCreateAccountHelper {
     /**
      * @description Custom exception thrown when a platform duplicate rule detects a match.
      *              Contains the matched Account ID so the caller can query and display it.
      */
     public class DuplicateDetectedException extends Exception {
+        
+        /**
+         * @description The ID of the matched Account record
+         */
         public Id matchedAccountId { get; private set; }
 
+        /**
+         * @description Constructor for DuplicateDetectedException
+         * @param message - The error message
+         * @param accountId - The ID of the matched Account record
+         */
         public DuplicateDetectedException(String message, Id accountId) {
             this(message);
             this.matchedAccountId = accountId;

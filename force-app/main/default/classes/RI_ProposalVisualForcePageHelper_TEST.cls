@@ -31,10 +31,11 @@ public class RI_ProposalVisualForcePageHelper_TEST {
     // -----------------------------------------------------------------------
 
     /**
-     * Returns an HTTP mock that satisfies both the Synergy auth endpoint and the
+     * @description Returns an HTTP mock that satisfies both the Synergy auth endpoint and the
      * document-search endpoint used by RI_DocumentUploadController.getUploadedDocuments.
      * Returning '[]' for the search URL means fetchDocumentIds writes '-' for each
      * proposal ID and does NOT attempt to call RI_ProposalEmailHelper.getDocumentDownloadUrl.
+     * @return HttpCalloutMock instance for document API endpoints
      */
     private static HttpCalloutMock buildDocumentMock() {
         return new RI_SynergyHttpServiceMock_TEST(
@@ -46,6 +47,39 @@ public class RI_ProposalVisualForcePageHelper_TEST {
                 'https://test.example.com/synergy/api/v1/vdocs/file/search' => '[]'
             }
         );
+    }
+
+    // -----------------------------------------------------------------------
+    // Shared constructor setup helper — eliminates copy-paste across three tests
+    // -----------------------------------------------------------------------
+
+    /**
+     * @description Queries all test policies and proposals, sets the HTTP mock, populates
+     * the current page parameters (contactId, policyIds, proposalIds), and returns a
+     * fully-initialized RI_ProposalVisualForcePageHelper. Must be called inside
+     * Test.startTest() / Test.stopTest() by the caller.
+     * @return Fully-initialized RI_ProposalVisualForcePageHelper with all URL params set
+     */
+    private static RI_ProposalVisualForcePageHelper buildHelperWithAllPoliciesAndProposals() {
+        Contact testContact = [SELECT Id FROM Contact LIMIT 1];
+        List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC LIMIT 50];
+        List<String> policyIdStrings = new List<String>();
+        for (VRNA__Policy__c p : policies) {
+            policyIdStrings.add(p.Id);
+        }
+
+        List<Proposed_Carrier__c> allProposals = [SELECT Id FROM Proposed_Carrier__c LIMIT 200];
+        List<String> proposalIdStrings = new List<String>();
+        for (Proposed_Carrier__c pc : allProposals) {
+            proposalIdStrings.add(pc.Id);
+        }
+
+        Test.setMock(HttpCalloutMock.class, buildDocumentMock());
+        ApexPages.currentPage().getParameters().put('contactId', testContact.Id);
+        ApexPages.currentPage().getParameters().put('policyIds', String.join(policyIdStrings, ','));
+        ApexPages.currentPage().getParameters().put('proposalIds', String.join(proposalIdStrings, ','));
+
+        return new RI_ProposalVisualForcePageHelper();
     }
 
     @testSetup
@@ -64,8 +98,6 @@ public class RI_ProposalVisualForcePageHelper_TEST {
         VRNA__Policy__c secondPolicy = RI_TestUtility.createPolicy(account.Id, null, false);
         secondPolicy.VRNA__Policy_Type__c = 'Personal Auto';
         insert secondPolicy;
-
-        Contact contact = [SELECT Id FROM Contact WHERE AccountId = :account.Id LIMIT 1];
 
         // Proposals linked to their respective policies so buildPolicyQuoteSummaries
         // grouping produces entries for both.
@@ -136,7 +168,7 @@ public class RI_ProposalVisualForcePageHelper_TEST {
     // -----------------------------------------------------------------------
 
     /**
-     * Null URL params → contact and policy on the helper instance remain null.
+     * @description Null URL params → contact and policy on the helper instance remain null.
      * No proposals → fetchDocumentIds is a no-op → no mock needed.
      */
     @isTest
@@ -154,38 +186,22 @@ public class RI_ProposalVisualForcePageHelper_TEST {
     }
 
     /**
-     * Multi-policy path: policyIds comma-separated URL param.
+     * @description Multi-policy path: policyIds comma-separated URL param.
      * The HTTP mock allows fetchDocumentIds to complete, so the full constructor
      * executes: fetchProposals, populateCoverageCarrierData, buildPolicyQuoteSummaries,
      * buildRiskOverviewPolicies all run and their data structures are populated.
      */
     @isTest
     static void testInitializeParametersWithPolicyIds() {
-        Contact testContact = [SELECT Id FROM Contact LIMIT 1];
-        List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC];
-        List<String> policyIdStrings = new List<String>();
-        for (VRNA__Policy__c p : policies) {
-            policyIdStrings.add(p.Id);
-        }
+        VRNA__Policy__c firstPolicy = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC LIMIT 1];
 
-        List<Proposed_Carrier__c> allProposals = [SELECT Id FROM Proposed_Carrier__c];
-        List<String> proposalIdStrings = new List<String>();
-        for (Proposed_Carrier__c pc : allProposals) {
-            proposalIdStrings.add(pc.Id);
-        }
-
-        Test.setMock(HttpCalloutMock.class, buildDocumentMock());
         Test.startTest();
-        ApexPages.currentPage().getParameters().put('contactId', testContact.Id);
-        ApexPages.currentPage().getParameters().put('policyIds', String.join(policyIdStrings, ','));
-        ApexPages.currentPage().getParameters().put('proposalIds', String.join(proposalIdStrings, ','));
-
-        RI_ProposalVisualForcePageHelper helper = new RI_ProposalVisualForcePageHelper();
+        RI_ProposalVisualForcePageHelper helper = buildHelperWithAllPoliciesAndProposals();
         Test.stopTest();
 
         System.assertNotEquals(null, helper.policy, 'Policy should be populated when policyIds URL param is set.');
         System.assertEquals(
-            policies[0].Id,
+            firstPolicy.Id,
             helper.policy.Id,
             'The first policy in the comma-separated list should be the primary policy.'
         );
@@ -199,7 +215,7 @@ public class RI_ProposalVisualForcePageHelper_TEST {
     }
 
     /**
-     * Single-policy backward-compat: only 'policyId' URL param is set.
+     * @description Single-policy backward-compat: only 'policyId' URL param is set.
      * Mock ensures fetchDocumentIds succeeds, exercising the constructor fully.
      */
     @isTest
@@ -229,31 +245,13 @@ public class RI_ProposalVisualForcePageHelper_TEST {
     }
 
     /**
-     * Verifies buildRiskOverviewPolicies returns entries for both Homeowners (policy 1)
+     * @description Verifies buildRiskOverviewPolicies returns entries for both Homeowners (policy 1)
      * and Personal Auto (policy 2) because both are in the eligible-types set.
      */
     @isTest
     static void testInitializeParametersBuildsRiskOverviewPolicies() {
-        Contact testContact = [SELECT Id FROM Contact LIMIT 1];
-        List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC];
-        List<String> policyIdStrings = new List<String>();
-        for (VRNA__Policy__c p : policies) {
-            policyIdStrings.add(p.Id);
-        }
-
-        List<Proposed_Carrier__c> allProposals = [SELECT Id FROM Proposed_Carrier__c];
-        List<String> proposalIdStrings = new List<String>();
-        for (Proposed_Carrier__c pc : allProposals) {
-            proposalIdStrings.add(pc.Id);
-        }
-
-        Test.setMock(HttpCalloutMock.class, buildDocumentMock());
         Test.startTest();
-        ApexPages.currentPage().getParameters().put('contactId', testContact.Id);
-        ApexPages.currentPage().getParameters().put('policyIds', String.join(policyIdStrings, ','));
-        ApexPages.currentPage().getParameters().put('proposalIds', String.join(proposalIdStrings, ','));
-
-        RI_ProposalVisualForcePageHelper helper = new RI_ProposalVisualForcePageHelper();
+        RI_ProposalVisualForcePageHelper helper = buildHelperWithAllPoliciesAndProposals();
         Test.stopTest();
 
         System.assertNotEquals(null, helper.riskOverviewPolicies, 'riskOverviewPolicies should not be null.');
@@ -265,43 +263,21 @@ public class RI_ProposalVisualForcePageHelper_TEST {
     }
 
     /**
-     * Verifies policyQuoteSummaries carries per-policy coverage maps when
+     * @description Verifies policyQuoteSummaries carries per-policy coverage maps when
      * coverages exist with Currency, Percentage, and no value types,
      * exercising all branches of formatCoverageValue.
      */
     @isTest
     static void testInitializeParametersFormatCoverageValueBranches() {
-        Contact testContact = [SELECT Id FROM Contact LIMIT 1];
-        List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC];
-        List<String> policyIdStrings = new List<String>();
-        for (VRNA__Policy__c p : policies) {
-            policyIdStrings.add(p.Id);
-        }
-
-        List<Proposed_Carrier__c> allProposals = [SELECT Id FROM Proposed_Carrier__c];
-        List<String> proposalIdStrings = new List<String>();
-        for (Proposed_Carrier__c pc : allProposals) {
-            proposalIdStrings.add(pc.Id);
-        }
-
-        Test.setMock(HttpCalloutMock.class, buildDocumentMock());
         Test.startTest();
-        ApexPages.currentPage().getParameters().put('contactId', testContact.Id);
-        ApexPages.currentPage().getParameters().put('policyIds', String.join(policyIdStrings, ','));
-        ApexPages.currentPage().getParameters().put('proposalIds', String.join(proposalIdStrings, ','));
-
-        RI_ProposalVisualForcePageHelper helper = new RI_ProposalVisualForcePageHelper();
+        RI_ProposalVisualForcePageHelper helper = buildHelperWithAllPoliciesAndProposals();
         Test.stopTest();
 
-        // coverageCarrierPremiumMap is built by populateCoverageCarrierData using
-        // formatCoverageValue — the map should contain 'Dwelling Limit' as a key
-        // because all four test coverages share that coverage type.
         System.assert(
             helper.coverageCarrierPremiumMap.containsKey('Dwelling Limit'),
             'coverageCarrierPremiumMap should contain the Dwelling Limit coverage row.'
         );
 
-        // At least one formatted value should contain '$' (Currency branch)
         Map<String, String> dwellingValues = helper.coverageCarrierPremiumMap.get('Dwelling Limit');
         Boolean hasCurrencyFormatted = false;
         for (String v : dwellingValues.values()) {

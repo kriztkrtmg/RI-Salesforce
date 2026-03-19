@@ -14,6 +14,7 @@ public with sharing class RI_LinkedPolicySummaryController {
      * @description : Retrieves raw policy records for the given account (no processing).
      *                All categorization, status setting, and sorting is done in JavaScript.
      * @param accountId The Id of the account.
+     * @param filterForQuickCreate When true, filters to only Prospective/Remarket record types excluding Not Written
      * @return List<VRNA__Policy__c> - Raw list of policy records
      */
     @AuraEnabled(cacheable=true)

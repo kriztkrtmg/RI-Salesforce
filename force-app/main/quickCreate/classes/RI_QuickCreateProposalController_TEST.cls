@@ -76,7 +76,7 @@ private class RI_QuickCreateProposalController_TEST {
     // -----------------------------------------------------------------------
 
     @IsTest
-    static void testGetPolicyDetails_returnsMatchingPolicies() {
+    static void testGetPolicyDetailsReturnsMatchingPolicies() {
         List<VRNA__Policy__c> allPolicies = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC];
         List<Id> policyIds = new List<Id>();
         for (VRNA__Policy__c p : allPolicies) {
@@ -95,7 +95,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testGetPolicyDetails_emptyList_returnsEmpty() {
+    static void testGetPolicyDetailsEmptyListReturnsEmpty() {
         Test.startTest();
         List<VRNA__Policy__c> result = RI_QuickCreateProposalController.getPolicyDetails(new List<Id>());
         Test.stopTest();
@@ -104,7 +104,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testGetPolicyDetails_nullInput_returnsEmpty() {
+    static void testGetPolicyDetailsNullInputReturnsEmpty() {
         Test.startTest();
         List<VRNA__Policy__c> result = RI_QuickCreateProposalController.getPolicyDetails(null);
         Test.stopTest();
@@ -117,7 +117,7 @@ private class RI_QuickCreateProposalController_TEST {
     // -----------------------------------------------------------------------
 
     @IsTest
-    static void testGetProposalsForPolicies_groupsProposalsByPolicy() {
+    static void testGetProposalsForPoliciesGroupsProposalsByPolicy() {
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC LIMIT 1];
         List<Id> policyIds = new List<Id>{ testPolicy.Id };
 
@@ -136,7 +136,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testGetProposalsForPolicies_policyWithNoProposals_returnsEmptyList() {
+    static void testGetProposalsForPoliciesPolicyWithNoProposalsReturnsEmptyList() {
         // The second policy has no proposals in testSetup
         VRNA__Policy__c secondPolicy = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate DESC LIMIT 1];
         List<Id> policyIds = new List<Id>{ secondPolicy.Id };
@@ -156,7 +156,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testGetProposalsForPolicies_nullInput_returnsEmptyMap() {
+    static void testGetProposalsForPoliciesNullInputReturnsEmptyMap() {
         Test.startTest();
         Map<Id, List<Proposed_Carrier__c>> result = RI_QuickCreateProposalController.getProposalsForPolicies(null);
         Test.stopTest();
@@ -165,7 +165,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testGetProposalsForPolicies_emptyList_returnsEmptyMap() {
+    static void testGetProposalsForPoliciesEmptyListReturnsEmptyMap() {
         Test.startTest();
         Map<Id, List<Proposed_Carrier__c>> result = RI_QuickCreateProposalController.getProposalsForPolicies(
             new List<Id>()
@@ -180,7 +180,7 @@ private class RI_QuickCreateProposalController_TEST {
     // -----------------------------------------------------------------------
 
     @IsTest
-    static void testCreateQuote_allRequiredFields_returnsId() {
+    static void testCreateQuoteAllRequiredFieldsReturnsId() {
         Account carrier = [SELECT Id FROM Account WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company' LIMIT 1];
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC LIMIT 1];
 
@@ -201,7 +201,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testCreateQuote_optionalFieldsPopulated_persistedCorrectly() {
+    static void testCreateQuoteOptionalFieldsPopulatedPersistedCorrectly() {
         Account carrier = [SELECT Id FROM Account WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company' LIMIT 1];
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC LIMIT 1];
 
@@ -230,7 +230,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testCreateQuote_missingCarrierName_throwsAuraHandledException() {
+    static void testCreateQuoteMissingCarrierNameThrowsAuraHandledException() {
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC LIMIT 1];
 
         Map<String, String> quoteData = new Map<String, String>{
@@ -251,7 +251,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testCreateQuote_missingPolicy_throwsAuraHandledException() {
+    static void testCreateQuoteMissingPolicyThrowsAuraHandledException() {
         Account carrier = [SELECT Id FROM Account WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company' LIMIT 1];
 
         Map<String, String> quoteData = new Map<String, String>{
@@ -276,7 +276,7 @@ private class RI_QuickCreateProposalController_TEST {
     // -----------------------------------------------------------------------
 
     @IsTest
-    static void testUpdateQuote_validUpdate_returnsId() {
+    static void testUpdateQuoteValidUpdateReturnsId() {
         Proposed_Carrier__c existing = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
 
         Map<String, Object> quoteData = new Map<String, Object>{
@@ -302,7 +302,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testUpdateQuote_missingId_throwsAuraHandledException() {
+    static void testUpdateQuoteMissingIdThrowsAuraHandledException() {
         Map<String, Object> quoteData = new Map<String, Object>{
             'Premium__c' => '500.00'
             // 'Id' key intentionally omitted
@@ -325,7 +325,7 @@ private class RI_QuickCreateProposalController_TEST {
     // -----------------------------------------------------------------------
 
     @IsTest
-    static void testDeleteProposal_deletesProposalAndRelatedCoverages() {
+    static void testDeleteProposalDeletesProposalAndRelatedCoverages() {
         // Pick a proposal that has a coverage record from testSetup
         Proposed_Carrier__c proposalToDelete = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
         Id proposalId = proposalToDelete.Id;
@@ -352,7 +352,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testDeleteProposal_noRelatedCoverages_deletesSuccessfully() {
+    static void testDeleteProposalNoRelatedCoveragesDeletesSuccessfully() {
         // Create a proposal with no coverages for this case
         Account carrier = [SELECT Id FROM Account WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company' LIMIT 1];
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c ORDER BY CreatedDate ASC LIMIT 1];
@@ -377,7 +377,7 @@ private class RI_QuickCreateProposalController_TEST {
     // -----------------------------------------------------------------------
 
     @IsTest
-    static void testCreateOrUpdateCoverages_insertAction_createsCoverageRecords() {
+    static void testCreateOrUpdateCoveragesInsertActionCreatesCoverageRecords() {
         Proposed_Carrier__c proposal = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
 
         // Delete existing coverages so the count assertion is clean
@@ -412,7 +412,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testCreateOrUpdateCoverages_updateAction_updatesCoverageRecords() {
+    static void testCreateOrUpdateCoveragesUpdateActionUpdatesCoverageRecords() {
         Proposed_Carrier__c proposal = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
         Proposed_Coverage__c existingCoverage = [
             SELECT Id, Coverage_Value__c
@@ -446,7 +446,7 @@ private class RI_QuickCreateProposalController_TEST {
     // -----------------------------------------------------------------------
 
     @IsTest
-    static void testGetCoverages_validQuoteId_returnsCoveragesForQuote() {
+    static void testGetCoveragesValidQuoteIdReturnsCoveragesForQuote() {
         Proposed_Carrier__c proposal = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
 
         Test.startTest();
@@ -460,7 +460,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testGetCoverages_blankQuoteId_returnsEmptyList() {
+    static void testGetCoveragesBlankQuoteIdReturnsEmptyList() {
         Test.startTest();
         List<Proposed_Coverage__c> result = RI_QuickCreateProposalController.getCoverages('');
         Test.stopTest();
@@ -469,7 +469,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testGetCoverages_nullQuoteId_returnsEmptyList() {
+    static void testGetCoveragesNullQuoteIdReturnsEmptyList() {
         Test.startTest();
         List<Proposed_Coverage__c> result = RI_QuickCreateProposalController.getCoverages(null);
         Test.stopTest();
@@ -482,7 +482,7 @@ private class RI_QuickCreateProposalController_TEST {
     // -----------------------------------------------------------------------
 
     @IsTest
-    static void testDeleteCoverages_validIds_deletesCoverageRecords() {
+    static void testDeleteCoveragesValidIdsDeletesCoverageRecords() {
         Proposed_Carrier__c proposal = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
         List<Proposed_Coverage__c> coverages = [
             SELECT Id FROM Proposed_Coverage__c WHERE Proposed_Carrier__c = :proposal.Id
@@ -507,7 +507,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testDeleteCoverages_nullList_noErrorThrown() {
+    static void testDeleteCoveragesNullListNoErrorThrown() {
         Test.startTest();
         try {
             RI_QuickCreateProposalController.deleteCoverages(null);
@@ -520,7 +520,7 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     @IsTest
-    static void testDeleteCoverages_emptyList_noErrorThrown() {
+    static void testDeleteCoveragesEmptyListNoErrorThrown() {
         Test.startTest();
         try {
             RI_QuickCreateProposalController.deleteCoverages(new List<String>());
@@ -536,11 +536,11 @@ private class RI_QuickCreateProposalController_TEST {
     // -----------------------------------------------------------------------
 
     /**
-     * Null quoteId exercises the guard clause — the method returns an empty list immediately
+     * @description Null quoteId exercises the guard clause — the method returns an empty list immediately
      * without attempting any callout. This is safe to assert without a mock framework.
      */
     @IsTest
-    static void testGetQuoteDocuments_nullQuoteId_returnsEmptyList() {
+    static void testGetQuoteDocumentsNullQuoteIdReturnsEmptyList() {
         Test.startTest();
         List<RI_SynergyDocumentSearchResponseDto> result = RI_QuickCreateProposalController.getQuoteDocuments(null);
         Test.stopTest();
@@ -550,14 +550,14 @@ private class RI_QuickCreateProposalController_TEST {
     }
 
     /**
-     * A valid quoteId causes the method to call RI_DocumentUploadController.searchDocuments,
+     * @description A valid quoteId causes the method to call RI_DocumentUploadController.searchDocuments,
      * which performs a callout. We verify that invoking the method with a real ID does not
      * silently swallow the callout error as a null return — it should either return a list
      * or throw an AuraHandledException. Both outcomes confirm the controller correctly
      * delegates to the document service.
      */
     @IsTest
-    static void testGetQuoteDocuments_validQuoteId_doesNotReturnNullSilently() {
+    static void testGetQuoteDocumentsValidQuoteIdDoesNotReturnNullSilently() {
         Proposed_Carrier__c proposal = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
 
         Test.startTest();

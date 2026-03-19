@@ -5,6 +5,7 @@
  * @author Sumee
  * @since 2026-01-28
  */
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity, PMD.NcssMethodCount')
 public with sharing class RI_QuickCreateController {
     private static final Integer SEARCH_PAGE_SIZE = 10;
     private static final Integer MIN_SEARCH_LENGTH = 3;
@@ -178,6 +179,7 @@ public with sharing class RI_QuickCreateController {
     /**
      * @description Queries and transforms the accounts
      * @param matchingAccountIds The set of account IDs to query
+     * @param offset The pagination offset
      * @return The list of AccountWrapper records
      */
     private static List<AccountWrapper> queryAndTransformAccounts(Set<Id> matchingAccountIds, Integer offset) {
@@ -387,9 +389,11 @@ public with sharing class RI_QuickCreateController {
      * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
      * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
      * @param house Whether policy is House (VRNA__House__c) (optional)
+     * @param isCommercial Whether this is a commercial policy
      * @return Id of the newly created policy
      */
     @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static String createPolicy(
         String accountId,
         String policyType,
@@ -452,6 +456,10 @@ public with sharing class RI_QuickCreateController {
      * @param premiumAmount    Decimal for VRNA__Initial_Premium_Amount__c (optional)
      * @param policyNumber     VRNA__Policy_Number__c value (optional)
      * @param policyBoundDate  ISO date string for Date_Bound__c (optional)
+     * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
+     * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
+     * @param house Whether policy is House (VRNA__House__c) (optional)
+     * @param isCommercial Whether this is a commercial policy
      * @return Id of the newly created policy
      */
     @AuraEnabled
@@ -603,8 +611,8 @@ public with sharing class RI_QuickCreateController {
                     result.put('accountManagerId', String.valueOf(accountManagerId));
                 }
             }
-        } catch (Exception e) {
-            // Return empty map on failure – fields remain unpopulated
+        } catch (Exception e) { //NOPMD - EmptyCatchBlock: intentionally swallowed; return empty map on failure
+            // Fields remain unpopulated — non-critical prefill data
         }
         return result;
     }

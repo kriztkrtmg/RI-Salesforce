@@ -22,8 +22,6 @@ private class RI_ProposalEmailHelper_TEST {
 		VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(account.Id, null, false);
 		insert testPolicy;
 
-		Contact contact = [SELECT Id FROM Contact WHERE AccountId = :account.Id LIMIT 1];
-
 		List<Proposed_Carrier__c> proposals = new List<Proposed_Carrier__c>();
 		for (Integer i = 0; i < 3; i++) {
 			proposals.add(
@@ -58,8 +56,8 @@ private class RI_ProposalEmailHelper_TEST {
 	}
 
 	/**
-	 * Verifies that generateEmailPreview returns a non-null EmailMessage when all required
-	 * inputs are provided using the current Map<String, List<String>> policiesAndProposals
+	 * @description Verifies that generateEmailPreview returns a non-null EmailMessage when all required
+	 * inputs are provided using the current Map&lt;String, List&lt;String&gt;&gt; policiesAndProposals
 	 * signature. The method renders an email template; if no template is present in the test
 	 * org the body will be null but the EmailMessage wrapper itself must be non-null.
 	 */
@@ -113,7 +111,7 @@ private class RI_ProposalEmailHelper_TEST {
 	}
 
 	/**
-	 * Verifies the null-guard: all five parameters null returns null without throwing.
+	 * @description Verifies the null-guard: all five parameters null returns null without throwing.
 	 */
 	@IsTest
 	static void testGenerateEmailPreviewInvalidInput() {
@@ -131,7 +129,7 @@ private class RI_ProposalEmailHelper_TEST {
 	}
 
 	/**
-	 * Verifies that an empty (non-null) policiesAndProposals map triggers the guard clause
+	 * @description Verifies that an empty (non-null) policiesAndProposals map triggers the guard clause
 	 * and returns null — confirming the isEmpty() check is exercised in addition to the
 	 * null check.
 	 */
@@ -161,7 +159,7 @@ private class RI_ProposalEmailHelper_TEST {
 	}
 
 	/**
-	 * Verifies that a null selectedProposals list (with an otherwise valid map and contactId)
+	 * @description Verifies that a null selectedProposals list (with an otherwise valid map and contactId)
 	 * triggers the guard clause and returns null.
 	 */
 	@IsTest
@@ -188,7 +186,7 @@ private class RI_ProposalEmailHelper_TEST {
 	}
 
 	/**
-	 * Verifies that a null contactId (with a valid selectedProposals list and
+	 * @description Verifies that a null contactId (with a valid selectedProposals list and
 	 * policiesAndProposals map) triggers the guard clause and returns null.
 	 */
 	@IsTest
@@ -218,7 +216,7 @@ private class RI_ProposalEmailHelper_TEST {
 	}
 
 	/**
-	 * Verifies that getDocumentDownloadUrl produces a non-null URL string containing both the
+	 * @description Verifies that getDocumentDownloadUrl produces a non-null URL string containing both the
 	 * configured base URL and the expected Synergy download path when the custom settings
 	 * records are present. The encryption of 'someDocId' will vary but the URL structure
 	 * must match the documented contract.
