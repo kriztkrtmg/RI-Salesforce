@@ -378,13 +378,30 @@
     width: 299px;
 }
 
+/* Due Bucket Grid */
+.checkbox-group.due-bucket-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0px 16px !important;
+    width: 100% !important;
+    flex-direction: unset !important;
+    align-items: unset !important;
+}
+
+.due-bucket-column {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    min-height: fit-content !important;
+    width: 100% !important;
+}
+
 .checkbox-label {
     display: flex;
     flex-direction: row;
     align-items: center;
     padding: 0px;
     gap: 12px;
-    width: 299px;
     height: 20px;
     cursor: pointer;
 }

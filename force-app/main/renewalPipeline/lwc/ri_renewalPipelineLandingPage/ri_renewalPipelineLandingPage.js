@@ -735,6 +735,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @description Handles page navigation event from the custom renewal table
 	 * @param {Event} event - The event object containing page navigation details
 	 */
+	handleFollowUpUpdated() {
+		this.loadData();
+	}
+
 	async handlePageNavigate(event) {
 		try {
 			const { pageNumber } = event.detail;

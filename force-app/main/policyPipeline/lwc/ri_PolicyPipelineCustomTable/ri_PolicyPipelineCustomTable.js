@@ -16,6 +16,7 @@ const DEFAULT_COLUMN_WIDTHS = {
     addedDate: 180,
     targetPremium: 140,
     effectiveDate: 130,
+    followUp: 180,
     producer: 180,
     actions: 150
 };
@@ -27,6 +28,7 @@ const MIN_COLUMN_WIDTHS = {
     addedDate: 160,
     targetPremium: 140,
     effectiveDate: 130,
+    followUp: 160,
     producer: 140,
     actions: 100
 };
@@ -69,6 +71,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         'source': 'ReferralSource',
         'targetPremium': 'VRNA__Target_Premium__c',
         'effectiveDate': 'VRNA__Effective_Date__c',
+        'followUpDate': 'NB_Policy_Follow_Up_Date__c',
         'producer': 'VRNA__Primary_Producer__r.Name',
         'accountManager': 'VRNA__Account_Manager__r.Name'
     };
@@ -79,6 +82,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         'addedDate',
         'targetPremium',
         'effectiveDate',
+        'followUpDate',
         'producer'
     ]);
 
@@ -123,6 +127,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
 
     get effectiveDateColumnStyle() {
         return `width: ${this.columnWidths.effectiveDate}px; min-width: ${MIN_COLUMN_WIDTHS.effectiveDate}px; flex: none;`;
+    }
+
+    get followUpColumnStyle() {
+        return `width: ${this.columnWidths.followUp}px; min-width: ${MIN_COLUMN_WIDTHS.followUp}px; flex: none;`;
     }
 
     get producerColumnStyle() {
@@ -463,7 +471,11 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                 producerLink: producerLink,
                 accountManagerLink: accountManagerLink,
                 hasDaysInStage: hasDaysInStage,
-                daysText: daysText
+                daysText: daysText,
+                displayFollowUpDate: policy.NB_Policy_Follow_Up_Date__c
+                    ? this.formatDateOnly(new Date(policy.NB_Policy_Follow_Up_Date__c + 'T00:00:00'))
+                    : '',
+                displayFollowUpReason: policy.NB_Policy_Follow_Up_Reason__c || ''
             };
         });
     }
@@ -523,7 +535,8 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         return end > this.totalCount ? this.totalCount : end;
     }
 
-    handleViewPolicy(event) {
+    handleFollowUp(event) {
+        event.stopPropagation();
         const policyId = event.currentTarget.dataset.id;
         this.policyIdForDrawer = policyId;
         this.showPolicyDrawer = true;
@@ -532,6 +545,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     handleCloseDrawer() {
         this.showPolicyDrawer = false;
         this.policyIdForDrawer = null;
+    }
+
+    handleFollowUpUpdated() {
+        this.dispatchEvent(new CustomEvent('followupupdated'));
     }
 
     handlePreviousPage() {
@@ -613,6 +630,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         return this.sortableColumns.has('effectiveDate') ? 'header-cell effective-date-cell sortable' : 'header-cell effective-date-cell';
     }
 
+    get followUpHeaderClass() {
+        return this.sortableColumns.has('followUpDate') ? 'header-cell followup-cell sortable' : 'header-cell followup-cell';
+    }
+
     get producerHeaderClass() {
         return this.sortableColumns.has('producer') ? 'header-cell producer-cell sortable' : 'header-cell producer-cell';
     }
@@ -638,6 +659,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         return this.sortableColumns.has('effectiveDate');
     }
 
+    get showFollowUpSortIcon() {
+        return this.sortableColumns.has('followUpDate');
+    }
+
     get showProducerSortIcon() {
         return this.sortableColumns.has('producer');
     }
@@ -661,6 +686,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
 
     get effectiveDateSortDirection() {
         return this.sortedBy === 'effectiveDate' ? this.sortDirection : 'NONE';
+    }
+
+    get followUpSortDirection() {
+        return this.sortedBy === 'followUpDate' ? this.sortDirection : 'NONE';
     }
 
     get producerSortDirection() {

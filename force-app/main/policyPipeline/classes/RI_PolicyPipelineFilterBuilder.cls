@@ -47,7 +47,37 @@ public class RI_PolicyPipelineFilterBuilder {
         //Add referral partner filter condition
         addLookupCondition(extractPartnerIds(params.referralPartnerFilter), 'VRNA__Account__r.Partner__c', conditions);
 
+        //Add due bucket filter condition
+        addDueBucketCondition(params.dueBucketFilter, conditions);
+
+        //Add follow-up date range filter condition
+        addFollowUpDateConditions(params, conditions);
+
         return conditions;
+    }
+
+    /**
+     * @description Adds due bucket filter conditions against NB_Policy_Follow_Up_Date__c
+     * @param dueBucketFilters List of selected due bucket values ('Due Today', 'Overdue', 'Future Due')
+     * @param conditions List to add the condition to
+     */
+    private static void addDueBucketCondition(List<String> dueBucketFilters, List<String> conditions) {
+        if (dueBucketFilters == null || dueBucketFilters.isEmpty()) {
+            return;
+        }
+        List<String> dateConditions = new List<String>();
+        if (dueBucketFilters.contains('Due Today')) {
+            dateConditions.add('NB_Policy_Follow_Up_Date__c = TODAY');
+        }
+        if (dueBucketFilters.contains('Overdue')) {
+            dateConditions.add('NB_Policy_Follow_Up_Date__c < TODAY');
+        }
+        if (dueBucketFilters.contains('Future Due')) {
+            dateConditions.add('NB_Policy_Follow_Up_Date__c > TODAY');
+        }
+        if (!dateConditions.isEmpty()) {
+            conditions.add('(' + String.join(dateConditions, ' OR ') + ')');
+        }
     }
 
     /**
@@ -178,6 +208,32 @@ public class RI_PolicyPipelineFilterBuilder {
             values.add(d.value);
         }
         return values;
+    }
+
+    /**
+     * @description Adds follow-up date range filter conditions against NB_Policy_Follow_Up_Date__c
+     * @param params RI_PolicyPipelineExtractorDto containing follow-up date filter parameters
+     * @param conditions List to add the condition to
+     */
+    private static void addFollowUpDateConditions(RI_PolicyPipelineExtractorDto params, List<String> conditions) {
+        if (String.isNotBlank(params.followUpDateFromFilter)) {
+            try {
+                Date dateFrom = Date.valueOf(params.followUpDateFromFilter);
+                conditions.add('NB_Policy_Follow_Up_Date__c >= ' + String.valueOf(dateFrom));
+            } catch (TypeException e) {
+                Logger.error('Invalid follow-up date from filter: ' + params.followUpDateFromFilter);
+                Logger.saveLog();
+            }
+        }
+        if (String.isNotBlank(params.followUpDateToFilter)) {
+            try {
+                Date dateTo = Date.valueOf(params.followUpDateToFilter);
+                conditions.add('NB_Policy_Follow_Up_Date__c <= ' + String.valueOf(dateTo));
+            } catch (TypeException e) {
+                Logger.error('Invalid follow-up date to filter: ' + params.followUpDateToFilter);
+                Logger.saveLog();
+            }
+        }
     }
 
     /**
