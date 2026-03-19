@@ -96,6 +96,31 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
     }
 
     /**
+     * @description Returns true if the account has at least one Commercial Lines (CL) policy.
+     *              Used by the controller to hide recommendations entirely for CL accounts.
+     * @param accountId The Account Id to look up policies for.
+     * @return True if any policy on the account is CL (Department = Commercial or RecordType indicates CL).
+     */
+    public static Boolean accountHasAnyCLPolicy(Id accountId) {
+        if (accountId == null || !Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            return false;
+        }
+        List<VRNA__Policy__c> policies = RI_PolicySelector.getPoliciesByAccountId(accountId);
+        for (VRNA__Policy__c policy : policies) {
+            if (policy.VRNA__Department__c == 'Commercial') {
+                return true;
+            }
+            if (policy.RecordType != null && String.isNotBlank(policy.RecordType.DeveloperName)) {
+                String rt = policy.RecordType.DeveloperName;
+                if (rt.contains('CL') || (rt.contains('P_C') && !rt.contains('PL'))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * @description Returns a list of product names (e.g. auto, home) for the account's active policies.
      *              Used by the controller to skip the API call when empty (e.g. commercial-only accounts).
      * @param accountId The Account Id to look up policies for.

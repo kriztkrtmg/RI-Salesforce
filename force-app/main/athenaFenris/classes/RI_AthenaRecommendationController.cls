@@ -27,6 +27,11 @@ public with sharing class RI_AthenaRecommendationController {
                 throw new AuraHandledException('Account Id is required.');
             }
 
+            // If account has any CL policy, remove recommendations entirely.
+            if (RI_AthenaRecommendationRequestBuilder.accountHasAnyCLPolicy(accountId)) {
+                return EMPTY_RECOMMENDATIONS_JSON;
+            }
+
             // If account has no mappable products (e.g. commercial-only), return empty state without calling API
             List<String> currentProducts = RI_AthenaRecommendationRequestBuilder.getCurrentProductsForAccount(
                 accountId

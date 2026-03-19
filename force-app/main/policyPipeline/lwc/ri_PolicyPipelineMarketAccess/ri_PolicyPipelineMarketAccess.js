@@ -63,7 +63,13 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     get showTableByDefault() {
         return true;
     }
-    
+
+    /** Called by policy header when landing with openQuoting state (e.g. from cross-sell Start Quoting). */
+    @api
+    autoLaunchQuotingTool() {
+        this.handleQuoteOnSalesforce();
+    }
+
     handleQuoteOnSalesforce() {
         const quotingTool = this.template.querySelector('c-ri_quoting-tool-side-pane');
         if (quotingTool) {

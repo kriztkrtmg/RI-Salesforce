@@ -4,9 +4,9 @@
 		<!-- Header + divider: hidden on Quick Create (parent uses "Suggested LOBs" only) -->
 			<template if:false={isQuickCreateContext}>
 			<div class={headerClass}>
-				<div class="header-icon" title="Policy Recommendations">
+				<div class="header-icon" title="Cross-sell Recommendations">
 					<!-- Solid fill #6660E0 so icon shows in LWC Shadow DOM (gradient url() can fail to resolve) -->
-					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="header-logo-svg" role="img" aria-label="Policy Recommendations">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="header-logo-svg" role="img" aria-label="Cross-sell Recommendations">
 						<path d="M22.1077 11.8613H15.4615C14.9538 11.8613 14.4923 12.2767 14.4923 12.8305C14.4923 13.3844 14.9077 13.7997 15.4615 13.7997H22.1077C22.6154 13.7997 23.0769 13.3844 23.0769 12.8305C23.0769 12.2767 22.6615 11.8613 22.1077 11.8613Z" fill="#6660E0"/>
 						<path d="M15.4615 6.78436H22.1077C22.6154 6.78436 23.0769 6.36898 23.0769 5.81513C23.0769 5.26128 22.6615 4.8459 22.1077 4.8459H15.4615C14.9538 4.8459 14.4923 5.26128 14.4923 5.81513C14.4923 6.36898 14.9077 6.78436 15.4615 6.78436Z" fill="#6660E0"/>
 						<path d="M7.24613 18.5074C6.55382 18.5074 5.99997 19.0613 5.99997 19.7536C5.99997 20.4459 6.55382 20.9997 7.24613 20.9997C7.93843 20.9997 8.49228 20.4459 8.49228 19.7536C8.49228 19.0613 7.93843 18.5074 7.24613 18.5074Z" fill="#6660E0"/>
@@ -14,7 +14,7 @@
 						<path d="M22.1077 18.7844H12.923C12.4154 18.7844 11.9538 19.1997 11.9538 19.7536C11.9538 20.3074 12.3692 20.7228 12.923 20.7228H22.1077C22.6154 20.7228 23.0769 20.3074 23.0769 19.7536C23.0769 19.1997 22.6615 18.7844 22.1077 18.7844Z" fill="#6660E0"/>
 					</svg>
 				</div>
-				<h2 class="title">Policy Recommendations</h2>
+				<h2 class="title">Cross-sell Recommendations</h2>
 			</div>
 			<div class="divider"></div>
 			</template>
@@ -45,12 +45,6 @@
 
 			<!-- Body content: hidden when Quick Create section is collapsed -->
 			<template if:true={showBodyContent}>
-			<!-- Current products: hidden on Quick Create -->
-			<template if:false={isQuickCreateContext}>
-				<template if:true={currentProductsLabel}>
-					<p class="current-products">{currentProductsLabel}</p>
-				</template>
-			</template>
 
 			<!-- Quick Create expanded: inline detail panels (modal-style content per recommendation) -->
 			<template if:true={isQuickCreateContext}>
@@ -97,7 +91,7 @@
 									<template if:true={panel.isAuto}>
 										<template if:true={panel.hasVehicles}>
 											<div class="modal-list-section">
-												<h4 class="modal-section-heading">{panel.vehiclesCount} vehicles has been added from the lookup</h4>
+												<h4 class="modal-section-heading">{panel.vehiclesCount} Vehicle(s) has been added from the lookup</h4>
 												<template for:each={panel.vehicles} for:item="v">
 													<div key={v.id} class="modal-list-item qc-panel-item">
 														<div class="modal-list-item-icon modal-icon-vehicle">
@@ -142,7 +136,7 @@
 										</template>
 										<template if:true={panel.hasDrivers}>
 											<div class="modal-list-section">
-												<h4 class="modal-section-heading">{panel.driversCount} drivers has been added from the lookup</h4>
+												<h4 class="modal-section-heading">{panel.driversCount} Driver(s) has been added from the lookup</h4>
 												<template for:each={panel.drivers} for:item="d">
 													<div key={d.id} class="modal-list-item qc-panel-item">
 														<div class="modal-list-item-icon modal-icon-driver">
@@ -424,9 +418,9 @@
 	<!-- Detail Modal -->
 	<template if:true={isModalOpen}>
 		<div class="modal-backdrop" onclick={handleCloseModal}></div>
-		<div class="modal-container" role="dialog" aria-modal="true" aria-label="Policy Recommendation">
+		<div class="modal-container" role="dialog" aria-modal="true" aria-label="Cross-sell Recommendation">
 			<div class="modal-header">
-				<h2 class="modal-title">Policy Recommendation</h2>
+				<h2 class="modal-title">Cross-sell Recommendation</h2>
 				<button type="button" class="modal-close-btn" onclick={handleCloseModal} aria-label="Close">
 					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 						<path d="M18 6L6 18M6 6L18 18" stroke="#5A5F70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -502,7 +496,7 @@
 					<template if:true={isModalProductAuto}>
 						<template if:true={hasModalVehicles}>
 							<div class="modal-list-section">
-								<h4 class="modal-section-heading">{modalVehiclesCount} vehicles has been added from the lookup</h4>
+								<h4 class="modal-section-heading">{modalVehiclesCount} Vehicle(s) has been added from the lookup</h4>
 								<template for:each={modalVehicles} for:item="v">
 									<div key={v.id} class="modal-list-item">
 										<div class="modal-list-item-icon modal-icon-vehicle">
@@ -548,7 +542,7 @@
 
 						<template if:true={hasModalDrivers}>
 							<div class="modal-list-section">
-								<h4 class="modal-section-heading">{modalDriversCount} drivers has been added from the lookup</h4>
+								<h4 class="modal-section-heading">{modalDriversCount} Driver(s) has been added from the lookup</h4>
 								<template for:each={modalDrivers} for:item="d">
 									<div key={d.id} class="modal-list-item">
 										<div class="modal-list-item-icon modal-icon-driver">
@@ -746,7 +740,7 @@
 			<div class="modal-footer">
 				<button type="button" class="modal-cancel-btn" onclick={handleCloseModal}>Cancel</button>
 				<template if:false={isAccountContext}>
-					<button type="button" class="modal-start-quoting-btn" onclick={handleStartQuoting} disabled={isModalStartQuotingDisabled}>Start Quoting</button>
+					<button type="button" class="modal-start-quoting-btn" onclick={handleStartQuoting} disabled={isModalStartQuotingDisabled}>{modalStartQuotingButtonLabel}</button>
 				</template>
 			</div>
 		</div>
