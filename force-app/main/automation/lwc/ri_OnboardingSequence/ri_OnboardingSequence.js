@@ -256,67 +256,6 @@ export default class RiOnboardingSequence extends LightningElement {
         });
     }
 
-    handleToggleAutomation(event) {
-        // For the custom toggle, the dataset lives on the LWC element, not the inner div
-        const source = event.currentTarget || event.target;
-        const automationId = source && source.dataset ? source.dataset.id : null;
-
-        // Support both lightning-input toggle and custom toggle events
-        const isEnabled =
-            event.detail && typeof event.detail.checked === 'boolean'
-                ? event.detail.checked
-                : event.target.checked;
-
-        // Find automation details for confirmation
-        const automation =
-            (this.allAutomations && this.allAutomations.find((a) => a.id === automationId)) ||
-            (this.automations && this.automations.find((a) => a.id === automationId));
-
-        if (!automation) {
-            this.showToast('Error', 'Automation not found', 'error');
-            return;
-        }
-
-        // Do not allow toggling for System Automations (toggle is already disabled in the template)
-        if (automation.automationType === 'System Automation') {
-            // No toast/message, just ignore any events that might fire
-            this.updateAutomationStatus(automationId, automation.isOnboardingEnabled);
-            return;
-        }
-
-        // Show detailed confirmation
-        const confirmed = this.showOnboardingToggleConfirmation(automation, isEnabled);
-        if (!confirmed) {
-            // Revert UI toggle if cancelled (restore previous onboarding state)
-            this.updateAutomationStatus(automationId, !isEnabled);
-            return;
-        }
-
-        this.loading = true;
-
-        toggleAutomationForRecord({
-            automationId: automationId,
-            recordId: this.recordId,
-            isEnabled: isEnabled
-        })
-            .then(() => {
-                this.showToast(
-                    'Success',
-                    `Automation ${isEnabled ? 'enabled' : 'disabled'} successfully`,
-                    'success'
-                );
-
-                // Reload from server so onboarding status reflects current skipped automation state
-                return this.loadAutomations();
-            })
-            .catch((error) => {
-                this.showToast('Error', error.body?.message || 'Error updating automation', 'error');
-                // Revert the toggle on error (restore previous onboarding state)
-                this.updateAutomationStatus(automationId, !isEnabled);
-                this.loading = false;
-            });
-    }
-
     // Show detailed onboarding toggle confirmation
     showOnboardingToggleConfirmation(automation, isEnabled) {
         const action = isEnabled ? 'enable' : 'disable';
@@ -572,6 +511,90 @@ export default class RiOnboardingSequence extends LightningElement {
         this.newExecutionDateTime = '';
         this.rescheduleReason = '';
         this.selectedAutomationForReschedule = null;
+    }
+
+    async handleToggleAutomation(event) {
+        console.log('[Toggle] Event fired', event);
+        console.log('[Toggle] event.currentTarget:', event.currentTarget);
+        console.log('[Toggle] event.currentTarget.dataset:', event.currentTarget?.dataset);
+        console.log('[Toggle] event.detail:', event.detail);
+        console.log('[Toggle] event.target:', event.target);
+
+        const automationId = event.currentTarget.dataset.id;
+        const newState = event.detail.checked;
+        const toggleElement = event.target;
+
+        console.log('[Toggle] automationId:', automationId);
+        console.log('[Toggle] newState:', newState);
+        console.log('[Toggle] allAutomations count:', this.allAutomations.length);
+        console.log('[Toggle] allAutomations ids:', this.allAutomations.map(a => a.id));
+
+        const automation = this.allAutomations.find((a) => a.id === automationId);
+
+        if (!automation) {
+            console.error('[Toggle] Automation not found for id:', automationId);
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        console.log('[Toggle] Found automation:', automation.name, 'type:', automation.automationType);
+
+        // Prevent toggling System Automations
+        if (automation.automationType === 'System Automation') {
+            console.log('[Toggle] System Automation - reverting toggle');
+            event.target.checked = !newState;
+            return;
+        }
+
+        // Show confirmation
+        const confirmed = this.showOnboardingToggleConfirmation(automation, newState);
+        console.log('[Toggle] User confirmed:', confirmed);
+        if (!confirmed) {
+            console.log('[Toggle] User cancelled - reverting toggle');
+            event.target.checked = !newState;
+            return;
+        }
+
+        this.loading = true;
+        if (toggleElement) {
+            toggleElement.disabled = true;
+        }
+
+        try {
+            console.log('[Toggle] Calling toggleAutomationForRecord with:', {
+                automationId,
+                recordId: this.recordId,
+                isEnabled: newState
+            });
+
+            await toggleAutomationForRecord({
+                automationId: automationId,
+                recordId: this.recordId,
+                isEnabled: newState
+            });
+
+            console.log('[Toggle] Apex call succeeded');
+            this.showToast(
+                'Success',
+                `Automation ${newState ? 'enabled' : 'disabled'} successfully`,
+                'success'
+            );
+
+            console.log('[Toggle] Reloading automations...');
+            await this.loadAutomations();
+            console.log('[Toggle] Automations reloaded');
+        } catch (error) {
+            console.error('[Toggle] Error:', error);
+            console.error('[Toggle] Error body:', error?.body);
+            event.target.checked = !newState;
+            this.showToast('Error', error.body?.message || 'Error updating automation', 'error');
+        } finally {
+            this.loading = false;
+            if (toggleElement) {
+                toggleElement.disabled = false;
+            }
+            console.log('[Toggle] Done');
+        }
     }
 
     async handleConfirmReschedule() {
