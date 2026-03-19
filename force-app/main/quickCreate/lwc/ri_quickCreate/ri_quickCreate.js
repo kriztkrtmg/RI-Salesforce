@@ -91,6 +91,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     @track showPolicySaveSpinner = false;
     @track policySaveSpinnerMessage = '';
     @track _currentAccountId = null;
+    @track _hasSuggestedLobs = true;
 
     // Private Properties
     _recordId = '';
@@ -154,6 +155,10 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
 
     get hasAccountPolicies() {
         return this._accountPolicies && this._accountPolicies.length > 0;
+    }
+
+    get showSuggestedLobsSection() {
+        return this._hasSuggestedLobs === true;
     }
 
     get accountType() {
@@ -441,6 +446,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this.errorMessage = '';
         this._isCheckingPolicies = true;
         this._currentAccountId = account.id;
+        this._hasSuggestedLobs = true; /* show Suggested LOBs section until recommendations load */
         this.dispatchEvent(
             new CustomEvent('accountselected', {
                 detail: {
@@ -658,6 +664,39 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         }
     }
 
+    /** Show full-page loading overlay when "Add X Policy" is clicked from Suggested LOBs. */
+    handleLobAddStart(event) {
+        const product = event.detail?.product || 'policy';
+        const name = typeof product === 'string' ? product.charAt(0).toUpperCase() + product.slice(1) : 'Policy';
+        this.policySaveSpinnerMessage = `Adding ${name} policy…`;
+        this.showPolicySaveSpinner = true;
+    }
+
+    /** Hide full-page loading overlay when add completes (success or error). */
+    handleLobAddComplete() {
+        this.showPolicySaveSpinner = false;
+        this.policySaveSpinnerMessage = '';
+    }
+
+    /** Suggested LOBs: hide entire section when no recommendations (consistent with Policy page). */
+    handleSuggestedLobsChanged(event) {
+        this._hasSuggestedLobs = event.detail.hasRecommendations === true;
+    }
+
+    /** When a recommended LOB is added from Suggested LOBs (no redirect); refresh Opportunity Information. */
+    handleLobAdded() {
+        if (this._wiredPoliciesResult) {
+            refreshApex(this._wiredPoliciesResult);
+        }
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title: 'Success',
+                message: 'Policy added to opportunity.',
+                variant: 'success'
+            })
+        );
+    }
+
     handleSaveWonPolicy(event) {
         this.showPolicySaveSpinner = false;
         this.policySaveSpinnerMessage = '';
@@ -680,6 +719,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                 const policyType = policy.VRNA__Policy_Type__c || '';
                 const effectiveDate = this.formatPolicyDate(policy.VRNA__Effective_Date__c);
                 const status = policy.VRNA__Status__c || '';
+                const isFromRecommended = (policy.Creation_Source__c || '') === 'Cross-sell';
                 const statusColor = STATUS_COLORS[status] || DEFAULT_STATUS_COLOR;
                 return {
                     id: policy.Id,
@@ -690,6 +730,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                     hasStatus: !!status,
                     statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}`,
                     isAnchor: index === 0,
+                    isFromRecommended,
                 };
             });
         } else {

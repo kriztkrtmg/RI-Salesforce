@@ -2,14 +2,15 @@
   @description       : 
   @author            : Ranjan Koirala
   @group             : 
-  @last modified on  : 03-09-2026
-  @last modified by  : Ranjan Koirala
+  @last modified on  : 03-17-2026
+  @last modified by  : Sumee
 -->
 <template>
     <!-- Action Step: render ri_quickCreateAction with the selected account -->
     <template lwc:if={isAccountActionStep}>
         <c-ri_quick-create-action
             account-id={selectedAccountId}
+            show-title="true"
             open-submission-policy-id={openSubmissionPolicyId}
         ></c-ri_quick-create-action>
     </template>
@@ -606,6 +607,13 @@
                                                                 {policy.status}
                                                             </span>
                                                         </template>
+                                                        <template lwc:if={policy.isFromRecommended}>
+                                                            <span
+                                                                class="opp-badge opp-badge--from-recommended"
+                                                            >
+                                                                From Recommended
+                                                            </span>
+                                                        </template>
                                                     </div>
                                                     <span class="opp-policy-meta">
                                                         {policy.policyMeta}
@@ -617,6 +625,21 @@
                                 </template>
                             </template>
                         </section>
+
+                        <!-- Cross-sell Recommendations (Fenris / Athena): hidden when no recommendations left -->
+                        <template lwc:if={showSuggestedLobsSection}>
+                            <section class="form-section qc-recommendations-section">
+                                <h2 class="section-title">Suggested LOBs</h2>
+                                <c-ri_-policy-recommendations
+                                    account-id={selectedAccountId}
+                                    context="QuickCreate"
+                                    onlobaddstart={handleLobAddStart}
+                                    onlobaddcomplete={handleLobAddComplete}
+                                    onlobadded={handleLobAdded}
+                                    onsuggestedlobschanged={handleSuggestedLobsChanged}
+                                ></c-ri_-policy-recommendations>
+                            </section>
+                        </template>
                     </template>
 
                     <!-- Account Creation Step -->
