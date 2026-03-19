@@ -522,7 +522,7 @@
     overflow: hidden;
 }
 
-/* Identifier Tag Badge - matches status badge design */
+/* Identifier Tag Badge - gray design */
 .identifier-tag-badge {
     display: inline-flex;
     flex-direction: row;
@@ -542,36 +542,12 @@
     font-family: 'Instrument Sans', Arial, sans-serif;
     font-style: normal;
     font-weight: 600;
-    font-size: 12px;
+    font-size: 11px;
     line-height: 16px;
     text-align: center;
     text-transform: capitalize;
     white-space: nowrap;
-    color: #191919;
-}
-
-/* Anchor */
-.identifier-tag-badge[data-tag="Anchor"] {
-    background: #DBEAFE !important;
-}
-.identifier-tag-label[data-tag="Anchor"] {
-    color: #1E40AF !important;
-}
-
-/* CrossSell */
-.identifier-tag-badge[data-tag="CrossSell"] {
-    background: #CCFBF1 !important;
-}
-.identifier-tag-label[data-tag="CrossSell"] {
-    color: #0F766E !important;
-}
-
-/* Winback */
-.identifier-tag-badge[data-tag="Winback"] {
-    background: #FCE7F3 !important;
-}
-.identifier-tag-label[data-tag="Winback"] {
-    color: #BE185D !important;
+    color: #62687A;
 }
 
 /* Policy Link */

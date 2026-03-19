@@ -6,7 +6,7 @@ export default class Ri_policySetXDate extends LightningElement {
 
     @track policyData = {
         nextXDate: null,
-        winback: false
+        winback: true
     };
 
     connectedCallback() {
