@@ -3,9 +3,12 @@
     <fullName>Policy_Number_Validation_Rule</fullName>
     <active>true</active>
     <description>This rule prevents the insertion of invalid policy number.</description>
-    <errorConditionFormula>REGEX(
-    VRNA__Policy_Number__c,
-    &apos;(?i).*(PROTECTIVE LIFE|POLY PLUMBING|ERROR|DUPLICATE|QUOTE).*|CCV|ECU|(?i)[X]{3,}$&apos;
+    <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
+    REGEX(
+        VRNA__Policy_Number__c,
+        &apos;(?i).*(PROTECTIVE LIFE|POLY PLUMBING|ERROR|DUPLICATE|QUOTE).*|CCV|ECU|(?i)[X]{3,}$&apos;
+    )
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Policy_Number__c</errorDisplayField>
     <errorMessage>Please enter a valid policy number.</errorMessage>
