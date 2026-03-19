@@ -352,6 +352,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     _maybeOpenQuotingFromState() {
         if (!this.recordId || this._openQuotingFromStateDone) return;
         let openQuoting = false;
+        let openMarketplaceOnly = false; // cross-sell: show Marketplace only, don't auto-open Quote on Salesforce
         const state = this._pageRef?.state || {};
         // State may be namespaced (e.g. c__openQuoting) when passed via URL
         openQuoting =
@@ -365,6 +366,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                 const pendingId = sessionStorage.getItem(OPEN_QUOTING_SESSION_KEY);
                 if (pendingId && pendingId === this.recordId) {
                     openQuoting = true;
+                    openMarketplaceOnly = true; // from cross-sell: open Marketplace to choose route (Quote Rush, etc.)
                     sessionStorage.removeItem(OPEN_QUOTING_SESSION_KEY);
                 }
             } catch (e) {
@@ -375,15 +377,17 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this._openQuotingFromStateDone = true;
         // Defer so Explore Markets modal and market access are rendered
         // eslint-disable-next-line @lwc/lwc/no-async-operation
-        setTimeout(() => this._handleAthenaStartQuoting({}), 800);
+        setTimeout(() => this._handleAthenaStartQuoting({ openMarketplaceOnly }), 800);
     }
 
     /**
-     * Opens Explore Markets modal and, after a short delay, auto-launches the quoting tool
-     * (used when landing on policy page with openQuoting state from recommendations).
+     * Opens Explore Markets modal. If openMarketplaceOnly is false, also auto-launches the quoting tool
+     * (Quote on Salesforce / address screen). For cross-sell (openMarketplaceOnly true), user stays on
+     * Marketplace to choose route (Quote on Salesforce, Quote via Quote Rush, etc.).
      */
-    _handleAthenaStartQuoting() {
+    _handleAthenaStartQuoting(payload = {}) {
         this.isExploreMarketsModalOpen = true;
+        if (payload.openMarketplaceOnly) return; // cross-sell: only show Marketplace, don't auto-open quoting tool
         // eslint-disable-next-line @lwc/lwc/no-async-operation
         setTimeout(() => {
             try {
