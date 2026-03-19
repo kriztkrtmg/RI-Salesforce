@@ -14,11 +14,12 @@
 	font-family: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Header: Frame 626137 - icon + title */
+/* Header: Frame 626137 - icon + title (centered) */
 .header {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
+	justify-content: center;
 	padding: 16px 16px 12px;
 	gap: 6px;
 	width: 100%;
@@ -49,7 +50,6 @@
 	line-height: 17px;
 	color: #000000;
 	margin: 0;
-	flex: 1;
 }
 
 /* Quick Create: separate block per recommendation (design – distinct cards) */
@@ -523,22 +523,22 @@
 	color: #3ba755;
 }
 
-/* View Details button - white, border, 8px radius, Space Gray text */
+/* View Details / Start Quoting card button - pill only, thin solid border, bold (design: no outer rectangle) */
 .view-details {
 	display: flex;
 	flex-direction: row;
 	justify-content: center;
 	align-items: center;
 	margin-top: 12px;
-	padding: 4px 16px;
+	padding: 6px 20px;
 	width: 100%;
-	height: 28px;
+	min-height: 32px;
 	box-sizing: border-box;
-	background: #ffffff;
-	border: 1px solid #e6e9f0;
-	border-radius: 8px;
+	background: transparent;
+	border: 1px solid #5a5f70;
+	border-radius: 999px;
 	font-family: 'Archivo', sans-serif;
-	font-weight: 400;
+	font-weight: 700;
 	font-size: 14px;
 	line-height: 20px;
 	text-align: center;
@@ -549,7 +549,7 @@
 
 .view-details:hover {
 	background: #f5f7fc;
-	border-color: #d1d6e5;
+	border-color: #374151;
 }
 
 .view-details:focus {
@@ -586,7 +586,8 @@
 .modal-header {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
+	justify-content: center;
+	position: relative;
 	padding: 20px 24px 16px;
 	border-bottom: 1px solid #e6e9f0;
 }
@@ -597,6 +598,14 @@
 	line-height: 24px;
 	color: #111827;
 	margin: 0;
+	text-align: center;
+}
+
+.modal-header .modal-close-btn {
+	position: absolute;
+	right: 24px;
+	top: 50%;
+	transform: translateY(-50%);
 }
 
 .modal-close-btn {
@@ -1011,7 +1020,7 @@
 	border: none;
 	border-radius: 8px;
 	font-size: 14px;
-	font-weight: 500;
+	font-weight: 700;
 	color: #ffffff;
 	cursor: pointer;
 	transition: background 0.15s;
