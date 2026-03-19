@@ -10,6 +10,12 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.Policy_Follow_Up_Date__c',
     'VRNA__Policy__c.Policy_Follow_Up_Reason__c',
     'VRNA__Policy__c.Policy_Follow_Up_Notes__c',
+    'VRNA__Policy__c.NB_Policy_Follow_Up_Date__c',
+    'VRNA__Policy__c.NB_Policy_Follow_Up_Reason__c',
+    'VRNA__Policy__c.NB_Policy_Follow_Up_Notes__c',
+    'VRNA__Policy__c.Cancellation_Policy_Follow_Up_Date__c',
+    'VRNA__Policy__c.Cancellation_Policy_Follow_Up_Reason__c',
+    'VRNA__Policy__c.Cancellation_Policy_Follow_Up_Notes__c',
     'VRNA__Policy__c.VRNA__Effective_Date__c',
     'VRNA__Policy__c.VRNA__Expiration_Date__c',
     'VRNA__Policy__c.VRNA__Superseded_By__c',
@@ -26,6 +32,10 @@ export default class Ri_FollowUpActionWrapper extends LightningElement {
     loading = false;
     @api recordId;
     @api hideCard = false;
+    /**
+     * Pipeline context: 'new_business' | 'cancellation' | undefined (renewal/default)
+     */
+    @api pipelineType;
     policyDataReady = false;
     @track openFollowUpModal = false;
     @track policyData = [];
@@ -40,6 +50,12 @@ export default class Ri_FollowUpActionWrapper extends LightningElement {
                 Policy_Follow_Up_Date__c: data.fields.Policy_Follow_Up_Date__c?.value,
                 Policy_Follow_Up_Reason__c: data.fields.Policy_Follow_Up_Reason__c?.value,
                 Policy_Follow_Up_Notes__c: data.fields.Policy_Follow_Up_Notes__c?.value,
+                NB_Policy_Follow_Up_Date__c: data.fields.NB_Policy_Follow_Up_Date__c?.value,
+                NB_Policy_Follow_Up_Reason__c: data.fields.NB_Policy_Follow_Up_Reason__c?.value,
+                NB_Policy_Follow_Up_Notes__c: data.fields.NB_Policy_Follow_Up_Notes__c?.value,
+                Cancellation_Policy_Follow_Up_Date__c: data.fields.Cancellation_Policy_Follow_Up_Date__c?.value,
+                Cancellation_Policy_Follow_Up_Reason__c: data.fields.Cancellation_Policy_Follow_Up_Reason__c?.value,
+                Cancellation_Policy_Follow_Up_Notes__c: data.fields.Cancellation_Policy_Follow_Up_Notes__c?.value,
                 VRNA__Effective_Date__c: data.fields.VRNA__Effective_Date__c?.value,
                 VRNA__Expiration_Date__c: data.fields.VRNA__Expiration_Date__c?.value,
                 VRNA__Superseded_By__c: data.fields.VRNA__Superseded_By__c?.value,
@@ -88,6 +104,7 @@ export default class Ri_FollowUpActionWrapper extends LightningElement {
             this.handleCloseFollowUpModal();
             // Refresh the record data without reloading the page
             getRecordNotifyChange([{ recordId: this.recordId }]);
+            this.dispatchEvent(new CustomEvent('followupupdated'));
         } catch (error) {
             this.showToast(
                 'Error',

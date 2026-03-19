@@ -67,24 +67,57 @@ public without sharing class RI_PolicyPipelineBulkActionService {
     }
 
     /**
-     * @description Updates the follow up for the given policies
-     * @param updateFollowUpData The DTO containing policy IDs and follow up details
+     * @description Updates the follow up for the given policies.
+     *              Routes field updates based on the fieldContext value in each record:
+     *              - 'new_business'  → NB_Policy_Follow_Up_Date__c / Reason / Notes
+     *              - 'cancellation'  → Cancellation_Policy_Follow_Up_Date__c / Reason / Notes
+     *              - default (null / 'renewal') → Policy_Follow_Up_Date__c / Reason / Notes
+     * @param updateFollowUpData The DTO containing policy IDs, follow up details, and fieldContext
      */
     public static void updateFollowUp(List<Map<String, Object>> updateFollowUpData) {
         try {
             List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
             for (Map<String, Object> data : updateFollowUpData) {
                 String followUpReason = String.valueOf(data.get('newFollowUpReason'));
-                VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf((String) data.get('policyId')));
-                policyToUpdate.Policy_Follow_Up_Date__c = Date.valueOf((String) data.get('newFollowUpDate'));
-                policyToUpdate.Policy_Follow_Up_Reason__c = followUpReason;
-
-                // Handle notes appending
+                String newDate = (String) data.get('newFollowUpDate');
+                String fieldContext = data.containsKey('fieldContext')
+                    ? String.valueOf(data.get('fieldContext'))
+                    : null;
                 String newNote = String.valueOf(data.get('newFollowUpNote'));
-                if (String.isNotBlank(newNote)) {
-                    newNote = newNote.replace('|||', '');
-                    String existingNotes = String.valueOf(data.get('currentFollowUpNote'));
-                    policyToUpdate.Policy_Follow_Up_Notes__c = appendNote(newNote, existingNotes, followUpReason);
+                String existingNotes = String.valueOf(data.get('currentFollowUpNote'));
+
+                VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf((String) data.get('policyId')));
+
+                if (fieldContext == 'new_business') {
+                    policyToUpdate.NB_Policy_Follow_Up_Date__c = Date.valueOf(newDate);
+                    policyToUpdate.NB_Policy_Follow_Up_Reason__c = followUpReason;
+                    if (String.isNotBlank(newNote)) {
+                        newNote = newNote.replace('|||', '');
+                        policyToUpdate.NB_Policy_Follow_Up_Notes__c = appendNote(
+                            newNote,
+                            existingNotes,
+                            followUpReason
+                        );
+                    }
+                } else if (fieldContext == 'cancellation') {
+                    policyToUpdate.Cancellation_Policy_Follow_Up_Date__c = Date.valueOf(newDate);
+                    policyToUpdate.Cancellation_Policy_Follow_Up_Reason__c = followUpReason;
+                    if (String.isNotBlank(newNote)) {
+                        newNote = newNote.replace('|||', '');
+                        policyToUpdate.Cancellation_Policy_Follow_Up_Notes__c = appendNote(
+                            newNote,
+                            existingNotes,
+                            followUpReason
+                        );
+                    }
+                } else {
+                    // Default: renewal pipeline fields
+                    policyToUpdate.Policy_Follow_Up_Date__c = Date.valueOf(newDate);
+                    policyToUpdate.Policy_Follow_Up_Reason__c = followUpReason;
+                    if (String.isNotBlank(newNote)) {
+                        newNote = newNote.replace('|||', '');
+                        policyToUpdate.Policy_Follow_Up_Notes__c = appendNote(newNote, existingNotes, followUpReason);
+                    }
                 }
                 policies.add(policyToUpdate);
             }

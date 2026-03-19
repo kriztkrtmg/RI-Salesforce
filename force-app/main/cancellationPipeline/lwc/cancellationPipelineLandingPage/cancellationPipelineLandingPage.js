@@ -360,6 +360,8 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             sortDirection: filters?.sortDirection || 'ASC',
             cancellationDateFromFilter: filters?.cancellationDateFromFilter || '',
             cancellationDateToFilter: filters?.cancellationDateToFilter || '',
+            followUpDateFromFilter: filters?.followUpDateFromFilter || '',
+            followUpDateToFilter: filters?.followUpDateToFilter || '',
             noticeReceivedDateFromFilter: filters?.noticeReceivedDateFromFilter || '',
             noticeReceivedDateToFilter: filters?.noticeReceivedDateToFilter || '',
             billingCompanyFilter: filters?.billingCompanyFilter || [],
@@ -370,6 +372,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             branchFilter: branchFilter,
             departmentFilter: departmentFilter,
             csrFilter: filters?.csrFilter || [],
+            dueBucketFilter: filters?.dueBucketFilter || [],
             ...additionalParams
         };
 
@@ -557,6 +560,10 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         };
         this.pageNumber = 1;
         await this.init();
+    }
+
+    handleFollowUpUpdated() {
+        this.loadData();
     }
 
     handlePageNavigate(event) {
