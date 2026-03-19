@@ -53,7 +53,7 @@ public with sharing class TF_PolicyFieldUpdateService {
             VRNA__Policy__c policy = (VRNA__Policy__c) record;
             if (isProspectivePolicy(policy) && policy.NB_Policy_Follow_Up_Date__c == null) {
                 policy.NB_Policy_Follow_Up_Date__c = Date.today();
-                policy.NB_Policy_Follow_Up_Reason__c = 'Quote Follow-Up';
+                policy.NB_Policy_Follow_Up_Reason__c = 'In-take Follow-Up';
             }
         }
     }
@@ -78,7 +78,7 @@ public with sharing class TF_PolicyFieldUpdateService {
             Boolean nowSet = policy.Cancellation_Notice_Received_Date__c != null;
             if (wasNull && nowSet) {
                 policy.Cancellation_Policy_Follow_Up_Date__c = policy.Cancellation_Notice_Received_Date__c;
-                policy.Cancellation_Policy_Follow_Up_Reason__c = 'Quote Follow-Up';
+                policy.Cancellation_Policy_Follow_Up_Reason__c = 'Outreach Follow-Up';
             }
         }
     }

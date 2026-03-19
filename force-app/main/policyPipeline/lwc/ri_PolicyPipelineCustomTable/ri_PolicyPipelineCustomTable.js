@@ -469,7 +469,9 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                 accountManagerLink: accountManagerLink,
                 hasDaysInStage: hasDaysInStage,
                 daysText: daysText,
-                displayFollowUpDate: policy.NB_Policy_Follow_Up_Date__c || '',
+                displayFollowUpDate: policy.NB_Policy_Follow_Up_Date__c
+                    ? this.formatDateOnly(new Date(policy.NB_Policy_Follow_Up_Date__c + 'T00:00:00'))
+                    : '',
                 displayFollowUpReason: policy.NB_Policy_Follow_Up_Reason__c || ''
             };
         });

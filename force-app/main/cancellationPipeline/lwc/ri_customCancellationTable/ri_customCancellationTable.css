@@ -110,19 +110,19 @@
     order: 3;
 }
 
-.header-cell.cancellation-cell {
+.header-cell.premium-cell {
     order: 4;
 }
 
-.header-cell.premium-cell {
+.header-cell.producer-cell {
     order: 5;
 }
 
-.header-cell.producer-cell {
+.header-cell.followup-cell {
     order: 6;
 }
 
-.header-cell.followup-cell {
+.header-cell.lost-reason-cell {
     order: 7;
 }
 
@@ -316,23 +316,13 @@
     order: 3;
 }
 
-.data-cell.cancellation-cell {
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 5px 10px;
-    gap: 4px;
-    order: 4;
-    align-self: stretch;
-}
-
 .data-cell.premium-cell {
     display: flex;
     flex-direction: row;
     align-items: center;
     padding: 8px 12px;
     gap: 6px;
-    order: 5;
+    order: 4;
     align-self: stretch;
 }
 
@@ -342,11 +332,21 @@
     align-items: flex-start;
     padding: 5px 10px;
     gap: 4px;
-    order: 6;
+    order: 5;
     align-self: stretch;
 }
 
 .data-cell.followup-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 6;
+    align-self: stretch;
+}
+
+.data-cell.lost-reason-cell {
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -733,6 +733,19 @@
     white-space: nowrap;
 }
 
+.notice-received-reason {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Remarket Status Column */
 .remarket-status-wrapper {
     display: flex;
@@ -970,6 +983,20 @@
 }
 .remarket-status-label[data-status="Expired"] {
     color: #991B1B !important;
+}
+
+/* Lost Reason */
+.lost-reason-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Follow-up Info */

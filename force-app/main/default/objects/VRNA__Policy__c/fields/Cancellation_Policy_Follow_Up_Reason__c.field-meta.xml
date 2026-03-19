@@ -14,12 +14,12 @@
             <sorted>false</sorted>
             <value>
                 <fullName>Outreach Follow-Up</fullName>
-                <default>false</default>
+                <default>true</default>
                 <label>Outreach Follow-Up</label>
             </value>
             <value>
                 <fullName>Quote Follow-Up</fullName>
-                <default>true</default>
+                <default>false</default>
                 <label>Quote Follow-Up</label>
             </value>
             <value>
