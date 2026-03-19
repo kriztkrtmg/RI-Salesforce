@@ -252,11 +252,6 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		return this.errorMessage != null && this.errorMessage.length > 0;
 	}
 
-	get currentProductsLabel() {
-		if (!this.currentProducts || this.currentProducts.length === 0) return '';
-		return 'Current products: ' + this.currentProducts.join(', ');
-	}
-
 	get isAccountContext() {
 		if (this.context && this.context.toLowerCase() === 'account') return true;
 		if (!this._lastPolicyId && this._lastAccountId) return true;
@@ -380,6 +375,12 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 
 	get isModalProductRenters() {
 		return this._modalProduct === 'renters';
+	}
+
+	/** Modal primary action label: "Add Opportunity" for Life/Umbrella (View Details flow), "Start Quoting" for Home/Auto/Flood. */
+	get modalStartQuotingButtonLabel() {
+		const p = this._modalProduct;
+		return p === 'life' || p === 'umbrella' ? 'Add Opportunity' : 'Start Quoting';
 	}
 
 	get hasSupportingDetails() {
