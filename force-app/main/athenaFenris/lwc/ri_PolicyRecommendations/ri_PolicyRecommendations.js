@@ -11,6 +11,8 @@ const MODAL_LOADING_DELAY_MS = 1800;
 
 const CONFIDENCE_THRESHOLDS = { high: 75, medium: 50 };
 
+const OPEN_QUOTING_SESSION_KEY = 'VRNA_crossSellOpenQuotingPolicyId';
+
 /** Fenris product key -> VRNA__Policy__c.VRNA__Policy_Type__c (for createAccountOrPolicy) */
 const PRODUCT_TO_POLICY_TYPE = {
 	auto: 'Personal Auto',
@@ -1014,9 +1016,46 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const activeVehicles = (this.modalVehicles || []).filter((v) => !v.removed).map((v) => v._raw);
 		const activeDrivers = (this.modalDrivers || []).filter((d) => !d.removed).map((d) => d._raw);
 
+		// Life and Umbrella: add opportunity only, show success, stay on page (no navigation)
+		if (product === 'life' || product === 'umbrella') {
+			this._addOpportunityAndStay(product, activeVehicles, activeDrivers);
+			return;
+		}
+		// Auto, Home, Flood: create policy, redirect to new policy page with start quoting modal open
 		this._createPolicyThenQuote(product, activeVehicles, activeDrivers);
 	}
 
+	/**
+	 * Life/Umbrella only: creates opportunity (policy) and stays on current page with success toast.
+	 */
+	async _addOpportunityAndStay(product, vehicles, drivers) {
+		const accountId = this._lastAccountId;
+		if (!accountId) {
+			this._setModalStatus('Account is required to add opportunity.', 'warning');
+			return;
+		}
+		this._setModalStatus('Adding opportunity\u2026', 'info');
+		const result = await this._createPolicyOnly(accountId, product, vehicles, drivers);
+		if (!result || !result.policyId) {
+			this._setModalStatus('Could not add opportunity.', 'warning');
+			return;
+		}
+		this.handleCloseModal();
+		this.dispatchEvent(
+			new ShowToastEvent({
+				title: 'Success',
+				message: 'Opportunity has been added.',
+				variant: 'success'
+			})
+		);
+		// Reload so recommendations refresh and the added opportunity is removed from the list
+		setTimeout(() => window.location.reload(), 1500);
+	}
+
+	/**
+	 * Auto/Home/Flood: creates policy, then navigates to new policy page with openQuoting state
+	 * so the policy header opens the start quoting modal and launches quoting tool.
+	 */
 	async _createPolicyThenQuote(product, vehicles, drivers) {
 		const accountId = this._lastAccountId;
 		if (!accountId) {
@@ -1033,6 +1072,11 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 			`Opening quoting for ${this.capitalizeProduct(product)} Insurance\u2026`,
 			'success'
 		);
+		try {
+			sessionStorage.setItem(OPEN_QUOTING_SESSION_KEY, result.policyId);
+		} catch (e) {
+			/*ignore*/
+		}
 		this[NavigationMixin.Navigate]({
 			type: 'standard__recordPage',
 			attributes: {
@@ -1040,7 +1084,7 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 				objectApiName: 'VRNA__Policy__c',
 				actionName: 'view'
 			},
-			state: { openQuoting: '1' }
+			state: { openQuoting: '1', c__openQuoting: '1' }
 		});
 	}
 }
