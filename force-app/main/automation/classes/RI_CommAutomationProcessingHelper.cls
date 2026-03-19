@@ -50,6 +50,7 @@ public with sharing class RI_CommAutomationProcessingHelper {
         public List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers;
         public Set<String> processedRecordIds;
         public Integer recordsProcessed;
+        /** @description Records failed */
         public Integer recordsFailed;
         /** Per-record reasons when no communication was sent (for RI_Log__c). */
         public List<RecordSkipInfo> recordSkipReasons;
@@ -230,6 +231,7 @@ public with sharing class RI_CommAutomationProcessingHelper {
         }
     }
 
+    /** @description TODO */
     public static Messaging.SingleEmailMessage prepareEmailMessageForRecord(
         sObject targetRecord,
         Communication_Automation__c automation,

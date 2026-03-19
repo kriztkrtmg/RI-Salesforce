@@ -408,6 +408,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         public List<Messaging.SingleEmailMessage> emailMessages;
         public List<Task> tasksToInsert;
         public List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers;
+        /** @description TODO */
         public List<RI_CommAutomationProcessingHelper.RecordSkipInfo> recordSkipReasons;
 
         /**

@@ -13,12 +13,16 @@ public with sharing class RI_EmailTemplateBuilderController {
         public String templateName;
         @AuraEnabled
         public String templateDescription;
+        /** @description Email content */
         @AuraEnabled
         public String emailContent;
+        /** @description Email subject */
         @AuraEnabled
         public String emailSubject;
+        /** @description Recipient type */
         @AuraEnabled
         public String recipientType;
+        /** @description Target object type */
         @AuraEnabled
         public String targetObjectType;
     }
