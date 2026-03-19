@@ -17,7 +17,7 @@ public with sharing class RI_LinkedPolicySummaryController {
      * @return List<VRNA__Policy__c> - Raw list of policy records
      */
     @AuraEnabled(cacheable=true)
-    public static List<VRNA__Policy__c> getRawPolicies(Id accountId) {
+    public static List<VRNA__Policy__c> getRawPolicies(Id accountId, Boolean filterForQuickCreate) {
         if (accountId == null) {
             return new List<VRNA__Policy__c>();
         }
@@ -25,6 +25,42 @@ public with sharing class RI_LinkedPolicySummaryController {
             throw new AuraHandledException('Insufficient permissions to access Policy records.');
         }
         try {
+            if (filterForQuickCreate == true) {
+                return [
+                    SELECT
+                        Id,
+                        Name,
+                        VRNA__Policy_Type__c,
+                        VRNA__Status__c,
+                        VRNA__Expiration_Date__c,
+                        VRNA__Effective_Date__c,
+                        VRNA__Cancellation_Date__c,
+                        VRNA__Package_Type__c,
+                        VRNA__Target_Premium__c,
+                        VRNA__Initial_Premium_Amount__c,
+                        VRNA__Current_Annual_Premium__c,
+                        CCV_Policy__c,
+                        Cross_Sell_Source__c,
+                        Cross_Sell__c,
+                        Creation_Source__c,
+                        VRNA__Superseded_By__c,
+                        VRNA__Superseded_By__r.RecordType.DeveloperName,
+                        Risk_Address__Street__s,
+                        RecordType.DeveloperName,
+                        VRNA__Department__c,
+                        VRNA__Policy_Issuing_State_picklist__c,
+                        Active_Policy__c
+                    FROM VRNA__Policy__c
+                    WHERE
+                        VRNA__Account__c = :accountId
+                        AND CCV_Policy__c = FALSE
+                        AND VRNA__Package_Type__c != 'Package LOB'
+                        AND (RecordType.DeveloperName LIKE '%Prospective%' OR RecordType.DeveloperName LIKE '%Remarket%')
+                        AND (NOT RecordType.DeveloperName LIKE '%LOB%')
+                        AND VRNA__Status__c != 'Not Written (Not Sold)'
+                    ORDER BY VRNA__Expiration_Date__c DESC NULLS LAST, VRNA__Effective_Date__c DESC NULLS LAST
+                ];
+            }
             return [
                 SELECT
                     Id,

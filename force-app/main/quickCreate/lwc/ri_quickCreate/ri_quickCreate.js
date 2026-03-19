@@ -75,7 +75,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     _anchorPolicyId = null;
     _wiredPoliciesResult = null;
 
-    @wire(getRawPolicies, { accountId: '$_currentAccountId' })
+    @wire(getRawPolicies, { accountId: '$_currentAccountId', filterForQuickCreate: true })
     wiredPolicies(result) {
         this._wiredPoliciesResult = result;
         const { data, error } = result;
