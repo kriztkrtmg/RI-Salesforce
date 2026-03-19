@@ -104,7 +104,9 @@
                                                         <template lwc:if={policy.isAnchor}>
                                                             <span class="badge badge--anchor">Anchor</span>
                                                         </template>
-                                                        <span class="badge badge--quoting">Quoting</span>
+                                                        <template lwc:if={policy.hasStatus}>
+                                                            <span class="badge" style={policy.statusStyle}>{policy.status}</span>
+                                                        </template>
                                                     </div>
                                                     <span class="policy-meta">{policy.addressLine} | Effective Date: {policy.effectiveDateFormatted}</span>
                                                 </div>
@@ -177,6 +179,9 @@
                                                         <span class="policy-name">{policy.policyName}</span>
                                                         <template lwc:if={policy.isAnchor}>
                                                             <span class="badge badge--anchor">Anchor</span>
+                                                        </template>
+                                                        <template lwc:if={policy.hasStatus}>
+                                                            <span class="badge" style={policy.statusStyle}>{policy.status}</span>
                                                         </template>
                                                     </div>
                                                     <span class="policy-meta">Effective Date: {policy.effectiveDateFormatted}</span>
@@ -251,6 +256,9 @@
                                                         <span class="policy-name">{policy.policyName}</span>
                                                         <template lwc:if={policy.isAnchor}>
                                                             <span class="badge badge--anchor">Anchor</span>
+                                                        </template>
+                                                        <template lwc:if={policy.hasStatus}>
+                                                            <span class="badge" style={policy.statusStyle}>{policy.status}</span>
                                                         </template>
                                                     </div>
                                                     <span class="policy-meta">Effective Date: {policy.effectiveDateFormatted}</span>

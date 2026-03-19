@@ -600,7 +600,8 @@
                                                         </template>
                                                         <template lwc:if={policy.hasStatus}>
                                                             <span
-                                                                class="opp-badge opp-badge--status"
+                                                                class="opp-badge"
+                                                                style={policy.statusStyle}
                                                             >
                                                                 {policy.status}
                                                             </span>

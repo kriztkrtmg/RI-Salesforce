@@ -29,6 +29,36 @@ const BLUR_DELAY_MS = 200;
 const PAGE_SIZE = 10;
 const SCROLL_THRESHOLD_PX = 50;
 
+const STATUS_COLORS = {
+    'Pre-Qualification': { bg: '#F9E4D2', text: '#D1412A' },
+    'Quoting': { bg: '#FCF2CF', text: '#914123' },
+    'Submission to Carrier(s)': { bg: '#EAF5FE', text: '#107CAD' },
+    'Submission To Carrier': { bg: '#EAF5FE', text: '#107CAD' },
+    'Proposal': { bg: '#F6F2FB', text: '#7526E3' },
+    'Pending': { bg: '#FEF1ED', text: '#D83A00' },
+    'Not Written (Not Sold)': { bg: '#FFE5E5', text: '#B91C1C' },
+    'New': { bg: '#D4FAD4', text: '#0A5E0E' },
+    'Renewal Prep': { bg: '#DEF9F3', text: '#0B827C' },
+    'No Renewal Shell': { bg: '#E6E9F0', text: '#191919' },
+    'CCV Renewal Shell': { bg: '#E6E9F0', text: '#191919' },
+    'No Remarket Shell': { bg: '#E6E9F0', text: '#191919' },
+    'CCV Remarket Shell': { bg: '#E6E9F0', text: '#191919' },
+    'Policy Review': { bg: '#D4FAD4', text: '#0A5E0E' },
+    'Cancelled': { bg: '#FEE2E2', text: '#991B1B' },
+    'Lost': { bg: '#D1412A', text: '#FFFFFF' },
+    'Non-Renewed': { bg: '#E6E9F0', text: '#191919' },
+    'Renewal': { bg: '#C8F4E8', text: '#006B54' },
+    'Renewed': { bg: '#C8F4E8', text: '#006B54' },
+    'Written (Sold)': { bg: '#D4FAD4', text: '#0A5E0E' },
+    'Flat Cancelled': { bg: '#edb09c', text: '#923c0a' },
+    'Expired': { bg: '#FEE2E2', text: '#991B1B' },
+    'Pending Cancellation': { bg: '#FCF2CF', text: '#914123' },
+    'Access Restricted': { bg: '#E6E9F0', text: '#191919' },
+    'Status Unknown': { bg: '#E6E9F0', text: '#191919' }
+};
+
+const DEFAULT_STATUS_COLOR = { bg: '#E6E9F0', text: '#191919' };
+
 export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     // Public API Properties
     @api
@@ -650,6 +680,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                 const policyType = policy.VRNA__Policy_Type__c || '';
                 const effectiveDate = this.formatPolicyDate(policy.VRNA__Effective_Date__c);
                 const status = policy.VRNA__Status__c || '';
+                const statusColor = STATUS_COLORS[status] || DEFAULT_STATUS_COLOR;
                 return {
                     id: policy.Id,
                     policyName: policyType || policy.Name || 'Unknown Policy',
@@ -657,6 +688,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                     policyMeta: `Effective Date: ${effectiveDate}`,
                     status,
                     hasStatus: !!status,
+                    statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}`,
                     isAnchor: index === 0,
                 };
             });

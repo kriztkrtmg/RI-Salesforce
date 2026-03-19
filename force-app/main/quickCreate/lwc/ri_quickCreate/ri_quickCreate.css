@@ -707,6 +707,8 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
     color: #914123;
 }
 
+/* Status colors are applied via inline styles from the pipeline status color map */
+
 .opp-add-lob-btn {
     display: flex;
     align-items: center;
