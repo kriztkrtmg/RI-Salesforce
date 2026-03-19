@@ -173,11 +173,10 @@ public with sharing class RI_QuickProposal {
                 (accountData.containsKey('Lob') && isNotNullOrEmpty((String) accountData.get('Lob'))) ||
                 (accountData.containsKey('AccountId') && isNotNullOrEmpty((String) accountData.get('AccountId')))
             ) {
-                policy.RecordTypeId = (Id) getPolicyRecordTypeId((String) accountData.get('Lob'), accountId);
+                String lobValue = accountData.containsKey('Lob') ? (String) accountData.get('Lob') : null;
+                policy.RecordTypeId = (Id) getPolicyRecordTypeId(lobValue, accountId);
                 policy.VRNA__Department__c = getDepartmentForLobOrAccount(
-                    accountData.containsKey('Lob') && accountData.get('Lob') != null
-                        ? (String) accountData.get('Lob').trim()
-                        : '',
+                    lobValue != null ? lobValue.trim() : '',
                     accountId
                 );
             }

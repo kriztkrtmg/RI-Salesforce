@@ -5,8 +5,6 @@ import { CurrentPageReference, NavigationMixin } from 'lightning/navigation';
 import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { subscribe, unsubscribe, MessageContext } from 'lightning/messageService';
-import OPEN_CHANNEL from '@salesforce/messageChannel/OpenChannel__c';
 import CHANGE_REQUEST_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
 import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
 import POLICY_RECORD_TYPE_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordTypeId';
@@ -142,15 +140,12 @@ const STATUS_BADGE_MAP = {
 
 const DEFAULT_STATUS_BADGE = { label: '', bgColor: '#F5F7FC', textColor: '#191919' };
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
+/** Must match ri_PolicyRecommendations OPEN_QUOTING_SESSION_KEY */
+const OPEN_QUOTING_SESSION_KEY = 'VRNA_crossSellOpenQuotingPolicyId';
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
-    @wire(MessageContext)
-    messageContext;
-
     @api recordId;
     @api isDashboardView = false;
-
-    _athenaSubscription = null;
 
     // State variables
     policyRecord;
@@ -164,6 +159,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     _hasRefreshed = false;
     _previousRecordId = null;
     _previousAccountId = null;
+    _pageRef = null;
+    _openQuotingFromStateDone = false;
 
     // UI State
     isDropdownOpen = false;
@@ -335,32 +332,69 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this._boundHandleScroll = this.handleScroll.bind(this);
         document.addEventListener('click', this._boundHandleOutsideClick);
         window.addEventListener('scroll', this._boundHandleScroll, true);
-
-        this._athenaSubscription = subscribe(this.messageContext, OPEN_CHANNEL, (message) => {
-            if (message.key === 'athena_start_quoting' && (!message.boundary || message.boundary === this.recordId)) {
-                this._handleAthenaStartQuoting(message.value);
-            }
-        });
     }
 
     renderedCallback() {
-        // Track recordId changes to reset refresh flag
+        // Track recordId changes to reset refresh flag and open-quoting state
         if (this.recordId && this._previousRecordId !== this.recordId) {
             this._previousRecordId = this.recordId;
             this._hasRefreshed = false;
+            this._openQuotingFromStateDone = false;
         }
         this._maybeOpenQuotingFromState();
     }
 
+    /**
+     * When URL state has openQuoting=1 (e.g. from cross-sell Start Quoting), open Explore Markets
+     * modal and auto-launch the quoting tool on the new policy page.
+     * Navigate state is often missing on standard__recordPage; cross-sell also sets sessionStorage.
+     */
     _maybeOpenQuotingFromState() {
-        if (!this._pageRef || !this.recordId || this._openQuotingFromStateDone) return;
-        const state = this._pageRef.state || {};
-        const openQuoting = state.openQuoting === '1' || state.openQuoting === true;
+        if (!this.recordId || this._openQuotingFromStateDone) return;
+        let openQuoting = false;
+        const state = this._pageRef?.state || {};
+        // State may be namespaced (e.g. c__openQuoting) when passed via URL
+        openQuoting =
+            state.openQuoting === '1' ||
+            state.openQuoting === true ||
+            state.c__openQuoting === '1' ||
+            state.c__openQuoting === true;
+        // Navigate state is often missing on standard__recordPage; cross-sell sets sessionStorage
+        if (!openQuoting) {
+            try {
+                const pendingId = sessionStorage.getItem(OPEN_QUOTING_SESSION_KEY);
+                if (pendingId && pendingId === this.recordId) {
+                    openQuoting = true;
+                    sessionStorage.removeItem(OPEN_QUOTING_SESSION_KEY);
+                }
+            } catch (e) {
+                /* ignore */
+            }
+        }
         if (!openQuoting) return;
         this._openQuotingFromStateDone = true;
         // Defer so Explore Markets modal and market access are rendered
         // eslint-disable-next-line @lwc/lwc/no-async-operation
         setTimeout(() => this._handleAthenaStartQuoting({}), 800);
+    }
+
+    /**
+     * Opens Explore Markets modal and, after a short delay, auto-launches the quoting tool
+     * (used when landing on policy page with openQuoting state from recommendations).
+     */
+    _handleAthenaStartQuoting() {
+        this.isExploreMarketsModalOpen = true;
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => {
+            try {
+                const marketAccess = this.template.querySelector('c-ri-_-policy-pipeline-market-access');
+                if (marketAccess && typeof marketAccess.autoLaunchQuotingTool === 'function') {
+                    marketAccess.autoLaunchQuotingTool();
+                }
+            } catch (err) {
+                /* Modal is open — user can click "Quote on Salesforce" manually */
+            }
+        }, 600);
     }
 
     async refreshData() {
@@ -400,10 +434,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
         if (this._boundHandleScroll) {
             window.removeEventListener('scroll', this._boundHandleScroll, true);
-        }
-        if (this._athenaSubscription) {
-            unsubscribe(this._athenaSubscription);
-            this._athenaSubscription = null;
         }
     }
 
@@ -1512,21 +1542,6 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleStartQuoting() {
         this.isExploreMarketsModalOpen = true;
-    }
-
-    _handleAthenaStartQuoting(payload) {
-        this.isExploreMarketsModalOpen = true;
-        // eslint-disable-next-line @lwc/lwc/no-async-operation
-        setTimeout(() => {
-            try {
-                const marketAccess = this.template.querySelector('c-ri-_-policy-pipeline-market-access');
-                if (marketAccess && typeof marketAccess.autoLaunchQuotingTool === 'function') {
-                    marketAccess.autoLaunchQuotingTool();
-                }
-            } catch (err) {
-                /* modal is open — agent can click "Quote on Salesforce" manually */
-            }
-        }, 600);
     }
 
     handleQuoteAssist() {

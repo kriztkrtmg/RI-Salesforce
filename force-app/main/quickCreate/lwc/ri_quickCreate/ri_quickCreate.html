@@ -575,6 +575,9 @@
                             </template>
 
                             <template lwc:else>
+                                <button class="opp-add-lob-btn" onclick={handleAddNewLob}>
+                                    + Add Opportunity
+                                </button>
                                 <template lwc:if={hasAccountPolicies}>
                                     <div class="opp-policy-list">
                                         <template for:each={accountPolicies} for:item="policy">
@@ -598,7 +601,8 @@
                                                         </template>
                                                         <template lwc:if={policy.hasStatus}>
                                                             <span
-                                                                class="opp-badge opp-badge--status"
+                                                                class="opp-badge"
+                                                                style={policy.statusStyle}
                                                             >
                                                                 {policy.status}
                                                             </span>
@@ -619,9 +623,6 @@
                                         </template>
                                     </div>
                                 </template>
-                                <button class="opp-add-lob-btn" onclick={handleAddNewLob}>
-                                    + Add new LOB
-                                </button>
                             </template>
                         </section>
 

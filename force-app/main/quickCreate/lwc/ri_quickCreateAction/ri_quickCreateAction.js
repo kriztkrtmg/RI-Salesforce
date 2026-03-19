@@ -15,6 +15,36 @@ const POLICY_TYPE_ICONS = {
     'default': 'standard:policy'
 };
 
+const STATUS_COLORS = {
+    'Pre-Qualification': { bg: '#F9E4D2', text: '#D1412A' },
+    'Quoting': { bg: '#FCF2CF', text: '#914123' },
+    'Submission to Carrier(s)': { bg: '#EAF5FE', text: '#107CAD' },
+    'Submission To Carrier': { bg: '#EAF5FE', text: '#107CAD' },
+    'Proposal': { bg: '#F6F2FB', text: '#7526E3' },
+    'Pending': { bg: '#FEF1ED', text: '#D83A00' },
+    'Not Written (Not Sold)': { bg: '#FFE5E5', text: '#B91C1C' },
+    'New': { bg: '#D4FAD4', text: '#0A5E0E' },
+    'Renewal Prep': { bg: '#DEF9F3', text: '#0B827C' },
+    'No Renewal Shell': { bg: '#E6E9F0', text: '#191919' },
+    'CCV Renewal Shell': { bg: '#E6E9F0', text: '#191919' },
+    'No Remarket Shell': { bg: '#E6E9F0', text: '#191919' },
+    'CCV Remarket Shell': { bg: '#E6E9F0', text: '#191919' },
+    'Policy Review': { bg: '#D4FAD4', text: '#0A5E0E' },
+    'Cancelled': { bg: '#FEE2E2', text: '#991B1B' },
+    'Lost': { bg: '#D1412A', text: '#FFFFFF' },
+    'Non-Renewed': { bg: '#E6E9F0', text: '#191919' },
+    'Renewal': { bg: '#C8F4E8', text: '#006B54' },
+    'Renewed': { bg: '#C8F4E8', text: '#006B54' },
+    'Written (Sold)': { bg: '#D4FAD4', text: '#0A5E0E' },
+    'Flat Cancelled': { bg: '#edb09c', text: '#923c0a' },
+    'Expired': { bg: '#FEE2E2', text: '#991B1B' },
+    'Pending Cancellation': { bg: '#FCF2CF', text: '#914123' },
+    'Access Restricted': { bg: '#E6E9F0', text: '#191919' },
+    'Status Unknown': { bg: '#E6E9F0', text: '#191919' }
+};
+
+const DEFAULT_STATUS_COLOR = { bg: '#E6E9F0', text: '#191919' };
+
 /**
  * @description Quick Create Action component - displays policies for an account
  *              with four action sections: Start Quoting, Create Proposal, Submit Policy, Go to Policy Page
@@ -47,7 +77,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     @track errorMessage = '';
     
     // Section expansion states - accordion behavior (only one open at a time)
-    @track isQuotingExpanded = true;
+    @track isQuotingExpanded = false;
     @track isProposalExpanded = false;
     @track isSubmissionExpanded = false;
     
@@ -74,7 +104,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     // Wire Service
     // ============================================================
     
-    @wire(getRawPolicies, { accountId: '$accountId' })
+    @wire(getRawPolicies, { accountId: '$accountId', filterForQuickCreate: true })
     wiredPolicies(result) {
         this.isLoading = true;
         const { error, data } = result;
@@ -181,6 +211,9 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
             // Build address line from Risk_Address__Street__s if available
             const addressLine = policy.Risk_Address__Street__s || '';
 
+            const status = policy.VRNA__Status__c || '';
+            const statusColor = STATUS_COLORS[status] || DEFAULT_STATUS_COLOR;
+
             return {
                 id: policy.Id,
                 policyName: displayName || policy.Name || 'Unknown Policy',
@@ -189,7 +222,9 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
                 effectiveDateFormatted: this.formatDate(policy.VRNA__Effective_Date__c),
                 expirationDateFormatted: this.formatDate(policy.VRNA__Expiration_Date__c),
                 addressLine: addressLine,
-                status: policy.VRNA__Status__c,
+                status: status,
+                hasStatus: !!status,
+                statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}`,
                 isAnchor: index === 0, // First (oldest) policy is anchor
                 isSelectedForQuoting: this._selectedQuotingPolicyId === policy.Id,
                 isSelectedForProposal: this._selectedProposalPolicyIds.has(policy.Id),

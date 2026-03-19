@@ -79,6 +79,7 @@ public class RI_QuickProposal_TEST {
         insert account;
         Map<String, String> accountData = new Map<String, String>();
         accountData.put('AccountId', account.Id);
+        accountData.put('Lob', 'Personal');
         accountData.put('VRNA__Policy_Type__c', 'Personal Auto');
         accountData.put('VRNA__Effective_Date__c', String.valueOf(Date.today()));
         accountData.put('Creation_Source__c', 'Cross-sell');
