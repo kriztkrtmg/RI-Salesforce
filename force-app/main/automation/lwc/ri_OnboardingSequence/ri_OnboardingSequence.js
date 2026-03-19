@@ -1,5 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import getRecordAutomations from '@salesforce/apex/RI_OnboardingSequenceController.getRecordAutomations';
+
 import toggleAutomationForRecord from '@salesforce/apex/RI_OnboardingSequenceController.toggleAutomationForRecord';
 import rescheduleAutomation from '@salesforce/apex/RI_OnboardingSequenceController.rescheduleAutomation';
 import triggerAutomationImmediately from '@salesforce/apex/RI_OnboardingSequenceController.triggerAutomationImmediately';
@@ -28,7 +29,6 @@ export default class RiOnboardingSequence extends LightningElement {
 
     // All automations in a single list
     @track allAutomations = [];
-
     connectedCallback() {
         this.updateCurrentEstTime();
         // Update EST time every second
@@ -57,7 +57,7 @@ export default class RiOnboardingSequence extends LightningElement {
             second: '2-digit',
             hour12: true
         });
-        
+
         const parts = formatter.formatToParts(now);
         const month = parts.find(p => p.type === 'month').value;
         const day = parts.find(p => p.type === 'day').value;
@@ -66,7 +66,7 @@ export default class RiOnboardingSequence extends LightningElement {
         const minute = parts.find(p => p.type === 'minute').value;
         const second = parts.find(p => p.type === 'second').value;
         const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
-        
+
         this.currentEstTime = `${month}/${day}/${year} ${hour}:${minute}:${second} ${dayPeriod} EST`;
     }
 
@@ -76,9 +76,15 @@ export default class RiOnboardingSequence extends LightningElement {
 
     removeToggleLabels() {
         // Remove any labels that appear with toggle switches
-        const toggleLabels = this.template.querySelectorAll('.toggle-section .slds-form-element__label, .toggle-section label');
-        toggleLabels.forEach(label => {
-            if (label && label.textContent && (label.textContent.includes('Active') || label.textContent.includes('Inactive'))) {
+        const toggleLabels = this.template.querySelectorAll(
+            '.toggle-section .slds-form-element__label, .toggle-section label'
+        );
+        toggleLabels.forEach((label) => {
+            if (
+                label &&
+                label.textContent &&
+                (label.textContent.includes('Active') || label.textContent.includes('Inactive'))
+            ) {
                 label.style.display = 'none';
                 label.style.visibility = 'hidden';
                 label.style.opacity = '0';
@@ -101,16 +107,15 @@ export default class RiOnboardingSequence extends LightningElement {
         this.loading = true;
         this.error = null;
 
-
-        getRecordAutomations({ recordId: this.recordId })
-            .then(result => {
+        return getRecordAutomations({ recordId: this.recordId })
+            .then((result) => {
                 if (result && result.length > 0) {
                     this.automations = result || [];
                     this.processAutomations();
                 }
                 this.loading = false;
             })
-            .catch(error => {
+            .catch((error) => {
                 console.error('Error loading automations:', error);
                 this.error = error.body?.message || error.message || 'Error loading automations';
                 this.loading = false;
@@ -128,16 +133,14 @@ export default class RiOnboardingSequence extends LightningElement {
             return;
         }
 
-
-        this.automations.forEach(automation => {
+        this.automations.forEach((automation) => {
             try {
-                
                 // Handle null or invalid execution time
                 let executionDate = null;
                 let formattedExecutionDateTime = '';
                 let displayExecutionTime = '';
                 let timelineDate = null;
-                
+
                 // Check for executionTime (from Apex controller)
                 if (automation.nextExecutionTime) {
                     executionDate = new Date(automation.nextExecutionTime);
@@ -162,7 +165,10 @@ export default class RiOnboardingSequence extends LightningElement {
                         // For card display we only want the time
                         displayExecutionTime = `${timeStr} EST`;
                         // Build timeline-style date object for left calendar
-                        const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+                        const monthNames = [
+                            'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+                            'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+                        ];
                         const month = monthNames[executionDate.getMonth()];
                         const day = executionDate.getDate().toString().padStart(2, '0');
                         timelineDate = { month, day };
@@ -178,8 +184,7 @@ export default class RiOnboardingSequence extends LightningElement {
                         displayExecutionTime = automation.formattedExecutionDate;
                     }
                 }
-                
-                
+
                 // Primary channel for card icon/border: sms > email > task (call)
                 const hasSms = !!automation.smsTemplate || automation.hasSMS;
                 const hasEmail = !!automation.emailTemplateId || automation.hasEmail;
@@ -216,27 +221,25 @@ export default class RiOnboardingSequence extends LightningElement {
                     hasTask,
                     isSmsPrimary: primaryChannel === 'sms',
                     isEmailPrimary: primaryChannel === 'email',
-                    isCallPrimary: primaryChannel === 'task',
-                    cardBorderClass:
-                        primaryChannel === 'sms'
-                            ? 'lifecycle-card-border-sms'
-                            : primaryChannel === 'email'
-                                ? 'lifecycle-card-border-email'
-                                : 'lifecycle-card-border-call'
+                    isCallPrimary: primaryChannel === 'task'
                 };
 
                 this.allAutomations.push(enhancedAutomation);
             } catch (error) {
                 console.error('Error processing automation:', automation, error);
                 const primaryChannel = automation.hasSMS ? 'sms' : automation.hasEmail ? 'email' : 'task';
-                const fallbackCanManage = (automation.isAdmin === true || automation.isOwner === true) && automation.automationType !== 'System Automation';
+                const fallbackCanManage =
+                    (automation.isAdmin === true || automation.isOwner === true) &&
+                    automation.automationType !== 'System Automation';
                 const enhancedAutomation = {
                     ...automation,
                     isEnabled: automation.isOnboardingEnabled != null ? automation.isOnboardingEnabled : true,
                     formattedExecutionDateTime: automation.formattedExecutionDate || '',
                     displayExecutionTime: automation.formattedExecutionDate || '',
                     executionDate: null,
-                    displayDescription: automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description'),
+                    displayDescription: automation.isReschedule
+                        ? automation.rescheduleReason
+                        : (automation.description || automation.appliesTo || 'No description'),
                     fullDescription: automation.description || automation.appliesTo || 'No description',
                     canManageOnboarding: fallbackCanManage,
                     manageDisabled: !fallbackCanManage,
@@ -246,16 +249,12 @@ export default class RiOnboardingSequence extends LightningElement {
                     hasTask: !!automation.taskSubject || automation.hasTask,
                     isSmsPrimary: primaryChannel === 'sms',
                     isEmailPrimary: primaryChannel === 'email',
-                    isCallPrimary: primaryChannel === 'task',
-                    cardBorderClass: primaryChannel === 'sms' ? 'lifecycle-card-border-sms' : primaryChannel === 'email' ? 'lifecycle-card-border-email' : 'lifecycle-card-border-call'
+                    isCallPrimary: primaryChannel === 'task'
                 };
                 this.allAutomations.push(enhancedAutomation);
             }
         });
-        
     }
-
-
 
     handleToggleAutomation(event) {
         // For the custom toggle, the dataset lives on the LWC element, not the inner div
@@ -270,9 +269,9 @@ export default class RiOnboardingSequence extends LightningElement {
 
         // Find automation details for confirmation
         const automation =
-            (this.allAutomations && this.allAutomations.find(a => a.id === automationId)) ||
-            (this.automations && this.automations.find(a => a.id === automationId));
-        
+            (this.allAutomations && this.allAutomations.find((a) => a.id === automationId)) ||
+            (this.automations && this.automations.find((a) => a.id === automationId));
+
         if (!automation) {
             this.showToast('Error', 'Automation not found', 'error');
             return;
@@ -300,7 +299,7 @@ export default class RiOnboardingSequence extends LightningElement {
             recordId: this.recordId,
             isEnabled: isEnabled
         })
-            .then(async () => {
+            .then(() => {
                 this.showToast(
                     'Success',
                     `Automation ${isEnabled ? 'enabled' : 'disabled'} successfully`,
@@ -308,16 +307,12 @@ export default class RiOnboardingSequence extends LightningElement {
                 );
 
                 // Reload from server so onboarding status reflects current skipped automation state
-                await this.loadAutomations();
-                this.loading = false;
+                return this.loadAutomations();
             })
-            .catch(error => {
+            .catch((error) => {
                 this.showToast('Error', error.body?.message || 'Error updating automation', 'error');
                 // Revert the toggle on error (restore previous onboarding state)
                 this.updateAutomationStatus(automationId, !isEnabled);
-                this.loading = false;
-            })
-            .finally(() => {
                 this.loading = false;
             });
     }
@@ -325,46 +320,47 @@ export default class RiOnboardingSequence extends LightningElement {
     // Show detailed onboarding toggle confirmation
     showOnboardingToggleConfirmation(automation, isEnabled) {
         const action = isEnabled ? 'enable' : 'disable';
-        
+
         // Build communication types text
         const communicationTypes = [];
         if (automation.emailTemplateId) communicationTypes.push('Email');
         if (automation.smsTemplate) communicationTypes.push('SMS');
         if (automation.taskSubject) communicationTypes.push('Task');
-        const communicationText = communicationTypes.length > 0 
-            ? communicationTypes.join(', ') 
+        const communicationText = communicationTypes.length > 0
+            ? communicationTypes.join(', ')
             : 'No communication types configured';
-        
+
         // Build confirmation message
         let message = `Are you sure you want to ${action} the automation "${automation.name || automation.Name}"?\n\n`;
         message += `📅 Next Scheduled Execution: ${automation.formattedExecutionDateTime || 'Not scheduled'}\n`;
         message += `📧 Communication Types: ${communicationText}\n`;
         message += `🎯 Target Record: This specific record only\n`;
-        
+
         if (automation.description) {
             message += `📝 Description: ${automation.description}\n`;
         }
-        
+
         if (automation.lifecycleStage) {
             message += `🔄 Lifecycle Stage: ${automation.lifecycleStage}\n`;
         }
-        
-        
+
         return confirm(message);
     }
 
     updateAutomationStatus(automationId, isEnabled) {
-        // Update in all arrays
-        const updateArray = (array) => {
-            const automation = array.find(a => a.id === automationId);
-            if (automation) {
-                automation.isOnboardingEnabled = isEnabled;
-                automation.isEnabled = isEnabled;
+        // Create new arrays to trigger LWC reactivity
+        this.allAutomations = this.allAutomations.map((a) => {
+            if (a.id === automationId) {
+                return { ...a, isOnboardingEnabled: isEnabled, isEnabled: isEnabled };
             }
-        };
-
-        updateArray(this.allAutomations);
-        updateArray(this.automations);
+            return a;
+        });
+        this.automations = this.automations.map((a) => {
+            if (a.id === automationId) {
+                return { ...a, isOnboardingEnabled: isEnabled, isEnabled: isEnabled };
+            }
+            return a;
+        });
     }
 
     // Simply turn off the toggle UI without changing data
@@ -394,7 +390,7 @@ export default class RiOnboardingSequence extends LightningElement {
         const automationId = event.currentTarget.dataset.id;
         const channelType = event.currentTarget.dataset.channel; // 'email' | 'sms' | 'task'
 
-        const automation = this.allAutomations.find(a => a.id === automationId);
+        const automation = this.allAutomations.find((a) => a.id === automationId);
 
         if (!automation) {
             this.showToast('Error', 'Automation not found', 'error');
@@ -408,40 +404,44 @@ export default class RiOnboardingSequence extends LightningElement {
 
     toggleAutomationDetails(event) {
         const automationId = event.target.dataset.id;
-        
+
         // Close all other dropdowns first
-        this.allAutomations.forEach(automation => {
+        this.allAutomations.forEach((automation) => {
             if (automation.id !== automationId) {
                 automation.showDropdown = false;
             }
         });
-        
+
         // Toggle the clicked automation's dropdown
-        const automation = this.allAutomations.find(a => a.id === automationId);
+        const automation = this.allAutomations.find((a) => a.id === automationId);
         if (automation) {
             automation.showDropdown = !automation.showDropdown;
         }
-        
+
         // Force re-render
         this.allAutomations = [...this.allAutomations];
     }
 
     handleRescheduleAutomation(event) {
         const automationId = event.currentTarget.dataset.id;
-        const automation = this.allAutomations.find(a => a.id === automationId);
-        
+        const automation = this.allAutomations.find((a) => a.id === automationId);
+
         if (!automation) {
             return;
         }
 
         if (!automation.canManageOnboarding) {
-            this.showToast('Permission Denied', 'Only admins or the automation owner can reschedule this automation.', 'warning');
+            this.showToast(
+                'Permission Denied',
+                'Only admins or the automation owner can reschedule this automation.',
+                'warning'
+            );
             return;
         }
 
         this.selectedAutomationForReschedule = automation;
         this.showRescheduleModal = true;
-        
+
         // Close the dropdown
         automation.showDropdown = false;
         this.allAutomations = [...this.allAutomations];
@@ -449,20 +449,24 @@ export default class RiOnboardingSequence extends LightningElement {
 
     handleTriggerNow(event) {
         const automationId = event.currentTarget.dataset.id;
-        const automation = this.allAutomations.find(a => a.id === automationId);
-        
+        const automation = this.allAutomations.find((a) => a.id === automationId);
+
         if (!automation) {
             return;
         }
 
         if (!automation.canManageOnboarding) {
-            this.showToast('Permission Denied', 'Only admins or the automation owner can run this automation now.', 'warning');
+            this.showToast(
+                'Permission Denied',
+                'Only admins or the automation owner can run this automation now.',
+                'warning'
+            );
             return;
         }
 
         this.selectedAutomationForTrigger = automation;
         this.showTriggerModal = true;
-        
+
         // Close the dropdown
         automation.showDropdown = false;
         this.allAutomations = [...this.allAutomations];
@@ -471,7 +475,7 @@ export default class RiOnboardingSequence extends LightningElement {
     handleOnboardingMenuSelect(event) {
         const automationId = event.currentTarget.dataset.id;
         const action = event.detail.value;
-        const automation = this.allAutomations.find(a => a.id === automationId);
+        const automation = this.allAutomations.find((a) => a.id === automationId);
 
         if (!automation) {
             return;
@@ -498,21 +502,21 @@ export default class RiOnboardingSequence extends LightningElement {
     handleExecutionDateTimeChange(event) {
         this.newExecutionDateTime = event.detail.value;
         this.clearFieldError('executionDateTime');
-        
+
         // Real-time validation for past dates
         if (this.newExecutionDateTime) {
             try {
                 const selectedDateTime = new Date(this.newExecutionDateTime);
                 const currentDateTime = new Date();
-                
+
                 // Check if the date is valid
                 if (isNaN(selectedDateTime.getTime())) {
                     this.showFieldError('executionDateTime', 'Please enter a valid date and time');
                     return;
                 }
-                
+
                 const minimumBuffer = 5 * 60 * 1000; // 5 minutes in milliseconds
-                
+
                 if (selectedDateTime <= currentDateTime) {
                     this.showFieldError('executionDateTime', 'Execution date and time must be in the future');
                 } else if (selectedDateTime.getTime() - currentDateTime.getTime() < minimumBuffer) {
@@ -538,12 +542,12 @@ export default class RiOnboardingSequence extends LightningElement {
     showFieldError(fieldId, message) {
         const errorElement = this.template.querySelector(`[data-id="${fieldId}-error"]`);
         const inputElement = this.template.querySelector(`[data-id="${fieldId}"]`);
-        
+
         if (errorElement) {
             errorElement.textContent = message;
             errorElement.classList.add('slds-text-color_error');
         }
-        
+
         if (inputElement) {
             inputElement.classList.add('slds-has-error');
         }
@@ -552,12 +556,12 @@ export default class RiOnboardingSequence extends LightningElement {
     clearFieldError(fieldId) {
         const errorElement = this.template.querySelector(`[data-id="${fieldId}-error"]`);
         const inputElement = this.template.querySelector(`[data-id="${fieldId}"]`);
-        
+
         if (errorElement) {
             errorElement.textContent = '';
             errorElement.classList.remove('slds-text-color_error');
         }
-        
+
         if (inputElement) {
             inputElement.classList.remove('slds-has-error');
         }
@@ -580,20 +584,20 @@ export default class RiOnboardingSequence extends LightningElement {
         try {
             const selectedDateTime = new Date(this.newExecutionDateTime);
             const currentDateTime = new Date();
-            
+
             // Check if the date is valid
             if (isNaN(selectedDateTime.getTime())) {
                 this.showFieldError('executionDateTime', 'Please enter a valid date and time');
                 return;
             }
-            
+
             const minimumBuffer = 5 * 60 * 1000; // 5 minutes in milliseconds
-            
+
             if (selectedDateTime <= currentDateTime) {
                 this.showFieldError('executionDateTime', 'Execution date and time must be in the future');
                 return;
             }
-            
+
             // Check if the time is at least 5 minutes in the future
             if (selectedDateTime.getTime() - currentDateTime.getTime() < minimumBuffer) {
                 this.showFieldError('executionDateTime', 'Execution time must be at least 5 minutes in the future');
@@ -637,11 +641,11 @@ export default class RiOnboardingSequence extends LightningElement {
             });
 
             this.showToast('Success', 'Automation rescheduled successfully', 'success');
-            
+
             // Store automation ID before closing modal
             const automationId = this.selectedAutomationForReschedule.id;
             this.handleCloseRescheduleModal();
-            
+
             // Turn OFF the toggle after rescheduling
             this.turnOffToggle(automationId);
         } catch (error) {
@@ -651,7 +655,11 @@ export default class RiOnboardingSequence extends LightningElement {
                 body: error.body,
                 stack: error.stack
             });
-            this.showToast('Error', error.body?.message || error.message || 'Failed to reschedule automation', 'error');
+            this.showToast(
+                'Error',
+                error.body?.message || error.message || 'Failed to reschedule automation',
+                'error'
+            );
         } finally {
             this.isRescheduling = false;
         }
@@ -679,17 +687,21 @@ export default class RiOnboardingSequence extends LightningElement {
         })
             .then(() => {
                 this.showToast('Success', 'Automation triggered successfully', 'success');
-                
+
                 // Store automation ID before closing modal
                 const automationId = this.selectedAutomationForTrigger.id;
                 this.handleCloseTriggerModal();
-                
+
                 // Turn OFF the toggle in the data model so UI updates without full refresh
                 this.updateAutomationStatus(automationId, false);
             })
-            .catch(error => {
+            .catch((error) => {
                 console.error('Error triggering automation:', error);
-                this.showToast('Error', error.body?.message || error.message || 'Error triggering automation', 'error');
+                this.showToast(
+                    'Error',
+                    error.body?.message || error.message || 'Error triggering automation',
+                    'error'
+                );
             })
             .finally(() => {
                 this.isTriggering = false;
@@ -704,7 +716,7 @@ export default class RiOnboardingSequence extends LightningElement {
                 recordId: this.recordId
             });
             this.showToast('Success', 'Automation triggered successfully!', 'success');
-            
+
             // Turn OFF the toggle in the data model so UI updates without full refresh
             this.updateAutomationStatus(automation.id, false);
         } catch (error) {
@@ -728,7 +740,7 @@ export default class RiOnboardingSequence extends LightningElement {
     }
 
     get sortedAutomations() {
-        // Sort automations by execution date (triggering soon first), then add day labels
+        // Sort automations by execution date (triggering soon first)
         const sorted = [...this.allAutomations].sort((a, b) => {
             if (a.executionDate && b.executionDate) {
                 return a.executionDate.getTime() - b.executionDate.getTime();
@@ -739,7 +751,13 @@ export default class RiOnboardingSequence extends LightningElement {
         });
         return sorted.map((item, index) => ({
             ...item,
-            dayLabel: item.executionDate ? 'D' + item.executionDate.getDate() : 'D' + (index + 1)
+            dayLabel: item.executionDate
+                ? item.executionDate.toLocaleDateString('en-US', {
+                      timeZone: 'America/New_York',
+                      month: 'short',
+                      day: 'numeric'
+                  })
+                : 'D' + (index + 1)
         }));
     }
 
@@ -759,9 +777,6 @@ export default class RiOnboardingSequence extends LightningElement {
         return this.isTriggering ? 'Triggering...' : 'Trigger';
     }
 
-    // Icon name getters for dynamic icons
-
-
     // Add Automation Modal handlers
     handleAddAutomation() {
         this.showAddAutomationModal = true;
@@ -774,11 +789,11 @@ export default class RiOnboardingSequence extends LightningElement {
     handleAutomationCreated() {
         this.showAddAutomationModal = false;
         this.showToast('Success', 'Automation created successfully!', 'success');
-        
+
         // Set loading state and reload automations
         this.loading = true;
         this.error = null;
-        
+
         // Reload the automations list
         this.loadAutomations();
     }

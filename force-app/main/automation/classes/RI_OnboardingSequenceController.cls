@@ -10,6 +10,27 @@
 )
 public with sharing class RI_OnboardingSequenceController {
     /**
+     * @description Gets the CreatedDate of a record by its ID
+     * @param recordId The ID of the record
+     * @return The CreatedDate of the record
+     */
+    @AuraEnabled(cacheable=true)
+    public static DateTime getRecordCreatedDate(String recordId) {
+        try {
+            RI_OnboardingSequenceHelper.validateRecordId(recordId);
+            String objectType = RI_OnboardingSequenceHelper.getObjectTypeFromId(recordId);
+            String query =
+                'SELECT CreatedDate FROM ' +
+                String.escapeSingleQuotes(objectType) +
+                ' WHERE Id = :recordId LIMIT 1';
+            List<SObject> records = Database.query(query);
+            return records.isEmpty() ? null : (DateTime) records[0].get('CreatedDate');
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching record created date: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Gets all active communication automations that apply to a specific record
      * @param recordId The ID of the record (Policy, Account, etc.)
      * @return List of automation data for the record
