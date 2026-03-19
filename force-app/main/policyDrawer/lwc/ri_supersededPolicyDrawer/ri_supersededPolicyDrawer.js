@@ -58,6 +58,7 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     @track recordTypeName;
     @track policyStatus;
     @track followUpCollapsed = false;
+    @track paymentConfirmationCollapsed = false;
     @track accessDeniedFromWire = false;
     @track wireErrorType = '';
 
@@ -94,6 +95,14 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
 
     get showFollowUpContent() {
         return !this.followUpCollapsed;
+    }
+
+    get showPaymentConfirmationContent() {
+        return !this.paymentConfirmationCollapsed;
+    }
+
+    get paymentConfirmationChevron() {
+        return this.paymentConfirmationCollapsed ? 'utility:chevrondown' : 'utility:chevronup';
     }
 
     get showFollowUpSection() {
@@ -160,8 +169,8 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
         this.followUpCollapsed = !this.followUpCollapsed;
     }
 
-    handleFollowUpUpdated() {
-        this.dispatchEvent(new CustomEvent('followupupdated'));
+    handleTogglePaymentConfirmation() {
+        this.paymentConfirmationCollapsed = !this.paymentConfirmationCollapsed;
     }
 
     handleClose() {

@@ -11,7 +11,7 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <conditionLogic>1 AND 2 AND NOT(5 OR 6 OR 7 OR 8) AND ((3 AND 4))</conditionLogic>
+            <conditionLogic>1 AND 2 AND NOT(5 OR 6 OR 7 OR 8 OR 9) AND ((3 AND 4))</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Download_Enabled__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -68,6 +68,13 @@
                     <stringValue>Wisco Insurance Group LLC</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Platform</stringValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Get_Remarket_Record_Type</targetReference>
             </connector>
@@ -76,7 +83,7 @@
     </decisions>
     <description>When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of
         the issuing carrier, status of the same Policy is Determined. If Bypass is checked then go to Renewal otherwise
-        status will be Bound / Pending.</description>
+        status will be Bound / Pending. Platform policies are always kept on Renewal and are never updated to Pending.</description>
     <environments>Default</environments>
     <formulas>
         <description>Finds appropriate record type from written to remarket.</description>

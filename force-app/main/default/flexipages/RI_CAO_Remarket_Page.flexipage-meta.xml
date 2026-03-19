@@ -6896,6 +6896,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_UpdatePaymentConfirmation</componentName>
+                <identifier>c_ri_UpdatePaymentConfirmation</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>VRNA__Policy__c.Id</value>
