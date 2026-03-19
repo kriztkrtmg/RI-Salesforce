@@ -125,6 +125,44 @@ export default class RiOnboardingSequence extends LightningElement {
             });
     }
 
+    computeNextExecution(executionTime, scheduleFrequency) {
+        if (!executionTime) return null;
+
+        const execDate = new Date(executionTime);
+        if (isNaN(execDate.getTime())) return null;
+
+        const now = new Date();
+
+        // If execution time is in the future, use it as-is
+        if (execDate > now) return execDate;
+
+        // If in the past, calculate next occurrence based on frequency
+        const msPerDay = 24 * 60 * 60 * 1000;
+
+        switch (scheduleFrequency) {
+            case 'Daily': {
+                const daysPassed = Math.ceil((now - execDate) / msPerDay);
+                return new Date(execDate.getTime() + daysPassed * msPerDay);
+            }
+            case 'Weekly': {
+                const msPerWeek = 7 * msPerDay;
+                const weeksPassed = Math.ceil((now - execDate) / msPerWeek);
+                return new Date(execDate.getTime() + weeksPassed * msPerWeek);
+            }
+            case 'Monthly': {
+                const result = new Date(execDate);
+                while (result <= now) {
+                    result.setMonth(result.getMonth() + 1);
+                }
+                return result;
+            }
+            case 'Once':
+            default:
+                // Already passed for one-time automations, return original date
+                return execDate;
+        }
+    }
+
     processAutomations() {
         this.allAutomations = [];
 
@@ -141,42 +179,37 @@ export default class RiOnboardingSequence extends LightningElement {
                 let displayExecutionTime = '';
                 let timelineDate = null;
 
-                // Check for executionTime (from Apex controller)
-                if (automation.nextExecutionTime) {
-                    executionDate = new Date(automation.nextExecutionTime);
-                    // Check if the date is valid
-                    if (isNaN(executionDate.getTime())) {
-                        executionDate = null;
-                    } else {
-                        // Format to show both date and time in EST for internal use
-                        const dateStr = executionDate.toLocaleDateString('en-US', {
-                            timeZone: 'America/New_York',
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                        });
-                        const timeStr = executionDate.toLocaleTimeString('en-US', {
-                            timeZone: 'America/New_York',
-                            hour: 'numeric',
-                            minute: '2-digit',
-                            hour12: true
-                        });
-                        formattedExecutionDateTime = `${dateStr}, ${timeStr} EST`;
-                        // For card display we only want the time
-                        displayExecutionTime = `${timeStr} EST`;
-                        // Build timeline-style date object for left calendar
-                        const monthNames = [
-                            'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-                            'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
-                        ];
-                        const month = monthNames[executionDate.getMonth()];
-                        const day = executionDate.getDate().toString().padStart(2, '0');
-                        timelineDate = { month, day };
-                    }
+                // Compute execution date from Execution_Time__c and scheduleFrequency
+                executionDate = this.computeNextExecution(
+                    automation.executionTime,
+                    automation.scheduleFrequency
+                );
+
+                if (executionDate) {
+                    // Format to show both date and time in EST for internal use
+                    const dateStr = executionDate.toLocaleDateString('en-US', {
+                        timeZone: 'America/New_York',
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                    });
+                    const timeStr = executionDate.toLocaleTimeString('en-US', {
+                        timeZone: 'America/New_York',
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        hour12: true
+                    });
+                    formattedExecutionDateTime = `${dateStr}, ${timeStr} EST`;
+                    displayExecutionTime = `${timeStr} EST`;
+                    const monthNames = [
+                        'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+                        'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+                    ];
+                    const month = monthNames[executionDate.getMonth()];
+                    const day = executionDate.getDate().toString().padStart(2, '0');
+                    timelineDate = { month, day };
                 } else if (automation.formattedExecutionDate) {
-                    // Fallback to original property if executionTime is not available
                     formattedExecutionDateTime = automation.formattedExecutionDate;
-                    // Try to extract just the time portion if possible
                     const parts = automation.formattedExecutionDate.split(',');
                     if (parts.length >= 2) {
                         displayExecutionTime = parts[parts.length - 1].trim();
