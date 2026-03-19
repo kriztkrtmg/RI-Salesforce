@@ -9635,6 +9635,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Has_Winback_Prospect__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.How_could_this_policy_have_been_saved__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -9929,6 +9934,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Policy_Identifier_Tag__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Policy_Period__c</field>
         <readable>true</readable>
@@ -10166,6 +10176,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Risk_Review_Contact_Attempted__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Save_Effort__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -23,6 +23,9 @@ public class RI_PolicyPipelineFilterBuilder {
         //Add house filter condition
         addHouseCondition(params.houseFilter, conditions);
 
+        //Add policy identifier tag filter condition
+        addPicklistCondition(params.policyIdentifierTagFilter, 'Policy_Identifier_Tag__c', conditions);
+
         //Add branch filter condition
         addPicklistCondition(extractBranchValues(params.branchFilter), 'VRNA__Branch__c', conditions);
 
@@ -121,6 +124,7 @@ public class RI_PolicyPipelineFilterBuilder {
             conditions.add('VRNA__House__c = ' + houseFilter);
         }
     }
+
 
     /**
      * @description Extracts IDs from primary producer filter DTOs

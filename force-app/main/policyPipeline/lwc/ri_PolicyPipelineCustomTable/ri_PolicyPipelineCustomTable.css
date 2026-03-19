@@ -525,6 +525,45 @@
     color: #191919 !important;
 }
 
+/* Policy Name Row - holds policy link and identifier tag side by side */
+.policy-name-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Identifier Tag Badge - gray design */
+.identifier-tag-badge {
+    display: inline-flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 16px;
+    gap: 10px;
+    height: 20px;
+    border-radius: 38px;
+    flex: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #E6E9F0;
+}
+
+.identifier-tag-label {
+    font-family: 'Instrument Sans', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+    text-transform: capitalize;
+    white-space: nowrap;
+    color: #62687A;
+}
+
 /* Policy Link */
 .policy-link {
     font-family: 'Archivo', Arial, sans-serif;

@@ -101,7 +101,7 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         // Get test data
         List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c LIMIT 2];
 
-        // Create test DTOs
+        // Create test DTOs with winback enabled so nextXDate is set
         List<RI_MarkAsLostDto> lostPoliciesData = new List<RI_MarkAsLostDto>();
         for (VRNA__Policy__c policy : policies) {
             RI_MarkAsLostDto dto = new RI_MarkAsLostDto();
@@ -109,6 +109,7 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             dto.lostReason = 'Price';
             dto.detailedLostReason = 'Customer found better price elsewhere';
             dto.nextXDate = String.valueOf(Date.today().addDays(30));
+            dto.winback = true;
             lostPoliciesData.add(dto);
         }
 
@@ -118,7 +119,7 @@ private class RI_PolicyPipelineBulkActionService_TEST {
 
         // Verify policies were updated
         List<VRNA__Policy__c> updatedPolicies = [
-            SELECT Id, Lost_Reason__c, Detailed_Lost_Reason__c, VRNA__Status__c, VRNA__Next_X_Date__c
+            SELECT Id, Lost_Reason__c, Detailed_Lost_Reason__c, VRNA__Status__c, VRNA__Next_X_Date__c, Has_Winback_Prospect__c
             FROM VRNA__Policy__c
             WHERE Id IN :policies
         ];
@@ -136,6 +137,7 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             updatedPolicies[0].VRNA__Next_X_Date__c,
             'Next X date should match'
         );
+        System.assertEquals(true, updatedPolicies[0].Has_Winback_Prospect__c, 'Winback flag should be set');
     }
 
     @isTest
@@ -257,28 +259,23 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         dto.detailedLostReason = 'Customer found better price';
         dto.nextXDate = String.valueOf(Date.today().addDays(15));
         dto.pipelineType = 'renewal_pipeline';
+        dto.winback = true;
 
         Test.startTest();
         RI_PolicyPipelineBulkActionService.markAsLost(new List<RI_MarkAsLostDto>{ dto });
         Test.stopTest();
 
         VRNA__Policy__c updated = [
-            SELECT Id, Policy_Follow_Up_Date__c, Policy_Follow_Up_Reason__c, VRNA__Next_X_Date__c
+            SELECT Id, Lost_Reason__c, Detailed_Lost_Reason__c, VRNA__Status__c, VRNA__Next_X_Date__c, Has_Winback_Prospect__c
             FROM VRNA__Policy__c
             WHERE Id = :policy.Id
         ];
 
+        System.assertEquals('Price', updated.Lost_Reason__c, 'Lost reason should match');
+        System.assertEquals('Customer found better price', updated.Detailed_Lost_Reason__c, 'Detailed lost reason should match');
+        System.assertEquals('Not Written (Not Sold)', updated.VRNA__Status__c, 'Status should be updated');
         System.assertEquals(Date.today().addDays(15), updated.VRNA__Next_X_Date__c, 'Next X date should match');
-        System.assertEquals(
-            Date.today().addDays(15),
-            updated.Policy_Follow_Up_Date__c,
-            'Follow-up date should match next X date'
-        );
-        System.assertEquals(
-            'Account Review Follow-Up',
-            updated.Policy_Follow_Up_Reason__c,
-            'Follow-up reason should be set'
-        );
+        System.assertEquals(true, updated.Has_Winback_Prospect__c, 'Winback flag should be set');
     }
 
     @isTest
@@ -313,5 +310,85 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             updated.Policy_Follow_Up_Notes__c.contains('Previous note entry'),
             'Notes should contain existing note'
         );
+    }
+
+    @isTest
+    static void testUpdateXDateWithoutWinback() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        String nextXDate = String.valueOf(Date.today().addDays(30));
+
+        Test.startTest();
+        RI_PolicyPipelineBulkActionService.updateXDate(policy.Id, nextXDate, false);
+        Test.stopTest();
+
+        VRNA__Policy__c updated = [
+            SELECT Id, VRNA__Next_X_Date__c, Has_Winback_Prospect__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+
+        System.assertEquals(Date.today().addDays(30), updated.VRNA__Next_X_Date__c, 'Next X date should be updated');
+        System.assertEquals(false, updated.Has_Winback_Prospect__c, 'Winback flag should not be set');
+    }
+
+    @isTest
+    static void testUpdateXDateWithWinback() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        String nextXDate = String.valueOf(Date.today().addDays(45));
+
+        Test.startTest();
+        RI_PolicyPipelineBulkActionService.updateXDate(policy.Id, nextXDate, true);
+        Test.stopTest();
+
+        VRNA__Policy__c updated = [
+            SELECT Id, VRNA__Next_X_Date__c, Has_Winback_Prospect__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+
+        System.assertEquals(Date.today().addDays(45), updated.VRNA__Next_X_Date__c, 'Next X date should be updated');
+        System.assertEquals(true, updated.Has_Winback_Prospect__c, 'Winback flag should be set');
+
+        // Verify winback policy was created
+        List<VRNA__Policy__c> winbackPolicies = [
+            SELECT Id, Policy_Identifier_Tag__c, VRNA__Status__c, VRNA__Next_X_Date__c
+            FROM VRNA__Policy__c
+            WHERE Policy_Identifier_Tag__c = 'Winback'
+        ];
+
+        System.assertEquals(1, winbackPolicies.size(), 'Should create one winback policy');
+        System.assertEquals('Pre-Qualification', winbackPolicies[0].VRNA__Status__c, 'Winback policy status should be Pre-Qualification');
+        System.assertEquals(Date.today().addDays(45), winbackPolicies[0].VRNA__Next_X_Date__c, 'Winback policy next X date should match');
+    }
+
+    @isTest
+    static void testUpdateXDateWithNullWinback() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        String nextXDate = String.valueOf(Date.today().addDays(10));
+
+        Test.startTest();
+        RI_PolicyPipelineBulkActionService.updateXDate(policy.Id, nextXDate, null);
+        Test.stopTest();
+
+        VRNA__Policy__c updated = [
+            SELECT Id, VRNA__Next_X_Date__c, Has_Winback_Prospect__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+
+        System.assertEquals(Date.today().addDays(10), updated.VRNA__Next_X_Date__c, 'Next X date should be updated');
+        System.assertEquals(false, updated.Has_Winback_Prospect__c, 'Winback flag should not be set when null');
+    }
+
+    @isTest
+    static void testUpdateXDateInvalidPolicyId() {
+        Test.startTest();
+        try {
+            RI_PolicyPipelineBulkActionService.updateXDate('invalidId', String.valueOf(Date.today()), false);
+            System.assert(false, 'Should have thrown an exception');
+        } catch (AuraHandledException e) {
+            System.assertNotEquals(null, e.getMessage(), 'Should throw AuraHandledException for invalid policy ID');
+        }
+        Test.stopTest();
     }
 }

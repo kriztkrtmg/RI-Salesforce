@@ -130,7 +130,14 @@
                                     <div class="table-data-row" key={policy.Id}>
                                         <div class="data-cell checkbox-cell" style={policyNameColumnStyle}>
                                             <div class="policy-account-info">
-                                                <a href={policy.policyLink} class="policy-link" target="_blank">{policy.displayPolicyName}</a>
+                                                <div class="policy-name-row">
+                                                    <a href={policy.policyLink} class="policy-link" target="_blank">{policy.displayPolicyName}</a>
+                                                    <template if:true={policy.hasIdentifierTag}>
+                                                        <div class="identifier-tag-badge" data-tag={policy.displayIdentifierTag}>
+                                                            <span class="identifier-tag-label" data-tag={policy.displayIdentifierTag}>{policy.displayIdentifierTag}</span>
+                                                        </div>
+                                                    </template>
+                                                </div>
                                                 <a href={policy.accountLink} class="account-link" target="_blank">{policy.displayAccountName}</a>
                                             </div>
                                         </div>
