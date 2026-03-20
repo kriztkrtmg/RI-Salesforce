@@ -211,6 +211,10 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
     }
+
+    handleCancelMarkAsLost() {
+        this.template.querySelector('[data-id="markAsLostModal"]').handleClose();
+    }
     handleRenewalPrepCompleted() {
         this.handleCloseRenewalPrepModal();
     }
@@ -243,13 +247,12 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
         logInteraction({ actionName: 'Quote Via Quote Rush', description: 'Quote Via Quote Rush button clicked.', policyId: this.recordId });
     }
 
-    get selectedPolicies() {
-        const policiesData = {
-                Id: this.recordId,
-                Name: this.name,
-                VRNA__Expiration_Date__c: this.expirationDate
-            };
-        return [policiesData];
+    get selectedPolicy() {
+        return {
+            Id: this.recordId,
+            Name: this.name,
+            VRNA__Expiration_Date__c: this.expirationDate,
+        };
     }
 
 

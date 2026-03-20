@@ -8,6 +8,7 @@ import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Departmen
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import { tagColors, statusColors } from 'c/ri_PolicyPipelineUtils';
 import AGENCY_BUSINESS_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Business_Type__c';
+import POLICY_IDENTIFIER_TAG_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Identifier_Tag__c';
 import LEAD_SOURCE_FIELD from '@salesforce/schema/Account.VRNA__Referral_Source__c';
 import PARTNER_NAME_FIELD from '@salesforce/schema/Partner__c.Name';
 
@@ -33,6 +34,8 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @track expirationDateToError = '';
     @track addedDateFromError = '';
     @track addedDateToError = '';
+    @track followUpDateFromError = '';
+    @track followUpDateToError = '';
     
     // Validation errors for premium min/max
     @track premiumMinError = '';
@@ -55,6 +58,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     
     @track selectedBranchPills = [];
     @track selectedDepartmentPills = [];
+    @track policyIdentifierTagOptions = [];
+    allPolicyIdentifierTagOptions = [];
+    @track selectedPolicyIdentifierTagPills = [];
     
     @track isMoreFiltersOpen = false;
     
@@ -151,6 +157,17 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             this.allAgencyBusinessTypeOptions = this.agencyBusinessTypeOptions = filtered;
         } else if (error) {
             console.error('Error getting picklist values for VRNA__Agency_Business_Type__c:', error);
+        }
+    }
+
+    @wire(getPicklistValues, { recordTypeId: Ri_PolicyPipelineQuickFilters.MASTER_RECORD_TYPE_ID, fieldApiName: POLICY_IDENTIFIER_TAG_FIELD })
+    wiredPolicyIdentifierTagPicklistValues({ error, data }) {
+        if (data) {
+            this.allPolicyIdentifierTagOptions = this.policyIdentifierTagOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for Policy_Identifier_Tag__c:', error);
         }
     }
 
@@ -333,9 +350,29 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         return this.localFilters.houseFilter === false ? 'house-segment-button house-segment-active' : 'house-segment-button';
     }
 
+    get availablePolicyIdentifierTagOptions() {
+        const selectedValues = this.localFilters.policyIdentifierTagFilter || [];
+        const selectedStringValues = selectedValues.map(val =>
+            typeof val === 'object' && val !== null && val.value !== undefined ? val.value : val
+        );
+        return this.policyIdentifierTagOptions.filter(option => !selectedStringValues.includes(option.value));
+    }
+
     get isApplyButtonDisabled() {
         // Compare current state with initial state
         return JSON.stringify(this.localFilters) === JSON.stringify(this._initialFilterState);
+    }
+
+    get isDueTodayChecked() {
+        return this.localFilters.dueTodayFilter === true;
+    }
+
+    get isOverdueChecked() {
+        return this.localFilters.overdueFilter === true;
+    }
+
+    get isFutureDueChecked() {
+        return this.localFilters.futureDueFilter === true;
     }
 
     resetLocalFilters() {
@@ -354,21 +391,28 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             return filterArray;
         };
         
+        const dueBucketFilters = filters.dueBucketFilter || [];
         this.localFilters = {
             tagFilter: [...(filters.tagFilter || [])],
             statusFilter: normalizeFilterArray(filters.statusFilter),
+            dueTodayFilter: dueBucketFilters.includes('Due Today'),
+            overdueFilter: dueBucketFilters.includes('Overdue'),
+            futureDueFilter: dueBucketFilters.includes('Future Due'),
             addedDateFromFilter: filters.addedDateFromFilter || '',
             addedDateToFilter: filters.addedDateToFilter || '',
             expirationDateFromFilter: filters.expirationDateFromFilter || '',
             expirationDateToFilter: filters.expirationDateToFilter || '',
             effectiveDateFromFilter: filters.effectiveDateFromFilter || '',
             effectiveDateToFilter: filters.effectiveDateToFilter || '',
+            followUpDateFromFilter: filters.followUpDateFromFilter || '',
+            followUpDateToFilter: filters.followUpDateToFilter || '',
             initialPremiumMinimumFilter: filters.initialPremiumMinimumFilter || '',
             initialPremiumMaximumFilter: filters.initialPremiumMaximumFilter || '',
             primaryProducerFilter: filters.primaryProducerFilter || [],
             accountManagerFilter: filters.accountManagerFilter || [],
             csrFilter: filters.csrFilter || [],
             houseFilter: filters.houseFilter !== undefined && filters.houseFilter !== null ? filters.houseFilter : null,
+            policyIdentifierTagFilter: normalizeFilterArray(filters.policyIdentifierTagFilter),
             branchFilter: normalizeFilterArray(filters.branchFilter),
             departmentFilter: normalizeFilterArray(filters.departmentFilter),
             lobFilter: normalizeFilterArray(filters.lobFilter),
@@ -410,9 +454,10 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             );
         }
 
-        // Initialize branch, department pills
+        // Initialize branch, department, policy identifier tag pills
         this.updateBranchPills();
         this.updateDepartmentPills();
+        this.updatePolicyIdentifierTagPills();
     }
 
     // Update value attributes on date inputs based on localFilters
@@ -423,7 +468,9 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             'expirationDateFromFilter': this.localFilters.expirationDateFromFilter,
             'expirationDateToFilter': this.localFilters.expirationDateToFilter,
             'addedDateFromFilter': this.localFilters.addedDateFromFilter,
-            'addedDateToFilter': this.localFilters.addedDateToFilter
+            'addedDateToFilter': this.localFilters.addedDateToFilter,
+            'followUpDateFromFilter': this.localFilters.followUpDateFromFilter,
+            'followUpDateToFilter': this.localFilters.followUpDateToFilter
         };
 
         Object.keys(dateInputs).forEach(name => {
@@ -459,6 +506,15 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             // Extract string value if it's an object
             const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
             const option = this.allDepartmentOptions.find(opt => opt.value === value);
+            return { label: option ? option.label : value, name: value };
+        });
+    }
+
+    updatePolicyIdentifierTagPills() {
+        const tagFilter = this.localFilters.policyIdentifierTagFilter || [];
+        this.selectedPolicyIdentifierTagPills = tagFilter.map(item => {
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            const option = this.allPolicyIdentifierTagOptions.find(opt => opt.value === value);
             return { label: option ? option.label : value, name: value };
         });
     }
@@ -801,6 +857,70 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         }
     }
 
+    handleFollowUpDateFromChange(event) {
+        const value = event.target.value;
+        this.localFilters.followUpDateFromFilter = value;
+
+        if (value && this.localFilters.followUpDateToFilter) {
+            if (value > this.localFilters.followUpDateToFilter) {
+                this.followUpDateFromError = 'From date cannot be greater than To date';
+                event.target.setCustomValidity(this.followUpDateFromError);
+            } else {
+                this.followUpDateFromError = '';
+                this.followUpDateToError = '';
+                event.target.setCustomValidity('');
+                const toDateInput = this.template.querySelector('[data-id="followUpDateToFilter"]');
+                if (toDateInput) {
+                    toDateInput.setCustomValidity('');
+                    toDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.followUpDateFromError = '';
+            event.target.setCustomValidity('');
+        }
+
+        event.target.reportValidity();
+
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
+    }
+
+    handleFollowUpDateToChange(event) {
+        const value = event.target.value;
+        this.localFilters.followUpDateToFilter = value;
+
+        if (value && this.localFilters.followUpDateFromFilter) {
+            if (value < this.localFilters.followUpDateFromFilter) {
+                this.followUpDateToError = 'To date cannot be less than From date';
+                event.target.setCustomValidity(this.followUpDateToError);
+            } else {
+                this.followUpDateFromError = '';
+                this.followUpDateToError = '';
+                event.target.setCustomValidity('');
+                const fromDateInput = this.template.querySelector('[data-id="followUpDateFromFilter"]');
+                if (fromDateInput) {
+                    fromDateInput.setCustomValidity('');
+                    fromDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.followUpDateToError = '';
+            event.target.setCustomValidity('');
+        }
+
+        event.target.reportValidity();
+
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
+    }
+
     // Premium Handlers
     validatePremiumMin(value, targetElement) {
         // Clear error first
@@ -1134,6 +1254,18 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         }
     }
 
+    handleDueTodayChange(event) {
+        this.localFilters.dueTodayFilter = event.target.checked;
+    }
+
+    handleOverdueChange(event) {
+        this.localFilters.overdueFilter = event.target.checked;
+    }
+
+    handleFutureDueChange(event) {
+        this.localFilters.futureDueFilter = event.target.checked;
+    }
+
     handleHouseChange(event) {
         const value = event.currentTarget.dataset.value;
         if (value === 'all') {
@@ -1145,12 +1277,39 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         }
     }
 
+    handlePolicyIdentifierTagChange(event) {
+        const selectedValue = event.target.value;
+        if (selectedValue) {
+            let tagFilter = [...(this.localFilters.policyIdentifierTagFilter || [])];
+            const exists = tagFilter.some(item => {
+                const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+                return value === selectedValue;
+            });
+            if (!exists) {
+                tagFilter.push(selectedValue);
+                this.localFilters.policyIdentifierTagFilter = tagFilter;
+                this.updatePolicyIdentifierTagPills();
+            }
+            event.target.value = '';
+        }
+    }
+
+    handleRemovePolicyIdentifierTag(event) {
+        const removedValue = event.detail.item.name;
+        this.localFilters.policyIdentifierTagFilter = (this.localFilters.policyIdentifierTagFilter || []).filter(item => {
+            const value = typeof item === 'object' && item !== null && item.value !== undefined ? item.value : item;
+            return value !== removedValue;
+        });
+        this.updatePolicyIdentifierTagPills();
+    }
+
     // Apply and Reset Handlers
     handleApplyFilters() {
         // Validate date ranges and premium min/max before applying
         if (this.effectiveDateFromError || this.effectiveDateToError ||
             this.expirationDateFromError || this.expirationDateToError ||
             this.addedDateFromError || this.addedDateToError ||
+            this.followUpDateFromError || this.followUpDateToError ||
             this.premiumMinError || this.premiumMaxError) {
             // Show validation errors
             const effFromInput = this.template.querySelector('[data-id="effectiveDateFromFilter"]');
@@ -1159,15 +1318,19 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             const expToInput = this.template.querySelector('[data-id="expirationDateToFilter"]');
             const addFromInput = this.template.querySelector('[data-id="addedDateFromFilter"]');
             const addToInput = this.template.querySelector('[data-id="addedDateToFilter"]');
+            const followUpFromInput = this.template.querySelector('[data-id="followUpDateFromFilter"]');
+            const followUpToInput = this.template.querySelector('[data-id="followUpDateToFilter"]');
             const premiumMinInput = this.template.querySelector('[data-id="initialPremiumMinimumFilter"]');
             const premiumMaxInput = this.template.querySelector('[data-id="initialPremiumMaximumFilter"]');
-            
+
             if (effFromInput) effFromInput.reportValidity();
             if (effToInput) effToInput.reportValidity();
             if (expFromInput) expFromInput.reportValidity();
             if (expToInput) expToInput.reportValidity();
             if (addFromInput) addFromInput.reportValidity();
             if (addToInput) addToInput.reportValidity();
+            if (followUpFromInput) followUpFromInput.reportValidity();
+            if (followUpToInput) followUpToInput.reportValidity();
             if (premiumMinInput) premiumMinInput.reportValidity();
             if (premiumMaxInput) premiumMaxInput.reportValidity();
             return; // Don't apply filters if there's a validation error
@@ -1222,6 +1385,12 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             });
         }
 
+        // Build due bucket filter array from individual checkboxes
+        const dueBucketFilter = [];
+        if (this.localFilters.dueTodayFilter === true) dueBucketFilter.push('Due Today');
+        if (this.localFilters.overdueFilter === true) dueBucketFilter.push('Overdue');
+        if (this.localFilters.futureDueFilter === true) dueBucketFilter.push('Future Due');
+
         // Dispatch quickfilterchange for tag/status filters
         this.dispatchEvent(new CustomEvent('quickfilterchange', {
             detail: {
@@ -1231,7 +1400,8 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         }));
 
         // Dispatch filterchange for all other filters
-        const { tagFilter, statusFilter, ...otherFilters } = this.localFilters;
+        const { tagFilter, statusFilter, dueTodayFilter, overdueFilter, futureDueFilter, ...otherFilters } = this.localFilters;
+        otherFilters.dueBucketFilter = dueBucketFilter;
         
         this.dispatchEvent(new CustomEvent('filterchange', {
             detail: otherFilters
@@ -1244,18 +1414,24 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.localFilters = {
             tagFilter: [],
             statusFilter: [],
+            dueTodayFilter: false,
+            overdueFilter: false,
+            futureDueFilter: false,
             addedDateFromFilter: '',
             addedDateToFilter: '',
             expirationDateFromFilter: '',
             expirationDateToFilter: '',
             effectiveDateFromFilter: '',
             effectiveDateToFilter: '',
+            followUpDateFromFilter: '',
+            followUpDateToFilter: '',
             initialPremiumMinimumFilter: '',
             initialPremiumMaximumFilter: '',
             primaryProducerFilter: [],
             accountManagerFilter: [],
             csrFilter: [],
             houseFilter: null,
+            policyIdentifierTagFilter: [],
             branchFilter: [],
             departmentFilter: [],
             lobFilter: [],
@@ -1263,7 +1439,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             leadSourceFilter: [],
             referralPartnerFilter: []
         };
-        
+
         // Clear validation errors
         this.effectiveDateFromError = '';
         this.effectiveDateToError = '';
@@ -1271,9 +1447,11 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.expirationDateToError = '';
         this.addedDateFromError = '';
         this.addedDateToError = '';
+        this.followUpDateFromError = '';
+        this.followUpDateToError = '';
         this.premiumMinError = '';
         this.premiumMaxError = '';
-        
+
         // Clear custom validity on date inputs and remove value attribute
         const effFromInput = this.template.querySelector('[data-id="effectiveDateFromFilter"]');
         const effToInput = this.template.querySelector('[data-id="effectiveDateToFilter"]');
@@ -1281,9 +1459,11 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         const expToInput = this.template.querySelector('[data-id="expirationDateToFilter"]');
         const addFromInput = this.template.querySelector('[data-id="addedDateFromFilter"]');
         const addToInput = this.template.querySelector('[data-id="addedDateToFilter"]');
+        const followUpFromInput = this.template.querySelector('[data-id="followUpDateFromFilter"]');
+        const followUpToInput = this.template.querySelector('[data-id="followUpDateToFilter"]');
         const premiumMinInput = this.template.querySelector('[data-id="initialPremiumMinimumFilter"]');
         const premiumMaxInput = this.template.querySelector('[data-id="initialPremiumMaximumFilter"]');
-        
+
         if (effFromInput) {
             effFromInput.setCustomValidity('');
             effFromInput.reportValidity();
@@ -1314,6 +1494,16 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             addToInput.reportValidity();
             addToInput.removeAttribute('value');
         }
+        if (followUpFromInput) {
+            followUpFromInput.setCustomValidity('');
+            followUpFromInput.reportValidity();
+            followUpFromInput.removeAttribute('value');
+        }
+        if (followUpToInput) {
+            followUpToInput.setCustomValidity('');
+            followUpToInput.reportValidity();
+            followUpToInput.removeAttribute('value');
+        }
         if (premiumMinInput) {
             premiumMinInput.setCustomValidity('');
             premiumMinInput.reportValidity();
@@ -1332,6 +1522,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.selectedCSRs = [];
         this.selectedBranchPills = [];
         this.selectedDepartmentPills = [];
+        this.selectedPolicyIdentifierTagPills = [];
         this.selectedReferralPartners = [];
 
         // Notify parent that filters were reset (distinct from a regular filter change)

@@ -70,7 +70,12 @@
                                             </div>
                                         </div>
                                         <template lwc:if={showFollowUpContent}>
-                                            <c-ri-_-follow-up-action-wrapper record-id={policyId} hide-card="true"></c-ri-_-follow-up-action-wrapper>
+                                            <c-ri-_-follow-up-action-wrapper
+                                                record-id={effectiveFollowUpPolicyId}
+                                                hide-card="true"
+                                                pipeline-type={pipelineContext}
+                                                onfollowupupdated={handleFollowUpUpdated}>
+                                            </c-ri-_-follow-up-action-wrapper>
                                         </template>
                                     </div>
                                 </template>

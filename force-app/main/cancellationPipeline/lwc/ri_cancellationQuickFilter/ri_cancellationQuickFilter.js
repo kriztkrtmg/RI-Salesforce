@@ -54,6 +54,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     @track cancellationDateToError = '';
     @track noticeReceivedDateFromError = '';
     @track noticeReceivedDateToError = '';
+    @track followUpDateFromError = '';
+    @track followUpDateToError = '';
     
     // Pending record IDs for wire service
     @track pendingRecordId = null;
@@ -326,6 +328,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
                 house: house,
                 cancellationDateFromFilter: cancellationDateFromFilter,
                 cancellationDateToFilter: cancellationDateToFilter,
+                followUpDateFromFilter: this._filters.followUpDateFromFilter || '',
+                followUpDateToFilter: this._filters.followUpDateToFilter || '',
                 noticeReceivedDateFromFilter: noticeReceivedDateFromFilter,
                 noticeReceivedDateToFilter: noticeReceivedDateToFilter,
                 billingCompanyFilter: this._filters.billingCompanyFilter || [],
@@ -334,7 +338,10 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
                 lobFilter: lobFilter,
                 primaryProducerFilter: this._filters.primaryProducerFilter || [],
                 accountManagerFilter: this._filters.accountManagerFilter || [],
-                csrFilter: this._filters.csrFilter || []
+                csrFilter: this._filters.csrFilter || [],
+                dueTodayFilter: false,
+                overdueFilter: false,
+                futureDueFilter: false
             };
             
             // Initialize selected arrays
@@ -389,6 +396,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
                 house: 'All',
                 cancellationDateFromFilter: '',
                 cancellationDateToFilter: '',
+                followUpDateFromFilter: '',
+                followUpDateToFilter: '',
                 noticeReceivedDateFromFilter: '',
                 noticeReceivedDateToFilter: '',
                 billingCompanyFilter: [],
@@ -397,7 +406,10 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
                 lobFilter: [],
                 primaryProducerFilter: [],
                 accountManagerFilter: [],
-                csrFilter: []
+                csrFilter: [],
+                dueTodayFilter: false,
+                overdueFilter: false,
+                futureDueFilter: false
             };
         }
     }
@@ -447,6 +459,19 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
 
     get moreFiltersToggleIcon() {
         return this.moreFiltersExpanded ? 'utility:chevrondown' : 'utility:chevronright';
+    }
+
+    // Due Bucket getters
+    get isDueTodayChecked() {
+        return this.localFilters.dueTodayFilter === true;
+    }
+
+    get isOverdueChecked() {
+        return this.localFilters.overdueFilter === true;
+    }
+
+    get isFutureDueChecked() {
+        return this.localFilters.futureDueFilter === true;
     }
 
     // Status checkbox getters
@@ -949,6 +974,66 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         }
     }
 
+    handleFollowUpDateFromChange(event) {
+        const value = event.target.value;
+        this.localFilters.followUpDateFromFilter = value;
+
+        if (value && this.localFilters.followUpDateToFilter) {
+            if (value > this.localFilters.followUpDateToFilter) {
+                this.followUpDateFromError = 'From date cannot be greater than To date';
+                event.target.setCustomValidity(this.followUpDateFromError);
+            } else {
+                this.followUpDateFromError = '';
+                this.followUpDateToError = '';
+                event.target.setCustomValidity('');
+                const toDateInput = this.template.querySelector('[data-id="followUpDateToFilter"]');
+                if (toDateInput) {
+                    toDateInput.setCustomValidity('');
+                    toDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.followUpDateFromError = '';
+            event.target.setCustomValidity('');
+        }
+        event.target.reportValidity();
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
+    }
+
+    handleFollowUpDateToChange(event) {
+        const value = event.target.value;
+        this.localFilters.followUpDateToFilter = value;
+
+        if (value && this.localFilters.followUpDateFromFilter) {
+            if (value < this.localFilters.followUpDateFromFilter) {
+                this.followUpDateToError = 'To date cannot be less than From date';
+                event.target.setCustomValidity(this.followUpDateToError);
+            } else {
+                this.followUpDateFromError = '';
+                this.followUpDateToError = '';
+                event.target.setCustomValidity('');
+                const fromDateInput = this.template.querySelector('[data-id="followUpDateFromFilter"]');
+                if (fromDateInput) {
+                    fromDateInput.setCustomValidity('');
+                    fromDateInput.reportValidity();
+                }
+            }
+        } else {
+            this.followUpDateToError = '';
+            event.target.setCustomValidity('');
+        }
+        event.target.reportValidity();
+        if (value) {
+            event.target.setAttribute('value', value);
+        } else {
+            event.target.removeAttribute('value');
+        }
+    }
+
     handleBillingCompanyChange(event) {
         const recordId = event.detail.recordId;
         this.pendingRecordId = recordId;
@@ -1115,18 +1200,35 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
         this.localFilters.customerTierFilter = this.localFilters.customerTierFilter.filter(c => c !== value);
     }
 
+    handleDueTodayChange(event) {
+        this.localFilters = { ...this.localFilters, dueTodayFilter: event.target.checked };
+    }
+
+    handleOverdueChange(event) {
+        this.localFilters = { ...this.localFilters, overdueFilter: event.target.checked };
+    }
+
+    handleFutureDueChange(event) {
+        this.localFilters = { ...this.localFilters, futureDueFilter: event.target.checked };
+    }
+
     handleApplyFilters() {
         // Validate date ranges before applying
         if (this.cancellationDateFromError || this.cancellationDateToError ||
-            this.noticeReceivedDateFromError || this.noticeReceivedDateToError) {
+            this.noticeReceivedDateFromError || this.noticeReceivedDateToError ||
+            this.followUpDateFromError || this.followUpDateToError) {
             const fromInput = this.template.querySelector('[data-id="cancellationDateFromFilter"]');
             const toInput = this.template.querySelector('[data-id="cancellationDateToFilter"]');
             const noticeFromInput = this.template.querySelector('[data-id="noticeReceivedDateFromFilter"]');
             const noticeToInput = this.template.querySelector('[data-id="noticeReceivedDateToFilter"]');
+            const followUpFromInput = this.template.querySelector('[data-id="followUpDateFromFilter"]');
+            const followUpToInput = this.template.querySelector('[data-id="followUpDateToFilter"]');
             if (fromInput) fromInput.reportValidity();
             if (toInput) toInput.reportValidity();
             if (noticeFromInput) noticeFromInput.reportValidity();
             if (noticeToInput) noticeToInput.reportValidity();
+            if (followUpFromInput) followUpFromInput.reportValidity();
+            if (followUpToInput) followUpToInput.reportValidity();
             return;
         }
         
@@ -1233,6 +1335,12 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             ? this.selectedCSRs.map(csr => ({ id: csr.name, name: csr.label }))
             : (this.localFilters.csrFilter || []);
         
+        // Build due bucket filter array
+        const dueBucketFilter = [];
+        if (this.localFilters.dueTodayFilter) dueBucketFilter.push('today');
+        if (this.localFilters.overdueFilter) dueBucketFilter.push('overdue');
+        if (this.localFilters.futureDueFilter) dueBucketFilter.push('future');
+
         // Build the filter object
         const filters = {
             quickFilters: quickFilters,
@@ -1242,12 +1350,15 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             houseFilter: this.localFilters.house === 'Yes' ? true : (this.localFilters.house === 'No' ? false : null),
             cancellationDateFromFilter: this.localFilters.cancellationDateFromFilter || '',
             cancellationDateToFilter: this.localFilters.cancellationDateToFilter || '',
+            followUpDateFromFilter: this.localFilters.followUpDateFromFilter || '',
+            followUpDateToFilter: this.localFilters.followUpDateToFilter || '',
             noticeReceivedDateFromFilter: this.localFilters.noticeReceivedDateFromFilter || '',
             noticeReceivedDateToFilter: this.localFilters.noticeReceivedDateToFilter || '',
             lobFilter: lobFilter,
             branchFilter: branchFilter,
             departmentFilter: departmentFilter,
-            csrFilter: csrFilter
+            csrFilter: csrFilter,
+            dueBucketFilter: dueBucketFilter
         };
         
         // Dispatch the filterchange event
@@ -1271,6 +1382,8 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             house: 'All',
             cancellationDateFromFilter: '',
             cancellationDateToFilter: '',
+            followUpDateFromFilter: '',
+            followUpDateToFilter: '',
             noticeReceivedDateFromFilter: '',
             noticeReceivedDateToFilter: '',
             billingCompanyFilter: [],
@@ -1279,21 +1392,28 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             lobFilter: [],
             primaryProducerFilter: [],
             accountManagerFilter: [],
-            csrFilter: []
+            csrFilter: [],
+            dueTodayFilter: false,
+            overdueFilter: false,
+            futureDueFilter: false
         };
-        
+
         // Clear validation errors
         this.cancellationDateFromError = '';
         this.cancellationDateToError = '';
+        this.followUpDateFromError = '';
+        this.followUpDateToError = '';
         this.noticeReceivedDateFromError = '';
         this.noticeReceivedDateToError = '';
-        
+
         // Clear custom validity on date inputs and remove value attribute
         const fromInput = this.template.querySelector('[data-id="cancellationDateFromFilter"]');
         const toInput = this.template.querySelector('[data-id="cancellationDateToFilter"]');
+        const followUpFromInput = this.template.querySelector('[data-id="followUpDateFromFilter"]');
+        const followUpToInput = this.template.querySelector('[data-id="followUpDateToFilter"]');
         const noticeFromInput = this.template.querySelector('[data-id="noticeReceivedDateFromFilter"]');
         const noticeToInput = this.template.querySelector('[data-id="noticeReceivedDateToFilter"]');
-        
+
         if (fromInput) {
             fromInput.setCustomValidity('');
             fromInput.reportValidity();
@@ -1303,6 +1423,16 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
             toInput.setCustomValidity('');
             toInput.reportValidity();
             toInput.removeAttribute('value');
+        }
+        if (followUpFromInput) {
+            followUpFromInput.setCustomValidity('');
+            followUpFromInput.reportValidity();
+            followUpFromInput.removeAttribute('value');
+        }
+        if (followUpToInput) {
+            followUpToInput.setCustomValidity('');
+            followUpToInput.reportValidity();
+            followUpToInput.removeAttribute('value');
         }
         if (noticeFromInput) {
             noticeFromInput.setCustomValidity('');

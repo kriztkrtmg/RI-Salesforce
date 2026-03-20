@@ -63,6 +63,21 @@ public without sharing class RI_PolicyPipelineExtractor {
     }
 
     /**
+     * @description Updates the Next X-Date for a policy and optionally creates a Winback prospect
+     * @param policyId The ID of the policy to update
+     * @param nextXDate The next X-Date value to set
+     * @param winback Whether to flag as winback and create a winback prospect policy
+     */
+    @AuraEnabled
+    public static void updateXDate(String policyId, String nextXDate, Boolean winback) {
+        try {
+            RI_PolicyPipelineBulkActionService.updateXDate(policyId, nextXDate, winback);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error updating X-Date: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Updates the follow up for the given policies
      * @param requestDto RI_UpdateFollowUpDto DTO containing all update follow up details
      */

@@ -582,6 +582,10 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         this.drawerPolicyId = '';
     }
 
+    handleFollowUpUpdated() {
+        this.dispatchEvent(new CustomEvent('followupupdated'));
+    }
+
     handleRenew(event) {
         const policyId = event.currentTarget.dataset.id;
         
