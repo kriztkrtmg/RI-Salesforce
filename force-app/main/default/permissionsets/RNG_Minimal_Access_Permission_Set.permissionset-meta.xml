@@ -14810,11 +14810,11 @@
     </tabSettings>
     <tabSettings>
         <tab>Quick_Submission</tab>
-        <visibility>Visible</visibility>
+        <visibility>Hidden</visibility>
     </tabSettings>
     <tabSettings>
         <tab>QuickCreate</tab>
-        <visibility>Visible</visibility>
+        <visibility>Hidden</visibility>
     </tabSettings>
     <tabSettings>
         <tab>Request__c</tab>
