@@ -421,6 +421,7 @@ public with sharing class RI_QuickCreateController {
             VRNA__Policy__c policy = new VRNA__Policy__c();
             policy.VRNA__Account__c = accountId;
             policy.VRNA__Policy_Type__c = policyType;
+            policy.VRNA__Department__c = (isCommercial == true) ? 'Commercial' : 'Personal';
             policy.VRNA__Status__c = 'Pre-Qualification';
             policy.VRNA__Target_Premium__c = targetPremium;
             policy.RecordTypeId = recordTypeId;
@@ -492,6 +493,7 @@ public with sharing class RI_QuickCreateController {
             VRNA__Policy__c policy = new VRNA__Policy__c();
             policy.VRNA__Account__c = accountId;
             policy.VRNA__Policy_Type__c = policyType;
+            policy.VRNA__Department__c = (isCommercial == true) ? 'Commercial' : 'Personal';
             policy.VRNA__Status__c = 'Proposal';
             policy.RecordTypeId = recordTypeId;
             // policy.Creation_Source__c = 'Quick_Create';
@@ -611,7 +613,8 @@ public with sharing class RI_QuickCreateController {
                     result.put('accountManagerId', String.valueOf(accountManagerId));
                 }
             }
-        } catch (Exception e) { //NOPMD - EmptyCatchBlock: intentionally swallowed; return empty map on failure
+        } catch (Exception e) {
+            //NOPMD - EmptyCatchBlock: intentionally swallowed; return empty map on failure
             // Fields remain unpopulated — non-critical prefill data
         }
         return result;

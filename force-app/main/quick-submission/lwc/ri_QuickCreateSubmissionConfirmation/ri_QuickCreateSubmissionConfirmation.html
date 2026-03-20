@@ -6,6 +6,13 @@
   @last modified by  : Renegade Engineering
 -->
 <template>
+    <!-- Loading overlay when Confirm Submission is in progress -->
+    <template lwc:if={isSubmitting}>
+        <div class="loading-overlay" role="status" aria-live="polite" aria-label="Submitting">
+            <lightning-spinner alternative-text="Submitting..." size="medium"></lightning-spinner>
+        </div>
+    </template>
+
     <!-- Loading -->
     <template lwc:if={isLoadingDocs}>
         <div class="slds-align_absolute-center" style="height: 40vh;">
@@ -106,7 +113,7 @@
                         </div>
                         <div class="summary-field">
                             <span class="field-label">Underwriting Contact</span>
-                            <span class="field-value field-value-link">{uwContact}</span>
+                            <span class="field-value">{uwContact}</span>
                         </div>
                         <div class="summary-field">
                             <span class="field-label">Post-Bind Inspection Required?</span>

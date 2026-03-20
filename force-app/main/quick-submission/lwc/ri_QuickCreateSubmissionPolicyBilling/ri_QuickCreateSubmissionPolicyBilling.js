@@ -48,7 +48,6 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     @track filteredAgencyCodeOptions = [];
     @track agencyCodeSearchKey = '';
     @track showAgencyCodeDropdown = false;
-    @track selectedAgencyCode = null;
 
     // UW Contact lookup
     @track uwContactOptions = [];
@@ -165,7 +164,7 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
     initializeFormData() {
         this.department = this.policy.VRNA__Department__c;
-        this.riskState = this.policy.VRNA__Policy_Issuing_State_picklist__c;
+        this.riskState = this.policy.VRNA__Policy_Issuing_State_picklist__c || this.account?.ShippingStateCode;
         this.recordTypeId = this.policy.RecordTypeId;
 
         this.policyFormData = {
@@ -202,9 +201,7 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             };
         }
 
-        if (this.billingFormData.agencyCode) {
-            this.selectedAgencyCode = { code: this.billingFormData.agencyCode, id: '_initial' };
-        }
+        this.agencyCodeSearchKey = this.billingFormData.agencyCode || '';
 
         if (this.billingFormData.uwContactId) {
             this.selectedUWContact = {
@@ -377,15 +374,8 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
                 }));
                 this.filteredAgencyCodeOptions = [...this.agencyCodeOptions];
 
-                if (this.billingFormData.agencyCode && this.selectedAgencyCode?.id === '_initial') {
-                    const match = this.agencyCodeOptions.find(o => o.code === this.billingFormData.agencyCode);
-                    if (match) {
-                        this.selectedAgencyCode = match;
-                    }
-                }
-
-                if (this.agencyCodeOptions.length === 1 && !this.selectedAgencyCode) {
-                    this.selectedAgencyCode = this.agencyCodeOptions[0];
+                if (this.agencyCodeOptions.length === 1 && !this.agencyCodeSearchKey) {
+                    this.agencyCodeSearchKey = this.agencyCodeOptions[0].code;
                     this.billingFormData = { ...this.billingFormData, agencyCode: this.agencyCodeOptions[0].code };
                 }
             })
@@ -397,6 +387,7 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
     handleAgencyCodeSearch(event) {
         this.agencyCodeSearchKey = event.target.value;
+        this.billingFormData = { ...this.billingFormData, agencyCode: event.target.value };
         this.filterAgencyCodeOptions();
         this.showAgencyCodeDropdown = this.filteredAgencyCodeOptions.length > 0;
     }
@@ -433,15 +424,13 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         clearTimeout(this._agencyCodeBlurTimeout);
         const option = this.agencyCodeOptions.find(o => o.id === event.currentTarget.dataset.id);
         if (option) {
-            this.selectedAgencyCode = option;
+            this.agencyCodeSearchKey = option.code;
             this.billingFormData = { ...this.billingFormData, agencyCode: option.code };
-            this.agencyCodeSearchKey = '';
             this.showAgencyCodeDropdown = false;
         }
     }
 
     clearAgencyCodeSelection() {
-        this.selectedAgencyCode = null;
         this.agencyCodeSearchKey = '';
         this.showAgencyCodeDropdown = false;
         this.billingFormData = { ...this.billingFormData, agencyCode: '' };
@@ -550,8 +539,8 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         return this.billingFormData.billingType === 'Agency' && this.department === 'Commercial';
     }
 
-    get showAgencyCodeSearchInput() {
-        return !this.selectedAgencyCode;
+    get agencyCodeInputClass() {
+        return this.agencyCodeSearchKey ? 'lookup-input lookup-input-filled' : 'lookup-input';
     }
 
     get showUWContactSearchInput() {
@@ -572,10 +561,6 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
     get effectiveDateClass() {
         return this.policyFormData.effectiveDate ? 'prefilled' : '';
-    }
-
-    get premiumClass() {
-        return this.policyFormData.premium ? 'prefilled' : '';
     }
 
     get policyBoundDateClass() {
@@ -674,9 +659,10 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
                 Payment_Type__c: this.billingFormData.paymentMethod,
                 Pay_Mode__c: this.billingFormData.payMode,
                 Initial_Amount_Collected__c: this.billingFormData.initialAmountCollected,
+                VRNA__Policy_Issuing_State_picklist__c: this.riskState || null,
                 Billed_Via_Broker__c: this.billingFormData.billedViaBroker,
                 Post_Bind_Inspection_Required__c: this.billingFormData.postBindInspectionRequired ? 'Yes' : 'No',
-                VRNA__Agency_Code__c: this.selectedAgencyCode?.code || this.billingFormData.agencyCode || null,
+                VRNA__Agency_Code__c: this.billingFormData.agencyCode || null,
                 UW_Contact__c: this.selectedUWContact?.id || this.billingFormData.uwContactId || null
             };
 

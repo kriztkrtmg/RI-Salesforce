@@ -7,6 +7,13 @@
 -->
 <template>
     <div class="page-container">
+        <!-- Loading overlay when saving -->
+        <template if:true={isLoading}>
+            <div class="loading-overlay" role="status" aria-live="polite" aria-label="Saving">
+                <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
         <!-- Policy Information Card -->
         <div class="policy-card">
             <h2 class="section-header">Policy Information</h2>
@@ -72,25 +79,7 @@
                     </lightning-input>
                 </div>
 
-                <!-- Row 3: Premium Amount & Policy Bound Date -->
-                <div class="field-wrapper">
-                    <lightning-input
-                        data-id="premium"
-                        label="Premium Amount"
-                        name="premium"
-                        value={policyFormData.premium}
-                        onchange={handlePolicyFieldChange}
-                        type="number"
-                        formatter="currency"
-                        step="0.01"
-                        min="0.1"
-                        required
-                        message-when-value-missing="Premium Amount is required"
-                        placeholder="$ | Enter the premium amount..."
-                        class={premiumClass}>
-                    </lightning-input>
-                </div>
-                
+                <!-- Row 3: Policy Bound Date -->
                 <div class="field-wrapper">
                     <lightning-input
                         data-id="policyBoundDate"
@@ -188,21 +177,34 @@
                     </lightning-input>
                 </div>
 
-                <!-- Billed Via Broker Toggle -->
+                <!-- Billed Via Broker + Post-Bind Inspection side by side -->
                 <div class="field-wrapper-full">
-                    <div class="toggle-row">
-                        <lightning-input
-                            type="toggle"
-                            label="Billed Via Broker"
-                            name="billedViaBroker"
-                            checked={billingFormData.billedViaBroker}
-                            onchange={handleBilledViaBrokerChange}
-                            message-toggle-active=""
-                            message-toggle-inactive="">
-                        </lightning-input>
-                        <lightning-helptext
-                            content="Check this box if you're working with a broker/MGA">
-                        </lightning-helptext>
+                    <div class="toggles-row">
+                        <div class="toggle-row">
+                            <lightning-input
+                                type="toggle"
+                                label="Billed Via Broker"
+                                name="billedViaBroker"
+                                checked={billingFormData.billedViaBroker}
+                                onchange={handleBilledViaBrokerChange}
+                                message-toggle-active=""
+                                message-toggle-inactive="">
+                            </lightning-input>
+                            <lightning-helptext
+                                content="Check this box if you're working with a broker/MGA">
+                            </lightning-helptext>
+                        </div>
+                        <div class="toggle-row">
+                            <lightning-input
+                                type="toggle"
+                                label="Post-Bind Inspection Required?"
+                                name="postBindInspectionRequired"
+                                checked={billingFormData.postBindInspectionRequired}
+                                onchange={handlePostBindInspectionChange}
+                                message-toggle-active=""
+                                message-toggle-inactive="">
+                            </lightning-input>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -282,31 +284,17 @@
                         </label>
 
                         <div class="lookup-container">
-                            <template if:true={selectedAgencyCode}>
-                                <div class="lookup-selected">
-                                    <span class="lookup-selected-text">{selectedAgencyCode.code}</span>
-                                    <button type="button" class="lookup-clear-btn" onclick={clearAgencyCodeSelection} aria-label="Clear agency code">
-                                        <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
-                                    </button>
-                                </div>
-                            </template>
-
-                            <template if:true={showAgencyCodeSearchInput}>
-                                <div class="lookup-input-wrapper">
-                                    <lightning-icon icon-name="utility:search" size="xx-small" class="lookup-search-icon"></lightning-icon>
-                                    <input
-                                        type="text"
-                                        class="lookup-input"
-                                        placeholder="Search agency codes..."
-                                        value={agencyCodeSearchKey}
-                                        onfocus={handleAgencyCodeFocus}
-                                        onblur={handleAgencyCodeBlur}
-                                        oninput={handleAgencyCodeSearch}
-                                        data-id="agencyCodeSearch"
-                                        role="combobox"
-                                        aria-autocomplete="list" />
-                                </div>
-                            </template>
+                            <input
+                                type="text"
+                                class={agencyCodeInputClass}
+                                placeholder="Select or type your agency code..."
+                                value={agencyCodeSearchKey}
+                                onfocus={handleAgencyCodeFocus}
+                                onblur={handleAgencyCodeBlur}
+                                oninput={handleAgencyCodeSearch}
+                                data-id="agencyCodeSearch"
+                                role="combobox"
+                                aria-autocomplete="list" />
 
                             <template if:true={showAgencyCodeDropdown}>
                                 <div class="lookup-dropdown" role="listbox">
@@ -391,21 +379,6 @@
                 </template>
             </div>
 
-            <!-- Divider line -->
-            <div class="section-divider"></div>
-
-            <!-- Post-Bind Inspection Required Toggle -->
-            <div class="post-bind-toggle-row">
-                <lightning-input
-                    type="toggle"
-                    label="Post-Bind Inspection Required?"
-                    name="postBindInspectionRequired"
-                    checked={billingFormData.postBindInspectionRequired}
-                    onchange={handlePostBindInspectionChange}
-                    message-toggle-active=""
-                    message-toggle-inactive="">
-                </lightning-input>
-            </div>
         </div>
 
         <!-- Bottom Navigation -->

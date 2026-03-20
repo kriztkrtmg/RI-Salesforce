@@ -8,6 +8,20 @@
     position: relative;
 }
 
+/* Loading overlay when Save and Continue is in progress */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
 /* Card Styling */
 .policy-card,
 .billing-card {
@@ -114,6 +128,11 @@
     --slds-c-input-text-color: #191919;
 }
 
+/* Agency code input — filled state */
+.lookup-input-filled {
+    background: #F2FDFE;
+}
+
 /* ──────────────────────────────────────────────────── */
 /* Info Toast Banner (per Figma: 32px height, left      */
 /* blue border, light bg, right-side rounded corners)   */
@@ -186,20 +205,19 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
     margin-top: 16px;
 }
 
-/* Section Divider */
-.section-divider {
+/* Side-by-side toggles row — mirrors the 2-column form grid */
+.toggles-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
     width: 100%;
-    height: 1px;
-    background: #E6E9F0;
-    margin: 24px 0 16px 0;
 }
 
-/* Post-Bind Toggle Row */
-.post-bind-toggle-row {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding-left: 0;
+.toggles-row .toggle-row {
+    width: calc(50% - 10px);
+    min-width: 300px;
 }
 
 /* ──────────────────────────────────────────────────── */
