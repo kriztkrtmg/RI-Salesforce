@@ -345,7 +345,10 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             
             // No superseded policy exists at all - renewal is needed
             const needsRenewal = !hasSupersededId;
-            
+
+            const renewalPaymentConfirmed = policy?.VRNA__Superseded_By__r?.Renewal_Payment_Confirmed__c === true;
+            const showPaymentConfirmationPill = hasSupersededPolicy && !renewalPaymentConfirmed;
+
             return {
                 ...policy,
                 // Use the already transformed data from landing page
@@ -378,6 +381,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 hasSupersededPolicy: hasSupersededPolicy,
                 hasMissingAccess: hasMissingAccess,
                 needsRenewal: needsRenewal,
+                showPaymentConfirmationPill,
                 // Links
                 policyLink: policyLink,
                 accountLink: accountLink || policy.accountLink || '',

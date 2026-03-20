@@ -63,19 +63,8 @@ export default class Ri_UpdatePaymentConfirmation extends LightningElement {
         }
     }
 
-    handleYesNoChange(event) {
-        const value = event.currentTarget.dataset.value;
-        this.renewalPaymentConfirmed = value === 'true';
-    }
-
-    get yesButtonClass() {
-        const base = 'payment-yesno-btn';
-        return this.renewalPaymentConfirmed ? base + ' payment-yesno-btn-active' : base;
-    }
-
-    get noButtonClass() {
-        const base = 'payment-yesno-btn';
-        return !this.renewalPaymentConfirmed ? base + ' payment-yesno-btn-active' : base;
+    handleConfirmedChange(event) {
+        this.renewalPaymentConfirmed = event.target.checked;
     }
 
     handleNotesChange(event) {

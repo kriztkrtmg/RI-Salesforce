@@ -11,7 +11,7 @@
             <div class="slds-p-around_medium">
                 <div class="button-container">
                     <button class="custom-button" onclick={handleOpen}>
-                        Update Payment
+                        Payment Confirmation
                     </button>
                 </div>
             </div>
@@ -27,7 +27,7 @@
             </div>
             <div class="button-container-drawer">
                 <button class="custom-button" onclick={handleOpen}>
-                    Update Payment
+                    Payment Confirmation
                 </button>
             </div>
         </div>
@@ -51,25 +51,12 @@
                             <template if:true={policyReady}>
                                 <div class="payment-modal-form">
                                     <div class="payment-modal-field">
-                                        <label class="payment-modal-label">
-                                            <span>Renewal payment received and confirmed</span>
-                                        </label>
-                                        <div class="payment-yesno-group">
-                                            <button
-                                                type="button"
-                                                class={yesButtonClass}
-                                                data-value="true"
-                                                onclick={handleYesNoChange}>
-                                                Yes
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class={noButtonClass}
-                                                data-value="false"
-                                                onclick={handleYesNoChange}>
-                                                No
-                                            </button>
-                                        </div>
+                                        <lightning-input
+                                            type="checkbox"
+                                            label="Renewal payment received and confirmed?"
+                                            checked={renewalPaymentConfirmed}
+                                            onchange={handleConfirmedChange}>
+                                        </lightning-input>
                                     </div>
                                     <div class="payment-modal-field">
                                         <label class="payment-modal-label">Add Note</label>
@@ -110,7 +97,7 @@
                                 <button type="button" class="payment-modal-btn payment-modal-btn-cancel" onclick={handleCloseModal}>Cancel</button>
                                 <button type="button" class="payment-modal-btn payment-modal-btn-primary" onclick={handleSave} disabled={isSaving}>
                                     <template if:true={isSaving}>Saving...</template>
-                                    <template if:false={isSaving}>Update Payment</template>
+                                    <template if:false={isSaving}>Save</template>
                                 </button>
                             </div>
                         </footer>
