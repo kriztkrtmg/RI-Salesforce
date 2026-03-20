@@ -56,7 +56,7 @@ public without sharing class RI_RenewalRateGoalService {
 
         // Get target renewal rate and agency name from Goal__c
         List<Goal__c> goals = [
-            SELECT Target_Renewal_Rate__c, Actual_Renewal_Rate__c, Agency_Member__r.Agency__r.Name
+            SELECT Target_Renewal_Rate__c, Actual_Renewal_Rate__c, Agency_Member__r.Agency__r.Name, Agency_Member__r.User__c
             FROM Goal__c
             WHERE Agency_Member__c IN :memberIds
               AND CALENDAR_YEAR(Goal_Date__c) = :year
@@ -75,17 +75,24 @@ public without sharing class RI_RenewalRateGoalService {
             return result;
         }
 
-        // Actual not yet populated by scheduler — calculate live from policies
+        // Actual not yet populated by scheduler — calculate live from policies at producer level
         String agencyName = goals[0].Agency_Member__r.Agency__r.Name;
         if (String.isBlank(agencyName)) {
             return result;
         }
 
-        // Count total expiring policies for this agency this month
+        // Resolve the user ID for the producer
+        Id producerUserId = goals[0].Agency_Member__r.User__c;
+        if (producerUserId == null) {
+            return result;
+        }
+
+        // Count total expiring policies for this producer this month
         AggregateResult[] totalResults = [
             SELECT COUNT(Id) cnt
             FROM VRNA__Policy__c
-            WHERE VRNA__Branch__c = :agencyName
+            WHERE VRNA__Primary_Producer__c = :producerUserId
+              AND VRNA__Branch__c = :agencyName
               AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
               AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
@@ -102,11 +109,12 @@ public without sharing class RI_RenewalRateGoalService {
             return result;
         }
 
-        // Count renewed policies (have a superseding policy in a renewed status)
+        // Count renewed policies for this producer (have a superseding policy in a renewed status)
         AggregateResult[] renewedResults = [
             SELECT COUNT(Id) cnt
             FROM VRNA__Policy__c
-            WHERE VRNA__Branch__c = :agencyName
+            WHERE VRNA__Primary_Producer__c = :producerUserId
+              AND VRNA__Branch__c = :agencyName
               AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
               AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')

@@ -6,7 +6,7 @@
  *                on written New Business / Rewrite policies effective this month.
  *              - Actual_Close_Rate__c     (per producer) — written policies ÷ total opportunities
  *                (written + prospective) created this month, expressed as a percentage.
- *              - Actual_Renewal_Rate__c   (per agency)   — renewed policies ÷ total expiring
+ *              - Actual_Renewal_Rate__c   (per producer)  — renewed policies ÷ total expiring
  *                policies this month, expressed as a percentage.
  *
  *              All shared constants (record type names, statuses) are sourced from
@@ -79,12 +79,11 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
 
         Map<Id, Decimal> boundPremiumByUser = calculateBoundPremium(maps.agencyToUserIds, maps.agencyNameById);
         Map<Id, Decimal> closeRateByUser = calculateCloseRate(maps.agencyToUserIds, maps.agencyNameById);
-        Map<Id, Decimal> renewalRateByAgency = calculateRenewalRate(maps.agencyToUserIds, maps.agencyNameById);
+        Map<Id, Decimal> renewalRateByUser = calculateRenewalRate(maps.agencyToUserIds, maps.agencyNameById);
 
         List<Goal__c> goalsToUpdate = new List<Goal__c>();
         for (Goal__c goal : goals) {
             Id userId = maps.memberToUserId.get(goal.Agency_Member__c);
-            Id agencyId = maps.memberToAgencyId.get(goal.Agency_Member__c);
 
             if (userId == null) {
                 continue;
@@ -104,9 +103,7 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
                 changed = true;
             }
 
-            Decimal renewalRate = (agencyId != null && renewalRateByAgency.containsKey(agencyId))
-                ? renewalRateByAgency.get(agencyId)
-                : 0;
+            Decimal renewalRate = renewalRateByUser.containsKey(userId) ? renewalRateByUser.get(userId) : 0;
             if (goal.Actual_Renewal_Rate__c != renewalRate) {
                 goal.Actual_Renewal_Rate__c = renewalRate;
                 changed = true;
@@ -301,50 +298,55 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
     }
 
     /**
-     * @description Calculates Renewal Rate at the agency level (not per-producer) for
-     *              targetYear/targetMonth.
+     * @description Calculates Renewal Rate per producer for targetYear/targetMonth.
      *              Formula: (renewed policies ÷ total expiring policies) × 100, rounded to 2 dp.
-     *              Total expiring = Written record types, base statuses, Expiration_Date this month.
+     *              Total expiring = Written record types, base statuses, Expiration_Date this month,
+     *                               grouped by VRNA__Primary_Producer__c.
      *              Renewed        = Subset of expiring that have a superseding policy in an active
      *                               renewed status (VRNA__Superseded_By__r.VRNA__Status__c).
      *              Uses the same filter constants as the Renewal Pipeline (sourced from
-     *              RI_GoalSettingDTO) for consistency. Agencies with zero expiring policies
+     *              RI_GoalSettingDTO) for consistency. Producers with zero expiring policies
      *              are omitted.
-     * @param       agencyToUserIds  Map of Agency Id → Set of User Ids (used to iterate agencies).
+     * @param       agencyToUserIds  Map of Agency Id → Set of User Ids in that agency.
      * @param       agencyNameById   Map of Agency Id → Agency Name (used as VRNA__Branch__c filter).
-     * @return      Map<Id, Decimal> keyed by Agency Id; value is renewal rate percentage.
+     * @return      Map<Id, Decimal> keyed by User Id; value is renewal rate percentage.
      */
     private Map<Id, Decimal> calculateRenewalRate(Map<Id, Set<Id>> agencyToUserIds, Map<Id, String> agencyNameById) {
         Map<Id, Decimal> result = new Map<Id, Decimal>();
 
-        Map<Id, Integer> totalByAgency = new Map<Id, Integer>();
-        Map<Id, Integer> renewedByAgency = new Map<Id, Integer>();
+        Map<Id, Integer> totalByUser = new Map<Id, Integer>();
+        Map<Id, Integer> renewedByUser = new Map<Id, Integer>();
 
         for (Id agencyId : agencyToUserIds.keySet()) {
             String agencyName = agencyNameById.get(agencyId);
             if (agencyName == null) {
                 continue;
             }
-            // Total expiring policies for this agency
+            Set<Id> agencyUserIds = agencyToUserIds.get(agencyId);
+
+            // Total expiring policies per producer
             for (AggregateResult ar : [
-                SELECT COUNT(Id) cnt
+                SELECT VRNA__Primary_Producer__c producer, COUNT(Id) cnt
                 FROM VRNA__Policy__c
-                WHERE VRNA__Branch__c = :agencyName
+                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
+                  AND VRNA__Branch__c = :agencyName
                   AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
                   AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
                   AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
                   AND CCV_Policy__c = false
                   AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :targetYear
                   AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :targetMonth
+                GROUP BY VRNA__Primary_Producer__c
             ]) {
-                totalByAgency.put(agencyId, (Integer) ar.get('cnt'));
+                totalByUser.put((Id) ar.get('producer'), (Integer) ar.get('cnt'));
             }
 
-            // Renewed policies for this agency (subset with superseding policy)
+            // Renewed policies per producer (subset with superseding policy)
             for (AggregateResult ar : [
-                SELECT COUNT(Id) cnt
+                SELECT VRNA__Primary_Producer__c producer, COUNT(Id) cnt
                 FROM VRNA__Policy__c
-                WHERE VRNA__Branch__c = :agencyName
+                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
+                  AND VRNA__Branch__c = :agencyName
                   AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
                   AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
                   AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
@@ -353,19 +355,24 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
                   AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :targetMonth
                   AND VRNA__Superseded_By__c != null
                   AND VRNA__Superseded_By__r.VRNA__Status__c IN :RENEWED_SUPERSEDING_STATUSES
+                GROUP BY VRNA__Primary_Producer__c
             ]) {
-                renewedByAgency.put(agencyId, (Integer) ar.get('cnt'));
+                renewedByUser.put((Id) ar.get('producer'), (Integer) ar.get('cnt'));
             }
         }
 
-        // Calculate renewal rate per agency
-        for (Id agencyId : agencyToUserIds.keySet()) {
-            Integer total = totalByAgency.containsKey(agencyId) ? totalByAgency.get(agencyId) : 0;
-            Integer renewed = renewedByAgency.containsKey(agencyId) ? renewedByAgency.get(agencyId) : 0;
+        // Calculate renewal rate per producer
+        Set<Id> allUserIds = new Set<Id>();
+        for (Set<Id> ids : agencyToUserIds.values()) {
+            allUserIds.addAll(ids);
+        }
+        for (Id userId : allUserIds) {
+            Integer total = totalByUser.containsKey(userId) ? totalByUser.get(userId) : 0;
+            Integer renewed = renewedByUser.containsKey(userId) ? renewedByUser.get(userId) : 0;
 
             if (total > 0) {
                 Decimal rate = (Decimal.valueOf(renewed) / Decimal.valueOf(total) * 100).setScale(2, RoundingMode.HALF_UP);
-                result.put(agencyId, rate);
+                result.put(userId, rate);
             }
         }
 

@@ -35,6 +35,7 @@ export default class Ri_GoalSetting extends LightningElement {
     @track isModalOpen = false;
     @track agencyMembers = [];
     @track selectedMemberId = 'all';
+    @track currentUserMemberId = null;
     @track isEditMode = false;
     @track goalForm = { ...EMPTY_GOAL_FORM };
 
@@ -46,6 +47,8 @@ export default class Ri_GoalSetting extends LightningElement {
 
     @track _dashboard = null;
     @track currentPage = 1;
+
+    @track modalError = null;
 
     @track showToast = false;
     @track toastTitle = '';
@@ -153,6 +156,23 @@ export default class Ri_GoalSetting extends LightningElement {
         return `${this.selectedMonthLabel} ${this.selectedYear}`;
     }
 
+    get isViewingPastMonth() {
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const curMonth = now.getMonth() + 1;
+        const selYear = parseInt(this.selectedYear, 10);
+        const selMonth = parseInt(this.selectedMonth, 10);
+        return selYear < curYear || (selYear === curYear && selMonth < curMonth);
+    }
+
+    get showQuickActionsColumn() {
+        return !this.isViewingPastMonth && this.agencyMembers.length > 0;
+    }
+
+    get canSetGoals() {
+        return !this.isViewingPastMonth && this.agencyMembers.length > 0;
+    }
+
     // ─── Stats getters ────────────────────────────────────────────────────────
 
     _fmtPremium(val) {
@@ -163,17 +183,18 @@ export default class Ri_GoalSetting extends LightningElement {
 
     get formattedTotalPremium() {
         const actual = this._dashboard ? this._dashboard.totalBoundPremium || 0 : 0;
-        return this._fmtPremium(actual);
+        const target = this._dashboard ? this._dashboard.totalTargetBoundPremium || 0 : 0;
+        return `${this._fmtPremium(actual)} / ${this._fmtPremium(target)}`;
     }
 
     get formattedRenewalRate() {
         const actual = this._dashboard ? this._dashboard.overallRenewalRate || 0 : 0;
-        return `${Math.floor(actual)}%`;
+        return `${Math.floor(actual)}% / 95%`;
     }
 
     get formattedCloseRate() {
         const actual = this._dashboard ? this._dashboard.overallCloseRate || 0 : 0;
-        return `${Math.floor(actual)}%`;
+        return `${Math.floor(actual)}% / 15%`;
     }
 
     get producersOnTrack() {
@@ -182,8 +203,7 @@ export default class Ri_GoalSetting extends LightningElement {
             if (row.status === 'not_set') return false;
             const premiumOk = (row.actualBoundPremium || 0) >= (row.targetBoundPremium || 0);
             const renewalOk = (row.actualRenewalRate || 0) >= (row.targetRenewalRate || 0);
-            const closeOk = (row.actualCloseRate || 0) >= (row.targetCloseRate || 0);
-            return premiumOk && renewalOk && closeOk;
+            return premiumOk && renewalOk;
         }).length;
     }
 
@@ -193,8 +213,7 @@ export default class Ri_GoalSetting extends LightningElement {
             if (row.status === 'not_set') return false;
             const premiumOk = (row.actualBoundPremium || 0) >= (row.targetBoundPremium || 0);
             const renewalOk = (row.actualRenewalRate || 0) >= (row.targetRenewalRate || 0);
-            const closeOk = (row.actualCloseRate || 0) >= (row.targetCloseRate || 0);
-            return !(premiumOk && renewalOk && closeOk);
+            return !(premiumOk && renewalOk);
         }).length;
     }
 
@@ -221,17 +240,15 @@ export default class Ri_GoalSetting extends LightningElement {
             } else {
                 const premiumOk = (row.actualBoundPremium || 0) >= (row.targetBoundPremium || 0);
                 const renewalOk = (row.actualRenewalRate || 0) >= (row.targetRenewalRate || 0);
-                const closeOk = (row.actualCloseRate || 0) >= (row.targetCloseRate || 0);
-                const isOnTrack = premiumOk && renewalOk && closeOk;
 
-                if (isOnTrack) {
+                if (premiumOk && renewalOk) {
                     badgeClass += ' gs-badge--on-track';
                     statusLabel = 'On Track';
                 } else {
                     badgeClass += ' gs-badge--behind';
                     statusLabel = 'Behind';
                 }
-                statusDetail = '';
+                statusDetail = 'On NB, Renewal';
             }
 
             // ── Premium progress bar ──────────────────────────────────────────
@@ -273,6 +290,9 @@ export default class Ri_GoalSetting extends LightningElement {
                 ? 'gs-renewal-actual gs-renewal-actual--green'
                 : 'gs-renewal-actual gs-renewal-actual--red';
 
+            const showRowAction = !this.isViewingPastMonth &&
+                (this.isAdmin || row.memberId === this.currentUserMemberId);
+
             return {
                 memberId: row.memberId,
                 memberName: row.memberName,
@@ -291,7 +311,8 @@ export default class Ri_GoalSetting extends LightningElement {
                 closeTarget: `${targetClose}%`,
                 closeActualClass,
                 hasGoal,
-                noGoal
+                noGoal,
+                showRowAction
             };
         });
     }
@@ -318,6 +339,14 @@ export default class Ri_GoalSetting extends LightningElement {
 
     get pageLabel() {
         return `${this.currentPage} of ${this.totalPages}`;
+    }
+
+    get showingLabel() {
+        const total = this.dashboardRows.length;
+        if (total === 0) return 'Showing 0 results';
+        const start = (this.currentPage - 1) * PAGE_SIZE + 1;
+        const end = Math.min(this.currentPage * PAGE_SIZE, total);
+        return `Showing ${start} to ${end} of ${total}`;
     }
 
     handlePrevPage() {
@@ -357,6 +386,8 @@ export default class Ri_GoalSetting extends LightningElement {
                 checkboxId: `chk-member-${member.id || index}`,
                 selected: false
             }));
+            const self = this.agencyMembers.find(m => m.userId === this.userId);
+            this.currentUserMemberId = self ? self.id : null;
         } else if (error) {
             console.error('Goal Setting: Failed to load agency members.', error);
             this.agencyMembers = [];
@@ -417,6 +448,7 @@ export default class Ri_GoalSetting extends LightningElement {
 
     handleCloseModal() {
         this.isModalOpen = false;
+        this.modalError = null;
     }
 
     handleBackdropClick(event) {
@@ -446,6 +478,7 @@ export default class Ri_GoalSetting extends LightningElement {
     handleFormChange(event) {
         const { name, value } = event.target;
         this.goalForm = { ...this.goalForm, [name]: value };
+        this.modalError = null;
     }
 
     // ─── Edit goal (from table row Edit button) ────────────────────────────────
@@ -495,17 +528,17 @@ export default class Ri_GoalSetting extends LightningElement {
         const closeRate = parseFloat(this.goalForm.targetCloseRate);
 
         if (isNaN(premium) || isNaN(renewalRate) || isNaN(closeRate)) {
-            this.showErrorToast('Error', 'Please fill in all required fields with valid values.');
+            this.modalError = 'Please fill in all required fields with valid values.';
             return;
         }
 
         if (renewalRate < 0 || renewalRate > 100) {
-            this.showErrorToast('Error', 'Target Renewal Rate must be between 0 and 100.');
+            this.modalError = 'Target Renewal Rate must be between 0 and 100.';
             return;
         }
 
         if (closeRate < 0 || closeRate > 100) {
-            this.showErrorToast('Error', 'Target Close Rate must be between 0 and 100.');
+            this.modalError = 'Target Close Rate must be between 0 and 100.';
             return;
         }
 
@@ -518,7 +551,7 @@ export default class Ri_GoalSetting extends LightningElement {
         const targetMembers = candidates.filter(m => m.id && !m.id.startsWith('dummy'));
 
         if (targetMembers.length === 0) {
-            this.showErrorToast('Error', 'No valid agency members found. Please ensure agency members are set up in the org.');
+            this.modalError = 'No valid agency members found. Please ensure agency members are set up in the org.';
             return;
         }
 
@@ -540,10 +573,9 @@ export default class Ri_GoalSetting extends LightningElement {
                 );
             })
             .catch(error => {
-                this.showErrorToast(
-                    'Error saving goals',
-                    error.body ? error.body.message : error.message
-                );
+                const raw = error.body ? error.body.message : error.message;
+                const match = raw && raw.match(/FIELD_CUSTOM_VALIDATION_EXCEPTION,\s*(.+?)(?:\s*:\s*\[.*?\])?$/);
+                this.modalError = match ? match[1] : raw;
             });
     }
 }

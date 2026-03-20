@@ -42,7 +42,7 @@
                     <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
                 </template>
             </select>
-            <template if:true={isAdmin}>
+            <template if:true={canSetGoals}>
                 <button class="pill-button" onclick={handleOpenModal}>Set Goals</button>
             </template>
         </div>
@@ -127,10 +127,10 @@
                     <tr>
                         <th class="gs-th gs-th--name">Member Name</th>
                         <th class="gs-th gs-th--status">Status</th>
-                        <th class="gs-th gs-th--premium">Bound Premium</th>
+                        <th class="gs-th gs-th--premium">NB Bound Premium</th>
                         <th class="gs-th gs-th--renewal">Renewal Rate (%)</th>
                         <th class="gs-th gs-th--close">Close Rate (%)</th>
-                        <template if:true={isAdmin}><th class="gs-th gs-th--actions">Quick Actions</th></template>
+                        <template if:true={showQuickActionsColumn}><th class="gs-th gs-th--actions">Quick Actions</th></template>
                     </tr>
                 </thead>
                 <tbody>
@@ -188,27 +188,29 @@
                                 <template if:true={row.noGoal}><span class="gs-no-goal-dash">—</span></template>
                             </td>
 
-                            <!-- Quick Actions (Admin/Agency Manager only) -->
-                            <template if:true={isAdmin}>
+                            <!-- Quick Actions -->
+                            <template if:true={showQuickActionsColumn}>
                                 <td class="gs-td gs-td--actions">
-                                    <template if:true={row.hasGoal}>
-                                        <button
-                                            class="gs-btn-edit"
-                                            data-id={row.memberId}
-                                            onclick={handleEditGoal}
-                                            title="Edit goal">
-                                            <lightning-icon icon-name="utility:edit" size="xx-small" alternative-text="Edit"></lightning-icon>
-                                            Edit
-                                        </button>
-                                    </template>
-                                    <template if:true={row.noGoal}>
-                                        <button
-                                            class="gs-btn-edit"
-                                            data-id={row.memberId}
-                                            onclick={handleOpenModalForMember}
-                                            title="Set goal">
-                                            Set Goal
-                                        </button>
+                                    <template if:true={row.showRowAction}>
+                                        <template if:true={row.hasGoal}>
+                                            <button
+                                                class="gs-btn-edit"
+                                                data-id={row.memberId}
+                                                onclick={handleEditGoal}
+                                                title="Edit goal">
+                                                <lightning-icon icon-name="utility:edit" size="xx-small" alternative-text="Edit"></lightning-icon>
+                                                Edit
+                                            </button>
+                                        </template>
+                                        <template if:true={row.noGoal}>
+                                            <button
+                                                class="gs-btn-edit"
+                                                data-id={row.memberId}
+                                                onclick={handleOpenModalForMember}
+                                                title="Set goal">
+                                                Set Goal
+                                            </button>
+                                        </template>
                                     </template>
                                 </td>
                             </template>
@@ -222,13 +224,7 @@
         <!-- ── Footer ────────────────────────────────────────────────────── -->
         <div class="gs-footer">
 
-            <!-- Show items split button -->
-            <div class="gs-split-btn">
-                <button class="gs-split-btn__main">Show 25 items</button>
-                <button class="gs-split-btn__icon" title="Change page size">
-                    <lightning-icon icon-name="utility:down" size="xx-small" alternative-text="Expand"></lightning-icon>
-                </button>
-            </div>
+            <span class="gs-showing-label">{showingLabel}</span>
 
             <!-- Pagination -->
             <div class="gs-pagination">
@@ -276,6 +272,14 @@
 
                     <!-- Body -->
                     <div class="modal-body">
+
+                        <!-- Inline Error -->
+                        <template if:true={modalError}>
+                            <div class="modal-error" role="alert">
+                                <lightning-icon icon-name="utility:error" size="x-small" alternative-text="Error" class="modal-error__icon"></lightning-icon>
+                                <span class="modal-error__text">{modalError}</span>
+                            </div>
+                        </template>
 
                         <!-- Year + Month row -->
                         <div class="modal-row">
@@ -330,19 +334,14 @@
                         <!-- Target Renewal Rate (%) -->
                         <div class="modal-field">
                             <label class="modal-label"><abbr class="required" title="required">*</abbr> Target Renewal Rate (%)</label>
-                            <template if:true={isEditMode}>
-                                <input class="modal-input modal-input--readonly" type="text" value={goalForm.targetRenewalRate} readonly />
-                            </template>
-                            <template if:false={isEditMode}>
-                                <input
-                                    class="modal-input"
-                                    type="text"
-                                    inputmode="numeric"
-                                    name="targetRenewalRate"
-                                    placeholder="Placeholder text..."
-                                    value={goalForm.targetRenewalRate}
-                                    onchange={handleFormChange} />
-                            </template>
+                            <input
+                                class="modal-input"
+                                type="text"
+                                inputmode="numeric"
+                                name="targetRenewalRate"
+                                placeholder="Placeholder text..."
+                                value={goalForm.targetRenewalRate}
+                                onchange={handleFormChange} />
                         </div>
 
                         <!-- Target Close Rate (%) -->

@@ -31,6 +31,17 @@ public without sharing class RI_GoalSettingController {
         ]) {
             agencyIds.add(am.Agency__c);
         }
+        // Fallback: recognize manager by role alone if employee record is missing/inactive
+        if (agencyIds.isEmpty()) {
+            for (Agency_Member__c am : [
+                SELECT Agency__c
+                FROM Agency_Member__c
+                WHERE User__c = :userId
+                    AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
+            ]) {
+                agencyIds.add(am.Agency__c);
+            }
+        }
         return agencyIds;
     }
 
@@ -92,6 +103,17 @@ public without sharing class RI_GoalSettingController {
             LIMIT 1
         ];
 
+        if (adminMembers.isEmpty()) {
+            // Fallback: recognize manager by role alone if employee record is missing/inactive
+            adminMembers = [
+                SELECT Id, Agency__c, Agency__r.Name
+                FROM Agency_Member__c
+                WHERE User__c = :userId
+                    AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
+                LIMIT 1
+            ];
+        }
+
         if (!adminMembers.isEmpty()) {
             result.isAdmin = true;
             result.agencyId = adminMembers[0].Agency__c;
@@ -117,9 +139,44 @@ public without sharing class RI_GoalSettingController {
         List<RI_GoalSettingDTO.AgencyMemberDTO> members = new List<RI_GoalSettingDTO.AgencyMemberDTO>();
 
         if (agencyIds.isEmpty()) {
+            // Producer context: return the user's own active member record
+            for (Agency_Member__c am : [
+                SELECT Id, User__c, User__r.Name, Agency_Member_Role__c
+                FROM Agency_Member__c
+                WHERE User__c = :userId
+                    AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
+                    AND Employee_Record_Account__c != NULL
+                    AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
+                LIMIT 1
+            ]) {
+                RI_GoalSettingDTO.AgencyMemberDTO dto = new RI_GoalSettingDTO.AgencyMemberDTO();
+                dto.id = am.Id;
+                dto.userId = am.User__c;
+                dto.name = am.User__r.Name;
+                dto.role = am.Agency_Member_Role__c;
+                members.add(dto);
+            }
             return members;
         }
 
+        // Add agency manager's own record first
+        for (Agency_Member__c am : [
+            SELECT Id, User__c, User__r.Name, Agency_Member_Role__c
+            FROM Agency_Member__c
+            WHERE User__c = :userId
+                AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
+                AND Agency__c IN :agencyIds
+            ORDER BY User__r.Name ASC
+        ]) {
+            RI_GoalSettingDTO.AgencyMemberDTO dto = new RI_GoalSettingDTO.AgencyMemberDTO();
+            dto.id = am.Id;
+            dto.userId = am.User__c;
+            dto.name = am.User__r.Name;
+            dto.role = am.Agency_Member_Role__c;
+            members.add(dto);
+        }
+
+        // Add all active producers in those agencies
         for (Agency_Member__c am : [
             SELECT Id, User__c, User__r.Name, Agency_Member_Role__c
             FROM Agency_Member__c
@@ -263,8 +320,21 @@ public without sharing class RI_GoalSettingController {
             return dash;
         }
 
+        // ── Include agency manager's own member record(s) first ──────────────
+        List<Agency_Member__c> allMembers = new List<Agency_Member__c>();
+        for (Agency_Member__c am : [
+            SELECT Id, User__c, User__r.Name
+            FROM Agency_Member__c
+            WHERE User__c = :userId
+                AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
+                AND Agency__c IN :agencyIds
+            ORDER BY User__r.Name ASC
+        ]) {
+            allMembers.add(am);
+        }
+
         // ── Gather all active producers in those agencies ─────────────────────
-        List<Agency_Member__c> allMembers = [
+        for (Agency_Member__c am : [
             SELECT Id, User__c, User__r.Name
             FROM Agency_Member__c
             WHERE Agency__c IN :agencyIds
@@ -273,7 +343,9 @@ public without sharing class RI_GoalSettingController {
                 AND Employee_Record_Account__c != NULL
                 AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
             ORDER BY User__r.Name ASC
-        ];
+        ]) {
+            allMembers.add(am);
+        }
 
         if (allMembers.isEmpty()) {
             return dash;

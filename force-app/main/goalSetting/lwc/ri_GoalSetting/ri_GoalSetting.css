@@ -506,6 +506,11 @@
     margin-top: 8px;
 }
 
+.gs-showing-label {
+    font-size: 13px;
+    color: #5a5f70;
+}
+
 /* Split button */
 .gs-split-btn {
     display: flex;
@@ -777,4 +782,27 @@
 
 .modal-btn_submit:hover {
     background: #2e3650;
+}
+
+/* ── Modal inline error banner ───────────────────────────────────────────── */
+
+.modal-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #c23934;
+    padding: 12px 16px;
+    margin: -16px -16px 0;
+}
+
+.modal-error__icon {
+    flex-shrink: 0;
+    --sds-c-icon-color-foreground-default: #ffffff;
+}
+
+.modal-error__text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #ffffff;
+    line-height: 20px;
 }
