@@ -28,6 +28,7 @@
       <div class={mainContentClass}>
          <!-- Header Section Container -->
          <div class="header-container">
+            <c-ri-_-nb-premium-goal-indicator></c-ri-_-nb-premium-goal-indicator>
             <div class="filter-container">
                <div class="search-filter-group">
                   <button class="filter-toggle-button" onclick={handleToggleFilters}>
@@ -40,8 +41,8 @@
                         <span class="filter-badge"></span>
                      </template>
                   </button>
-                  <c-ri-_-policy-pipeline-search-bar 
-                     search-term={filters.searchTerm} 
+                  <c-ri-_-policy-pipeline-search-bar
+                     search-term={filters.searchTerm}
                      onsearch={handleSearch}
                      class="search-bar">
                   </c-ri-_-policy-pipeline-search-bar>

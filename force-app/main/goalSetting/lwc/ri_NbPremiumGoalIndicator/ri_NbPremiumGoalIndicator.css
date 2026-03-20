@@ -1,0 +1,188 @@
+/* ── Card ──────────────────────────────────────────────────────────────── */
+.gi-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 23px 29px;
+    gap: 28px;
+    background: linear-gradient(100.65deg, #fafef7 0%, #eefff1 100%);
+    border: 1px solid #cdefc4;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Radial glow – top-right corner */
+.gi-row::after {
+    content: '';
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    right: -29px;
+    top: -29px;
+    background: radial-gradient(70.71% 70.71% at 50% 50%, rgba(74, 222, 128, 0.18) 0%, rgba(74, 222, 128, 0) 65%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ── Left: icon + meta ─────────────────────────────────────────────────── */
+.gi-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+.gi-icon {
+    background: linear-gradient(135deg, #cdefc4 0%, #3ba755 100%);
+    border-radius: 14px;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Meta: label + value — fixed 160px so it never shrinks into the bar */
+.gi-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 160px;
+    min-width: 160px;
+}
+
+.gi-title-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.gi-label {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #22683e;
+}
+
+.gi-month-badge {
+    font-size: 13px;
+    font-weight: 590;
+    color: #ffffff;
+    background: #2e2e2e;
+    padding: 2px 10px;
+    border-radius: 99px;
+}
+
+/* Value row: large actual + small "/target" pinned to baseline */
+.gi-value-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.gi-actual {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 40px;
+    color: #1c1917;
+}
+
+.gi-separator {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 19px;
+    color: #5c5c5c;
+    padding-bottom: 3px;
+}
+
+.gi-target-val {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 19px;
+    color: #5c5c5c;
+    padding-bottom: 3px;
+}
+
+/* ── Middle: diff label + bar + bar labels ─────────────────────────────── */
+.gi-middle {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 1;
+}
+
+.gi-pct-label {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 18px;
+    color: #5a5f70;
+}
+
+.gi-progress__track {
+    height: 12px;
+    background: #e8f5e4;
+    border-radius: 99px;
+    position: relative;
+    overflow: hidden;
+}
+
+.gi-progress__fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.3s ease;
+}
+
+.gi-bar-labels {
+    display: flex;
+    justify-content: space-between;
+}
+
+.gi-bar-label {
+    font-size: 12px;
+    font-weight: 590;
+    line-height: 17px;
+    color: #5a5f70;
+}
+
+.gi-bar-labels .gi-bar-label:first-child {
+    color: #22683e;
+}
+
+.gi-bar-labels .gi-bar-label:last-child {
+    color: #757575;
+}
+
+/* ── Right: status badge ───────────────────────────────────────────────── */
+.gi-right {
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+.gi-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 590;
+    line-height: 18px;
+    padding: 8px 19px;
+    border-radius: 99px;
+    white-space: nowrap;
+}
+
+.gi-badge--on-track {
+    background: #ebf7e6;
+    color: #22683e;
+    border: 1px solid #b8e5b4;
+}
+
+.gi-badge--behind {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}

@@ -1,0 +1,364 @@
+/**
+ * @description Controller for the Goal Setting feature. Provides @AuraEnabled methods consumed
+ *              by the ri_GoalSetting LWC. Data structures and shared constants live in
+ *              RI_GoalSettingDTO; this class contains only business logic and data access.
+ *
+ *              Public utility methods (resolveProducerMemberIds) are reused by
+ *              RI_NbPremiumGoalService and RI_RenewalRateGoalService to handle both
+ *              Agency Manager and Producer contexts without duplicating logic.
+ *
+ * @author      Renegade Insurance
+ * @group       Goal Setting
+ */
+public without sharing class RI_GoalSettingController {
+
+    /**
+     * @description Returns the Agency__c IDs for all agencies where the given user holds an active
+     *              Agency Manager membership. Filters to memberships with a linked, active
+     *              Employee_Record_Account__c to exclude ghost/inactive manager records.
+     * @param       userId  The Salesforce User Id to look up.
+     * @return      List<Id> — Agency__c record IDs managed by the user (empty if not a manager).
+     */
+    private static List<Id> getManagerAgencyIds(Id userId) {
+        List<Id> agencyIds = new List<Id>();
+        for (Agency_Member__c am : [
+            SELECT Agency__c
+            FROM Agency_Member__c
+            WHERE User__c = :userId
+                AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
+                AND Employee_Record_Account__c != NULL
+                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
+        ]) {
+            agencyIds.add(am.Agency__c);
+        }
+        return agencyIds;
+    }
+
+    /**
+     * @description Resolves the set of producer Agency_Member__c IDs relevant to the given user:
+     *              - Agency Manager → all active producer memberships across managed agencies.
+     *              - Producer → the user's own Agency_Member__c IDs (any non-manager role).
+     *              Called by RI_NbPremiumGoalService and RI_RenewalRateGoalService.
+     * @param       userId  The Salesforce User Id to resolve members for.
+     * @return      Set<Id> — Agency_Member__c record IDs; empty if no relevant members found.
+     */
+    public static Set<Id> resolveProducerMemberIds(Id userId) {
+        List<Id> agencyIds = getManagerAgencyIds(userId);
+        Set<Id> memberIds = new Set<Id>();
+
+        if (!agencyIds.isEmpty()) {
+            for (Agency_Member__c am : [
+                SELECT Id
+                FROM Agency_Member__c
+                WHERE Agency__c IN :agencyIds
+                    AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
+                    AND User__c != NULL
+                    AND Employee_Record_Account__c != NULL
+                    AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
+            ]) {
+                memberIds.add(am.Id);
+            }
+        } else {
+            for (Agency_Member__c am : [
+                SELECT Id
+                FROM Agency_Member__c
+                WHERE User__c = :userId AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
+            ]) {
+                memberIds.add(am.Id);
+            }
+        }
+
+        return memberIds;
+    }
+
+    /**
+     * @description Returns basic identity and role information for the given user.
+     *              isAdmin is true when the user holds an active Agency Manager membership;
+     *              falls back to checking the "System Administrator" profile.
+     * @param       userId  The Salesforce User Id to look up.
+     * @return      RI_GoalSettingDTO.UserInfoDTO containing isAdmin, agencyId, and agencyName.
+     */
+    @AuraEnabled(cacheable=true)
+    public static RI_GoalSettingDTO.UserInfoDTO getUserInfo(Id userId) {
+        RI_GoalSettingDTO.UserInfoDTO result = new RI_GoalSettingDTO.UserInfoDTO();
+
+        List<Agency_Member__c> adminMembers = [
+            SELECT Id, Agency__c, Agency__r.Name
+            FROM Agency_Member__c
+            WHERE User__c = :userId
+                AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
+                AND Employee_Record_Account__c != NULL
+                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
+            LIMIT 1
+        ];
+
+        if (!adminMembers.isEmpty()) {
+            result.isAdmin = true;
+            result.agencyId = adminMembers[0].Agency__c;
+            result.agencyName = adminMembers[0].Agency__r.Name;
+        } else {
+            // Fallback: treat Salesforce System Administrators as admins
+            User u = [SELECT Profile.Name FROM User WHERE Id = :userId LIMIT 1];
+            result.isAdmin = u.Profile.Name == 'System Administrator';
+        }
+
+        return result;
+    }
+
+    /**
+     * @description Returns all active producer Agency_Member__c records for every agency managed
+     *              by the given user. Returns an empty list if the user is not a manager.
+     * @param       userId  The Salesforce User Id of the Agency Manager.
+     * @return      List<RI_GoalSettingDTO.AgencyMemberDTO> sorted by member name ascending.
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<RI_GoalSettingDTO.AgencyMemberDTO> getAgencyMembers(Id userId) {
+        List<Id> agencyIds = getManagerAgencyIds(userId);
+        List<RI_GoalSettingDTO.AgencyMemberDTO> members = new List<RI_GoalSettingDTO.AgencyMemberDTO>();
+
+        if (agencyIds.isEmpty()) {
+            return members;
+        }
+
+        for (Agency_Member__c am : [
+            SELECT Id, User__c, User__r.Name, Agency_Member_Role__c
+            FROM Agency_Member__c
+            WHERE Agency__c IN :agencyIds
+                AND User__c != NULL
+                AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
+                AND Employee_Record_Account__c != NULL
+                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
+            ORDER BY User__r.Name ASC
+        ]) {
+            RI_GoalSettingDTO.AgencyMemberDTO dto = new RI_GoalSettingDTO.AgencyMemberDTO();
+            dto.id = am.Id;
+            dto.userId = am.User__c;
+            dto.name = am.User__r.Name;
+            dto.role = am.Agency_Member_Role__c;
+            members.add(dto);
+        }
+
+        return members;
+    }
+
+    /**
+     * @description Upserts Goal__c records for the given month. Deserializes the JSON array of
+     *              GoalInputDTO, looks up any existing Goal__c for each producer in the same
+     *              calendar month, and either updates the existing record or inserts a new one.
+     *              Throws AuraHandledException for missing required fields or DML failures.
+     * @param       goalsJson  JSON-serialised List<RI_GoalSettingDTO.GoalInputDTO> from the LWC.
+     */
+    @AuraEnabled
+    public static void saveGoals(String goalsJson) {
+        try {
+            List<RI_GoalSettingDTO.GoalInputDTO> goals = (List<RI_GoalSettingDTO.GoalInputDTO>) JSON.deserialize(
+                goalsJson,
+                List<RI_GoalSettingDTO.GoalInputDTO>.class
+            );
+
+            Set<Id> memberIds = new Set<Id>();
+            Date sharedGoalDate;
+
+            for (RI_GoalSettingDTO.GoalInputDTO g : goals) {
+                if (String.isBlank(g.agencyMemberId) || String.isBlank(g.goalDate)) {
+                    throw new AuraHandledException('Invalid data: agency member or goal date is missing.');
+                }
+                memberIds.add((Id) g.agencyMemberId);
+                if (sharedGoalDate == null) {
+                    sharedGoalDate = Date.valueOf(g.goalDate);
+                }
+            }
+
+            Map<Id, Goal__c> existingByMemberId = new Map<Id, Goal__c>();
+            for (Goal__c existing : [
+                SELECT Id, Agency_Member__c
+                FROM Goal__c
+                WHERE Agency_Member__c IN :memberIds
+                    AND CALENDAR_YEAR(Goal_Date__c) = :sharedGoalDate.year()
+                    AND CALENDAR_MONTH(Goal_Date__c) = :sharedGoalDate.month()
+            ]) {
+                existingByMemberId.put(existing.Agency_Member__c, existing);
+            }
+
+            List<Goal__c> recordsToInsert = new List<Goal__c>();
+            List<Goal__c> recordsToUpdate = new List<Goal__c>();
+
+            for (RI_GoalSettingDTO.GoalInputDTO g : goals) {
+                Id memberId = (Id) g.agencyMemberId;
+                Goal__c record;
+
+                if (existingByMemberId.containsKey(memberId)) {
+                    record = existingByMemberId.get(memberId);
+                    recordsToUpdate.add(record);
+                } else {
+                    record = new Goal__c(
+                        Agency_Member__c = memberId,
+                        Goal_Date__c = Date.valueOf(g.goalDate)
+                    );
+                    recordsToInsert.add(record);
+                }
+
+                record.Target_Bound_Premium__c = g.targetBoundPremium;
+                record.Target_Renewal_Rate__c = g.targetRenewalRate;
+                record.Target_Close_Rate__c = g.targetCloseRate;
+            }
+
+            if (!recordsToInsert.isEmpty()) {
+                insert recordsToInsert;
+            }
+            if (!recordsToUpdate.isEmpty()) {
+                update recordsToUpdate;
+            }
+        } catch (AuraHandledException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * @description Builds the full dashboard payload for the given user and month. Aggregates
+     *              Goal__c actuals and targets across all active producers in the user's agency
+     *              (or the user's own agency if they are a producer). Computes per-producer
+     *              on_track / behind / not_set status and rolls up summary totals.
+     * @param       userId  The Salesforce User Id (Agency Manager or Producer).
+     * @param       year    The 4-digit calendar year to report on.
+     * @param       month   The calendar month (1–12) to report on.
+     * @return      RI_GoalSettingDTO.DashboardDTO containing producer rows and summary totals.
+     */
+    @AuraEnabled
+    public static RI_GoalSettingDTO.DashboardDTO getDashboardData(Id userId, Integer year, Integer month) {
+        RI_GoalSettingDTO.DashboardDTO dash = new RI_GoalSettingDTO.DashboardDTO();
+        dash.rows = new List<RI_GoalSettingDTO.ProducerRowDTO>();
+        dash.totalBoundPremium = 0;
+        dash.totalTargetBoundPremium = 0;
+        dash.overallRenewalRate = 0;
+        dash.overallTargetRenewalRate = 0;
+        dash.overallCloseRate = 0;
+        dash.overallTargetCloseRate = 0;
+        dash.producersOnTrack = 0;
+        dash.producersBehind = 0;
+
+        // ── Calendar helpers ──────────────────────────────────────────────────
+        Date today = Date.today();
+        Integer daysInMonth = RI_GoalSettingDTO.getDaysInMonth(year, month);
+        dash.daysInMonth = daysInMonth;
+        dash.currentDayOfMonth = (today.year() == year && today.month() == month) ? today.day() : daysInMonth;
+
+        // ── Gather agency IDs ─────────────────────────────────────────────────
+        List<Id> agencyIds = getManagerAgencyIds(userId);
+
+        if (agencyIds.isEmpty()) {
+            for (Agency_Member__c am : [
+                SELECT Agency__c
+                FROM Agency_Member__c
+                WHERE User__c = :userId AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
+                LIMIT 1
+            ]) {
+                agencyIds.add(am.Agency__c);
+            }
+        }
+
+        if (agencyIds.isEmpty()) {
+            return dash;
+        }
+
+        // ── Gather all active producers in those agencies ─────────────────────
+        List<Agency_Member__c> allMembers = [
+            SELECT Id, User__c, User__r.Name
+            FROM Agency_Member__c
+            WHERE Agency__c IN :agencyIds
+                AND User__c != NULL
+                AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
+                AND Employee_Record_Account__c != NULL
+                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
+            ORDER BY User__r.Name ASC
+        ];
+
+        if (allMembers.isEmpty()) {
+            return dash;
+        }
+
+        // ── Build member ID set ───────────────────────────────────────────────
+        Set<Id> memberIds = new Set<Id>();
+        for (Agency_Member__c am : allMembers) {
+            memberIds.add(am.Id);
+        }
+
+        // ── Query Goals for this month ────────────────────────────────────────
+        Map<Id, Goal__c> goalByMemberId = new Map<Id, Goal__c>();
+        for (Goal__c g : [
+            SELECT Id, Agency_Member__c, Target_Bound_Premium__c, Target_Renewal_Rate__c, Target_Close_Rate__c,
+                   Actual_Bound_Premium__c, Actual_Renewal_Rate__c, Actual_Close_Rate__c
+            FROM Goal__c
+            WHERE Agency_Member__c IN :memberIds
+                AND CALENDAR_YEAR(Goal_Date__c) = :year
+                AND CALENDAR_MONTH(Goal_Date__c) = :month
+        ]) {
+            goalByMemberId.put(g.Agency_Member__c, g);
+        }
+
+        // ── Build per-row data and roll-up totals ─────────────────────────────
+        Decimal totalActualPremium = 0;
+        Decimal totalTargetPremium = 0;
+        Decimal sumActualRenewalRate = 0;
+        Decimal sumTargetRenewalRate = 0;
+        Decimal sumActualCloseRate = 0;
+        Decimal sumTargetCloseRate = 0;
+        Integer countWithGoal = 0;
+        Integer onTrack = 0;
+        Integer behind = 0;
+
+        for (Agency_Member__c am : allMembers) {
+            RI_GoalSettingDTO.ProducerRowDTO row = new RI_GoalSettingDTO.ProducerRowDTO();
+            row.memberId = am.Id;
+            row.memberName = am.User__r.Name;
+
+            Goal__c goal = goalByMemberId.get(am.Id);
+
+            if (goal != null) {
+                row.targetBoundPremium = goal.Target_Bound_Premium__c != null ? goal.Target_Bound_Premium__c : 0;
+                row.targetRenewalRate  = goal.Target_Renewal_Rate__c  != null ? goal.Target_Renewal_Rate__c  : 0;
+                row.targetCloseRate    = goal.Target_Close_Rate__c    != null ? goal.Target_Close_Rate__c    : 0;
+                row.actualBoundPremium = goal.Actual_Bound_Premium__c != null ? goal.Actual_Bound_Premium__c : 0;
+                row.actualRenewalRate  = goal.Actual_Renewal_Rate__c  != null ? goal.Actual_Renewal_Rate__c  : 0;
+                row.actualCloseRate    = goal.Actual_Close_Rate__c    != null ? goal.Actual_Close_Rate__c    : 0;
+
+                totalActualPremium   += row.actualBoundPremium;
+                totalTargetPremium   += row.targetBoundPremium;
+                sumActualRenewalRate += row.actualRenewalRate;
+                sumTargetRenewalRate += row.targetRenewalRate;
+                sumActualCloseRate   += row.actualCloseRate;
+                sumTargetCloseRate   += row.targetCloseRate;
+
+                row.status = (row.actualBoundPremium >= row.targetBoundPremium) ? 'on_track' : 'behind';
+                if (row.status == 'on_track') { onTrack++; } else { behind++; }
+                countWithGoal++;
+            } else {
+                row.targetBoundPremium = 0;
+                row.targetRenewalRate  = 0;
+                row.targetCloseRate    = 0;
+                row.actualBoundPremium = 0;
+                row.actualRenewalRate  = 0;
+                row.actualCloseRate    = 0;
+                row.status = 'not_set';
+            }
+
+            dash.rows.add(row);
+        }
+
+        dash.totalBoundPremium       = totalActualPremium;
+        dash.totalTargetBoundPremium = totalTargetPremium;
+        dash.producersOnTrack        = onTrack;
+        dash.producersBehind         = behind;
+
+        if (countWithGoal > 0) {
+            dash.overallRenewalRate        = sumActualRenewalRate / countWithGoal;
+            dash.overallTargetRenewalRate  = sumTargetRenewalRate / countWithGoal;
+            dash.overallCloseRate          = sumActualCloseRate   / countWithGoal;
+            dash.overallTargetCloseRate    = sumTargetCloseRate   / countWithGoal;
+        }
+
+        return dash;
+    }
+}

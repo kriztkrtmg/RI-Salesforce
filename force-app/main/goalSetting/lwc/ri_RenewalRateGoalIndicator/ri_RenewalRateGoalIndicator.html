@@ -1,0 +1,39 @@
+<template>
+    <template if:true={hasGoal}>
+    <div class="gi-row">
+        <!-- Left: icon + label + value -->
+        <div class="gi-left">
+            <div class="gi-icon">
+                <lightning-icon icon-name="utility:sync" size="small" alternative-text="Renewal Rate"></lightning-icon>
+            </div>
+            <div class="gi-meta">
+                <div class="gi-title-row">
+                    <span class="gi-label">Renewal Rate</span>
+                </div>
+                <div class="gi-value-row">
+                    <span class="gi-actual">{actualLabel}</span>
+                    <span class="gi-separator"> / </span>
+                    <span class="gi-target-val">{targetLabel}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle: pct label + progress bar + bar labels -->
+        <div class="gi-middle">
+            <span class="gi-pct-label">{diffLabel}</span>
+            <div class="gi-progress__track">
+                <div class="gi-progress__fill" style={barStyle}></div>
+            </div>
+            <div class="gi-bar-labels">
+                <span class="gi-bar-label">{actualPctLabel}</span>
+                <span class="gi-bar-label">{targetPctLabel}</span>
+            </div>
+        </div>
+
+        <!-- Right: status badge -->
+        <div class="gi-right">
+            <span class={statusBadgeClass}>{statusLabel}</span>
+        </div>
+    </div>
+    </template>
+</template>

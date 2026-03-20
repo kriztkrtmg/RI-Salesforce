@@ -1,0 +1,375 @@
+<template>
+<div class="gs-root">
+
+    <!-- ── Page Header ─────────────────────────────────────────────────────── -->
+    <div class="gs-header">
+        <div class="gs-header__row">
+            <div class="gs-header__left">
+                <div class="gs-header__icon">
+                    <lightning-icon icon-name="action:goal" size="small" alternative-text="Goal Settings"></lightning-icon>
+                </div>
+                <span class="gs-header__title">Goal Settings</span>
+            </div>
+
+            <!-- ── Toast (centered in header row) ───────────────────────── -->
+            <template if:true={showToast}>
+                <div class={toastClass}>
+                    <div class="gs-toast__body">
+                        <div class="gs-toast__icon-wrap">
+                            <lightning-icon icon-name="action:check" size="x-small" alternative-text="Success"></lightning-icon>
+                        </div>
+                        <div class="gs-toast__text">
+                            <span class="gs-toast__title">{toastTitle}</span>
+                            <template if:true={toastDescription}>
+                                <span class="gs-toast__desc">{toastDescription}</span>
+                            </template>
+                        </div>
+                    </div>
+                    <button class="gs-toast__close" onclick={handleCloseToast} title="Close">
+                        <lightning-icon icon-name="utility:close" size="xx-small" alternative-text="Close"></lightning-icon>
+                    </button>
+                </div>
+            </template>
+
+            <div class="gs-header__actions">
+            <select class="pill-select pill-select_year" onchange={handleYearChange}>
+                <template for:each={yearOptions} for:item="opt">
+                    <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                </template>
+            </select>
+            <select class="pill-select pill-select_month" onchange={handleMonthChange}>
+                <template for:each={monthOptions} for:item="opt">
+                    <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                </template>
+            </select>
+            <template if:true={isAdmin}>
+                <button class="pill-button" onclick={handleOpenModal}>Set Goals</button>
+            </template>
+        </div>
+        </div>
+    </div>
+
+    <!-- ── Page Body ──────────────────────────────────────────────────────── -->
+    <div class="gs-content">
+
+        <!-- ── Stats Bar ─────────────────────────────────────────────────── -->
+        <div class="gs-stats">
+
+            <!-- NB Bound Premium -->
+            <div class="gs-stat">
+                <div class="gs-stat__icon gs-stat__icon--green">
+                    <lightning-icon icon-name="utility:moneybag" size="small" alternative-text="Bound Premium"></lightning-icon>
+                </div>
+                <div>
+                    <span class="gs-stat__label">NB Bound Premium</span>
+                    <span class="gs-stat__value">{formattedTotalPremium}</span>
+                </div>
+            </div>
+
+            <div class="gs-stat__divider"></div>
+
+            <!-- Overall Renewal Rate -->
+            <div class="gs-stat">
+                <div class="gs-stat__icon gs-stat__icon--blue">
+                    <lightning-icon icon-name="utility:sync" size="small" alternative-text="Renewal Rate"></lightning-icon>
+                </div>
+                <div>
+                    <span class="gs-stat__label">Overall Renewal Rate</span>
+                    <span class="gs-stat__value">{formattedRenewalRate}</span>
+                </div>
+            </div>
+
+            <div class="gs-stat__divider"></div>
+
+            <!-- Overall Close Rate -->
+            <div class="gs-stat">
+                <div class="gs-stat__icon gs-stat__icon--yellow">
+                    <lightning-icon icon-name="utility:analytics_reused" size="small" alternative-text="Close Rate"></lightning-icon>
+                </div>
+                <div>
+                    <span class="gs-stat__label">Overall Close Rate</span>
+                    <span class="gs-stat__value">{formattedCloseRate}</span>
+                </div>
+            </div>
+
+            <div class="gs-stat__divider"></div>
+
+            <!-- Producers On Track -->
+            <div class="gs-stat">
+                <div class="gs-stat__icon gs-stat__icon--emerald">
+                    <lightning-icon icon-name="utility:like" size="small" alternative-text="Producers On Track"></lightning-icon>
+                </div>
+                <div>
+                    <span class="gs-stat__label">Members On Track</span>
+                    <span class="gs-stat__value">{producersOnTrack}</span>
+                </div>
+            </div>
+
+            <div class="gs-stat__divider"></div>
+
+            <!-- Producers Behind -->
+            <div class="gs-stat">
+                <div class="gs-stat__icon gs-stat__icon--yellow">
+                    <lightning-icon icon-name="utility:lower_flag" size="small" alternative-text="Producers Behind"></lightning-icon>
+                </div>
+                <div>
+                    <span class="gs-stat__label">Members Behind</span>
+                    <span class="gs-stat__value">{producersBehind}</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── Table ──────────────────────────────────────────────────────── -->
+        <div class="gs-table-wrap">
+            <table class="gs-table">
+                <thead>
+                    <tr>
+                        <th class="gs-th gs-th--name">Member Name</th>
+                        <th class="gs-th gs-th--status">Status</th>
+                        <th class="gs-th gs-th--premium">Bound Premium</th>
+                        <th class="gs-th gs-th--renewal">Renewal Rate (%)</th>
+                        <th class="gs-th gs-th--close">Close Rate (%)</th>
+                        <template if:true={isAdmin}><th class="gs-th gs-th--actions">Quick Actions</th></template>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={pagedRows} for:item="row">
+                        <tr key={row.memberId}>
+
+                            <!-- Producer Name -->
+                            <td class="gs-td gs-td--name">
+                                <span class="gs-producer-name">{row.memberName}</span>
+                            </td>
+
+                            <!-- Status -->
+                            <td class="gs-td gs-td--status">
+                                <span class={row.badgeClass}>{row.statusLabel}</span>
+                                <template if:true={row.statusDetail}>
+                                    <span class="gs-status-detail">{row.statusDetail}</span>
+                                </template>
+                            </td>
+
+                            <!-- Bound Premium -->
+                            <td class="gs-td gs-td--premium">
+                                <template if:true={row.hasGoal}>
+                                    <div class="gs-progress">
+                                        <div class="gs-progress__labels">
+                                            <span>{row.premiumLabel}</span>
+                                            <span class="gs-progress__pct">{row.premiumPctLabel}</span>
+                                        </div>
+                                        <div class="gs-progress__track">
+                                            <div class="gs-progress__fill" style={row.barStyle}></div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template if:true={row.noGoal}>
+                                    <span class="gs-no-goal-dash">—</span>
+                                </template>
+                            </td>
+
+                            <!-- Renewal Rate -->
+                            <td class="gs-td gs-td--renewal">
+                                <template if:true={row.hasGoal}>
+                                    <span class={row.renewalActualClass}>{row.renewalActual}</span>
+                                    <span class="gs-renewal-separator"> / </span>
+                                    <span class="gs-renewal-target">{row.renewalTarget}</span>
+                                </template>
+                                <template if:true={row.noGoal}><span class="gs-no-goal-dash">—</span></template>
+                            </td>
+
+                            <!-- Close Rate -->
+                            <td class="gs-td gs-td--close">
+                                <template if:true={row.hasGoal}>
+                                    <span class={row.closeActualClass}>{row.closeActual}</span>
+                                    <span class="gs-renewal-separator"> / </span>
+                                    <span class="gs-renewal-target">{row.closeTarget}</span>
+                                </template>
+                                <template if:true={row.noGoal}><span class="gs-no-goal-dash">—</span></template>
+                            </td>
+
+                            <!-- Quick Actions (Admin/Agency Manager only) -->
+                            <template if:true={isAdmin}>
+                                <td class="gs-td gs-td--actions">
+                                    <template if:true={row.hasGoal}>
+                                        <button
+                                            class="gs-btn-edit"
+                                            data-id={row.memberId}
+                                            onclick={handleEditGoal}
+                                            title="Edit goal">
+                                            <lightning-icon icon-name="utility:edit" size="xx-small" alternative-text="Edit"></lightning-icon>
+                                            Edit
+                                        </button>
+                                    </template>
+                                    <template if:true={row.noGoal}>
+                                        <button
+                                            class="gs-btn-edit"
+                                            data-id={row.memberId}
+                                            onclick={handleOpenModalForMember}
+                                            title="Set goal">
+                                            Set Goal
+                                        </button>
+                                    </template>
+                                </td>
+                            </template>
+
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ── Footer ────────────────────────────────────────────────────── -->
+        <div class="gs-footer">
+
+            <!-- Show items split button -->
+            <div class="gs-split-btn">
+                <button class="gs-split-btn__main">Show 25 items</button>
+                <button class="gs-split-btn__icon" title="Change page size">
+                    <lightning-icon icon-name="utility:down" size="xx-small" alternative-text="Expand"></lightning-icon>
+                </button>
+            </div>
+
+            <!-- Pagination -->
+            <div class="gs-pagination">
+                <button
+                    class="gs-page-btn"
+                    onclick={handlePrevPage}
+                    disabled={isPrevDisabled}
+                    title="Previous page">
+                    Previous
+                </button>
+                <button class="gs-page-btn gs-page-btn--label" disabled title="Current page">
+                    {pageLabel}
+                </button>
+                <button
+                    class="gs-page-btn"
+                    onclick={handleNextPage}
+                    disabled={isNextDisabled}
+                    title="Next page">
+                    Next
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ── Set Goals Modal ────────────────────────────────────────────────── -->
+    <template if:true={isModalOpen}>
+        <div class="modal-backdrop" onclick={handleBackdropClick}>
+            <div class="modal-wrapper">
+
+                <!-- Close button (floats above the modal card) -->
+                <div class="modal-close-row">
+                    <button class="modal-close" title="Close" onclick={handleCloseModal}>
+                        <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Close"></lightning-icon>
+                    </button>
+                </div>
+
+                <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="goal-modal-heading">
+
+                    <!-- Header -->
+                    <div class="modal-header">
+                        <h2 id="goal-modal-heading" class="modal-title">Set Goals</h2>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="modal-body">
+
+                        <!-- Year + Month row -->
+                        <div class="modal-row">
+                            <div class="modal-field">
+                                <label class="modal-label"><abbr class="required" title="required">*</abbr> Select Year</label>
+                                <select class="modal-select" onchange={handleModalYearChange}>
+                                    <template for:each={modalYearOptions} for:item="opt">
+                                        <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                                    </template>
+                                </select>
+                            </div>
+                            <div class="modal-field">
+                                <label class="modal-label"><abbr class="required" title="required">*</abbr> Select Month</label>
+                                <select class="modal-select" onchange={handleModalMonthChange}>
+                                    <template for:each={modalMonthOptions} for:item="opt">
+                                        <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                                    </template>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Applies To -->
+
+                        <div class="modal-field">
+                            <label class="modal-label"><abbr class="required" title="required">*</abbr> Applies To</label>
+                            <template if:true={isEditMode}>
+                                <input class="modal-input modal-input--readonly" type="text" value={selectedMemberName} readonly />
+                            </template>
+                            <template if:false={isEditMode}>
+                                <select class="modal-select" onchange={handleAppliesToChange}>
+                                    <option value="all" selected={isAllSelected}>All Members</option>
+                                    <template for:each={appliesToOptions} for:item="member">
+                                        <option key={member.id} value={member.id} selected={member.selected}>{member.name}</option>
+                                    </template>
+                                </select>
+                            </template>
+                        </div>
+
+                        <!-- Target Bound Premium -->
+                        <div class="modal-field">
+                            <label class="modal-label"><abbr class="required" title="required">*</abbr> Target Bound Premium</label>
+                            <input
+                                class="modal-input"
+                                type="text"
+                                inputmode="decimal"
+                                name="targetBoundPremium"
+                                placeholder="Placeholder text..."
+                                value={goalForm.targetBoundPremium}
+                                onchange={handleFormChange} />
+                        </div>
+
+                        <!-- Target Renewal Rate (%) -->
+                        <div class="modal-field">
+                            <label class="modal-label"><abbr class="required" title="required">*</abbr> Target Renewal Rate (%)</label>
+                            <template if:true={isEditMode}>
+                                <input class="modal-input modal-input--readonly" type="text" value={goalForm.targetRenewalRate} readonly />
+                            </template>
+                            <template if:false={isEditMode}>
+                                <input
+                                    class="modal-input"
+                                    type="text"
+                                    inputmode="numeric"
+                                    name="targetRenewalRate"
+                                    placeholder="Placeholder text..."
+                                    value={goalForm.targetRenewalRate}
+                                    onchange={handleFormChange} />
+                            </template>
+                        </div>
+
+                        <!-- Target Close Rate (%) -->
+                        <div class="modal-field">
+                            <label class="modal-label"><abbr class="required" title="required">*</abbr> Target Close Rate (%)</label>
+                            <input
+                                class="modal-input"
+                                type="text"
+                                inputmode="numeric"
+                                name="targetCloseRate"
+                                placeholder="Placeholder text..."
+                                value={goalForm.targetCloseRate}
+                                onchange={handleFormChange} />
+                        </div>
+
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="modal-footer">
+                        <button class="modal-btn modal-btn_cancel" onclick={handleCloseModal}>Cancel</button>
+                        <button class="modal-btn modal-btn_submit" onclick={handleSetGoals}>Set Goals</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </template>
+
+</div>
+</template>
