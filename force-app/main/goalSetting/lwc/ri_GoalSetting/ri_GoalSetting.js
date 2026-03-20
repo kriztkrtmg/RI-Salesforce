@@ -568,7 +568,7 @@ export default class Ri_GoalSetting extends LightningElement {
                 this.handleCloseModal();
                 this.loadDashboard();
                 this.showSuccessToast(
-                    'Goals set for the producers!',
+                    'Goals set for the member(s)!',
                     'Users can view them from their pipeline'
                 );
             })
