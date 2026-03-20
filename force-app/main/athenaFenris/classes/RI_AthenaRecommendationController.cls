@@ -37,7 +37,7 @@ public with sharing class RI_AthenaRecommendationController {
                 accountId
             );
             if (currentProducts == null || currentProducts.isEmpty()) {
-                return EMPTY_RECOMMENDATIONS_JSON;
+                currentProducts = new List<String>{ '' };
             }
 
             // Build the request payload for Athena
