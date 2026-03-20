@@ -164,6 +164,16 @@ lightning-card {
 	display: block;
 }
 
+/* E&O Checkbox with Help Text */
+.eando-checkbox-container {
+	display: inline-flex;
+	align-items: center;
+}
+
+.eando-checkbox-container lightning-helptext {
+	margin-top: -5px;
+}
+
 /* Loading overlay */
 .loading-overlay {
 	position: fixed;

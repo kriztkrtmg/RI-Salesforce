@@ -37,13 +37,17 @@
             ></lightning-textarea>
 
             <!-- E&O Note Checkbox -->
-            <lightning-input
-                type="checkbox"
-                label="E&O Note"
-                checked={eAndO}
-                onchange={handleEAndOChange}
-                class="slds-m-bottom_small"
-            ></lightning-input>
+            <div class="eando-checkbox-container slds-m-bottom_small">
+                <lightning-input
+                    type="checkbox"
+                    label="E&O Note"
+                    checked={eAndO}
+                    onchange={handleEAndOChange}
+                ></lightning-input>
+                <lightning-helptext
+                    content="Documents marked as E&O cannot be deleted once submitted."
+                ></lightning-helptext>
+            </div>
 
             <!-- Large File Upload Area -->
             <div

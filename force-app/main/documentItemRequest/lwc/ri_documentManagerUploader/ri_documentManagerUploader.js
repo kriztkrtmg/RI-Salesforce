@@ -42,7 +42,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
     @track documentTypeOptions = [];
     @track groupedFilesByType = []; // Grouped files by document type
     @track isDragOver = false;
-    @track eAndO = true; // E&O Note checkbox - checked by default
+    @track eAndO = false; // E&O Note checkbox - checked by default
 
     _preselectedGenCode = null;
 
