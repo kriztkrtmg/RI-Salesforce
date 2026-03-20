@@ -14,7 +14,39 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
         'Renters' => 'renters',
         'Umbrella' => 'umbrella',
         'Personal Umbrella' => 'umbrella',
-        'Life' => 'life'
+        'Life' => 'life',
+        'Flood' => 'flood',
+        'Accident' => 'accident',
+        'Animal Liability' => 'animal_liability',
+        'Condominium' => 'condominium',
+        'Dwelling Fire' => 'dwelling_fire',
+        'Earthquake' => 'earthquake',
+        'Excess Flood' => 'excess_flood',
+        'Excess Liability' => 'excess_liability',
+        'Fine Arts' => 'fine_arts',
+        'Glass' => 'glass',
+        'Golf Cart' => 'golf_cart',
+        'Home Protection' => 'home_protection',
+        'Hurricane' => 'hurricane',
+        'Identity Theft' => 'identity_theft',
+        'Installation / Builders Risk' => 'installation_builders_risk',
+        'Mobile Homeowners' => 'mobile_homeowners',
+        'Motorcycle' => 'motorcycle',
+        'Personal & Premises Liability' => 'personal_premises_liability',
+        'Personal Inland Marine' => 'personal_inland_marine',
+        'Personal Liability' => 'personal_liability',
+        'Personal Package' => 'personal_package',
+        'Pet Insurance' => 'pet_insurance',
+        'Recreational Vehicles' => 'recreational_vehicles',
+        'Roadside Assistance' => 'roadside_assistance',
+        'Scheduled Property' => 'scheduled_property',
+        'Small Farm/Ranch' => 'small_farm_ranch',
+        'Surety' => 'surety',
+        'Travel' => 'travel',
+        'Valuable Papers' => 'valuable_papers',
+        'Watercraft' => 'watercraft',
+        'Wind Policies' => 'wind_policies',
+        'Yacht' => 'yacht'
     };
 
     /**
@@ -80,6 +112,9 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
         address.put('zipCode', nullToEmpty(acc.ShippingPostalCode));
 
         List<String> currentProducts = getCurrentProducts(accountId);
+        if (currentProducts == null || currentProducts.isEmpty()) {
+            currentProducts = new List<String>{ '' };
+        }
 
         Map<String, Object> payload = new Map<String, Object>();
         payload.put('person', person);
