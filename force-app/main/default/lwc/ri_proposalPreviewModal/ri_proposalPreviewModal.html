@@ -1,0 +1,67 @@
+<template>
+	<template if:true={isLoading}>
+		<lightning-spinner alternative-text="Loading preview..." size="large"></lightning-spinner>
+	</template>
+
+	<template if:true={showModal}>
+		<section
+			role="dialog"
+			tabindex="-1"
+			aria-modal="true"
+			aria-labelledby="proposal-preview-heading"
+			class="slds-modal slds-fade-in-open slds-modal_full"
+		>
+			<div class="slds-modal__container">
+				<div class="slds-modal__header">
+					<h1 class="slds-modal__title slds-hyphenate" id="proposal-preview-heading" tabindex="-1">
+						Proposal Preview
+					</h1>
+				</div>
+				<div class="slds-modal__content slds-p-around_medium slds-grid slds-grid_align-items-start">
+					<div>
+						<template if:true={slides}>
+							<c-html-slider
+								html-contents={slides}
+								visible-slides-count="3"
+								drag-threshold="50"
+								onslidechange={handleAllSlideEvents}
+								onslideinitialize={handleAllSlideEvents}
+							></c-html-slider>
+						</template>
+					</div>
+				</div>
+				<div class="slds-modal__footer">
+					<div style="display: flex; justify-content: space-between">
+						<div class="slds-text-align_left slds-grid slds-grid_vertical-align-center">
+							<lightning-icon
+								icon-name="utility:info"
+								size="xx-small"
+								class="slds-p-right_xx-small"
+							></lightning-icon>
+							<p style="font-size: 0.75rem; color: #212a3f; margin-bottom: 0">
+								Click on the 'Risk Overview' or 'Our Trusted Carriers' pages (highlighted in blue) to
+								remove them from the proposal. Click again to add them back.
+							</p>
+						</div>
+						<div class="slds-text-align_right" style="width: 400px">
+							<lightning-button
+								variant="neutral"
+								label="Close"
+								onclick={handleClose}
+								class="slds-m-right_medium"
+							></lightning-button>
+
+							<lightning-button
+								variant="brand"
+								label="Done"
+								onclick={handleDone}
+								class="slds-m-right_medium"
+							></lightning-button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+	</template>
+</template>

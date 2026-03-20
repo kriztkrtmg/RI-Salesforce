@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule requires fields on the Remarket policy for written sold status.</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;)

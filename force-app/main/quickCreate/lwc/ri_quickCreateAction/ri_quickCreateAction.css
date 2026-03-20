@@ -1,0 +1,592 @@
+/* ============================================================
+   Page Header Banner
+   ============================================================ */
+
+.page-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 19px 40px;
+    gap: 10px;
+    height: 64px;
+    background: #ffffff;
+    border-bottom: 1px solid #e6e9f0;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.page-header-title {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 22px;
+    color: #232a40;
+    margin: 0;
+}
+
+/* ============================================================
+   Page Wrapper & Layout
+   ============================================================ */
+
+.action-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 64px);
+    background-color: #fafafa;
+    padding: 2rem;
+    position: relative;
+}
+
+.action-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 973px;
+    width: 100%;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+}
+
+/* ============================================================
+   Loading Overlay
+   ============================================================ */
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.8);
+    z-index: 100;
+    border-radius: 0.75rem;
+}
+
+/* ============================================================
+   Header Section - Layered Concentric Rings
+   ============================================================ */
+
+.header-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-bottom: 0.5rem;
+}
+
+.checkmark-rings {
+    position: relative;
+    width: 91px;
+    height: 91px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    flex-shrink: 0;
+}
+
+.ring {
+    position: absolute;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.ring--glow {
+    width: 91px;
+    height: 91px;
+    background-color: #d4fad4;
+    opacity: 0.4;
+}
+
+.ring--mid {
+    width: 80px;
+    height: 80px;
+    background-color: #d4fad4;
+}
+
+.ring--inner {
+    width: 63px;
+    height: 63px;
+    background-color: #adf5b3;
+}
+
+.ring--icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.check-icon {
+    --slds-c-icon-color-foreground-default: #0a5e0e;
+}
+
+.header-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #191919;
+    margin: 0 0 0.5rem 0;
+    line-height: 2.25rem;
+}
+
+.header-subtitle {
+    font-size: 0.875rem;
+    color: #5a5f70;
+    margin: 0;
+    line-height: 1.25rem;
+}
+
+/* ============================================================
+   Error Banner
+   ============================================================ */
+
+.error-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background-color: #c23934;
+    border-radius: 0.5rem;
+}
+
+.error-text {
+    color: #fff;
+    font-size: 0.875rem;
+}
+
+/* ============================================================
+   Sections Container
+   ============================================================ */
+
+.sections-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* ============================================================
+   Action Sections
+   ============================================================ */
+
+.action-section {
+    background-color: #fefefe;
+    border: 1px solid #edeff5;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.action-section--expanded {
+    border-color: #bee6fa;
+    box-shadow: 0px 4px 4px 0px rgba(199, 199, 199, 0.4);
+}
+
+.section-header-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 1.25rem;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    gap: 0.75rem;
+}
+
+.section-header-btn:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* ============================================================
+   Section Icons — 48px colored circles
+   ============================================================ */
+
+.section-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.section-icon--quoting {
+    background-color: #fcf2cf;
+}
+
+.section-icon--quoting lightning-icon {
+    --slds-c-icon-color-foreground-default: #eb9b37;
+}
+
+.section-icon--proposal {
+    background-color: #bee6fa;
+}
+
+.section-icon--proposal lightning-icon {
+    --slds-c-icon-color-foreground-default: #0176d3;
+}
+
+.section-icon--submission {
+    background-color: #d4fad4;
+}
+
+.section-icon--submission lightning-icon {
+    --slds-c-icon-color-foreground-default: #0a5e0e;
+}
+
+.section-icon--navigate {
+    background-color: #e6e9f0;
+}
+
+.section-icon--navigate lightning-icon {
+    --slds-c-icon-color-foreground-default: #5a5f70;
+}
+
+/* ============================================================
+   Section Info
+   ============================================================ */
+
+.section-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.25rem;
+}
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #191919;
+    line-height: 1.5rem;
+}
+
+.section-description {
+    font-size: 0.875rem;
+    color: #5a5f70;
+    line-height: 1.25rem;
+}
+
+.section-chevron {
+    --slds-c-icon-color-foreground-default: #5a5f70;
+    flex-shrink: 0;
+}
+
+/* ============================================================
+   Section Content (Expanded)
+   ============================================================ */
+
+.section-content {
+    padding: 0 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* ============================================================
+   Policy List
+   ============================================================ */
+
+.policy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.policy-item {
+    background-color: #ffffff;
+    border: 1px solid #e6e9f0;
+    border-radius: 0.5rem;
+    transition: border-color 0.15s ease;
+}
+
+.policy-item:hover {
+    border-color: #8f9fc5;
+}
+
+.policy-item--selected {
+    border-color: #232a40;
+}
+
+.policy-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    cursor: pointer;
+    position: relative;
+}
+
+/* ============================================================
+   Custom Radio Button
+   ============================================================ */
+
+.custom-radio {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.radio-checkmark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 1.6px solid #8f9fc5;
+    border-radius: 50%;
+    background-color: #ffffff;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.custom-radio:checked + .radio-checkmark {
+    border-color: #232a40;
+}
+
+.custom-radio:checked + .radio-checkmark::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background-color: #232a40;
+    border-radius: 50%;
+}
+
+.policy-label:hover .radio-checkmark {
+    border-color: #232a40;
+}
+
+/* ============================================================
+   Custom Checkbox
+   ============================================================ */
+
+.custom-checkbox {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkbox-checkmark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 1.6px solid #8f9fc5;
+    border-radius: 4px;
+    background-color: #ffffff;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.custom-checkbox:checked + .checkbox-checkmark {
+    background-color: #232a40;
+    border-color: #232a40;
+}
+
+.custom-checkbox:checked + .checkbox-checkmark::after {
+    content: '';
+    width: 6px;
+    height: 10px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-bottom: 2px;
+}
+
+.policy-label:hover .checkbox-checkmark {
+    border-color: #232a40;
+}
+
+/* ============================================================
+   Policy Icon Wrapper — square, not circle
+   ============================================================ */
+
+.policy-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+/* ============================================================
+   Policy Details
+   ============================================================ */
+
+.policy-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.policy-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+}
+
+.policy-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #232a40;
+    line-height: 1.25rem;
+}
+
+/* ============================================================
+   Badges
+   ============================================================ */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 1rem;
+    text-transform: capitalize;
+    line-height: 1rem;
+    height: 1.25rem;
+    white-space: nowrap;
+}
+
+.badge--anchor {
+    background-color: #eb9b37;
+    color: #ffffff;
+}
+
+.badge--quoting {
+    background-color: #fcf2cf;
+    color: #914123;
+}
+
+/* Status colors are applied via inline styles from the pipeline status color map */
+
+/* ============================================================
+   Policy Meta
+   ============================================================ */
+
+.policy-meta {
+    font-size: 0.75rem;
+    color: #5a5f70;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1rem;
+}
+
+/* ============================================================
+   Empty State
+   ============================================================ */
+
+.empty-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: #5a5f70;
+}
+
+.empty-section p {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+/* ============================================================
+   Section Action Button
+   ============================================================ */
+
+.section-action {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.action-btn {
+    height: 2rem;
+    padding: 0 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #232a40;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    min-width: 10rem;
+    white-space: nowrap;
+}
+
+.action-btn:hover:not(:disabled) {
+    background-color: #1a1f30;
+}
+
+.action-btn:disabled {
+    background-color: #c9c9c9;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 768px) {
+    .action-wrapper {
+        padding: 1rem;
+    }
+
+    .action-container {
+        padding: 1.25rem;
+    }
+
+    .section-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .section-title {
+        font-size: 0.9375rem;
+    }
+
+    .section-description {
+        font-size: 0.8125rem;
+    }
+
+    .policy-label {
+        padding: 0.75rem;
+        gap: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .action-wrapper {
+        padding: 0.5rem;
+    }
+
+    .action-container {
+        padding: 1rem;
+    }
+
+    .action-btn {
+        width: 100%;
+    }
+}

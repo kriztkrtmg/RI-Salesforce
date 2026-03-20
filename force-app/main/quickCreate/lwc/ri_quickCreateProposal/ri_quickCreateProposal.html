@@ -1,0 +1,433 @@
+<template>
+    <div class="page-wrapper">
+
+        <!-- Page Header Banner -->
+        <div class="page-header">
+            <h2 class="page-header-title">Quick Proposal</h2>
+        </div>
+
+        <!-- ===== Success Step: Confetti ===== -->
+        <template lwc:if={showSuccessStep}>
+            <div class="success-step">
+                <!-- Confetti particles -->
+                <template for:each={confettiParticles} for:item="particle">
+                    <div key={particle.id} class="confetti-particle" style={particle.styleString}></div>
+                </template>
+
+                <!-- Centered success content -->
+                <div class="success-content">
+                    <!-- Illustration area with doc cards and static confetti -->
+                    <div class="illustration-area">
+                        <!-- Confetti dots -->
+                        <div class="confetti-dot confetti-dot-1"></div>
+                        <div class="confetti-dot confetti-dot-2"></div>
+                        <div class="confetti-dot confetti-dot-3"></div>
+                        <div class="confetti-dot confetti-dot-4"></div>
+                        <div class="confetti-dot confetti-dot-5"></div>
+                        <div class="confetti-dot confetti-dot-6"></div>
+                        <div class="confetti-dot confetti-dot-7"></div>
+                        <div class="confetti-dot confetti-dot-8"></div>
+
+                        <!-- Document cards -->
+                        <div class="doc-stack">
+                            <div class="doc-card doc-left">
+                                <div class="doc-bar bar-title"></div>
+                                <div class="doc-bar bar-subtitle"></div>
+                                <div class="doc-row">
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                </div>
+                                <div class="doc-row">
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                </div>
+                                <div class="doc-bar bar-long"></div>
+                                <div class="doc-bar bar-full"></div>
+                            </div>
+
+                            <div class="doc-card doc-center">
+                                <div class="doc-header">
+                                    <div class="doc-bar bar-title"></div>
+                                    <div class="check-badge">
+                                        <lightning-icon
+                                            icon-name="utility:check"
+                                            size="xx-small"
+                                            class="check-icon">
+                                        </lightning-icon>
+                                    </div>
+                                </div>
+                                <div class="doc-bar bar-subtitle"></div>
+                                <div class="doc-row">
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                </div>
+                                <div class="doc-row">
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                </div>
+                                <div class="doc-bar bar-long"></div>
+                                <div class="doc-bar bar-full"></div>
+                            </div>
+
+                            <div class="doc-card doc-right">
+                                <div class="doc-bar bar-title"></div>
+                                <div class="doc-bar bar-subtitle"></div>
+                                <div class="doc-row">
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                </div>
+                                <div class="doc-row">
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                    <div class="doc-bar bar-cell"></div>
+                                </div>
+                                <div class="doc-bar bar-long"></div>
+                                <div class="doc-bar bar-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h1 class="success-title">Congratulations!</h1>
+                    <p class="success-message">
+                        The proposal has been sent to
+                        <template lwc:if={sentToEmail}>
+                            <strong> {sentToEmail}</strong>
+                        </template>.
+                    </p>
+
+                    <button class="success-save-btn" onclick={handleSuccessSaveAndExit}>
+                        Save and Exit
+                    </button>
+                </div>
+            </div>
+        </template>
+
+        <!-- ===== Email Step: Send Proposal ===== -->
+        <template lwc:elseif={showEmailStep}>
+            <div class="proposal-container">
+                <div class="section-header">
+                    <h1 class="section-title">Send Proposal to</h1>
+                </div>
+                <div class="email-content-area">
+                    <c-ri_quick-proposal-email-send-modal
+                        policies-and-proposals={emailSendPoliciesAndProposals}
+                        selected-proposals={selectedProposalRows}
+                        selected-slides={_lastSelectedSlides}
+                        policy-id={anchorPolicyId}
+                        policy-name={anchorPolicyName}
+                        account-id={anchorAccountId}
+                        onsendsuccess={handleEmailSendSuccess}
+                        onloadingchange={handleEmailSendLoadingChange}
+                    ></c-ri_quick-proposal-email-send-modal>
+                </div>
+            </div>
+        </template>
+
+        <!-- ===== Preview Step: Confirm the screens to create proposal ===== -->
+        <template lwc:elseif={showPreviewStep}>
+            <div class="proposal-container">
+                <!-- Section header -->
+                <div class="section-header">
+                    <h1 class="section-title">Confirm the screens to create proposal</h1>
+                    <div class="preview-tooltip">
+                        <lightning-icon
+                            icon-name="utility:info"
+                            size="xx-small"
+                            class="slds-p-right_xx-small"
+                        ></lightning-icon>
+                        <span class="preview-tooltip-text">Click on the image to view each page and click on the checkbox below the image to add them to your proposal.</span>
+                    </div>
+                </div>
+
+                <!-- Inline preview component (no modal chrome) -->
+                <div class="preview-content-area">
+                    <c-ri_quick-proposal-preview-modal
+                        policies-and-proposals={previewPoliciesAndProposals}
+                        contact-id={contactId}
+                        onloadingchange={handlePreviewLoadingChange}
+                    ></c-ri_quick-proposal-preview-modal>
+                </div>
+            </div>
+        </template>
+
+        <!-- ===== Add Quotes Step ===== -->
+        <template lwc:else>
+            <div class="proposal-container">
+                <div class="content-card">
+                <!-- Header -->
+                <div class="section-header">
+                    <h1 class="section-title">Add Quotes</h1>
+                </div>
+
+                <!-- Scrollable Content Area -->
+                <div class="policies-scroll-container">
+                    <!-- Error Message -->
+                    <template lwc:if={errorMessage}>
+                        <div class="error-banner">
+                            <lightning-icon icon-name="utility:error" size="x-small" variant="inverse"></lightning-icon>
+                            <span class="error-text">{errorMessage}</span>
+                        </div>
+                    </template>
+
+                    <!-- Policy Cards -->
+                    <template lwc:if={hasPolicies}>
+                        <template for:each={policyCards} for:item="policy">
+                            <section key={policy.policyId} class="policy-card">
+                                <!-- Policy Header -->
+                                <div class="policy-header">
+                                    <div class="policy-header-left">
+                                        <button
+                                            class="toggle-button"
+                                            data-policy-id={policy.policyId}
+                                            onclick={handleTogglePolicy}
+                                            aria-label="Toggle policy details"
+                                        >
+                                            <lightning-icon
+                                                icon-name={policy.toggleIcon}
+                                                size="x-small"
+                                                class="toggle-icon"
+                                            ></lightning-icon>
+                                        </button>
+
+                                        <div class="policy-icon-wrapper">
+                                            <c-ri_quick-create-policy-icon
+                                                policy-type={policy.policyType}
+                                            ></c-ri_quick-create-policy-icon>
+                                        </div>
+
+                                        <div class="policy-info">
+                                            <div class="policy-title-row">
+                                                <span class="policy-name">{policy.policyName}</span>
+                                                <template lwc:if={policy.isAnchor}>
+                                                    <span class="anchor-badge">Anchor</span>
+                                                </template>
+                                            </div>
+                                            <span class="policy-date">Effective Date: {policy.effectiveDateFormatted}</span>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        class="quoting-button"
+                                        data-policy-id={policy.policyId}
+                                        onclick={handleStartQuoting}
+                                    >
+                                        Start Quoting on Salesforce Rater
+                                    </button>
+                                </div>
+
+                                <!-- Proposals Table -->
+                                <template lwc:if={policy.isExpanded}>
+                                    <div class="proposals-table-container">
+                                        <table class="proposals-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="col-checkbox">
+                                                        <input
+                                                            type="checkbox"
+                                                            class="custom-checkbox"
+                                                            checked={policy.allSelected}
+                                                            data-policy-id={policy.policyId}
+                                                            onchange={handleSelectAllProposals}
+                                                            aria-label="Select all quotes"
+                                                        />
+                                                    </th>
+                                                    <th class="col-carrier">Issuing Carrier</th>
+                                                    <th class="col-premium">Premium</th>
+                                                    <th class="col-term">Term (in months)</th>
+                                                    <th class="col-comments">Comments</th>
+                                                    <th class="col-file">File</th>
+                                                    <th class="col-actions">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template lwc:if={policy.hasProposals}>
+                                                    <template for:each={policy.proposals} for:item="proposal">
+                                                        <tr key={proposal.id} class="proposal-row">
+                                                            <td class="col-checkbox">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    class="custom-checkbox"
+                                                                    checked={proposal.selected}
+                                                                    data-policy-id={policy.policyId}
+                                                                    data-proposal-id={proposal.id}
+                                                                    onchange={handleProposalToggle}
+                                                                    aria-label="Select quote"
+                                                                />
+                                                            </td>
+                                                            <td class="col-carrier">{proposal.carrierName}</td>
+                                                            <td class="col-premium">{proposal.premiumFormatted}</td>
+                                                            <td class="col-term">{proposal.policyTerm}</td>
+                                                            <td class="col-comments">{proposal.commentsDisplay}</td>
+                                                            <td class="col-file">
+                                                                <template lwc:if={proposal.hasFile}>
+                                                                    <button
+                                                                        class="file-link"
+                                                                        data-doc-id={proposal.docId}
+                                                                        data-file-name={proposal.fileName}
+                                                                        onclick={handleFileDownload}
+                                                                        title="Download file"
+                                                                    >{proposal.fileName}</button>
+                                                                </template>
+                                                                <template lwc:else>
+                                                                    <span class="no-file">-</span>
+                                                                </template>
+                                                            </td>
+                                                            <td class="col-actions">
+                                                                <div class="action-icons">
+                                                                    <button
+                                                                        class="action-icon-btn action-icon-btn--edit"
+                                                                        data-proposal-id={proposal.id}
+                                                                        data-policy-id={policy.policyId}
+                                                                        onclick={handleEditProposal}
+                                                                        aria-label="Edit quote"
+                                                                        title="Edit"
+                                                                    >
+                                                                        <lightning-icon
+                                                                            icon-name="utility:edit"
+                                                                            size="xx-small"
+                                                                        ></lightning-icon>
+                                                                    </button>
+                                                                    <button
+                                                                        class="action-icon-btn action-icon-btn--delete"
+                                                                        data-proposal-id={proposal.id}
+                                                                        onclick={handleDeleteProposal}
+                                                                        aria-label="Delete quote"
+                                                                        title="Delete"
+                                                                    >
+                                                                        <lightning-icon
+                                                                            icon-name="utility:delete"
+                                                                            size="xx-small"
+                                                                        ></lightning-icon>
+                                                                    </button>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+                                                </template>
+                                                <template lwc:else>
+                                                    <tr>
+                                                        <td colspan="7" class="no-data-cell">
+                                                            No quotes available for this policy.
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- Add Quote Button -->
+                                    <div class="add-quote-container">
+                                        <button
+                                            class="add-quote-button"
+                                            data-policy-id={policy.policyId}
+                                            onclick={handleAddQuote}
+                                        >
+                                            <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
+                                            <span>Add Quote</span>
+                                        </button>
+                                    </div>
+                                </template>
+                            </section>
+                        </template>
+                    </template>
+
+                    <!-- Empty State -->
+                    <template lwc:else>
+                        <div class="empty-state">
+                            <lightning-icon icon-name="utility:info" size="large"></lightning-icon>
+                            <p>No policies provided. Please select policies to continue.</p>
+                        </div>
+                    </template>
+                </div>
+                </div><!-- /content-card -->
+
+                <!-- Add/Edit Quote Modal -->
+                <c-popup-modal
+                    is-open={isAddQuoteModalOpen}
+                    size="large"
+                    onclosemodal={handleCloseAddQuoteModal}
+                >
+                    <template lwc:if={selectedPolicyForQuote}>
+                        <c-ri_quick-create-quote
+                            policy-id={selectedPolicyForQuote.policyId}
+                            policy-name={selectedPolicyForQuote.policyName}
+                            is-edit-mode={isEditMode}
+                            proposal-data={proposalToEdit}
+                            oncancel={handleCloseAddQuoteModal}
+                            onquotecreated={handleQuoteCreated}
+                            onfilecleared={handleFileCleared}
+                        ></c-ri_quick-create-quote>
+                    </template>
+                </c-popup-modal>
+
+                <!-- Market Access / Start Quoting Modal -->
+                <c-popup-modal
+                    is-open={isMarketAccessModalOpen}
+                    size="xlarge"
+                    onclosemodal={handleCloseMarketAccessModal}
+                >
+                    <template lwc:if={marketAccessPolicyId}>
+                        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
+                            <c-ri_-policy-pipeline-market-access
+                                record-id={marketAccessPolicyId}
+                                action-row={marketAccessActionRow}
+                                source="policyHeader"
+                            ></c-ri_-policy-pipeline-market-access>
+                        </div>
+                    </template>
+                </c-popup-modal>
+            </div>
+        </template>
+
+        <!-- Footer Buttons -->
+        <template lwc:if={showSuccessStep}>
+            <!-- No footer on success step — Save and Exit is inline in the content -->
+        </template>
+        <template lwc:else>
+            <div class="page-footer">
+                <div class="footer-inner">
+                    <button class="footer-btn footer-btn-secondary" onclick={handleSaveAndExit}>
+                        Save and Exit
+                    </button>
+                    <div class="footer-btn-group">
+                        <button class="footer-btn footer-btn-outline" onclick={handleBack}>
+                            Back
+                        </button>
+                        <template lwc:if={showEmailStep}>
+                            <button class="footer-btn footer-btn-primary" onclick={handleSendProposal}>
+                                Send Proposal
+                            </button>
+                        </template>
+                        <template lwc:elseif={showPreviewStep}>
+                            <button class="footer-btn footer-btn-primary" onclick={handleCreateProposal}>
+                                Create Proposal
+                            </button>
+                        </template>
+                        <template lwc:else>
+                            <button
+                                class="footer-btn footer-btn-primary"
+                                onclick={handleCreateProposal}
+                                disabled={isContinueDisabled}
+                            >
+                                Continue
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Full-page loading overlay — rendered last to paint above all siblings including fixed footer -->
+        <template lwc:if={isLoading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                <p class="loading-text">{loadingMessage}</p>
+            </div>
+        </template>
+    </div>
+</template>
