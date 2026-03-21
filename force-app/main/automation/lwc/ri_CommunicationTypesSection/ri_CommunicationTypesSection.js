@@ -26,6 +26,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api enableEmail = false;
     @api enableSMS = false;
     @api enableTask = false;
+    @api isViewMode = false;
     @api communicationTypesError = '';
     @api targetObject;
     @api lifecycleStage = '';

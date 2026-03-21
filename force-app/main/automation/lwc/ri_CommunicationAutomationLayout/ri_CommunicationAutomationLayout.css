@@ -89,6 +89,15 @@
     gap: 0.5rem;
 }
 
+.view-button {
+    --sds-c-button-color-background: transparent;
+    --sds-c-button-color-border: transparent;
+    --sds-c-button-color-foreground: #706e6b;
+    --sds-c-button-color-foreground-hover: #0176d3;
+    --sds-c-button-spacing-horizontal: 0.5rem;
+    --sds-c-button-sizing-utility: 1.5rem;
+}
+
 .edit-button {
     --sds-c-button-color-background: transparent;
     --sds-c-button-color-border: transparent;

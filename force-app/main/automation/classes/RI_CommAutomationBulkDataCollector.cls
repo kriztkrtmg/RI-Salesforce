@@ -46,10 +46,19 @@ public with sharing class RI_CommAutomationBulkDataCollector {
         // Build recipient records if needed
         buildRecipientRecords(bulkData, requirements, scope, automation, ids);
 
-        // Add Account data for Policy records (always needed for merge fields)
-        if (automation.Target_Object__c == 'VRNA__Policy__c') {
+        // Add Account data for Policy records (and Policy Change - scope is resolved to policies)
+        if (
+            automation.Target_Object__c == 'VRNA__Policy__c' ||
+            automation.Target_Object__c == 'VRNA__Change_Request_Endorsement__c'
+        ) {
             buildAccountDataForPolicies(bulkData, scope);
-            Logger.info('Added Account data for Policy records');
+            Logger.info(
+                'Added Account data for ' +
+                    (automation.Target_Object__c == 'VRNA__Change_Request_Endorsement__c'
+                        ? 'Policy Change (policy)'
+                        : 'Policy') +
+                    ' records'
+            );
         }
 
         // Log bulk data contents for debugging

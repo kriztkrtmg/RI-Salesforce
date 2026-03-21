@@ -19,6 +19,7 @@
                             options={automationTypeOptions}
                             onchange={handleAutomationTypeChange}
                             required
+                            disabled={isViewMode}
                         ></lightning-combobox>
                     </template>
                     <template if:true={canSelectAgencies}>
@@ -40,12 +41,13 @@
                                             class="slds-pill slds-m-right_xx-small slds-m-bottom_xx-small"
                                         >
                                             <span class="slds-pill__label">{agency.name}</span>
-                                            <button
-                                                class="slds-button slds-button_icon slds-button_icon slds-pill__remove"
-                                                data-agency-key={agency.key}
-                                                onclick={handleRemoveAgency}
-                                                title="Remove"
-                                            >
+                                            <template if:false={isViewMode}>
+                                                <button
+                                                    class="slds-button slds-button_icon slds-button_icon slds-pill__remove"
+                                                    data-agency-key={agency.key}
+                                                    onclick={handleRemoveAgency}
+                                                    title="Remove"
+                                                >
                                                 <lightning-icon
                                                     icon-name="utility:close"
                                                     size="x-small"
@@ -54,6 +56,7 @@
                                                     Remove {agency.name}
                                                 </span>
                                             </button>
+                                            </template>
                                         </span>
                                     </template>
                                 </div>
@@ -65,6 +68,7 @@
                                     options={availableAgencyOptions}
                                     onchange={handleAgencySelect}
                                     value={agencySelectionValue}
+                                    disabled={isViewMode}
                                 ></lightning-combobox>
                             </div>
                             <div class="help-text slds-m-top_x-small">
@@ -104,20 +108,22 @@
                                             class="slds-pill slds-m-right_xx-small slds-m-bottom_xx-small"
                                         >
                                             <span class="slds-pill__label">{producer.name}</span>
-                                            <button
-                                                class="slds-button slds-button_icon slds-button_icon slds-pill__remove"
-                                                data-producer-id={producer.id}
-                                                onclick={handleRemoveProducer}
-                                                title="Remove"
-                                            >
-                                                <lightning-icon
-                                                    icon-name="utility:close"
-                                                    size="x-small"
-                                                ></lightning-icon>
-                                                <span class="slds-assistive-text">
-                                                    Remove {producer.name}
-                                                </span>
-                                            </button>
+                                            <template if:false={isViewMode}>
+                                                <button
+                                                    class="slds-button slds-button_icon slds-button_icon slds-pill__remove"
+                                                    data-producer-id={producer.id}
+                                                    onclick={handleRemoveProducer}
+                                                    title="Remove"
+                                                >
+                                                    <lightning-icon
+                                                        icon-name="utility:close"
+                                                        size="x-small"
+                                                    ></lightning-icon>
+                                                    <span class="slds-assistive-text">
+                                                        Remove {producer.name}
+                                                    </span>
+                                                </button>
+                                            </template>
                                         </span>
                                     </template>
                                 </div>
@@ -138,18 +144,20 @@
                 </div>
             </div>
 
-            <!-- Navigation Buttons -->
+            <!-- Navigation Buttons (hidden in view mode) -->
             <template if:true={isExpanded}>
-                <div class="slds-m-top_medium slds-text-align_right section-navigation">
-                    <lightning-button
-                        variant="brand"
-                        label="Next"
-                        icon-name="utility:forward"
-                        icon-position="right"
-                        onclick={handleNext}
-                        class="next-button"
-                    ></lightning-button>
-                </div>
+                <template if:false={isViewMode}>
+                    <div class="slds-m-top_medium slds-text-align_right section-navigation">
+                        <lightning-button
+                            variant="brand"
+                            label="Next"
+                            icon-name="utility:forward"
+                            icon-position="right"
+                            onclick={handleNext}
+                            class="next-button"
+                        ></lightning-button>
+                    </div>
+                </template>
             </template>
         </div>
     </div>
