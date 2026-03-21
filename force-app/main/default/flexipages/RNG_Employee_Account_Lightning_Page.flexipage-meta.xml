@@ -2024,6 +2024,9 @@
                             <value>License__c</value>
                         </valueListItems>
                         <valueListItems>
+                            <value>License_Class__c</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>State_Code__c</value>
                         </valueListItems>
                         <valueListItems>
