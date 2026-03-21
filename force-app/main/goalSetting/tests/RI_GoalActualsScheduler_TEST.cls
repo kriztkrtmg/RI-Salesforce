@@ -87,6 +87,7 @@ private class RI_GoalActualsScheduler_TEST {
                 pol.VRNA__Branch__c = 'Scheduler Test Agency';
                 pol.VRNA__Package_Type__c = 'Monoline';
                 pol.CCV_Policy__c = false;
+                pol.VRNA__Primary_Producer__c = adminUser.Id;
                 pol.VRNA__Issuing_Carrier__c = carrierAcct.Id;
                 pol.VRNA__Billing_Company__c = carrierAcct.Id;
                 expiringPolicies.add(pol);

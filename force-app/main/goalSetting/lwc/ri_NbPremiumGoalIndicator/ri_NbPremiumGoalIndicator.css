@@ -51,14 +51,14 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    width: 160px;
+    width: 202px;
     min-width: 160px;
 }
 
 .gi-title-row {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
 }
 
 .gi-label {
@@ -73,7 +73,7 @@
     font-weight: 590;
     color: #ffffff;
     background: #2e2e2e;
-    padding: 2px 10px;
+    padding: 2px 12px;
     border-radius: 99px;
 }
 
@@ -107,7 +107,7 @@
     padding-bottom: 3px;
 }
 
-/* ── Middle: diff label + bar + bar labels ─────────────────────────────── */
+/* ── Middle: bar + bar labels ──────────────────────────────────────────── */
 .gi-middle {
     flex: 1;
     display: flex;
@@ -116,16 +116,9 @@
     z-index: 1;
 }
 
-.gi-pct-label {
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 18px;
-    color: #5a5f70;
-}
-
 .gi-progress__track {
     height: 12px;
-    background: #e8f5e4;
+    background: #f0ebe0;
     border-radius: 99px;
     position: relative;
     overflow: hidden;
@@ -139,21 +132,13 @@
 
 .gi-bar-labels {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
 }
 
-.gi-bar-label {
+.gi-bar-label--achieved {
     font-size: 12px;
     font-weight: 590;
     line-height: 17px;
-    color: #5a5f70;
-}
-
-.gi-bar-labels .gi-bar-label:first-child {
-    color: #22683e;
-}
-
-.gi-bar-labels .gi-bar-label:last-child {
     color: #757575;
 }
 

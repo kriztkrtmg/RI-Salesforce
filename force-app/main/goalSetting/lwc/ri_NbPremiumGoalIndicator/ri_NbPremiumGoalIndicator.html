@@ -8,7 +8,7 @@
             </div>
             <div class="gi-meta">
                 <div class="gi-title-row">
-                    <span class="gi-label">New Bound Premium</span>
+                    <span class="gi-label">Bound Premium</span>
                     <span class="gi-month-badge">{monthLabel}</span>
                 </div>
                 <div class="gi-value-row">
@@ -19,15 +19,13 @@
             </div>
         </div>
 
-        <!-- Middle: pct label + progress bar + bar labels -->
+        <!-- Middle: progress bar + achieved label -->
         <div class="gi-middle">
-            <span class="gi-pct-label">{pctToTarget}</span>
             <div class="gi-progress__track">
                 <div class="gi-progress__fill" style={barStyle}></div>
             </div>
             <div class="gi-bar-labels">
-                <span class="gi-bar-label">{actualPctLabel}</span>
-                <span class="gi-bar-label">{targetPctLabel}</span>
+                <span class="gi-bar-label gi-bar-label--achieved">{achievedPctLabel}</span>
             </div>
         </div>
 

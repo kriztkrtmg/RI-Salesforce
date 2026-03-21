@@ -4,6 +4,7 @@ import getNumberOfAccountsByPartners from '@salesforce/apex/RI_GoalSettingHelper
 import getInPersonMeetings from '@salesforce/apex/RI_GoalSettingHelper.getInPersonMeetings';
 import getTotalPremiumForCurrentMonth from '@salesforce/apex/RI_GoalSettingHelper.getTotalPremiumForCurrentMonth';
 import USER_ID from '@salesforce/user/Id';
+import { formatPremium } from 'c/goalUtils';
 
 const POLICY_COUNT = 'POLICY_COUNT';
 const TOTAL_PREMIUM = 'TOTAL_PREMIUM';
@@ -112,7 +113,7 @@ export default class AgentGoals extends LightningElement {
     }
 
     formatNumber(num) {
-        return num >= 1000 ? `${(num / 1000).toFixed(0)}k` : num.toString();
+        return formatPremium(num);
     }
 
 }

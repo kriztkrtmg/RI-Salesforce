@@ -209,6 +209,13 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
                   AND VRNA__Status__c = 'New'
                   AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
                   AND CCV_Policy__c = false
+                  AND CreatedBy.Is_Test_User__c = false
+                  AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+                  AND VRNA__Account_Manager__r.Is_Test_User__c = false
+                  AND Customer_Service_Representative__r.Is_Test_User__c = false
+                  AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != 'Expired'
+                       OR VRNA__Prior_Expired_Policy__c = null)
+                  AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null
                   AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :targetYear
                   AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :targetMonth
                 GROUP BY VRNA__Primary_Producer__c
@@ -257,6 +264,13 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
                   AND VRNA__Status__c = 'New'
                   AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
                   AND CCV_Policy__c = false
+                  AND CreatedBy.Is_Test_User__c = false
+                  AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+                  AND VRNA__Account_Manager__r.Is_Test_User__c = false
+                  AND Customer_Service_Representative__r.Is_Test_User__c = false
+                  AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != 'Expired'
+                       OR VRNA__Prior_Expired_Policy__c = null)
+                  AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null
                   AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :targetYear
                   AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :targetMonth
                 GROUP BY VRNA__Primary_Producer__c
@@ -273,6 +287,10 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
                   AND RecordType.DeveloperName IN :RI_GoalSettingDTO.ALL_OPPORTUNITY_RECORD_TYPES
                   AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
                   AND CCV_Policy__c = false
+                  AND CreatedBy.Is_Test_User__c = false
+                  AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+                  AND VRNA__Account_Manager__r.Is_Test_User__c = false
+                  AND Customer_Service_Representative__r.Is_Test_User__c = false
                 GROUP BY VRNA__Primary_Producer__c
             ]) {
                 totalByUser.put((Id) ar.get('producer'), (Integer) ar.get('cnt'));
@@ -395,6 +413,6 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
      * @param       schedulableContext  Standard schedulable context provided by the platform.
      */
     public void execute(SchedulableContext schedulableContext) {
-        Database.executeBatch(this);
+        Database.executeBatch(this, 20);
     }
 }

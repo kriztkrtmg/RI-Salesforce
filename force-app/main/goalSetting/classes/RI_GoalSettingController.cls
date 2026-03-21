@@ -45,6 +45,55 @@ public without sharing class RI_GoalSettingController {
         return agencyIds;
     }
 
+    private static Boolean isSystemAdmin(Id userId) {
+        return [SELECT Profile.PermissionsModifyAllData
+                FROM User WHERE Id = :userId LIMIT 1].Profile.PermissionsModifyAllData;
+    }
+
+    private static List<Id> getAllAgencyIds() {
+        Set<Id> ids = new Set<Id>();
+        for (Agency_Member__c am : [SELECT Agency__c FROM Agency_Member__c WHERE Agency__c != NULL]) {
+            ids.add(am.Agency__c);
+        }
+        return new List<Id>(ids);
+    }
+
+    private static Set<Id> getSystemAdminUserIds(Set<Id> userIds) {
+        Set<Id> adminIds = new Set<Id>();
+        if (userIds == null || userIds.isEmpty()) {
+            return adminIds;
+        }
+        for (User u : [SELECT Id FROM User WHERE Id IN :userIds AND Profile.PermissionsModifyAllData = true]) {
+            adminIds.add(u.Id);
+        }
+        return adminIds;
+    }
+
+    private static Id getEmployeeAccountId(Id userId) {
+        for (Agency_Member__c am : [
+            SELECT Employee_Record_Account__c FROM Agency_Member__c
+            WHERE User__c = :userId AND Employee_Record_Account__c != NULL
+            LIMIT 1
+        ]) {
+            return am.Employee_Record_Account__c;
+        }
+        return null;
+    }
+
+    private static List<Id> getUserAgencyIds(Id userId) {
+        Set<Id> ids = new Set<Id>();
+        Id empAccountId = getEmployeeAccountId(userId);
+        for (Agency_Member__c am : [
+            SELECT Agency__c FROM Agency_Member__c
+            WHERE Agency__c != NULL
+                AND (User__c = :userId
+                     OR (Employee_Record_Account__c != NULL AND Employee_Record_Account__c = :empAccountId))
+        ]) {
+            ids.add(am.Agency__c);
+        }
+        return new List<Id>(ids);
+    }
+
     /**
      * @description Resolves the set of producer Agency_Member__c IDs relevant to the given user:
      *              - Agency Manager → all active producer memberships across managed agencies.
@@ -135,58 +184,52 @@ public without sharing class RI_GoalSettingController {
      */
     @AuraEnabled(cacheable=true)
     public static List<RI_GoalSettingDTO.AgencyMemberDTO> getAgencyMembers(Id userId) {
-        List<Id> agencyIds = getManagerAgencyIds(userId);
         List<RI_GoalSettingDTO.AgencyMemberDTO> members = new List<RI_GoalSettingDTO.AgencyMemberDTO>();
+        List<Id> agencyIds = new List<Id>();
+        Boolean sysAdminMode = isSystemAdmin(userId);
+
+        if (sysAdminMode) {
+            agencyIds = getAllAgencyIds();
+        } else {
+            agencyIds = getManagerAgencyIds(userId);
+            if (agencyIds.isEmpty()) {
+                agencyIds = getUserAgencyIds(userId);
+            }
+        }
 
         if (agencyIds.isEmpty()) {
-            // Producer context: return the user's own active member record
-            for (Agency_Member__c am : [
-                SELECT Id, User__c, User__r.Name, Agency_Member_Role__c
-                FROM Agency_Member__c
-                WHERE User__c = :userId
-                    AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
-                    AND Employee_Record_Account__c != NULL
-                    AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
-                LIMIT 1
-            ]) {
-                RI_GoalSettingDTO.AgencyMemberDTO dto = new RI_GoalSettingDTO.AgencyMemberDTO();
-                dto.id = am.Id;
-                dto.userId = am.User__c;
-                dto.name = am.User__r.Name;
-                dto.role = am.Agency_Member_Role__c;
-                members.add(dto);
-            }
             return members;
         }
 
-        // Add agency manager's own record first
-        for (Agency_Member__c am : [
-            SELECT Id, User__c, User__r.Name, Agency_Member_Role__c
-            FROM Agency_Member__c
-            WHERE User__c = :userId
-                AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
-                AND Agency__c IN :agencyIds
-            ORDER BY User__r.Name ASC
-        ]) {
-            RI_GoalSettingDTO.AgencyMemberDTO dto = new RI_GoalSettingDTO.AgencyMemberDTO();
-            dto.id = am.Id;
-            dto.userId = am.User__c;
-            dto.name = am.User__r.Name;
-            dto.role = am.Agency_Member_Role__c;
-            members.add(dto);
-        }
-
-        // Add all active producers in those agencies
-        for (Agency_Member__c am : [
+        List<Agency_Member__c> queryResults = [
             SELECT Id, User__c, User__r.Name, Agency_Member_Role__c
             FROM Agency_Member__c
             WHERE Agency__c IN :agencyIds
                 AND User__c != NULL
-                AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
-                AND Employee_Record_Account__c != NULL
-                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
             ORDER BY User__r.Name ASC
-        ]) {
+        ];
+
+        // Determine which users to exclude
+        Set<Id> excludeUserIds = new Set<Id>();
+        if (sysAdminMode) {
+            excludeUserIds.add(userId);
+        } else {
+            Set<Id> allUserIds = new Set<Id>();
+            for (Agency_Member__c am : queryResults) {
+                allUserIds.add(am.User__c);
+            }
+            excludeUserIds = getSystemAdminUserIds(allUserIds);
+        }
+
+        Set<Id> seenUserIds = new Set<Id>();
+        for (Agency_Member__c am : queryResults) {
+            if (excludeUserIds.contains(am.User__c)) {
+                continue;
+            }
+            if (!sysAdminMode && seenUserIds.contains(am.User__c)) {
+                continue;
+            }
+            seenUserIds.add(am.User__c);
             RI_GoalSettingDTO.AgencyMemberDTO dto = new RI_GoalSettingDTO.AgencyMemberDTO();
             dto.id = am.Id;
             dto.userId = am.User__c;
@@ -303,16 +346,16 @@ public without sharing class RI_GoalSettingController {
         dash.currentDayOfMonth = (today.year() == year && today.month() == month) ? today.day() : daysInMonth;
 
         // ── Gather agency IDs ─────────────────────────────────────────────────
-        List<Id> agencyIds = getManagerAgencyIds(userId);
+        List<Id> agencyIds = new List<Id>();
+        Boolean sysAdminMode = isSystemAdmin(userId);
 
-        if (agencyIds.isEmpty()) {
-            for (Agency_Member__c am : [
-                SELECT Agency__c
-                FROM Agency_Member__c
-                WHERE User__c = :userId AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
-                LIMIT 1
-            ]) {
-                agencyIds.add(am.Agency__c);
+        if (sysAdminMode) {
+            agencyIds = getAllAgencyIds();
+        } else {
+            agencyIds = getManagerAgencyIds(userId);
+            if (agencyIds.isEmpty()) {
+                // Standard user: find agencies via User__c or Employee_Record_Account__c
+                agencyIds = getUserAgencyIds(userId);
             }
         }
 
@@ -320,30 +363,40 @@ public without sharing class RI_GoalSettingController {
             return dash;
         }
 
-        // ── Include agency manager's own member record(s) first ──────────────
-        List<Agency_Member__c> allMembers = new List<Agency_Member__c>();
-        for (Agency_Member__c am : [
-            SELECT Id, User__c, User__r.Name
-            FROM Agency_Member__c
-            WHERE User__c = :userId
-                AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
-                AND Agency__c IN :agencyIds
-            ORDER BY User__r.Name ASC
-        ]) {
-            allMembers.add(am);
-        }
-
-        // ── Gather all active producers in those agencies ─────────────────────
-        for (Agency_Member__c am : [
+        // ── Gather all members in those agencies ──────────────────────────────
+        List<Agency_Member__c> queryResults = [
             SELECT Id, User__c, User__r.Name
             FROM Agency_Member__c
             WHERE Agency__c IN :agencyIds
                 AND User__c != NULL
-                AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
-                AND Employee_Record_Account__c != NULL
-                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
             ORDER BY User__r.Name ASC
-        ]) {
+        ];
+
+        // Determine which users to exclude
+        Set<Id> excludeUserIds = new Set<Id>();
+        if (sysAdminMode) {
+            // System Admin: exclude only their own record
+            excludeUserIds.add(userId);
+        } else {
+            // Agency Manager / Standard User: exclude any System Admin users
+            Set<Id> allUserIds = new Set<Id>();
+            for (Agency_Member__c am : queryResults) {
+                allUserIds.add(am.User__c);
+            }
+            excludeUserIds = getSystemAdminUserIds(allUserIds);
+        }
+
+        List<Agency_Member__c> allMembers = new List<Agency_Member__c>();
+        Set<Id> seenUserIds = new Set<Id>();
+        for (Agency_Member__c am : queryResults) {
+            if (excludeUserIds.contains(am.User__c)) {
+                continue;
+            }
+            // Dedup by user only for non-sysAdmin (standard users already scoped to one agency)
+            if (!sysAdminMode && seenUserIds.contains(am.User__c)) {
+                continue;
+            }
+            seenUserIds.add(am.User__c);
             allMembers.add(am);
         }
 

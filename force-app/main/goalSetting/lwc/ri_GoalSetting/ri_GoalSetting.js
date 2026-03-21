@@ -4,6 +4,7 @@ import getUserInfo from '@salesforce/apex/RI_GoalSettingController.getUserInfo';
 import getAgencyMembers from '@salesforce/apex/RI_GoalSettingController.getAgencyMembers';
 import saveGoals from '@salesforce/apex/RI_GoalSettingController.saveGoals';
 import getDashboardData from '@salesforce/apex/RI_GoalSettingController.getDashboardData';
+import { formatPremium, calcBarWidthPct } from 'c/goalUtils';
 
 const MONTH_OPTIONS = [
     { label: 'January', value: '1' },
@@ -166,25 +167,19 @@ export default class Ri_GoalSetting extends LightningElement {
     }
 
     get showQuickActionsColumn() {
-        return !this.isViewingPastMonth && this.agencyMembers.length > 0;
+        return this.isAdmin && !this.isViewingPastMonth && this.agencyMembers.length > 0;
     }
 
     get canSetGoals() {
-        return !this.isViewingPastMonth && this.agencyMembers.length > 0;
+        return this.isAdmin && !this.isViewingPastMonth && this.agencyMembers.length > 0;
     }
 
     // ─── Stats getters ────────────────────────────────────────────────────────
 
-    _fmtPremium(val) {
-        if (val >= 1000000) return `$${(val / 1000000).toFixed(1)}M`;
-        if (val >= 1000) return `$${(val / 1000).toFixed(1)}K`;
-        return `$${Math.round(val)}`;
-    }
-
     get formattedTotalPremium() {
         const actual = this._dashboard ? this._dashboard.totalBoundPremium || 0 : 0;
         const target = this._dashboard ? this._dashboard.totalTargetBoundPremium || 0 : 0;
-        return `${this._fmtPremium(actual)} / ${this._fmtPremium(target)}`;
+        return `${formatPremium(actual)} / ${formatPremium(target)}`;
     }
 
     get formattedRenewalRate() {
@@ -255,10 +250,7 @@ export default class Ri_GoalSetting extends LightningElement {
             const actual = row.actualBoundPremium || 0;
             const target = row.targetBoundPremium || 0;
 
-            let barWidthPct = 0;
-            if (target > 0) {
-                barWidthPct = Math.min(100, Math.max(0, (actual / target) * 100));
-            }
+            const barWidthPct = calcBarWidthPct(actual, target);
 
             // Color based on actual vs target
             const barColor = actual >= target ? '#41b658' : '#fe7765';
@@ -267,13 +259,7 @@ export default class Ri_GoalSetting extends LightningElement {
             const barStyle = `width: ${barWidthPct.toFixed(1)}%; background: ${barColor};`;
 
             // ── Premium labels ────────────────────────────────────────────────
-            const fmtPremium = val => {
-                if (val >= 1000000) return `$${(val / 1000000).toFixed(1)}M`;
-                if (val >= 1000) return `$${(val / 1000).toFixed(1)}K`;
-                return `$${Math.round(val)}`;
-            };
-
-            const premiumLabel = hasGoal ? `${fmtPremium(actual)} / ${fmtPremium(target)}` : '— / —';
+            const premiumLabel = hasGoal ? `${formatPremium(actual)} / ${formatPremium(target)}` : '— / —';
             const premiumPctLabel = hasGoal && target > 0 ? `${Math.floor(barWidthPct)}%` : '—';
 
             // ── Renewal rate display with color ──────────────────────────────
