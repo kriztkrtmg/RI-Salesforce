@@ -104,7 +104,7 @@ private class RI_GoalSettingController_TEST {
     // ── resolveProducerMemberIds ────────────────────────────────────────────
 
     @IsTest
-    static void testResolveProducerMemberIds_AsManager() {
+    static void testResolveProducerMemberIdsAsManager() {
         User mgr = getManagerUser();
         Test.startTest();
         Set<Id> memberIds = RI_GoalSettingController.resolveProducerMemberIds(mgr.Id);
@@ -121,7 +121,7 @@ private class RI_GoalSettingController_TEST {
     }
 
     @IsTest
-    static void testResolveProducerMemberIds_AsProducer() {
+    static void testResolveProducerMemberIdsAsProducer() {
         User prd = getProducerUser1();
         Test.startTest();
         Set<Id> memberIds = RI_GoalSettingController.resolveProducerMemberIds(prd.Id);
@@ -131,7 +131,7 @@ private class RI_GoalSettingController_TEST {
     }
 
     @IsTest
-    static void testResolveProducerMemberIds_NoMembership() {
+    static void testResolveProducerMemberIdsNoMembership() {
         User admin = getAdminUser();
         Test.startTest();
         Set<Id> memberIds = RI_GoalSettingController.resolveProducerMemberIds(admin.Id);
@@ -143,7 +143,7 @@ private class RI_GoalSettingController_TEST {
     // ── getUserInfo ─────────────────────────────────────────────────────────
 
     @IsTest
-    static void testGetUserInfo_AgencyManager() {
+    static void testGetUserInfoAgencyManager() {
         User mgr = getManagerUser();
         Test.startTest();
         RI_GoalSettingDTO.UserInfoDTO result = RI_GoalSettingController.getUserInfo(mgr.Id);
@@ -155,7 +155,7 @@ private class RI_GoalSettingController_TEST {
     }
 
     @IsTest
-    static void testGetUserInfo_SysAdmin() {
+    static void testGetUserInfoSysAdmin() {
         User admin = getAdminUser();
         Test.startTest();
         RI_GoalSettingDTO.UserInfoDTO result = RI_GoalSettingController.getUserInfo(admin.Id);
@@ -165,7 +165,7 @@ private class RI_GoalSettingController_TEST {
     }
 
     @IsTest
-    static void testGetUserInfo_StandardUser() {
+    static void testGetUserInfoStandardUser() {
         User prd = getProducerUser1();
         Test.startTest();
         RI_GoalSettingDTO.UserInfoDTO result = RI_GoalSettingController.getUserInfo(prd.Id);
@@ -177,7 +177,7 @@ private class RI_GoalSettingController_TEST {
     // ── getAgencyMembers ────────────────────────────────────────────────────
 
     @IsTest
-    static void testGetAgencyMembers_AsManager() {
+    static void testGetAgencyMembersAsManager() {
         User mgr = getManagerUser();
         Test.startTest();
         List<RI_GoalSettingDTO.AgencyMemberDTO> members = RI_GoalSettingController.getAgencyMembers(mgr.Id);
@@ -187,7 +187,7 @@ private class RI_GoalSettingController_TEST {
     }
 
     @IsTest
-    static void testGetAgencyMembers_AsProducer() {
+    static void testGetAgencyMembersAsProducer() {
         User prd = getProducerUser1();
         Test.startTest();
         List<RI_GoalSettingDTO.AgencyMemberDTO> members = RI_GoalSettingController.getAgencyMembers(prd.Id);
@@ -199,7 +199,7 @@ private class RI_GoalSettingController_TEST {
     // ── saveGoals ───────────────────────────────────────────────────────────
 
     @IsTest
-    static void testSaveGoals_Insert() {
+    static void testSaveGoalsInsert() {
         Agency_Member__c prd1Member = [
             SELECT Id FROM Agency_Member__c
             WHERE User__c = :getProducerUser1().Id AND Agency_Member_Role__c = 'Producer' LIMIT 1
@@ -234,7 +234,7 @@ private class RI_GoalSettingController_TEST {
     }
 
     @IsTest
-    static void testSaveGoals_Update() {
+    static void testSaveGoalsUpdate() {
         Agency_Member__c prd1Member = [
             SELECT Id FROM Agency_Member__c
             WHERE User__c = :getProducerUser1().Id AND Agency_Member_Role__c = 'Producer' LIMIT 1
@@ -268,7 +268,7 @@ private class RI_GoalSettingController_TEST {
     }
 
     @IsTest
-    static void testSaveGoals_InvalidData() {
+    static void testSaveGoalsInvalidData() {
         String goalsJson = JSON.serialize(new List<Map<String, Object>>{
             new Map<String, Object>{
                 'agencyMemberId' => '',
@@ -294,7 +294,7 @@ private class RI_GoalSettingController_TEST {
     // ── getDashboardData ────────────────────────────────────────────────────
 
     @IsTest
-    static void testGetDashboardData_AsManager() {
+    static void testGetDashboardDataAsManager() {
         User mgr = getManagerUser();
         Date today = Date.today();
 
@@ -321,7 +321,7 @@ private class RI_GoalSettingController_TEST {
     }
 
     @IsTest
-    static void testGetDashboardData_AsProducer() {
+    static void testGetDashboardDataAsProducer() {
         User prd = getProducerUser1();
         Date today = Date.today();
 
@@ -335,7 +335,7 @@ private class RI_GoalSettingController_TEST {
     }
 
     @IsTest
-    static void testGetDashboardData_NoAgency() {
+    static void testGetDashboardDataNoAgency() {
         User admin = getAdminUser();
         Date today = Date.today();
 

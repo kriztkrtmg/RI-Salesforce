@@ -9,7 +9,7 @@
 private class RI_GoalActualsScheduler_TEST {
 
     @IsTest
-    static void testBatchExecution_AllMetrics() {
+    static void testBatchExecutionAllMetrics() {
         User adminUser = RI_TestUtility.createAdminUser();
 
         System.runAs(adminUser) {
@@ -145,7 +145,7 @@ private class RI_GoalActualsScheduler_TEST {
     }
 
     @IsTest
-    static void testBatchExecution_NoGoals() {
+    static void testBatchExecutionNoGoals() {
         User adminUser = RI_TestUtility.createAdminUser();
 
         System.runAs(adminUser) {
@@ -160,7 +160,7 @@ private class RI_GoalActualsScheduler_TEST {
     }
 
     @IsTest
-    static void testBatchExecution_NullMember() {
+    static void testBatchExecutionNullMember() {
         User adminUser = RI_TestUtility.createAdminUser();
 
         System.runAs(adminUser) {
@@ -195,7 +195,7 @@ private class RI_GoalActualsScheduler_TEST {
     }
 
     @IsTest
-    static void testBatchExecution_NoDirtyUpdate() {
+    static void testBatchExecutionNoDirtyUpdate() {
         User adminUser = RI_TestUtility.createAdminUser();
 
         System.runAs(adminUser) {

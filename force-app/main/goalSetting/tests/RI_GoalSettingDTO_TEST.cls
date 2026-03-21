@@ -43,19 +43,19 @@ private class RI_GoalSettingDTO_TEST {
     static void testUserInfoAndAgencyMemberDTO() {
         RI_GoalSettingDTO.UserInfoDTO userInfo = new RI_GoalSettingDTO.UserInfoDTO();
         userInfo.isAdmin = true;
-        userInfo.agencyId = '001000000000001';
+        userInfo.agencyId = 'testAgencyId';
         userInfo.agencyName = 'Test Agency';
         System.assertEquals(true, userInfo.isAdmin, 'isAdmin');
-        System.assertEquals('001000000000001', userInfo.agencyId, 'agencyId');
+        System.assertEquals('testAgencyId', userInfo.agencyId, 'agencyId');
         System.assertEquals('Test Agency', userInfo.agencyName, 'agencyName');
 
         RI_GoalSettingDTO.AgencyMemberDTO member = new RI_GoalSettingDTO.AgencyMemberDTO();
-        member.id = 'a01000000000001';
-        member.userId = '005000000000001';
+        member.id = 'testMemberId';
+        member.userId = 'testUserId';
         member.name = 'John Doe';
         member.role = 'Producer';
-        System.assertEquals('a01000000000001', member.id, 'member id');
-        System.assertEquals('005000000000001', member.userId, 'member userId');
+        System.assertEquals('testMemberId', member.id, 'member id');
+        System.assertEquals('testUserId', member.userId, 'member userId');
         System.assertEquals('John Doe', member.name, 'member name');
         System.assertEquals('Producer', member.role, 'member role');
     }
@@ -63,12 +63,12 @@ private class RI_GoalSettingDTO_TEST {
     @IsTest
     static void testGoalInputDTO() {
         RI_GoalSettingDTO.GoalInputDTO input = new RI_GoalSettingDTO.GoalInputDTO();
-        input.agencyMemberId = 'a01000000000001';
+        input.agencyMemberId = 'testMemberId';
         input.goalDate = '2026-03-01';
         input.targetBoundPremium = 70000;
         input.targetRenewalRate = 90;
         input.targetCloseRate = 30;
-        System.assertEquals('a01000000000001', input.agencyMemberId, 'agencyMemberId');
+        System.assertEquals('testMemberId', input.agencyMemberId, 'agencyMemberId');
         System.assertEquals('2026-03-01', input.goalDate, 'goalDate');
         System.assertEquals(70000, input.targetBoundPremium, 'targetBoundPremium');
         System.assertEquals(90, input.targetRenewalRate, 'targetRenewalRate');
@@ -78,7 +78,7 @@ private class RI_GoalSettingDTO_TEST {
     @IsTest
     static void testProducerRowAndDashboardDTO() {
         RI_GoalSettingDTO.ProducerRowDTO row = new RI_GoalSettingDTO.ProducerRowDTO();
-        row.memberId = 'a01000000000001';
+        row.memberId = 'testMemberId';
         row.memberName = 'Jane Doe';
         row.status = 'on_track';
         row.targetBoundPremium = 70000;

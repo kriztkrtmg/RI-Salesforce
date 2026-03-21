@@ -138,7 +138,7 @@ private class RI_GoalIndicatorServices_TEST {
     // ── NB Premium Goal Service ─────────────────────────────────────────────
 
     @IsTest
-    static void testNbPremium_WithGoal() {
+    static void testNbPremiumWithGoal() {
         User prd = getProducerUser();
         Test.startTest();
         RI_NbPremiumGoalService.GoalIndicatorDTO result = RI_NbPremiumGoalService.getGoalIndicator(prd.Id);
@@ -153,7 +153,7 @@ private class RI_GoalIndicatorServices_TEST {
     }
 
     @IsTest
-    static void testNbPremium_AsManager() {
+    static void testNbPremiumAsManager() {
         User mgr = getManagerUser();
         Test.startTest();
         RI_NbPremiumGoalService.GoalIndicatorDTO result = RI_NbPremiumGoalService.getGoalIndicator(mgr.Id);
@@ -164,7 +164,7 @@ private class RI_GoalIndicatorServices_TEST {
     }
 
     @IsTest
-    static void testNbPremium_NoMembers() {
+    static void testNbPremiumNoMembers() {
         User lonely = getLonelyUser();
         Test.startTest();
         RI_NbPremiumGoalService.GoalIndicatorDTO result = RI_NbPremiumGoalService.getGoalIndicator(lonely.Id);
@@ -176,7 +176,7 @@ private class RI_GoalIndicatorServices_TEST {
     }
 
     @IsTest
-    static void testNbPremium_NoGoal() {
+    static void testNbPremiumNoGoal() {
         // Create a user with membership but no Goal__c
         User adminUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
         User noGoalUser;
@@ -213,7 +213,7 @@ private class RI_GoalIndicatorServices_TEST {
     // ── Renewal Rate Goal Service ───────────────────────────────────────────
 
     @IsTest
-    static void testRenewalRate_PreCalculated() {
+    static void testRenewalRatePreCalculated() {
         // Update the goal to have a pre-calculated renewal rate > 0
         User prd = getProducerUser();
         Agency_Member__c prdMember = [
@@ -240,7 +240,7 @@ private class RI_GoalIndicatorServices_TEST {
     }
 
     @IsTest
-    static void testRenewalRate_LiveFallback() {
+    static void testRenewalRateLiveFallback() {
         User prd = getProducerUser();
 
         Test.startTest();
@@ -254,7 +254,7 @@ private class RI_GoalIndicatorServices_TEST {
     }
 
     @IsTest
-    static void testRenewalRate_NoGoal() {
+    static void testRenewalRateNoGoal() {
         User lonely = getLonelyUser();
 
         Test.startTest();
@@ -265,7 +265,7 @@ private class RI_GoalIndicatorServices_TEST {
     }
 
     @IsTest
-    static void testRenewalRate_ZeroExpiring() {
+    static void testRenewalRateZeroExpiring() {
         // Create a user + agency with a goal but no expiring policies and Actual_Renewal_Rate__c = 0
         User adminUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
         User zeroUser;

@@ -17,6 +17,9 @@
  * @group       Goal Setting
  */
 public without sharing class RI_NbPremiumGoalService {
+    /**
+     * @description DTO returned by getGoalIndicator containing target, actual, and calendar data.
+     */
     public class GoalIndicatorDTO {
         @AuraEnabled
         public Boolean hasGoal;
@@ -36,6 +39,9 @@ public without sharing class RI_NbPremiumGoalService {
      *              actual bound premium matches what the user sees in the Prospects counter.
      */
     private with sharing class PolicyPremiumQuery {
+        /**
+         * @description Queries live NB bound premium for the given month using with sharing context.
+         */
         public Decimal getLiveBoundPremium(Integer year, Integer month) {
             AggregateResult[] policyResults = [
                 SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium

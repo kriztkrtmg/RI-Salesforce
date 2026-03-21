@@ -84,7 +84,9 @@ public without sharing class RI_GoalSettingDTO {
 
     // ── DTOs ─────────────────────────────────────────────────────────────────
 
-    /** Returned by getUserInfo — identifies whether the user is an Agency Manager. */
+    /**
+     * @description Returned by getUserInfo — identifies whether the user is an Agency Manager.
+     */
     public class UserInfoDTO {
         @AuraEnabled
         public Boolean isAdmin;
@@ -94,7 +96,9 @@ public without sharing class RI_GoalSettingDTO {
         public String agencyName;
     }
 
-    /** Represents a single producer member row returned by getAgencyMembers. */
+    /**
+     * @description Represents a single producer member row returned by getAgencyMembers.
+     */
     public class AgencyMemberDTO {
         @AuraEnabled
         public String id;
@@ -106,7 +110,9 @@ public without sharing class RI_GoalSettingDTO {
         public String role;
     }
 
-    /** Input payload for saveGoals — one entry per producer per month. */
+    /**
+     * @description Input payload for saveGoals — one entry per producer per month.
+     */
     public class GoalInputDTO {
         @AuraEnabled
         public String agencyMemberId;
@@ -120,7 +126,9 @@ public without sharing class RI_GoalSettingDTO {
         public Decimal targetCloseRate;
     }
 
-    /** A single producer row inside DashboardDTO, including actuals and on_track status. */
+    /**
+     * @description A single producer row inside DashboardDTO, including actuals and on_track status.
+     */
     public class ProducerRowDTO {
         @AuraEnabled
         public String memberId;
@@ -142,7 +150,9 @@ public without sharing class RI_GoalSettingDTO {
         public Decimal actualCloseRate;
     }
 
-    /** Full dashboard payload returned by getDashboardData. */
+    /**
+     * @description Full dashboard payload returned by getDashboardData.
+     */
     public class DashboardDTO {
         @AuraEnabled
         public Decimal totalBoundPremium;

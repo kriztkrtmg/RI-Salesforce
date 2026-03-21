@@ -19,6 +19,9 @@ public without sharing class RI_RenewalRateGoalService {
     private static final List<String> RENEWAL_BASE_STATUSES = RI_GoalSettingDTO.RENEWAL_BASE_STATUSES;
     private static final List<String> RENEWED_SUPERSEDING_STATUSES = RI_GoalSettingDTO.RENEWED_SUPERSEDING_STATUSES;
 
+    /**
+     * @description DTO returned by getRenewalRateIndicator containing target and actual renewal rate.
+     */
     public class GoalIndicatorDTO {
         @AuraEnabled
         public Boolean hasGoal;
