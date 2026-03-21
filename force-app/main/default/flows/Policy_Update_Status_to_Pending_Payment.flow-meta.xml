@@ -3,7 +3,8 @@
     <apiVersion>60.0</apiVersion>
     <decisions>
         <description>Check if the Policy is upserted by Veruna Admin and the Issuing carrier of the policy doesn &apos; t have
-            Bypass_Pending_Payment_on_Downloads__c checked.</description>
+            Bypass_Pending_Payment_on_Downloads__c checked. Agency must not be Retail (VRNA__Agency__r.Agency_Type__c) to update
+            to Pending — Retail agencies stay on Renewal.</description>
         <name>Upsert_By_Veruna_Admin_and_Issuing_carrier_cannot_Bypass</name>
         <label>Upsert By Veruna Admin and Issuing carrier cannot Bypass</label>
         <locationX>182</locationX>
@@ -11,7 +12,7 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <conditionLogic>1 AND 2 AND NOT(5 OR 6 OR 7 OR 8) AND ((3 AND 4))</conditionLogic>
+            <conditionLogic>1 AND 2 AND 3 AND 4 AND 5</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Download_Enabled__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -41,31 +42,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>$Record.VRNA__Agency__c</leftValueReference>
+                <operator>NotEqualTo</operator>
                 <rightValue>
-                    <stringValue>Laurene Roberts Agency</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Share Insurance LLC</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Windi Attales</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Wisco Insurance Group LLC</stringValue>
+                    <stringValue>Retail</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -76,7 +56,8 @@
     </decisions>
     <description>When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of
         the issuing carrier, status of the same Policy is Determined. If Bypass is checked then go to Renewal otherwise
-        status will be Bound / Pending.</description>
+        status will be Pending. Policies whose Agency (VRNA__Agency__r) has Agency_Type__c = Retail are not updated to Pending
+        and remain on Renewal.</description>
     <environments>Default</environments>
     <formulas>
         <description>Finds appropriate record type from written to remarket.</description>

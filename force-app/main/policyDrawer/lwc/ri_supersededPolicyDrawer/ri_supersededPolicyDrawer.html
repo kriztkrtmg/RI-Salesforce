@@ -76,7 +76,31 @@
                                             </div>
                                         </div>
                                         <template lwc:if={showFollowUpContent}>
-                                            <c-ri-_-follow-up-action-wrapper record-id={policyId} hide-card="true"></c-ri-_-follow-up-action-wrapper>
+                                            <c-ri-_-follow-up-action-wrapper
+                                                record-id={effectiveFollowUpPolicyId}
+                                                hide-card="true"
+                                                pipeline-type={pipelineContext}
+                                                onfollowupupdated={handleFollowUpUpdated}>
+                                            </c-ri-_-follow-up-action-wrapper>
+                                        </template>
+                                    </div>
+                                </template>
+                                <!-- Payment Confirmation — right below Follow Up -->
+                                <template lwc:if={showFollowUpSection}>
+                                    <div class="accordion-section">
+                                        <div class="section-header" onclick={handleTogglePaymentConfirmation}>
+                                            <div class="section-header-left">
+                                                <lightning-button-icon
+                                                    icon-name={paymentConfirmationChevron}
+                                                    variant="bare"
+                                                    alternative-text="Toggle section"
+                                                    class="chevron-icon">
+                                                </lightning-button-icon>
+                                                <h3 class="section-title">Payment Confirmation</h3>
+                                            </div>
+                                        </div>
+                                        <template lwc:if={showPaymentConfirmationContent}>
+                                            <c-ri-_-update-payment-confirmation record-id={policyId} hide-card="true"></c-ri-_-update-payment-confirmation>
                                         </template>
                                     </div>
                                 </template>

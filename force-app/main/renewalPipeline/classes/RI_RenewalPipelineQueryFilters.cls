@@ -380,6 +380,27 @@ public class RI_RenewalPipelineQueryFilters {
     }
 
     /**
+     * @description Adds renewal payment confirmed filter conditions to the SOQL query conditions list
+     * Filters by the Superseding Policy's Renewal_Payment_Confirmed__c (renewal policy)
+     * Yes = payment confirmed (true), No = not confirmed or no superseding policy (false/null)
+     * @param renewalPaymentFilters List of selected renewal payment filter values ('Yes', 'No', 'All')
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addRenewalPaymentFilters(List<String> renewalPaymentFilters, List<String> conditions) {
+        if (isEmpty(renewalPaymentFilters) || renewalPaymentFilters.contains('All')) {
+            return;
+        }
+
+        if (renewalPaymentFilters.contains('Yes')) {
+            conditions.add('VRNA__Superseded_By__r.Renewal_Payment_Confirmed__c = true');
+        } else if (renewalPaymentFilters.contains('No')) {
+            conditions.add(
+                '(VRNA__Superseded_By__c = null OR VRNA__Superseded_By__r.Renewal_Payment_Confirmed__c = false)'
+            );
+        }
+    }
+
+    /**
      * @description Helper method to check if a list is null or empty
      * @param values List to check
      * @return Boolean true if list is null or empty

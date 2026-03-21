@@ -624,7 +624,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
 			const hasSupersededId = !!(policy?.VRNA__Superseded_By__c);
 			const hasValidSupersededPolicy = hasSupersededId && !isCCV;
-			const displayStatus = hasValidSupersededPolicy
+			let displayStatus = hasValidSupersededPolicy
 				? policy?.VRNA__Superseded_By__r?.VRNA__Status__c
 				: (hasSupersededId && isCCV ? 'CCV Renewal Shell' : 'No Renewal Shell');
 			
@@ -735,6 +735,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @description Handles page navigation event from the custom renewal table
 	 * @param {Event} event - The event object containing page navigation details
 	 */
+	handleFollowUpUpdated() {
+		this.loadData();
+	}
+
 	async handlePageNavigate(event) {
 		try {
 			const { pageNumber } = event.detail;

@@ -754,6 +754,10 @@ public with sharing class RI_RenewalPipelineQueryService {
                     quickFilters.get('Downloadable Carrier'),
                     conditions
                 );
+                RI_RenewalPipelineQueryFilters.addRenewalPaymentFilters(
+                    quickFilters.get('Renewal Payment'),
+                    conditions
+                );
             }
 
             // Base conditions (expiration date, record types, status) are now always in addBaseConditions()

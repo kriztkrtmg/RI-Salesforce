@@ -3,7 +3,7 @@
     <template if:false={hideCard}>
         <lightning-card title="Follow Up" icon-name="standard:record_update">
             <div class="slds-p-horizontal_small slds-p-top_x-small">
-                <div class="slds-text-color_weak slds-text-body_small slds-box follow-up-description">
+                <div class="slds-text-body_small follow-up-description">
                     <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
                     <span>Update follow-up date, reason and add notes for the policy.</span>
                 </div>
@@ -42,6 +42,7 @@
         <c-ri-_-policy-update-follow-up
             selected-policies={policyData}
             is-loading={loading}
+            pipeline-type={pipelineType}
             onupdatefollowup={handleUpdateFollowUp}
         ></c-ri-_-policy-update-follow-up>
     </div>

@@ -301,11 +301,38 @@
 .data-cell.premium-cell {
     display: flex;
     flex-direction: row;
-    align-items: center;
     padding: 8px 12px;
     gap: 6px;
     order: 3;
     align-self: stretch;
+}
+
+.premium-cell-inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.premium-amount-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+}
+
+/* Payment confirmation — pill only when not confirmed (Not Received); same shape as Stage */
+.payment-confirmation-badge {
+    background: #e6e9f0 !important;
+}
+
+.payment-confirmation-label {
+    color: #191919 !important;
+    text-transform: none;
 }
 
 .data-cell.followup-cell {
