@@ -1,17 +1,17 @@
 <template>
     <!-- With Lightning Card (for standalone use on CAO flexipages) -->
     <template if:false={hideCard}>
-        <lightning-card title="Update Payment Confirmation" icon-name="standard:record_update">
+        <lightning-card title="Payment Confirmation" icon-name="standard:record_update">
             <div class="slds-p-horizontal_small slds-p-top_x-small">
                 <div class="payment-description slds-text-body_small">
                     <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
-                    <span>Update the payment confirmation details and notes for this policy.</span>
+                    <span>This confirms the payment for this policy term.</span>
                 </div>
             </div>
             <div class="slds-p-around_medium">
                 <div class="button-container">
                     <button class="custom-button" onclick={handleOpen}>
-                        Payment Confirmation
+                        Update
                     </button>
                 </div>
             </div>
@@ -23,11 +23,11 @@
         <div class="drawer-content">
             <div class="payment-description-drawer">
                 <lightning-icon icon-name="utility:info" size="x-small" class="info-icon"></lightning-icon>
-                <span>Update the payment confirmation details and notes for this policy.</span>
+                <span>This confirms the payment for this policy term.</span>
             </div>
             <div class="button-container-drawer">
                 <button class="custom-button" onclick={handleOpen}>
-                    Payment Confirmation
+                    Update
                 </button>
             </div>
         </div>
@@ -45,7 +45,7 @@
                     </div>
                     <div class="payment-modal-card">
                         <header class="payment-modal-header">
-                            <h2 id="payment-modal-title" class="payment-modal-title">Update Payment Confirmation</h2>
+                            <h2 id="payment-modal-title" class="payment-modal-title">Payment Confirmation</h2>
                         </header>
                         <div class="payment-modal-body">
                             <template if:true={policyReady}>
@@ -53,7 +53,7 @@
                                     <div class="payment-modal-field">
                                         <lightning-input
                                             type="checkbox"
-                                            label="Renewal payment received and confirmed?"
+                                            label="Renewal Payment Confirmed?"
                                             checked={renewalPaymentConfirmed}
                                             onchange={handleConfirmedChange}>
                                         </lightning-input>
@@ -62,7 +62,7 @@
                                         <label class="payment-modal-label">Add Note</label>
                                         <textarea
                                             class="payment-notes-input"
-                                            placeholder="Add a note about this confirmation..."
+                                            placeholder="This confirms the payment for this policy term."
                                             value={notes}
                                             onchange={handleNotesChange}
                                             maxlength="32768"

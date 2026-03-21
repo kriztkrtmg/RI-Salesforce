@@ -412,6 +412,8 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         'Submission to Carrier(s)': { background: '#EAF5FE', color: '#107CAD' },
         'Submission To Carrier': { background: '#EAF5FE', color: '#107CAD' },
         'New': { background: '#D0F5E8', color: '#218C5A' },
+        'Payment Confirmed?': { background: '#FEF1ED', color: '#D83A00' },
+        'Renewal Payment Confirmed?': { background: '#FEF1ED', color: '#D83A00' },
     };
 
     getStageClass(status) {
@@ -438,6 +440,8 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             'Cancelled': 'stage-badge stage-cancelled',
             'New': 'stage-badge stage-new',
             'Submission to Carrier(s)': 'stage-badge stage-submission',
+            'Payment Confirmed?': 'stage-badge stage-pending',
+            'Renewal Payment Confirmed?': 'stage-badge stage-pending',
         };
         
         return statusMap[status] || 'stage-badge stage-default';

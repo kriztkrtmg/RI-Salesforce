@@ -1,6 +1,6 @@
 /**
- * @description Controller for Update Payment Confirmation LWC. Updates policy renewal payment
- * confirmation, creates history records, and returns history for display.
+ * @description Controller for Payment Confirmation LWC. Updates policy payment confirmation,
+ * creates history records, and returns history for display.
  * @group Renewal Pipeline
  **/
 public with sharing class RI_PaymentConfirmationController {

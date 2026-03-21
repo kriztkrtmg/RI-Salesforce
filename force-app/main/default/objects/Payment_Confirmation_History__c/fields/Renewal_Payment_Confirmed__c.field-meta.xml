@@ -3,7 +3,7 @@
     <fullName>Renewal_Payment_Confirmed__c</fullName>
     <defaultValue>false</defaultValue>
     <externalId>false</externalId>
-    <label>Renewal Payment Confirmed</label>
+    <label>Payment Confirmed</label>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>
