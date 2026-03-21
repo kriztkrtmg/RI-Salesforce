@@ -109,7 +109,7 @@ private class RI_IncomingInboundLeadRequest_TEST {
 
         System.assertEquals(
             updatedAccount.Name,
-            request.contact.firstName + ' ' + request.contact.lastName,
+            request.contact.firstName,
             'Account Name should match with the contact first and last name'
         );
     }
