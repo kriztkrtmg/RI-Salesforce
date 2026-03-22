@@ -118,11 +118,11 @@
     order: 4;
 }
 
-.header-cell.followup-cell {
+.header-cell.producer-cell {
     order: 5;
 }
 
-.header-cell.producer-cell {
+.header-cell.followup-cell {
     order: 6;
 }
 
@@ -314,7 +314,7 @@
     align-self: stretch;
 }
 
-.data-cell.followup-cell {
+.data-cell.producer-cell {
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -324,7 +324,7 @@
     align-self: stretch;
 }
 
-.data-cell.producer-cell {
+.data-cell.followup-cell {
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
