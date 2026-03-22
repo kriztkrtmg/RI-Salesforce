@@ -2306,7 +2306,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             case 'handleSendDecPageAndInvoiceToMortgagee':
                 return this.showSendDecPageAndInvoiceToMortgagee;
             case 'handleLost':
-                return !this.hasWinBackProspect;
+                return !(this.hasWinBackProspect && (this.isWritten || this.status === STATUS.CANCELLED));
             case 'handleSetXDate':
                 return this.isProspective || !this.hasWinBackProspect;
             default:
