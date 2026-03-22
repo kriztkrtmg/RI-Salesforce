@@ -4904,6 +4904,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_UpdatePaymentConfirmation</componentName>
+                <identifier>c_ri_UpdatePaymentConfirmation</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_AgencyCodeInput</componentName>
                 <identifier>c_ri_AgencyCodeInput</identifier>
                 <visibilityRule>
