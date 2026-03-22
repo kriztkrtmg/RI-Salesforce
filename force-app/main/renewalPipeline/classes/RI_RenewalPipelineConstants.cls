@@ -96,7 +96,7 @@ public class RI_RenewalPipelineConstants {
     public static final String POLICY_QUERY_FIELDS =
         'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Policy_Type__c, ' +
         'VRNA__Initial_Premium_Amount__c, VRNA__Current_Annual_Premium__c, VRNA__Superseded_By__c, VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, VRNA__Policy_Number__c, ' +
-        'VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.Renewal_Stage__c, VRNA__Superseded_By__r.CCV_Policy__c, VRNA__Superseded_By__r.Renewal_Payment_Confirmed__c, VRNA__Superseded_By__r.VRNA__Effective_Date__c, VRNA__Superseded_By__r.VRNA__Expiration_Date__c, ' +
+        'VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.Renewal_Stage__c, VRNA__Superseded_By__r.CCV_Policy__c, VRNA__Superseded_By__r.Renewal_Payment_Confirmed__c, VRNA__Superseded_By__r.VRNA__Issuing_Carrier__r.Download_Enabled__c, VRNA__Superseded_By__r.VRNA__Effective_Date__c, VRNA__Superseded_By__r.VRNA__Expiration_Date__c, ' +
         'Risk_Category__c, VRNA__Department__c, VRNA__Billing_Company__c, VRNA__Superseded_By__r.Renewal_Status_Priority__c, Renewal_Status_Priority__c, ' +
         'Carrier_Related_Risk__c, Claims_Related_Risk__c, Coverage_Related_Risk__c, Documents_Related_Risk__c, ' +
         'Engagement_Related_Risk__c, Payment_Related_Risk__c, People_Related_Risk__c, Risk_Profile_Related_Risk__c, ' +
