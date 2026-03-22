@@ -61,11 +61,10 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
     }
 
     /**
-     * @description Processes one chunk of Goal__c records. Delegates member/agency map
-     *              construction to buildAgencyMaps(), computes the three metrics, then
-     *              updates only Goal__c records whose values have changed (dirty-check to
-     *              minimise unnecessary DML). Failed rows are skipped (allOrNone=false) and
-     *              results are logged via the Logger framework.
+     * @description Processes one chunk of Goal__c records. Builds agency/user maps once,
+     *              computes the three metrics with bulk queries (no SOQL inside loops), then
+     *              updates only Goal__c records whose values have changed. Failed rows are
+     *              skipped (allOrNone=false) and results are logged via the Logger framework.
      * @param       batchableContext  Standard batch context provided by the platform.
      * @param       goals            The current chunk of Goal__c records to process.
      */
@@ -77,14 +76,13 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
 
         AgencyMaps maps = buildAgencyMaps(memberIds);
 
-        Map<Id, Decimal> boundPremiumByUser = calculateBoundPremium(maps.agencyToUserIds, maps.agencyNameById);
-        Map<Id, Decimal> closeRateByUser = calculateCloseRate(maps.agencyToUserIds, maps.agencyNameById);
-        Map<Id, Decimal> renewalRateByUser = calculateRenewalRate(maps.agencyToUserIds, maps.agencyNameById);
+        Map<Id, Decimal> boundPremiumByUser = calculateBoundPremium(maps);
+        Map<Id, Decimal> closeRateByUser = calculateCloseRate(maps);
+        Map<Id, Decimal> renewalRateByUser = calculateRenewalRate(maps);
 
         List<Goal__c> goalsToUpdate = new List<Goal__c>();
         for (Goal__c goal : goals) {
             Id userId = maps.memberToUserId.get(goal.Agency_Member__c);
-
             if (userId == null) {
                 continue;
             }
@@ -124,8 +122,6 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
 
     /**
      * @description Collects non-null Agency_Member__c IDs from a list of Goal__c records.
-     * @param       goals  The batch chunk of Goal__c records to inspect.
-     * @return      Set<Id> of Agency_Member__c IDs present in the chunk.
      */
     private static Set<Id> collectMemberIds(List<Goal__c> goals) {
         Set<Id> memberIds = new Set<Id>();
@@ -138,8 +134,7 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
     }
 
     /**
-     * @description Builds the four lookup maps needed to calculate metrics:
-     *              memberToUserId, memberToAgencyId, agencyToUserIds, and agencyNameById.
+     * @description Builds the four lookup maps needed to calculate metrics.
      *              Executes three flat queries — no nested loops.
      * @param       memberIds  Agency_Member__c IDs from the current batch chunk.
      * @return      AgencyMaps containing all four maps populated from the database.
@@ -165,7 +160,8 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
         for (Agency_Member__c am : [
             SELECT Id, User__c, Agency__c
             FROM Agency_Member__c
-            WHERE Agency__c IN :agencyIds AND User__c != null
+            WHERE Agency__c IN :agencyIds
+                AND User__c != null
         ]) {
             if (!maps.agencyToUserIds.containsKey(am.Agency__c)) {
                 maps.agencyToUserIds.put(am.Agency__c, new Set<Id>());
@@ -180,50 +176,119 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
         return maps;
     }
 
-    /**
-     * @description Calculates NB Bound Premium per producer for targetYear/targetMonth.
-     *              Sums VRNA__Initial_Premium_Amount__c on written New Business / Rewrite policies
-     *              (Written record types, Status = 'New', Effective_Date in the target month).
-     *              Excludes CCV policies and non-primary package types.
-     * @param       agencyToUserIds  Map of Agency Id → Set of User Ids in that agency.
-     * @param       agencyNameById   Map of Agency Id → Agency Name (used as VRNA__Branch__c filter).
-     * @return      Map<Id, Decimal> keyed by User Id; value is total bound premium (0 if no policies).
-     */
-    private Map<Id, Decimal> calculateBoundPremium(Map<Id, Set<Id>> agencyToUserIds, Map<Id, String> agencyNameById) {
-        Map<Id, Decimal> result = new Map<Id, Decimal>();
+    // ── Static helpers shared by all three calculate methods ──────────────────
 
-        for (Id agencyId : agencyToUserIds.keySet()) {
-            String agencyName = agencyNameById.get(agencyId);
-            if (agencyName == null) {
+    /** Flattens all user IDs across all agencies into one set. */
+    private static Set<Id> getAllUserIds(Map<Id, Set<Id>> agencyToUserIds) {
+        Set<Id> all = new Set<Id>();
+        for (Set<Id> ids : agencyToUserIds.values()) {
+            all.addAll(ids);
+        }
+        return all;
+    }
+
+    /** Returns the set of non-null agency names from the maps bundle. */
+    private static Set<String> getAgencyNames(AgencyMaps maps) {
+        Set<String> names = new Set<String>();
+        for (String name : maps.agencyNameById.values()) {
+            if (name != null) {
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
+    /**
+     * @description Builds a reverse map from agency branch name → the set of user IDs that
+     *              belong to that agency. Used to post-filter aggregate query results so that
+     *              a producer's policies are only attributed to their own agency's branch.
+     */
+    private static Map<String, Set<Id>> buildNameToUserIds(AgencyMaps maps) {
+        Map<String, Set<Id>> nameToUserIds = new Map<String, Set<Id>>();
+        for (Id agId : maps.agencyToUserIds.keySet()) {
+            String name = maps.agencyNameById.get(agId);
+            if (name == null) {
                 continue;
             }
-            Set<Id> agencyUserIds = agencyToUserIds.get(agencyId);
-
-            for (AggregateResult ar : [
-                SELECT VRNA__Primary_Producer__c producer, SUM(VRNA__Initial_Premium_Amount__c) totalPremium
-                FROM VRNA__Policy__c
-                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
-                  AND VRNA__Branch__c = :agencyName
-                  AND RecordType.DeveloperName IN :RI_GoalSettingDTO.WRITTEN_RECORD_TYPES
-                  AND VRNA__Agency_Business_Type__c IN ('New Business', 'Rewrite')
-                  AND VRNA__Status__c = 'New'
-                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-                  AND CCV_Policy__c = false
-                  AND CreatedBy.Is_Test_User__c = false
-                  AND VRNA__Primary_Producer__r.Is_Test_User__c = false
-                  AND VRNA__Account_Manager__r.Is_Test_User__c = false
-                  AND Customer_Service_Representative__r.Is_Test_User__c = false
-                  AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != 'Expired'
-                       OR VRNA__Prior_Expired_Policy__c = null)
-                  AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null
-                  AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :targetYear
-                  AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :targetMonth
-                GROUP BY VRNA__Primary_Producer__c
-            ]) {
-                Id ownerId = (Id) ar.get('producer');
-                Decimal total = (Decimal) ar.get('totalPremium');
-                result.put(ownerId, total != null ? total : 0);
+            if (!nameToUserIds.containsKey(name)) {
+                nameToUserIds.put(name, new Set<Id>());
             }
+            nameToUserIds.get(name).addAll(maps.agencyToUserIds.get(agId));
+        }
+        return nameToUserIds;
+    }
+
+    /**
+     * @description Computes a per-user rate: (numerator / denominator) × 100, rounded to
+     *              the given decimal scale. Users with a zero or missing denominator are omitted.
+     */
+    private static Map<Id, Decimal> computeRatePerUser(
+        Map<Id, Integer> numerator,
+        Map<Id, Integer> denominator,
+        Set<Id> allUserIds,
+        Integer scale
+    ) {
+        Map<Id, Decimal> result = new Map<Id, Decimal>();
+        for (Id userId : allUserIds) {
+            Integer denom = denominator.containsKey(userId) ? denominator.get(userId) : 0;
+            if (denom > 0) {
+                Integer num = numerator.containsKey(userId) ? numerator.get(userId) : 0;
+                result.put(userId, (Decimal.valueOf(num) / Decimal.valueOf(denom) * 100).setScale(scale, RoundingMode.HALF_UP));
+            }
+        }
+        return result;
+    }
+
+    // ── Metric calculators (one bulk query each, no SOQL in loops) ────────────
+
+    /**
+     * @description Calculates NB Bound Premium per producer for targetYear/targetMonth.
+     *              Runs a single aggregate query grouped by producer + branch and post-filters
+     *              results to ensure each producer's premium is attributed to their own agency.
+     * @param       maps  The agency/member map bundle for the current batch chunk.
+     * @return      Map<Id, Decimal> keyed by User Id; value is total bound premium.
+     */
+    private Map<Id, Decimal> calculateBoundPremium(AgencyMaps maps) {
+        Map<Id, Decimal> result = new Map<Id, Decimal>();
+        Set<Id> allUserIds = getAllUserIds(maps.agencyToUserIds);
+        Set<String> allAgencyNames = getAgencyNames(maps);
+        Map<String, Set<Id>> nameToUserIds = buildNameToUserIds(maps);
+
+        if (allUserIds.isEmpty() || allAgencyNames.isEmpty()) {
+            return result;
+        }
+
+        for (AggregateResult ar : [
+            SELECT VRNA__Primary_Producer__c producer, VRNA__Branch__c branch,
+                   SUM(VRNA__Initial_Premium_Amount__c) totalPremium
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :allUserIds
+              AND VRNA__Branch__c IN :allAgencyNames
+              AND RecordType.DeveloperName IN :RI_GoalSettingDTO.WRITTEN_RECORD_TYPES
+              AND VRNA__Agency_Business_Type__c IN ('New Business', 'Rewrite')
+              AND VRNA__Status__c = 'New'
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND CreatedBy.Is_Test_User__c = false
+              AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND Customer_Service_Representative__r.Is_Test_User__c = false
+              AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != 'Expired'
+                   OR VRNA__Prior_Expired_Policy__c = null)
+              AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null
+              AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :targetYear
+              AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :targetMonth
+            GROUP BY VRNA__Primary_Producer__c, VRNA__Branch__c
+        ]) {
+            Id producer = (Id) ar.get('producer');
+            String branch = (String) ar.get('branch');
+            Set<Id> validUsers = nameToUserIds.get(branch);
+            if (validUsers == null || !validUsers.contains(producer)) {
+                continue;
+            }
+            Decimal total = (Decimal) ar.get('totalPremium');
+            Decimal existing = result.containsKey(producer) ? result.get(producer) : 0;
+            result.put(producer, existing + (total != null ? total : 0));
         }
 
         return result;
@@ -231,170 +296,149 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
 
     /**
      * @description Calculates Close Rate per producer for targetYear/targetMonth.
-     *              Formula: (written policies ÷ total opportunities) × 100, rounded to 2 dp.
-     *              Written     = Written record types, New Business / Rewrite, Status = 'New',
-     *                            Effective_Date in the target month.
-     *              Total opps  = Written + Prospective record types, CreatedDate in the target month.
-     *              Producers with zero total opportunities are omitted (no rate can be calculated).
-     * @param       agencyToUserIds  Map of Agency Id → Set of User Ids in that agency.
-     * @param       agencyNameById   Map of Agency Id → Agency Name (used as VRNA__Branch__c filter).
+     *              Runs two bulk aggregate queries (written count + total opportunities),
+     *              post-filters by agency membership, then delegates rate computation.
+     *              Formula: (written ÷ total opportunities) × 100, rounded to 2 dp.
+     * @param       maps  The agency/member map bundle for the current batch chunk.
      * @return      Map<Id, Decimal> keyed by User Id; value is close rate percentage.
      */
-    private Map<Id, Decimal> calculateCloseRate(Map<Id, Set<Id>> agencyToUserIds, Map<Id, String> agencyNameById) {
-        Map<Id, Decimal> result = new Map<Id, Decimal>();
+    private Map<Id, Decimal> calculateCloseRate(AgencyMaps maps) {
+        Set<Id> allUserIds = getAllUserIds(maps.agencyToUserIds);
+        Set<String> allAgencyNames = getAgencyNames(maps);
+        Map<String, Set<Id>> nameToUserIds = buildNameToUserIds(maps);
+
+        if (allUserIds.isEmpty() || allAgencyNames.isEmpty()) {
+            return new Map<Id, Decimal>();
+        }
 
         Map<Id, Integer> writtenByUser = new Map<Id, Integer>();
-        Map<Id, Integer> totalByUser = new Map<Id, Integer>();
-
-        for (Id agencyId : agencyToUserIds.keySet()) {
-            String agencyName = agencyNameById.get(agencyId);
-            if (agencyName == null) {
+        for (AggregateResult ar : [
+            SELECT VRNA__Primary_Producer__c producer, VRNA__Branch__c branch, COUNT(Id) cnt
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :allUserIds
+              AND VRNA__Branch__c IN :allAgencyNames
+              AND RecordType.DeveloperName IN :RI_GoalSettingDTO.WRITTEN_RECORD_TYPES
+              AND VRNA__Agency_Business_Type__c IN ('New Business', 'Rewrite')
+              AND VRNA__Status__c = 'New'
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND CreatedBy.Is_Test_User__c = false
+              AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND Customer_Service_Representative__r.Is_Test_User__c = false
+              AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != 'Expired'
+                   OR VRNA__Prior_Expired_Policy__c = null)
+              AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null
+              AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :targetYear
+              AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :targetMonth
+            GROUP BY VRNA__Primary_Producer__c, VRNA__Branch__c
+        ]) {
+            Id producer = (Id) ar.get('producer');
+            String branch = (String) ar.get('branch');
+            Set<Id> validUsers = nameToUserIds.get(branch);
+            if (validUsers == null || !validUsers.contains(producer)) {
                 continue;
             }
-            Set<Id> agencyUserIds = agencyToUserIds.get(agencyId);
-
-            // Written count per user
-            for (AggregateResult ar : [
-                SELECT VRNA__Primary_Producer__c producer, COUNT(Id) cnt
-                FROM VRNA__Policy__c
-                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
-                  AND VRNA__Branch__c = :agencyName
-                  AND RecordType.DeveloperName IN :RI_GoalSettingDTO.WRITTEN_RECORD_TYPES
-                  AND VRNA__Agency_Business_Type__c IN ('New Business', 'Rewrite')
-                  AND VRNA__Status__c = 'New'
-                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-                  AND CCV_Policy__c = false
-                  AND CreatedBy.Is_Test_User__c = false
-                  AND VRNA__Primary_Producer__r.Is_Test_User__c = false
-                  AND VRNA__Account_Manager__r.Is_Test_User__c = false
-                  AND Customer_Service_Representative__r.Is_Test_User__c = false
-                  AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != 'Expired'
-                       OR VRNA__Prior_Expired_Policy__c = null)
-                  AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null
-                  AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :targetYear
-                  AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :targetMonth
-                GROUP BY VRNA__Primary_Producer__c
-            ]) {
-                writtenByUser.put((Id) ar.get('producer'), (Integer) ar.get('cnt'));
-            }
-
-            // Total opportunities per user (Written + Prospective records created in the month)
-            for (AggregateResult ar : [
-                SELECT VRNA__Primary_Producer__c producer, COUNT(Id) cnt
-                FROM VRNA__Policy__c
-                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
-                  AND VRNA__Branch__c = :agencyName
-                  AND RecordType.DeveloperName IN :RI_GoalSettingDTO.ALL_OPPORTUNITY_RECORD_TYPES
-                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-                  AND CCV_Policy__c = false
-                  AND CreatedBy.Is_Test_User__c = false
-                  AND VRNA__Primary_Producer__r.Is_Test_User__c = false
-                  AND VRNA__Account_Manager__r.Is_Test_User__c = false
-                  AND Customer_Service_Representative__r.Is_Test_User__c = false
-                GROUP BY VRNA__Primary_Producer__c
-            ]) {
-                totalByUser.put((Id) ar.get('producer'), (Integer) ar.get('cnt'));
-            }
+            Integer existing = writtenByUser.containsKey(producer) ? writtenByUser.get(producer) : 0;
+            writtenByUser.put(producer, existing + (Integer) ar.get('cnt'));
         }
 
-        // Calculate close rate per user
-        Set<Id> allUserIds = new Set<Id>();
-        for (Set<Id> ids : agencyToUserIds.values()) {
-            allUserIds.addAll(ids);
-        }
-        for (Id userId : allUserIds) {
-            Integer written = writtenByUser.containsKey(userId) ? writtenByUser.get(userId) : 0;
-            Integer total = totalByUser.containsKey(userId) ? totalByUser.get(userId) : 0;
-
-            if (total > 0) {
-                Decimal rate = (Decimal.valueOf(written) / Decimal.valueOf(total) * 100).setScale(2, RoundingMode.HALF_UP);
-                result.put(userId, rate);
+        Map<Id, Integer> totalByUser = new Map<Id, Integer>();
+        for (AggregateResult ar : [
+            SELECT VRNA__Primary_Producer__c producer, VRNA__Branch__c branch, COUNT(Id) cnt
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :allUserIds
+              AND VRNA__Branch__c IN :allAgencyNames
+              AND RecordType.DeveloperName IN :RI_GoalSettingDTO.ALL_OPPORTUNITY_RECORD_TYPES
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND CreatedBy.Is_Test_User__c = false
+              AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND Customer_Service_Representative__r.Is_Test_User__c = false
+            GROUP BY VRNA__Primary_Producer__c, VRNA__Branch__c
+        ]) {
+            Id producer = (Id) ar.get('producer');
+            String branch = (String) ar.get('branch');
+            Set<Id> validUsers = nameToUserIds.get(branch);
+            if (validUsers == null || !validUsers.contains(producer)) {
+                continue;
             }
+            Integer existing = totalByUser.containsKey(producer) ? totalByUser.get(producer) : 0;
+            totalByUser.put(producer, existing + (Integer) ar.get('cnt'));
         }
 
-        return result;
+        return computeRatePerUser(writtenByUser, totalByUser, allUserIds, 2);
     }
 
     /**
      * @description Calculates Renewal Rate per producer for targetYear/targetMonth.
-     *              Formula: (renewed policies ÷ total expiring policies) × 100, rounded to 2 dp.
-     *              Total expiring = Written record types, base statuses, Expiration_Date this month,
-     *                               grouped by VRNA__Primary_Producer__c.
-     *              Renewed        = Subset of expiring that have a superseding policy in an active
-     *                               renewed status (VRNA__Superseded_By__r.VRNA__Status__c).
-     *              Uses the same filter constants as the Renewal Pipeline (sourced from
-     *              RI_GoalSettingDTO) for consistency. Producers with zero expiring policies
-     *              are omitted.
-     * @param       agencyToUserIds  Map of Agency Id → Set of User Ids in that agency.
-     * @param       agencyNameById   Map of Agency Id → Agency Name (used as VRNA__Branch__c filter).
+     *              Runs two bulk aggregate queries (total expiring + renewed), post-filters
+     *              by agency membership, then delegates rate computation.
+     *              Formula: (renewed ÷ total expiring) × 100, rounded to 2 dp.
+     * @param       maps  The agency/member map bundle for the current batch chunk.
      * @return      Map<Id, Decimal> keyed by User Id; value is renewal rate percentage.
      */
-    private Map<Id, Decimal> calculateRenewalRate(Map<Id, Set<Id>> agencyToUserIds, Map<Id, String> agencyNameById) {
-        Map<Id, Decimal> result = new Map<Id, Decimal>();
+    private Map<Id, Decimal> calculateRenewalRate(AgencyMaps maps) {
+        Set<Id> allUserIds = getAllUserIds(maps.agencyToUserIds);
+        Set<String> allAgencyNames = getAgencyNames(maps);
+        Map<String, Set<Id>> nameToUserIds = buildNameToUserIds(maps);
+
+        if (allUserIds.isEmpty() || allAgencyNames.isEmpty()) {
+            return new Map<Id, Decimal>();
+        }
 
         Map<Id, Integer> totalByUser = new Map<Id, Integer>();
-        Map<Id, Integer> renewedByUser = new Map<Id, Integer>();
-
-        for (Id agencyId : agencyToUserIds.keySet()) {
-            String agencyName = agencyNameById.get(agencyId);
-            if (agencyName == null) {
+        for (AggregateResult ar : [
+            SELECT VRNA__Primary_Producer__c producer, VRNA__Branch__c branch, COUNT(Id) cnt
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :allUserIds
+              AND VRNA__Branch__c IN :allAgencyNames
+              AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
+              AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :targetYear
+              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :targetMonth
+            GROUP BY VRNA__Primary_Producer__c, VRNA__Branch__c
+        ]) {
+            Id producer = (Id) ar.get('producer');
+            String branch = (String) ar.get('branch');
+            Set<Id> validUsers = nameToUserIds.get(branch);
+            if (validUsers == null || !validUsers.contains(producer)) {
                 continue;
             }
-            Set<Id> agencyUserIds = agencyToUserIds.get(agencyId);
-
-            // Total expiring policies per producer
-            for (AggregateResult ar : [
-                SELECT VRNA__Primary_Producer__c producer, COUNT(Id) cnt
-                FROM VRNA__Policy__c
-                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
-                  AND VRNA__Branch__c = :agencyName
-                  AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
-                  AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
-                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-                  AND CCV_Policy__c = false
-                  AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :targetYear
-                  AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :targetMonth
-                GROUP BY VRNA__Primary_Producer__c
-            ]) {
-                totalByUser.put((Id) ar.get('producer'), (Integer) ar.get('cnt'));
-            }
-
-            // Renewed policies per producer (subset with superseding policy)
-            for (AggregateResult ar : [
-                SELECT VRNA__Primary_Producer__c producer, COUNT(Id) cnt
-                FROM VRNA__Policy__c
-                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
-                  AND VRNA__Branch__c = :agencyName
-                  AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
-                  AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
-                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-                  AND CCV_Policy__c = false
-                  AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :targetYear
-                  AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :targetMonth
-                  AND VRNA__Superseded_By__c != null
-                  AND VRNA__Superseded_By__r.VRNA__Status__c IN :RENEWED_SUPERSEDING_STATUSES
-                GROUP BY VRNA__Primary_Producer__c
-            ]) {
-                renewedByUser.put((Id) ar.get('producer'), (Integer) ar.get('cnt'));
-            }
+            Integer existing = totalByUser.containsKey(producer) ? totalByUser.get(producer) : 0;
+            totalByUser.put(producer, existing + (Integer) ar.get('cnt'));
         }
 
-        // Calculate renewal rate per producer
-        Set<Id> allUserIds = new Set<Id>();
-        for (Set<Id> ids : agencyToUserIds.values()) {
-            allUserIds.addAll(ids);
-        }
-        for (Id userId : allUserIds) {
-            Integer total = totalByUser.containsKey(userId) ? totalByUser.get(userId) : 0;
-            Integer renewed = renewedByUser.containsKey(userId) ? renewedByUser.get(userId) : 0;
-
-            if (total > 0) {
-                Decimal rate = (Decimal.valueOf(renewed) / Decimal.valueOf(total) * 100).setScale(2, RoundingMode.HALF_UP);
-                result.put(userId, rate);
+        Map<Id, Integer> renewedByUser = new Map<Id, Integer>();
+        for (AggregateResult ar : [
+            SELECT VRNA__Primary_Producer__c producer, VRNA__Branch__c branch, COUNT(Id) cnt
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :allUserIds
+              AND VRNA__Branch__c IN :allAgencyNames
+              AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
+              AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :targetYear
+              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :targetMonth
+              AND VRNA__Superseded_By__c != null
+              AND VRNA__Superseded_By__r.VRNA__Status__c IN :RENEWED_SUPERSEDING_STATUSES
+            GROUP BY VRNA__Primary_Producer__c, VRNA__Branch__c
+        ]) {
+            Id producer = (Id) ar.get('producer');
+            String branch = (String) ar.get('branch');
+            Set<Id> validUsers = nameToUserIds.get(branch);
+            if (validUsers == null || !validUsers.contains(producer)) {
+                continue;
             }
+            Integer existing = renewedByUser.containsKey(producer) ? renewedByUser.get(producer) : 0;
+            renewedByUser.put(producer, existing + (Integer) ar.get('cnt'));
         }
 
-        return result;
+        return computeRatePerUser(renewedByUser, totalByUser, allUserIds, 2);
     }
 
     /**

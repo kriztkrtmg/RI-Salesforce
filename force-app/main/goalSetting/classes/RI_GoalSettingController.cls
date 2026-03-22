@@ -12,12 +12,11 @@
  */
 public without sharing class RI_GoalSettingController {
 
+    // ── Private helpers ───────────────────────────────────────────────────────
+
     /**
-     * @description Returns the Agency__c IDs for all agencies where the given user holds an active
-     *              Agency Manager membership. Filters to memberships with a linked, active
-     *              Employee_Record_Account__c to exclude ghost/inactive manager records.
-     * @param       userId  The Salesforce User Id to look up.
-     * @return      List<Id> — Agency__c record IDs managed by the user (empty if not a manager).
+     * @description Returns Agency__c IDs where the user holds an active Agency Manager membership.
+     *              Falls back to role-only check if the linked employee record is missing/inactive.
      */
     private static List<Id> getManagerAgencyIds(Id userId) {
         List<Id> agencyIds = new List<Id>();
@@ -31,7 +30,6 @@ public without sharing class RI_GoalSettingController {
         ]) {
             agencyIds.add(am.Agency__c);
         }
-        // Fallback: recognize manager by role alone if employee record is missing/inactive
         if (agencyIds.isEmpty()) {
             for (Agency_Member__c am : [
                 SELECT Agency__c
@@ -46,8 +44,12 @@ public without sharing class RI_GoalSettingController {
     }
 
     private static Boolean isSystemAdmin(Id userId) {
-        return [SELECT Profile.PermissionsModifyAllData
-                FROM User WHERE Id = :userId LIMIT 1].Profile.PermissionsModifyAllData;
+        return [
+            SELECT Profile.PermissionsModifyAllData
+            FROM User
+            WHERE Id = :userId
+            LIMIT 1
+        ].Profile.PermissionsModifyAllData;
     }
 
     private static List<Id> getAllAgencyIds() {
@@ -63,7 +65,12 @@ public without sharing class RI_GoalSettingController {
         if (userIds == null || userIds.isEmpty()) {
             return adminIds;
         }
-        for (User u : [SELECT Id FROM User WHERE Id IN :userIds AND Profile.PermissionsModifyAllData = true]) {
+        for (User u : [
+            SELECT Id
+            FROM User
+            WHERE Id IN :userIds
+                AND Profile.PermissionsModifyAllData = true
+        ]) {
             adminIds.add(u.Id);
         }
         return adminIds;
@@ -71,8 +78,10 @@ public without sharing class RI_GoalSettingController {
 
     private static Id getEmployeeAccountId(Id userId) {
         for (Agency_Member__c am : [
-            SELECT Employee_Record_Account__c FROM Agency_Member__c
-            WHERE User__c = :userId AND Employee_Record_Account__c != NULL
+            SELECT Employee_Record_Account__c
+            FROM Agency_Member__c
+            WHERE User__c = :userId
+                AND Employee_Record_Account__c != NULL
             LIMIT 1
         ]) {
             return am.Employee_Record_Account__c;
@@ -84,7 +93,8 @@ public without sharing class RI_GoalSettingController {
         Set<Id> ids = new Set<Id>();
         Id empAccountId = getEmployeeAccountId(userId);
         for (Agency_Member__c am : [
-            SELECT Agency__c FROM Agency_Member__c
+            SELECT Agency__c
+            FROM Agency_Member__c
             WHERE Agency__c != NULL
                 AND (User__c = :userId
                      OR (Employee_Record_Account__c != NULL AND Employee_Record_Account__c = :empAccountId))
@@ -95,43 +105,45 @@ public without sharing class RI_GoalSettingController {
     }
 
     /**
-     * @description Resolves all Agency_Member__c IDs for the user's agencies using the same
-     *              membership logic as getDashboardData: all non-sys-admin members, deduped by user.
-     *              Used by RI_NbPremiumGoalService to ensure the pipeline indicator matches the
-     *              Goal Settings dashboard totals exactly.
-     * @param       userId  The Salesforce User Id to resolve members for.
-     * @return      Set<Id> — Agency_Member__c record IDs; empty if no agencies found.
+     * @description Resolves agency IDs for a user using 3-tier priority:
+     *              sysAdmin → all agencies; manager → managed agencies; producer → own agencies.
+     *              Call isSystemAdmin() before this and pass the result to avoid a duplicate query.
      */
-    public static Set<Id> resolveAllMemberIds(Id userId) {
-        List<Id> agencyIds;
-        Boolean sysAdminMode = isSystemAdmin(userId);
+    private static List<Id> resolveAgencyIds(Id userId, Boolean sysAdminMode) {
         if (sysAdminMode) {
-            agencyIds = getAllAgencyIds();
-        } else {
-            agencyIds = getManagerAgencyIds(userId);
-            if (agencyIds.isEmpty()) {
-                agencyIds = getUserAgencyIds(userId);
-            }
+            return getAllAgencyIds();
         }
-        if (agencyIds.isEmpty()) {
-            return new Set<Id>();
-        }
+        List<Id> agencyIds = getManagerAgencyIds(userId);
+        return agencyIds.isEmpty() ? getUserAgencyIds(userId) : agencyIds;
+    }
+
+    /**
+     * @description Queries all Agency_Member__c records for the given agencies, excludes system
+     *              admins (or the current user in sysAdmin mode), deduplicates by User__c for
+     *              non-sysAdmin users, and returns the filtered list sorted by User__r.Name ASC.
+     *              Fields selected: Id, User__c, User__r.Name, Agency_Member_Role__c.
+     */
+    private static List<Agency_Member__c> buildFilteredMembers(
+        List<Id> agencyIds, Boolean sysAdminMode, Id userId
+    ) {
         List<Agency_Member__c> queryResults = [
-            SELECT Id, User__c
+            SELECT Id, User__c, User__r.Name, Agency_Member_Role__c
             FROM Agency_Member__c
-            WHERE Agency__c IN :agencyIds AND User__c != NULL
+            WHERE Agency__c IN :agencyIds
+                AND User__c != NULL
+            ORDER BY User__r.Name ASC
         ];
-        Set<Id> excludeUserIds = new Set<Id>();
-        if (sysAdminMode) {
-            excludeUserIds.add(userId);
-        } else {
-            Set<Id> allUserIds = new Set<Id>();
-            for (Agency_Member__c am : queryResults) {
-                allUserIds.add(am.User__c);
-            }
-            excludeUserIds = getSystemAdminUserIds(allUserIds);
+
+        Set<Id> allUserIds = new Set<Id>();
+        for (Agency_Member__c am : queryResults) {
+            allUserIds.add(am.User__c);
         }
-        Set<Id> memberIds = new Set<Id>();
+
+        Set<Id> excludeUserIds = sysAdminMode
+            ? new Set<Id>{ userId }
+            : getSystemAdminUserIds(allUserIds);
+
+        List<Agency_Member__c> filtered = new List<Agency_Member__c>();
         Set<Id> seenUserIds = new Set<Id>();
         for (Agency_Member__c am : queryResults) {
             if (excludeUserIds.contains(am.User__c)) {
@@ -141,16 +153,48 @@ public without sharing class RI_GoalSettingController {
                 continue;
             }
             seenUserIds.add(am.User__c);
+            filtered.add(am);
+        }
+        return filtered;
+    }
+
+    private static Set<Id> collectUserIds(List<Agency_Member__c> members) {
+        Set<Id> ids = new Set<Id>();
+        for (Agency_Member__c am : members) {
+            ids.add(am.User__c);
+        }
+        return ids;
+    }
+
+    // ── Public utility methods (consumed by service classes) ──────────────────
+
+    /**
+     * @description Resolves all Agency_Member__c IDs for the user's agencies using the same
+     *              membership logic as getDashboardData: all non-sys-admin members, deduped by user.
+     *              Used by RI_NbPremiumGoalService to ensure the pipeline indicator matches the
+     *              Goal Settings dashboard totals exactly.
+     * @param       userId  The Salesforce User Id to resolve members for.
+     * @return      Set<Id> — Agency_Member__c record IDs; empty if no agencies found.
+     */
+    public static Set<Id> resolveAllMemberIds(Id userId) {
+        Boolean sysAdminMode = isSystemAdmin(userId);
+        List<Id> agencyIds = resolveAgencyIds(userId, sysAdminMode);
+        if (agencyIds.isEmpty()) {
+            return new Set<Id>();
+        }
+        Set<Id> memberIds = new Set<Id>();
+        for (Agency_Member__c am : buildFilteredMembers(agencyIds, sysAdminMode, userId)) {
             memberIds.add(am.Id);
         }
         return memberIds;
     }
 
     /**
-     * @description Resolves the set of producer Agency_Member__c IDs relevant to the given user:
-     *              - Agency Manager → all active producer memberships across managed agencies.
+     * @description Resolves the set of Agency_Member__c IDs relevant to the given user:
+     *              - Agency Manager → all active memberships across managed agencies (including
+     *                the manager's own membership so their goal is included in totals).
      *              - Producer → the user's own Agency_Member__c IDs (any non-manager role).
-     *              Called by RI_RenewalRateGoalService.
+     *              Called by RI_NbPremiumGoalService and RI_RenewalRateGoalService.
      * @param       userId  The Salesforce User Id to resolve members for.
      * @return      Set<Id> — Agency_Member__c record IDs; empty if no relevant members found.
      */
@@ -163,7 +207,6 @@ public without sharing class RI_GoalSettingController {
                 SELECT Id
                 FROM Agency_Member__c
                 WHERE Agency__c IN :agencyIds
-                    AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
                     AND User__c != NULL
                     AND Employee_Record_Account__c != NULL
                     AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
@@ -174,14 +217,16 @@ public without sharing class RI_GoalSettingController {
             for (Agency_Member__c am : [
                 SELECT Id
                 FROM Agency_Member__c
-                WHERE User__c = :userId AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
+                WHERE User__c = :userId
+                    AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
             ]) {
                 memberIds.add(am.Id);
             }
         }
-
         return memberIds;
     }
+
+    // ── @AuraEnabled methods ──────────────────────────────────────────────────
 
     /**
      * @description Returns basic identity and role information for the given user.
@@ -193,38 +238,17 @@ public without sharing class RI_GoalSettingController {
     @AuraEnabled(cacheable=true)
     public static RI_GoalSettingDTO.UserInfoDTO getUserInfo(Id userId) {
         RI_GoalSettingDTO.UserInfoDTO result = new RI_GoalSettingDTO.UserInfoDTO();
+        List<Id> agencyIds = getManagerAgencyIds(userId);
 
-        List<Agency_Member__c> adminMembers = [
-            SELECT Id, Agency__c, Agency__r.Name
-            FROM Agency_Member__c
-            WHERE User__c = :userId
-                AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
-                AND Employee_Record_Account__c != NULL
-                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
-            LIMIT 1
-        ];
-
-        if (adminMembers.isEmpty()) {
-            // Fallback: recognize manager by role alone if employee record is missing/inactive
-            adminMembers = [
-                SELECT Id, Agency__c, Agency__r.Name
-                FROM Agency_Member__c
-                WHERE User__c = :userId
-                    AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
-                LIMIT 1
-            ];
-        }
-
-        if (!adminMembers.isEmpty()) {
+        if (!agencyIds.isEmpty()) {
             result.isAdmin = true;
-            result.agencyId = adminMembers[0].Agency__c;
-            result.agencyName = adminMembers[0].Agency__r.Name;
+            result.agencyId = agencyIds[0];
+            Agency__c ag = [SELECT Name FROM Agency__c WHERE Id = :agencyIds[0] LIMIT 1];
+            result.agencyName = ag.Name;
         } else {
-            // Fallback: treat Salesforce System Administrators as admins
             User u = [SELECT Profile.Name FROM User WHERE Id = :userId LIMIT 1];
             result.isAdmin = u.Profile.Name == 'System Administrator';
         }
-
         return result;
     }
 
@@ -236,52 +260,13 @@ public without sharing class RI_GoalSettingController {
      */
     @AuraEnabled(cacheable=true)
     public static List<RI_GoalSettingDTO.AgencyMemberDTO> getAgencyMembers(Id userId) {
-        List<RI_GoalSettingDTO.AgencyMemberDTO> members = new List<RI_GoalSettingDTO.AgencyMemberDTO>();
-        List<Id> agencyIds = new List<Id>();
         Boolean sysAdminMode = isSystemAdmin(userId);
-
-        if (sysAdminMode) {
-            agencyIds = getAllAgencyIds();
-        } else {
-            agencyIds = getManagerAgencyIds(userId);
-            if (agencyIds.isEmpty()) {
-                agencyIds = getUserAgencyIds(userId);
-            }
-        }
-
+        List<Id> agencyIds = resolveAgencyIds(userId, sysAdminMode);
+        List<RI_GoalSettingDTO.AgencyMemberDTO> members = new List<RI_GoalSettingDTO.AgencyMemberDTO>();
         if (agencyIds.isEmpty()) {
             return members;
         }
-
-        List<Agency_Member__c> queryResults = [
-            SELECT Id, User__c, User__r.Name, Agency_Member_Role__c
-            FROM Agency_Member__c
-            WHERE Agency__c IN :agencyIds
-                AND User__c != NULL
-            ORDER BY User__r.Name ASC
-        ];
-
-        // Determine which users to exclude
-        Set<Id> excludeUserIds = new Set<Id>();
-        if (sysAdminMode) {
-            excludeUserIds.add(userId);
-        } else {
-            Set<Id> allUserIds = new Set<Id>();
-            for (Agency_Member__c am : queryResults) {
-                allUserIds.add(am.User__c);
-            }
-            excludeUserIds = getSystemAdminUserIds(allUserIds);
-        }
-
-        Set<Id> seenUserIds = new Set<Id>();
-        for (Agency_Member__c am : queryResults) {
-            if (excludeUserIds.contains(am.User__c)) {
-                continue;
-            }
-            if (!sysAdminMode && seenUserIds.contains(am.User__c)) {
-                continue;
-            }
-            seenUserIds.add(am.User__c);
+        for (Agency_Member__c am : buildFilteredMembers(agencyIds, sysAdminMode, userId)) {
             RI_GoalSettingDTO.AgencyMemberDTO dto = new RI_GoalSettingDTO.AgencyMemberDTO();
             dto.id = am.Id;
             dto.userId = am.User__c;
@@ -289,7 +274,6 @@ public without sharing class RI_GoalSettingController {
             dto.role = am.Agency_Member_Role__c;
             members.add(dto);
         }
-
         return members;
     }
 
@@ -406,7 +390,6 @@ public without sharing class RI_GoalSettingController {
                 throw new AuraHandledException('No managed agencies found for this user.');
             }
 
-            // Get all active producer members in those agencies
             List<Agency_Member__c> allMembers = [
                 SELECT Id, User__c
                 FROM Agency_Member__c
@@ -414,7 +397,6 @@ public without sharing class RI_GoalSettingController {
                     AND User__c != NULL
             ];
 
-            // Exclude system admin users
             Set<Id> allUserIds = new Set<Id>();
             for (Agency_Member__c am : allMembers) {
                 allUserIds.add(am.User__c);
@@ -434,7 +416,6 @@ public without sharing class RI_GoalSettingController {
 
             Date goalDate = Date.newInstance(year, month, 1);
 
-            // Find existing Goal__c records for this month
             Map<Id, Goal__c> existingByMemberId = new Map<Id, Goal__c>();
             for (Goal__c existing : [
                 SELECT Id, Agency_Member__c
@@ -506,72 +487,24 @@ public without sharing class RI_GoalSettingController {
         dash.daysInMonth = daysInMonth;
         dash.currentDayOfMonth = (today.year() == year && today.month() == month) ? today.day() : daysInMonth;
 
-        // ── Gather agency IDs ─────────────────────────────────────────────────
-        List<Id> agencyIds = new List<Id>();
+        // ── Resolve agencies and members ──────────────────────────────────────
         Boolean sysAdminMode = isSystemAdmin(userId);
-
-        if (sysAdminMode) {
-            agencyIds = getAllAgencyIds();
-        } else {
-            agencyIds = getManagerAgencyIds(userId);
-            if (agencyIds.isEmpty()) {
-                // Standard user: find agencies via User__c or Employee_Record_Account__c
-                agencyIds = getUserAgencyIds(userId);
-            }
-        }
-
+        List<Id> agencyIds = resolveAgencyIds(userId, sysAdminMode);
         if (agencyIds.isEmpty()) {
             return dash;
         }
 
-        // ── Gather all members in those agencies ──────────────────────────────
-        List<Agency_Member__c> queryResults = [
-            SELECT Id, User__c, User__r.Name
-            FROM Agency_Member__c
-            WHERE Agency__c IN :agencyIds
-                AND User__c != NULL
-            ORDER BY User__r.Name ASC
-        ];
-
-        // Determine which users to exclude
-        Set<Id> excludeUserIds = new Set<Id>();
-        if (sysAdminMode) {
-            // System Admin: exclude only their own record
-            excludeUserIds.add(userId);
-        } else {
-            // Agency Manager / Standard User: exclude any System Admin users
-            Set<Id> allUserIds = new Set<Id>();
-            for (Agency_Member__c am : queryResults) {
-                allUserIds.add(am.User__c);
-            }
-            excludeUserIds = getSystemAdminUserIds(allUserIds);
-        }
-
-        List<Agency_Member__c> allMembers = new List<Agency_Member__c>();
-        Set<Id> seenUserIds = new Set<Id>();
-        for (Agency_Member__c am : queryResults) {
-            if (excludeUserIds.contains(am.User__c)) {
-                continue;
-            }
-            // Dedup by user only for non-sysAdmin (standard users already scoped to one agency)
-            if (!sysAdminMode && seenUserIds.contains(am.User__c)) {
-                continue;
-            }
-            seenUserIds.add(am.User__c);
-            allMembers.add(am);
-        }
-
+        List<Agency_Member__c> allMembers = buildFilteredMembers(agencyIds, sysAdminMode, userId);
         if (allMembers.isEmpty()) {
             return dash;
         }
 
-        // ── Build member ID set ───────────────────────────────────────────────
+        // ── Query Goals for this month ────────────────────────────────────────
         Set<Id> memberIds = new Set<Id>();
         for (Agency_Member__c am : allMembers) {
             memberIds.add(am.Id);
         }
 
-        // ── Query Goals for this month ────────────────────────────────────────
         Map<Id, Goal__c> goalByMemberId = new Map<Id, Goal__c>();
         for (Goal__c g : [
             SELECT Id, Agency_Member__c, Target_Bound_Premium__c, Target_Renewal_Rate__c, Target_Close_Rate__c,
@@ -589,7 +522,6 @@ public without sharing class RI_GoalSettingController {
         Decimal totalTargetPremium = 0;
         Decimal sumActualCloseRate = 0;
         Decimal sumTargetCloseRate = 0;
-        Integer countWithGoal = 0;
         Integer countWithCloseGoal = 0;
         Integer onTrack = 0;
         Integer behind = 0;
@@ -613,23 +545,21 @@ public without sharing class RI_GoalSettingController {
                 totalActualPremium += row.actualBoundPremium;
                 totalTargetPremium += row.targetBoundPremium;
 
-                // Only average close rate for producers who have a close rate goal set
                 if (row.targetCloseRate > 0) {
                     sumActualCloseRate += row.actualCloseRate;
                     sumTargetCloseRate += row.targetCloseRate;
                     countWithCloseGoal++;
                 }
-
-                // Pick up the agency-wide renewal target (same on all Goal__c records)
                 if (agencyTargetRenewalRate == 0 && row.targetRenewalRate > 0) {
                     agencyTargetRenewalRate = row.targetRenewalRate;
                 }
-
-                // Status based on NB Bound Premium only; treat missing premium target as not_set
                 if (row.targetBoundPremium > 0) {
                     row.status = (row.actualBoundPremium >= row.targetBoundPremium) ? 'on_track' : 'behind';
-                    if (row.status == 'on_track') { onTrack++; } else { behind++; }
-                    countWithGoal++;
+                    if (row.status == 'on_track') {
+                        onTrack++;
+                    } else {
+                        behind++;
+                    }
                 } else {
                     row.status = 'not_set';
                 }
@@ -646,10 +576,10 @@ public without sharing class RI_GoalSettingController {
             dash.rows.add(row);
         }
 
-        dash.totalBoundPremium       = totalActualPremium;
-        dash.totalTargetBoundPremium = totalTargetPremium;
-        dash.producersOnTrack        = onTrack;
-        dash.producersBehind         = behind;
+        dash.totalBoundPremium        = totalActualPremium;
+        dash.totalTargetBoundPremium  = totalTargetPremium;
+        dash.producersOnTrack         = onTrack;
+        dash.producersBehind          = behind;
         dash.overallTargetRenewalRate = agencyTargetRenewalRate;
 
         if (countWithCloseGoal > 0) {
@@ -657,58 +587,76 @@ public without sharing class RI_GoalSettingController {
             dash.overallTargetCloseRate = (sumTargetCloseRate / countWithCloseGoal).setScale(0, RoundingMode.FLOOR);
         }
 
-        // ── Agency-wide renewal rate: renewed / expiring policies ────────────
-        Set<Id> agencyUserIds = new Set<Id>(seenUserIds);
+        // ── Agency-wide renewal rate: 2 bulk queries instead of N×2 loop ─────
+        // agencyUserIds mirrors the original seenUserIds (all de-duped producers)
+        Set<Id> agencyUserIds = collectUserIds(allMembers);
+
         Map<Id, String> agencyNameMap = new Map<Id, String>();
         for (Agency__c ag : [SELECT Id, Name FROM Agency__c WHERE Id IN :agencyIds]) {
             agencyNameMap.put(ag.Id, ag.Name);
         }
+        Set<String> agencyNames = new Set<String>();
+        for (String name : agencyNameMap.values()) {
+            if (name != null) {
+                agencyNames.add(name);
+            }
+        }
+
+        if (agencyNames.isEmpty()) {
+            return dash;
+        }
+
+        Map<String, Integer> expiringByBranch = new Map<String, Integer>();
+        for (AggregateResult ar : [
+            SELECT COUNT(Id) cnt, VRNA__Branch__c branch
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :agencyUserIds
+              AND VRNA__Branch__c IN :agencyNames
+              AND RecordType.Name IN :RI_GoalSettingDTO.RENEWAL_RECORD_TYPE_NAMES
+              AND VRNA__Status__c IN :RI_GoalSettingDTO.RENEWAL_BASE_STATUSES
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
+              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
+            GROUP BY VRNA__Branch__c
+        ]) {
+            expiringByBranch.put((String) ar.get('branch'), (Integer) ar.get('cnt'));
+        }
+
+        Map<String, Integer> renewedByBranch = new Map<String, Integer>();
+        for (AggregateResult ar : [
+            SELECT COUNT(Id) cnt, VRNA__Branch__c branch
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :agencyUserIds
+              AND VRNA__Branch__c IN :agencyNames
+              AND RecordType.Name IN :RI_GoalSettingDTO.RENEWAL_RECORD_TYPE_NAMES
+              AND VRNA__Status__c IN :RI_GoalSettingDTO.RENEWAL_BASE_STATUSES
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
+              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
+              AND VRNA__Superseded_By__c != null
+              AND VRNA__Superseded_By__r.VRNA__Status__c IN :RI_GoalSettingDTO.RENEWED_SUPERSEDING_STATUSES
+            GROUP BY VRNA__Branch__c
+        ]) {
+            renewedByBranch.put((String) ar.get('branch'), (Integer) ar.get('cnt'));
+        }
 
         Integer totalExpiring = 0;
         Integer totalRenewed = 0;
-        for (Id agId : agencyIds) {
-            String agencyName = agencyNameMap.get(agId);
-            if (agencyName == null) {
-                continue;
+        for (String agName : agencyNames) {
+            if (expiringByBranch.containsKey(agName)) {
+                totalExpiring += expiringByBranch.get(agName);
             }
-
-            AggregateResult[] expResults = [
-                SELECT COUNT(Id) cnt
-                FROM VRNA__Policy__c
-                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
-                  AND VRNA__Branch__c = :agencyName
-                  AND RecordType.Name IN :RI_GoalSettingDTO.RENEWAL_RECORD_TYPE_NAMES
-                  AND VRNA__Status__c IN :RI_GoalSettingDTO.RENEWAL_BASE_STATUSES
-                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-                  AND CCV_Policy__c = false
-                  AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
-                  AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
-            ];
-            if (!expResults.isEmpty() && expResults[0].get('cnt') != null) {
-                totalExpiring += (Integer) expResults[0].get('cnt');
-            }
-
-            AggregateResult[] renResults = [
-                SELECT COUNT(Id) cnt
-                FROM VRNA__Policy__c
-                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
-                  AND VRNA__Branch__c = :agencyName
-                  AND RecordType.Name IN :RI_GoalSettingDTO.RENEWAL_RECORD_TYPE_NAMES
-                  AND VRNA__Status__c IN :RI_GoalSettingDTO.RENEWAL_BASE_STATUSES
-                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-                  AND CCV_Policy__c = false
-                  AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
-                  AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
-                  AND VRNA__Superseded_By__c != null
-                  AND VRNA__Superseded_By__r.VRNA__Status__c IN :RI_GoalSettingDTO.RENEWED_SUPERSEDING_STATUSES
-            ];
-            if (!renResults.isEmpty() && renResults[0].get('cnt') != null) {
-                totalRenewed += (Integer) renResults[0].get('cnt');
+            if (renewedByBranch.containsKey(agName)) {
+                totalRenewed += renewedByBranch.get(agName);
             }
         }
 
         if (totalExpiring > 0) {
-            dash.overallRenewalRate = (Decimal.valueOf(totalRenewed) / Decimal.valueOf(totalExpiring) * 100).setScale(1, RoundingMode.HALF_UP);
+            dash.overallRenewalRate = (Decimal.valueOf(totalRenewed) / Decimal.valueOf(totalExpiring) * 100).setScale(
+                1, RoundingMode.HALF_UP
+            );
         }
 
         return dash;
