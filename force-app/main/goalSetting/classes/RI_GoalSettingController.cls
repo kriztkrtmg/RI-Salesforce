@@ -95,10 +95,62 @@ public without sharing class RI_GoalSettingController {
     }
 
     /**
+     * @description Resolves all Agency_Member__c IDs for the user's agencies using the same
+     *              membership logic as getDashboardData: all non-sys-admin members, deduped by user.
+     *              Used by RI_NbPremiumGoalService to ensure the pipeline indicator matches the
+     *              Goal Settings dashboard totals exactly.
+     * @param       userId  The Salesforce User Id to resolve members for.
+     * @return      Set<Id> — Agency_Member__c record IDs; empty if no agencies found.
+     */
+    public static Set<Id> resolveAllMemberIds(Id userId) {
+        List<Id> agencyIds;
+        Boolean sysAdminMode = isSystemAdmin(userId);
+        if (sysAdminMode) {
+            agencyIds = getAllAgencyIds();
+        } else {
+            agencyIds = getManagerAgencyIds(userId);
+            if (agencyIds.isEmpty()) {
+                agencyIds = getUserAgencyIds(userId);
+            }
+        }
+        if (agencyIds.isEmpty()) {
+            return new Set<Id>();
+        }
+        List<Agency_Member__c> queryResults = [
+            SELECT Id, User__c
+            FROM Agency_Member__c
+            WHERE Agency__c IN :agencyIds AND User__c != NULL
+        ];
+        Set<Id> excludeUserIds = new Set<Id>();
+        if (sysAdminMode) {
+            excludeUserIds.add(userId);
+        } else {
+            Set<Id> allUserIds = new Set<Id>();
+            for (Agency_Member__c am : queryResults) {
+                allUserIds.add(am.User__c);
+            }
+            excludeUserIds = getSystemAdminUserIds(allUserIds);
+        }
+        Set<Id> memberIds = new Set<Id>();
+        Set<Id> seenUserIds = new Set<Id>();
+        for (Agency_Member__c am : queryResults) {
+            if (excludeUserIds.contains(am.User__c)) {
+                continue;
+            }
+            if (!sysAdminMode && seenUserIds.contains(am.User__c)) {
+                continue;
+            }
+            seenUserIds.add(am.User__c);
+            memberIds.add(am.Id);
+        }
+        return memberIds;
+    }
+
+    /**
      * @description Resolves the set of producer Agency_Member__c IDs relevant to the given user:
      *              - Agency Manager → all active producer memberships across managed agencies.
      *              - Producer → the user's own Agency_Member__c IDs (any non-manager role).
-     *              Called by RI_NbPremiumGoalService and RI_RenewalRateGoalService.
+     *              Called by RI_RenewalRateGoalService.
      * @param       userId  The Salesforce User Id to resolve members for.
      * @return      Set<Id> — Agency_Member__c record IDs; empty if no relevant members found.
      */
@@ -245,8 +297,15 @@ public without sharing class RI_GoalSettingController {
      * @description Upserts Goal__c records for the given month. Deserializes the JSON array of
      *              GoalInputDTO, looks up any existing Goal__c for each producer in the same
      *              calendar month, and either updates the existing record or inserts a new one.
+     *              Stamps Target_Bound_Premium__c, Target_Close_Rate__c, and
+     *              Target_Renewal_Rate__c from the payload — the renewal rate is set once by
+     *              the Agency Manager in the UI and passed through the payload so that all
+     *              producer records for the month share the same agency-wide renewal target
+     *              without requiring a separate saveRenewalGoal call.
      *              Throws AuraHandledException for missing required fields or DML failures.
      * @param       goalsJson  JSON-serialised List<RI_GoalSettingDTO.GoalInputDTO> from the LWC.
+     *                         Each entry must include agencyMemberId, goalDate, targetBoundPremium,
+     *                         targetCloseRate, and targetRenewalRate.
      */
     @AuraEnabled
     public static void saveGoals(String goalsJson) {
@@ -299,8 +358,110 @@ public without sharing class RI_GoalSettingController {
                 }
 
                 record.Target_Bound_Premium__c = g.targetBoundPremium;
-                record.Target_Renewal_Rate__c = g.targetRenewalRate;
                 record.Target_Close_Rate__c = g.targetCloseRate;
+                record.Target_Renewal_Rate__c = g.targetRenewalRate;
+            }
+
+            if (!recordsToInsert.isEmpty()) {
+                insert recordsToInsert;
+            }
+            if (!recordsToUpdate.isEmpty()) {
+                update recordsToUpdate;
+            }
+        } catch (AuraHandledException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * @description Saves an agency-wide Target Renewal Rate for the given month. Resolves all
+     *              active members in the user's managed agencies and upserts Goal__c records
+     *              with the specified renewal rate. Existing Goal__c records are updated
+     *              (Target_Renewal_Rate__c only); new records are created with only the
+     *              renewal rate set.
+     *
+     *              Note: as of the current UI flow the renewal rate is stored in JS and stamped
+     *              onto producer Goal__c records via saveGoals when production goals are saved.
+     *              This method remains available for direct server-side use or future flows that
+     *              need to persist the renewal rate independently of production goals.
+     * @param       userId              The Salesforce User Id of the Agency Manager.
+     * @param       year                The 4-digit calendar year.
+     * @param       month               The calendar month (1-12).
+     * @param       targetRenewalRate   The target renewal rate percentage (0-100).
+     */
+    @AuraEnabled
+    public static void saveRenewalGoal(Id userId, Integer year, Integer month, Decimal targetRenewalRate) {
+        try {
+            if (targetRenewalRate == null || targetRenewalRate < 0 || targetRenewalRate > 100) {
+                throw new AuraHandledException('Target Renewal Rate must be between 0 and 100.');
+            }
+
+            List<Id> agencyIds = getManagerAgencyIds(userId);
+            if (agencyIds.isEmpty() && isSystemAdmin(userId)) {
+                agencyIds = getAllAgencyIds();
+            }
+            if (agencyIds.isEmpty()) {
+                throw new AuraHandledException('No managed agencies found for this user.');
+            }
+
+            // Get all active producer members in those agencies
+            List<Agency_Member__c> allMembers = [
+                SELECT Id, User__c
+                FROM Agency_Member__c
+                WHERE Agency__c IN :agencyIds
+                    AND User__c != NULL
+            ];
+
+            // Exclude system admin users
+            Set<Id> allUserIds = new Set<Id>();
+            for (Agency_Member__c am : allMembers) {
+                allUserIds.add(am.User__c);
+            }
+            Set<Id> excludeIds = getSystemAdminUserIds(allUserIds);
+
+            Set<Id> memberIds = new Set<Id>();
+            for (Agency_Member__c am : allMembers) {
+                if (!excludeIds.contains(am.User__c)) {
+                    memberIds.add(am.Id);
+                }
+            }
+
+            if (memberIds.isEmpty()) {
+                throw new AuraHandledException('No agency members found.');
+            }
+
+            Date goalDate = Date.newInstance(year, month, 1);
+
+            // Find existing Goal__c records for this month
+            Map<Id, Goal__c> existingByMemberId = new Map<Id, Goal__c>();
+            for (Goal__c existing : [
+                SELECT Id, Agency_Member__c
+                FROM Goal__c
+                WHERE Agency_Member__c IN :memberIds
+                    AND CALENDAR_YEAR(Goal_Date__c) = :year
+                    AND CALENDAR_MONTH(Goal_Date__c) = :month
+            ]) {
+                existingByMemberId.put(existing.Agency_Member__c, existing);
+            }
+
+            List<Goal__c> recordsToInsert = new List<Goal__c>();
+            List<Goal__c> recordsToUpdate = new List<Goal__c>();
+
+            for (Id memberId : memberIds) {
+                if (existingByMemberId.containsKey(memberId)) {
+                    Goal__c record = existingByMemberId.get(memberId);
+                    record.Target_Renewal_Rate__c = targetRenewalRate;
+                    recordsToUpdate.add(record);
+                } else {
+                    Goal__c record = new Goal__c(
+                        Agency_Member__c = memberId,
+                        Goal_Date__c = goalDate,
+                        Target_Renewal_Rate__c = targetRenewalRate
+                    );
+                    recordsToInsert.add(record);
+                }
             }
 
             if (!recordsToInsert.isEmpty()) {
@@ -426,13 +587,13 @@ public without sharing class RI_GoalSettingController {
         // ── Build per-row data and roll-up totals ─────────────────────────────
         Decimal totalActualPremium = 0;
         Decimal totalTargetPremium = 0;
-        Decimal sumActualRenewalRate = 0;
-        Decimal sumTargetRenewalRate = 0;
         Decimal sumActualCloseRate = 0;
         Decimal sumTargetCloseRate = 0;
         Integer countWithGoal = 0;
+        Integer countWithCloseGoal = 0;
         Integer onTrack = 0;
         Integer behind = 0;
+        Decimal agencyTargetRenewalRate = 0;
 
         for (Agency_Member__c am : allMembers) {
             RI_GoalSettingDTO.ProducerRowDTO row = new RI_GoalSettingDTO.ProducerRowDTO();
@@ -449,16 +610,29 @@ public without sharing class RI_GoalSettingController {
                 row.actualRenewalRate  = goal.Actual_Renewal_Rate__c  != null ? goal.Actual_Renewal_Rate__c  : 0;
                 row.actualCloseRate    = goal.Actual_Close_Rate__c    != null ? goal.Actual_Close_Rate__c    : 0;
 
-                totalActualPremium   += row.actualBoundPremium;
-                totalTargetPremium   += row.targetBoundPremium;
-                sumActualRenewalRate += row.actualRenewalRate;
-                sumTargetRenewalRate += row.targetRenewalRate;
-                sumActualCloseRate   += row.actualCloseRate;
-                sumTargetCloseRate   += row.targetCloseRate;
+                totalActualPremium += row.actualBoundPremium;
+                totalTargetPremium += row.targetBoundPremium;
 
-                row.status = (row.actualBoundPremium >= row.targetBoundPremium) ? 'on_track' : 'behind';
-                if (row.status == 'on_track') { onTrack++; } else { behind++; }
-                countWithGoal++;
+                // Only average close rate for producers who have a close rate goal set
+                if (row.targetCloseRate > 0) {
+                    sumActualCloseRate += row.actualCloseRate;
+                    sumTargetCloseRate += row.targetCloseRate;
+                    countWithCloseGoal++;
+                }
+
+                // Pick up the agency-wide renewal target (same on all Goal__c records)
+                if (agencyTargetRenewalRate == 0 && row.targetRenewalRate > 0) {
+                    agencyTargetRenewalRate = row.targetRenewalRate;
+                }
+
+                // Status based on NB Bound Premium only; treat missing premium target as not_set
+                if (row.targetBoundPremium > 0) {
+                    row.status = (row.actualBoundPremium >= row.targetBoundPremium) ? 'on_track' : 'behind';
+                    if (row.status == 'on_track') { onTrack++; } else { behind++; }
+                    countWithGoal++;
+                } else {
+                    row.status = 'not_set';
+                }
             } else {
                 row.targetBoundPremium = 0;
                 row.targetRenewalRate  = 0;
@@ -476,12 +650,65 @@ public without sharing class RI_GoalSettingController {
         dash.totalTargetBoundPremium = totalTargetPremium;
         dash.producersOnTrack        = onTrack;
         dash.producersBehind         = behind;
+        dash.overallTargetRenewalRate = agencyTargetRenewalRate;
 
-        if (countWithGoal > 0) {
-            dash.overallRenewalRate        = sumActualRenewalRate / countWithGoal;
-            dash.overallTargetRenewalRate  = sumTargetRenewalRate / countWithGoal;
-            dash.overallCloseRate          = sumActualCloseRate   / countWithGoal;
-            dash.overallTargetCloseRate    = sumTargetCloseRate   / countWithGoal;
+        if (countWithCloseGoal > 0) {
+            dash.overallCloseRate       = (sumActualCloseRate / countWithCloseGoal).setScale(0, RoundingMode.FLOOR);
+            dash.overallTargetCloseRate = (sumTargetCloseRate / countWithCloseGoal).setScale(0, RoundingMode.FLOOR);
+        }
+
+        // ── Agency-wide renewal rate: renewed / expiring policies ────────────
+        Set<Id> agencyUserIds = new Set<Id>(seenUserIds);
+        Map<Id, String> agencyNameMap = new Map<Id, String>();
+        for (Agency__c ag : [SELECT Id, Name FROM Agency__c WHERE Id IN :agencyIds]) {
+            agencyNameMap.put(ag.Id, ag.Name);
+        }
+
+        Integer totalExpiring = 0;
+        Integer totalRenewed = 0;
+        for (Id agId : agencyIds) {
+            String agencyName = agencyNameMap.get(agId);
+            if (agencyName == null) {
+                continue;
+            }
+
+            AggregateResult[] expResults = [
+                SELECT COUNT(Id) cnt
+                FROM VRNA__Policy__c
+                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
+                  AND VRNA__Branch__c = :agencyName
+                  AND RecordType.Name IN :RI_GoalSettingDTO.RENEWAL_RECORD_TYPE_NAMES
+                  AND VRNA__Status__c IN :RI_GoalSettingDTO.RENEWAL_BASE_STATUSES
+                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+                  AND CCV_Policy__c = false
+                  AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
+                  AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
+            ];
+            if (!expResults.isEmpty() && expResults[0].get('cnt') != null) {
+                totalExpiring += (Integer) expResults[0].get('cnt');
+            }
+
+            AggregateResult[] renResults = [
+                SELECT COUNT(Id) cnt
+                FROM VRNA__Policy__c
+                WHERE VRNA__Primary_Producer__c IN :agencyUserIds
+                  AND VRNA__Branch__c = :agencyName
+                  AND RecordType.Name IN :RI_GoalSettingDTO.RENEWAL_RECORD_TYPE_NAMES
+                  AND VRNA__Status__c IN :RI_GoalSettingDTO.RENEWAL_BASE_STATUSES
+                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+                  AND CCV_Policy__c = false
+                  AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
+                  AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
+                  AND VRNA__Superseded_By__c != null
+                  AND VRNA__Superseded_By__r.VRNA__Status__c IN :RI_GoalSettingDTO.RENEWED_SUPERSEDING_STATUSES
+            ];
+            if (!renResults.isEmpty() && renResults[0].get('cnt') != null) {
+                totalRenewed += (Integer) renResults[0].get('cnt');
+            }
+        }
+
+        if (totalExpiring > 0) {
+            dash.overallRenewalRate = (Decimal.valueOf(totalRenewed) / Decimal.valueOf(totalExpiring) * 100).setScale(1, RoundingMode.HALF_UP);
         }
 
         return dash;

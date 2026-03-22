@@ -195,6 +195,155 @@ private class RI_GoalActualsScheduler_TEST {
     }
 
     @IsTest
+    static void testBatchRenewalRatePerProducer() {
+        User adminUser = RI_TestUtility.createAdminUser();
+
+        System.runAs(adminUser) {
+            Profile stdProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+
+            // Two producers in the same agency
+            User producerA = RI_TestUtility.createUser('ProdA', 'Renewal', stdProfile.Id);
+            producerA.Id = null;
+            producerA.Username = 'proda.renewal@renegadeinsurance.com';
+            producerA.Email = 'proda.renewal@renegadeinsurance.com';
+            producerA.Alias = 'prdarn';
+            insert producerA;
+
+            User producerB = RI_TestUtility.createUser('ProdB', 'Renewal', stdProfile.Id);
+            producerB.Id = null;
+            producerB.Username = 'prodb.renewal@renegadeinsurance.com';
+            producerB.Email = 'prodb.renewal@renegadeinsurance.com';
+            producerB.Alias = 'prdbrn';
+            insert producerB;
+
+            Account empAcctA = RI_TestUtility.createEmployeeAccount('ProdA Emp', producerA.Id);
+            Account empAcctB = RI_TestUtility.createEmployeeAccount('ProdB Emp', producerB.Id);
+            insert new List<Account>{ empAcctA, empAcctB };
+
+            Agency__c agency = RI_TestUtility.createAgency('PerProducer Renewal Agency');
+            agency.Id = null;
+            insert agency;
+
+            Agency_Member__c memberA = RI_TestUtility.createAgencyMember(agency.Id, producerA.Id, 'Producer');
+            memberA.Id = null;
+            memberA.Employee_Record_Account__c = empAcctA.Id;
+            insert memberA;
+
+            Agency_Member__c memberB = RI_TestUtility.createAgencyMember(agency.Id, producerB.Id, 'Producer');
+            memberB.Id = null;
+            memberB.Employee_Record_Account__c = empAcctB.Id;
+            insert memberB;
+
+            // Goals for both producers
+            Goal__c goalA = RI_TestUtility.createGoal(memberA.Id);
+            goalA.Id = null;
+            goalA.Target_Renewal_Rate__c = 80;
+            insert goalA;
+
+            Goal__c goalB = RI_TestUtility.createGoal(memberB.Id);
+            goalB.Id = null;
+            goalB.Target_Renewal_Rate__c = 80;
+            insert goalB;
+
+            Account testAcct = RI_TestUtility.createAccount('PerProducer Policy Acct');
+            insert testAcct;
+
+            Account carrierAcct = RI_TestUtility.createCarrierAccount('PerProducer Carrier');
+            insert carrierAcct;
+
+            Id writtenPlRtId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+                .get('Written_PL').getRecordTypeId();
+
+            // Producer A: 2 expiring policies
+            List<VRNA__Policy__c> expiringA = new List<VRNA__Policy__c>();
+            for (Integer i = 0; i < 2; i++) {
+                VRNA__Policy__c pol = RI_TestUtility.createPolicyWithRecordType(
+                    testAcct.Id, writtenPlRtId, Date.today().addYears(-1), Date.today()
+                );
+                pol.VRNA__Status__c = 'New';
+                pol.VRNA__Branch__c = 'PerProducer Renewal Agency';
+                pol.VRNA__Package_Type__c = 'Monoline';
+                pol.CCV_Policy__c = false;
+                pol.VRNA__Primary_Producer__c = producerA.Id;
+                pol.VRNA__Issuing_Carrier__c = carrierAcct.Id;
+                pol.VRNA__Billing_Company__c = carrierAcct.Id;
+                expiringA.add(pol);
+            }
+            insert expiringA;
+
+            // Producer B: 2 expiring policies
+            List<VRNA__Policy__c> expiringB = new List<VRNA__Policy__c>();
+            for (Integer i = 0; i < 2; i++) {
+                VRNA__Policy__c pol = RI_TestUtility.createPolicyWithRecordType(
+                    testAcct.Id, writtenPlRtId, Date.today().addYears(-1), Date.today()
+                );
+                pol.VRNA__Status__c = 'New';
+                pol.VRNA__Branch__c = 'PerProducer Renewal Agency';
+                pol.VRNA__Package_Type__c = 'Monoline';
+                pol.CCV_Policy__c = false;
+                pol.VRNA__Primary_Producer__c = producerB.Id;
+                pol.VRNA__Issuing_Carrier__c = carrierAcct.Id;
+                pol.VRNA__Billing_Company__c = carrierAcct.Id;
+                expiringB.add(pol);
+            }
+            insert expiringB;
+
+            // 1 superseding policy for Producer A (1 of 2 renewed = 50%)
+            VRNA__Policy__c supA = RI_TestUtility.createPolicyWithRecordType(
+                testAcct.Id, writtenPlRtId, Date.today(), Date.today().addYears(1)
+            );
+            supA.VRNA__Status__c = 'Renewal';
+            supA.VRNA__Branch__c = 'PerProducer Renewal Agency';
+            supA.VRNA__Package_Type__c = 'Monoline';
+            supA.CCV_Policy__c = false;
+            supA.VRNA__Issuing_Carrier__c = carrierAcct.Id;
+            supA.VRNA__Billing_Company__c = carrierAcct.Id;
+            insert supA;
+
+            expiringA[0].VRNA__Superseded_By__c = supA.Id;
+            update expiringA[0];
+
+            // 2 superseding policies for Producer B (2 of 2 renewed = 100%)
+            List<VRNA__Policy__c> supB = new List<VRNA__Policy__c>();
+            for (Integer i = 0; i < 2; i++) {
+                VRNA__Policy__c sup = RI_TestUtility.createPolicyWithRecordType(
+                    testAcct.Id, writtenPlRtId, Date.today(), Date.today().addYears(1)
+                );
+                sup.VRNA__Status__c = 'Renewal';
+                sup.VRNA__Branch__c = 'PerProducer Renewal Agency';
+                sup.VRNA__Package_Type__c = 'Monoline';
+                sup.CCV_Policy__c = false;
+                sup.VRNA__Issuing_Carrier__c = carrierAcct.Id;
+                sup.VRNA__Billing_Company__c = carrierAcct.Id;
+                supB.add(sup);
+            }
+            insert supB;
+
+            expiringB[0].VRNA__Superseded_By__c = supB[0].Id;
+            expiringB[1].VRNA__Superseded_By__c = supB[1].Id;
+            update new List<VRNA__Policy__c>{ expiringB[0], expiringB[1] };
+
+            // Producer A: 1/2 = 50%, Producer B: 2/2 = 100% (each gets their own rate)
+
+            Test.startTest();
+            Database.executeBatch(new RI_GoalActualsScheduler());
+            Test.stopTest();
+
+            Goal__c updatedA = [
+                SELECT Actual_Renewal_Rate__c FROM Goal__c WHERE Id = :goalA.Id
+            ];
+            Goal__c updatedB = [
+                SELECT Actual_Renewal_Rate__c FROM Goal__c WHERE Id = :goalB.Id
+            ];
+
+            System.assertEquals(50.00, updatedA.Actual_Renewal_Rate__c,
+                'Producer A should have 50% renewal rate (1/2)');
+            System.assertEquals(100.00, updatedB.Actual_Renewal_Rate__c,
+                'Producer B should have 100% renewal rate (2/2)');
+        }
+    }
+
+    @IsTest
     static void testBatchExecutionNoDirtyUpdate() {
         User adminUser = RI_TestUtility.createAdminUser();
 

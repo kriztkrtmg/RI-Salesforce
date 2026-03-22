@@ -23,7 +23,6 @@ const MONTH_OPTIONS = [
 
 const EMPTY_GOAL_FORM = {
     targetBoundPremium: null,
-    targetRenewalRate: null,
     targetCloseRate: null
 };
 
@@ -50,12 +49,26 @@ export default class Ri_GoalSetting extends LightningElement {
     @track currentPage = 1;
 
     @track modalError = null;
+    @track isSaving = false;
 
     @track showToast = false;
     @track toastTitle = '';
     @track toastDescription = '';
     @track toastIsError = false;
     _toastTimer = null;
+
+    // ─── Renewal Goal Modal ─────────────────────────────────────────────────
+    @track isRenewalModalOpen = false;
+    @track renewalRateValue = null;
+    @track renewalModalError = null;
+    @track renewalYear = String(new Date().getFullYear());
+    @track renewalMonth = String(new Date().getMonth() + 1);
+
+    // Stores the renewal goal entered by the manager in JS (no DB record until production goals saved)
+    _renewalGoalState = null; // { rate: Decimal, year: String, month: String }
+
+    // ─── Multi-select checkboxes ────────────────────────────────────────────
+    @track _selectedMemberIds = [];
 
     // ─── Numeric year/month for wire ──────────────────────────────────────────
 
@@ -91,6 +104,18 @@ export default class Ri_GoalSetting extends LightningElement {
 
     get modalMonthOptions() {
         return MONTH_OPTIONS.map(m => ({ ...m, selected: m.value === this.modalMonth }));
+    }
+
+    get renewalYearOptions() {
+        const currentYear = new Date().getFullYear();
+        return Array.from({ length: 7 }, (_, i) => {
+            const yr = String(currentYear + i);
+            return { label: yr, value: yr, selected: yr === this.renewalYear };
+        });
+    }
+
+    get renewalMonthOptions() {
+        return MONTH_OPTIONS.map(m => ({ ...m, selected: m.value === this.renewalMonth }));
     }
 
     get toastClass() {
@@ -138,13 +163,13 @@ export default class Ri_GoalSetting extends LightningElement {
     }
 
     get isAllSelected() {
-        return this.selectedMemberId === 'all';
+        return this._selectedMemberIds.length === this.agencyMembers.length && this.agencyMembers.length > 0;
     }
 
-    get appliesToOptions() {
+    get checkboxMembers() {
         return this.agencyMembers.map(m => ({
             ...m,
-            selected: m.id === this.selectedMemberId
+            selected: this._selectedMemberIds.includes(m.id)
         }));
     }
 
@@ -184,21 +209,21 @@ export default class Ri_GoalSetting extends LightningElement {
 
     get formattedRenewalRate() {
         const actual = this._dashboard ? this._dashboard.overallRenewalRate || 0 : 0;
-        return `${Math.floor(actual)}% / 95%`;
+        const target = this._dashboard ? this._dashboard.overallTargetRenewalRate || 0 : 0;
+        return `${Math.floor(actual)}% / ${Math.floor(target)}%`;
     }
 
     get formattedCloseRate() {
         const actual = this._dashboard ? this._dashboard.overallCloseRate || 0 : 0;
-        return `${Math.floor(actual)}% / 15%`;
+        const target = this._dashboard ? this._dashboard.overallTargetCloseRate || 0 : 0;
+        return `${Math.floor(actual)}% / ${Math.floor(target)}%`;
     }
 
     get producersOnTrack() {
         if (!this._dashboard || !this._dashboard.rows) return 0;
         return this._dashboard.rows.filter(row => {
             if (row.status === 'not_set') return false;
-            const premiumOk = (row.actualBoundPremium || 0) >= (row.targetBoundPremium || 0);
-            const renewalOk = (row.actualRenewalRate || 0) >= (row.targetRenewalRate || 0);
-            return premiumOk && renewalOk;
+            return (row.actualBoundPremium || 0) >= (row.targetBoundPremium || 0);
         }).length;
     }
 
@@ -206,9 +231,7 @@ export default class Ri_GoalSetting extends LightningElement {
         if (!this._dashboard || !this._dashboard.rows) return 0;
         return this._dashboard.rows.filter(row => {
             if (row.status === 'not_set') return false;
-            const premiumOk = (row.actualBoundPremium || 0) >= (row.targetBoundPremium || 0);
-            const renewalOk = (row.actualRenewalRate || 0) >= (row.targetRenewalRate || 0);
-            return !(premiumOk && renewalOk);
+            return (row.actualBoundPremium || 0) < (row.targetBoundPremium || 0);
         }).length;
     }
 
@@ -226,24 +249,20 @@ export default class Ri_GoalSetting extends LightningElement {
             // ── Badge ────────────────────────────────────────────────────────
             let badgeClass = 'gs-badge';
             let statusLabel = '';
-            let statusDetail = '';
 
             if (noGoal) {
                 badgeClass += ' gs-badge--not-set';
                 statusLabel = 'Not Set';
-                statusDetail = '';
             } else {
                 const premiumOk = (row.actualBoundPremium || 0) >= (row.targetBoundPremium || 0);
-                const renewalOk = (row.actualRenewalRate || 0) >= (row.targetRenewalRate || 0);
 
-                if (premiumOk && renewalOk) {
+                if (premiumOk) {
                     badgeClass += ' gs-badge--on-track';
                     statusLabel = 'On Track';
                 } else {
                     badgeClass += ' gs-badge--behind';
                     statusLabel = 'Behind';
                 }
-                statusDetail = 'On NB, Renewal';
             }
 
             // ── Premium progress bar ──────────────────────────────────────────
@@ -262,13 +281,6 @@ export default class Ri_GoalSetting extends LightningElement {
             const premiumLabel = hasGoal ? `${formatPremium(actual)} / ${formatPremium(target)}` : '— / —';
             const premiumPctLabel = hasGoal && target > 0 ? `${Math.floor(barWidthPct)}%` : '—';
 
-            // ── Renewal rate display with color ──────────────────────────────
-            const actualRenewal = Math.floor(row.actualRenewalRate || 0);
-            const targetRenewal = Math.floor(row.targetRenewalRate || 0);
-            const renewalActualClass = actualRenewal >= targetRenewal
-                ? 'gs-renewal-actual gs-renewal-actual--green'
-                : 'gs-renewal-actual gs-renewal-actual--red';
-
             // ── Close rate display with color ─────────────────────────────────
             const actualClose = Math.floor(row.actualCloseRate || 0);
             const targetClose = Math.floor(row.targetCloseRate || 0);
@@ -284,15 +296,11 @@ export default class Ri_GoalSetting extends LightningElement {
                 memberName: row.memberName,
                 badgeClass,
                 statusLabel,
-                statusDetail,
                 premiumLabel,
                 premiumPctLabel,
                 barStyle,
                 barWidthPct,
                 barColorClass,
-                renewalActual: `${actualRenewal}%`,
-                renewalTarget: `${targetRenewal}%`,
-                renewalActualClass,
                 closeActual: `${actualClose}%`,
                 closeTarget: `${targetClose}%`,
                 closeActualClass,
@@ -421,14 +429,15 @@ export default class Ri_GoalSetting extends LightningElement {
         this.loadDashboard();
     }
 
-    // ─── Modal ────────────────────────────────────────────────────────────────
+    // ─── Set Goals Modal ────────────────────────────────────────────────────
 
     handleOpenModal() {
         this.goalForm = { ...EMPTY_GOAL_FORM };
-        this.selectedMemberId = 'all';
+        this._selectedMemberIds = this.agencyMembers.map(m => m.id);
         this.isEditMode = false;
         this.modalYear = this.selectedYear;
         this.modalMonth = this.selectedMonth;
+        this.modalError = null;
         this.isModalOpen = true;
     }
 
@@ -453,10 +462,24 @@ export default class Ri_GoalSetting extends LightningElement {
         this.modalMonth = event.target.value;
     }
 
-    // ─── Applies To ───────────────────────────────────────────────────────────
+    // ─── Multi-select checkboxes ────────────────────────────────────────────
 
-    handleAppliesToChange(event) {
-        this.selectedMemberId = event.target.value;
+    handleSelectAllToggle(event) {
+        if (event.target.checked) {
+            this._selectedMemberIds = this.agencyMembers.map(m => m.id);
+        } else {
+            this._selectedMemberIds = [];
+        }
+    }
+
+    handleMemberCheckboxChange(event) {
+        const memberId = event.target.dataset.id;
+        const checked = event.target.checked;
+        if (checked) {
+            this._selectedMemberIds = [...this._selectedMemberIds, memberId];
+        } else {
+            this._selectedMemberIds = this._selectedMemberIds.filter(id => id !== memberId);
+        }
     }
 
     // ─── Goal Form ────────────────────────────────────────────────────────────
@@ -484,11 +507,11 @@ export default class Ri_GoalSetting extends LightningElement {
         this.goalForm = row
             ? {
                 targetBoundPremium: row.targetBoundPremium || null,
-                targetRenewalRate: row.targetRenewalRate || null,
                 targetCloseRate: row.targetCloseRate || null
             }
             : { ...EMPTY_GOAL_FORM };
 
+        this.modalError = null;
         this.isModalOpen = true;
     }
 
@@ -498,28 +521,45 @@ export default class Ri_GoalSetting extends LightningElement {
         const memberId = event.currentTarget.dataset.id;
         this.goalForm = { ...EMPTY_GOAL_FORM };
         this.selectedMemberId = memberId || 'all';
+        this._selectedMemberIds = memberId ? [memberId] : [];
         this.isEditMode = true;
         this.modalYear = this.selectedYear;
         this.modalMonth = this.selectedMonth;
+        this.modalError = null;
         this.isModalOpen = true;
     }
 
-    // ─── Submit ───────────────────────────────────────────────────────────────
+    // ─── Submit Set Goals ───────────────────────────────────────────────────
 
     handleSetGoals() {
-        const goalDate = `${this.modalYear}-${String(parseInt(this.modalMonth, 10)).padStart(2, '0')}-01`;
+        // Resolve the renewal rate: prefer JS state matching the modal's month/year.
+        // Fall back to the dashboard value only when the modal month equals the dashboard's
+        // currently-viewed month (edit scenario — rate is already on the record).
+        let renewalRate;
+        const rgs = this._renewalGoalState;
+        const dashboardRateApplies =
+            this._dashboard &&
+            this._dashboard.overallTargetRenewalRate > 0 &&
+            this.modalYear === this.selectedYear &&
+            this.modalMonth === this.selectedMonth;
 
-        const premium = parseFloat(this.goalForm.targetBoundPremium);
-        const renewalRate = parseFloat(this.goalForm.targetRenewalRate);
-        const closeRate = parseFloat(this.goalForm.targetCloseRate);
-
-        if (isNaN(premium) || isNaN(renewalRate) || isNaN(closeRate)) {
-            this.modalError = 'Please fill in all required fields with valid values.';
+        if (rgs && rgs.year === this.modalYear && rgs.month === this.modalMonth) {
+            renewalRate = rgs.rate;
+        } else if (dashboardRateApplies) {
+            renewalRate = this._dashboard.overallTargetRenewalRate;
+        } else {
+            const monthLabel = MONTH_OPTIONS.find(m => m.value === this.modalMonth)?.label || this.modalMonth;
+            this.modalError = `Please set the Renewal Goal for ${monthLabel} ${this.modalYear} before creating production goals.`;
             return;
         }
 
-        if (renewalRate < 0 || renewalRate > 100) {
-            this.modalError = 'Target Renewal Rate must be between 0 and 100.';
+        const goalDate = `${this.modalYear}-${String(parseInt(this.modalMonth, 10)).padStart(2, '0')}-01`;
+
+        const premium = parseFloat(this.goalForm.targetBoundPremium);
+        const closeRate = parseFloat(this.goalForm.targetCloseRate);
+
+        if (isNaN(premium) || isNaN(closeRate)) {
+            this.modalError = 'Please fill in all required fields with valid values.';
             return;
         }
 
@@ -528,16 +568,18 @@ export default class Ri_GoalSetting extends LightningElement {
             return;
         }
 
-        const candidates =
-            this.selectedMemberId === 'all'
-                ? [...this.agencyMembers]
-                : this.agencyMembers.filter(m => m.id === this.selectedMemberId);
+        let targetMembers;
+        if (this.isEditMode) {
+            targetMembers = this.agencyMembers.filter(m => m.id === this.selectedMemberId);
+        } else {
+            targetMembers = this.agencyMembers.filter(m => this._selectedMemberIds.includes(m.id));
+        }
 
-        // Filter out dummy/fallback members that have no real Salesforce ID
-        const targetMembers = candidates.filter(m => m.id && !m.id.startsWith('dummy'));
+        // Filter out dummy/fallback members
+        targetMembers = targetMembers.filter(m => m.id && !m.id.startsWith('dummy'));
 
         if (targetMembers.length === 0) {
-            this.modalError = 'No valid agency members found. Please ensure agency members are set up in the org.';
+            this.modalError = 'Please select at least one member.';
             return;
         }
 
@@ -545,12 +587,14 @@ export default class Ri_GoalSetting extends LightningElement {
             agencyMemberId: member.id,
             goalDate,
             targetBoundPremium: premium,
-            targetRenewalRate: renewalRate,
-            targetCloseRate: closeRate
+            targetCloseRate: closeRate,
+            targetRenewalRate: renewalRate
         }));
 
+        this.isSaving = true;
         saveGoals({ goalsJson: JSON.stringify(goalsPayload) })
             .then(() => {
+                this.isSaving = false;
                 this.handleCloseModal();
                 this.loadDashboard();
                 this.showSuccessToast(
@@ -559,9 +603,97 @@ export default class Ri_GoalSetting extends LightningElement {
                 );
             })
             .catch(error => {
+                this.isSaving = false;
                 const raw = error.body ? error.body.message : error.message;
                 const match = raw && raw.match(/FIELD_CUSTOM_VALIDATION_EXCEPTION,\s*(.+?)(?:\s*:\s*\[.*?\])?$/);
                 this.modalError = match ? match[1] : raw;
             });
+    }
+
+    // ─── Renewal Goal Modal ─────────────────────────────────────────────────
+
+    handleOpenRenewalModal() {
+        this.renewalRateValue = null;
+        this.renewalModalError = null;
+        this.renewalYear = this.selectedYear;
+        this.renewalMonth = this.selectedMonth;
+
+        // Pre-populate from JS state first; fall back to dashboard value
+        if (
+            this._renewalGoalState &&
+            this._renewalGoalState.year === this.selectedYear &&
+            this._renewalGoalState.month === this.selectedMonth
+        ) {
+            this.renewalRateValue = this._renewalGoalState.rate;
+        } else if (this._dashboard && this._dashboard.overallTargetRenewalRate > 0) {
+            this.renewalRateValue = this._dashboard.overallTargetRenewalRate;
+        }
+
+        this.isRenewalModalOpen = true;
+    }
+
+    handleCloseRenewalModal() {
+        this.isRenewalModalOpen = false;
+        this.renewalModalError = null;
+    }
+
+    handleRenewalBackdropClick(event) {
+        if (event.target === event.currentTarget) {
+            this.handleCloseRenewalModal();
+        }
+    }
+
+    handleRenewalYearChange(event) {
+        this.renewalYear = event.target.value;
+    }
+
+    handleRenewalMonthChange(event) {
+        this.renewalMonth = event.target.value;
+    }
+
+    handleRenewalRateChange(event) {
+        this.renewalRateValue = event.target.value;
+        this.renewalModalError = null;
+    }
+
+    handleSaveRenewalGoal() {
+        const rate = parseFloat(this.renewalRateValue);
+
+        if (isNaN(rate)) {
+            this.renewalModalError = 'Please enter a valid renewal rate.';
+            return;
+        }
+
+        if (rate < 0 || rate > 100) {
+            this.renewalModalError = 'Target Renewal Rate must be between 0 and 100.';
+            return;
+        }
+
+        // Block setting renewal goal for a past month
+        const now = new Date();
+        const selYear = parseInt(this.renewalYear, 10);
+        const selMonth = parseInt(this.renewalMonth, 10);
+        const isPast =
+            selYear < now.getFullYear() ||
+            (selYear === now.getFullYear() && selMonth < now.getMonth() + 1);
+        if (isPast) {
+            const monthLabel = MONTH_OPTIONS.find(m => m.value === this.renewalMonth)?.label || this.renewalMonth;
+            this.handleCloseRenewalModal();
+            this.showErrorToast(
+                'Cannot set renewal goal for a past month',
+                `${monthLabel} ${this.renewalYear} has already passed. Please select the current or a future month.`
+            );
+            return;
+        }
+
+        // Store renewal goal in JS — persisted to DB when production goals are saved
+        this._renewalGoalState = { rate, year: this.renewalYear, month: this.renewalMonth };
+
+        const monthLabel = MONTH_OPTIONS.find(m => m.value === this.renewalMonth)?.label || this.renewalMonth;
+        this.handleCloseRenewalModal();
+        this.showSuccessToast(
+            'Renewal goal ready!',
+            `${rate}% target set for ${monthLabel} ${this.renewalYear} — save production goals to apply`
+        );
     }
 }

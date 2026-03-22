@@ -66,13 +66,13 @@ private class RI_GoalSettingDTO_TEST {
         input.agencyMemberId = 'testMemberId';
         input.goalDate = '2026-03-01';
         input.targetBoundPremium = 70000;
-        input.targetRenewalRate = 90;
         input.targetCloseRate = 30;
+        input.targetRenewalRate = 90;
         System.assertEquals('testMemberId', input.agencyMemberId, 'agencyMemberId');
         System.assertEquals('2026-03-01', input.goalDate, 'goalDate');
         System.assertEquals(70000, input.targetBoundPremium, 'targetBoundPremium');
-        System.assertEquals(90, input.targetRenewalRate, 'targetRenewalRate');
         System.assertEquals(30, input.targetCloseRate, 'targetCloseRate');
+        System.assertEquals(90, input.targetRenewalRate, 'targetRenewalRate');
     }
 
     @IsTest

@@ -2,11 +2,10 @@
  * @description Service class for the ri_RenewalRateGoalIndicator LWC. Returns the current
  *              user's Renewal Rate goal indicator data for the current month.
  *
- *              Primary data source: Actual_Renewal_Rate__c pre-calculated by
- *              RI_GoalActualsScheduler and stored on Goal__c.
- *              Fallback: If the scheduler has not yet run for the month (actualRenewalRate = 0),
- *              calculates the renewal rate live from VRNA__Policy__c expiration and superseding
- *              policy data — using the same filter constants as the scheduler and Renewal Pipeline.
+ *              Target is read from Goal__c records.
+ *              Actual renewal rate is always calculated live from VRNA__Policy__c
+ *              expiration and superseding policy data — using the same filter constants
+ *              as the scheduler and Renewal Pipeline.
  *
  *              Works for both Agency Managers and Producers via
  *              RI_GoalSettingController.resolveProducerMemberIds().
@@ -33,11 +32,10 @@ public without sharing class RI_RenewalRateGoalService {
 
     /**
      * @description Returns the Renewal Rate goal indicator for the given user in the current
-     *              calendar month. Reads Target_Renewal_Rate__c and Actual_Renewal_Rate__c from
-     *              the first matching Goal__c record. If Actual_Renewal_Rate__c is 0 (scheduler
-     *              hasn't run yet), falls back to a live calculation against VRNA__Policy__c using
-     *              expiration-date and superseding-policy filters. hasGoal is false when no Goal__c
-     *              record exists for the month.
+     *              calendar month. Reads Target_Renewal_Rate__c from the first matching Goal__c
+     *              record. Actual renewal rate is always calculated live from VRNA__Policy__c
+     *              at the producer level (renewed policies ÷ expiring policies for the producer).
+     *              hasGoal is false when no Goal__c record exists for the month.
      * @param       userId  The Salesforce User Id of the logged-in user.
      * @return      GoalIndicatorDTO with hasGoal, targetRenewalRate, and actualRenewalRate.
      */
@@ -57,80 +55,91 @@ public without sharing class RI_RenewalRateGoalService {
             return result;
         }
 
-        // Get target renewal rate and agency name from Goal__c
+        // Get all goal records for the month — need all producer/agency combos, not just one
         List<Goal__c> goals = [
-            SELECT Target_Renewal_Rate__c, Actual_Renewal_Rate__c, Agency_Member__r.Agency__r.Name, Agency_Member__r.User__c
+            SELECT Target_Renewal_Rate__c, Agency_Member__r.Agency__r.Name, Agency_Member__r.User__c
             FROM Goal__c
             WHERE Agency_Member__c IN :memberIds
               AND CALENDAR_YEAR(Goal_Date__c) = :year
               AND CALENDAR_MONTH(Goal_Date__c) = :month
-            LIMIT 1
         ];
         if (goals.isEmpty()) {
             return result;
         }
 
         result.hasGoal = true;
-        result.targetRenewalRate = goals[0].Target_Renewal_Rate__c != null ? goals[0].Target_Renewal_Rate__c : 0;
-        result.actualRenewalRate = goals[0].Actual_Renewal_Rate__c != null ? goals[0].Actual_Renewal_Rate__c : 0;
 
-        if (result.actualRenewalRate > 0) {
+        // Pick the target from the first record that has one set (agency-wide value)
+        for (Goal__c g : goals) {
+            if (g.Target_Renewal_Rate__c != null && g.Target_Renewal_Rate__c > 0) {
+                result.targetRenewalRate = g.Target_Renewal_Rate__c;
+                break;
+            }
+        }
+
+        // Build a map of agencyName → Set of producer User IDs across all goals
+        Map<String, Set<Id>> producersByAgency = new Map<String, Set<Id>>();
+        for (Goal__c g : goals) {
+            String agencyName = g.Agency_Member__r.Agency__r.Name;
+            Id producerUserId = g.Agency_Member__r.User__c;
+            if (String.isBlank(agencyName) || producerUserId == null) {
+                continue;
+            }
+            if (!producersByAgency.containsKey(agencyName)) {
+                producersByAgency.put(agencyName, new Set<Id>());
+            }
+            producersByAgency.get(agencyName).add(producerUserId);
+        }
+
+        if (producersByAgency.isEmpty()) {
             return result;
         }
 
-        // Actual not yet populated by scheduler — calculate live from policies at producer level
-        String agencyName = goals[0].Agency_Member__r.Agency__r.Name;
-        if (String.isBlank(agencyName)) {
-            return result;
+        // Sum expiring and renewed across all agencies and their producers
+        Integer totalExpiring = 0;
+        Integer totalRenewed = 0;
+
+        for (String agencyName : producersByAgency.keySet()) {
+            Set<Id> producerUserIds = producersByAgency.get(agencyName);
+
+            AggregateResult[] expResults = [
+                SELECT COUNT(Id) cnt
+                FROM VRNA__Policy__c
+                WHERE VRNA__Primary_Producer__c IN :producerUserIds
+                  AND VRNA__Branch__c = :agencyName
+                  AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
+                  AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
+                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+                  AND CCV_Policy__c = false
+                  AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
+                  AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
+            ];
+            if (!expResults.isEmpty() && expResults[0].get('cnt') != null) {
+                totalExpiring += (Integer) expResults[0].get('cnt');
+            }
+
+            AggregateResult[] renResults = [
+                SELECT COUNT(Id) cnt
+                FROM VRNA__Policy__c
+                WHERE VRNA__Primary_Producer__c IN :producerUserIds
+                  AND VRNA__Branch__c = :agencyName
+                  AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
+                  AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
+                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+                  AND CCV_Policy__c = false
+                  AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
+                  AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
+                  AND VRNA__Superseded_By__c != null
+                  AND VRNA__Superseded_By__r.VRNA__Status__c IN :RENEWED_SUPERSEDING_STATUSES
+            ];
+            if (!renResults.isEmpty() && renResults[0].get('cnt') != null) {
+                totalRenewed += (Integer) renResults[0].get('cnt');
+            }
         }
-
-        // Resolve the user ID for the producer
-        Id producerUserId = goals[0].Agency_Member__r.User__c;
-        if (producerUserId == null) {
-            return result;
-        }
-
-        // Count total expiring policies for this producer this month
-        AggregateResult[] totalResults = [
-            SELECT COUNT(Id) cnt
-            FROM VRNA__Policy__c
-            WHERE VRNA__Primary_Producer__c = :producerUserId
-              AND VRNA__Branch__c = :agencyName
-              AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
-              AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
-              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-              AND CCV_Policy__c = false
-              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
-              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
-        ];
-
-        Integer totalExpiring = (!totalResults.isEmpty() && totalResults[0].get('cnt') != null)
-            ? (Integer) totalResults[0].get('cnt')
-            : 0;
 
         if (totalExpiring == 0) {
             return result;
         }
-
-        // Count renewed policies for this producer (have a superseding policy in a renewed status)
-        AggregateResult[] renewedResults = [
-            SELECT COUNT(Id) cnt
-            FROM VRNA__Policy__c
-            WHERE VRNA__Primary_Producer__c = :producerUserId
-              AND VRNA__Branch__c = :agencyName
-              AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
-              AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
-              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-              AND CCV_Policy__c = false
-              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
-              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
-              AND VRNA__Superseded_By__c != null
-              AND VRNA__Superseded_By__r.VRNA__Status__c IN :RENEWED_SUPERSEDING_STATUSES
-        ];
-
-        Integer totalRenewed = (!renewedResults.isEmpty() && renewedResults[0].get('cnt') != null)
-            ? (Integer) renewedResults[0].get('cnt')
-            : 0;
 
         result.actualRenewalRate = (Decimal.valueOf(totalRenewed) / Decimal.valueOf(totalExpiring) * 100).setScale(1, RoundingMode.HALF_UP);
         return result;

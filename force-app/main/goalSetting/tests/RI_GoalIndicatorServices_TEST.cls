@@ -146,7 +146,7 @@ private class RI_GoalIndicatorServices_TEST {
 
         System.assertEquals(true, result.hasGoal, 'Should have a goal');
         System.assertEquals(100000, result.targetBoundPremium, 'Target should be 100000');
-        // Actual is calculated live from policies (not from Goal__c field)
+        // Actual is calculated live from policies
         System.assert(result.actualBoundPremium >= 0, 'Actual should be non-negative');
         System.assert(result.daysInMonth > 0, 'daysInMonth should be positive');
         System.assertEquals(Date.today().day(), result.currentDayOfMonth, 'currentDayOfMonth should match today');
@@ -160,7 +160,7 @@ private class RI_GoalIndicatorServices_TEST {
         Test.stopTest();
 
         System.assertEquals(true, result.hasGoal, 'Manager should see aggregated goal');
-        System.assertEquals(100000, result.targetBoundPremium, 'Should aggregate producer targets');
+        System.assertEquals(100000, result.targetBoundPremium, 'Should aggregate all member targets');
     }
 
     @IsTest
@@ -213,8 +213,8 @@ private class RI_GoalIndicatorServices_TEST {
     // ── Renewal Rate Goal Service ───────────────────────────────────────────
 
     @IsTest
-    static void testRenewalRatePreCalculated() {
-        // Update the goal to have a pre-calculated renewal rate > 0
+    static void testRenewalRateAlwaysLive() {
+        // Even when Actual_Renewal_Rate__c is set on Goal__c, the service should calculate live
         User prd = getProducerUser();
         Agency_Member__c prdMember = [
             SELECT Id FROM Agency_Member__c
@@ -236,7 +236,8 @@ private class RI_GoalIndicatorServices_TEST {
 
         System.assertEquals(true, result.hasGoal, 'Should have a goal');
         System.assertEquals(90, result.targetRenewalRate, 'Target should be 90');
-        System.assertEquals(85, result.actualRenewalRate, 'Should return pre-calculated rate');
+        // Live calculation: 2 renewed / 4 total = 50% — ignores pre-calculated 85
+        System.assertEquals(50.0, result.actualRenewalRate, 'Should always calculate live (2/4 = 50%)');
     }
 
     @IsTest
@@ -251,6 +252,21 @@ private class RI_GoalIndicatorServices_TEST {
         System.assertEquals(90, result.targetRenewalRate, 'Target should be 90');
         // Live calculation: 2 renewed / 4 total = 50%
         System.assertEquals(50.0, result.actualRenewalRate, 'Live fallback should calculate 50% (2/4)');
+    }
+
+    @IsTest
+    static void testRenewalRateAsManager() {
+        // Manager should aggregate across all producers in their agency, not just the first one
+        User mgr = getManagerUser();
+
+        Test.startTest();
+        RI_RenewalRateGoalService.GoalIndicatorDTO result = RI_RenewalRateGoalService.getRenewalRateIndicator(mgr.Id);
+        Test.stopTest();
+
+        System.assertEquals(true, result.hasGoal, 'Manager should see aggregated goal');
+        System.assertEquals(90, result.targetRenewalRate, 'Target should be 90');
+        // 2 renewed / 4 expiring across all agency producers = 50%
+        System.assertEquals(50.0, result.actualRenewalRate, 'Manager should aggregate: 2/4 = 50%');
     }
 
     @IsTest
