@@ -31,7 +31,7 @@
             <template lwc:else>
                 <div class="drawer-header">
                     <div class="drawer-header-section">
-                        <c-ri-_-policy-header record-id={policyId} is-dashboard-view="true"></c-ri-_-policy-header>
+                        <c-ri-_-policy-header record-id={policyId} is-dashboard-view="true" onpolicyupdated={handlePolicyUpdated}></c-ri-_-policy-header>
                     </div>                
                 </div>
 
@@ -41,7 +41,7 @@
                             <div class="drawer-main-column">
                                 <template lwc:if={showStageContinuityPath}>
                                     <div class="drawer-section">
-                                        <c-ri-_-stage-continuity-path policy-id={policyId}></c-ri-_-stage-continuity-path>
+                                        <c-ri-_-stage-continuity-path policy-id={policyId} onpolicyupdated={handlePolicyUpdated}></c-ri-_-stage-continuity-path>
                                     </div>
                                 </template>
                                 <div class="drawer-section">

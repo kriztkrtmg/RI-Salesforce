@@ -73,7 +73,12 @@ export default class Ri_StageContinuityPath extends LightningElement {
         this.wiredPolicyResult = result;
         const { data, error } = result;
         if (data) {
-            this.currentStatus = getFieldValue(data, STATUS_FIELD);
+            const newStatus = getFieldValue(data, STATUS_FIELD);
+            // When status changes, refresh the days-in-stage wire to bust the cache
+            if (this.currentStatus && this.currentStatus !== newStatus && this.wiredDaysInStageResult) {
+                refreshApex(this.wiredDaysInStageResult);
+            }
+            this.currentStatus = newStatus;
             this.recordTypeId = getFieldValue(data, RECORD_TYPE_FIELD);
             this.createdDate = getFieldValue(data, CREATED_DATE_FIELD);
             this.accountId = getFieldValue(data, ACCOUNT_FIELD);
