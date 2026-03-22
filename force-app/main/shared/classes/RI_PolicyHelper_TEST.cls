@@ -39,11 +39,22 @@ private class RI_PolicyHelper_TEST {
     // ---------------------------------------------------------------------------
     private static VRNA__Policy__c queryPolicyByRecordType(String rtDeveloperName) {
         return [
-            SELECT Id, RecordTypeId, RecordType.DeveloperName, VRNA__Status__c,
-                VRNA__Expiration_Date__c, VRNA__Policy_Type__c, OwnerId,
-                VRNA__Account__c, VRNA__Next_X_Date__c, NB_Policy_Follow_Up_Date__c,
-                NB_Policy_Follow_Up_Reason__c, Policy_Identifier_Tag__c,
-                VRNA__Prior_Expired_Policy__c, VRNA__Superseded_By__c, Lookup_Source__c,
+            SELECT
+                Id,
+                RecordTypeId,
+                RecordType.DeveloperName,
+                VRNA__Status__c,
+                VRNA__Expiration_Date__c,
+                VRNA__Policy_Type__c,
+                OwnerId,
+                VRNA__Account__c,
+                VRNA__Next_X_Date__c,
+                NB_Policy_Follow_Up_Date__c,
+                NB_Policy_Follow_Up_Reason__c,
+                Policy_Identifier_Tag__c,
+                VRNA__Prior_Expired_Policy__c,
+                VRNA__Superseded_By__c,
+                Lookup_Source__c,
                 VRNA__Effective_Date__c
             FROM VRNA__Policy__c
             WHERE RecordType.DeveloperName = :rtDeveloperName
@@ -181,12 +192,19 @@ private class RI_PolicyHelper_TEST {
         );
 
         // Expiration date must be nulled out
-        System.assertEquals(null, cloned.VRNA__Expiration_Date__c, 'VRNA__Expiration_Date__c should be null on winback clone');
+        System.assertEquals(
+            null,
+            cloned.VRNA__Expiration_Date__c,
+            'VRNA__Expiration_Date__c should be null on winback clone'
+        );
 
         // Fields that must be cleared
         System.assertEquals(null, cloned.VRNA__Prior_Expired_Policy__c, 'VRNA__Prior_Expired_Policy__c should be null');
         System.assertEquals(null, cloned.VRNA__Superseded_By__c, 'VRNA__Superseded_By__c should be null');
         System.assertEquals(null, cloned.Lookup_Source__c, 'Lookup_Source__c should be null');
+        System.assertEquals(null, cloned.VRNA__Issuing_Carrier__c, 'VRNA__Issuing_Carrier__c should be null');
+        System.assertEquals(null, cloned.VRNA__Billing_Company__c, 'VRNA__Billing_Company__c should be null');
+        System.assertEquals(null, cloned.Policy_Term__c, 'Policy_Term__c should be null');
     }
 
     // ---------------------------------------------------------------------------
@@ -207,12 +225,18 @@ private class RI_PolicyHelper_TEST {
         // Remarket types
         System.assert(rtMap.containsKey(RI_PolicyHelper.REMARKET_PL), 'Map should contain Remarket_PL');
         System.assert(rtMap.containsKey(RI_PolicyHelper.REMARKET_COMMERCIAL), 'Map should contain Remarket_P_C');
-        System.assert(rtMap.containsKey(RI_PolicyHelper.REMARKET_BENEFITS), 'Map should contain Remarket_Basic_Benefits');
+        System.assert(
+            rtMap.containsKey(RI_PolicyHelper.REMARKET_BENEFITS),
+            'Map should contain Remarket_Basic_Benefits'
+        );
 
         // Prospective types
         System.assert(rtMap.containsKey(RI_PolicyHelper.PROSPECTIVE_PL), 'Map should contain Prospective_PL');
         System.assert(rtMap.containsKey(RI_PolicyHelper.PROSPECTIVE_COMMERCIAL), 'Map should contain Prospective_P_C');
-        System.assert(rtMap.containsKey(RI_PolicyHelper.PROSPECTIVE_BENEFITS), 'Map should contain Prospective_Basic_Benefits');
+        System.assert(
+            rtMap.containsKey(RI_PolicyHelper.PROSPECTIVE_BENEFITS),
+            'Map should contain Prospective_Basic_Benefits'
+        );
 
         // All values should be non-null IDs
         for (String key : rtMap.keySet()) {

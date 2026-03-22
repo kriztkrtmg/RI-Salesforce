@@ -142,6 +142,9 @@ public with sharing class RI_PolicyHelper {
         clonedPolicy.VRNA__Prior_Expired_Policy__c = null;
         clonedPolicy.VRNA__Superseded_By__c = null;
         clonedPolicy.Lookup_Source__c = null;
+        clonedPolicy.VRNA__Issuing_Carrier__c = null;
+        clonedPolicy.VRNA__Billing_Company__c = null;
+        clonedPolicy.Policy_Term__c = null;
 
         return clonedPolicy;
     }
