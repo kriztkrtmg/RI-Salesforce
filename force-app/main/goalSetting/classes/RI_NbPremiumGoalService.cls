@@ -39,7 +39,7 @@ public without sharing class RI_NbPremiumGoalService {
      *              scoped to the same producers used for the target calculation, matching what
      *              the user sees when they apply a producer filter in the Prospects Pipeline.
      */
-    private without sharing class PolicyPremiumQuery {
+    private with sharing class PolicyPremiumQuery {
         /**
          * @description Queries live NB bound premium for the given month, filtered to the
          *              supplied producer user IDs. Returns 0 if the set is empty.
