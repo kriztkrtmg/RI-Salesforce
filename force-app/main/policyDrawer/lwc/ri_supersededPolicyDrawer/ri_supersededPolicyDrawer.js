@@ -156,6 +156,22 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
         return this.followUpCollapsed ? 'utility:chevrondown' : 'utility:chevronup';
     }
 
+    connectedCallback() {
+        // Listen for policyupdated events bubbling from child components (e.g. ri_StageContinuityPath)
+        // and re-dispatch as followupupdated so the pipeline table refreshes its data
+        this.template.addEventListener('policyupdated', this.handlePolicyUpdated.bind(this));
+    }
+
+    handlePolicyUpdated() {
+        // Refresh stage continuity path so days-in-stage updates from cache
+        const stagePath = this.template.querySelector('c-ri-_-stage-continuity-path');
+        if (stagePath) {
+            stagePath.refresh();
+        }
+        // Notify pipeline table to reload data
+        this.dispatchEvent(new CustomEvent('followupupdated'));
+    }
+
     handleToggleFollowUp() {
         this.followUpCollapsed = !this.followUpCollapsed;
     }

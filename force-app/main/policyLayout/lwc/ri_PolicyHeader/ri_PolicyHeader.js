@@ -2153,6 +2153,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             if (this.wiredPolicyResult) {
                 await refreshApex(this.wiredPolicyResult);
             }
+            // Notify parent components (e.g. pipeline drawer) to refresh table data
+            this.dispatchEvent(new CustomEvent('policyupdated', { bubbles: true, composed: true }));
         } catch (error) {
             this.dispatchEvent(new ShowToastEvent({
                 title: 'Error',

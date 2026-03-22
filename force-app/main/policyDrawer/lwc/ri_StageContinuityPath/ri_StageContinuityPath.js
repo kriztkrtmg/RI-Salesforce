@@ -115,6 +115,15 @@ export default class Ri_StageContinuityPath extends LightningElement {
         }
     }
 
+    /** Called by parent components to refresh cached wire data after policy updates */
+    @api
+    async refresh() {
+        await Promise.all([
+            refreshApex(this.wiredPolicyResult),
+            refreshApex(this.wiredDaysInStageResult)
+        ]);
+    }
+
     get stages() {
         if (!this.statusOptions || this.statusOptions.length === 0) {
             return [];
@@ -306,7 +315,8 @@ export default class Ri_StageContinuityPath extends LightningElement {
             this.isMarkAsLostModalOpen = false;
             this.showToast('Success', 'Policy marked as lost successfully', 'success');
             await refreshApex(this.wiredPolicyResult);
-            setTimeout(() => window.location.reload(), 2000);
+            await refreshApex(this.wiredDaysInStageResult);
+            this.dispatchEvent(new CustomEvent('policyupdated', { bubbles: true, composed: true }));
         } catch (error) {
             this.handleError(error);
         } finally {
@@ -334,12 +344,13 @@ export default class Ri_StageContinuityPath extends LightningElement {
             await updateRecord({ fields });
 
             this.showToast('Success', MESSAGES.STAGE_UPDATE_SUCCESS, 'success');
-            
+
             //stop spinner before reloading
             this.isLoading = false;
 
-            //reload immediately after successful update
-            setTimeout(() => window.location.reload(), 300); // small delay so toast renders
+            await refreshApex(this.wiredPolicyResult);
+            await refreshApex(this.wiredDaysInStageResult);
+            this.dispatchEvent(new CustomEvent('policyupdated', { bubbles: true, composed: true }));
             
         } catch (error) {
             this.handleError(error);
