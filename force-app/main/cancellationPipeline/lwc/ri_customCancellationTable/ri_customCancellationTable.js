@@ -11,7 +11,7 @@ const COLUMN_WIDTHS_STORAGE_KEY = 'ri_cancellationPipelineColumnWidths';
 const DEFAULT_COLUMN_WIDTHS = {
     policyType: 200,
     policyNumber: 180,
-    noticeReceivedDate: 170,
+    noticeReceivedDate: 185,
     status: 180,
     cancelledPremium: 160,
     producer: 160,
@@ -24,7 +24,7 @@ const DEFAULT_COLUMN_WIDTHS = {
 const MIN_COLUMN_WIDTHS = {
     policyType: 180,
     policyNumber: 170,
-    noticeReceivedDate: 150,
+    noticeReceivedDate: 185,
     status: 160,
     cancelledPremium: 160,
     producer: 140,
