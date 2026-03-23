@@ -14809,10 +14809,6 @@
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>
-        <tab>Quick_Submission</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
         <tab>QuickCreate</tab>
         <visibility>Visible</visibility>
     </tabSettings>
