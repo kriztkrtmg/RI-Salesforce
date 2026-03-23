@@ -804,256 +804,6 @@
                 <identifier>RecordPlease_provide_more_detail_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Risk_Priority_Level_Set__c</fieldItem>
-                <identifier>RecordRisk_Priority_Level_Set_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Renewal_Offer_Reviewed__c</fieldItem>
-                <identifier>RecordRenewal_Offer_Reviewed_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Requote_Justification_Logged__c</fieldItem>
-                <identifier>RecordRequote_Justification_Logged_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Updated_Underwriting_Info_Collected__c</fieldItem>
-                <identifier>RecordUpdated_Underwriting_Info_Collected_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Risk_Review_Contact_Attempted__c</fieldItem>
-                <identifier>RecordRisk_Review_Contact_Attempted_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Risk_Review_Call_Outcome_Logged__c</fieldItem>
-                <identifier>RecordRisk_Review_Call_Outcome_Logged_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Renewal_Email_Sent_Logged__c</fieldItem>
-                <identifier>RecordRenewal_Email_Sent_Logged_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Voicemail_Logged__c</fieldItem>
-                <identifier>RecordVoicemail_Logged_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Updated_Requote_Form_Uploaded__c</fieldItem>
-                <identifier>RecordUpdated_Requote_Form_Uploaded_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Policy_Documents_Uploaded__c</fieldItem>
-                <identifier>RecordPolicy_Documents_Uploaded_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Rater_Checked_Before_Requoting__c</fieldItem>
-                <identifier>RecordRater_Checked_Before_Requoting_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Alternative_Quotes_Obtained__c</fieldItem>
-                <identifier>RecordAlternative_Quotes_Obtained_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Inspection_Requirement_Flag__c</fieldItem>
-                <identifier>RecordInspection_Requirement_Flag_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Reinforce_Current_Carrier_Value__c</fieldItem>
-                <identifier>RecordReinforce_Current_Carrier_Value_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Renewal_Decision_Logged__c</fieldItem>
-                <identifier>RecordRenewal_Decision_Logged_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Cross_Sell_Offered__c</fieldItem>
-                <identifier>RecordCross_Sell_Offered_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Payment_Collection_Initiated__c</fieldItem>
-                <identifier>RecordPayment_Collection_Initiated_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Cancellation_Request_Submitted__c</fieldItem>
-                <identifier>RecordCancellation_Request_Submitted_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.E_Signature_Collected__c</fieldItem>
-                <identifier>RecordE_Signature_Collected_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Renewal_Payment_Confirmed__c</fieldItem>
-                <identifier>RecordRenewal_Payment_Confirmed_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Signed_Application_Uploaded__c</fieldItem>
-                <identifier>RecordSigned_Application_Uploaded_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Carrier_Portal_Updates_Flag__c</fieldItem>
-                <identifier>RecordCarrier_Portal_Updates_Flag_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Post_Binding_Follow_Up_Task_Created__c</fieldItem>
-                <identifier>RecordPost_Binding_Follow_Up_Task_Created_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Customer_Service_Survey_Sent__c</fieldItem>
-                <identifier>RecordCustomer_Service_Survey_Sent_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Final_Documentation_Check__c</fieldItem>
-                <identifier>RecordFinal_Documentation_Check_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-031ad564-ddb6-4e09-909c-8d8415689a88</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -3250,16 +3000,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Risk_Priority_Level_Set__c</fieldItem>
-                <identifier>RecordRisk_Priority_Level_Set_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Carrier_Related_Risk__c</fieldItem>
                 <identifier>RecordCarrier_Related_Risk_cField</identifier>
             </fieldInstance>
@@ -3910,16 +3650,6 @@
                 <identifier>RecordVRNA_Paid_To_Party_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Payment_Collection_Initiated__c</fieldItem>
-                <identifier>RecordPayment_Collection_Initiated_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-4a7e3aa5-a82d-47cf-975d-23f75e2d6069</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -4260,16 +3990,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Carrier_Portal_Updates_Flag__c</fieldItem>
-                <identifier>RecordCarrier_Portal_Updates_Flag_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Is_differentiated__c</fieldItem>
                 <identifier>RecordIs_differentiated_cField</identifier>
             </fieldInstance>
@@ -4288,26 +4008,6 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Updated_Underwriting_Info_Collected__c</fieldItem>
-                <identifier>RecordUpdated_Underwriting_Info_Collected_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Updated_Requote_Form_Uploaded__c</fieldItem>
-                <identifier>RecordUpdated_Requote_Form_Uploaded_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -5203,21 +4903,6 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>accountId</name>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>context</name>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>policyId</name>
-                </componentInstanceProperties>
-                <componentName>ri_PolicyRecommendations</componentName>
-                <identifier>c_ri_PolicyRecommendations</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>VRNA__Policy__c.Id</value>
                 </componentInstanceProperties>
@@ -5239,6 +4924,12 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer3</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_UpdatePaymentConfirmation</componentName>
+                <identifier>c_ri_UpdatePaymentConfirmation</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

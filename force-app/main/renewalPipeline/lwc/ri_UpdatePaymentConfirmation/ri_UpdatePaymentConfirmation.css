@@ -1,0 +1,381 @@
+.payment-description {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    color: #6b7280;
+    background: #f9fafb;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.button-container {
+    display: flex;
+}
+
+.custom-button {
+    background-color: #1e293b;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    min-width: 150px;
+}
+
+.custom-button:hover {
+    background-color: #27314b;
+}
+
+.custom-button:active {
+    background-color: #1e263a;
+}
+
+.custom-button:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1e293b;
+}
+
+/* Drawer-specific styling */
+.drawer-content {
+    padding: 16px;
+}
+
+.payment-description-drawer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: #f9fafb;
+    border-radius: 6px;
+}
+
+.info-icon {
+    flex-shrink: 0;
+}
+
+.button-container-drawer {
+    display: flex;
+    justify-content: flex-start;
+}
+
+/* Modal (Send Intake Form style) */
+.payment-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 7000;
+    padding: 1rem;
+    overflow-y: auto;
+}
+
+.payment-modal-container {
+    overflow: visible;
+}
+
+.payment-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    overflow: visible;
+}
+
+.payment-modal-close-row {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: 480px;
+}
+
+.payment-modal-close-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 24px;
+    height: 24px;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+}
+
+.payment-modal-close-btn:hover {
+    background: #f3f3f3;
+}
+
+.payment-modal-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 480px;
+    max-width: 100%;
+    background: #ffffff;
+    box-shadow: 0 -1px 1.7px rgba(0, 0, 0, 0.026), 0 5.7px 5.9px rgba(0, 0, 0, 0.07), 0 0 5.9px rgba(0, 0, 0, 0.07);
+    border-radius: 20px;
+}
+
+.payment-modal-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    width: 100%;
+    min-height: 60px;
+    background: #ffffff;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 1px solid #c9c9c9;
+}
+
+.payment-modal-title {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 28px;
+    text-align: center;
+    color: #03234d;
+    margin: 0;
+}
+
+.payment-modal-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+    width: 100%;
+    flex: 1;
+    background: #ffffff;
+}
+
+.payment-modal-loading {
+    display: flex;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.payment-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.payment-modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.payment-modal-label {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 590;
+    font-size: 13px;
+    line-height: 18px;
+    color: #2e2e2e;
+}
+
+.payment-modal-help {
+    font-size: 12px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.payment-notes-input {
+    width: 100%;
+    min-height: 72px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #2e2e2e;
+    background: #ffffff;
+    border: 1px solid #c9c9c9;
+    border-radius: 8px;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.payment-notes-input::placeholder {
+    color: #6b7280;
+}
+
+.payment-notes-input:focus {
+    outline: none;
+    border-color: #232a40;
+    box-shadow: 0 0 0 1px #232a40;
+}
+
+/* Confirmation history */
+.payment-history-section {
+    width: 100%;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.payment-history-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+    margin: 0 0 12px 0;
+    text-transform: uppercase;
+}
+
+.payment-history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.payment-history-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.payment-history-item:last-child {
+    border-bottom: none;
+}
+
+.payment-history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-bottom: 4px;
+}
+
+.payment-history-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payment-history-badge-confirmed {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.payment-history-badge-unconfirmed {
+    background: #fed7aa;
+    color: #9a3412;
+}
+
+.payment-history-date,
+.payment-history-sep,
+.payment-history-user {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.payment-history-notes {
+    font-size: 14px;
+    font-weight: 600;
+    color: #03234d;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.payment-modal-footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 16px 12px;
+    width: 100%;
+    min-height: 64px;
+    background: #ffffff;
+    border-top: 1px solid #c9c9c9;
+    border-radius: 0 0 20px 20px;
+}
+
+.payment-modal-footer-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.payment-modal-btn {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 16px;
+    height: 32px;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    cursor: pointer;
+}
+
+.payment-modal-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.payment-modal-btn-cancel {
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    color: #232a40;
+}
+
+.payment-modal-btn-cancel:hover:not(:disabled) {
+    background: #f3f3f3;
+}
+
+.payment-modal-btn-primary {
+    background: #232a40;
+    border: none;
+    color: #ffffff;
+}
+
+.payment-modal-btn-primary:hover:not(:disabled) {
+    background: #1a2030;
+}
+
+/* Success confirmation state */
+.payment-confirmation-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 1rem 0;
+}
+
+.payment-success-icon {
+    --slds-c-icon-color-foreground-default: #2e844a;
+}
+
+.payment-confirmation-message {
+    font-size: 16px;
+    color: #03234d;
+    margin: 0;
+    text-align: center;
+}
+
+.payment-confirmation-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+}
