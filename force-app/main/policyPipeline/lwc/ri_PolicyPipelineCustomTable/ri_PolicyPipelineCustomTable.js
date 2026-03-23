@@ -545,6 +545,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     handleCloseDrawer() {
         this.showPolicyDrawer = false;
         this.policyIdForDrawer = null;
+        this.dispatchEvent(new CustomEvent('pipelinedatareload', { bubbles: true, composed: true }));
     }
 
     handleFollowUpUpdated() {

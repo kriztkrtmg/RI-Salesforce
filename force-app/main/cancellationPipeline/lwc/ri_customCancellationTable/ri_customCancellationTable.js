@@ -763,6 +763,7 @@ export default class Ri_customCancellationTable extends LightningElement {
         this.drawerContext = '';
         this.drawerOriginalPolicyName = '';
         this.followUpPolicyId = '';
+        this.dispatchEvent(new CustomEvent('pipelinedatareload', { bubbles: true, composed: true }));
     }
 
     handleFollowUpUpdated() {

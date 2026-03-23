@@ -591,6 +591,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
 
     handleCloseDrawer() {
         this.drawerPolicyId = '';
+        this.dispatchEvent(new CustomEvent('pipelinedatareload', { bubbles: true, composed: true }));
     }
 
     handleFollowUpUpdated() {

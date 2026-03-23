@@ -739,6 +739,13 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		this.loadData();
 	}
 
+	/**
+	 * @description Reloads pipeline data when the superseded policy drawer is closed (same as refresh: count, grid, counters)
+	 */
+	async handlePipelineDataReload() {
+		await this.init();
+	}
+
 	async handlePageNavigate(event) {
 		try {
 			const { pageNumber } = event.detail;

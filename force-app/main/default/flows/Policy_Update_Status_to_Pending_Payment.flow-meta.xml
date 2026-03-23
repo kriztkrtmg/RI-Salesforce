@@ -45,7 +45,7 @@
                 <leftValueReference>$Record.VRNA__Agency__c</leftValueReference>
                 <operator>NotEqualTo</operator>
                 <rightValue>
-                    <stringValue>Retail</stringValue>
+                    <stringValue>Renegade Insurance</stringValue>
                 </rightValue>
             </conditions>
             <connector>
