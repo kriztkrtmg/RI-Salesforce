@@ -220,7 +220,8 @@ public with sharing class RI_OnboardingSequenceHelper {
         // 2. Single query: which of the feasible Daily automations have already been triggered for this record today?
         Set<Id> alreadyRunToday = getAutomationIdsAlreadyRunForRecordToday(recordId, feasibleDailyAutomationIds);
 
-        // 3. Second pass: only show automations that are not triggered today (or not Daily)
+        // 3. Second pass: only show automations that are upcoming and not already executed
+        Date today = Date.today();
         for (Communication_Automation__c automation : feasibleAutomations) {
             try {
                 if (automation.Schedule_Frequency__c == 'Daily' && alreadyRunToday.contains(automation.Id)) {
@@ -236,6 +237,19 @@ public with sharing class RI_OnboardingSequenceHelper {
                     record,
                     objectType
                 );
+
+                // Exclude automations whose calculated execution date is in the past
+                if (data.calculatedExecutionDate != null && data.calculatedExecutionDate < today) {
+                    Logger.info(
+                        'Skipping automation ' +
+                            automation.Name +
+                            ' in onboarding: execution date ' +
+                            data.calculatedExecutionDate +
+                            ' is in the past.'
+                    );
+                    continue;
+                }
+
                 recordAutomations.add(data);
             } catch (Exception e) {
                 Logger.error('Error building automation data: ' + e.getMessage(), e);
@@ -346,6 +360,20 @@ public with sharing class RI_OnboardingSequenceHelper {
             }
 
             Logger.info('Processing where clause: ' + whereClause);
+
+            // For onboarding view: expand future date equality to range so records
+            // that will match in the future are shown as upcoming automations.
+            // e.g. "Expiration_Date = TODAY_PLUS_30" becomes ">=" so a policy expiring
+            // May 23 shows up today (March 23) with execution date April 23.
+            RI_CommunicationAutomationDateUtils.DateExpressionInfo dateInfo = RI_CommunicationAutomationDateUtils.extractDateExpression(
+                whereClause
+            );
+            if (dateInfo != null && dateInfo.offset > 0) {
+                whereClause = whereClause.replace(
+                    dateInfo.fullMatch,
+                    dateInfo.fieldName + ' >= TODAY_PLUS_' + dateInfo.offset
+                );
+            }
 
             // Process dynamic date expressions
             String processedWhereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
@@ -486,6 +514,9 @@ public with sharing class RI_OnboardingSequenceHelper {
         // Automation type (default to Custom if blank)
         data.automationType = String.isNotBlank(automation.Type__c) ? automation.Type__c : 'Custom';
 
+        // Calculate execution date from the record's date field and the where clause offset
+        data.calculatedExecutionDate = calculateRecordExecutionDate(automation, record);
+
         // Owner info
         data.ownerId = automation.OwnerId;
         data.ownerName = automation.Owner != null ? automation.Owner.Name : null;
@@ -540,6 +571,49 @@ public with sharing class RI_OnboardingSequenceHelper {
         }
 
         return data;
+    }
+
+    /**
+     * @description Calculates the execution date for a specific record based on the automation's
+     *              where clause date expression. E.g. if the policy expires May 23 and the
+     *              automation uses TODAY_PLUS_30, execution date = May 23 - 30 = April 23.
+     * @param automation The automation configuration
+     * @param record The target record
+     * @return Date The calculated execution date, or null if not applicable
+     */
+    @SuppressWarnings('PMD.ApexSOQLInjection,PMD.ApexCRUDViolation')
+    private static Date calculateRecordExecutionDate(Communication_Automation__c automation, SObject record) {
+        try {
+            RI_CommunicationAutomationDateUtils.DateExpressionInfo dateInfo = RI_CommunicationAutomationDateUtils.extractDateExpression(
+                automation.Where_Clause__c
+            );
+            if (dateInfo == null) {
+                return null;
+            }
+
+            // Query the record's date field value
+            String dateQuery =
+                'SELECT ' +
+                dateInfo.fieldName +
+                ' FROM ' +
+                automation.Target_Object__c +
+                ' WHERE Id = \'' +
+                String.escapeSingleQuotes((String) record.get('Id')) +
+                '\' LIMIT 1';
+            List<SObject> dateRecords = Database.query(dateQuery);
+
+            if (!dateRecords.isEmpty()) {
+                Object dateValue = dateRecords[0].get(dateInfo.fieldName);
+                if (dateValue instanceof Date) {
+                    return ((Date) dateValue).addDays(-dateInfo.offset);
+                } else if (dateValue instanceof DateTime) {
+                    return ((DateTime) dateValue).date().addDays(-dateInfo.offset);
+                }
+            }
+        } catch (Exception e) {
+            Logger.warn('Could not calculate execution date: ' + e.getMessage());
+        }
+        return null;
     }
 
     /**
