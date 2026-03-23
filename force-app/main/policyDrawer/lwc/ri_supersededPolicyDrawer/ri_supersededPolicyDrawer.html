@@ -72,7 +72,7 @@
                                                     alternative-text="Toggle section"
                                                     class="chevron-icon">
                                                 </lightning-button-icon>
-                                                <h3 class="section-title">Follow Up</h3>
+                                                <h3 class="section-title">Follow up confirmation</h3>
                                             </div>
                                         </div>
                                         <template lwc:if={showFollowUpContent}>
@@ -85,8 +85,8 @@
                                         </template>
                                     </div>
                                 </template>
-                                <!-- Payment Confirmation — right below Follow Up -->
-                                <template lwc:if={showFollowUpSection}>
+                                <!-- Payment confirmation: Remarket or Written record types only -->
+                                <template lwc:if={showPaymentConfirmationSection}>
                                     <div class="accordion-section">
                                         <div class="section-header" onclick={handleTogglePaymentConfirmation}>
                                             <div class="section-header-left">
@@ -96,7 +96,7 @@
                                                     alternative-text="Toggle section"
                                                     class="chevron-icon">
                                                 </lightning-button-icon>
-                                                <h3 class="section-title">Payment Confirmation</h3>
+                                                <h3 class="section-title">Payment confirmation</h3>
                                             </div>
                                         </div>
                                         <template lwc:if={showPaymentConfirmationContent}>

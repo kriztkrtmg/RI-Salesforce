@@ -347,7 +347,10 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             const needsRenewal = !hasSupersededId;
 
             const renewalPaymentConfirmed = policy?.VRNA__Superseded_By__r?.Renewal_Payment_Confirmed__c === true;
-            const showPaymentConfirmationPill = hasSupersededPolicy && !renewalPaymentConfirmed;
+            const carrierDownloadEnabled =
+                policy?.VRNA__Superseded_By__r?.VRNA__Issuing_Carrier__r?.Download_Enabled__c === true;
+            const showPaymentConfirmationPill =
+                hasSupersededPolicy && !renewalPaymentConfirmed && carrierDownloadEnabled;
 
             return {
                 ...policy,
@@ -588,6 +591,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
 
     handleCloseDrawer() {
         this.drawerPolicyId = '';
+        this.dispatchEvent(new CustomEvent('pipelinedatareload', { bubbles: true, composed: true }));
     }
 
     handleFollowUpUpdated() {

@@ -108,6 +108,7 @@
 
 .header-cell.premium-cell {
     order: 3;
+    justify-content: center;
 }
 
 .header-cell.followup-cell {
@@ -301,6 +302,7 @@
 .data-cell.premium-cell {
     display: flex;
     flex-direction: row;
+    justify-content: center;
     padding: 8px 12px;
     gap: 6px;
     order: 3;
@@ -310,16 +312,19 @@
 .premium-cell-inner {
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
     gap: 6px;
     width: 100%;
     min-width: 0;
+    text-align: center;
 }
 
 .premium-amount-row {
     display: flex;
     flex-direction: row;
     align-items: center;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 6px;
     width: 100%;

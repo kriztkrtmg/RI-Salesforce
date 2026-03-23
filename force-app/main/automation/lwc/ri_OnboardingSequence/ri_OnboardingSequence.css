@@ -6,429 +6,253 @@
     margin-bottom: 1.5rem;
 }
 
-.section-header {
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid #dddbda;
-}
-
-.section-header:hover {
-    background-color: #f3f2f2;
-}
-
-.section-header h3 {
-    margin: 0;
-    flex-grow: 1;
-}
-
-.automation-list {
-    margin-top: 1rem;
-}
-
-.automation-item {
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    padding: 0;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    margin-bottom: 0.75rem;
-    background-color: #ffffff;
-    min-height: 60px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-}
-
-.automation-item:hover {
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-/* Card Date Section (Left) */
-.card-date-section {
+/* ========== Lifecycle timeline layout ========== */
+.lifecycle-container {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 10px 25px;
-    background-color: #f8fafc;
-    min-width: 90px;
+    align-items: flex-start;
+    padding: 16px 0;
+    gap: 16px;
+    isolation: isolate;
+    position: relative;
 }
 
-.card-date-section .date-month {
-    font-size: 10px;
-    color: #94a3b8;
-    font-weight: 500;
-    text-align: center;
-    margin-bottom: 2px;
-}
-
-.card-date-section .date-day {
-    font-size: 20px;
-    color: #000000;
-    font-weight: 700;
-    text-align: center;
-    line-height: 1;
-}
-
-.date-fallback {
-    font-size: 12px;
-    color: #94a3b8;
-    font-weight: 500;
-}
-
-/* Vertical Divider */
-.card-divider {
+.lifecycle-vector {
+    position: absolute;
     width: 1px;
-    background-color: #cbd5e1;
-    align-self: stretch;
-    margin: 0;
+    left: 33px;
+    top: 35px;
+    min-height: 100px;
+    bottom: 35px;
+    border-left: 1px solid #c9c9c9;
+    z-index: 0;
+    pointer-events: none;
 }
 
-/* Content section */
-.content-section {
+.lifecycle-start-row {
     display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    z-index: 1;
+}
+
+.lifecycle-badge {
+    flex: none;
+}
+
+.lifecycle-badge-start svg,
+.lifecycle-badge-end svg {
+    display: block;
+}
+
+.lifecycle-end-row {
+    z-index: 3;
+}
+
+.automation-steps {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 16px;
+    width: 100%;
+    z-index: 2;
+}
+
+.automation-card-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.lifecycle-day-pill {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 10px;
+    width: 66px;
+    min-width: 66px;
+    height: 25px;
+    background: #ffffff;
+    border: 1px solid #c9c9c9;
+    border-radius: 20px;
+    flex: none;
+    white-space: nowrap;
+}
+
+.lifecycle-day-label {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 17px;
+    text-align: center;
+    color: #181818;
+}
+
+/* ========== Card layout ========== */
+
+.automation-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 20px;
+    flex: 1;
+    min-width: 0;
+    background: #ffffff;
+    border-left: 4px solid #78b0fd;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(35, 42, 64, 0.2);
+    transition: box-shadow 0.2s ease;
+}
+
+.automation-card:hover {
+    box-shadow: 0 4px 12px rgba(35, 42, 64, 0.25);
+}
+
+.automation-card-inner {
+    display: flex;
+    flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    flex-grow: 1;
-    min-height: 100%;
-    padding: 0.5rem 1rem;
+    width: 100%;
+    gap: 16px;
 }
 
-.automation-info {
-    flex-grow: 1;
+.automation-card-left {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.automation-title {
-    font-weight: 600;
-    color: #16325c;
-    margin-bottom: 0.5rem;
-    display: flex;
+    flex-direction: row;
     align-items: center;
-    line-height: 1.2;
-    gap: 0.75rem;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
 }
 
-.automation-types {
-    display: flex;
-    align-items: center;
-    margin-right: 0.5rem;
-    gap: 0.75rem;
-}
-
-.automation-type-item {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-}
-
-.automation-type-icon {
-    color: #0070d2;
-}
-
-.automation-type-label {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: #0070d2;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.automation-name {
-    font-weight: 600;
-    color: #16325c;
-}
-
-.automation-details {
-    font-size: 11px;
-    color: #706e6b;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    line-height: 1.2;
-}
-
-.applies-to {
-    font-weight: 500;
-}
-
-.detail-separator {
-    width: 1px;
-    height: 16px;
-    background-color: #dddbda;
+.automation-card-icon {
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
 }
 
-.execution-datetime {
-    color: #706e6b;
+.automation-card-icon svg {
+    display: block;
+    width: 40px;
+    height: 40px;
 }
 
-.lifecycle-label {
-    font-weight: 500;
-    color: #4b5563;
-}
-
-.automation-actions {
+.automation-card-content {
     display: flex;
-    align-items: center;
-    margin-left: 0.75rem;
-}
-
-.card-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 50px;
-}
-
-.automation-menu-wrapper {
-    position: relative;
-    display: flex;
-}
-
-.automation-action-menu {
-    --slds-c-button-color-border: transparent;
-    --slds-c-button-text-color: #64748b;
-    --slds-c-button-color-border-hover: transparent;
-    --slds-c-button-color-background-hover: #f1f5f9;
-}
-
-.automation-action-menu:hover {
-    --slds-c-button-text-color: #1e293b;
-}
-
-.automation-owner {
-    margin-left: 0.75rem;
-    font-size: 0.75rem;
-    color: #6b7280;
-}
-
-.automation-channels {
-    margin-top: 0.25rem;
-}
-
-.channel-pill-combined {
-    display: inline-flex;
-    align-items: center;
-    background-color: #f9fafb;
-    border: 1px solid #d8dce6;
-    border-radius: 14px;
-    padding: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    margin-right: 0.75rem;
-}
-
-.channel-item {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 12px;
-    transition: all 0.2s ease;
-}
-
-.channel-separator {
-    color: #d8dce6;
-    font-size: 14px;
-    font-weight: 300;
-    padding: 0 2px;
-    user-select: none;
-}
-
-.channel-icon {
-    color: #6b7280;
-    transition: color 0.2s ease;
-}
-
-.channel-text {
-    font-size: 12px;
-    font-weight: 600;
-    color: #6b7280;
-    transition: color 0.2s ease;
-}
-
-.channel-item.clickable-channel {
-    cursor: pointer;
-}
-
-.channel-item.clickable-channel:hover {
-    background-color: #e0e7ff;
-}
-
-.channel-item.clickable-channel:hover .channel-icon,
-.channel-item.clickable-channel:hover .channel-text {
-    color: #3b82f6;
-}
-
-/* Pills & schedule styling aligned with lifecycle automation */
-.pills-container {
-    display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
+    min-width: 0;
+}
+
+.automation-card-name {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 19px;
+    color: #000000;
+}
+
+.automation-card-description {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 17px;
+    color: #5a5f70;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+/* ========== Channel badges ========== */
+.automation-card-badges {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
-.info-pill {
-    display: flex;
+.channel-badge {
+    display: inline-flex;
     align-items: center;
-    gap: 5px;
-    background-color: #f8f9fb;
-    border: 1px solid #d8dce6;
-    border-radius: 14px;
+    gap: 6px;
+    background: #e5e5e5;
+    border-radius: 21px;
     padding: 4px 12px;
-    white-space: nowrap;
-}
-
-.info-pill .pill-icon {
-    color: #6b7280;
-}
-
-.info-pill .pill-text {
-    font-size: 12px;
-    font-weight: 600;
-    color: #6b7280;
-}
-
-.info-pill.target-pill {
-    background-color: #f8f9fb;
-    border-color: #d8dce6;
-}
-
-.info-pill.target-pill .pill-icon,
-.info-pill.target-pill .pill-text {
-    color: #6b7280;
-}
-
-.card-schedule {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 140px;
-}
-
-.schedule-label {
-    font-size: 9px;
-    color: #94a3b8;
-    text-transform: uppercase;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    margin-bottom: 2px;
-}
-
-.schedule-time {
-    font-size: 11px;
-    color: #1e293b;
-    font-weight: 500;
-}
-
-
-/* Dropdown styles */
-.dropdown-trigger {
     cursor: pointer;
-}
-
-.dropdown-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    background: white;
-    border: 1px solid #dddbda;
-    border-radius: 0.25rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    z-index: 1000;
-    min-width: 200px;
-    margin-top: 0.25rem;
-}
-
-.dropdown-item {
-    padding: 0.75rem 1rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    border-bottom: 1px solid #f3f2f2;
     transition: background-color 0.2s ease;
 }
 
-.dropdown-item:last-child {
-    border-bottom: none;
+.channel-badge:hover {
+    background: #d5d5d5;
 }
 
-.dropdown-item:hover {
-    background-color: #f3f2f2;
+.channel-badge:focus {
+    outline: 2px solid #0176d3;
+    outline-offset: 2px;
 }
 
-.automation-toggle {
-    --slds-c-toggle-switch-color-background: #dddbda;
-    --slds-c-toggle-switch-color-background-checked: #0070d2;
+.channel-badge svg {
+    display: block;
+    flex-shrink: 0;
 }
 
-/* Hide any labels that appear with the toggle */
-.automation-toggle lightning-input {
-    --slds-c-input-color-border: transparent;
+.channel-badge-label {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 17px;
+    color: #5c5c5c;
 }
 
-.automation-toggle .slds-form-element__label {
-    display: none !important;
+/* ========== Card right section ========== */
+.automation-card-right {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+    flex: none;
 }
 
-.automation-toggle label {
-    display: none !important;
+.automation-card-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 48px;
+    height: 24px;
 }
 
-/* Additional rules to hide the Active label */
-.toggle-section .slds-form-element__label,
-.toggle-section label,
-.toggle-section .slds-form-element__control .slds-form-element__label,
-.toggle-section lightning-input .slds-form-element__label,
-.toggle-section lightning-input label,
-.toggle-section lightning-input .slds-form-element__control .slds-form-element__label {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    height: 0 !important;
-    width: 0 !important;
-    overflow: hidden !important;
-    position: absolute !important;
-    clip: rect(0, 0, 0, 0) !important;
+.automation-card-dropdown {
+    display: flex;
+    align-items: center;
 }
 
-/* Target the specific Lightning Web Component structure */
-.toggle-section lightning-input::part(label),
-.toggle-section lightning-input::part(form-element),
-.toggle-section lightning-input .slds-form-element,
-.toggle-section lightning-input .slds-form-element__label,
-.toggle-section lightning-input .slds-form-element__control,
-.toggle-section lightning-input .slds-form-element__control .slds-form-element__label,
-.toggle-section lightning-input .slds-form-element__control label,
-.toggle-section lightning-input .slds-form-element__control .slds-form-element__label,
-.toggle-section lightning-input .slds-form-element__control .slds-form-element__label span,
-.toggle-section lightning-input .slds-form-element__control .slds-form-element__label div,
-.toggle-section lightning-input .slds-form-element__control .slds-form-element__label p {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    height: 0 !important;
-    width: 0 !important;
-    overflow: hidden !important;
-    position: absolute !important;
-    clip: rect(0, 0, 0, 0) !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    font-size: 0 !important;
-    line-height: 0 !important;
+.automation-dropdown-btn {
+    --slds-c-button-neutral-color-border: #5c5c5c;
+    --slds-c-button-color-background: #ffffff;
+    --slds-c-button-radius-border: 9999px;
 }
 
-/* Target any text content that might be the label */
-.toggle-section *:not(lightning-input) {
-    font-size: 0 !important;
-    line-height: 0 !important;
-    color: transparent !important;
-}
 
-/* Smooth Modal Animations */
+/* ========== Modal styles ========== */
 .slds-modal {
     position: fixed;
     top: 0;
@@ -464,7 +288,6 @@
     opacity: 1;
 }
 
-/* Backdrop Animation */
 .slds-backdrop {
     position: fixed;
     top: 0;
@@ -483,7 +306,6 @@
     visibility: visible;
 }
 
-/* Modal Content Animation */
 .slds-modal__header,
 .slds-modal__content,
 .slds-modal__footer {
@@ -500,7 +322,6 @@
     transform: translateY(0);
 }
 
-/* Staggered animation for modal elements */
 .slds-modal.slds-fade-in-open .slds-modal__content {
     transition-delay: 0.15s;
 }
@@ -509,14 +330,12 @@
     transition-delay: 0.2s;
 }
 
-/* Hover effects for modal buttons */
 .slds-modal__footer lightning-button:hover {
     transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     transition: all 0.2s ease-in-out;
 }
 
-/* Close button animation */
 .slds-modal__close {
     transition: all 0.2s ease-in-out;
 }
@@ -526,58 +345,30 @@
     background-color: rgba(255, 255, 255, 0.1);
 }
 
-
-/* Ensure modal doesn't affect page layout */
-.slds-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 9000;
-}
-
-.slds-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 8999;
-}
-
-/* Prevent body scroll when modal is open */
 :host([data-modal-open="true"]) {
     overflow: hidden;
 }
 
-/* Ensure buttons don't cause form submission */
 lightning-button[type="button"],
 lightning-button-icon[type="button"] {
     pointer-events: auto;
 }
 
-/* Responsive Design */
+/* ========== Responsive ========== */
 @media (max-width: 768px) {
-    .content-section {
+    .automation-card-inner {
         flex-direction: column;
         align-items: flex-start;
         gap: 1rem;
     }
-    
-    .automation-actions {
+
+    .automation-card-right {
         width: 100%;
         justify-content: flex-end;
     }
-    
-    .automation-details {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.25rem;
-    }
 }
 
-/* Reschedule Modal Styles */
+/* ========== Reschedule Modal ========== */
 .reschedule-modal .slds-modal__container {
     max-width: 700px;
 }
@@ -635,7 +426,7 @@ lightning-button-icon[type="button"] {
     margin-bottom: 0;
 }
 
-/* Trigger Modal Styles */
+/* ========== Trigger Modal ========== */
 .trigger-modal .slds-modal__container {
     max-width: 600px;
 }
@@ -664,7 +455,7 @@ lightning-button-icon[type="button"] {
     margin: 0;
 }
 
-/* Field Error Message Styles */
+/* ========== Field errors ========== */
 .slds-form-element__help[data-id$="-error"] {
     margin-top: 0.25rem;
     font-size: 0.75rem;
@@ -680,12 +471,18 @@ lightning-button-icon[type="button"] {
 }
 
 @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-2px); }
-    75% { transform: translateX(2px); }
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-2px);
+    }
+    75% {
+        transform: translateX(2px);
+    }
 }
 
-/* Error state for input fields */
 lightning-input[data-id="executionDateTime"].slds-has-error,
 lightning-textarea[data-id="rescheduleReason"].slds-has-error,
 lightning-textarea[data-id="triggerReason"].slds-has-error {
@@ -693,13 +490,11 @@ lightning-textarea[data-id="triggerReason"].slds-has-error {
     --slds-c-input-color-border-focus: #c23934;
 }
 
-/* Error state styling for textarea */
 lightning-textarea.slds-has-error {
     --slds-c-textarea-color-border: #c23934;
     --slds-c-textarea-color-border-focus: #c23934;
 }
 
-/* Backdrop blur effect */
 .backdrop-blur {
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);

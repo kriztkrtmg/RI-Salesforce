@@ -118,7 +118,7 @@
 
 .agentic-modal-content {
     background: #f9fafc;
-    background-image: 
+    background-image:
         radial-gradient(circle, #cbd5e1 1px, transparent 1px);
     background-size: 20px 20px;
     padding: 2rem;
@@ -129,6 +129,29 @@
     height: auto !important;
     position: relative;
     margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Full-height loading state with centered spinner */
+.modal-loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 60vh;
+    padding: 2rem;
+}
+
+.modal-loading-spinner {
+    margin-bottom: 1rem;
+}
+
+.modal-loading-text {
+    font-size: 1rem;
+    color: #706e6b;
+    margin: 0;
 }
 
 .workflow-container {

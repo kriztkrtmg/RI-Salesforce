@@ -4180,6 +4180,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_OnboardingSequence</componentName>
+                <identifier>c_ri_OnboardingSequence</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-e8788a04-c663-412e-9da1-553b6aa84dbe</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>active</name>
                     <value>false</value>
@@ -4407,6 +4417,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-e8788a04-c663-412e-9da1-553b6aa84dbe</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Automations</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab9</identifier>
             </componentInstance>
         </itemInstances>
         <name>facet-1f3b4c40-2ebc-49fc-91d9-4fad96aba251</name>
@@ -4900,6 +4924,12 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer3</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_UpdatePaymentConfirmation</componentName>
+                <identifier>c_ri_UpdatePaymentConfirmation</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

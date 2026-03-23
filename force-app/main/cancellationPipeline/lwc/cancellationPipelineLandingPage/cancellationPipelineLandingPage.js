@@ -566,6 +566,13 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         this.loadData();
     }
 
+    /**
+     * @description Reloads pipeline data when the superseded policy drawer is closed (same as refresh)
+     */
+    async handlePipelineDataReload() {
+        await this.init();
+    }
+
     handlePageNavigate(event) {
         const newPageNumber = event.detail.pageNumber;
         if (newPageNumber !== this.pageNumber) {

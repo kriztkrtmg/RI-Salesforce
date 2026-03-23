@@ -43,9 +43,9 @@
             </conditions>
             <conditions>
                 <leftValueReference>$Record.VRNA__Agency__c</leftValueReference>
-                <operator>NotEqualTo</operator>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Retail</stringValue>
+                    <stringValue>Renegade Insurance</stringValue>
                 </rightValue>
             </conditions>
             <connector>

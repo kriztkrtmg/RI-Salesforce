@@ -16,6 +16,7 @@ private class RI_ProgressService_TEST {
     private static final String AUTH_JSON = '{"access_token":"test-token","expires_in":36000}';
 
     private class ProgressAndAuthMock implements HttpCalloutMock {
+        /** @description respond */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setStatusCode(200);

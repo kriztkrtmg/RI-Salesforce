@@ -16,6 +16,7 @@
                         field-level-help="Friendly name for this automation. This is shown in the lifecycle dashboard and record pages."
                         value={automationName}
                         onchange={handleAutomationNameChange}
+                        disabled={isViewMode}
                     ></lightning-input>
 
                     <lightning-combobox
@@ -26,6 +27,7 @@
                         onchange={handleLifecycleStageChange}
                         required
                         message-when-value-missing={lifecycleStageError}
+                        disabled={isViewMode}
                     ></lightning-combobox>
                     <template if:true={lifecycleStageError}>
                         <div class="slds-m-top_x-small">
@@ -42,6 +44,7 @@
                         options={scheduleFrequencyOptions}
                         onchange={handleScheduleFrequencyChange}
                         required
+                        disabled={isViewMode}
                     ></lightning-combobox>
                 </div>
 
@@ -58,6 +61,7 @@
                                     required={showExecutionTime}
                                     message-when-value-missing={executionTimeError}
                                     class="execution-time-input"
+                                    disabled={isViewMode}
                                 ></lightning-input>
                                 <div class="timezone-info">
                                     <span class="slds-text-body_small slds-text-color_weak">
@@ -80,6 +84,7 @@
                         field-level-help="Optional notes about what this automation does and how it should be used."
                         value={description}
                         onchange={handleDescriptionChange}
+                        disabled={isViewMode}
                     ></lightning-textarea>
                     <br />
                     <lightning-input
@@ -88,32 +93,35 @@
                         field-level-help="Active automations will run on schedule or when triggered. Inactive automations are saved but will not execute."
                         checked={isActive}
                         onchange={handleIsActiveChange}
+                        disabled={isViewMode}
                     ></lightning-input>
                 </div>
             </div>
 
-            <!-- Navigation Buttons -->
+            <!-- Navigation Buttons (hidden in view mode) -->
             <template if:true={isExpanded}>
-                <div class="slds-m-top_medium slds-text-align_left section-navigation">
-                    <template if:true={showBackButton}>
+                <template if:false={isViewMode}>
+                    <div class="slds-m-top_medium slds-text-align_left section-navigation">
+                        <template if:true={showBackButton}>
+                            <lightning-button
+                                variant="neutral"
+                                label="Back"
+                                icon-name="utility:back"
+                                icon-position="left"
+                                onclick={handleBack}
+                                class="back-button"
+                            ></lightning-button>
+                        </template>
                         <lightning-button
-                            variant="neutral"
-                            label="Back"
-                            icon-name="utility:back"
-                            icon-position="left"
-                            onclick={handleBack}
-                            class="back-button"
+                            variant="brand"
+                            label="Next"
+                            icon-name="utility:forward"
+                            icon-position="right"
+                            onclick={handleNext}
+                            class="next-button"
                         ></lightning-button>
-                    </template>
-                    <lightning-button
-                        variant="brand"
-                        label="Next"
-                        icon-name="utility:forward"
-                        icon-position="right"
-                        onclick={handleNext}
-                        class="next-button"
-                    ></lightning-button>
-                </div>
+                    </div>
+                </template>
             </template>
         </div>
     </div>

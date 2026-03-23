@@ -71,6 +71,18 @@ export default class Ri_UpdatePaymentConfirmation extends LightningElement {
         this.notes = event.target.value || '';
     }
 
+    /**
+     * Native textarea value={notes} does not always re-sync when notes is cleared in JS after the user has typed.
+     */
+    clearNotesFieldDom() {
+        Promise.resolve().then(() => {
+            const el = this.template.querySelector('.payment-notes-input');
+            if (el) {
+                el.value = '';
+            }
+        });
+    }
+
     handleOverlayClick(event) {
         if (event.target.classList.contains('payment-modal-overlay')) {
             this.handleCloseModal();
@@ -104,6 +116,7 @@ export default class Ri_UpdatePaymentConfirmation extends LightningElement {
                 })
             );
             this.notes = '';
+            this.clearNotesFieldDom();
             await this.loadHistory();
         } catch (error) {
             this.dispatchEvent(
