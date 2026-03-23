@@ -16,7 +16,7 @@ const DEFAULT_COLUMN_WIDTHS = {
     addedDate: 180,
     targetPremium: 140,
     effectiveDate: 130,
-    followUp: 180,
+    followUp: 185,
     producer: 180,
     actions: 150
 };
@@ -28,7 +28,7 @@ const MIN_COLUMN_WIDTHS = {
     addedDate: 160,
     targetPremium: 140,
     effectiveDate: 130,
-    followUp: 160,
+    followUp: 185,
     producer: 140,
     actions: 100
 };
