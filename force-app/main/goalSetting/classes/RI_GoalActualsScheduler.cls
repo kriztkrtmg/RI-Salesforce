@@ -75,15 +75,39 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
         }
 
         AgencyMaps maps = buildAgencyMaps(memberIds);
+        Logger.info(
+            'RI_GoalActualsScheduler.execute() - Agency maps built.' +
+            ' memberToUserId size: ' + maps.memberToUserId.size() +
+            ', agencyToUserIds size: ' + maps.agencyToUserIds.size() +
+            ', agencyNameById: ' + JSON.serialize(maps.agencyNameById)
+        );
 
         Map<Id, Decimal> boundPremiumByUser = calculateBoundPremium(maps);
+        Logger.info(
+            'RI_GoalActualsScheduler.execute() - Bound premium calculated.' +
+            ' Result: ' + JSON.serialize(boundPremiumByUser)
+        );
+
         Map<Id, Decimal> closeRateByUser = calculateCloseRate(maps);
+        Logger.info(
+            'RI_GoalActualsScheduler.execute() - Close rate calculated.' +
+            ' Result: ' + JSON.serialize(closeRateByUser)
+        );
+
         Map<Id, Decimal> renewalRateByUser = calculateRenewalRate(maps);
+        Logger.info(
+            'RI_GoalActualsScheduler.execute() - Renewal rate calculated.' +
+            ' Result: ' + JSON.serialize(renewalRateByUser)
+        );
 
         List<Goal__c> goalsToUpdate = new List<Goal__c>();
         for (Goal__c goal : goals) {
             Id userId = maps.memberToUserId.get(goal.Agency_Member__c);
             if (userId == null) {
+                Logger.info(
+                    'RI_GoalActualsScheduler.execute() - Skipping Goal Id: ' + goal.Id +
+                    ' — no userId found for Agency_Member__c: ' + goal.Agency_Member__c
+                );
                 continue;
             }
 
@@ -91,18 +115,39 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
 
             Decimal boundPremium = boundPremiumByUser.containsKey(userId) ? boundPremiumByUser.get(userId) : 0;
             if (goal.Actual_Bound_Premium__c != boundPremium) {
+                Logger.info(
+                    'RI_GoalActualsScheduler.execute() - Updating Actual_Bound_Premium__c.' +
+                    ' Goal Id: ' + goal.Id +
+                    ', User Id: ' + userId +
+                    ', Old: ' + goal.Actual_Bound_Premium__c +
+                    ', New: ' + boundPremium
+                );
                 goal.Actual_Bound_Premium__c = boundPremium;
                 changed = true;
             }
 
             Decimal closeRate = closeRateByUser.containsKey(userId) ? closeRateByUser.get(userId) : 0;
             if (goal.Actual_Close_Rate__c != closeRate) {
+                Logger.info(
+                    'RI_GoalActualsScheduler.execute() - Updating Actual_Close_Rate__c.' +
+                    ' Goal Id: ' + goal.Id +
+                    ', User Id: ' + userId +
+                    ', Old: ' + goal.Actual_Close_Rate__c +
+                    ', New: ' + closeRate
+                );
                 goal.Actual_Close_Rate__c = closeRate;
                 changed = true;
             }
 
             Decimal renewalRate = renewalRateByUser.containsKey(userId) ? renewalRateByUser.get(userId) : 0;
             if (goal.Actual_Renewal_Rate__c != renewalRate) {
+                Logger.info(
+                    'RI_GoalActualsScheduler.execute() - Updating Actual_Renewal_Rate__c.' +
+                    ' Goal Id: ' + goal.Id +
+                    ', User Id: ' + userId +
+                    ', Old: ' + goal.Actual_Renewal_Rate__c +
+                    ', New: ' + renewalRate
+                );
                 goal.Actual_Renewal_Rate__c = renewalRate;
                 changed = true;
             }

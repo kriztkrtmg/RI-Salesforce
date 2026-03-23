@@ -95,45 +95,60 @@ public without sharing class RI_RenewalRateGoalService {
             return result;
         }
 
-        // Sum expiring and renewed across all agencies and their producers
+        // Flatten all producer IDs and agency names for two bulk queries (avoids SOQL-in-loop)
+        Set<Id> allProducerUserIds = new Set<Id>();
+        Set<String> allAgencyNames = producersByAgency.keySet();
+        for (Set<Id> ids : producersByAgency.values()) {
+            allProducerUserIds.addAll(ids);
+        }
+
+        // Single bulk query for all expiring policies grouped by branch
+        Map<String, Integer> expiringByBranch = new Map<String, Integer>();
+        for (AggregateResult ar : [
+            SELECT VRNA__Branch__c branch, COUNT(Id) cnt
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :allProducerUserIds
+              AND VRNA__Branch__c IN :allAgencyNames
+              AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
+              AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
+              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
+            GROUP BY VRNA__Branch__c
+        ]) {
+            expiringByBranch.put((String) ar.get('branch'), (Integer) ar.get('cnt'));
+        }
+
+        // Single bulk query for all renewed policies grouped by branch
+        Map<String, Integer> renewedByBranch = new Map<String, Integer>();
+        for (AggregateResult ar : [
+            SELECT VRNA__Branch__c branch, COUNT(Id) cnt
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :allProducerUserIds
+              AND VRNA__Branch__c IN :allAgencyNames
+              AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
+              AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
+              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
+              AND VRNA__Superseded_By__c != null
+              AND VRNA__Superseded_By__r.VRNA__Status__c IN :RENEWED_SUPERSEDING_STATUSES
+            GROUP BY VRNA__Branch__c
+        ]) {
+            renewedByBranch.put((String) ar.get('branch'), (Integer) ar.get('cnt'));
+        }
+
+        // Sum counts across all valid agency branches
         Integer totalExpiring = 0;
         Integer totalRenewed = 0;
-
-        for (String agencyName : producersByAgency.keySet()) {
-            Set<Id> producerUserIds = producersByAgency.get(agencyName);
-
-            AggregateResult[] expResults = [
-                SELECT COUNT(Id) cnt
-                FROM VRNA__Policy__c
-                WHERE VRNA__Primary_Producer__c IN :producerUserIds
-                  AND VRNA__Branch__c = :agencyName
-                  AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
-                  AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
-                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-                  AND CCV_Policy__c = false
-                  AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
-                  AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
-            ];
-            if (!expResults.isEmpty() && expResults[0].get('cnt') != null) {
-                totalExpiring += (Integer) expResults[0].get('cnt');
+        for (String agencyName : allAgencyNames) {
+            if (expiringByBranch.containsKey(agencyName)) {
+                totalExpiring += expiringByBranch.get(agencyName);
             }
-
-            AggregateResult[] renResults = [
-                SELECT COUNT(Id) cnt
-                FROM VRNA__Policy__c
-                WHERE VRNA__Primary_Producer__c IN :producerUserIds
-                  AND VRNA__Branch__c = :agencyName
-                  AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
-                  AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
-                  AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
-                  AND CCV_Policy__c = false
-                  AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
-                  AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
-                  AND VRNA__Superseded_By__c != null
-                  AND VRNA__Superseded_By__r.VRNA__Status__c IN :RENEWED_SUPERSEDING_STATUSES
-            ];
-            if (!renResults.isEmpty() && renResults[0].get('cnt') != null) {
-                totalRenewed += (Integer) renResults[0].get('cnt');
+            if (renewedByBranch.containsKey(agencyName)) {
+                totalRenewed += renewedByBranch.get(agencyName);
             }
         }
 
