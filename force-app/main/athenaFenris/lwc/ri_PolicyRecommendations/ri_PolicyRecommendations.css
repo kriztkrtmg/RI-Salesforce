@@ -14,16 +14,35 @@
 	font-family: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Header: Frame 626137 - icon + title (centered) */
-.header {
+/* Widget header: left-aligned with collapse chevron */
+.widget-section-header {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
-	justify-content: center;
-	padding: 16px 16px 12px;
-	gap: 6px;
+	justify-content: flex-start;
 	width: 100%;
 	box-sizing: border-box;
+	padding: 16px 16px 12px;
+}
+
+.widget-section-header-left {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 6px;
+	flex: 1;
+	min-width: 0;
+	cursor: pointer;
+	transition: opacity 0.2s ease;
+}
+
+.widget-section-header-left:hover {
+	opacity: 0.85;
+}
+
+.widget-header-chevron {
+	flex-shrink: 0;
+	--slds-c-icon-color-foreground-default: #5a5f70;
 }
 
 /* purple gradient box with icon (compass/star style) */
@@ -177,10 +196,6 @@
 	border-radius: 2px;
 	transition: width 0.2s ease;
 }
-.qc-panel-item {
-	/* reuse modal-list-item */
-}
-
 /* Suggested LOBs:badge to blue */
 .qc-detail-panel .modal-confidence_high {
 	background: #eff6ff;
@@ -599,6 +614,7 @@
 	color: #111827;
 	margin: 0;
 	text-align: center;
+	width: 100%;
 }
 
 .modal-header .modal-close-btn {
