@@ -37,6 +37,7 @@ export default class QuoteConfirmationContainer extends LightningElement {
     @track message = CONFIRMATION_LABEL;
     @track todaysDate = TODAY_DATE;
     @track confirmButtonDisabled = false;
+    @track errorMessage = null;
 
 
     connectedCallback() {
@@ -75,6 +76,7 @@ export default class QuoteConfirmationContainer extends LightningElement {
         if (!valid) return;
 
         this.bufferLoading = true;
+        this.errorMessage = null;
         try {
             // Step 1: Save effective date
             await savePolicyEffectiveDate({
@@ -115,7 +117,8 @@ export default class QuoteConfirmationContainer extends LightningElement {
                 })
             );
         } catch (error) {
-            this._showError(error);
+            const reducedError = reduceErrors(error);
+            this.errorMessage = Array.isArray(reducedError) ? reducedError[0] : reducedError;
         } finally {
             this.bufferLoading = false;
         }

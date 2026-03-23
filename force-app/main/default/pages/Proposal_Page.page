@@ -401,7 +401,7 @@
               <img src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" alt="Renegade logo" width="40%" />
             </div>
             <div class="bottom-content-container">
-              <h1 class="doc-title"> {!JSENCODE(policy.VRNA__Policy_Type__c)} Insurance Proposal for {!JSENCODE(contact.Name)} </h1>
+              <h1 class="doc-title">Insurance Quote Proposal for {!JSENCODE(contact.Name)} </h1>
               <div class="presentation-details">
                 <div class="left">
                   <div class="presentation-title">Presented by</div>
@@ -502,63 +502,63 @@
           </apex:outputPanel>
         </div>
       </div>
-      <div class="section">
-        <h2>Quote Summary</h2>
-        <apex:outputPanel rendered="{!NOT(ISBLANK(proposals))}">
-          <table class="quote-table">
-            <thead>
-              <tr style="background: #f3f3f3">
-                <th>Coverage Name</th>
-                <apex:repeat value="{!proposals}" var="carrier">
-                  <th>{!JSENCODE(carrier.Carrier_Name__r.Name)}</th>
-                </apex:repeat>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style="font-weight: bold">Quote Details</td>
-                <apex:repeat value="{!proposals}" var="carrier">
-                  <td>
-                    <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] != '-'}">
-                      <apex:outputLink value="{!JSENCODE(carrierNameVSdocIdsMap[carrier.Id])}" target="_blank">
-                        View Details
-                      </apex:outputLink>
-                    </apex:outputText>
-                    <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] == '-'}">No document attached</apex:outputText>
-                  </td>
-                </apex:repeat>
-              </tr>
-              <!--
-              <tr><td style="font-weight: bold">Carrier Rating</td><apex:repeat value="{!proposals}" var="proposal"><td><apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Ambest_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c)}"><p>Ambest: - </p></apex:outputText><apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c)}"><p>Ambest: - </p></apex:outputText><p>Demotech: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText></td></apex:repeat></tr>
-              -->
-              <tr>
-                <td style="font-weight: bold">Premium</td>
-                <apex:repeat value="{!proposals}" var="proposal">
-                  <td> ${!proposal.Premium__c}/{!proposal.Policy_Term__c}mo </td>
-                </apex:repeat>
-              </tr>
-              <apex:repeat value="{!coverageCarrierPremiumMap}" var="coverageName">
-                <tr>
-                  <td style="font-weight: bold">{!coverageName}</td>
-                  <apex:repeat value="{!proposals}" var="carrier">
-                    <td> {!JSENCODE(coverageCarrierPremiumMap[coverageName][carrier.Id])} </td>
+      <!-- Per-policy quote summary tables -->
+      <apex:repeat value="{!policyQuoteSummaries}" var="pqs">
+        <div class="section">
+          <h2>Quote Summary - {!JSENCODE(pqs.policyName)}</h2>
+          <apex:outputPanel rendered="{!NOT(ISBLANK(pqs.proposals))}">
+            <table class="quote-table">
+              <thead>
+                <tr style="background: #f3f3f3">
+                  <th>Coverage Name</th>
+                  <apex:repeat value="{!pqs.proposals}" var="carrier">
+                    <th>{!JSENCODE(carrier.Carrier_Name__r.Name)}</th>
                   </apex:repeat>
                 </tr>
-              </apex:repeat>
-            </tbody>
-          </table>
-        </apex:outputPanel>
-      </div>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight: bold">Quote Details</td>
+                  <apex:repeat value="{!pqs.proposals}" var="carrier">
+                    <td>
+                      <apex:outputText rendered="{!pqs.carrierNameVSdocIdsMap[carrier.Id] != '-'}">
+                        <apex:outputLink value="{!JSENCODE(pqs.carrierNameVSdocIdsMap[carrier.Id])}" target="_blank">
+                          View Details
+                        </apex:outputLink>
+                      </apex:outputText>
+                      <apex:outputText rendered="{!pqs.carrierNameVSdocIdsMap[carrier.Id] == '-'}">No document attached</apex:outputText>
+                    </td>
+                  </apex:repeat>
+                </tr>
+                <tr>
+                  <td style="font-weight: bold">Premium</td>
+                  <apex:repeat value="{!pqs.proposals}" var="proposal">
+                    <td> ${!proposal.Premium__c}/{!proposal.Policy_Term__c}mo </td>
+                  </apex:repeat>
+                </tr>
+                <apex:repeat value="{!pqs.coverageCarrierPremiumMap}" var="coverageName">
+                  <tr>
+                    <td style="font-weight: bold">{!coverageName}</td>
+                    <apex:repeat value="{!pqs.proposals}" var="carrier">
+                      <td> {!JSENCODE(pqs.coverageCarrierPremiumMap[coverageName][carrier.Id])} </td>
+                    </apex:repeat>
+                  </tr>
+                </apex:repeat>
+              </tbody>
+            </table>
+          </apex:outputPanel>
+        </div>
+      </apex:repeat>
       <apex:outputPanel rendered="{!IF(CONTAINS($CurrentPage.parameters.selectedPageSections, 'riskOverview'), true, false)}">
-        <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners' || policy.VRNA__Policy_Type__c == 'Personal Umbrella' || policy.VRNA__Department__c == 'Commercial'}">
+        <apex:repeat value="{!riskOverviewPolicies}" var="roPolicy">
           <div class="section">
             <h2>Risk Overview</h2>
             <p> Understanding the key risks associated with your insurance allows you to make informed decisions. Below are the primary risks and recommended coverages tailored for your needs. </p>
             <br />
             <p class="risk-title">
-              <strong>{!JSENCODE(policy.VRNA__Policy_Type__c)} Insurance</strong>
+              <strong>{!JSENCODE(roPolicy.VRNA__Policy_Type__c)} Insurance</strong>
             </p>
-            <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto'}">
+            <apex:outputPanel rendered="{!roPolicy.VRNA__Policy_Type__c == 'Personal Auto'}">
               <table class="risk-table">
                 <thead>
                   <tr>
@@ -593,12 +593,10 @@
                     <td>Covers medical expenses for the driver and passengers, regardless of fault.</td>
                     <td>Provides immediate financial support for injury-related costs.</td>
                   </tr>
-                  <!-- Add more rows as necessary -->
                 </tbody>
               </table>
             </apex:outputPanel>
-            <!-- Check if the Policy Type is 'Homeowners' -->
-            <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Homeowners'}">
+            <apex:outputPanel rendered="{!roPolicy.VRNA__Policy_Type__c == 'Homeowners'}">
               <table class="risk-table">
                 <thead>
                   <tr>
@@ -633,11 +631,10 @@
                     <td>Flood, Earthquake, or High-Value Item endorsements to extend protection.</td>
                     <td>Protects against risks not covered under standard policies.</td>
                   </tr>
-                  <!-- Add more rows as necessary -->
                 </tbody>
               </table>
             </apex:outputPanel>
-            <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Umbrella'}">
+            <apex:outputPanel rendered="{!roPolicy.VRNA__Policy_Type__c == 'Personal Umbrella'}">
               <table class="risk-table">
                 <thead>
                   <tr>
@@ -667,11 +664,10 @@
                     <td> Covers catastrophic claims, such as major accidents involving multiple injuries or fatalities. </td>
                     <td>Protects clients from financial ruin in extreme situations.</td>
                   </tr>
-                  <!-- Add more rows as necessary -->
                 </tbody>
               </table>
             </apex:outputPanel>
-            <apex:outputPanel rendered="{!policy.VRNA__Department__c == 'Commercial'}">
+            <apex:outputPanel rendered="{!roPolicy.VRNA__Department__c == 'Commercial'}">
               <table class="risk-table">
                 <thead>
                   <tr>
@@ -731,12 +727,11 @@
                     <td>Covers medical expenses and lost wages for employees injured on the job.</td>
                     <td>Required by law in most states and ensures employee protection.</td>
                   </tr>
-                  <!-- Add more rows as necessary -->
                 </tbody>
               </table>
             </apex:outputPanel>
           </div>
-        </apex:outputpanel>
+        </apex:repeat>
       </apex:outputpanel>
       
       <apex:outputPanel rendered="{!IF(CONTAINS($CurrentPage.parameters.selectedPageSections, 'appointedCarriers'), true, false)}">
@@ -870,6 +865,7 @@
         </div>
       </apex:outputPanel>
 
+      <apex:outputPanel rendered="{!IF(CONTAINS($CurrentPage.parameters.selectedPageSections, 'crossSell'), true, false)}">
       <apex:outputPanel rendered="{!(policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners') && policy.VRNA__Department__c == 'Personal'}">
         <div class="section">
           <h2>More Ways to Protect What Matters </h2>
@@ -965,6 +961,7 @@
             </div>
           </apex:outputPanel>
         </div>
+      </apex:outputPanel>
       </apex:outputPanel>
       <div class="section">
         <h2>Thank You For Choosing Us!</h2>

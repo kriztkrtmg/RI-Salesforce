@@ -1,0 +1,833 @@
+/**
+ * Quick Create Component Styles
+ */
+
+/* ============================================================================
+   CSS VARIABLES
+   ============================================================================ */
+
+:host {
+    --qc-primary-color: #232a40;
+    --qc-text-primary: #191919;
+    --qc-text-secondary: #5a5f70;
+    --qc-border-color: #d1d6e5;
+    --qc-bg-primary: #ffffff;
+    --qc-bg-secondary: #f5f6f8;
+    --qc-bg-hover: #e6e9f0;
+    --qc-error-color: #ea001e;
+    --qc-shadow: 0px 2px 8px rgba(35, 42, 64, 0.1);
+    --qc-shadow-hover: 0px 2px 8px rgba(35, 42, 64, 0.2);
+    --qc-transition: 0.15s ease;
+}
+
+/* ============================================================================
+   PAGE WRAPPER & FOOTER
+   ============================================================================ */
+
+.qc-page-wrapper {
+    position: relative;
+    padding-bottom: 140px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #f4f6f9;
+}
+
+.qc-page-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #ffffff;
+    border-top: 1px solid #e6e9f0;
+    height: 80px;
+    position: fixed;
+    bottom: 2.4rem;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.qc-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    padding: 0 2rem;
+}
+
+.qc-footer-btn {
+    padding: 0 1rem;
+    height: 40px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    font-family:
+        "Archivo",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+}
+
+.qc-recommendations-section {
+    margin-top: 16px;
+    padding: 16px;
+    padding-bottom: 24px;
+    border-top: 1px solid #e5e7eb;
+    background: #f5feff;
+    border-radius: 8px;
+}
+
+/* Suggested LOBs header: neutral (no green), matches section styling */
+.qc-recommendations-section .section-title {
+    background: transparent;
+    color: #111827;
+    margin: 0 0 16px 0;
+    padding: 0 0 8px 0;
+    border-radius: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+button.qc-footer-btn.qc-footer-btn-secondary {
+    background-color: #e6e9f0;
+    color: #232a40;
+    border: none;
+}
+
+button.qc-footer-btn.qc-footer-btn-secondary:hover {
+    background-color: #d8dce5;
+}
+
+button.qc-footer-btn.qc-footer-btn-primary {
+    background-color: #232a40;
+    color: #ffffff;
+    border: none;
+    min-width: 294px;
+}
+
+button.qc-footer-btn.qc-footer-btn-primary:hover:not(:disabled) {
+    background-color: #1a1f30;
+}
+
+button.qc-footer-btn.qc-footer-btn-primary:disabled {
+    background-color: #c9c9c9;
+    color: #ffffff;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* ============================================================================
+   CONTAINER & LAYOUT
+   ============================================================================ */
+
+.quick-create-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    font-family:
+        "Archivo",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Oxygen,
+        Ubuntu,
+        sans-serif;
+}
+
+/* ============================================================================
+   HEADER - New section for "Submission" title
+   ============================================================================ */
+
+.quick-create-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 19px 40px;
+    min-height: 64px;
+    box-sizing: border-box;
+    background: #ffffff;
+    box-shadow: 0px 2px 8px rgba(35, 42, 64, 0.1);
+    width: 100%;
+}
+
+.header-title {
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 22px;
+    color: #232a40;
+    margin: 0;
+}
+
+/* ============================================================================
+   MAIN CONTENT
+   ============================================================================ */
+
+.quick-create-content {
+    flex: 1;
+    padding: 24px;
+    background: #ffffff;
+    padding-bottom: 140px;
+    border-radius: 12px;
+    box-shadow: 0px 2px 8px rgba(35, 42, 64, 0.1);
+    max-width: 973px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ============================================================================
+   FORM SECTION
+   ============================================================================ */
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.section-title {
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 20px;
+    color: #000000;
+    margin: 0;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+}
+
+.field-label {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--qc-text-primary);
+}
+
+.required-indicator {
+    color: var(--qc-error-color);
+    margin-right: 2px;
+}
+
+/* ============================================================================
+   SUBMIT BANNERS (Error / Success)
+   ============================================================================ */
+
+.submit-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-family: "Archivo", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.submit-banner-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.submit-banner-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.submit-banner-text {
+    flex: 1;
+}
+
+/* ============================================================================
+   SEARCH INPUT
+   ============================================================================ */
+
+.search-input-container {
+    position: relative;
+    width: 100%;
+}
+
+.search-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 32px;
+    padding: 8px 40px 8px 16px;
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--qc-text-primary);
+    background: var(--qc-bg-primary);
+    border: 1px solid var(--qc-border-color);
+    border-radius: 4px;
+    outline: none;
+    transition:
+        border-color var(--qc-transition),
+        box-shadow var(--qc-transition);
+}
+
+.search-input::placeholder {
+    color: var(--qc-text-secondary);
+}
+
+.search-input:focus {
+    border-color: var(--qc-primary-color);
+    box-shadow: 0 0 0 1px var(--qc-primary-color);
+}
+
+.search-input:disabled {
+    background: var(--qc-bg-secondary);
+    cursor: not-allowed;
+}
+
+.search-icon {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.clear-button {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background-color var(--qc-transition);
+}
+
+.clear-button:hover {
+    background: var(--qc-bg-hover);
+}
+
+.clear-button:focus {
+    outline: 2px solid var(--qc-primary-color);
+    outline-offset: 0;
+}
+
+/* ============================================================================
+   SELECTED ACCOUNT CARD
+   ============================================================================ */
+
+.selected-account-card {
+    background: #f5f7fc;
+    border-radius: 8px;
+    padding: 16px 16px 16px 16px;
+    margin-top: 8px;
+}
+
+.selected-account-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.selected-account-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.selected-account-actions {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-shrink: 0;
+}
+
+.action-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid var(--qc-primary-color);
+    background: var(--qc-bg-primary);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--qc-transition);
+}
+
+.action-button:first-child {
+    border-radius: 11px 0 0 11px;
+}
+
+.action-button:nth-child(2) {
+    border-radius: 0 11px 11px 0;
+    margin-left: -1.5px;
+}
+
+.action-button:only-child {
+    border-radius: 11px;
+}
+
+.action-button:hover {
+    background: var(--qc-bg-hover);
+}
+
+.action-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+.selected-account-clear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-left: 12px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background-color var(--qc-transition);
+}
+
+.selected-account-clear:hover {
+    background: var(--qc-bg-hover);
+}
+
+/* ============================================================================
+   DROPDOWN
+   ============================================================================ */
+
+.dropdown-wrapper {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--qc-bg-primary);
+    border-radius: 8px;
+    box-shadow: var(--qc-shadow-hover);
+    z-index: 9001;
+    display: flex;
+    flex-direction: column;
+    animation: dropdownSlideIn var(--qc-transition) ease-out forwards;
+}
+
+.dropdown-container {
+    max-height: 278px; /* 5 items visible */
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px;
+    overscroll-behavior: contain;
+}
+
+.dropdown-footer {
+    flex-shrink: 0;
+    padding: 0 4px 4px;
+    background: var(--qc-bg-primary);
+    border-radius: 0 0 8px 8px;
+    overflow: hidden;
+}
+
+.min-char-message {
+    padding: 16px;
+    text-align: center;
+    color: var(--qc-text-secondary);
+    font-size: 14px;
+}
+
+@keyframes dropdownSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.dropdown-container::-webkit-scrollbar-track {
+    background: var(--qc-bg-secondary);
+    border-radius: 4px;
+}
+
+.dropdown-container::-webkit-scrollbar-thumb {
+    background: #b8bcc8;
+    border-radius: 4px;
+}
+
+.dropdown-container::-webkit-scrollbar-thumb:hover {
+    background: #9a9fad;
+}
+
+/* ============================================================================
+   DROPDOWN ITEMS
+   ============================================================================ */
+
+.dropdown-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 12px;
+    gap: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+}
+
+.dropdown-item:hover,
+.dropdown-item.is-focused {
+    background: var(--qc-bg-secondary);
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: #d1d6e5;
+    margin: 0 12px;
+}
+
+/* ============================================================================
+   ACCOUNT ITEM
+   ============================================================================ */
+
+.account-item {
+    min-height: 54px;
+}
+
+.account-item + .account-item {
+    border-top: 1px solid #e6e9f0;
+}
+
+.account-icon {
+    flex-shrink: 0;
+}
+
+.icon-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+
+.personal-icon,
+.commercial-icon {
+    background: var(--qc-primary-color);
+}
+
+.account-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.account-name {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--qc-primary-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.account-subtitle {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--qc-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.subtitle-separator {
+    color: var(--qc-text-secondary);
+}
+
+/* ============================================================================
+   ADD NEW ACCOUNT ITEM
+   ============================================================================ */
+
+.add-new-item {
+    min-width: 0;
+    min-height: 56px;
+    padding: 8px 12px;
+}
+
+.add-new-icon {
+    flex-shrink: 0;
+}
+
+.add-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--qc-bg-hover);
+    border: 1px solid #bee6fa;
+}
+
+.add-new-text {
+    font-weight: 600;
+    font-size: 14px;
+    min-width: 0;
+    line-height: 24px;
+    color: var(--qc-primary-color);
+}
+
+/* ============================================================================
+   LOADING STATES
+   ============================================================================ */
+
+.loading-container,
+.loading-more-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    min-height: 46px;
+    width: 100%;
+}
+
+.loading-more-container {
+    padding: 10px 12px;
+    min-height: 40px;
+    background: var(--qc-bg-primary);
+    position: sticky;
+    bottom: 0;
+}
+
+/* ============================================================================
+   NO RESULTS
+   ============================================================================ */
+
+.no-results {
+    padding: 16px 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--qc-text-secondary);
+    text-align: center;
+}
+
+/* ============================================================================
+   OPPORTUNITY INFORMATION SECTION
+   ============================================================================ */
+
+.opp-section {
+    margin-top: 4px;
+    padding-top: 24px;
+    border-top: 1px solid #e6e9f0;
+}
+
+.opp-loading {
+    display: flex;
+    justify-content: center;
+    padding: 16px 0;
+}
+
+.opp-policy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.opp-policy-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid #e6e9f0;
+    border-radius: 8px;
+}
+
+.opp-policy-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.opp-policy-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.opp-policy-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.opp-policy-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #232a40;
+    line-height: 1.25rem;
+}
+
+.opp-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    border-radius: 1rem;
+    line-height: 1rem;
+    height: 1.25rem;
+    white-space: nowrap;
+}
+
+.opp-badge--anchor {
+    background-color: #eb9b37;
+    color: #ffffff;
+}
+
+.opp-badge--status {
+    background-color: #fcf2cf;
+    color: #914123;
+}
+
+.opp-badge--from-recommended {
+    background-color: #e3f2fd;
+    color: #4a5568;
+}
+
+/* Status colors are applied via inline styles from the pipeline status color map */
+
+.opp-add-lob-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    margin-top: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #232a40;
+    background-color: #ffffff;
+    border: 1.5px solid #232a40;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    font-family: inherit;
+}
+
+.opp-add-lob-btn:hover {
+    background-color: #f5f7fc;
+}
+
+.opp-policy-meta {
+    font-size: 0.75rem;
+    color: #5a5f70;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1rem;
+}
+
+/* ============================================================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================================================ */
+
+@media (max-width: 480px) {
+    .quick-create-container {
+        border-radius: 0;
+    }
+
+    .quick-create-content {
+        padding: 12px 16px 20px;
+    }
+}
+
+/* ============================================================================
+   ACCESSIBILITY
+   ============================================================================ */
+
+@media (prefers-contrast: high) {
+    .search-input:focus {
+        border-width: 2px;
+    }
+
+    .dropdown-item.is-focused {
+        outline: 2px solid currentColor;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dropdown-container {
+        animation: none;
+    }
+
+    .search-input,
+    .dropdown-item,
+    .clear-button {
+        transition: none;
+    }
+}
+
+/* ============================================================================
+   Policy Information modal – full-screen save spinner
+   ============================================================================ */
+
+.policy-save-loading-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background: rgba(255, 255, 255, 0.9);
+    z-index: 9999;
+}
+
+.policy-save-loading-text {
+    font-size: 0.9375rem;
+    color: var(--qc-text-secondary, #5a5f70);
+    font-weight: 400;
+    margin: 0;
+}

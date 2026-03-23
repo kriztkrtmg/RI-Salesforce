@@ -1,0 +1,294 @@
+<!--
+  @description Policy Information modal (New Policy / Won Policy tabs) per Figma design
+  @author      Cursor
+-->
+<template>
+    <div class="policy-info-modal">
+        <header class="policy-info-header">
+            <h2 class="policy-info-title">Policy Information</h2>
+        </header>
+
+        <div class="policy-info-tabs">
+            <button
+                type="button"
+                class={newPolicyTabClass}
+                onclick={handleTabNewPolicy}
+            >
+                New Policy
+            </button>
+            <button
+                type="button"
+                class={wonPolicyTabClass}
+                onclick={handleTabWonPolicy}
+            >
+                Won Policy
+            </button>
+        </div>
+
+        <div class="policy-info-body">
+            <!-- New Policy tab -->
+            <template lwc:if={isNewPolicyTab}>
+                <div class="policy-info-form policy-info-form--two-col">
+                    <!-- Row 1: Policy / Coverage Type | Effective Date -->
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">
+                            <span class="policy-info-required">*</span>
+                            Policy / Coverage Type
+                        </label>
+                        <lightning-combobox
+                            name="policyCoverageType"
+                            value={newPolicy.policyCoverageType}
+                            options={policyTypeOptions}
+                            onchange={handleNewPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">Effective Date</label>
+                        <lightning-input
+                            type="date"
+                            name="effectiveDate"
+                            value={newPolicy.effectiveDate}
+                            onchange={handleNewPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-input>
+                    </div>
+                    <!-- Row 2: Primary Producer | Account Manager -->
+                    <div class="policy-info-field slds-form-element">
+                        <label class="policy-info-label">Primary Producer</label>
+                        <lightning-record-picker
+                            name="primaryProducerId"
+                            label="Primary Producer"
+                            variant="label-hidden"
+                            object-api-name="User"
+                            value={newPolicy.primaryProducerId}
+                            onchange={handlePrimaryProducerChange}
+                            filter={primaryProducerFilter}
+                            class="policy-info-input"
+                            data-id="primaryProducerPicker"
+                        ></lightning-record-picker>
+                    </div>
+                    <div class="policy-info-field slds-form-element">
+                        <label class="policy-info-label">
+                            <span class="policy-info-required">*</span>
+                            Account Manager
+                        </label>
+                        <lightning-record-picker
+                            name="accountManagerId"
+                            label="Account Manager"
+                            variant="label-hidden"
+                            object-api-name="User"
+                            value={newPolicy.accountManagerId}
+                            onchange={handleAccountManagerChange}
+                            filter={accountManagerFilter}
+                            class="policy-info-input"
+                            data-id="accountManagerPicker"
+                        ></lightning-record-picker>
+                    </div>
+                    <!-- Row 3: House | Target Premium -->
+                    <div class="policy-info-field policy-info-field--toggle">
+                        <label class="policy-info-label">House</label>
+                        <div class="policy-info-toggle-row">
+                            <lightning-input
+                                type="toggle"
+                                name="house"
+                                label="House"
+                                variant="label-hidden"
+                                checked={newPolicy.house}
+                                onchange={handleNewPolicyFieldChange}
+                                message-toggle-active=""
+                                message-toggle-inactive=""
+                            ></lightning-input>
+                        </div>
+                    </div>
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">
+                            <span class="policy-info-required">*</span>
+                            Target Premium
+                        </label>
+                        <lightning-input
+                            name="targetPremium"
+                            value={newPolicy.targetPremium}
+                            type="number"
+                            formatter="currency"
+                            step="0.01"
+                            min="0.1"
+                            onchange={handleNewPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-input>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Won Policy tab -->
+            <template lwc:if={isWonPolicyTab}>
+                <div class="policy-info-form policy-info-form--two-col">
+                    <!-- Row 1: Policy / Coverage Type | Effective Date -->
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">
+                            <span class="policy-info-required">*</span>
+                            Policy / Coverage Type
+                        </label>
+                        <lightning-combobox
+                            name="policyCoverageType"
+                            value={wonPolicy.policyCoverageType}
+                            placeholder="Select..."
+                            options={policyTypeOptions}
+                            onchange={handleWonPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">Effective Date</label>
+                        <lightning-input
+                            type="date"
+                            name="effectiveDate"
+                            value={wonPolicy.effectiveDate}
+                            onchange={handleWonPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-input>
+                    </div>
+                    <!-- Row 2: Policy Bound Date | Expiration Date -->
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">Policy Bound Date</label>
+                        <lightning-input
+                            type="date"
+                            name="policyBoundDate"
+                            value={wonPolicy.policyBoundDate}
+                            onchange={handleWonPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-input>
+                    </div>
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">Expiration Date</label>
+                        <lightning-input
+                            type="date"
+                            name="expirationDate"
+                            value={wonPolicy.expirationDate}
+                            onchange={handleWonPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-input>
+                    </div>
+                    <!-- Row 3: Primary Producer | Account Manager -->
+                    <div class="policy-info-field slds-form-element">
+                        <label class="policy-info-label">Primary Producer</label>
+                        <lightning-record-picker
+                            label="Primary Producer"
+                            variant="label-hidden"
+                            object-api-name="User"
+                            value={wonPolicy.primaryProducerId}
+                            placeholder="Search Primary Producers..."
+                            onchange={handleWonPrimaryProducerChange}
+                            filter={primaryProducerFilter}
+                            class="policy-info-input"
+                            data-id="wonPrimaryProducerPicker"
+                        ></lightning-record-picker>
+                    </div>
+                    <div class="policy-info-field slds-form-element">
+                        <label class="policy-info-label">
+                            <span class="policy-info-required">*</span>
+                            Account Manager
+                        </label>
+                        <lightning-record-picker
+                            label="Account Manager"
+                            variant="label-hidden"
+                            object-api-name="User"
+                            value={wonPolicy.accountManagerId}
+                            placeholder="Search Account Managers..."
+                            onchange={handleWonAccountManagerChange}
+                            filter={accountManagerFilter}
+                            class="policy-info-input"
+                            data-id="wonAccountManagerPicker"
+                        ></lightning-record-picker>
+                    </div>
+                    <!-- Row 4: House | Carrier -->
+                    <div class="policy-info-field policy-info-field--toggle">
+                        <label class="policy-info-label">House</label>
+                        <div class="policy-info-toggle-row">
+                            <lightning-input
+                                type="toggle"
+                                name="wonHouse"
+                                label="House"
+                                variant="label-hidden"
+                                checked={wonPolicy.house}
+                                onchange={handleWonPolicyToggleChange}
+                                message-toggle-active=""
+                                message-toggle-inactive=""
+                            ></lightning-input>
+                        </div>
+                    </div>
+                    <div class="policy-info-field slds-form-element">
+                        <label class="policy-info-label">Carrier</label>
+                        <lightning-record-picker
+                            label="Carrier"
+                            variant="label-hidden"
+                            object-api-name="Account"
+                            value={wonPolicy.carrierId}
+                            placeholder="Type and search carrier here..."
+                            onchange={handleCarrierChange}
+                            filter={carrierFilter}
+                            display-info={carrierDisplayInfo}
+                            matching-info={carrierMatchingInfo}
+                            class="policy-info-input"
+                            data-id="carrierPicker"
+                        ></lightning-record-picker>
+                    </div>
+                    <!-- Row 5: Premium Amount | Policy Number -->
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">Premium Amount</label>
+                        <lightning-input
+                            type="number"
+                            formatter="currency"
+                            step="0.01"
+                            min="0.1"
+                            name="premiumAmount"
+                            value={wonPolicy.premiumAmount}
+                            onchange={handleWonPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-input>
+                    </div>
+                    <div class="policy-info-field">
+                        <label class="policy-info-label">Policy Number</label>
+                        <lightning-input
+                            type="text"
+                            name="policyNumber"
+                            value={wonPolicy.policyNumber}
+                            placeholder="Placeholder text..."
+                            onchange={handleWonPolicyFieldChange}
+                            variant="label-hidden"
+                            class="policy-info-input"
+                        ></lightning-input>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <footer class="policy-info-footer">
+            <template lwc:if={errorMessage}>
+                <p class="policy-info-error">{errorMessage}</p>
+            </template>
+            <div class="policy-info-footer-actions">
+                <button type="button" class="policy-info-btn policy-info-btn--neutral" onclick={handleCancel}>
+                    Cancel
+                </button>
+                <button
+                    type="button"
+                    class="policy-info-btn policy-info-btn--brand"
+                    onclick={handleSaveInformation}
+                    disabled={isSaveDisabled}
+                >
+                    <template lwc:if={isLoading}>Saving...</template>
+                    <template lwc:else>Save Information</template>
+                </button>
+            </div>
+        </footer>
+    </div>
+</template>

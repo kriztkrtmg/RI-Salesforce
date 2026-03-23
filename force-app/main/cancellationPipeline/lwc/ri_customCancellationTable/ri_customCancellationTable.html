@@ -49,7 +49,7 @@
                             <div class="resize-handle" data-column="policyNumber" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
                         <div class={noticeReceivedDateHeaderClass} style={noticeReceivedDateColumnStyle} data-column="noticeReceivedDate" onclick={handleSort}>
-                            <span class="header-label">Notice Received</span>
+                            <span class="header-label">Notice Received / Reason</span>
                             <template lwc:if={showNoticeReceivedDateSortIcon}>
                                 <span class="sort-icon-container" data-direction={noticeReceivedDateSortDirection}>
                                     <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -195,7 +195,7 @@
                             <div class="data-cell notice-received-cell" style={noticeReceivedDateColumnStyle}>
                                 <div class="notice-received-info">
                                     <span class="notice-received-date">{policy.displayNoticeReceivedDate}</span>
-                                    <span class="notice-received-reason">{policy.displayCancellationReason}</span>
+                                    <span class="notice-received-reason" title={policy.displayCancellationReason}>{policy.displayCancellationReason}</span>
                                 </div>
                             </div>
 

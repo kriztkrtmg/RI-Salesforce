@@ -58,7 +58,10 @@ public without sharing class RI_PolicyPipelineExtractor {
         try {
             RI_PolicyPipelineBulkActionService.markAsLost(requestDto);
         } catch (Exception e) {
-            throw new AuraHandledException('Error marking policies as lost: ' + e.getMessage());
+            String errorMsg = 'Error marking policies as lost: ' + e.getTypeName() + ': ' + e.getMessage();
+            AuraHandledException ahe = new AuraHandledException(errorMsg);
+            ahe.setMessage(errorMsg);
+            throw ahe;
         }
     }
 
@@ -72,8 +75,13 @@ public without sharing class RI_PolicyPipelineExtractor {
     public static void updateXDate(String policyId, String nextXDate, Boolean winback) {
         try {
             RI_PolicyPipelineBulkActionService.updateXDate(policyId, nextXDate, winback);
+        } catch (AuraHandledException e) {
+            throw e;
         } catch (Exception e) {
-            throw new AuraHandledException('Error updating X-Date: ' + e.getMessage());
+            String errorMsg = 'Error updating X-Date: ' + e.getMessage();
+            AuraHandledException ahe = new AuraHandledException(errorMsg);
+            ahe.setMessage(errorMsg);
+            throw ahe;
         }
     }
 

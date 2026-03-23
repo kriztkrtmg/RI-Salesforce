@@ -117,33 +117,49 @@ public with sharing class RI_PolicyHelper {
      * @return VRNA__Policy__c The cloned policy configured as a winback prospect
      */
     public static VRNA__Policy__c getPolicyClonedForWinback(VRNA__Policy__c originalPolicy, String nextXDate) {
-        VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
+        VRNA__Policy__c winbackPolicy = new VRNA__Policy__c();
 
+        // Set Prospective record type
         String sourceRtDevName = originalPolicy.RecordType.DeveloperName;
         Id prospectiveRtId = SOURCE_TO_PROSPECTIVE_RT_MAP.get(sourceRtDevName);
         if (prospectiveRtId != null) {
-            clonedPolicy.RecordTypeId = prospectiveRtId;
+            winbackPolicy.RecordTypeId = prospectiveRtId;
         }
 
-        clonedPolicy.Policy_Identifier_Tag__c = 'Winback';
-        clonedPolicy.NB_Policy_Follow_Up_Reason__c = 'Win-Back Follow-Up';
-        clonedPolicy.VRNA__Status__c = 'Pre-Qualification';
-        clonedPolicy.OwnerId = originalPolicy.OwnerId;
+        // Winback-specific fields
+        winbackPolicy.Policy_Identifier_Tag__c = 'Winback';
+        winbackPolicy.NB_Policy_Follow_Up_Reason__c = 'Win-Back Follow-Up';
+        winbackPolicy.VRNA__Status__c = 'Pre-Qualification';
 
         if (String.isNotBlank(nextXDate)) {
-            clonedPolicy.VRNA__Next_X_Date__c = Date.valueOf(nextXDate);
-            clonedPolicy.NB_Policy_Follow_Up_Date__c = Date.valueOf(nextXDate);
+            winbackPolicy.VRNA__Next_X_Date__c = Date.valueOf(nextXDate);
+            winbackPolicy.NB_Policy_Follow_Up_Date__c = Date.valueOf(nextXDate);
         }
 
-        clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
-        clonedPolicy.VRNA__Expiration_Date__c = null;
+        // Copy only required fields from original policy
+        winbackPolicy.VRNA__Policy_Type__c = originalPolicy.VRNA__Policy_Type__c;
+        winbackPolicy.VRNA__Account__c = originalPolicy.VRNA__Account__c;
+        winbackPolicy.VRNA__First_Named_Insured__c = originalPolicy.VRNA__First_Named_Insured__c;
+        winbackPolicy.VRNA__Agency__c = originalPolicy.VRNA__Agency__c;
+        winbackPolicy.VRNA__Branch__c = originalPolicy.VRNA__Branch__c;
+        winbackPolicy.VRNA__Department__c = originalPolicy.VRNA__Department__c;
+        if (originalPolicy.VRNA__House__c == true) {
+            winbackPolicy.VRNA__House__c = true;
+        } else {
+            winbackPolicy.VRNA__House__c = false;
+            winbackPolicy.VRNA__Primary_Producer__c = originalPolicy.VRNA__Primary_Producer__c;
+            winbackPolicy.VRNA__Account_Manager__c = originalPolicy.VRNA__Account_Manager__c;
+        }
+        winbackPolicy.Customer_Service_Representative__c = originalPolicy.Customer_Service_Representative__c;
+        winbackPolicy.VRNA__Policy_Issuing_State_picklist__c = originalPolicy.VRNA__Policy_Issuing_State_picklist__c;
+        winbackPolicy.Risk_Address__Street__s = originalPolicy.Risk_Address__Street__s;
+        winbackPolicy.Risk_Address__City__s = originalPolicy.Risk_Address__City__s;
+        winbackPolicy.Risk_Address__StateCode__s = originalPolicy.Risk_Address__StateCode__s;
+        winbackPolicy.Risk_Address__PostalCode__s = originalPolicy.Risk_Address__PostalCode__s;
+        winbackPolicy.Risk_Address__CountryCode__s = originalPolicy.Risk_Address__CountryCode__s;
+        winbackPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
 
-        // Null out fields that shouldn't carry over
-        clonedPolicy.VRNA__Prior_Expired_Policy__c = null;
-        clonedPolicy.VRNA__Superseded_By__c = null;
-        clonedPolicy.Lookup_Source__c = null;
-
-        return clonedPolicy;
+        return winbackPolicy;
     }
 
     /**

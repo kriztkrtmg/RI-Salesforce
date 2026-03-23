@@ -6306,12 +6306,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_FollowUpActionWrapper</componentName>
-                <identifier>c_ri_FollowUpActionWrapper</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentName>ri_UpdatePaymentConfirmation</componentName>
                 <identifier>c_ri_UpdatePaymentConfirmation</identifier>
             </componentInstance>

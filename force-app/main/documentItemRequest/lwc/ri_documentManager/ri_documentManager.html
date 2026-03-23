@@ -875,24 +875,32 @@
         </template>
     </div>
 
-    <!-- Navigation Footer - Only show when showNavigationFooter is true -->
+    <!-- Navigation Footer – same layout as Policy Billing: Save and Exit (left), Back + primary (right) -->
     <template if:true={showNavigationFooter}>
         <div class={bottomNavigationClass}>
-            <div class="navigation-buttons">
-                <template if:true={showBackButton}>
-                    <button onclick={handleBackClick} class="back-button">
-                        <span class="back-icon">◄</span>
-                        Back
-                    </button>
-                </template>
-                <template if:false={isSubmitting}>
-                    <button onclick={handleCompleteSubmission} class="next-button">
-                        Complete Submission
-                    </button>
-                </template>
-                <template if:true={isSubmitting}>
-                    <button class="next-button" disabled>Processing...</button>
-                </template>
+            <div class="nav-content-wrapper">
+                <div class="nav-left">
+                    <template if:true={showSaveAndExitButton}>
+                        <button type="button" onclick={handleSaveAndExit} class="save-exit-button">
+                            Save and Exit
+                        </button>
+                    </template>
+                </div>
+                <div class="nav-right">
+                    <template if:true={showBackButton}>
+                        <button type="button" onclick={handleBackClick} class="back-button">
+                            Back
+                        </button>
+                    </template>
+                    <template if:false={isSubmitting}>
+                        <button type="button" onclick={handleCompleteSubmission} class="next-button">
+                            {continueButtonLabel}
+                        </button>
+                    </template>
+                    <template if:true={isSubmitting}>
+                        <button type="button" class="next-button" disabled>Processing...</button>
+                    </template>
+                </div>
             </div>
         </div>
     </template>
