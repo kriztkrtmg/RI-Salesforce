@@ -113,6 +113,16 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
     }
 
     /**
+     * Payment confirmation: only Remarket or Written record types (not NB/cancellation-only cases).
+     */
+    get showPaymentConfirmationSection() {
+        if (this.isCancelledNoRemarket) {
+            return false;
+        }
+        return this.isRemarketPolicy || this.isWrittenPolicy;
+    }
+
+    /**
      * Show Intake Form panel when policy status is Pre-Qualification or Quoting (matches CAO page visibility rules).
      */
     get showIntakeFormPanel() {
@@ -171,6 +181,10 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
 
     handleTogglePaymentConfirmation() {
         this.paymentConfirmationCollapsed = !this.paymentConfirmationCollapsed;
+    }
+
+    handleFollowUpUpdated() {
+        this.dispatchEvent(new CustomEvent('followupupdated', { bubbles: true, composed: true }));
     }
 
     handleClose() {
