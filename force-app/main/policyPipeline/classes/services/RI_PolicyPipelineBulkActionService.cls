@@ -112,7 +112,19 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                 createWinbackPolicies(winbackPolicyNextXDates);
             }
         } catch (Exception e) {
-            throw new AuraHandledException('Error marking policies as lost: ' + e.getMessage());
+            String errorMsg = e.getTypeName() + ': ' + e.getMessage();
+            if (e instanceof DmlException) {
+                for (Integer i = 0; i < ((DmlException) e).getNumDml(); i++) {
+                    errorMsg +=
+                        ' | Field: ' +
+                        ((DmlException) e).getDmlFieldNames(i) +
+                        ' - ' +
+                        ((DmlException) e).getDmlMessage(i);
+                }
+            }
+            AuraHandledException ahe = new AuraHandledException(errorMsg);
+            ahe.setMessage(errorMsg);
+            throw ahe;
         }
     }
 

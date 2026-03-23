@@ -406,21 +406,30 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     async refreshData() {
         // Refresh policy record and related data to ensure fresh data on page load/refresh
         const refreshPromises = [];
-        
+
         if (this.wiredPolicyResult) {
             refreshPromises.push(refreshApex(this.wiredPolicyResult).catch(error => {
                 console.error('Error refreshing policy data:', error);
             }));
         }
-        
+
         if (this.wiredPoliciesResult) {
             refreshPromises.push(refreshApex(this.wiredPoliciesResult).catch(error => {
                 console.error('Error refreshing account policies data:', error);
             }));
         }
-        
+
         // Wait for all refreshes to complete
         await Promise.all(refreshPromises);
+    }
+
+    /**
+     * Call after any action that modifies the policy.
+     * Refreshes local wire data and notifies parent components (e.g. pipeline drawer/table).
+     */
+    async notifyPolicyChanged() {
+        await this.refreshData();
+        this.dispatchEvent(new CustomEvent('policyupdated', { bubbles: true, composed: true }));
     }
 
     async refreshAccountPolicies() {
@@ -1636,7 +1645,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             this.dispatchEvent(
                 new ShowToastEvent({ title: 'Success', message: 'Next X-Date updated successfully', variant: 'success' })
             );
-            refreshApex(this.wiredPolicyResult);
+            await this.notifyPolicyChanged();
         } catch (error) {
             this.dispatchEvent(
                 new ShowToastEvent({
@@ -1676,10 +1685,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isRequestDocumentModalOpen = false;
     }
 
-    handleRequestDocumentCreated() {
-        if (this.wiredPolicyResult) {
-            refreshApex(this.wiredPolicyResult);
-        }
+    async handleRequestDocumentCreated() {
+        await this.notifyPolicyChanged();
         this.isRequestDocumentModalOpen = false;
     }
 
@@ -2150,9 +2157,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
                 message: 'Policy marked as lost successfully',
                 variant: 'success'
             }));
-            if (this.wiredPolicyResult) {
-                await refreshApex(this.wiredPolicyResult);
-            }
+            await this.notifyPolicyChanged();
         } catch (error) {
             this.dispatchEvent(new ShowToastEvent({
                 title: 'Error',
@@ -2300,6 +2305,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             //     return this.showCreateComplianceTask;
             case 'handleSendDecPageAndInvoiceToMortgagee':
                 return this.showSendDecPageAndInvoiceToMortgagee;
+            case 'handleLost':
+                return !(this.hasWinBackProspect && (this.isWritten || this.status === STATUS.CANCELLED));
             case 'handleSetXDate':
                 return this.isProspective || !this.hasWinBackProspect;
             default:

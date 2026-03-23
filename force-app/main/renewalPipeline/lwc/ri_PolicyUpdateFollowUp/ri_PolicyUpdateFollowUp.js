@@ -121,10 +121,10 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
                 this.policiesData[policyIndex].isValid = false;
                 this.policiesData[policyIndex].validationMessage = `Value must be ${this.formatDate(this.todaysDate)} or later.`;
             }
-            //  else {
-            //     this.policiesData[policyIndex].isValid = validation.isValid;
-            //     this.policiesData[policyIndex].validationMessage = validation.message;
-            // }
+             else {
+                this.policiesData[policyIndex].isValid = true;
+                // this.policiesData[policyIndex].validationMessage = validation.message;
+            }
 
             // Update global error message
             if (!this.policiesData[policyIndex].isValid) {
