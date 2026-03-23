@@ -3,6 +3,7 @@
 @SuppressWarnings(
     'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields,PMD.OneDeclarationPerLine, PMD.ApexDoc'
 )
+/** @description RI_IncomingInboundLeadRequest class */
 public without sharing class RI_IncomingInboundLeadRequest {
     private static final String INSURANCE_TYPE_PERSONAL = 'PERSONAL';
     private static final String INSURANCE_TYPE_COMMERCIAL = 'COMMERCIAL';
@@ -43,8 +44,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
         'TRAILER' => 'Trailer'
     };
 
+    /** @description Contact */
     public RI_ContactInfo contact;
+    /** @description Opportunities */
     public List<RI_OpportunityDetail> opportunities = new List<RI_OpportunityDetail>();
+    /** @description TODO */
     public String agentEmail,
         businessName,
         insuranceType,
@@ -54,18 +58,26 @@ public without sharing class RI_IncomingInboundLeadRequest {
         flowType,
         email,
         phoneNumber;
+    /** @description Outreach request id */
     public String outreachRequestId;
 
     //Commercial specific attributes
+    /** @description Legal entity type */
     public String contactVia, contactTime, doingBusinessAs, legalEntityType;
+    /** @description Naics code */
     public NaicsCodeInfo naicsCode;
+    /** @description Lines to quote */
     public List<String> linesToQuote = new List<String>();
+    /** @description Number of part time employees */
     public Integer numberOfFullTimeEmployees, numberOfPartTimeEmployees;
+    /** @description TODO */
     public String description, //Business description
         startedYear,
         website;
+    /** @description Yearly payroll */
     public Decimal yearlyRevenue, yearlyPayroll;
 
+    /** @description Interested products */
     public List<String> interestedProducts = new List<String>();
 
     private Boolean populateAssignedToForLeadBank = false;
@@ -80,6 +92,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         public String code, description, title;
     }
 
+    /** @description create Account */
     public Account createAccount() {
         Account account = new Account(RecordTypeId = ACCOUNT_INSURANCE_TYPE_TO_RTID.get(insuranceType));
 
@@ -122,6 +135,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         return insertedAccount;
     }
 
+    /** @description update Lead */
     public Account updateLead() {
         Account account;
 
@@ -1073,6 +1087,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         }
     }
 
+    /** @description patch Account */
     public Account patchAccount() {
         Account account;
         if (String.isNotBlank(leadId) && !interestedProducts.isEmpty()) {
@@ -1086,6 +1101,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         return account;
     }
 
+    /** @description InboundLeadRequestException class */
     public class InboundLeadRequestException extends Exception {
     }
 }

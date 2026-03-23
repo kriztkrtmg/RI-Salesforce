@@ -123,6 +123,13 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
                 );
                 return (List<sObject>) eligiblePolicies;
             }
+            when 'VRNA__Change_Request_Endorsement__c' {
+                // Policy Change automation: records are already resolved to policies
+                List<VRNA__Policy__c> eligiblePolicies = RI_CommAutomationEligibilityHelper.filterPoliciesByProducerEligibility(
+                    (List<VRNA__Policy__c>) records
+                );
+                return (List<sObject>) eligiblePolicies;
+            }
             when 'Account' {
                 List<Account> eligibleAccounts = RI_CommAutomationEligibilityHelper.filterAccountsByProducerEligibility(
                     (List<Account>) records
@@ -167,6 +174,27 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
             targetRecordsMap
         );
 
+        // When no emails/tasks/SMS were sent, write per-record or single run-summary log so run history shows the execution
+        Boolean noCommunications =
+            result.emailMessages.isEmpty() &&
+            result.tasksToInsert.isEmpty() &&
+            result.smsDetailWrappers.isEmpty();
+        if (noCommunications && (result.recordsProcessed > 0 || result.recordsFailed > 0)) {
+            List<RI_CommAutomationProcessingHelper.RecordSkipInfo> reasonsToLog = result.recordSkipReasons != null &&
+                !result.recordSkipReasons.isEmpty()
+                ? result.recordSkipReasons
+                : buildFallbackSkipReasons(targetRecordsMap);
+            if (!reasonsToLog.isEmpty()) {
+                RI_CommAutomationLoggingHelper.logRunSummaryPerRecord(automation, reasonsToLog, targetRecordsMap);
+            } else {
+                RI_CommAutomationLoggingHelper.logRunSummaryWhenNoCommunications(
+                    automation,
+                    result.recordsProcessed,
+                    result.recordsFailed
+                );
+            }
+        }
+
         Logger.info(
             'Execute method completed - Processed: ' + result.recordsProcessed + ', Failed: ' + result.recordsFailed
         );
@@ -198,8 +226,28 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
             result.recordsFailed,
             result.emailMessages,
             result.tasks,
-            result.smsDetailWrappers
+            result.smsDetailWrappers,
+            result.recordSkipReasons != null
+                ? result.recordSkipReasons
+                : new List<RI_CommAutomationProcessingHelper.RecordSkipInfo>()
         );
+    }
+
+    /**
+     * @description Fallback when recordSkipReasons was not populated: build one skip reason per processed record
+     *              so run history still shows per-record entries (e.g. "No communication sent").
+     */
+    private static List<RI_CommAutomationProcessingHelper.RecordSkipInfo> buildFallbackSkipReasons(
+        Map<String, sObject> targetRecordsMap
+    ) {
+        List<RI_CommAutomationProcessingHelper.RecordSkipInfo> reasons = new List<RI_CommAutomationProcessingHelper.RecordSkipInfo>();
+        if (targetRecordsMap == null || targetRecordsMap.isEmpty()) {
+            return reasons;
+        }
+        for (String recordId : targetRecordsMap.keySet()) {
+            reasons.add(new RI_CommAutomationProcessingHelper.RecordSkipInfo(recordId, 'No communication sent'));
+        }
+        return reasons;
     }
 
     /**
@@ -360,6 +408,8 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         public List<Messaging.SingleEmailMessage> emailMessages;
         public List<Task> tasksToInsert;
         public List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers;
+        /** @description TODO */
+        public List<RI_CommAutomationProcessingHelper.RecordSkipInfo> recordSkipReasons;
 
         /**
          * @description Constructor for SchedulerProcessingResult with basic stats
@@ -372,6 +422,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
             this.emailMessages = new List<Messaging.SingleEmailMessage>();
             this.tasksToInsert = new List<Task>();
             this.smsDetailWrappers = new List<RI_CommAutomationSMSHelper.SMSDetailWrapper>();
+            this.recordSkipReasons = new List<RI_CommAutomationProcessingHelper.RecordSkipInfo>();
         }
 
         /**
@@ -381,6 +432,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
          * @param emailMessages List of email messages to send
          * @param tasksToInsert List of tasks to insert
          * @param smsDetailWrappers List of SMS detail wrappers to send
+         * @param recordSkipReasons Per-record reasons when no communication was sent (for RI_Log__c)
          */
         @SuppressWarnings('PMD.ExcessiveParameterList')
         public SchedulerProcessingResult(
@@ -388,13 +440,17 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
             Integer recordsFailed,
             List<Messaging.SingleEmailMessage> emailMessages,
             List<Task> tasksToInsert,
-            List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers
+            List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers,
+            List<RI_CommAutomationProcessingHelper.RecordSkipInfo> recordSkipReasons
         ) {
             this.recordsProcessed = recordsProcessed;
             this.recordsFailed = recordsFailed;
             this.emailMessages = emailMessages;
             this.tasksToInsert = tasksToInsert;
             this.smsDetailWrappers = smsDetailWrappers;
+            this.recordSkipReasons = recordSkipReasons != null
+                ? recordSkipReasons
+                : new List<RI_CommAutomationProcessingHelper.RecordSkipInfo>();
         }
     }
 }

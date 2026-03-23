@@ -1,5 +1,7 @@
+/** @description RI_LeadRestApi class */
 @RestResource(UrlMapping='/v1/lead')
 global with sharing class RI_LeadRestApi {
+    /** @description create Account */
     @HttpPost
     global static void createAccount() {
         Logger.info('Create account requested: ' + RestContext.request.requestBody.toString());
@@ -32,6 +34,7 @@ global with sharing class RI_LeadRestApi {
         Logger.saveLog();
     }
 
+    /** @description update Lead */
     @HttpPut
     global static void updateLead() {
         Logger.info('Update lead requested: ' + RestContext.request.requestBody.toString());
@@ -64,6 +67,7 @@ global with sharing class RI_LeadRestApi {
         Logger.saveLog();
     }
 
+    /** @description patch Account */
     @HttpPatch
     global static void patchAccount() {
         Logger.info('Patch update account requested: ' + RestContext.request.requestBody.toString());

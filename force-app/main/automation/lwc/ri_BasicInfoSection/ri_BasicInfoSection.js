@@ -16,6 +16,7 @@ export default class RI_BasicInfoSection extends LightningElement {
     
     @track isExpanded = false;
     @api isEditing = false;
+    @api isViewMode = false;
     @track currentEstTime = '';
     estTimeInterval;
     

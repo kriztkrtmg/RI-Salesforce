@@ -624,7 +624,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const isCCV = policy?.VRNA__Superseded_By__r?.CCV_Policy__c === true;
 			const hasSupersededId = !!(policy?.VRNA__Superseded_By__c);
 			const hasValidSupersededPolicy = hasSupersededId && !isCCV;
-			const displayStatus = hasValidSupersededPolicy
+			let displayStatus = hasValidSupersededPolicy
 				? policy?.VRNA__Superseded_By__r?.VRNA__Status__c
 				: (hasSupersededId && isCCV ? 'CCV Renewal Shell' : 'No Renewal Shell');
 			
@@ -737,6 +737,13 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	handleFollowUpUpdated() {
 		this.loadData();
+	}
+
+	/**
+	 * @description Reloads pipeline data when the superseded policy drawer is closed (same as refresh: count, grid, counters)
+	 */
+	async handlePipelineDataReload() {
+		await this.init();
 	}
 
 	async handlePageNavigate(event) {

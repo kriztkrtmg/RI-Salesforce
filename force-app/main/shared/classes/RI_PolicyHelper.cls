@@ -143,9 +143,13 @@ public with sharing class RI_PolicyHelper {
         winbackPolicy.VRNA__Agency__c = originalPolicy.VRNA__Agency__c;
         winbackPolicy.VRNA__Branch__c = originalPolicy.VRNA__Branch__c;
         winbackPolicy.VRNA__Department__c = originalPolicy.VRNA__Department__c;
-        winbackPolicy.VRNA__House__c = originalPolicy.VRNA__House__c;
-        winbackPolicy.VRNA__Primary_Producer__c = originalPolicy.VRNA__Primary_Producer__c;
-        winbackPolicy.VRNA__Account_Manager__c = originalPolicy.VRNA__Account_Manager__c;
+        if (originalPolicy.VRNA__House__c == true) {
+            winbackPolicy.VRNA__House__c = true;
+        } else {
+            winbackPolicy.VRNA__House__c = false;
+            winbackPolicy.VRNA__Primary_Producer__c = originalPolicy.VRNA__Primary_Producer__c;
+            winbackPolicy.VRNA__Account_Manager__c = originalPolicy.VRNA__Account_Manager__c;
+        }
         winbackPolicy.Customer_Service_Representative__c = originalPolicy.Customer_Service_Representative__c;
         winbackPolicy.VRNA__Policy_Issuing_State_picklist__c = originalPolicy.VRNA__Policy_Issuing_State_picklist__c;
         winbackPolicy.Risk_Address__Street__s = originalPolicy.Risk_Address__Street__s;

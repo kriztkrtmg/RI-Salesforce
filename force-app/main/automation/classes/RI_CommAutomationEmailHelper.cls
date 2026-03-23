@@ -7,6 +7,30 @@
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationEmailHelper {
     /**
+     * @description Prepares email message and returns reason when null (for per-record RI_Log__c).
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static RI_CommAutomationEmailMessageBuilder.EmailMessageResult prepareEmailMessageWithReason(
+        sObject targetRecord,
+        Communication_Automation__c automation,
+        Map<String, Id> orgWideEmailMap,
+        Map<Id, User> producerUserMap,
+        Map<Id, User> accountManagerUserMap,
+        Map<Id, List<Contact>> accountContactsMap,
+        Map<String, Object> bulkData
+    ) {
+        return RI_CommAutomationEmailMessageBuilder.prepareEmailMessageWithReason(
+            targetRecord,
+            automation,
+            orgWideEmailMap,
+            producerUserMap,
+            accountManagerUserMap,
+            accountContactsMap,
+            bulkData
+        );
+    }
+
+    /**
      * @description Prepares email message for a target record with dual merge process (without sending)
      * @param targetRecord The target record
      * @param automation The automation configuration

@@ -5177,7 +5177,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>Communications</value>
+                    <value>Automations</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab</identifier>
@@ -5469,21 +5469,6 @@
             <componentInstance>
                 <componentName>ri_CustomerPortalInvite</componentName>
                 <identifier>c_ri_CustomerPortalInvite</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>accountId</name>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>context</name>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>policyId</name>
-                </componentInstanceProperties>
-                <componentName>ri_PolicyRecommendations</componentName>
-                <identifier>c_ri_PolicyRecommendations</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

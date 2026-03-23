@@ -362,6 +362,10 @@ export default class Ri_quickFilter extends LightningElement {
             // Downloadable Carrier
             const downloadableCarrier = (quickFilters['Downloadable Carrier'] && quickFilters['Downloadable Carrier'][0])
                 || this._filters.downloadableCarrier || 'All';
+
+            // Renewal Payment
+            const renewalPayment = (quickFilters['Renewal Payment'] && quickFilters['Renewal Payment'][0])
+                || this._filters.renewalPayment || 'All';
             
             // Expiration Date - use from and to separately
             const expirationDateFromFilter = this._filters.expirationDateFromFilter || '';
@@ -420,6 +424,7 @@ export default class Ri_quickFilter extends LightningElement {
                 billingTypeFilter: Array.isArray(billingTypeFilter) ? billingTypeFilter : (billingTypeFilter ? [billingTypeFilter] : []),
                 customerTierFilter: Array.isArray(customerTierFilter) ? customerTierFilter : (customerTierFilter ? [customerTierFilter] : []),
                 downloadableCarrier: downloadableCarrier,
+                renewalPayment: renewalPayment,
                 expirationDateFromFilter: expirationDateFromFilter,
                 expirationDateToFilter: expirationDateToFilter,
                 followUpDateFromFilter: followUpDateFromFilter,
@@ -846,6 +851,18 @@ export default class Ri_quickFilter extends LightningElement {
         return this.localFilters.downloadableCarrier === 'No';
     }
 
+    get renewalPaymentButtonClassAll() {
+        return this.localFilters.renewalPayment === 'All' ? 'button-active' : '';
+    }
+
+    get renewalPaymentButtonClassYes() {
+        return this.localFilters.renewalPayment === 'Yes' ? 'button-active' : '';
+    }
+
+    get renewalPaymentButtonClassNo() {
+        return this.localFilters.renewalPayment === 'No' ? 'button-active' : '';
+    }
+
     get moreFiltersIcon() {
         return this.moreFiltersExpanded ? 'utility:chevrondown' : 'utility:chevronright';
     }
@@ -958,6 +975,14 @@ export default class Ri_quickFilter extends LightningElement {
         }
         const value = event.currentTarget.dataset.value;
         this.localFilters = { ...this.localFilters, downloadableCarrier: value };
+    }
+
+    handleRenewalPaymentChange(event) {
+        if (!this.localFilters) {
+            this.localFilters = {};
+        }
+        const value = event.currentTarget.dataset.value;
+        this.localFilters = { ...this.localFilters, renewalPayment: value };
     }
 
     handleExpirationDateFromChange(event) {
@@ -1408,7 +1433,12 @@ export default class Ri_quickFilter extends LightningElement {
         if (this.localFilters.downloadableCarrier && this.localFilters.downloadableCarrier !== 'All') {
             quickFilters['Downloadable Carrier'] = [this.localFilters.downloadableCarrier];
         }
-        
+
+        // Map Renewal Payment
+        if (this.localFilters.renewalPayment && this.localFilters.renewalPayment !== 'All') {
+            quickFilters['Renewal Payment'] = [this.localFilters.renewalPayment];
+        }
+
         // LOB filter should be a string array (List<String> in Apex)
         let lobFilter = this.localFilters.lobFilter || [];
         if (!Array.isArray(lobFilter)) {
@@ -1513,6 +1543,7 @@ export default class Ri_quickFilter extends LightningElement {
             billingTypeFilter: [],
             customerTierFilter: [],
             downloadableCarrier: 'All',
+            renewalPayment: 'All',
             expirationDateFromFilter: '',
             expirationDateToFilter: '',
             followUpDateFromFilter: '',

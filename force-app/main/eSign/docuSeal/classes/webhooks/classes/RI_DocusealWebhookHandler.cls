@@ -66,24 +66,43 @@ global without sharing class RI_DocusealWebhookHandler {
         global String source;
         global String email;
         global String status;
+        /** @description Sent_at */
         global DateTime sent_at;
+        /** @description Opened_at */
         global DateTime opened_at;
+        /** @description Completed_at */
         global DateTime completed_at;
+        /** @description Declined_at */
         global DateTime declined_at;
+        /** @description Archived_at */
         global DateTime archived_at;
+        /** @description Name */
         global String name;
+        /** @description Phone */
         global String phone;
+        /** @description Role */
         global String role;
+        /** @description Submitters */
         global List<SubmissionDetails> submitters;
+        /** @description Template */
         global TemplateDetails template;
+        /** @description Documents */
         global List<DocumentDetails> documents;
+        /** @description Values */
         global List<FieldValue> values;
+        /** @description Submission_url */
         global String submission_url;
+        /** @description Submission_id */
         global String submission_id;
+        /** @description Decline_reason */
         global String decline_reason;
+        /** @description Submission */
         global Submission submission;
+        /** @description External_id */
         global String external_id;
+        /** @description Combined_document_url */
         global String combined_document_url;
+        /** @description Audit_log_url */
         global String audit_log_url;
     }
 
@@ -96,14 +115,23 @@ global without sharing class RI_DocusealWebhookHandler {
         global String external_id;
         global String submission_id;
         global String name;
+        /** @description Email */
         global String email;
+        /** @description Phone */
         global String phone;
+        /** @description Role */
         global String role;
+        /** @description Status */
         global String status;
+        /** @description Created_at */
         global DateTime created_at;
+        /** @description Opened_at */
         global DateTime opened_at;
+        /** @description Sent_at */
         global DateTime sent_at;
+        /** @description Slug */
         global String slug;
+        /** @description Metadata */
         global Map<String, Object> metadata;
     }
 

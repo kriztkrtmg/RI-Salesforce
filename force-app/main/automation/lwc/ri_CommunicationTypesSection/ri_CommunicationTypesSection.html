@@ -6,26 +6,29 @@
         </div>
         <div class={contentClass} data-section="communicationTypes">
             <div class="communication-type-buttons">
-                <button 
+                <button
                     class={emailButtonClass}
                     onclick={handleEmailToggle}
                     type="button"
+                    disabled={isViewMode}
                 >
                     <lightning-icon icon-name="utility:email" size="small"></lightning-icon>
                     Email
                 </button>
-                <button 
+                <button
                     class={smsButtonClass}
                     onclick={handleSMSToggle}
                     type="button"
+                    disabled={isViewMode}
                 >
                     <lightning-icon icon-name="utility:sms" size="small"></lightning-icon>
                     SMS
                 </button>
-                <button 
+                <button
                     class={taskButtonClass}
                     onclick={handleTaskToggle}
                     type="button"
+                    disabled={isViewMode}
                 >
                     <lightning-icon icon-name="utility:task" size="small"></lightning-icon>
                     Task
@@ -57,8 +60,9 @@
                                     required={enableEmail}
                                     class="template-combobox"
                                     message-when-value-missing={emailTemplateError}
+                                    disabled={isViewMode}
                                 ></lightning-combobox>
-                                
+                                <template if:false={isViewMode}>
                                 <div class="template-action-buttons slds-grid slds-grid_vertical-align-center">
                                     <lightning-button
                                         label="Create New Template"
@@ -74,7 +78,7 @@
                                         </div>
                                     </template>
                                 </div>
-                                
+                                </template>
                                 <template if:true={emailTemplateError}>
                                     <div class="slds-m-top_x-small">
                                         <div class="slds-text-body_small slds-text-color_error">
@@ -98,16 +102,16 @@
                                 value={emailRecipientType}
                                 options={emailRecipientTypeOptions}
                                 onchange={handleEmailRecipientTypeChange}
+                                disabled={isViewMode}
                             ></lightning-combobox>
-                            
                             <lightning-combobox
                                 label="Sender Type"
                                 field-level-help="Controls which user or org-wide email address the message is sent from."
                                 value={emailSenderType}
                                 options={emailSenderTypeOptions}
                                 onchange={handleEmailSenderTypeChange}
+                                disabled={isViewMode}
                             ></lightning-combobox>
-                            
                             <template if:true={showContactField}>
                                 <lightning-input
                                     label="Contact Field"
@@ -116,6 +120,7 @@
                                     onchange={handleEmailContactFieldChange}
                                     placeholder="Enter field API name or email address"
                                     required={showContactField}
+                                    disabled={isViewMode}
                                 ></lightning-input>
                             </template>
                         </div>
@@ -176,8 +181,9 @@
                                     required={enableSMS}
                                     class="template-combobox"
                                     message-when-value-missing={smsTemplateError}
+                                    disabled={isViewMode}
                                 ></lightning-combobox>
-                                
+                                <template if:false={isViewMode}>
                                 <div class="template-action-buttons slds-grid slds-grid_vertical-align-center">
                                     <lightning-button
                                         label="Create New Template"
@@ -193,7 +199,7 @@
                                         </div>
                                     </template>
                                 </div>
-                                
+                                </template>
                                 <template if:true={smsTemplateError}>
                                     <div class="slds-m-top_x-small">
                                         <div class="slds-text-body_small slds-text-color_error">
@@ -219,6 +225,7 @@
                                 onchange={handleSMSRecipientTypeChange}
                                 required={enableSMS}
                                 message-when-value-missing={smsRecipientTypeError}
+                                disabled={isViewMode}
                             ></lightning-combobox>
                             <template if:true={smsRecipientTypeError}>
                                 <div class="slds-m-top_x-small">
@@ -281,6 +288,7 @@
                                 onchange={handleTaskSubjectChange}
                                 required={enableTask}
                                 message-when-value-missing={taskSubjectError}
+                                disabled={isViewMode}
                             ></lightning-input>
                             <template if:true={taskSubjectError}>
                                 <div class="slds-m-top_x-small">
@@ -295,6 +303,7 @@
                                 value={taskType}
                                 options={taskTypeOptions}
                                 onchange={handleTaskTypeChange}
+                                disabled={isViewMode}
                             ></lightning-combobox>
                             <lightning-combobox
                                 label="Priority"
@@ -302,7 +311,9 @@
                                 value={taskPriority}
                                 options={taskPriorityOptions}
                                 onchange={handleTaskPriorityChange}
+                                disabled={isViewMode}
                             ></lightning-combobox>
+                            <template if:false={isViewMode}>
                             <div class="due-date-config-container">
                                 <lightning-button
                                     label={dueDateButtonLabel}
@@ -312,6 +323,7 @@
                                     class="due-date-button"
                                 ></lightning-button>
                             </div>
+                            </template>
                         </div>
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
@@ -322,6 +334,7 @@
                                 onchange={handleTaskAssigneeTypeChange}
                                 required={enableTask}
                                 message-when-value-missing="Please select an assignee type"
+                                disabled={isViewMode}
                             ></lightning-combobox>
                             <template if:true={showQueueSelection}>
                                 <lightning-combobox
@@ -333,6 +346,7 @@
                                     placeholder="Select Queue"
                                     required={showQueueSelection}
                                     message-when-value-missing="Please select a queue when Assignee Type is Queue"
+                                    disabled={isViewMode}
                                 ></lightning-combobox>
                             </template>
                             <lightning-combobox
@@ -342,30 +356,34 @@
                                 options={taskRecordTypeOptions}
                                 onchange={handleTaskRecordTypeChange}
                                 placeholder="Select Record Type"
+                                disabled={isViewMode}
                             ></lightning-combobox>
                             <lightning-textarea
                                 label="Task Description"
                                 field-level-help="Detailed instructions or context for the user who will complete the task."
                                 value={taskDescription}
                                 onchange={handleTaskDescriptionChange}
+                                disabled={isViewMode}
                             ></lightning-textarea>
                         </div>
                     </div>
                 </div>
             </template>
 
-            <!-- Navigation Buttons -->
+            <!-- Navigation Buttons (hidden in view mode) -->
             <template if:true={isExpanded}>
-                <div class="slds-m-top_medium section-navigation">
-                    <lightning-button 
-                        variant="neutral" 
-                        label="Back" 
-                        icon-name="utility:back"
-                        icon-position="left"
-                        onclick={handleBack}
-                        class="back-button"
-                    ></lightning-button>
-                </div>
+                <template if:false={isViewMode}>
+                    <div class="slds-m-top_medium section-navigation">
+                        <lightning-button
+                            variant="neutral"
+                            label="Back"
+                            icon-name="utility:back"
+                            icon-position="left"
+                            onclick={handleBack}
+                            class="back-button"
+                        ></lightning-button>
+                    </div>
+                </template>
             </template>
         </div>
     </div>

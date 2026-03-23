@@ -613,6 +613,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         this.loadData();
     }
 
+    /**
+     * @description Reloads pipeline data when the superseded policy drawer is closed (same as refresh)
+     */
+    async handlePipelineDataReload() {
+        await this.init();
+    }
+
     async handlePageNavigate(event) {
         try {
             const { pageNumber } = event.detail;

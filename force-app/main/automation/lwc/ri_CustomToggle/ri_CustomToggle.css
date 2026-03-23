@@ -20,11 +20,11 @@
 }
 
 .custom-toggle.checked {
-    background-color: #3b82f6;
+    background-color: #4dc45e;
 }
 
 .custom-toggle.checked:hover:not(.disabled) {
-    background-color: #2563eb;
+    background-color: #4dc45e;
 }
 
 .custom-toggle.disabled {

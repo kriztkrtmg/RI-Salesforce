@@ -189,22 +189,31 @@
 
                             <!-- Renewal Premium -->
                             <div class="data-cell premium-cell" style={renewalPremiumColumnStyle}>
-                                <span class="premium-amount" title={policy.formattedPremium}>{policy.formattedPremium}</span>
-                                <template if:true={policy.showPremiumIncrease}>
-                                    <div class={policy.trendingIconClass} title={policy.premiumIncreaseTooltip}>
-                                        <template if:true={policy.isTrendingUp}>
-                                            <svg width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M15.3333 0.75L9.00001 7.08333L5.66667 3.75L0.666672 8.75M15.3333 0.75H11.3333M15.3333 0.75V4.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                            </svg>
-                                        </template>
-                                        <template if:false={policy.isTrendingUp}>
-                                            <svg width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M15.3333 8.66675L9.00001 2.33341L5.66667 5.66675L0.666672 0.666748M15.3333 8.66675H11.3333M15.3333 8.66675V4.66675" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/>
-                                            </svg>
+                                <div class="premium-cell-inner">
+                                    <div class="premium-amount-row">
+                                        <span class="premium-amount" title={policy.formattedPremium}>{policy.formattedPremium}</span>
+                                        <template if:true={policy.showPremiumIncrease}>
+                                            <div class={policy.trendingIconClass} title={policy.premiumIncreaseTooltip}>
+                                                <template if:true={policy.isTrendingUp}>
+                                                    <svg width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M15.3333 0.75L9.00001 7.08333L5.66667 3.75L0.666672 8.75M15.3333 0.75H11.3333M15.3333 0.75V4.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
+                                                </template>
+                                                <template if:false={policy.isTrendingUp}>
+                                                    <svg width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M15.3333 8.66675L9.00001 2.33341L5.66667 5.66675L0.666672 0.666748M15.3333 8.66675H11.3333M15.3333 8.66675V4.66675" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
+                                                </template>
+                                            </div>
+                                            <span class={policy.premiumIncreaseClass} title={policy.premiumIncreaseTooltip}>{policy.formattedPremiumIncrease}</span>
                                         </template>
                                     </div>
-                                    <span class={policy.premiumIncreaseClass} title={policy.premiumIncreaseTooltip}>{policy.formattedPremiumIncrease}</span>
-                                </template>
+                                    <template if:true={policy.showPaymentConfirmationPill}>
+                                        <div class="stage-badge payment-confirmation-badge" title="Payment Pending">
+                                            <span class="stage-label payment-confirmation-label">Payment Pending</span>
+                                        </div>
+                                    </template>
+                                </div>
                             </div>
 
                             <!-- Follow-up Date/Reason -->

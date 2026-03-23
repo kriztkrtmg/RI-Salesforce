@@ -102,6 +102,8 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                         policyToUpdate.Has_Winback_Prospect__c = true;
                         winbackPolicyNextXDates.put(Id.valueOf(policy.policyId), policy.nextXDate);
                     }
+                    policyToUpdate.Has_Winback_Prospect__c = true;
+                    winbackPolicyNextXDates.put(Id.valueOf(policy.policyId), policy.nextXDate);
                 }
 
                 policies.add(policyToUpdate);
