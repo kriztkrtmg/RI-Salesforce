@@ -125,6 +125,16 @@ public with sharing class RI_CommAutomationEligibilityHelper {
             Id producerId = getProducerIdForPolicy(policy);
             if (producerId == null || eligibleProducerIds.contains(producerId)) {
                 eligiblePolicies.add(policy);
+            } else {
+                Logger.warn(
+                    'Policy ' +
+                        policy.Id +
+                        ' (' +
+                        policy.Name +
+                        ') filtered: primary producer ' +
+                        producerId +
+                        ' has no linked Employee Account (Type=Employee, VRNA__Producers_User_Record__c). Add/link Employee Account for this user to make the policy eligible.'
+                );
             }
         }
 

@@ -85,7 +85,7 @@
                                                 <div class="history-run-meta">
                                                     Total: {run.totalCount} (Success: {run.successCount}, Failed:
                                                     {run.failedCount}, Email: {run.emailCount}, SMS: {run.smsCount},
-                                                    Task: {run.taskCount})
+                                                    Task: {run.taskCount}<template if:true={run.noCommCount}>, No communication: {run.noCommCount}</template>)
                                                 </div>
                                             </div>
                                             <div>

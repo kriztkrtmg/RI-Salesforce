@@ -11,46 +11,67 @@ public with sharing class RI_ActivityWrapper {
     public Id id;
     @AuraEnabled
     public String subject;
+    /** @description Description */
     @AuraEnabled
     public String description;
+    /** @description Activity type */
     @AuraEnabled
     public String activityType;
+    /** @description Due date */
     @AuraEnabled
     public DateTime dueDate;
+    /** @description Start date time */
     @AuraEnabled
     public DateTime startDateTime;
+    /** @description End date time */
     @AuraEnabled
     public DateTime endDateTime;
+    /** @description Created date */
     @AuraEnabled
     public DateTime createdDate;
+    /** @description Type */
     @AuraEnabled
     public String type;
+    /** @description Status */
     @AuraEnabled
     public String status;
+    /** @description Priority */
     @AuraEnabled
     public String priority;
+    /** @description Related to name */
     @AuraEnabled
     public String relatedToName;
+    /** @description Related to id */
     @AuraEnabled
     public String relatedToId;
+    /** @description Doc link */
     @AuraEnabled
     public String docLink;
+    /** @description Assigned to */
     @AuraEnabled
     public String assignedTo;
+    /** @description From name */
     @AuraEnabled
     public String fromName;
+    /** @description To name */
     @AuraEnabled
     public String toName;
+    /** @description Assigned to id */
     @AuraEnabled
     public String assignedToId;
+    /** @description Premium */
     @AuraEnabled
     public Decimal premium;
+    /** @description Carrier name */
     @AuraEnabled
     public String carrierName;
+    /** @description Term */
     @AuraEnabled
     public String term;
+    /** @description Endorsement effective date */
     @AuraEnabled
     public Date endorsementEffectiveDate;
+    /** @description App updated */
     @AuraEnabled
     public Boolean appUpdated;
     /**

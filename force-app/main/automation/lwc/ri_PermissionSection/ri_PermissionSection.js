@@ -6,6 +6,7 @@ import getAgencyProducers from '@salesforce/apex/RI_CommAutomationUserPermission
 
 export default class RiPermissionSection extends LightningElement {
     @api isEditing = false;
+    @api isViewMode = false;
     @api ownerId;
     @api automationType = 'Custom';
     @api targetAgencies = '';
@@ -394,7 +395,7 @@ export default class RiPermissionSection extends LightningElement {
     }
 
     get isProducerDisabled() {
-        return this.selectedAgencyPills.length === 0;
+        return this.isViewMode || this.selectedAgencyPills.length === 0;
     }
 
     get producerHelpText() {
@@ -433,9 +434,13 @@ export default class RiPermissionSection extends LightningElement {
     }
 
     // Disable owner field:
+    // - In view mode: always disabled
     // - For admins: disabled for Standard (or any non-Custom) automation types
     // - For non-admins: disabled while editing
     get isOwnerFieldDisabled() {
+        if (this.isViewMode) {
+            return true;
+        }
         const typeValue = (this.automationType || '').toLowerCase();
 
         if (this.isSystemAdministrator) {

@@ -13,6 +13,7 @@ global with sharing class RI_QuoteRequestNotificationAPI {
     private static final String ORG_WIDE_EMAIL = 'donotreply@renegadeinsurance.com';
     private static final String NOTIFICATION_TITLE = 'Quote Request Submitted';
 
+    /** @description notify */
     @HttpPost
     global static void notify() {
         RestResponse res = RestContext.response;
@@ -39,14 +40,21 @@ global with sharing class RI_QuoteRequestNotificationAPI {
         }
     }
 
+    /** @description RequestDto class */
     public class RequestDto {
+        /** @description Account id */
         public Id accountId;
+        /** @description Policy types */
         public List<String> policyTypes;
     }
 
+    /** @description ResponseDto class */
     public class ResponseDto {
+        /** @description Success */
         public Boolean success;
+        /** @description Message */
         public String message;
+        /** @description TODO */
         public ResponseDto(Boolean success, String msg) {
             this.success = success;
             this.message = msg;

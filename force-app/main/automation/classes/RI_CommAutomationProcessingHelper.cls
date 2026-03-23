@@ -5,6 +5,17 @@
  * @date 2025
  */
 public with sharing class RI_CommAutomationProcessingHelper {
+    /** Per-record skip reason for RI_Log__c when no email/task/SMS was sent. */
+    public class RecordSkipInfo {
+        public String recordId;
+        public String reason;
+
+        public RecordSkipInfo(String recordId, String reason) {
+            this.recordId = recordId;
+            this.reason = reason;
+        }
+    }
+
     /**
      * @description Result class for record processing
      */
@@ -14,6 +25,8 @@ public with sharing class RI_CommAutomationProcessingHelper {
         public List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers;
         public Boolean success;
         public String errorMessage;
+        /** Reason no email was built (e.g. No recipient, template not found). */
+        public String noEmailReason;
 
         /**
          * @description Constructor for RecordProcessingResult
@@ -24,6 +37,7 @@ public with sharing class RI_CommAutomationProcessingHelper {
             this.smsDetailWrappers = new List<RI_CommAutomationSMSHelper.SMSDetailWrapper>();
             this.success = true;
             this.errorMessage = null;
+            this.noEmailReason = null;
         }
     }
 
@@ -36,7 +50,10 @@ public with sharing class RI_CommAutomationProcessingHelper {
         public List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers;
         public Set<String> processedRecordIds;
         public Integer recordsProcessed;
+        /** @description Records failed */
         public Integer recordsFailed;
+        /** Per-record reasons when no communication was sent (for RI_Log__c). */
+        public List<RecordSkipInfo> recordSkipReasons;
 
         /**
          * @description Constructor for BatchRecordProcessingResult
@@ -48,6 +65,7 @@ public with sharing class RI_CommAutomationProcessingHelper {
             this.processedRecordIds = new Set<String>();
             this.recordsProcessed = 0;
             this.recordsFailed = 0;
+            this.recordSkipReasons = new List<RecordSkipInfo>();
         }
     }
 
@@ -82,7 +100,15 @@ public with sharing class RI_CommAutomationProcessingHelper {
                 if (!result.smsDetailWrappers.isEmpty()) {
                     batchResult.smsDetailWrappers.addAll(result.smsDetailWrappers);
                 }
-
+                // Capture per-record skip reason when no communication was sent (for RI_Log__c)
+                Boolean noCommunicationForRecord =
+                    result.emailMessage == null &&
+                    result.tasks.isEmpty() &&
+                    result.smsDetailWrappers.isEmpty();
+                if (noCommunicationForRecord) {
+                    String reason = result.noEmailReason != null ? result.noEmailReason : 'No communication sent';
+                    batchResult.recordSkipReasons.add(new RecordSkipInfo(recordId, reason));
+                }
                 batchResult.processedRecordIds.add(recordId);
                 batchResult.recordsProcessed++;
             } else {
@@ -113,7 +139,13 @@ public with sharing class RI_CommAutomationProcessingHelper {
             Logger.info('Processing record: ' + recordId);
 
             // Process email automation
-            result.emailMessage = prepareEmailMessageForRecord(targetRecord, automation, bulkData);
+            RI_CommAutomationEmailMessageBuilder.EmailMessageResult emailResult = prepareEmailMessageForRecordWithReason(
+                targetRecord,
+                automation,
+                bulkData
+            );
+            result.emailMessage = emailResult != null ? emailResult.message : null;
+            result.noEmailReason = emailResult != null ? emailResult.noEmailReason : null;
 
             // Process task automation
             result.tasks = prepareTasksForRecord(targetRecord, automation, bulkData);
@@ -147,7 +179,10 @@ public with sharing class RI_CommAutomationProcessingHelper {
      * @param bulkData Map containing pre-queried data
      * @return Messaging.SingleEmailMessage The prepared email message, or null if no email automation or preparation failed
      */
-    public static Messaging.SingleEmailMessage prepareEmailMessageForRecord(
+    /**
+     * @description Prepares email and returns message plus reason when null (for per-record RI_Log__c).
+     */
+    public static RI_CommAutomationEmailMessageBuilder.EmailMessageResult prepareEmailMessageForRecordWithReason(
         sObject targetRecord,
         Communication_Automation__c automation,
         Map<String, Object> bulkData
@@ -160,33 +195,54 @@ public with sharing class RI_CommAutomationProcessingHelper {
                     ? 'Found ' + automation.Email_Automations__r.size() + ' items'
                     : 'null')
             );
-
-            // Process email automation if configured
-            if (automation.Email_Automations__r != null && !automation.Email_Automations__r.isEmpty()) {
-                // Get pre-queried email data from bulkData
-                Map<String, Id> orgWideEmailMap = (Map<String, Id>) bulkData.get('orgWideEmailMap');
-                Map<Id, User> producerUserMap = (Map<Id, User>) bulkData.get('producerUserMap');
-                Map<Id, User> accountManagerUserMap = (Map<Id, User>) bulkData.get('accountManagerUserMap');
-                Map<Id, List<Contact>> accountContactsMap = (Map<Id, List<Contact>>) bulkData.get('accountContactsMap');
-
-                // Prepare email message using dual merge process
-                return RI_CommAutomationEmailHelper.prepareEmailMessageWithDualMerge(
-                    targetRecord,
-                    automation,
-                    orgWideEmailMap,
-                    producerUserMap,
-                    accountManagerUserMap,
-                    accountContactsMap,
-                    bulkData
+            if (automation.Email_Automations__r == null || automation.Email_Automations__r.isEmpty()) {
+                Logger.info('No email automation configured, returning null');
+                return new RI_CommAutomationEmailMessageBuilder.EmailMessageResult(
+                    null,
+                    'No email automation configured'
                 );
             }
-
-            Logger.info('No email automation configured, returning null');
-            return null; // No email automation configured
+            Map<String, Id> orgWideEmailMap = (Map<String, Id>) bulkData.get('orgWideEmailMap');
+            Map<Id, User> producerUserMap = (Map<Id, User>) bulkData.get('producerUserMap');
+            Map<Id, User> accountManagerUserMap = (Map<Id, User>) bulkData.get('accountManagerUserMap');
+            Map<Id, List<Contact>> accountContactsMap = (Map<Id, List<Contact>>) bulkData.get('accountContactsMap');
+            RI_CommAutomationEmailMessageBuilder.EmailMessageResult result = RI_CommAutomationEmailHelper.prepareEmailMessageWithReason(
+                targetRecord,
+                automation,
+                orgWideEmailMap,
+                producerUserMap,
+                accountManagerUserMap,
+                accountContactsMap,
+                bulkData
+            );
+            if (result != null && result.message == null) {
+                Logger.warn(
+                    'Email automation configured but no message built for record ' +
+                        targetRecord.Id +
+                        ' (' +
+                        (result.noEmailReason != null ? result.noEmailReason : 'unknown') +
+                        ')'
+                );
+            }
+            return result;
         } catch (Exception e) {
             Logger.Error('Error in prepareEmailMessageForRecord: ' + e.getMessage());
-            return null;
+            return new RI_CommAutomationEmailMessageBuilder.EmailMessageResult(null, 'Error: ' + e.getMessage());
         }
+    }
+
+    /** @description TODO */
+    public static Messaging.SingleEmailMessage prepareEmailMessageForRecord(
+        sObject targetRecord,
+        Communication_Automation__c automation,
+        Map<String, Object> bulkData
+    ) {
+        RI_CommAutomationEmailMessageBuilder.EmailMessageResult result = prepareEmailMessageForRecordWithReason(
+            targetRecord,
+            automation,
+            bulkData
+        );
+        return result != null ? result.message : null;
     }
 
     /**

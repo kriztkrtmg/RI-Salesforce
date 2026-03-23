@@ -63,6 +63,7 @@
                                                 <template if:false={isAccountObject}>
                                                     <template if:false={isContactObject}>
                                                         <th scope="col"><div class="slds-truncate">Record Name</div></th>
+                                                        <th scope="col"><div class="slds-truncate">Policy</div></th>
                                                         <th scope="col"><div class="slds-truncate">Type</div></th>
                                                         <th scope="col"><div class="slds-truncate">Account</div></th>
                                                         <th scope="col"><div class="slds-truncate">Expiration</div></th>
@@ -236,6 +237,14 @@
                                                             <td data-label="Record Name">
                                                                 <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.name}</a>
                                                             </td>
+                                                            <td data-label="Policy">
+                                                                <template if:true={rec.additionalFields.PolicyId}>
+                                                                    <a href={rec.additionalFields.PolicyUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.PolicyName}</a>
+                                                                </template>
+                                                                <template if:false={rec.additionalFields.PolicyId}>
+                                                                    <div class="slds-truncate">{rec.additionalFields.PolicyName}</div>
+                                                                </template>
+                                                            </td>
                                                             <td data-label="Type">
                                                                 <div class="slds-truncate">{rec.additionalFields.Type}</div>
                                                             </td>
@@ -248,7 +257,11 @@
                                                                 </template>
                                                             </td>
                                                             <td data-label="Expiration">
-                                                                <div class="slds-truncate">{rec.additionalFields.ExpirationDate}</div>
+                                                                <div class="slds-truncate">
+                                                                    <template if:true={rec.additionalFields.ExpirationDate}>
+                                                                        <lightning-formatted-date-time value={rec.additionalFields.ExpirationDate}></lightning-formatted-date-time>
+                                                                    </template>
+                                                                </div>
                                                             </td>
                                                         </template>
                                                     </template>

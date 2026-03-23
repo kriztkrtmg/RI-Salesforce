@@ -13,12 +13,16 @@ public with sharing class RI_ProgressService {
         public String contextObjectId;
         @AuraEnabled
         public String factTransactionId;
+        /** @description Completion percentage */
         @AuraEnabled
         public Double completionPercentage;
+        /** @description Total questions */
         @AuraEnabled
         public Integer totalQuestions;
+        /** @description Total answered */
         @AuraEnabled
         public Long totalAnswered;
+        /** @description Current header name */
         @AuraEnabled
         public String currentHeaderName;
         /** When the flow progress was first created (e.g. ISO-8601 or epoch string from API). */
@@ -71,6 +75,7 @@ public with sharing class RI_ProgressService {
     }
 
     private class ProgressResponseWrapper {
+        /** @description Data */
         public ProgressInfo data;
     }
 }

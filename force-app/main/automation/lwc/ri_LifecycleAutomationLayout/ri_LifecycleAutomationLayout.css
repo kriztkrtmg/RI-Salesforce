@@ -197,6 +197,7 @@
     align-items: center;
     gap: 15px;
     flex: 1;
+    min-width: 0;
 }
 
 .breadcrumbs {
@@ -208,6 +209,9 @@
     font-size: 16px;
     color: #1e293b;
     font-weight: 600;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
 }
 
 .page-subtitle {
@@ -234,7 +238,6 @@
 /* Align and size the search input to match buttons */
 .search-input {
     align-self: center;
-    min-width: 380px;
     /* SLDS design tokens to control lightning-input visuals */
     --slds-c-input-sizing-height: 32px;
     --slds-c-input-radius-border: 6px;
@@ -446,6 +449,7 @@
     align-items: center;
     gap: 10px;
     padding: 5px 15px 5px 15px;
+    min-width: 0;
 }
 
 .card-icon {
@@ -660,7 +664,8 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    min-width: 140px;
+    min-width: 100px;
+    flex-shrink: 0;
 }
 
 .schedule-label {
@@ -670,12 +675,24 @@
     font-weight: 600;
     letter-spacing: 0.3px;
     margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.schedule-label-short {
+    display: none;
 }
 
 .schedule-time {
     font-size: 11px;
     color: #1e293b;
     font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
 }
 
 .card-toggle {
@@ -763,6 +780,43 @@
     .workflow-content {
         padding: 30px 40px;
     }
+
+    /* Allow title to wrap and header to fit */
+    .page-title {
+        font-size: 14px;
+    }
+
+    .search-input {
+        min-width: 200px;
+    }
+
+    /* Card: allow details to wrap so schedule and pills are not truncated */
+    .card-details-section {
+        flex-wrap: wrap;
+    }
+
+    .card-info {
+        flex: 1 1 180px;
+        min-width: 0;
+    }
+
+    .pills-container {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .card-schedule {
+        flex: 0 0 auto;
+        min-width: 120px;
+    }
+
+    .schedule-label-full {
+        display: inline;
+    }
+
+    .schedule-label-short {
+        display: none;
+    }
 }
 
 @media (max-width: 768px) {
@@ -794,15 +848,49 @@
         gap: 12px;
     }
 
-    .card-info {
-        flex-basis: 100%;
-        min-width: auto;
+    .card-date-section {
+        min-width: 70px;
     }
 
-    .card-channels,
+    .card-details-section {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    .card-info {
+        flex-basis: 100%;
+        min-width: 0;
+    }
+
+    .card-channels {
+        flex-basis: 100%;
+        min-width: 0;
+    }
+
+    .pills-container {
+        flex-basis: 100%;
+        min-width: 0;
+    }
+
     .card-schedule {
-        flex-basis: calc(50% - 10px);
-        min-width: auto;
+        flex-basis: 100%;
+        min-width: 0;
+    }
+
+    .schedule-label-full {
+        display: none;
+    }
+
+    .schedule-label-short {
+        display: inline;
+    }
+
+    .schedule-label,
+    .schedule-time {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
     }
 
     .card-toggle {
@@ -822,10 +910,16 @@
         flex-basis: 100%;
         flex-wrap: wrap;
         row-gap: 8px;
+        min-width: 0;
+    }
+
+    .page-title {
+        font-size: 14px;
+        flex-basis: 100%;
     }
 
     .filter-section {
-        flex-basis: 100%;
+        flex-basis: auto;
     }
 
     .stop-all-button {

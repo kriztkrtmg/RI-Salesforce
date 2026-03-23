@@ -459,7 +459,10 @@
                                 <!-- Schedule Date/Time -->
                                 <div class="card-schedule">
                                     <template if:true={automation.formattedNextExecution}>
-                                        <div class="schedule-label">{automation.scheduleLabel}</div>
+                                        <div class="schedule-label">
+                                            <span class="schedule-label-full">{automation.scheduleLabel}</span>
+                                            <span class="schedule-label-short">{automation.scheduleLabelShort}</span>
+                                        </div>
                                         <div class="schedule-time">
                                             {automation.formattedNextExecution}
                                         </div>
@@ -488,6 +491,10 @@
                                             onselect={handleAutomationMenuSelect}
                                             data-id={automation.Id}
                                         >
+                                            <lightning-menu-item
+                                                value="view"
+                                                label="View"
+                                            ></lightning-menu-item>
                                             <lightning-menu-item
                                                 value="edit"
                                                 label="Edit"
@@ -531,6 +538,7 @@
     <c-ri-_-add-automation-modal
         show-modal={showAddAutomationModal}
         is-editing={isEditing}
+        is-view-mode={isViewMode}
         editing-automation-id={editingAutomationId}
         default-lifecycle-stage={selectedCategory}
         default-target-object={selectedTargetObject}
