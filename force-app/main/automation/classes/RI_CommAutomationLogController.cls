@@ -13,7 +13,7 @@ public with sharing class RI_CommAutomationLogController {
      * @param maxRecords Optional maximum number of log rows to return (defaults to 200)
      * @return List<RI_CommAutomationWrapperHelper.AutomationLogEntry> List of log entries
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled(cacheable=false)
     public static List<RI_CommAutomationWrapperHelper.AutomationLogEntry> getAutomationLogs(
         String automationId,
         Integer maxRecords
@@ -24,6 +24,7 @@ public with sharing class RI_CommAutomationLogController {
             return results;
         }
 
+        Integer limitRows = (maxRecords != null && maxRecords > 0) ? Math.min(maxRecords, 500) : 200;
         List<RI_Log__c> logs = [
             SELECT
                 Id,
@@ -40,8 +41,8 @@ public with sharing class RI_CommAutomationLogController {
                 Job_Id__c
             FROM RI_Log__c
             WHERE Communication_Automation__c = :automationId
-            // Order strictly by CreatedDate so the UI history follows the lifecycle timeline
-            ORDER BY CreatedDate ASC
+            ORDER BY CreatedDate DESC
+            LIMIT :limitRows
         ];
 
         for (RI_Log__c log : logs) {

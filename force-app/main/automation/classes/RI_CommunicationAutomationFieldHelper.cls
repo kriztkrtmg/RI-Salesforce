@@ -14,6 +14,9 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
         if (objectName == 'Account') {
             Logger.info('Calling getAccountFieldOptions()');
             return getAccountFieldOptions();
+        } else if (objectName == 'VRNA__Change_Request_Endorsement__c') {
+            Logger.info('Calling getChangeRequestEndorsementFieldOptions()');
+            return RI_ChangeRequestEndorsementFieldOptions.getFieldOptions();
         } else {
             Logger.info('Calling getPolicyFieldOptions()');
             return getPolicyFieldOptions();

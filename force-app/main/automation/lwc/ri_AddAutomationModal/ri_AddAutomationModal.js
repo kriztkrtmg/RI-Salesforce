@@ -46,6 +46,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @api showModal = false;
     @api recordId;
     @api isEditing = false;
+    @api isViewMode = false;
     @api editingAutomationId = null;
     @api defaultLifecycleStage = '';
     @api defaultTargetObject = '';
@@ -154,13 +155,16 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Modal title based on mode
     get modalTitle() {
+        if (this.isViewMode) {
+            return 'View Automation';
+        }
         if (this.isEditing) {
             return 'Edit Automation';
-        } else if (this.editingAutomationId) {
-            return 'Clone Automation';
-        } else {
-            return 'Add New Automation';
         }
+        if (this.editingAutomationId) {
+            return 'Clone Automation';
+        }
+        return 'Add New Automation';
     }
     
     get showOwnerField() {
@@ -1152,6 +1156,10 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     get isSmsTemplateSelected() {
         return this.smsTemplate && this.smsTemplate !== '';
+    }
+
+    get closeButtonLabel() {
+        return this.isViewMode ? 'Close' : 'Cancel';
     }
 
     get saveButtonLabel() {

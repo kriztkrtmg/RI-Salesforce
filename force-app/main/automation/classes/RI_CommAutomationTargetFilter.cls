@@ -142,6 +142,9 @@ public with sharing class RI_CommAutomationTargetFilter {
         } else if (targetObject == 'Account') {
             Logger.info('buildAgencyFilter -> targetObject=Account, ids=' + agencyIdList);
             return 'Branch__c IN (' + agencyIdList + ')';
+        } else if (targetObject == 'VRNA__Change_Request_Endorsement__c') {
+            Logger.info('buildAgencyFilter -> targetObject=VRNA__Change_Request_Endorsement__c, ids=' + agencyIdList);
+            return 'VRNA__Policy__r.VRNA__Branch__c IN (' + agencyIdList + ')';
         }
 
         Logger.info('buildAgencyFilter -> unsupported targetObject=' + targetObject + ', returning empty filter.');
@@ -168,6 +171,11 @@ public with sharing class RI_CommAutomationTargetFilter {
         } else if (targetObject == 'Account') {
             Logger.info('buildProducerFilter -> targetObject=Account, ids=' + producerIdList);
             return 'VRNA__Primary_Producer__c IN (' + producerIdList + ')';
+        } else if (targetObject == 'VRNA__Change_Request_Endorsement__c') {
+            Logger.info(
+                'buildProducerFilter -> targetObject=VRNA__Change_Request_Endorsement__c, ids=' + producerIdList
+            );
+            return 'VRNA__Policy__r.VRNA__Primary_Producer__c IN (' + producerIdList + ')';
         }
 
         Logger.info('buildProducerFilter -> unsupported targetObject=' + targetObject + ', returning empty filter.');
