@@ -100,7 +100,7 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
         if (this.pipelineContext === 'new_business' || this.pipelineContext === 'cancellation') {
             return true;
         }
-        return this.isRemarketPolicy && !this.isCancelledNoRemarket;
+        return !this.isCancelledNoRemarket;
     }
 
     /**
