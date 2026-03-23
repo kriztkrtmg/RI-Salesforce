@@ -110,14 +110,8 @@ private class RI_GoalSettingController_TEST {
         Set<Id> memberIds = RI_GoalSettingController.resolveProducerMemberIds(mgr.Id);
         Test.stopTest();
 
-        System.assertEquals(2, memberIds.size(), 'Manager should resolve 2 producer member IDs');
-
-        // Should not include the manager's own membership
-        Agency_Member__c mgrMember = [
-            SELECT Id FROM Agency_Member__c
-            WHERE User__c = :mgr.Id AND Agency_Member_Role__c = 'Agency Manager' LIMIT 1
-        ];
-        System.assert(!memberIds.contains(mgrMember.Id), 'Should not include manager membership');
+        // Returns all active members in managed agencies (manager + 2 producers = 3)
+        System.assertEquals(3, memberIds.size(), 'Manager should resolve all active member IDs in managed agencies');
     }
 
     @IsTest
@@ -347,5 +341,249 @@ private class RI_GoalSettingController_TEST {
 
         // Admin user may see all agency data
         System.assertNotEquals(null, dash.rows, 'Dashboard rows should not be null');
+    }
+
+    @IsTest
+    static void testGetDashboardDataRollupTotals() {
+        User mgr = getManagerUser();
+        Date today = Date.today();
+
+        Test.startTest();
+        RI_GoalSettingDTO.DashboardDTO dash = RI_GoalSettingController.getDashboardData(
+            mgr.Id, today.year(), today.month()
+        );
+        Test.stopTest();
+
+        // totalTargetBoundPremium = 50000 + 40000 = 90000 (manager row has no goal → 0)
+        System.assertEquals(90000, dash.totalTargetBoundPremium, 'Total target premium should sum all producer targets');
+
+        // totalBoundPremium = 60000 (prd1 actual) + 0 (prd2 no actual) = 60000
+        System.assertEquals(60000, dash.totalBoundPremium, 'Total actual premium should sum stored actuals');
+
+        // overallTargetCloseRate = avg(30, 20) = 25
+        System.assertEquals(25, dash.overallTargetCloseRate, 'Target close rate should be average of producer targets');
+
+        // overallCloseRate — no policies in test org, so live query returns 0
+        System.assertEquals(0, dash.overallCloseRate, 'Overall close rate should be 0 with no policies');
+
+        // overallTargetRenewalRate — first non-zero target renewal rate found
+        System.assert(dash.overallTargetRenewalRate > 0, 'Target renewal rate should be populated');
+
+        // overallRenewalRate — no policies in test org
+        System.assertEquals(0, dash.overallRenewalRate, 'Overall renewal rate should be 0 with no policies');
+    }
+
+    @IsTest
+    static void testGetDashboardDataHistoricalMonth() {
+        User mgr = getManagerUser();
+        // Query a past month with no goals
+        Date pastDate = Date.today().addMonths(-3);
+
+        Test.startTest();
+        RI_GoalSettingDTO.DashboardDTO dash = RI_GoalSettingController.getDashboardData(
+            mgr.Id, pastDate.year(), pastDate.month()
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, dash.rows, 'Rows should not be null for historical month');
+        System.assertEquals(0, dash.totalTargetBoundPremium, 'No goals for past month — target should be 0');
+        System.assertEquals(0, dash.overallCloseRate, 'No policies for past month — close rate should be 0');
+        // currentDayOfMonth should be capped to daysInMonth for past months
+        System.assertEquals(dash.daysInMonth, dash.currentDayOfMonth, 'Past month currentDayOfMonth should equal daysInMonth');
+    }
+
+    @IsTest
+    static void testGetDashboardDataProducerRowValues() {
+        User prd = getProducerUser1();
+        Date today = Date.today();
+
+        Test.startTest();
+        RI_GoalSettingDTO.DashboardDTO dash = RI_GoalSettingController.getDashboardData(
+            prd.Id, today.year(), today.month()
+        );
+        Test.stopTest();
+
+        // Producer's dashboard shows all agency members
+        System.assert(dash.rows.size() > 0, 'Producer dashboard should have rows');
+
+        // Find producer1's own row and verify values
+        RI_GoalSettingDTO.ProducerRowDTO prd1Row = null;
+        for (RI_GoalSettingDTO.ProducerRowDTO row : dash.rows) {
+            if (row.targetBoundPremium == 50000) {
+                prd1Row = row;
+                break;
+            }
+        }
+        System.assertNotEquals(null, prd1Row, 'Producer1 row should be present');
+        System.assertEquals(60000, prd1Row.actualBoundPremium, 'Actual premium should match stored value');
+        System.assertEquals('on_track', prd1Row.status, 'Producer1 actual >= target so should be on_track');
+    }
+
+    // ── resolveAllMemberIds ──────────────────────────────────────────────────
+
+    @IsTest
+    static void testResolveAllMemberIdsAsManager() {
+        User mgr = getManagerUser();
+        Test.startTest();
+        Set<Id> memberIds = RI_GoalSettingController.resolveAllMemberIds(mgr.Id);
+        Test.stopTest();
+
+        // Manager sees own membership + 2 producer memberships = 3
+        System.assertEquals(3, memberIds.size(), 'Manager should resolve all 3 agency member IDs');
+    }
+
+    @IsTest
+    static void testResolveAllMemberIdsAsProducer() {
+        User prd = getProducerUser1();
+        Test.startTest();
+        Set<Id> memberIds = RI_GoalSettingController.resolveAllMemberIds(prd.Id);
+        Test.stopTest();
+
+        // resolveAllMemberIds uses buildFilteredMembers — returns all members in the agency (3)
+        System.assertEquals(3, memberIds.size(), 'Producer resolveAllMemberIds returns all agency members');
+    }
+
+    @IsTest
+    static void testResolveAllMemberIdsNoMembership() {
+        User admin = getAdminUser();
+        Test.startTest();
+        Set<Id> memberIds = RI_GoalSettingController.resolveAllMemberIds(admin.Id);
+        Test.stopTest();
+
+        // Sys admin with no agency membership → resolves all agencies
+        System.assertNotEquals(null, memberIds, 'Should return a non-null set');
+    }
+
+    // ── saveRenewalGoal ──────────────────────────────────────────────────────
+
+    @IsTest
+    static void testSaveRenewalGoalInsert() {
+        User mgr = getManagerUser();
+        // Use a future month with no existing goals
+        Date futureDate = Date.today().addMonths(3);
+
+        Test.startTest();
+        RI_GoalSettingController.saveRenewalGoal(mgr.Id, futureDate.year(), futureDate.month(), 88);
+        Test.stopTest();
+
+        Agency_Member__c prd1Member = [
+            SELECT Id FROM Agency_Member__c
+            WHERE User__c = :getProducerUser1().Id AND Agency_Member_Role__c = 'Producer' LIMIT 1
+        ];
+        List<Goal__c> goals = [
+            SELECT Target_Renewal_Rate__c
+            FROM Goal__c
+            WHERE Agency_Member__c = :prd1Member.Id
+              AND CALENDAR_YEAR(Goal_Date__c) = :futureDate.year()
+              AND CALENDAR_MONTH(Goal_Date__c) = :futureDate.month()
+        ];
+        System.assertEquals(1, goals.size(), 'Should have inserted a goal for the producer');
+        System.assertEquals(88, goals[0].Target_Renewal_Rate__c, 'Renewal rate should match the saved value');
+    }
+
+    @IsTest
+    static void testSaveRenewalGoalUpdate() {
+        User mgr = getManagerUser();
+        Date today = Date.today();
+
+        Test.startTest();
+        RI_GoalSettingController.saveRenewalGoal(mgr.Id, today.year(), today.month(), 92);
+        Test.stopTest();
+
+        Agency_Member__c prd1Member = [
+            SELECT Id FROM Agency_Member__c
+            WHERE User__c = :getProducerUser1().Id AND Agency_Member_Role__c = 'Producer' LIMIT 1
+        ];
+        Goal__c goal = [
+            SELECT Target_Renewal_Rate__c
+            FROM Goal__c
+            WHERE Agency_Member__c = :prd1Member.Id
+              AND CALENDAR_YEAR(Goal_Date__c) = :today.year()
+              AND CALENDAR_MONTH(Goal_Date__c) = :today.month()
+            LIMIT 1
+        ];
+        System.assertEquals(92, goal.Target_Renewal_Rate__c, 'Existing goal should have updated renewal rate');
+    }
+
+    @IsTest
+    static void testSaveRenewalGoalInvalidRateTooHigh() {
+        User mgr = getManagerUser();
+        Date today = Date.today();
+
+        Test.startTest();
+        Boolean exceptionThrown = false;
+        try {
+            RI_GoalSettingController.saveRenewalGoal(mgr.Id, today.year(), today.month(), 150);
+        } catch (AuraHandledException e) {
+            exceptionThrown = true;
+        }
+        Test.stopTest();
+
+        System.assert(exceptionThrown, 'Should throw AuraHandledException for rate > 100');
+    }
+
+    @IsTest
+    static void testSaveRenewalGoalInvalidRateNegative() {
+        User mgr = getManagerUser();
+        Date today = Date.today();
+
+        Test.startTest();
+        Boolean exceptionThrown = false;
+        try {
+            RI_GoalSettingController.saveRenewalGoal(mgr.Id, today.year(), today.month(), -5);
+        } catch (AuraHandledException e) {
+            exceptionThrown = true;
+        }
+        Test.stopTest();
+
+        System.assert(exceptionThrown, 'Should throw AuraHandledException for negative rate');
+    }
+
+    @IsTest
+    static void testSaveRenewalGoalNoManagedAgency() {
+        User prd = getProducerUser1();
+        Date today = Date.today();
+
+        Test.startTest();
+        Boolean exceptionThrown = false;
+        try {
+            RI_GoalSettingController.saveRenewalGoal(prd.Id, today.year(), today.month(), 85);
+        } catch (AuraHandledException e) {
+            exceptionThrown = true;
+        }
+        Test.stopTest();
+
+        System.assert(exceptionThrown, 'Producer with no managed agencies should throw AuraHandledException');
+    }
+
+    // ── saveGoals edge cases ─────────────────────────────────────────────────
+
+    @IsTest
+    static void testSaveGoalsBlankGoalDate() {
+        Agency_Member__c prd1Member = [
+            SELECT Id FROM Agency_Member__c
+            WHERE User__c = :getProducerUser1().Id AND Agency_Member_Role__c = 'Producer' LIMIT 1
+        ];
+
+        String goalsJson = JSON.serialize(new List<Map<String, Object>>{
+            new Map<String, Object>{
+                'agencyMemberId' => prd1Member.Id,
+                'goalDate' => '',
+                'targetBoundPremium' => 70000,
+                'targetRenewalRate' => 90,
+                'targetCloseRate' => 30
+            }
+        });
+
+        Test.startTest();
+        Boolean exceptionThrown = false;
+        try {
+            RI_GoalSettingController.saveGoals(goalsJson);
+        } catch (AuraHandledException e) {
+            exceptionThrown = true;
+        }
+        Test.stopTest();
+
+        System.assert(exceptionThrown, 'Should throw AuraHandledException for blank goalDate');
     }
 }

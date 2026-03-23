@@ -520,7 +520,6 @@ public without sharing class RI_GoalSettingController {
         // ── Build per-row data and roll-up totals ─────────────────────────────
         Decimal totalActualPremium = 0;
         Decimal totalTargetPremium = 0;
-        Decimal sumActualCloseRate = 0;
         Decimal sumTargetCloseRate = 0;
         Integer countWithCloseGoal = 0;
         Integer onTrack = 0;
@@ -546,7 +545,6 @@ public without sharing class RI_GoalSettingController {
                 totalTargetPremium += row.targetBoundPremium;
 
                 if (row.targetCloseRate > 0) {
-                    sumActualCloseRate += row.actualCloseRate;
                     sumTargetCloseRate += row.targetCloseRate;
                     countWithCloseGoal++;
                 }
@@ -583,7 +581,6 @@ public without sharing class RI_GoalSettingController {
         dash.overallTargetRenewalRate = agencyTargetRenewalRate;
 
         if (countWithCloseGoal > 0) {
-            dash.overallCloseRate       = (sumActualCloseRate / countWithCloseGoal).setScale(0, RoundingMode.FLOOR);
             dash.overallTargetCloseRate = (sumTargetCloseRate / countWithCloseGoal).setScale(0, RoundingMode.FLOOR);
         }
 
@@ -616,6 +613,7 @@ public without sharing class RI_GoalSettingController {
               AND VRNA__Status__c IN :RI_GoalSettingDTO.RENEWAL_BASE_STATUSES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
+              AND VRNA__House__c = false
               AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
               AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
             GROUP BY VRNA__Branch__c
@@ -633,6 +631,7 @@ public without sharing class RI_GoalSettingController {
               AND VRNA__Status__c IN :RI_GoalSettingDTO.RENEWAL_BASE_STATUSES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
+              AND VRNA__House__c = false
               AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
               AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
               AND VRNA__Superseded_By__c != null
@@ -656,6 +655,69 @@ public without sharing class RI_GoalSettingController {
         if (totalExpiring > 0) {
             dash.overallRenewalRate = (Decimal.valueOf(totalRenewed) / Decimal.valueOf(totalExpiring) * 100).setScale(
                 1, RoundingMode.HALF_UP
+            );
+        }
+
+        // ── Agency-wide close rate: totalWritten / totalOpportunities × 100 ───
+        Map<String, Integer> writtenByBranch = new Map<String, Integer>();
+        for (AggregateResult ar : [
+            SELECT COUNT(Id) cnt, VRNA__Branch__c branch
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :agencyUserIds
+              AND VRNA__Branch__c IN :agencyNames
+              AND RecordType.DeveloperName IN :RI_GoalSettingDTO.WRITTEN_RECORD_TYPES
+              AND VRNA__Agency_Business_Type__c IN ('New Business', 'Rewrite')
+              AND VRNA__Status__c = 'New'
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND VRNA__House__c = false
+              AND CreatedBy.Is_Test_User__c = false
+              AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND Customer_Service_Representative__r.Is_Test_User__c = false
+              AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != 'Expired'
+                   OR VRNA__Prior_Expired_Policy__c = null)
+              AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null
+              AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :year
+              AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :month
+            GROUP BY VRNA__Branch__c
+        ]) {
+            writtenByBranch.put((String) ar.get('branch'), (Integer) ar.get('cnt'));
+        }
+
+        Map<String, Integer> totalOppsByBranch = new Map<String, Integer>();
+        for (AggregateResult ar : [
+            SELECT COUNT(Id) cnt, VRNA__Branch__c branch
+            FROM VRNA__Policy__c
+            WHERE VRNA__Primary_Producer__c IN :agencyUserIds
+              AND VRNA__Branch__c IN :agencyNames
+              AND RecordType.DeveloperName IN :RI_GoalSettingDTO.ALL_OPPORTUNITY_RECORD_TYPES
+              AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+              AND CCV_Policy__c = false
+              AND VRNA__House__c = false
+              AND CreatedBy.Is_Test_User__c = false
+              AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND Customer_Service_Representative__r.Is_Test_User__c = false
+            GROUP BY VRNA__Branch__c
+        ]) {
+            totalOppsByBranch.put((String) ar.get('branch'), (Integer) ar.get('cnt'));
+        }
+
+        Integer totalWritten = 0;
+        Integer totalOpps = 0;
+        for (String agName : agencyNames) {
+            if (writtenByBranch.containsKey(agName)) {
+                totalWritten += writtenByBranch.get(agName);
+            }
+            if (totalOppsByBranch.containsKey(agName)) {
+                totalOpps += totalOppsByBranch.get(agName);
+            }
+        }
+
+        if (totalOpps > 0) {
+            dash.overallCloseRate = (Decimal.valueOf(totalWritten) / Decimal.valueOf(totalOpps) * 100).setScale(
+                0, RoundingMode.FLOOR
             );
         }
 

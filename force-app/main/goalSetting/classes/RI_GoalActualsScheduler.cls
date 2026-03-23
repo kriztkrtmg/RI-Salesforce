@@ -314,6 +314,7 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
               AND VRNA__Status__c = 'New'
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
+              AND VRNA__House__c = false
               AND CreatedBy.Is_Test_User__c = false
               AND VRNA__Primary_Producer__r.Is_Test_User__c = false
               AND VRNA__Account_Manager__r.Is_Test_User__c = false
@@ -367,6 +368,7 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
               AND VRNA__Status__c = 'New'
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
+              AND VRNA__House__c = false
               AND CreatedBy.Is_Test_User__c = false
               AND VRNA__Primary_Producer__r.Is_Test_User__c = false
               AND VRNA__Account_Manager__r.Is_Test_User__c = false
@@ -397,6 +399,7 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
               AND RecordType.DeveloperName IN :RI_GoalSettingDTO.ALL_OPPORTUNITY_RECORD_TYPES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
+              AND VRNA__House__c = false
               AND CreatedBy.Is_Test_User__c = false
               AND VRNA__Primary_Producer__r.Is_Test_User__c = false
               AND VRNA__Account_Manager__r.Is_Test_User__c = false
@@ -443,6 +446,7 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
               AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
+              AND VRNA__House__c = false
               AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :targetYear
               AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :targetMonth
             GROUP BY VRNA__Primary_Producer__c, VRNA__Branch__c
@@ -467,6 +471,7 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
               AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
+              AND VRNA__House__c = false
               AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :targetYear
               AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :targetMonth
               AND VRNA__Superseded_By__c != null

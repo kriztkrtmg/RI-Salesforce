@@ -213,35 +213,9 @@ private class RI_GoalIndicatorServices_TEST {
     // ── Renewal Rate Goal Service ───────────────────────────────────────────
 
     @IsTest
-    static void testRenewalRateAlwaysLive() {
-        // Even when Actual_Renewal_Rate__c is set on Goal__c, the service should calculate live
-        User prd = getProducerUser();
-        Agency_Member__c prdMember = [
-            SELECT Id FROM Agency_Member__c
-            WHERE User__c = :prd.Id AND Agency_Member_Role__c = 'Producer' LIMIT 1
-        ];
-        Goal__c goal = [
-            SELECT Id FROM Goal__c
-            WHERE Agency_Member__c = :prdMember.Id
-              AND CALENDAR_YEAR(Goal_Date__c) = :Date.today().year()
-              AND CALENDAR_MONTH(Goal_Date__c) = :Date.today().month()
-            LIMIT 1
-        ];
-        goal.Actual_Renewal_Rate__c = 85;
-        update goal;
-
-        Test.startTest();
-        RI_RenewalRateGoalService.GoalIndicatorDTO result = RI_RenewalRateGoalService.getRenewalRateIndicator(prd.Id);
-        Test.stopTest();
-
-        System.assertEquals(true, result.hasGoal, 'Should have a goal');
-        System.assertEquals(90, result.targetRenewalRate, 'Target should be 90');
-        // Live calculation: 2 renewed / 4 total = 50% — ignores pre-calculated 85
-        System.assertEquals(50.0, result.actualRenewalRate, 'Should always calculate live (2/4 = 50%)');
-    }
-
-    @IsTest
-    static void testRenewalRateLiveFallback() {
+    static void testRenewalRateProducer() {
+        // Service returns hasGoal + targetRenewalRate only — actualRenewalRate is always 0
+        // because actual rate is computed in the LWC from pipeline counter data
         User prd = getProducerUser();
 
         Test.startTest();
@@ -250,23 +224,20 @@ private class RI_GoalIndicatorServices_TEST {
 
         System.assertEquals(true, result.hasGoal, 'Should have a goal');
         System.assertEquals(90, result.targetRenewalRate, 'Target should be 90');
-        // Live calculation: 2 renewed / 4 total = 50%
-        System.assertEquals(50.0, result.actualRenewalRate, 'Live fallback should calculate 50% (2/4)');
+        System.assertEquals(0, result.actualRenewalRate, 'Actual is always 0 — computed in LWC from pipeline counts');
     }
 
     @IsTest
     static void testRenewalRateAsManager() {
-        // Manager should aggregate across all producers in their agency, not just the first one
         User mgr = getManagerUser();
 
         Test.startTest();
         RI_RenewalRateGoalService.GoalIndicatorDTO result = RI_RenewalRateGoalService.getRenewalRateIndicator(mgr.Id);
         Test.stopTest();
 
-        System.assertEquals(true, result.hasGoal, 'Manager should see aggregated goal');
+        System.assertEquals(true, result.hasGoal, 'Manager should see goal');
         System.assertEquals(90, result.targetRenewalRate, 'Target should be 90');
-        // 2 renewed / 4 expiring across all agency producers = 50%
-        System.assertEquals(50.0, result.actualRenewalRate, 'Manager should aggregate: 2/4 = 50%');
+        System.assertEquals(0, result.actualRenewalRate, 'Actual is always 0 — computed in LWC from pipeline counts');
     }
 
     @IsTest
@@ -278,47 +249,44 @@ private class RI_GoalIndicatorServices_TEST {
         Test.stopTest();
 
         System.assertEquals(false, result.hasGoal, 'No membership means no goal');
+        System.assertEquals(0, result.targetRenewalRate, 'Target should be 0 when no goal');
+        System.assertEquals(0, result.actualRenewalRate, 'Actual should be 0 when no goal');
     }
 
     @IsTest
-    static void testRenewalRateZeroExpiring() {
-        // Create a user + agency with a goal but no expiring policies and Actual_Renewal_Rate__c = 0
+    static void testRenewalRateNoMembers() {
+        // User with membership but no Goal__c for current month → hasGoal false
         User adminUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
-        User zeroUser;
+        User noGoalUser;
 
         System.runAs(adminUser) {
             Profile stdProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
-            zeroUser = RI_TestUtility.createUser('Zero', 'Expiring', stdProfile.Id);
-            zeroUser.Id = null;
-            zeroUser.Username = 'zero.expiring@renegadeinsurance.com';
-            zeroUser.Email = 'zero.expiring@renegadeinsurance.com';
-            zeroUser.Alias = 'zroexp';
-            insert zeroUser;
+            noGoalUser = RI_TestUtility.createUser('RRNoGoal', 'User', stdProfile.Id);
+            noGoalUser.Id = null;
+            noGoalUser.Username = 'rr.nogoal@renegadeinsurance.com';
+            noGoalUser.Email = 'rr.nogoal@renegadeinsurance.com';
+            noGoalUser.Alias = 'rrng';
+            insert noGoalUser;
 
-            Account empAcct = RI_TestUtility.createEmployeeAccount('Zero Emp', zeroUser.Id);
+            Account empAcct = RI_TestUtility.createEmployeeAccount('RR NoGoal Emp', noGoalUser.Id);
             insert empAcct;
 
-            Agency__c agency = RI_TestUtility.createAgency('Zero Expiring Agency');
+            Agency__c agency = RI_TestUtility.createAgency('RR NoGoal Agency');
             agency.Id = null;
             insert agency;
 
-            Agency_Member__c member = RI_TestUtility.createAgencyMember(agency.Id, zeroUser.Id, 'Producer');
+            Agency_Member__c member = RI_TestUtility.createAgencyMember(agency.Id, noGoalUser.Id, 'Producer');
             member.Id = null;
             member.Employee_Record_Account__c = empAcct.Id;
             insert member;
-
-            Goal__c goal = RI_TestUtility.createGoal(member.Id);
-            goal.Id = null;
-            goal.Target_Renewal_Rate__c = 85;
-            goal.Actual_Renewal_Rate__c = 0;
-            insert goal;
+            // No Goal__c inserted
         }
 
         Test.startTest();
-        RI_RenewalRateGoalService.GoalIndicatorDTO result = RI_RenewalRateGoalService.getRenewalRateIndicator(zeroUser.Id);
+        RI_RenewalRateGoalService.GoalIndicatorDTO result = RI_RenewalRateGoalService.getRenewalRateIndicator(noGoalUser.Id);
         Test.stopTest();
 
-        System.assertEquals(true, result.hasGoal, 'Should have a goal');
-        System.assertEquals(0, result.actualRenewalRate, 'Zero expiring policies should yield 0% renewal rate');
+        System.assertEquals(false, result.hasGoal, 'No Goal__c record means hasGoal is false');
+        System.assertEquals(0, result.targetRenewalRate, 'Target should be 0 when no Goal__c exists');
     }
 }
