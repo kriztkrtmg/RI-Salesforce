@@ -1,0 +1,15 @@
+<template>
+    <div class="preview-wrapper">
+        <!-- Slider — shown once slides are ready -->
+        <template if:true={hasSlides}>
+            <c-ri_quick-create-html-slider
+                html-contents={slides}
+                drag-threshold="50"
+                onslidechange={handleSlideChange}
+                onslideinitialize={handleSlideChange}
+            ></c-ri_quick-create-html-slider>
+        </template>
+
+        <!-- Pages Selected count is now rendered inside the slider component -->
+    </div>
+</template>

@@ -28,6 +28,13 @@
                 oninvalidaddressevent={handleInvalidAddressEvent}>
             </c-quote-address-confirmation>
 
+            <template if:true={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-top_small" role="alert">
+                    <lightning-icon icon-name="utility:error" alternative-text="error" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+
             <lightning-button
                 class="slds-float_right slds-p-top_medium"
                 variant="brand"

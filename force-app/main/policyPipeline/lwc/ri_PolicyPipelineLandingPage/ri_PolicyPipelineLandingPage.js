@@ -2,7 +2,7 @@ import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
 import getTotalOpportunityData from '@salesforce/apex/RI_PolicyPipelineExtractor.getTotalOpportunityData';
-import getDaysSinceStatusChange from '@salesforce/apex/RI_RenewalPipelineUtils.getDaysSinceStatusChange';
+import getDaysSinceStatusChange from '@salesforce/apex/RI_RenewalPipelineUtils.getDaysSinceStatusChangeFresh';
 import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
@@ -414,7 +414,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             }
 
             const formattedData = data.map((policy) => {
-                const daysInStage = daysMap[policy.Id] || null;
+                const daysInStage = daysMap[policy.Id] ?? null;
                 return {
                     ...policy,
                     email: policy?.VRNA__Account__r?.VRNA__Email__c || '',

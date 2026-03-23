@@ -395,7 +395,7 @@
     </head>
     <body>
       <div class="section">
-        <h2>Quote Summary</h2>
+        <h2>Quote Summary<apex:outputText rendered="{!NOT(ISBLANK(policy.VRNA__Policy_Type__c))}"> - {!JSENCODE(policy.VRNA__Policy_Type__c)}</apex:outputText></h2>
         <apex:outputPanel rendered="{!NOT(ISBLANK(proposals))}">
           <table class="quote-table">
             <thead>

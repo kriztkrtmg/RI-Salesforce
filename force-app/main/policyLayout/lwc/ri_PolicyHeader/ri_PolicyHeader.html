@@ -382,6 +382,7 @@
             onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost> -->
         <c-ri-_policy-mark-as-lost policy={selectedPolicy} is-loading={isMarkAsLostLoading}
             pipeline-type={markAsLostPipelineType}
+            is-prospective={isProspective}
             onmarkaslost={handleMarkAsLost}
             oncancelmodal={handleCancelMarkAsLost}></c-ri-_policy-mark-as-lost>
     </c-popup-modal>
@@ -457,6 +458,7 @@
         <c-ri_policy-set-x-date
             initial-next-x-date={nextXDateValue}
             is-loading={isSetXDateLoading}
+            is-prospective={isProspective}
             onsavexdate={handleSaveXDate}
             oncancelmodal={handleCloseSetXDateModal}
         ></c-ri_policy-set-x-date>

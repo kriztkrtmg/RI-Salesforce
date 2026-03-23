@@ -1,11 +1,57 @@
 import { LightningElement, api, track } from 'lwc';
 
 const SLIDE_ORDER = new Map([
-    ["heading", 1], ["commitment", 2], ["quoteSummary", 3], 
-    ["riskOverview", 4], ["appointedCarriers", 5], ["crossSell", 6], 
+    ["heading", 1], ["commitment", 2], ["quoteSummary", 3],
+    ["riskOverview", 4], ["appointedCarriers", 5], ["crossSell", 6],
     ["thankYou", 7]
 ]);
 const OPTIONAL_SLIDE = new Set(['riskOverview', 'appointedCarriers']);
+
+/**
+ * Returns true if a slide is optional (toggleable).
+ * Matches exact names and prefix patterns (e.g. "riskOverview_a0W...").
+ */
+function isOptionalSlide(imageId) {
+    if (OPTIONAL_SLIDE.has(imageId)) return true;
+    for (const name of OPTIONAL_SLIDE) {
+        if (imageId.startsWith(name + '_')) return true;
+    }
+    return false;
+}
+
+/**
+ * Returns the sort order for a slide imageId.
+ * Supports exact matches (e.g. "quoteSummary") and prefix matches
+ * for multi-policy keys (e.g. "quoteSummary_a0W...").
+ */
+function getSlideOrder(imageId) {
+    if (SLIDE_ORDER.has(imageId)) {
+        return SLIDE_ORDER.get(imageId);
+    }
+    // Check prefix match — e.g. "quoteSummary_a0W..." → matches "quoteSummary" order
+    for (const [key, order] of SLIDE_ORDER) {
+        if (imageId.startsWith(key + "_")) {
+            return order;
+        }
+    }
+    return 99;
+}
+
+/**
+ * Returns true if a slide should be pre-selected.
+ * Matches exact names and prefix patterns (e.g. "quoteSummary_a0W...").
+ */
+function isPreSelected(imageId, preSelectedSet) {
+    if (preSelectedSet.has(imageId)) {
+        return true;
+    }
+    for (const name of preSelectedSet) {
+        if (imageId.startsWith(name + "_")) {
+            return true;
+        }
+    }
+    return false;
+}
 
 export default class HtmlSlider extends LightningElement {
     @track slides = [];
@@ -117,14 +163,14 @@ export default class HtmlSlider extends LightningElement {
                 imageId: content.imageId || `unknown-${index}`,
                 html: content.image ? `<img src="${content.image}" alt="${content.imageId}" height="300" width="300">` : '',
                 image: content.image,
-                order: SLIDE_ORDER.get(content.imageId) || 99,
+                order: getSlideOrder(content.imageId),
                 slideClassValue: ''
             };
         }).sort((a, b) => a.order - b.order);
-    
+
         // Update selectedSlideMap indices
         this.slides.forEach((slide, index) => {
-            if (this.preSelectedSlides.has(slide.imageId)) {
+            if (isPreSelected(slide.imageId, this.preSelectedSlides)) {
                 this.selectedSlideMap.set(slide.imageId, index);
             }
         });
@@ -163,8 +209,8 @@ export default class HtmlSlider extends LightningElement {
 
         const imageId = event.currentTarget.dataset.imageId;
 
-        if (!OPTIONAL_SLIDE.has(imageId)) {
-            return; 
+        if (!isOptionalSlide(imageId)) {
+            return;
         }
 
         if (this.selectedSlideMap.has(imageId)) {

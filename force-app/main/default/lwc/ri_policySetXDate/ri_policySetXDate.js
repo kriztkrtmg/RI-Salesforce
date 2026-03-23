@@ -3,6 +3,7 @@ import { LightningElement, api, track } from 'lwc';
 export default class Ri_policySetXDate extends LightningElement {
     @api isLoading = false;
     @api initialNextXDate = null;
+    @api isProspective = false;
 
     @track policyData = {
         nextXDate: null,
@@ -57,6 +58,12 @@ export default class Ri_policySetXDate extends LightningElement {
         const month = String(today.getMonth() + 1).padStart(2, '0');
         const day = String(today.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
+    }
+
+    get winbackTooltipText() {
+        return this.isProspective
+            ? 'This will mark the policy as Winback opportunity'
+            : 'This will create a new Winback prospective policy';
     }
 
     get isSaveDisabled() {

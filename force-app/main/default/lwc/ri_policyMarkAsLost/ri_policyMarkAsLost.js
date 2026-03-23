@@ -6,6 +6,7 @@ export default class Ri_policyMarkAsLost extends LightningElement {
     @api policy = {};
     @api isLoading = false;
     @api pipelineType;
+    @api isProspective = false;
 
     @track policyData = {
         lostReason: '',
@@ -102,6 +103,12 @@ export default class Ri_policyMarkAsLost extends LightningElement {
         const month = String(today.getMonth() + 1).padStart(2, '0');
         const day = String(today.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
+    }
+
+    get winbackTooltipText() {
+        return this.isProspective
+            ? 'This will mark the policy as Winback opportunity'
+            : 'This will create a new Winback prospective policy';
     }
 
     get isButtonDisabled() {

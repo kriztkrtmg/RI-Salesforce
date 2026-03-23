@@ -1,0 +1,251 @@
+<template>
+    <div class="quote-form-container">
+        <!-- Header -->
+        <div class="form-header">
+            <h2 class="form-title">{modalTitle}</h2>
+        </div>
+
+        <!-- Loading Spinner -->
+        <template lwc:if={isLoading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
+                <p class="loading-text">Saving quote...</p>
+            </div>
+        </template>
+
+        <!-- Error Message -->
+        <template lwc:if={errorMessage}>
+            <div class="error-banner">
+                <lightning-icon icon-name="utility:error" size="x-small" variant="inverse"></lightning-icon>
+                <span class="error-text">{errorMessage}</span>
+            </div>
+        </template>
+
+        <!-- Form Fields -->
+        <div class="form-body">
+            <!-- File Upload Area -->
+            <div
+                class={uploadAreaClass}
+                ondragover={handleDragOver}
+                ondragleave={handleDragLeave}
+                ondrop={handleDrop}
+            >
+                <template lwc:if={displayFileName}>
+                    <!-- File selected or already uploaded -->
+                    <div class="upload-area-file">
+                        <lightning-icon icon-name="doctype:attachment" size="x-small" class="upload-file-icon"></lightning-icon>
+                        <span class="upload-file-name">{displayFileName}</span>
+                        <template lwc:if={hasExistingFile}>
+                            <span class="upload-file-badge">Uploaded</span>
+                        </template>
+                        <button type="button" class="upload-change-btn" onclick={handleClearFile} title="Remove file">
+                            <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
+                        </button>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <!-- No file yet -->
+                    <label class="upload-area-label">
+                        <input
+                            type="file"
+                            accept={fileAccept}
+                            onchange={handleFileChange}
+                            class="upload-input"
+                        />
+                        <lightning-icon icon-name="utility:upload" size="x-small" class="upload-icon"></lightning-icon>
+                        <span class="upload-btn-text">Upload Quote Document</span>
+                    </label>
+                    <span class="upload-drop-hint">Or drop files here</span>
+                </template>
+            </div>
+
+            <div class="form-grid">
+                <!-- Row 1: Issuing Carrier | Term -->
+                <div class="form-field">
+                    <lightning-record-picker
+                        data-id="carrierPicker"
+                        label="Issuing Carrier"
+                        placeholder="Search Carrier Account..."
+                        object-api-name="Account"
+                        value={selectedCarrierId}
+                        onchange={handleCarrierChange}
+                        filter={carrierAccountFilterCriteria}
+                        field-level-help="If the carrier you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
+                        required
+                    ></lightning-record-picker>
+                </div>
+                <div class="form-field">
+                    <lightning-input
+                        type="number"
+                        name="term"
+                        label="Term (in months)"
+                        value={term}
+                        onchange={handleFieldChange}
+                        min="1"
+                        required
+                    ></lightning-input>
+                </div>
+
+                <!-- Row 2: Billing Company | Premium -->
+                <div class="form-field">
+                    <lightning-record-picker
+                        data-id="billingPicker"
+                        label="Billing Company"
+                        placeholder="Search Billing Company Account..."
+                        object-api-name="Account"
+                        value={selectedBillingCompanyId}
+                        onchange={handleBillingCompanyChange}
+                        filter={billingCompanyAccountFilterCriteria}
+                        field-level-help="If the billing company you are looking for is not listed, please contact us at agentappointment@renegadeinsurance.com."
+                    ></lightning-record-picker>
+                </div>
+                <div class="form-field">
+                    <lightning-input
+                        type="number"
+                        name="premium"
+                        label="Premium (in $)"
+                        value={premium}
+                        onchange={handleFieldChange}
+                        formatter="currency"
+                        step="0.01"
+                        min="0"
+                        required
+                    ></lightning-input>
+                </div>
+
+                <!-- Row 3: Additional Notes (full width) -->
+                <div class="form-field form-field-full">
+                    <lightning-textarea
+                        name="comments"
+                        label="Additional Notes"
+                        value={comments}
+                        onchange={handleFieldChange}
+                        placeholder="Add the highlights for this quote here..."
+                        max-length="32000"
+                    ></lightning-textarea>
+                    <p class="field-hint">
+                        ⚡ Additional notes are added to the email being sent in proposal
+                    </p>
+                </div>
+            </div>
+
+            <!-- Coverages Section (Collapsible) -->
+            <div class="coverage-section">
+                <button 
+                    type="button"
+                    class={coverageSectionHeaderClass}
+                    onclick={handleToggleCoverageSection}
+                    aria-expanded={isCoverageSectionExpanded}
+                    aria-disabled={isCoverageSectionDisabled}
+                    title={coverageSectionTitle}
+                >
+                    <lightning-icon 
+                        icon-name={coverageSectionIcon} 
+                        size="x-small"
+                        class="coverage-toggle-icon"
+                    ></lightning-icon>
+                    <span class="coverage-section-title">Add Coverages/Deductibles/Optionals/Exclusions</span>
+                    <template lwc:if={hasCoverages}>
+                        <span class="coverage-count-badge">{coverageCount}</span>
+                    </template>
+                </button>
+
+                <template lwc:if={isCoverageSectionExpanded}>
+                    <div class="coverage-section-content">
+                        <!-- Coverage Item Rows -->
+                        <template for:each={coverageList} for:item="coverage">
+                            <div key={coverage.id} class="coverage-item-row">
+                                <div class="coverage-field coverage-option">
+                                    <label class="native-select-label">Option</label>
+                                    <div class="native-select-wrapper">
+                                        <select
+                                            class="native-select"
+                                            data-id={coverage.id}
+                                            data-field="coverageOption"
+                                            onchange={handleNativeSelectChange}
+                                            onfocus={handleSelectFocus}
+                                        >
+                                            <option value="">Select an Option</option>
+                                            <template for:each={coverageOptionOptions} for:item="opt">
+                                                <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                                            </template>
+                                        </select>
+                                        <svg class="native-select-icon" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M4.5 6.5l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="coverage-field coverage-type">
+                                    <label class="native-select-label">Type</label>
+                                    <div class="native-select-wrapper">
+                                        <select
+                                            class={coverage.typeSelectClass}
+                                            data-id={coverage.id}
+                                            data-field="coverageType"
+                                            onchange={handleNativeSelectChange}
+                                            onfocus={handleSelectFocus}
+                                            disabled={coverage.isCoverageTypeDisabled}
+                                        >
+                                            <option value="">Select a Type</option>
+                                            <template for:each={coverage.coverageTypeOptions} for:item="opt">
+                                                <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                                            </template>
+                                        </select>
+                                        <svg class="native-select-icon" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M4.5 6.5l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="coverage-field coverage-value">
+                                    <lightning-input
+                                        type="text"
+                                        name="coverageValue"
+                                        label="Value"
+                                        value={coverage.Coverage_Value__c}
+                                        data-id={coverage.id}
+                                        onchange={handleCoverageFieldChange}
+                                        placeholder="Enter value"
+                                    ></lightning-input>
+                                </div>
+                                <div class="coverage-action">
+                                    <button
+                                        type="button"
+                                        class="remove-coverage-button"
+                                        data-id={coverage.id}
+                                        onclick={handleRemoveCoverage}
+                                        title="Remove"
+                                    >
+                                        <lightning-icon icon-name="utility:delete" size="x-small"></lightning-icon>
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Add Another Item -->
+                        <div class="coverage-add-row">
+                            <button type="button" class="add-another-button" onclick={handleAddAnotherItem}>
+                                <lightning-icon icon-name="utility:add" size="x-small"></lightning-icon>
+                                <span>Add another item</span>
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="form-footer">
+            <lightning-button
+                variant="neutral"
+                label="Cancel"
+                onclick={handleCancel}
+            ></lightning-button>
+            <lightning-button
+                variant="brand"
+                label={saveButtonLabel}
+                onclick={handleSave}
+                disabled={isSaveDisabled}
+            ></lightning-button>
+        </div>
+    </div>
+</template>
