@@ -107,6 +107,9 @@ public with sharing class RI_CommAutomationUserFilterHelper {
             // Filter records based on target object
             if (targetObject == 'VRNA__Policy__c') {
                 return filterPolicyRecords(recordIds, activatedUserIds, userActivationMap);
+            } else if (targetObject == 'VRNA__Change_Request_Endorsement__c') {
+                // Policy Change: recordIds are policy IDs after resolution
+                return filterPolicyRecords(recordIds, activatedUserIds, userActivationMap);
             } else if (targetObject == 'Account') {
                 return filterAccountRecords(recordIds, activatedUserIds, userActivationMap);
             } else {

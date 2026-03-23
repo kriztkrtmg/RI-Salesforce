@@ -25,9 +25,11 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
         List<NIPR_License__c> niprLicensesToInsert = new List<NIPR_License__c>();
         Map<Id, NIPR_Line_of_Authority__c> niprLineOfAuthorityToUpdate = new Map<Id, NIPR_Line_of_Authority__c>();
         List<NIPR_Line_of_Authority__c> niprLineOfAuthorityToInsert = new List<NIPR_Line_of_Authority__c>();
+        Map<Integer, List<NIPR_Line_of_Authority__c>> pendingLoasForNewLicenseRows = new Map<Integer, List<NIPR_Line_of_Authority__c>>();
+        Map<Integer, List<NIPR_Line_of_Authority__c>> pendingLoaRelinksForNewLicenseRows = new Map<Integer, List<NIPR_Line_of_Authority__c>>();
         Map<Id, NIPR_Carrier_Appointment__c> niprCarrierAppointmentsToUpdate = new Map<Id, NIPR_Carrier_Appointment__c>();
         List<NIPR_Carrier_Appointment__c> niprCarrierAppointmentsToInsert = new List<NIPR_Carrier_Appointment__c>();
-        List<Account> accountsToUpdate = new List<Account>();
+        Map<Id, Account> accountsToUpdateById = new Map<Id, Account>();
 
         for (Account account : scope) {
             accountMap.put(account.Id, account);
@@ -47,21 +49,6 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
             FROM NIPR_License__c
             WHERE Employee_Account__c IN :accountMap.keySet()
         ];
-        List<NIPR_Carrier_Appointment__c> niprCarrierAppointments = [
-            SELECT
-                Id,
-                Name,
-                Effective_Date__c,
-                State_Code__c,
-                Employee_Account__c,
-                Line_of_Authority__c,
-                Renewal_Date__c,
-                Status__c,
-                Termination_Date__c,
-                Termination_Reason__c
-            FROM NIPR_Carrier_Appointment__c
-            WHERE Employee_Account__c IN :accountMap.keySet()
-        ];
         List<NIPR_Line_of_Authority__c> niprLineOfAuthorities = [
             SELECT
                 Id,
@@ -76,146 +63,166 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
             WHERE Employee_Account__c IN :accountMap.keySet()
         ];
 
+        Map<Integer, NIPR_License__c> niprStateVsLicenseMap = new Map<Integer, NIPR_License__c>();
+        for (NIPR_License__c niprLicense : niprLicenses) {
+            Integer licenseKey = generateLicenseMatchKey(
+                niprLicense.Employee_Account__c,
+                niprLicense.Name,
+                niprLicense.State_Code__c,
+                niprLicense.Class__c
+            );
+            niprStateVsLicenseMap.put(licenseKey, niprLicense);
+        }
+
+        Map<Integer, NIPR_Line_of_Authority__c> niprLineOfAuthoritiesMap = new Map<Integer, NIPR_Line_of_Authority__c>();
+        for (NIPR_Line_of_Authority__c niprLineOfAuthority : niprLineOfAuthorities) {
+            Integer loaKey = generateKeyHash(
+                niprLineOfAuthority.Employee_Account__c,
+                niprLineOfAuthority.Name,
+                null,
+                null,
+                niprLineOfAuthority.State_Code__c
+            );
+            niprLineOfAuthoritiesMap.put(loaKey, niprLineOfAuthority);
+        }
+
         for (RI_AgentSyncRequest agentSyncDto : agentSyncDtos) {
-            Map<Id, NIPR_License__c> accountVsNiprLicenseMap = new Map<Id, NIPR_License__c>();
-            Map<Id, NIPR_Carrier_Appointment__c> accountVsNiprCarrierAppointmentMap = new Map<Id, NIPR_Carrier_Appointment__c>();
-            Map<Id, NIPR_Line_of_Authority__c> accountVsNiprLOAMap = new Map<Id, NIPR_Line_of_Authority__c>();
-
-            Map<Integer, NIPR_License__c> niprStateVsLicenseMap = new Map<Integer, NIPR_License__c>();
-            Map<Integer, NIPR_Carrier_Appointment__c> niprStateVsCarrierAppointmentMap = new Map<Integer, NIPR_Carrier_Appointment__c>();
-            Map<Integer, NIPR_Line_of_Authority__c> niprLineOfAuthoritiesMap = new Map<Integer, NIPR_Line_of_Authority__c>();
-
+            if (!accountMap.containsKey(agentSyncDto.accountId)) {
+                continue;
+            }
             setNIPRContactDetail(
                 agentSyncDto.addressDetail,
                 agentSyncDto.contactDetail,
                 accountMap.get(agentSyncDto.accountId),
-                accountsToUpdate
+                accountsToUpdateById
             );
 
-            for (NIPR_License__c niprLicense : niprLicenses) {
-                accountVsNiprLicenseMap.put(niprLicense.Employee_Account__c, niprLicense);
-                Integer key = generateKeyHash(
-                    niprLicense.Employee_Account__c,
-                    null,
-                    null,
-                    null,
-                    niprLicense.State_Code__c
-                );
-                niprStateVsLicenseMap.put(key, niprLicense);
-            }
-            for (NIPR_Carrier_Appointment__c niprCarrierAppointment : niprCarrierAppointments) {
-                accountVsNiprCarrierAppointmentMap.put(
-                    niprCarrierAppointment.Employee_Account__c,
-                    niprCarrierAppointment
-                );
-                Integer key = generateKeyHash(
-                    niprCarrierAppointment.Employee_Account__c,
-                    niprCarrierAppointment.Name,
-                    niprCarrierAppointment.Line_of_Authority__c,
-                    niprCarrierAppointment.Status__c,
-                    niprCarrierAppointment.State_Code__c
-                );
-                niprStateVsCarrierAppointmentMap.put(key, niprCarrierAppointment);
-            }
-            for (NIPR_Line_of_Authority__c niprLineOfAuthority : niprLineOfAuthorities) {
-                accountVsNiprLOAMap.put(niprLineOfAuthority.Employee_Account__c, niprLineOfAuthority);
-                Integer key = generateKeyHash(
-                    niprLineOfAuthority.Employee_Account__c,
-                    niprLineOfAuthority.Name,
-                    null,
-                    null,
-                    niprLineOfAuthority.State_Code__c
-                );
-                niprLineOfAuthoritiesMap.put(key, niprLineOfAuthority);
-            }
-
             for (RI_AgentSyncState agentSyncState : agentSyncDto.states) {
-                Integer accountLicensekey = generateKeyHash(
-                    agentSyncDto.accountId,
-                    null,
-                    null,
-                    null,
-                    agentSyncState.stateCode
-                );
-                if (niprStateVsLicenseMap.containsKey(accountLicensekey)) {
-                    NIPR_License__c license = niprStateVsLicenseMap.get(accountLicensekey);
-                    setLicenseDetails(license, agentSyncState.license);
-                    niprLicensesToUpdate.put(license.Id, license);
-                } else {
-                    NIPR_License__c license = new NIPR_License__c();
-                    setLicenseDetails(license, agentSyncState.license);
-                    license.Employee_Account__c = agentSyncDto.accountId;
-                    license.OwnerId = accountMap.get(agentSyncDto.accountId).OwnerId;
-                    license.State_Code__c = agentSyncState.stateCode;
-                    niprLicensesToInsert.add(license);
-                }
-
-                for (RI_AgentSyncLineOfAuthority agentSyncLineOfAuthority : agentSyncState.license.lineOfAuthorities) {
-                    Integer key = generateKeyHash(
+                List<RI_AgentSyncLicense> syncLicenses = resolveLicensesForState(agentSyncState);
+                for (RI_AgentSyncLicense syncLicense : syncLicenses) {
+                    Integer accountLicenseKey = generateLicenseMatchKey(
                         agentSyncDto.accountId,
-                        agentSyncLineOfAuthority.name,
-                        null,
-                        null,
-                        agentSyncState.stateCode
+                        syncLicense != null ? syncLicense.name : null,
+                        agentSyncState.stateCode,
+                        syncLicense != null ? syncLicense.className : null
                     );
-
-                    if (niprLineOfAuthoritiesMap.containsKey(key)) {
-                        NIPR_Line_of_Authority__c loa = niprLineOfAuthoritiesMap.get(key);
-                        setLineOfAuthorityDetails(loa, agentSyncLineOfAuthority);
-                        niprLineOfAuthorityToUpdate.put(loa.Id, loa);
-                    } else {
-                        NIPR_Line_of_Authority__c loa = new NIPR_Line_of_Authority__c();
-                        setLineOfAuthorityDetails(loa, agentSyncLineOfAuthority);
-                        loa.Employee_Account__c = agentSyncDto.accountId;
-                        loa.OwnerId = accountMap.get(agentSyncDto.accountId).OwnerId;
-                        loa.State_Code__c = agentSyncLineOfAuthority.stateCode;
-
-                        if (agentSyncLineOfAuthority.name != null && agentSyncLineOfAuthority.name != '') {
-                            loa.Name = agentSyncLineOfAuthority.name;
+                    NIPR_License__c licenseForLoas;
+                    Integer newLicenseInsertIndex;
+                    if (niprStateVsLicenseMap.containsKey(accountLicenseKey)) {
+                        licenseForLoas = niprStateVsLicenseMap.get(accountLicenseKey);
+                        setLicenseDetails(licenseForLoas, syncLicense);
+                        if (licenseForLoas.Id != null) {
+                            niprLicensesToUpdate.put(licenseForLoas.Id, licenseForLoas);
+                            newLicenseInsertIndex = null;
+                        } else {
+                            Integer pendingIdx = niprLicensesToInsert.indexOf(licenseForLoas);
+                            newLicenseInsertIndex = pendingIdx >= 0 ? pendingIdx : null;
                         }
-
-                        niprLineOfAuthorityToInsert.add(loa);
+                    } else {
+                        licenseForLoas = new NIPR_License__c();
+                        setLicenseDetails(licenseForLoas, syncLicense);
+                        licenseForLoas.Employee_Account__c = agentSyncDto.accountId;
+                        licenseForLoas.OwnerId = accountMap.get(agentSyncDto.accountId).OwnerId;
+                        licenseForLoas.State_Code__c = agentSyncState.stateCode;
+                        niprLicensesToInsert.add(licenseForLoas);
+                        niprStateVsLicenseMap.put(accountLicenseKey, licenseForLoas);
+                        newLicenseInsertIndex = niprLicensesToInsert.size() - 1;
                     }
-                }
 
-                for (RI_AgentSyncCarrierAppointment agentSyncCarrierAppointment : agentSyncState.carrierAppointments) {
-                    Integer key = generateKeyHash(
-                        agentSyncDto.accountId,
-                        agentSyncCarrierAppointment.name,
-                        agentSyncCarrierAppointment.lineOfAuthority,
-                        agentSyncCarrierAppointment.status,
-                        agentSyncCarrierAppointment.stateCode
-                    );
+                    if (syncLicense == null || syncLicense.lineOfAuthorities == null) {
+                        continue;
+                    }
+                    for (RI_AgentSyncLineOfAuthority agentSyncLineOfAuthority : syncLicense.lineOfAuthorities) {
+                        Integer key = generateKeyHash(
+                            agentSyncDto.accountId,
+                            agentSyncLineOfAuthority.name,
+                            null,
+                            null,
+                            agentSyncState.stateCode
+                        );
 
-                    if (niprStateVsCarrierAppointmentMap.containsKey(key)) {
-                        NIPR_Carrier_Appointment__c carrierAppointment = niprStateVsCarrierAppointmentMap.get(key);
-                        setCarrierAppoinmentDetails(carrierAppointment, agentSyncCarrierAppointment);
-                        niprCarrierAppointmentsToUpdate.put(carrierAppointment.Id, carrierAppointment);
-                    } else {
-                        NIPR_Carrier_Appointment__c carrierAppointment = new NIPR_Carrier_Appointment__c();
-                        setCarrierAppoinmentDetails(carrierAppointment, agentSyncCarrierAppointment);
-                        carrierAppointment.Employee_Account__c = agentSyncDto.accountId;
-                        carrierAppointment.OwnerId = accountMap.get(agentSyncDto.accountId).OwnerId;
+                        if (niprLineOfAuthoritiesMap.containsKey(key)) {
+                            NIPR_Line_of_Authority__c loa = niprLineOfAuthoritiesMap.get(key);
+                            setLineOfAuthorityDetails(loa, agentSyncLineOfAuthority);
+                            if (licenseForLoas.Id != null) {
+                                loa.License__c = licenseForLoas.Id;
+                                niprLineOfAuthorityToUpdate.put(loa.Id, loa);
+                            } else if (loa.Id != null) {
+                                if (!pendingLoaRelinksForNewLicenseRows.containsKey(newLicenseInsertIndex)) {
+                                    pendingLoaRelinksForNewLicenseRows.put(
+                                        newLicenseInsertIndex,
+                                        new List<NIPR_Line_of_Authority__c>()
+                                    );
+                                }
+                                if (!pendingLoaRelinksForNewLicenseRows.get(newLicenseInsertIndex).contains(loa)) {
+                                    pendingLoaRelinksForNewLicenseRows.get(newLicenseInsertIndex).add(loa);
+                                }
+                            } else {
+                                if (!pendingLoasForNewLicenseRows.containsKey(newLicenseInsertIndex)) {
+                                    pendingLoasForNewLicenseRows.put(
+                                        newLicenseInsertIndex,
+                                        new List<NIPR_Line_of_Authority__c>()
+                                    );
+                                }
+                                if (!pendingLoasForNewLicenseRows.get(newLicenseInsertIndex).contains(loa)) {
+                                    pendingLoasForNewLicenseRows.get(newLicenseInsertIndex).add(loa);
+                                }
+                            }
+                        } else {
+                            NIPR_Line_of_Authority__c loa = new NIPR_Line_of_Authority__c();
+                            setLineOfAuthorityDetails(loa, agentSyncLineOfAuthority);
+                            loa.Employee_Account__c = agentSyncDto.accountId;
+                            loa.OwnerId = accountMap.get(agentSyncDto.accountId).OwnerId;
+                            loa.State_Code__c = agentSyncLineOfAuthority.stateCode;
 
-                        carrierAppointment.State_Code__c = agentSyncCarrierAppointment.stateCode;
+                            if (agentSyncLineOfAuthority.name != null && agentSyncLineOfAuthority.name != '') {
+                                loa.Name = agentSyncLineOfAuthority.name;
+                            }
 
-                        if (agentSyncCarrierAppointment.name != null && agentSyncCarrierAppointment.name != '') {
-                            carrierAppointment.Name = agentSyncCarrierAppointment.name;
+                            if (licenseForLoas.Id != null) {
+                                loa.License__c = licenseForLoas.Id;
+                                niprLineOfAuthorityToInsert.add(loa);
+                            } else {
+                                if (!pendingLoasForNewLicenseRows.containsKey(newLicenseInsertIndex)) {
+                                    pendingLoasForNewLicenseRows.put(
+                                        newLicenseInsertIndex,
+                                        new List<NIPR_Line_of_Authority__c>()
+                                    );
+                                }
+                                pendingLoasForNewLicenseRows.get(newLicenseInsertIndex).add(loa);
+                            }
+                            niprLineOfAuthoritiesMap.put(key, loa);
                         }
-
-                        niprCarrierAppointmentsToInsert.add(carrierAppointment);
                     }
                 }
             }
         }
 
-        if (!accountsToUpdate.isEmpty()) {
-            Database.SaveResult[] updateResults = Database.update(accountsToUpdate, false);
+        if (!accountsToUpdateById.isEmpty()) {
+            Database.SaveResult[] updateResults = Database.update(accountsToUpdateById.values(), false);
             handleInsertUpdateErrors(updateResults, 'Account Update');
         }
         if (!niprLicensesToInsert.isEmpty()) {
-            Database.SaveResult[] insertResults = Database.insert(niprLicensesToInsert, false);
-            handleInsertUpdateErrors(insertResults, 'License Insert');
+            Database.SaveResult[] licenseInsertResults = Database.insert(niprLicensesToInsert, false);
+            handleInsertUpdateErrors(licenseInsertResults, 'License Insert');
+            for (Integer i = 0; i < niprLicensesToInsert.size(); i++) {
+                if (i >= licenseInsertResults.size() || !licenseInsertResults[i].isSuccess()) {
+                    continue;
+                }
+                Id newLicenseId = licenseInsertResults[i].getId();
+                if (pendingLoasForNewLicenseRows.containsKey(i)) {
+                    for (NIPR_Line_of_Authority__c loa : pendingLoasForNewLicenseRows.get(i)) {
+                        loa.License__c = newLicenseId;
+                        niprLineOfAuthorityToInsert.add(loa);
+                    }
+                }
+                if (pendingLoaRelinksForNewLicenseRows.containsKey(i)) {
+                    for (NIPR_Line_of_Authority__c loa : pendingLoaRelinksForNewLicenseRows.get(i)) {
+                        loa.License__c = newLicenseId;
+                        niprLineOfAuthorityToUpdate.put(loa.Id, loa);
+                    }
+                }
+            }
         }
         if (!niprLicensesToUpdate.isEmpty()) {
             Database.SaveResult[] updateResults = Database.update(
@@ -224,6 +231,12 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
             );
             handleInsertUpdateErrors(updateResults, 'License Update');
         }
+
+        processCarrierAppointmentsAfterLicenses(
+            accountMap,
+            niprCarrierAppointmentsToUpdate,
+            niprCarrierAppointmentsToInsert
+        );
 
         if (!niprCarrierAppointmentsToInsert.isEmpty()) {
             Database.SaveResult[] insertResults = Database.insert(niprCarrierAppointmentsToInsert, false);
@@ -248,6 +261,134 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
             );
             handleInsertUpdateErrors(updateResults, 'Line of Authority Update');
         }
+    }
+
+    /**
+     * One API carrier appointment is upserted once per NIPR license in that carrier row's state (same employee).
+     */
+    private void processCarrierAppointmentsAfterLicenses(
+        Map<Id, Account> accountMap,
+        Map<Id, NIPR_Carrier_Appointment__c> niprCarrierAppointmentsToUpdate,
+        List<NIPR_Carrier_Appointment__c> niprCarrierAppointmentsToInsert
+    ) {
+        if (accountMap.isEmpty()) {
+            return;
+        }
+        List<NIPR_License__c> licensesReloaded = [
+            SELECT Id, Employee_Account__c, State_Code__c
+            FROM NIPR_License__c
+            WHERE Employee_Account__c IN :accountMap.keySet()
+        ];
+        Map<String, List<NIPR_License__c>> licensesByAccountState = new Map<String, List<NIPR_License__c>>();
+        for (NIPR_License__c lic : licensesReloaded) {
+            String gk = String.valueOf(lic.Employee_Account__c) + '-' + lic.State_Code__c;
+            if (!licensesByAccountState.containsKey(gk)) {
+                licensesByAccountState.put(gk, new List<NIPR_License__c>());
+            }
+            licensesByAccountState.get(gk).add(lic);
+        }
+
+        List<NIPR_Carrier_Appointment__c> existingCarrierAppointments = [
+            SELECT
+                Id,
+                Name,
+                Effective_Date__c,
+                State_Code__c,
+                Employee_Account__c,
+                Line_of_Authority__c,
+                Renewal_Date__c,
+                Status__c,
+                Termination_Date__c,
+                Termination_Reason__c,
+                License__c
+            FROM NIPR_Carrier_Appointment__c
+            WHERE Employee_Account__c IN :accountMap.keySet()
+        ];
+        Map<Integer, NIPR_Carrier_Appointment__c> existingByCompositeKey = new Map<Integer, NIPR_Carrier_Appointment__c>();
+        for (NIPR_Carrier_Appointment__c ca : existingCarrierAppointments) {
+            Integer compositeKey = generateCarrierAppointmentMatchKey(
+                ca.Employee_Account__c,
+                ca.Name,
+                ca.Line_of_Authority__c,
+                ca.Status__c,
+                ca.State_Code__c,
+                ca.License__c
+            );
+            existingByCompositeKey.put(compositeKey, ca);
+        }
+
+        for (RI_AgentSyncRequest agentSyncDto : agentSyncDtos) {
+            if (!accountMap.containsKey(agentSyncDto.accountId)) {
+                continue;
+            }
+            for (RI_AgentSyncState agentSyncState : agentSyncDto.states) {
+                if (agentSyncState.carrierAppointments == null) {
+                    continue;
+                }
+                for (RI_AgentSyncCarrierAppointment capDto : agentSyncState.carrierAppointments) {
+                    String capState = capDto.stateCode != null &&
+                        capDto.stateCode != ''
+                        ? capDto.stateCode
+                        : agentSyncState.stateCode;
+                    String licenseGroupKey = String.valueOf(agentSyncDto.accountId) + '-' + capState;
+                    List<NIPR_License__c> licensesForCap = licensesByAccountState.get(licenseGroupKey);
+                    if (licensesForCap == null || licensesForCap.isEmpty()) {
+                        continue;
+                    }
+                    for (NIPR_License__c lic : licensesForCap) {
+                        Integer matchKey = generateCarrierAppointmentMatchKey(
+                            agentSyncDto.accountId,
+                            capDto.name,
+                            capDto.lineOfAuthority,
+                            capDto.status,
+                            capState,
+                            lic.Id
+                        );
+                        if (existingByCompositeKey.containsKey(matchKey)) {
+                            NIPR_Carrier_Appointment__c existing = existingByCompositeKey.get(matchKey);
+                            setCarrierAppoinmentDetails(existing, capDto);
+                            existing.License__c = lic.Id;
+                            niprCarrierAppointmentsToUpdate.put(existing.Id, existing);
+                        } else {
+                            NIPR_Carrier_Appointment__c rec = new NIPR_Carrier_Appointment__c();
+                            setCarrierAppoinmentDetails(rec, capDto);
+                            rec.Employee_Account__c = agentSyncDto.accountId;
+                            rec.OwnerId = accountMap.get(agentSyncDto.accountId).OwnerId;
+                            rec.State_Code__c = capState;
+                            if (capDto.name != null && capDto.name != '') {
+                                rec.Name = capDto.name;
+                            }
+                            rec.License__c = lic.Id;
+                            niprCarrierAppointmentsToInsert.add(rec);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static Integer generateCarrierAppointmentMatchKey(
+        Id accountId,
+        String name,
+        String lineOfAuthority,
+        String status,
+        String stateCode,
+        Id licenseId
+    ) {
+        String delimiter = '_';
+        String combinedString =
+            (accountId != null ? String.valueOf(accountId) : '') +
+            delimiter +
+            (name != null ? name : '') +
+            delimiter +
+            (lineOfAuthority != null ? lineOfAuthority : '') +
+            delimiter +
+            (stateCode != null ? stateCode : '') +
+            delimiter +
+            (status != null ? status : '') +
+            delimiter +
+            (licenseId != null ? String.valueOf(licenseId) : '');
+        return combinedString.hashCode();
     }
 
     private static void setLicenseDetails(NIPR_License__c license, RI_AgentSyncLicense licenseDetails) {
@@ -335,8 +476,11 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
         List<RI_AgentSyncAddressDetail> addressDetails,
         RI_AgentSyncContactDetail contactDetail,
         Account account,
-        List<Account> accountsToUpdate
+        Map<Id, Account> accountsToUpdateById
     ) {
+        if (account == null) {
+            return;
+        }
         account.Last_NIPR_Sync_Date__c = DateTime.now();
         if (contactDetail != null) {
             if (contactDetail.firstName != null && contactDetail.firstName != '') {
@@ -402,7 +546,7 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
             }
         }
 
-        accountsToUpdate.add(account);
+        accountsToUpdateById.put(account.Id, account);
     }
 
     private static void handleInsertUpdateErrors(Database.SaveResult[] results, String operation) {
@@ -431,6 +575,25 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
             (status != null ? status : '');
 
         return combinedString.hashCode();
+    }
+
+    private static Integer generateLicenseMatchKey(
+        Id accountId,
+        String licenseName,
+        String stateCode,
+        String className
+    ) {
+        return generateKeyHash(accountId, licenseName, className, null, stateCode);
+    }
+
+    private static List<RI_AgentSyncLicense> resolveLicensesForState(RI_AgentSyncState agentSyncState) {
+        if (agentSyncState.licenses != null && !agentSyncState.licenses.isEmpty()) {
+            return agentSyncState.licenses;
+        }
+        if (agentSyncState.license != null) {
+            return new List<RI_AgentSyncLicense>{ agentSyncState.license };
+        }
+        return new List<RI_AgentSyncLicense>();
     }
 
     private Set<Id> getAccountIdsFromSyncDtos() {

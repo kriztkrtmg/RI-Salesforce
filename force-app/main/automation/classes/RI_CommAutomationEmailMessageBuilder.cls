@@ -5,6 +5,73 @@
  * @date 2025
  */
 public with sharing class RI_CommAutomationEmailMessageBuilder {
+    /** Wrapper to return message plus reason when no email is built (for per-record RI_Log__c). */
+    public class EmailMessageResult {
+        public Messaging.SingleEmailMessage message;
+        public String noEmailReason;
+
+        public EmailMessageResult(Messaging.SingleEmailMessage msg, String reason) {
+            this.message = msg;
+            this.noEmailReason = reason;
+        }
+    }
+
+    /**
+     * @description Prepares email message and returns reason when null (for per-record logging).
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static EmailMessageResult prepareEmailMessageWithReason(
+        sObject targetRecord,
+        Communication_Automation__c automation,
+        Map<String, Id> orgWideEmailMap,
+        Map<Id, User> producerUserMap,
+        Map<Id, User> accountManagerUserMap,
+        Map<Id, List<Contact>> accountContactsMap,
+        Map<String, Object> bulkData
+    ) {
+        try {
+            if (!isValidAutomation(automation)) {
+                return new EmailMessageResult(null, 'No email automation configured');
+            }
+            Id recipientId = getEmailRecipient(targetRecord, automation, accountContactsMap);
+            if (recipientId == null) {
+                Logger.warn('No recipient found for email automation');
+                return new EmailMessageResult(null, 'No recipient found');
+            }
+            EmailTemplate emailTemplate = getEmailTemplate(bulkData, automation);
+            if (emailTemplate == null) {
+                return new EmailMessageResult(null, 'Email template not found');
+            }
+            Messaging.SingleEmailMessage emailMessage = new Messaging.SingleEmailMessage();
+            emailMessage.setHtmlBody(emailTemplate.HtmlValue);
+            emailMessage.setSubject(emailTemplate.Subject);
+            if (emailTemplate.TemplateType == 'custom') {
+                emailMessage = applyCustomMerge(emailMessage, targetRecord, bulkData, automation);
+            } else {
+                emailMessage.setTemplateId(emailTemplate.Id);
+            }
+            setOrgWideEmailAddress(
+                emailMessage,
+                orgWideEmailMap,
+                automation,
+                targetRecord,
+                producerUserMap,
+                accountManagerUserMap
+            );
+            emailMessage.setTargetObjectId(recipientId);
+            emailMessage.setWhatId(targetRecord.Id);
+            if (recipientId.getSObjectType() != User.sObjectType) {
+                emailMessage.setSaveAsActivity(true);
+            } else {
+                emailMessage.setSaveAsActivity(false);
+            }
+            return new EmailMessageResult(emailMessage, null);
+        } catch (Exception e) {
+            Logger.error('Error in prepareEmailMessageWithReason: ' + e.getMessage(), e);
+            return new EmailMessageResult(null, 'Error: ' + e.getMessage());
+        }
+    }
+
     /**
      * @description Prepares email message for a target record with dual merge process (without sending)
      * @param targetRecord The target record

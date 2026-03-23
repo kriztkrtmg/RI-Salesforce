@@ -82,12 +82,13 @@ public with sharing class RI_CommAutomationValidationHelper {
         );
         Logger.info('Where clause after agency/producer filters: ' + processedWhereClause);
 
-        // For validation previews we intentionally do NOT apply communication flags
-        // (Automated_Insured_Communication__c, Related_Branch__r.Insured_Communication__c,
-        // self-service, etc.). The goal is to show how many base records match the
-        // condition + targeting, regardless of communication eligibility.
-        String finalWhereClause = processedWhereClause;
-        Logger.info('Final Where Clause for validation (without communication flags): ' + finalWhereClause);
+        // Apply communication flags so validation preview matches what will actually run
+        // (Automated_Insured_Communication__c, Related_Branch__r.Insured_Communication__c, CCV_Policy__c, etc.)
+        String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
+            processedWhereClause,
+            targetObject
+        );
+        Logger.info('Final Where Clause for validation (with communication flags): ' + finalWhereClause);
 
         String countQuery = 'SELECT COUNT() FROM ' + targetObject;
         List<String> whereConditions = new List<String>();
@@ -105,6 +106,8 @@ public with sharing class RI_CommAutomationValidationHelper {
             selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c';
         } else if (targetObject == 'Account') {
             selectFields += ', VRNA__Primary_Producer__c, Agency__c';
+        } else if (targetObject == 'VRNA__Change_Request_Endorsement__c') {
+            selectFields += ', VRNA__Policy__c';
         }
 
         Integer limitSize = (previewLimit != null && previewLimit > 0) ? previewLimit : 1000;

@@ -193,26 +193,37 @@ public with sharing class RI_OutreachFormService {
         public Id id;
         @AuraEnabled
         public String name;
+        /** @description Outreach url */
         @AuraEnabled
         public String outreachUrl;
+        /** @description Contact name */
         @AuraEnabled
         public String contactName;
+        /** @description Contact email */
         @AuraEnabled
         public String contactEmail;
+        /** @description Created by id */
         @AuraEnabled
         public Id createdById;
+        /** @description Created by name */
         @AuraEnabled
         public String createdByName;
+        /** @description Created date */
         @AuraEnabled
         public DateTime createdDate;
+        /** @description Status */
         @AuraEnabled
         public String status;
+        /** @description Product type */
         @AuraEnabled
         public String productType;
+        /** @description Last modified date */
         @AuraEnabled
         public DateTime lastModifiedDate;
+        /** @description First email sent date */
         @AuraEnabled
         public DateTime firstEmailSentDate;
+        /** @description Last reminder sent date */
         @AuraEnabled
         public DateTime lastReminderSentDate;
         /** All email sent dates in chronological order (first = intake sent, rest = reminders) for activity timeline */

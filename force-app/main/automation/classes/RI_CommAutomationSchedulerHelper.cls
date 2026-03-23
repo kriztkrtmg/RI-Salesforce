@@ -104,6 +104,44 @@ public with sharing class RI_CommAutomationSchedulerHelper {
     }
 
     /**
+     * @description Resolves Policy Change (endorsement) scope to unique Policy records for processing.
+     * Multiple endorsements for the same policy are collapsed to one policy so each policy
+     * is communicated at most once per run.
+     * @param endorsementScope Batch of VRNA__Change_Request_Endorsement__c records
+     * @return List<VRNA__Policy__c> Unique policies to process (no duplicates; same field set as policy automation)
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static List<VRNA__Policy__c> resolvePolicyChangeEndorsementsToPolicies(List<sObject> endorsementScope) {
+        if (endorsementScope == null || endorsementScope.isEmpty()) {
+            return new List<VRNA__Policy__c>();
+        }
+        Set<Id> policyIds = new Set<Id>();
+        for (sObject rec : endorsementScope) {
+            Id policyId = (Id) rec.get('VRNA__Policy__c');
+            if (policyId != null) {
+                policyIds.add(policyId);
+            }
+        }
+        if (policyIds.isEmpty()) {
+            return new List<VRNA__Policy__c>();
+        }
+        String fieldList = RI_CommAutomationDataBuilder.buildDynamicFieldList('VRNA__Policy__c');
+        String query = 'SELECT ' + fieldList + ' FROM VRNA__Policy__c WHERE Id IN :policyIds';
+        List<VRNA__Policy__c> queriedPolicies = Database.query(query);
+        // Guarantee one record per policy: use Map so no duplicate policies even if query behavior changed
+        Map<Id, VRNA__Policy__c> policyById = new Map<Id, VRNA__Policy__c>(queriedPolicies);
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>(policyById.values());
+        Logger.info(
+            'Resolved ' +
+                endorsementScope.size() +
+                ' policy change endorsement(s) to ' +
+                policies.size() +
+                ' unique policy(ies) (no duplicate policies)'
+        );
+        return policies;
+    }
+
+    /**
      * @description Extracts automation ID from job name
      * @param jobName The job name in format "Communication Automation - Name (Id)"
      * @return Id The automation ID
@@ -149,6 +187,12 @@ public with sharing class RI_CommAutomationSchedulerHelper {
                 conditions.add('VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
                 conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
                 conditions.add('CCV_Policy__c = FALSE');
+            }
+            when 'VRNA__Change_Request_Endorsement__c' {
+                // Policy Change: apply same eligibility via related Policy
+                conditions.add('VRNA__Policy__r.VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
+                conditions.add('VRNA__Policy__r.Related_Branch__r.Insured_Communication__c = TRUE');
+                conditions.add('VRNA__Policy__r.CCV_Policy__c = FALSE');
             }
         }
         if (Test.isRunningTest()) {
