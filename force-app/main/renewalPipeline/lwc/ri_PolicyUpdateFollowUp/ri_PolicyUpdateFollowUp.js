@@ -37,7 +37,7 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
         if (this.pipelineType === 'cancellation') {
             return 'Update Cancellation Follow-Up';
         }
-        return 'Update Follow-Up';
+        return 'Update Renewal Follow-Up';
     }
 
     connectedCallback() {
