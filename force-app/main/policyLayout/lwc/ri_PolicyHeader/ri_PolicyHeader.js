@@ -1647,11 +1647,13 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             );
             await this.notifyPolicyChanged();
         } catch (error) {
+            this.isSetXDateModalOpen = false;
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: 'Error',
                     message: error.body?.message || 'Failed to update Next X-Date',
-                    variant: 'error'
+                    variant: 'error',
+                    mode: 'sticky'
                 })
             );
         } finally {
@@ -2159,10 +2161,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             }));
             await this.notifyPolicyChanged();
         } catch (error) {
+            this.isMarkAsLostModalOpen = false;
             this.dispatchEvent(new ShowToastEvent({
                 title: 'Error',
-                message: 'Error marking policy as lost: ' + (error?.body?.message || error?.message || 'Unknown error'),
-                variant: 'error'
+                message: error?.body?.message || error?.message || 'Unknown error',
+                variant: 'error',
+                mode: 'sticky'
             }));
             console.error('Error marking policy as lost:', error);
         } finally {

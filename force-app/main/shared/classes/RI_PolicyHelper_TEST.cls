@@ -44,18 +44,29 @@ private class RI_PolicyHelper_TEST {
                 RecordTypeId,
                 RecordType.DeveloperName,
                 VRNA__Status__c,
+                VRNA__Effective_Date__c,
                 VRNA__Expiration_Date__c,
                 VRNA__Policy_Type__c,
-                OwnerId,
                 VRNA__Account__c,
+                VRNA__First_Named_Insured__c,
+                VRNA__Agency__c,
+                VRNA__Branch__c,
+                VRNA__Department__c,
+                VRNA__House__c,
+                VRNA__Primary_Producer__c,
+                VRNA__Account_Manager__c,
+                Customer_Service_Representative__c,
+                VRNA__Policy_Issuing_State_picklist__c,
+                Risk_Address__Street__s,
+                Risk_Address__City__s,
+                Risk_Address__StateCode__s,
+                Risk_Address__PostalCode__s,
+                Risk_Address__CountryCode__s,
                 VRNA__Next_X_Date__c,
                 NB_Policy_Follow_Up_Date__c,
                 NB_Policy_Follow_Up_Reason__c,
                 Policy_Identifier_Tag__c,
-                VRNA__Prior_Expired_Policy__c,
-                VRNA__Superseded_By__c,
-                Lookup_Source__c,
-                VRNA__Effective_Date__c
+                VRNA__Prior_Expired_Policy__c
             FROM VRNA__Policy__c
             WHERE RecordType.DeveloperName = :rtDeveloperName
             LIMIT 1
@@ -182,7 +193,6 @@ private class RI_PolicyHelper_TEST {
             'NB_Policy_Follow_Up_Reason__c should be Win-Back Follow-Up'
         );
         System.assertEquals('Pre-Qualification', cloned.VRNA__Status__c, 'VRNA__Status__c should be Pre-Qualification');
-        System.assertEquals(source.OwnerId, cloned.OwnerId, 'OwnerId should be preserved from source');
 
         // Effective date should be set to source expiration date
         System.assertEquals(
@@ -198,10 +208,25 @@ private class RI_PolicyHelper_TEST {
             'VRNA__Expiration_Date__c should be null on winback clone'
         );
 
-        // Fields that must be cleared
+        // Copied fields
+        System.assertEquals(source.VRNA__Policy_Type__c, cloned.VRNA__Policy_Type__c, 'Policy Type should be copied');
+        System.assertEquals(source.VRNA__Account__c, cloned.VRNA__Account__c, 'Account should be copied');
+        System.assertEquals(
+            source.VRNA__First_Named_Insured__c,
+            cloned.VRNA__First_Named_Insured__c,
+            'First Named Insured should be copied'
+        );
+        System.assertEquals(source.VRNA__Agency__c, cloned.VRNA__Agency__c, 'Agency should be copied');
+        System.assertEquals(source.VRNA__Branch__c, cloned.VRNA__Branch__c, 'Branch should be copied');
+        System.assertEquals(source.VRNA__Department__c, cloned.VRNA__Department__c, 'Department should be copied');
+        System.assertEquals(
+            source.VRNA__Primary_Producer__c,
+            cloned.VRNA__Primary_Producer__c,
+            'Primary Producer should be copied'
+        );
+
+        // Fields that should not carry over (null by construction)
         System.assertEquals(null, cloned.VRNA__Prior_Expired_Policy__c, 'VRNA__Prior_Expired_Policy__c should be null');
-        System.assertEquals(null, cloned.VRNA__Superseded_By__c, 'VRNA__Superseded_By__c should be null');
-        System.assertEquals(null, cloned.Lookup_Source__c, 'Lookup_Source__c should be null');
         System.assertEquals(null, cloned.VRNA__Issuing_Carrier__c, 'VRNA__Issuing_Carrier__c should be null');
         System.assertEquals(null, cloned.VRNA__Billing_Company__c, 'VRNA__Billing_Company__c should be null');
         System.assertEquals(null, cloned.Policy_Term__c, 'Policy_Term__c should be null');

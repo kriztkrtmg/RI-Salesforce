@@ -75,8 +75,13 @@ public without sharing class RI_PolicyPipelineExtractor {
     public static void updateXDate(String policyId, String nextXDate, Boolean winback) {
         try {
             RI_PolicyPipelineBulkActionService.updateXDate(policyId, nextXDate, winback);
+        } catch (AuraHandledException e) {
+            throw e;
         } catch (Exception e) {
-            throw new AuraHandledException('Error updating X-Date: ' + e.getMessage());
+            String errorMsg = 'Error updating X-Date: ' + e.getMessage();
+            AuraHandledException ahe = new AuraHandledException(errorMsg);
+            ahe.setMessage(errorMsg);
+            throw ahe;
         }
     }
 

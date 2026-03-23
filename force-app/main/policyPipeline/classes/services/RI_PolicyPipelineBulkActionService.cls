@@ -59,6 +59,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                     SELECT Id, RecordType.DeveloperName, VRNA__Status__c
                     FROM VRNA__Policy__c
                     WHERE Id IN :policyIdList
+                    WITH SYSTEM_MODE
                 ]
             );
 
@@ -106,20 +107,20 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                 policies.add(policyToUpdate);
             }
 
-            update policies;
+            Database.update(policies, AccessLevel.SYSTEM_MODE);
 
             if (!winbackPolicyNextXDates.isEmpty()) {
                 createWinbackPolicies(winbackPolicyNextXDates);
             }
         } catch (Exception e) {
-            String errorMsg = e.getTypeName() + ': ' + e.getMessage();
+            String errorMsg = e.getMessage();
             if (e instanceof DmlException) {
+                errorMsg = '';
                 for (Integer i = 0; i < ((DmlException) e).getNumDml(); i++) {
-                    errorMsg +=
-                        ' | Field: ' +
-                        ((DmlException) e).getDmlFieldNames(i) +
-                        ' - ' +
-                        ((DmlException) e).getDmlMessage(i);
+                    if (i > 0) {
+                        errorMsg += ' | ';
+                    }
+                    errorMsg += ((DmlException) e).getDmlMessage(i);
                 }
             }
             AuraHandledException ahe = new AuraHandledException(errorMsg);
@@ -146,6 +147,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                     SELECT Id, RecordType.DeveloperName
                     FROM VRNA__Policy__c
                     WHERE Id = :policyId
+                    WITH SYSTEM_MODE
                     LIMIT 1
                 ];
                 String rtDevName = existing?.RecordType?.DeveloperName ?? '';
@@ -162,13 +164,19 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                 }
             }
 
-            update policyToUpdate;
+            Database.update(policyToUpdate, AccessLevel.SYSTEM_MODE);
 
             if (!winbackPolicyNextXDates.isEmpty()) {
                 createWinbackPolicies(winbackPolicyNextXDates);
             }
         } catch (Exception e) {
-            throw new AuraHandledException('Error updating X-Date: ' + e.getMessage());
+            String errorMsg = e.getMessage();
+            if (e instanceof DmlException) {
+                errorMsg = ((DmlException) e).getDmlMessage(0);
+            }
+            AuraHandledException ahe = new AuraHandledException(errorMsg);
+            ahe.setMessage(errorMsg);
+            throw ahe;
         }
     }
 
@@ -181,51 +189,26 @@ public without sharing class RI_PolicyPipelineBulkActionService {
             SELECT
                 Id,
                 RecordType.DeveloperName,
-                RecordTypeId,
-                Name,
-                OwnerId,
+                VRNA__Policy_Type__c,
                 VRNA__Account__c,
-                VRNA__Account_Manager__c,
+                VRNA__First_Named_Insured__c,
                 VRNA__Agency__c,
-                VRNA__Address_1__c,
-                VRNA__Address_2__c,
-                VRNA__City__c,
-                VRNA__State_txt__c,
-                VRNA__Postal_Code__c,
-                VRNA__Country_Insured__c,
+                VRNA__Branch__c,
+                VRNA__Department__c,
+                VRNA__House__c,
+                VRNA__Primary_Producer__c,
+                VRNA__Account_Manager__c,
+                Customer_Service_Representative__c,
+                VRNA__Policy_Issuing_State_picklist__c,
                 Risk_Address__Street__s,
                 Risk_Address__City__s,
                 Risk_Address__StateCode__s,
                 Risk_Address__PostalCode__s,
                 Risk_Address__CountryCode__s,
-                VRNA__Billing_Company__c,
-                VRNA__Branch__c,
-                VRNA__Business_Phone__c,
-                VRNA__Department__c,
-                VRNA__FEIN_or_SSN__c,
-                VRNA__First_Named_Insured__c,
-                VRNA__Homeowner_Policy_Type__c,
-                VRNA__House__c,
-                VRNA__Individual__c,
-                VRNA__Issuing_Carrier__c,
-                VRNA__Non_Admitted__c,
-                VRNA__Package_Type__c,
-                VRNA__Policy_Description__c,
-                VRNA__Policy_Issuing_State_picklist__c,
-                VRNA__Policy_Type__c,
-                VRNA__Primary_Producer__c,
-                VRNA__Sub_Producer__c,
-                VRNA__Sub_Producer_2__c,
-                Primary_Contact__c,
-                Customer_Service_Representative__c,
-                UW_Contact__c,
-                Pay_Mode__c,
-                Policy_Term__c,
-                Detailed_Operation_Descriptions__c,
-                VRNA__NAICS_Code__c,
                 VRNA__Expiration_Date__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyNextXDates.keySet()
+            WITH SYSTEM_MODE
         ];
 
         List<VRNA__Policy__c> winbackPolicies = new List<VRNA__Policy__c>();
@@ -235,7 +218,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
         }
 
         if (!winbackPolicies.isEmpty()) {
-            insert winbackPolicies;
+            Database.insert(winbackPolicies, AccessLevel.SYSTEM_MODE);
         }
     }
 
