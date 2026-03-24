@@ -13,6 +13,8 @@ const POLICY_FIELDS = [POLICY_ID_FIELD, RENEWAL_PAYMENT_CONFIRMED_FIELD];
 const BADGE_CONFIRMED = 'payment-history-badge payment-history-badge-confirmed';
 const BADGE_UNCONFIRMED = 'payment-history-badge payment-history-badge-unconfirmed';
 
+const MODAL_CLOSE_AFTER_SAVE_MS = 3000;
+
 export default class Ri_UpdatePaymentConfirmation extends LightningElement {
     @api recordId;
     @api hideCard = false;
@@ -23,6 +25,20 @@ export default class Ri_UpdatePaymentConfirmation extends LightningElement {
     @track notes = '';
     @track historyList = [];
     @track isSaving = false;
+
+    _closeModalAfterSaveTimeoutId;
+
+    disconnectedCallback() {
+        this.clearAutoCloseModalTimeout();
+    }
+
+    clearAutoCloseModalTimeout() {
+        if (this._closeModalAfterSaveTimeoutId !== undefined) {
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            window.clearTimeout(this._closeModalAfterSaveTimeoutId);
+            this._closeModalAfterSaveTimeoutId = undefined;
+        }
+    }
 
     @wire(getRecord, { recordId: '$recordId', fields: POLICY_FIELDS })
     wiredRecord({ error, data }) {
@@ -40,6 +56,7 @@ export default class Ri_UpdatePaymentConfirmation extends LightningElement {
 
     handleOpen() {
         if (this.recordId) {
+            this.clearAutoCloseModalTimeout();
             this.notes = '';
             this.openModal = true;
             this.loadHistory();
@@ -94,6 +111,7 @@ export default class Ri_UpdatePaymentConfirmation extends LightningElement {
     }
 
     handleCloseModal() {
+        this.clearAutoCloseModalTimeout();
         this.openModal = false;
         this.isSaving = false;
     }
@@ -118,6 +136,13 @@ export default class Ri_UpdatePaymentConfirmation extends LightningElement {
             this.notes = '';
             this.clearNotesFieldDom();
             await this.loadHistory();
+            this.clearAutoCloseModalTimeout();
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            this._closeModalAfterSaveTimeoutId = window.setTimeout(() => {
+                this._closeModalAfterSaveTimeoutId = undefined;
+                this.openModal = false;
+                this.isSaving = false;
+            }, MODAL_CLOSE_AFTER_SAVE_MS);
         } catch (error) {
             this.dispatchEvent(
                 new ShowToastEvent({

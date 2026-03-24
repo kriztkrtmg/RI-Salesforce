@@ -114,9 +114,10 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
 
     /**
      * Payment confirmation: only Remarket or Written record types (not NB/cancellation-only cases).
+     * Hidden entirely on Policy Pipeline (Prospective) drawer — renewal/remarket CAO flows only.
      */
     get showPaymentConfirmationSection() {
-        if (this.isCancelledNoRemarket) {
+        if (this.isCancelledNoRemarket || this.pipelineContext === 'new_business') {
             return false;
         }
         return this.isRemarketPolicy || this.isWrittenPolicy;
