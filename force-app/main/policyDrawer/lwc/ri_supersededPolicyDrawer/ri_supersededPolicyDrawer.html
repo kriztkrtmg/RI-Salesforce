@@ -79,8 +79,8 @@
                                         </template>
                                     </div>
                                 </template>
-                                <!-- Payment Confirmation — right below Follow Up -->
-                                <template lwc:if={showFollowUpSection}>
+                                <!-- Payment confirmation: Remarket or Written record types only -->
+                                <template lwc:if={showPaymentConfirmationSection}>
                                     <div class="accordion-section">
                                         <div class="section-header" onclick={handleTogglePaymentConfirmation}>
                                             <div class="section-header-left">
