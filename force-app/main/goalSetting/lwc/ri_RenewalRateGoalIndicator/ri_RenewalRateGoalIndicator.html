@@ -1,14 +1,14 @@
 <template>
     <template if:true={hasGoal}>
-    <div class="gi-row">
+    <div class={rowClass}>
         <!-- Left: icon + label + value -->
         <div class="gi-left">
-            <div class="gi-icon">
+            <div class={iconClass}>
                 <lightning-icon icon-name="utility:sync" size="small" alternative-text="Renewal Rate"></lightning-icon>
             </div>
             <div class="gi-meta">
                 <div class="gi-title-row">
-                    <span class="gi-label">Renewal Rate</span>
+                    <span class={labelClass}>Renewal Rate</span>
                 </div>
                 <div class="gi-value-row">
                     <span class="gi-actual">{actualLabel}</span>

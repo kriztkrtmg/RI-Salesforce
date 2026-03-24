@@ -5,7 +5,9 @@ import {
     formatPremium,
     getMonthLabel,
     calcBarWidthPct,
+    calcAchievedPct,
     buildBarStyle,
+    buildAmberBarStyle,
     getAchievedLabel,
     getStatusLabel,
     getStatusBadgeClass
@@ -31,6 +33,18 @@ export default class Ri_NbPremiumGoalIndicator extends LightningElement {
         return this._data.actualBoundPremium >= this._data.targetBoundPremium;
     }
 
+    get rowClass() {
+        return this.isOnTrack ? 'gi-row gi-row--on-track' : 'gi-row gi-row--behind';
+    }
+
+    get iconClass() {
+        return this.isOnTrack ? 'gi-icon gi-icon--green' : 'gi-icon gi-icon--amber';
+    }
+
+    get labelClass() {
+        return this.isOnTrack ? 'gi-label gi-label--green' : 'gi-label gi-label--amber';
+    }
+
     get statusLabel() {
         return getStatusLabel(this.isOnTrack);
     }
@@ -47,11 +61,20 @@ export default class Ri_NbPremiumGoalIndicator extends LightningElement {
     }
 
     get barStyle() {
-        return buildBarStyle(this.barWidthPct, this.isOnTrack);
+        return this.isOnTrack
+            ? buildBarStyle(this.barWidthPct, true)
+            : buildAmberBarStyle(this.barWidthPct);
+    }
+
+    get achievedPct() {
+        return calcAchievedPct(
+            this._data ? this._data.actualBoundPremium : 0,
+            this._data ? this._data.targetBoundPremium : 0
+        );
     }
 
     get achievedPctLabel() {
-        return getAchievedLabel(this.barWidthPct);
+        return getAchievedLabel(this.achievedPct);
     }
 
     get actualLabel() {

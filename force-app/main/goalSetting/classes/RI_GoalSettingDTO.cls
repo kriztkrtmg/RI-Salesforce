@@ -112,9 +112,8 @@ public without sharing class RI_GoalSettingDTO {
 
     /**
      * @description Input payload for saveGoals — one entry per producer per month.
-     *              targetRenewalRate is the agency-wide renewal rate stored in the LWC
-     *              and passed through the payload so the same value is stamped on every
-     *              producer Goal__c record for the month without a separate server call.
+     *              Contains production goal fields (bound premium and close rate).
+     *              Renewal rate is saved independently via saveRenewalGoal.
      */
     public class GoalInputDTO {
         @AuraEnabled
@@ -125,9 +124,6 @@ public without sharing class RI_GoalSettingDTO {
         public Decimal targetBoundPremium;
         @AuraEnabled
         public Decimal targetCloseRate;
-        /** Agency-wide renewal rate set by the manager; stamped on every producer record. */
-        @AuraEnabled
-        public Decimal targetRenewalRate;
     }
 
     /**

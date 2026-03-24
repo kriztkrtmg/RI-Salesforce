@@ -206,7 +206,6 @@ private class RI_GoalSettingController_TEST {
                 'agencyMemberId' => prd1Member.Id,
                 'goalDate' => String.valueOf(futureDate),
                 'targetBoundPremium' => 80000,
-                'targetRenewalRate' => 95,
                 'targetCloseRate' => 40
             }
         });
@@ -216,7 +215,7 @@ private class RI_GoalSettingController_TEST {
         Test.stopTest();
 
         List<Goal__c> goals = [
-            SELECT Target_Bound_Premium__c, Target_Renewal_Rate__c, Target_Close_Rate__c
+            SELECT Target_Bound_Premium__c, Target_Close_Rate__c
             FROM Goal__c
             WHERE Agency_Member__c = :prd1Member.Id
               AND CALENDAR_YEAR(Goal_Date__c) = :futureDate.year()
@@ -224,7 +223,7 @@ private class RI_GoalSettingController_TEST {
         ];
         System.assertEquals(1, goals.size(), 'Should have inserted 1 new goal');
         System.assertEquals(80000, goals[0].Target_Bound_Premium__c, 'Target premium should match');
-        System.assertEquals(95, goals[0].Target_Renewal_Rate__c, 'Target renewal rate should match');
+        System.assertEquals(40, goals[0].Target_Close_Rate__c, 'Target close rate should match');
     }
 
     @IsTest
@@ -240,7 +239,6 @@ private class RI_GoalSettingController_TEST {
                 'agencyMemberId' => prd1Member.Id,
                 'goalDate' => String.valueOf(today.toStartOfMonth()),
                 'targetBoundPremium' => 99000,
-                'targetRenewalRate' => 88,
                 'targetCloseRate' => 45
             }
         });
@@ -250,7 +248,7 @@ private class RI_GoalSettingController_TEST {
         Test.stopTest();
 
         Goal__c updated = [
-            SELECT Target_Bound_Premium__c, Target_Renewal_Rate__c
+            SELECT Target_Bound_Premium__c, Target_Close_Rate__c
             FROM Goal__c
             WHERE Agency_Member__c = :prd1Member.Id
               AND CALENDAR_YEAR(Goal_Date__c) = :today.year()
@@ -258,7 +256,7 @@ private class RI_GoalSettingController_TEST {
             LIMIT 1
         ];
         System.assertEquals(99000, updated.Target_Bound_Premium__c, 'Should have updated target premium');
-        System.assertEquals(88, updated.Target_Renewal_Rate__c, 'Should have updated target renewal rate');
+        System.assertEquals(45, updated.Target_Close_Rate__c, 'Should have updated target close rate');
     }
 
     @IsTest
@@ -268,7 +266,6 @@ private class RI_GoalSettingController_TEST {
                 'agencyMemberId' => '',
                 'goalDate' => '2026-03-01',
                 'targetBoundPremium' => 70000,
-                'targetRenewalRate' => 90,
                 'targetCloseRate' => 30
             }
         });
@@ -570,7 +567,6 @@ private class RI_GoalSettingController_TEST {
                 'agencyMemberId' => prd1Member.Id,
                 'goalDate' => '',
                 'targetBoundPremium' => 70000,
-                'targetRenewalRate' => 90,
                 'targetCloseRate' => 30
             }
         });

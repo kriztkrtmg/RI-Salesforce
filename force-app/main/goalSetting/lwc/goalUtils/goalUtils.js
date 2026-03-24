@@ -21,7 +21,7 @@ const formatPremium = (val) => {
         const num = val / 1000;
         return `$${num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)}K`;
     }
-    return `$${Math.round(val)}`;
+    return `$${Math.floor(val)}`;
 };
 
 /**
@@ -37,6 +37,14 @@ const getMonthLabel = () => {
 const calcBarWidthPct = (actual, target) => {
     if (!target || target === 0) return 0;
     return Math.min(100, Math.max(0, (actual / target) * 100));
+};
+
+/**
+ * Calculates the raw achieved percentage (uncapped, can exceed 100).
+ */
+const calcAchievedPct = (actual, target) => {
+    if (!target || target === 0) return 0;
+    return Math.max(0, (actual / target) * 100);
 };
 
 /**
@@ -92,6 +100,7 @@ export {
     formatPremium,
     getMonthLabel,
     calcBarWidthPct,
+    calcAchievedPct,
     getBarGradient,
     buildBarStyle,
     buildAmberBarStyle,

@@ -33,7 +33,7 @@ public without sharing class RI_RenewalRateGoalService {
      * @param       userId  The Salesforce User Id of the logged-in user.
      * @return      GoalIndicatorDTO with hasGoal, targetRenewalRate, and actualRenewalRate (0).
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static GoalIndicatorDTO getRenewalRateIndicator(Id userId) {
         GoalIndicatorDTO result = new GoalIndicatorDTO();
         result.hasGoal = false;

@@ -3,6 +3,7 @@ import USER_ID from '@salesforce/user/Id';
 import getUserInfo from '@salesforce/apex/RI_GoalSettingController.getUserInfo';
 import getAgencyMembers from '@salesforce/apex/RI_GoalSettingController.getAgencyMembers';
 import saveGoals from '@salesforce/apex/RI_GoalSettingController.saveGoals';
+import saveRenewalGoal from '@salesforce/apex/RI_GoalSettingController.saveRenewalGoal';
 import getDashboardData from '@salesforce/apex/RI_GoalSettingController.getDashboardData';
 import { formatPremium, calcBarWidthPct } from 'c/goalUtils';
 
@@ -63,9 +64,6 @@ export default class Ri_GoalSetting extends LightningElement {
     @track renewalModalError = null;
     @track renewalYear = String(new Date().getFullYear());
     @track renewalMonth = String(new Date().getMonth() + 1);
-
-    // Stores the renewal goal entered by the manager in JS (no DB record until production goals saved)
-    _renewalGoalState = null; // { rate: Decimal, year: String, month: String }
 
     // ─── Multi-select checkboxes ────────────────────────────────────────────
     @track _selectedMemberIds = [];
@@ -532,27 +530,6 @@ export default class Ri_GoalSetting extends LightningElement {
     // ─── Submit Set Goals ───────────────────────────────────────────────────
 
     handleSetGoals() {
-        // Resolve the renewal rate: prefer JS state matching the modal's month/year.
-        // Fall back to the dashboard value only when the modal month equals the dashboard's
-        // currently-viewed month (edit scenario — rate is already on the record).
-        let renewalRate;
-        const rgs = this._renewalGoalState;
-        const dashboardRateApplies =
-            this._dashboard &&
-            this._dashboard.overallTargetRenewalRate > 0 &&
-            this.modalYear === this.selectedYear &&
-            this.modalMonth === this.selectedMonth;
-
-        if (rgs && rgs.year === this.modalYear && rgs.month === this.modalMonth) {
-            renewalRate = rgs.rate;
-        } else if (dashboardRateApplies) {
-            renewalRate = this._dashboard.overallTargetRenewalRate;
-        } else {
-            const monthLabel = MONTH_OPTIONS.find(m => m.value === this.modalMonth)?.label || this.modalMonth;
-            this.modalError = `Please set the Renewal Goal for ${monthLabel} ${this.modalYear} before creating production goals.`;
-            return;
-        }
-
         const goalDate = `${this.modalYear}-${String(parseInt(this.modalMonth, 10)).padStart(2, '0')}-01`;
 
         const premium = parseFloat(this.goalForm.targetBoundPremium);
@@ -587,8 +564,7 @@ export default class Ri_GoalSetting extends LightningElement {
             agencyMemberId: member.id,
             goalDate,
             targetBoundPremium: premium,
-            targetCloseRate: closeRate,
-            targetRenewalRate: renewalRate
+            targetCloseRate: closeRate
         }));
 
         this.isSaving = true;
@@ -618,17 +594,6 @@ export default class Ri_GoalSetting extends LightningElement {
         this.renewalYear = this.selectedYear;
         this.renewalMonth = this.selectedMonth;
 
-        // Pre-populate from JS state first; fall back to dashboard value
-        if (
-            this._renewalGoalState &&
-            this._renewalGoalState.year === this.selectedYear &&
-            this._renewalGoalState.month === this.selectedMonth
-        ) {
-            this.renewalRateValue = this._renewalGoalState.rate;
-        } else if (this._dashboard && this._dashboard.overallTargetRenewalRate > 0) {
-            this.renewalRateValue = this._dashboard.overallTargetRenewalRate;
-        }
-
         this.isRenewalModalOpen = true;
     }
 
@@ -657,43 +622,60 @@ export default class Ri_GoalSetting extends LightningElement {
     }
 
     handleSaveRenewalGoal() {
-        const rate = parseFloat(this.renewalRateValue);
-
-        if (isNaN(rate)) {
-            this.renewalModalError = 'Please enter a valid renewal rate.';
-            return;
-        }
-
-        if (rate < 0 || rate > 100) {
-            this.renewalModalError = 'Target Renewal Rate must be between 0 and 100.';
-            return;
-        }
-
-        // Block setting renewal goal for a past month
+        // Check past month first
         const now = new Date();
         const selYear = parseInt(this.renewalYear, 10);
         const selMonth = parseInt(this.renewalMonth, 10);
         const isPast =
             selYear < now.getFullYear() ||
             (selYear === now.getFullYear() && selMonth < now.getMonth() + 1);
-        if (isPast) {
-            const monthLabel = MONTH_OPTIONS.find(m => m.value === this.renewalMonth)?.label || this.renewalMonth;
-            this.handleCloseRenewalModal();
-            this.showErrorToast(
-                'Cannot set renewal goal for a past month',
-                `${monthLabel} ${this.renewalYear} has already passed. Please select the current or a future month.`
-            );
+
+        const rate = parseFloat(this.renewalRateValue);
+        const hasInvalidRate = isNaN(rate);
+        const hasOutOfRangeRate = !hasInvalidRate && (rate < 0 || rate > 100);
+
+        if (isPast && (hasInvalidRate || hasOutOfRangeRate)) {
+            this.renewalModalError = 'Please select a future date and enter a valid renewal rate.';
             return;
         }
 
-        // Store renewal goal in JS — persisted to DB when production goals are saved
-        this._renewalGoalState = { rate, year: this.renewalYear, month: this.renewalMonth };
+        if (isPast) {
+            const monthLabel = MONTH_OPTIONS.find(m => m.value === this.renewalMonth)?.label || this.renewalMonth;
+            this.renewalModalError = `${monthLabel} ${this.renewalYear} has already passed. Please select the current or a future month.`;
+            return;
+        }
 
-        const monthLabel = MONTH_OPTIONS.find(m => m.value === this.renewalMonth)?.label || this.renewalMonth;
-        this.handleCloseRenewalModal();
-        this.showSuccessToast(
-            'Renewal goal ready!',
-            `${rate}% target set for ${monthLabel} ${this.renewalYear} — save production goals to apply`
-        );
+        if (hasInvalidRate) {
+            this.renewalModalError = 'Please enter a valid renewal rate.';
+            return;
+        }
+
+        if (hasOutOfRangeRate) {
+            this.renewalModalError = 'Target Renewal Rate must be between 0 and 100.';
+            return;
+        }
+
+        this.isSaving = true;
+        saveRenewalGoal({
+            userId: this.userId,
+            year: selYear,
+            month: selMonth,
+            targetRenewalRate: rate
+        })
+            .then(() => {
+                this.isSaving = false;
+                const monthLabel = MONTH_OPTIONS.find(m => m.value === this.renewalMonth)?.label || this.renewalMonth;
+                this.handleCloseRenewalModal();
+                this.loadDashboard();
+                this.showSuccessToast(
+                    'Renewal goal saved!',
+                    `${rate}% target set for ${monthLabel} ${this.renewalYear}`
+                );
+            })
+            .catch(error => {
+                this.isSaving = false;
+                const raw = error.body ? error.body.message : error.message;
+                this.renewalModalError = raw;
+            });
     }
 }

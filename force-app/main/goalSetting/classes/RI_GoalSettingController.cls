@@ -281,15 +281,12 @@ public without sharing class RI_GoalSettingController {
      * @description Upserts Goal__c records for the given month. Deserializes the JSON array of
      *              GoalInputDTO, looks up any existing Goal__c for each producer in the same
      *              calendar month, and either updates the existing record or inserts a new one.
-     *              Stamps Target_Bound_Premium__c, Target_Close_Rate__c, and
-     *              Target_Renewal_Rate__c from the payload — the renewal rate is set once by
-     *              the Agency Manager in the UI and passed through the payload so that all
-     *              producer records for the month share the same agency-wide renewal target
-     *              without requiring a separate saveRenewalGoal call.
+     *              Stamps Target_Bound_Premium__c and Target_Close_Rate__c from the payload.
+     *              Renewal rate is saved independently via saveRenewalGoal.
      *              Throws AuraHandledException for missing required fields or DML failures.
      * @param       goalsJson  JSON-serialised List<RI_GoalSettingDTO.GoalInputDTO> from the LWC.
      *                         Each entry must include agencyMemberId, goalDate, targetBoundPremium,
-     *                         targetCloseRate, and targetRenewalRate.
+     *                         and targetCloseRate.
      */
     @AuraEnabled
     public static void saveGoals(String goalsJson) {
@@ -343,7 +340,6 @@ public without sharing class RI_GoalSettingController {
 
                 record.Target_Bound_Premium__c = g.targetBoundPremium;
                 record.Target_Close_Rate__c = g.targetCloseRate;
-                record.Target_Renewal_Rate__c = g.targetRenewalRate;
             }
 
             if (!recordsToInsert.isEmpty()) {
