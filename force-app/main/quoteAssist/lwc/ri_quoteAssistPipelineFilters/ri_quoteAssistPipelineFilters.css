@@ -1,0 +1,561 @@
+/* Filters Container — no shadow/border; parent sidebar provides card styling */
+.filters-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+    background: #ffffff;
+    border-radius: 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Filter Section */
+.filter-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    width: 100%;
+    min-height: 0;
+    overflow: visible;
+}
+
+/* Section Heading */
+.section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: #ffffff;
+    z-index: 10;
+    padding-bottom: 8px;
+}
+
+.section-heading > .heading-icon {
+    flex: 0 0 auto;
+    height: 28px;
+    display: flex;
+    align-items: center;
+}
+
+.section-heading > .heading-text {
+    flex: 0 0 auto;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Force buttons to new line */
+.section-heading > .filter-actions {
+    flex-basis: 100%;
+    width: 100%;
+    order: 1;
+}
+
+.heading-left {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Horizontal Divider */
+.horizontal-divider {
+    width: 100%;
+    height: 0;
+    border-top: 1px solid #d1d6e5;
+    flex: none;
+    margin-top: 20px;
+    align-self: stretch;
+}
+
+/* More Filters Section */
+.more-filters-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
+}
+
+.more-filters-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    cursor: pointer;
+    user-select: none;
+}
+
+.more-filters-header .heading-left {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.more-filters-header .heading-icon {
+    width: 18px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+
+.more-filters-header .heading-icon svg {
+    width: 18px;
+    height: 22px;
+    display: block;
+}
+
+.more-filters-header .heading-text {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 16px;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #5a5f70;
+}
+
+.more-filters-header .toggle-icon {
+    width: 20px;
+    height: 24px;
+    color: #5a5f70;
+}
+
+/* More Filters Content */
+.more-filters-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    width: 100%;
+}
+
+/* Filter Actions inside More Filters (with border-top) */
+.more-filters-content > .filter-actions {
+    margin-top: 8px;
+    width: 100%;
+    padding-top: 16px;
+    border-top: 1px solid #d1d6e5;
+}
+
+.heading-icon {
+    width: 18px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+
+.heading-icon svg {
+    width: 18px;
+    height: 28px;
+    display: block;
+}
+
+.heading-text {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 16px;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #5a5f70;
+}
+
+.toggle-icon {
+    width: 20px;
+    height: 24px;
+    color: #5a5f70;
+}
+
+/* Filter Actions */
+.filter-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.filter-action-button {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    gap: 8px;
+    height: 40px;
+    border-radius: 8px;
+    font-family: "SF Pro", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    flex: 1;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.reset-button {
+    background: #e6e9f0;
+    color: #232a40;
+}
+
+.reset-button:hover {
+    background: #d1d6e5;
+}
+
+.apply-button {
+    background: #232a40;
+    color: #ffffff;
+}
+
+.apply-button:hover:not(:disabled) {
+    background: #191919;
+}
+
+.apply-button:disabled {
+    background: #e6e9f0;
+    color: #8990a3;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Filters Content — gap between filter groups */
+.filters-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    width: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: visible;
+    padding: 2px;
+}
+
+/* Filter Group */
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: fit-content;
+}
+
+/* Filter Label */
+.filter-label {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 550;
+    font-size: 14px;
+    line-height: 20px;
+    display: flex;
+    align-items: center;
+    color: #191919;
+    width: 100%;
+}
+
+/* Dropdown Container */
+.dropdown-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    isolation: isolate;
+    width: 100%;
+    height: 42px;
+}
+
+.custom-select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 42px;
+    background: #fafafa;
+    border: 1px solid #d1d6e5;
+    border-radius: 8px;
+    font-family:
+        "Archivo",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #191919;
+    padding: 10px;
+    padding-right: 35px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    background-image: url('data:image/svg+xml;charset=UTF-8,<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 7.5L10 12.5L15 7.5" stroke="%238990A3" stroke-width="1.575" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 20px 20px;
+}
+
+.custom-select:focus {
+    outline: none;
+    border-color: #1589ee;
+    box-shadow: 0 0 3px rgba(21, 137, 238, 0.3);
+}
+
+.custom-select option {
+    font-family:
+        "Archivo",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    font-size: 14px;
+    padding: 8px;
+    background: #ffffff;
+    color: #191919;
+}
+
+/* Checkbox Group */
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+}
+
+.checkbox-label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.checkbox-input {
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border: 1px solid #d1d6e5;
+    border-radius: 4px;
+    flex: none;
+}
+
+.checkbox-text {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    display: flex;
+    align-items: center;
+    color: #5a5f70;
+}
+
+/* Date Range Group */
+.date-range-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 8px;
+    width: 100%;
+}
+
+.date-inputs-row {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    width: 100%;
+}
+
+.date-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.date-input-label {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5a5f70;
+    margin: 0;
+    padding: 0;
+}
+
+.date-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    background: #ffffff;
+    border: 1px solid #d1d6e5;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #191919;
+    position: relative;
+}
+
+.date-input:focus {
+    outline: none;
+    border-color: #1589ee;
+    box-shadow: 0 0 0 2px rgba(21, 137, 238, 0.1);
+}
+
+.date-input::placeholder {
+    color: #999999;
+    opacity: 0.7;
+}
+
+/* Webkit date input styling — faded when empty */
+.date-input::-webkit-datetime-edit-fields-wrapper {
+    color: #b0b0b0;
+}
+
+.date-input::-webkit-datetime-edit-month-field,
+.date-input::-webkit-datetime-edit-day-field,
+.date-input::-webkit-datetime-edit-year-field {
+    color: #b0b0b0;
+}
+
+.date-input::-webkit-datetime-edit-text {
+    color: #b0b0b0;
+}
+
+/* Dark when input has a value */
+.date-input[value]:not([value=""])::-webkit-datetime-edit-fields-wrapper {
+    color: #191919;
+}
+
+.date-input[value]:not([value=""])::-webkit-datetime-edit-month-field,
+.date-input[value]:not([value=""])::-webkit-datetime-edit-day-field,
+.date-input[value]:not([value=""])::-webkit-datetime-edit-year-field {
+    color: #191919;
+}
+
+.date-input[value]:not([value=""])::-webkit-datetime-edit-text {
+    color: #191919;
+}
+
+/* Calendar picker icon */
+.date-input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 1;
+}
+
+.date-input::-webkit-calendar-picker-indicator:hover {
+    opacity: 0.8;
+}
+
+/* Pills container styling */
+.filter-group lightning-pill-container {
+    width: 100%;
+    margin-top: 8px;
+    display: block;
+    order: 2;
+}
+
+.filter-group .slds-m-top_x-small {
+    width: 100%;
+    margin-top: 8px;
+    display: block;
+    order: 2;
+}
+
+.filter-group .dropdown-container {
+    order: 1;
+}
+
+.filter-group .custom-select {
+    order: 1;
+}
+
+/* Style lightning-record-picker fields */
+.filter-group lightning-record-picker {
+    width: 100%;
+    display: block;
+}
+
+.filter-group lightning-record-picker .slds-form-element__label {
+    display: none !important;
+}
+
+.filter-group .slds-form-element {
+    width: 100%;
+    display: block;
+}
+
+.filter-group lightning-record-picker .slds-combobox {
+    width: 100% !important;
+}
+
+.filter-group lightning-record-picker .slds-combobox__input {
+    width: 100% !important;
+    height: 42px !important;
+    background: #ffffff !important;
+    border: 1px solid #d1d6e5 !important;
+    border-radius: 8px !important;
+    font-family: "Archivo", Arial, sans-serif !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    color: #191919 !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+}
+
+.filter-group lightning-record-picker .slds-combobox__input:focus {
+    outline: none !important;
+    border-color: #d1d6e5 !important;
+    box-shadow: none !important;
+}
+
+.filter-group lightning-record-picker .slds-combobox__input::placeholder {
+    color: #5a5f70 !important;
+    font-size: 14px !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .filters-container {
+        width: 100%;
+    }
+}
