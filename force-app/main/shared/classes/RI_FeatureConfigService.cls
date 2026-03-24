@@ -15,6 +15,14 @@ public with sharing class RI_FeatureConfigService {
     @TestVisible
     private static List<RI_Feature_Config__mdt> mockConfigs;
 
+    /**
+     * @description Checks if a feature is enabled for a given state, department, and LOB.
+     * @param featureName The name of the feature to check.
+     * @param departmentType The department type to check.
+     * @param lobType The LOB type to check.
+     * @param state The state to check.
+     * @return True if the feature is enabled for the given criteria, false otherwise.
+     */
     public static Boolean isFeatureEnabledForState(
         String featureName,
         String departmentType,
@@ -33,6 +41,11 @@ public with sharing class RI_FeatureConfigService {
         return config.Enabled_For_All_States__c == true || isValueInList(state, config.Enabled_States__c);
     }
 
+    /**
+     * @description For testing purposes only - allows injection of mock config data without relying on actual Custom Metadata records.
+     * @param featureName The name of the feature for which to retrieve configs.
+     * @return A list of config records for the specified feature.
+     */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static List<RI_Feature_Config__mdt> getConfigs(String featureName) {
         if (mockConfigs != null) {
@@ -66,6 +79,14 @@ public with sharing class RI_FeatureConfigService {
         return configs;
     }
 
+    /**
+     * @description Finds the best matching config record for the given feature, department, and LOB.
+     *              Scoring: +1 for department match or all-departments, +1 for LOB match or all-LOBs. Max score = 4.
+     * @param featureName The name of the feature to find.
+     * @param departmentType The department type to match.
+     * @param lobType The LOB type to match.
+     * @return The best matching config record, or null if no match found.
+     */
     private static RI_Feature_Config__mdt findConfigForFeature(
         String featureName,
         String departmentType,
@@ -93,6 +114,14 @@ public with sharing class RI_FeatureConfigService {
         return bestMatch;
     }
 
+    /**
+     * @description Scores a config record based on how well it matches the given department and LOB.
+     *              Returns -1 if it doesn't match, otherwise returns a score from 0 to 4.
+     * @param config The config record to score.
+     * @param departmentType The department type to match.
+     * @param lobType The LOB type to match.
+     * @return An integer score representing the match quality, or -1 if no match.
+     */
     private static Integer scoreConfig(RI_Feature_Config__mdt config, String departmentType, String lobType) {
         Boolean deptAll = config.Enabled_For_All_Departments__c == true;
         Boolean lobAll = config.Enabled_For_All_LOBs__c == true;
@@ -106,6 +135,12 @@ public with sharing class RI_FeatureConfigService {
         return (deptMatch ? 2 : 1) + (lobMatch ? 2 : 1);
     }
 
+    /**
+     * @description Utility method to check if a value is in a comma-separated list (case-insensitive).
+     * @param value The value to check.
+     * @param commaSeparatedList The comma-separated list of values.
+     * @return True if the value is in the list, false otherwise.
+     */
     private static Boolean isValueInList(String value, String commaSeparatedList) {
         if (String.isBlank(value) || String.isBlank(commaSeparatedList)) {
             return false;

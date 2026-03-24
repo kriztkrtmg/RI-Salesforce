@@ -3,6 +3,7 @@
  * @author Ranjan Koirala
  * @date 2026-03-24
  */
+@SuppressWarnings('PMD.ExcessiveParameterList')
 @IsTest
 private class RI_FeatureConfigService_TEST {
     private static final String FEATURE_NAME = 'Quote Assist';
@@ -29,7 +30,7 @@ private class RI_FeatureConfigService_TEST {
     // ========== Exact match (dept + LOB + state) ==========
 
     @IsTest
-    static void testExactMatch_EnabledState() {
+    static void testExactMatchEnabledState() {
         RI_FeatureConfigService.mockConfigs = new List<RI_Feature_Config__mdt>{
             buildConfig('Personal', false, 'Homeowners', false, 'FL, TX', false)
         };
@@ -42,7 +43,7 @@ private class RI_FeatureConfigService_TEST {
     }
 
     @IsTest
-    static void testExactMatch_DisabledState() {
+    static void testExactMatchDisabledState() {
         RI_FeatureConfigService.mockConfigs = new List<RI_Feature_Config__mdt>{
             buildConfig('Personal', false, 'Homeowners', false, 'FL, TX', false)
         };
