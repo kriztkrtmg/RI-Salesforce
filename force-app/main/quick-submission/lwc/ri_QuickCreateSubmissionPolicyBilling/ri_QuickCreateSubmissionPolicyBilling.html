@@ -114,10 +114,9 @@
         <!-- Billing Information Card -->
         <div class="billing-card">
             <h2 class="section-header">Billing Information</h2>
-            
-            <!-- Section 1: Core billing fields + Billed Via Broker toggle -->
+
             <div class="form-fields-grid" data-section="billing">
-                <!-- Row 1: Billing Type & Payment Method -->
+                <!-- Row 1: Billing Type | Billing Frequency -->
                 <div class="field-wrapper">
                     <lightning-combobox
                         data-id="billingType"
@@ -131,7 +130,22 @@
                         message-when-value-missing="Billing Type is required">
                     </lightning-combobox>
                 </div>
-                
+
+                <div class="field-wrapper">
+                    <lightning-combobox
+                        data-id="billingFrequency"
+                        label="Billing Frequency"
+                        name="billingFrequency"
+                        value={billingFormData.billingFrequency}
+                        options={billingFrequencyOptions}
+                        onchange={handleBillingFieldChange}
+                        required
+                        placeholder="Select Billing Frequency"
+                        message-when-value-missing="Billing Frequency is required">
+                    </lightning-combobox>
+                </div>
+
+                <!-- Row 2: Payment Method | Pay Mode -->
                 <div class="field-wrapper">
                     <lightning-combobox
                         data-id="paymentMethod"
@@ -146,7 +160,6 @@
                     </lightning-combobox>
                 </div>
 
-                <!-- Row 2: Pay Mode & Initial Amount Collected -->
                 <div class="field-wrapper">
                     <lightning-combobox
                         data-id="payMode"
@@ -160,73 +173,8 @@
                         message-when-value-missing="Pay Mode is required">
                     </lightning-combobox>
                 </div>
-                
-                <div class="field-wrapper">
-                    <lightning-input
-                        data-id="initialAmountCollected"
-                        label="Initial Amount Collected"
-                        name="initialAmountCollected"
-                        value={billingFormData.initialAmountCollected}
-                        onchange={handleBillingFieldChange}
-                        type="number"
-                        formatter="currency"
-                        step="0.01"
-                        required
-                        placeholder="Enter Initial Amount Collected"
-                        message-when-value-missing="Initial Amount Collected is required">
-                    </lightning-input>
-                </div>
 
-                <!-- Billed Via Broker + Post-Bind Inspection side by side -->
-                <div class="field-wrapper-full">
-                    <div class="toggles-row">
-                        <div class="toggle-row">
-                            <lightning-input
-                                type="toggle"
-                                label="Billed Via Broker"
-                                name="billedViaBroker"
-                                checked={billingFormData.billedViaBroker}
-                                onchange={handleBilledViaBrokerChange}
-                                message-toggle-active=""
-                                message-toggle-inactive="">
-                            </lightning-input>
-                            <lightning-helptext
-                                content="Check this box if you're working with a broker/MGA">
-                            </lightning-helptext>
-                        </div>
-                        <div class="toggle-row">
-                            <lightning-input
-                                type="toggle"
-                                label="Post-Bind Inspection Required?"
-                                name="postBindInspectionRequired"
-                                checked={billingFormData.postBindInspectionRequired}
-                                onchange={handlePostBindInspectionChange}
-                                message-toggle-active=""
-                                message-toggle-inactive="">
-                            </lightning-input>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section 2: Billing Company, Initial Premium, Agency Code, UW Contact -->
-            <div class="form-fields-grid billing-section-two">
-                <!-- Billing Company -->
-                <div class="field-wrapper">
-                    <lightning-record-picker
-                        data-id="billingCompany"
-                        label="Billing Company"
-                        object-api-name="Account"
-                        value={billingFormData.billingCompanyId}
-                        onchange={handleBillingCompanyChange}
-                        filter={billingCompanyFilter}
-                        display-info={billingCompanyDisplayInfo}
-                        matching-info={billingCompanyMatchingInfo}
-                        required
-                        placeholder="Search billing companies...">
-                    </lightning-record-picker>
-                </div>
-                
+                <!-- Row 3: Initial Premium Amount | Initial Amount Collected -->
                 <div class="field-wrapper">
                     <lightning-input
                         data-id="initialPremiumAmount"
@@ -243,110 +191,168 @@
                     </lightning-input>
                 </div>
 
-                <!-- Agency Code (if Agency billing) -->
-                <!-- <template if:true={showAgencyCodeFields}> -->
-                    <div class="field-wrapper lookup-field-wrapper">
-                        <label class="lookup-label">
-                            <template if:true={isAgencyCodeRequired}>
-                                <abbr class="slds-required" title="required">*</abbr>
-                            </template>
-                            Agency Code
-                        </label>
+                 <div class="field-wrapper">
+                    <lightning-input
+                        data-id="initialAmountCollected"
+                        label="Initial Amount Collected"
+                        name="initialAmountCollected"
+                        value={billingFormData.initialAmountCollected}
+                        onchange={handleBillingFieldChange}
+                        type="number"
+                        formatter="currency"
+                        step="0.01"
+                        required
+                        placeholder="Enter Initial Amount Collected"
+                        message-when-value-missing="Initial Amount Collected is required">
+                    </lightning-input>
+                </div>
 
-                        <div class="lookup-container">
-                            <input
-                                type="text"
-                                class={agencyCodeInputClass}
-                                placeholder="Select or type your agency code..."
-                                value={agencyCodeSearchKey}
-                                onfocus={handleAgencyCodeFocus}
-                                onblur={handleAgencyCodeBlur}
-                                oninput={handleAgencyCodeSearch}
-                                data-id="agencyCodeSearch"
-                                role="combobox"
-                                aria-autocomplete="list" />
+                <!-- Row 4: Billed Via Broker | Post-Bind Inspection Required? -->
+                <div class="field-wrapper">
+                    <div class="toggle-row">
+                        <lightning-input
+                            type="toggle"
+                            label="Billed Via Broker"
+                            name="billedViaBroker"
+                            checked={billingFormData.billedViaBroker}
+                            onchange={handleBilledViaBrokerChange}
+                            message-toggle-active=""
+                            message-toggle-inactive="">
+                        </lightning-input>
+                        <lightning-helptext
+                            content="Check this box if you're working with a broker/MGA">
+                        </lightning-helptext>
+                    </div>
+                </div>
 
-                            <template if:true={showAgencyCodeDropdown}>
-                                <div class="lookup-dropdown" role="listbox">
-                                    <template for:each={filteredAgencyCodeOptions} for:item="option">
-                                        <div key={option.id} class="lookup-dropdown-item" data-id={option.id} onclick={handleAgencyCodeSelect} role="option">
-                                            <span class="dropdown-item-primary">{option.code}</span>
-                                            <span class="dropdown-item-secondary">{option.carrierName} · {option.formattedState}</span>
-                                        </div>
-                                    </template>
-                                </div>
-                            </template>
-                        </div>
+                <div class="field-wrapper">
+                    <div class="toggle-row">
+                        <lightning-input
+                            type="toggle"
+                            label="Post-Bind Inspection Required?"
+                            name="postBindInspectionRequired"
+                            checked={billingFormData.postBindInspectionRequired}
+                            onchange={handlePostBindInspectionChange}
+                            message-toggle-active=""
+                            message-toggle-inactive="">
+                        </lightning-input>
+                    </div>
+                </div>
 
-                        <div class="info-toast">
-                            <div class="info-toast-border"></div>
-                            <div class="info-toast-body">
-                                <lightning-icon icon-name="utility:info" size="x-small" class="info-toast-icon"></lightning-icon>
-                                <span class="info-toast-text">Agency Code is mandatory for Agency billed policies.</span>
+                <!-- Row 5: Billing Company | Agency Code -->
+                <div class="field-wrapper">
+                    <lightning-record-picker
+                        data-id="billingCompany"
+                        label="Billing Company"
+                        object-api-name="Account"
+                        value={billingFormData.billingCompanyId}
+                        onchange={handleBillingCompanyChange}
+                        filter={billingCompanyFilter}
+                        display-info={billingCompanyDisplayInfo}
+                        matching-info={billingCompanyMatchingInfo}
+                        required
+                        placeholder="Search billing companies...">
+                    </lightning-record-picker>
+                </div>
+
+                <div class="field-wrapper lookup-field-wrapper">
+                    <label class="lookup-label">
+                        <template if:true={isAgencyCodeRequired}>
+                            <abbr class="slds-required" title="required">*</abbr>
+                        </template>
+                        Agency Code
+                    </label>
+
+                    <div class="lookup-container">
+                        <input
+                            type="text"
+                            class={agencyCodeInputClass}
+                            placeholder="Select or type your agency code..."
+                            value={agencyCodeSearchKey}
+                            onfocus={handleAgencyCodeFocus}
+                            onblur={handleAgencyCodeBlur}
+                            oninput={handleAgencyCodeSearch}
+                            data-id="agencyCodeSearch"
+                            role="combobox"
+                            aria-autocomplete="list" />
+
+                        <template if:true={showAgencyCodeDropdown}>
+                            <div class="lookup-dropdown" role="listbox">
+                                <template for:each={filteredAgencyCodeOptions} for:item="option">
+                                    <div key={option.id} class="lookup-dropdown-item" data-id={option.id} onclick={handleAgencyCodeSelect} role="option">
+                                        <span class="dropdown-item-primary">{option.code}</span>
+                                        <span class="dropdown-item-secondary">{option.carrierName} · {option.formattedState}</span>
+                                    </div>
+                                </template>
                             </div>
-                        </div>
+                        </template>
                     </div>
 
-                    <!-- Empty right column for layout alignment -->
-                    <div class="field-wrapper"></div>
-
-                    <!-- Underwriting Contact -->
-                    <div class="field-wrapper lookup-field-wrapper">
-                        <label class="lookup-label">
-                            <template if:true={isUWContactRequired}>
-                                <abbr class="slds-required" title="required">*</abbr>
-                            </template>
-                            Underwriting Contact
-                        </label>
-
-                        <div class="lookup-container">
-                            <template if:true={selectedUWContact}>
-                                <div class="lookup-selected">
-                                    <span class="lookup-selected-text">{selectedUWContact.name}</span>
-                                    <button type="button" class="lookup-clear-btn" onclick={clearUWContactSelection} aria-label="Clear underwriting contact">
-                                        <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
-                                    </button>
-                                </div>
-                            </template>
-
-                            <template if:true={showUWContactSearchInput}>
-                                <div class="lookup-input-wrapper">
-                                    <lightning-icon icon-name="utility:search" size="xx-small" class="lookup-search-icon"></lightning-icon>
-                                    <input
-                                        type="text"
-                                        class="lookup-input"
-                                        placeholder="Search contacts..."
-                                        value={uwContactSearchKey}
-                                        onfocus={handleUWContactFocus}
-                                        onblur={handleUWContactBlur}
-                                        oninput={handleUWContactSearch}
-                                        data-id="uwContactSearch"
-                                        role="combobox"
-                                        aria-autocomplete="list" />
-                                </div>
-                            </template>
-
-                            <template if:true={showUWContactDropdown}>
-                                <div class="lookup-dropdown" role="listbox">
-                                    <template for:each={filteredUWContactOptions} for:item="contact">
-                                        <div key={contact.id} class="lookup-dropdown-item" data-id={contact.id} onclick={handleUWContactSelect} role="option">
-                                            <span class="dropdown-item-primary">{contact.name}</span>
-                                            <span class="dropdown-item-secondary">{contact.email}</span>
-                                        </div>
-                                    </template>
-                                </div>
-                            </template>
-                        </div>
-
-                        <div class="info-toast">
-                            <div class="info-toast-border"></div>
-                            <div class="info-toast-body">
-                                <lightning-icon icon-name="utility:info" size="x-small" class="info-toast-icon"></lightning-icon>
-                                <span class="info-toast-text">UW Contact is mandatory for Agency-billed Commercial policies.</span>
-                            </div>
+                    <div class="info-toast">
+                        <div class="info-toast-border"></div>
+                        <div class="info-toast-body">
+                            <lightning-icon icon-name="utility:info" size="x-small" class="info-toast-icon"></lightning-icon>
+                            <span class="info-toast-text">Agency Code is mandatory for Agency billed policies.</span>
                         </div>
                     </div>
-                <!-- </template> -->
+                </div>
+
+                <!-- Row 6: Underwriting Contact -->
+                <div class="field-wrapper lookup-field-wrapper">
+                    <label class="lookup-label">
+                        <template if:true={isUWContactRequired}>
+                            <abbr class="slds-required" title="required">*</abbr>
+                        </template>
+                        Underwriting Contact
+                    </label>
+
+                    <div class="lookup-container">
+                        <template if:true={selectedUWContact}>
+                            <div class="lookup-selected">
+                                <span class="lookup-selected-text">{selectedUWContact.name}</span>
+                                <button type="button" class="lookup-clear-btn" onclick={clearUWContactSelection} aria-label="Clear underwriting contact">
+                                    <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
+                                </button>
+                            </div>
+                        </template>
+
+                        <template if:true={showUWContactSearchInput}>
+                            <div class="lookup-input-wrapper">
+                                <lightning-icon icon-name="utility:search" size="xx-small" class="lookup-search-icon"></lightning-icon>
+                                <input
+                                    type="text"
+                                    class="lookup-input"
+                                    placeholder="Search contacts..."
+                                    value={uwContactSearchKey}
+                                    onfocus={handleUWContactFocus}
+                                    onblur={handleUWContactBlur}
+                                    oninput={handleUWContactSearch}
+                                    data-id="uwContactSearch"
+                                    role="combobox"
+                                    aria-autocomplete="list" />
+                            </div>
+                        </template>
+
+                        <template if:true={showUWContactDropdown}>
+                            <div class="lookup-dropdown" role="listbox">
+                                <template for:each={filteredUWContactOptions} for:item="contact">
+                                    <div key={contact.id} class="lookup-dropdown-item" data-id={contact.id} onclick={handleUWContactSelect} role="option">
+                                        <span class="dropdown-item-primary">{contact.name}</span>
+                                        <span class="dropdown-item-secondary">{contact.email}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="info-toast">
+                        <div class="info-toast-border"></div>
+                        <div class="info-toast-body">
+                            <lightning-icon icon-name="utility:info" size="x-small" class="info-toast-icon"></lightning-icon>
+                            <span class="info-toast-text">UW Contact is mandatory for Agency-billed Commercial policies.</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
         </div>
