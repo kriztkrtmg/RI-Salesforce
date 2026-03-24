@@ -9,6 +9,7 @@
 deploy-options.json
 .vim-force.com/
 .history/
+.claude/
 
 # LWC VSCode autocomplete
 **/lwc/jsconfig.json

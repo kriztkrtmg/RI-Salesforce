@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Enabled_For_All_LOBs__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When checked, this feature config applies to all LOBs (policy coverage types) regardless of the LOB Type value.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Enabled For All LOBs</label>
+    <type>Checkbox</type>
+</CustomField>

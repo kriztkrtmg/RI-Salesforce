@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Quote_Assist_Type__c</fullName>
     <description>The type of quote assistance request needed.</description>
@@ -19,9 +19,9 @@
                 <label>Quote Assist</label>
             </value>
             <value>
-                <fullName>Quote Hand-off</fullName>
+                <fullName>Referral Handoff</fullName>
                 <default>false</default>
-                <label>Quote Hand-off</label>
+                <label>Referral Handoff</label>
             </value>
         </valueSetDefinition>
     </valueSet>

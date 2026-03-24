@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Provides full edit access to Quote Assist records, related policy fields, Apex classes, and tabs for the Quote Assist team.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Quote Assist Team</label>
+
+    <!-- Apex Class Access (AuraEnabled classes) -->
+    <!-- <classAccesses>
+        <apexClass>RI_QuoteAssistController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuoteAssistPipelineExtractor</apexClass>
+        <enabled>true</enabled>
+    </classAccesses> -->
+
+    <!-- Object Permissions -->
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Quote_Assist__c</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>VRNA__Policy__c</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+
+    <!-- Tab Visibility -->
+    <tabSettings>
+        <tab>Quote_Assist</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+</PermissionSet>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Generic feature configuration. Each record defines a feature with its department, LOB (policy coverage type), and state eligibility. Supports bypass checkboxes for all departments, LOBs, and states. Extensible with additional fields as new features are added.</description>
+    <label>Feature Configuration</label>
+    <pluralLabel>Feature Configurations</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>
