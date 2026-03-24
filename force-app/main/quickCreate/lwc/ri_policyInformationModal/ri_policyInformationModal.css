@@ -148,6 +148,10 @@
     gap: 16px;
 }
 
+.policy-modal-form--hidden {
+    display: none;
+}
+
 /* ── Fields ───────────────────────────────────────── */
 
 .policy-modal-field {
@@ -156,46 +160,12 @@
     gap: 4px;
 }
 
-.policy-modal-label {
-    font-weight: 600;
-    font-size: 13px;
-    line-height: 18px;
-    color: #2e2e2e;
-}
-
-.policy-modal-required {
-    color: #b60554;
-    margin-right: 2px;
-}
-
 .policy-modal-input {
     --slds-c-input-radius-border: 8px;
 }
 
 .policy-modal-field lightning-record-picker {
     width: 100%;
-}
-
-
-
-.policy-modal-toggle-row {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-
-/* Toggle switch colors */
-.policy-modal-card lightning-input[type="toggle"] {
-    --slds-c-checkbox-toggle-color-background-checked: #232a40;
-    --slds-c-checkbox-toggle-color-background: #8f9fc5;
-}
-
-.policy-modal-card lightning-input[type="toggle"] .slds-checkbox_faux {
-    background-color: #8f9fc5;
-}
-
-.policy-modal-card lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
-    background-color: #232a40;
 }
 
 /* ── Footer ───────────────────────────────────────── */
