@@ -19,6 +19,7 @@ const PL_RT_LABEL = 'Prospective PL';
 const CL_RT_LABEL = 'Prospective CL';
 
 export default class Ri_policyInformationModal extends LightningElement {
+    @api isOpen = false;
     @api accountId;
 
     // Setter ensures _policyRecordTypeId is re-resolved if accountType arrives
@@ -222,6 +223,14 @@ export default class Ri_policyInformationModal extends LightningElement {
         const name = event.target.name;
         const value = event.target.value || '';
         this.wonPolicy = { ...this.wonPolicy, [name]: value };
+    }
+
+    handleOverlayClick() {
+        this.dispatchEvent(new CustomEvent('cancel'));
+    }
+
+    handleContainerClick(event) {
+        event.stopPropagation();
     }
 
     handleCancel() {
