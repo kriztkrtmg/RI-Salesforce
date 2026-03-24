@@ -11,9 +11,7 @@ import PAY_MODE_FIELD from '@salesforce/schema/VRNA__Policy__c.Pay_Mode__c';
 import VRNA__AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
 import UW_CONTACT_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__c';
 import UW_CONTACT_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__r.Name';
-import BILLING_COMPANY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__r.Name';
 
-import getAvailableCarriers from '@salesforce/apex/RI_AgencyCodeLookupController.getAvailableCarriers';
 import getAgencyCodesForCarrier from '@salesforce/apex/RI_AgencyCodeLookupController.getAgencyCodesForCarrier';
 import getUWContacts from '@salesforce/apex/RI_UWContactLookupController.getUWContacts';
 
@@ -33,15 +31,10 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     @track billingFrequencyOptions = [];
     @track paymentMethodOptions = [];
     @track payModeOptions = [];
+    @track allPayModeValues = [];
+    @track payModeControllerValues = {};
 
     @track initialPremiumOptions = [];
-
-    // Billing Company lookup
-    @track billingCompanyAllOptions = [];
-    @track filteredBillingCompanyOptions = [];
-    @track billingCompanySearchKey = '';
-    @track showBillingCompanyDropdown = false;
-    @track selectedBillingCompany = null;
 
     // Agency Code lookup
     @track agencyCodeOptions = [];
@@ -60,7 +53,6 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     @track department;
     @track riskState;
 
-    _billingCompanyBlurTimeout;
     _agencyCodeBlurTimeout;
     _uwContactBlurTimeout;
 
@@ -70,7 +62,7 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
     @wire(getRecord, {
         recordId: '$policyRecordId',
-        fields: [VRNA__AGENCY_CODE_FIELD, UW_CONTACT_FIELD, UW_CONTACT_NAME_FIELD, BILLING_COMPANY_NAME_FIELD]
+        fields: [VRNA__AGENCY_CODE_FIELD, UW_CONTACT_FIELD, UW_CONTACT_NAME_FIELD]
     })
     wiredPolicy({ error, data }) {
         if (data) {
@@ -93,16 +85,6 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             if (this.billingFormData) {
                 this.billingFormData.uwContactId = uwContactId;
                 this.billingFormData.uwContactName = uwContactName;
-            }
-
-            const billingCompanyField = data.fields.VRNA__Billing_Company__r;
-            let billingCompanyName = '';
-            if (billingCompanyField?.value?.fields?.Name?.value) {
-                billingCompanyName = billingCompanyField.value.fields.Name.value;
-            }
-
-            if (this.billingFormData) {
-                this.billingFormData.billingCompanyName = billingCompanyName;
             }
         }
     }
@@ -145,19 +127,19 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     @wire(getPicklistValues, { recordTypeId: '$recordTypeId', fieldApiName: PAY_MODE_FIELD })
     payModePicklist({ data }) {
         if (data) {
-            this.payModeOptions = data.values.map(item => ({ label: item.label, value: item.value }));
+            this.allPayModeValues = data.values;
+            this.payModeControllerValues = data.controllerValues || {};
+            this.filterPayModeOptions();
         }
     }
 
     connectedCallback() {
         if (this.policy) {
             this.initializeFormData();
-            this.loadBillingCompanies();
         }
     }
 
     disconnectedCallback() {
-        clearTimeout(this._billingCompanyBlurTimeout);
         clearTimeout(this._agencyCodeBlurTimeout);
         clearTimeout(this._uwContactBlurTimeout);
     }
@@ -174,7 +156,7 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             expirationDate: this.policy.VRNA__Expiration_Date__c || '',
             policyBoundDate: this.policy.Date_Bound__c || '',
             policyNumber: this.policy.VRNA__Policy_Number__c || '',
-            premium: this.policy.VRNA__Initial_Premium_Amount__c || ''
+            // premium: this.policy.VRNA__Initial_Premium_Amount__c || ''
         };
 
         this.billingFormData = {
@@ -185,21 +167,12 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             initialAmountCollected: this.policy.Initial_Amount_Collected__c || '',
             billedViaBroker: this.policy.Billed_Via_Broker__c || false,
             billingCompanyId: this.policy.VRNA__Billing_Company__c || '',
-            billingCompanyName: this.policy.VRNA__Billing_Company__r?.Name || '',
             initialPremiumAmount: this.policy.VRNA__Initial_Premium_Amount__c || '',
             agencyCode: this.policy.VRNA__Agency_Code__c || '',
             uwContactId: this.policy.UW_Contact__c || null,
             uwContactName: this.policy.UW_Contact__r?.Name || '',
             postBindInspectionRequired: this.policy.Post_Bind_Inspection_Required__c === 'Yes'
         };
-
-        if (this.billingFormData.billingCompanyId) {
-            this.selectedBillingCompany = {
-                id: this.billingFormData.billingCompanyId,
-                name: this.billingFormData.billingCompanyName || '',
-                label: this.billingFormData.billingCompanyName || ''
-            };
-        }
 
         this.agencyCodeSearchKey = this.billingFormData.agencyCode || '';
 
@@ -216,91 +189,31 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         }
     }
 
-    // ── Billing Companies ──────────────────────────────
+    // ── Billing Company Record Picker Config ────────────
 
-    loadBillingCompanies() {
-        if (!this.policy?.Id) return;
-
-        getAvailableCarriers({ policyId: this.policy.Id })
-            .then(data => {
-                this.billingCompanyAllOptions = (data || []).map(c => ({
-                    id: c.id,
-                    name: c.name,
-                    label: c.label || c.name
-                }));
-                this.filteredBillingCompanyOptions = [...this.billingCompanyAllOptions];
-
-                if (this.billingFormData.billingCompanyId && this.selectedBillingCompany?.name === '') {
-                    const match = this.billingCompanyAllOptions.find(o => o.id === this.billingFormData.billingCompanyId);
-                    if (match) {
-                        this.selectedBillingCompany = match;
-                    }
-                }
-            })
-            .catch(error => {
-                this.dispatchEvent(new CustomEvent('showerror', {
-                    detail: { title: 'Error', message: 'Failed to load billing companies: ' + this.extractErrorMessage(error) }
-                }));
-            });
+    get billingCompanyFilter() {
+        return {
+            criteria: [
+                { fieldPath: 'RecordType.DeveloperName', operator: 'eq', value: 'Carrier_Broker_Billing_Company' },
+                { fieldPath: 'VRNA__Billing_Company__c', operator: 'eq', value: true },
+                { fieldPath: 'VRNA__MGA_Broker_Checkbox__c', operator: 'eq', value: true }
+            ],
+            filterLogic: '1 AND (2 OR 3)'
+        };
     }
 
-    // ── Billing Company Search ─────────────────────────
-
-    handleBillingCompanySearch(event) {
-        this.billingCompanySearchKey = event.target.value;
-        this.filterBillingCompanyOptions();
-        this.showBillingCompanyDropdown = this.filteredBillingCompanyOptions.length > 0;
+    get billingCompanyDisplayInfo() {
+        return { primaryField: 'Name' };
     }
 
-    filterBillingCompanyOptions() {
-        if (!this.billingCompanySearchKey) {
-            this.filteredBillingCompanyOptions = [...this.billingCompanyAllOptions];
-            return;
-        }
-        const key = this.billingCompanySearchKey.toLowerCase();
-        this.filteredBillingCompanyOptions = this.billingCompanyAllOptions.filter(o =>
-            o.name?.toLowerCase().includes(key) ||
-            o.label?.toLowerCase().includes(key)
-        );
+    get billingCompanyMatchingInfo() {
+        return { primaryField: { fieldPath: 'Name' } };
     }
 
-    handleBillingCompanyFocus() {
-        if (this.billingCompanyAllOptions.length > 0) {
-            if (!this.billingCompanySearchKey) {
-                this.filteredBillingCompanyOptions = [...this.billingCompanyAllOptions];
-            }
-            this.showBillingCompanyDropdown = this.filteredBillingCompanyOptions.length > 0;
-        }
-    }
-
-    handleBillingCompanyBlur() {
-        this._billingCompanyBlurTimeout = setTimeout(() => {
-            this.showBillingCompanyDropdown = false;
-        }, BLUR_DELAY);
-    }
-
-    handleBillingCompanySelect(event) {
-        clearTimeout(this._billingCompanyBlurTimeout);
-        const option = this.billingCompanyAllOptions.find(o => o.id === event.currentTarget.dataset.id);
-        if (option) {
-            this.selectedBillingCompany = option;
-            this.billingFormData = { ...this.billingFormData, billingCompanyId: option.id };
-            this.billingCompanySearchKey = '';
-            this.showBillingCompanyDropdown = false;
-            this.onBillingCompanyChanged(option.id);
-        }
-    }
-
-    clearBillingCompanySelection() {
-        this.selectedBillingCompany = null;
-        this.billingCompanySearchKey = '';
-        this.showBillingCompanyDropdown = false;
-        this.billingFormData = { ...this.billingFormData, billingCompanyId: '' };
-        this.onBillingCompanyChanged('');
-    }
-
-    get showBillingCompanySearchInput() {
-        return !this.selectedBillingCompany;
+    handleBillingCompanyChange(event) {
+        const recordId = event.detail.recordId || '';
+        this.billingFormData = { ...this.billingFormData, billingCompanyId: recordId };
+        this.onBillingCompanyChanged(recordId);
     }
 
     // ── Carrier Record Picker Config ────────────────────
@@ -336,6 +249,34 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     handleBillingFieldChange(event) {
         const { name, value } = event.target;
         this.billingFormData = { ...this.billingFormData, [name]: value };
+
+        if (name === 'billingType' && value !== 'Agency') {
+            this.clearAgencyCodeSelection();
+            this.clearUWContactSelection();
+        }
+
+        if (name === 'paymentMethod') {
+            this.filterPayModeOptions();
+            if (!this.payModeOptions.some(opt => opt.value === this.billingFormData.payMode)) {
+                this.billingFormData = { ...this.billingFormData, payMode: '' };
+            }
+        }
+    }
+
+    filterPayModeOptions() {
+        const selectedMethod = this.billingFormData.paymentMethod;
+        if (!selectedMethod || !this.allPayModeValues.length) {
+            this.payModeOptions = this.allPayModeValues.map(item => ({ label: item.label, value: item.value }));
+            return;
+        }
+        const controllerIndex = this.payModeControllerValues[selectedMethod];
+        if (controllerIndex === undefined) {
+            this.payModeOptions = this.allPayModeValues.map(item => ({ label: item.label, value: item.value }));
+            return;
+        }
+        this.payModeOptions = this.allPayModeValues
+            .filter(item => item.validFor.includes(controllerIndex))
+            .map(item => ({ label: item.label, value: item.value }));
     }
 
     onBillingCompanyChanged(billingCompanyId) {
@@ -653,7 +594,7 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
                 VRNA__Expiration_Date__c: this.policyFormData.expirationDate,
                 Date_Bound__c: this.policyFormData.policyBoundDate,
                 VRNA__Policy_Number__c: this.policyFormData.policyNumber,
-                VRNA__Initial_Premium_Amount__c: this.policyFormData.premium,
+                VRNA__Initial_Premium_Amount__c: this.billingFormData.initialPremiumAmount,
                 VRNA__Billing_Type__c: this.billingFormData.billingType,
                 VRNA__Billing_Frequency__c: this.billingFormData.billingFrequency,
                 Payment_Type__c: this.billingFormData.paymentMethod,
@@ -663,12 +604,9 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
                 Billed_Via_Broker__c: this.billingFormData.billedViaBroker,
                 Post_Bind_Inspection_Required__c: this.billingFormData.postBindInspectionRequired ? 'Yes' : 'No',
                 VRNA__Agency_Code__c: this.billingFormData.agencyCode || null,
-                UW_Contact__c: this.selectedUWContact?.id || this.billingFormData.uwContactId || null
+                UW_Contact__c: this.selectedUWContact?.id || this.billingFormData.uwContactId || null,
+                VRNA__Billing_Company__c: this.billingFormData.billingCompanyId || null
             };
-
-            if (this.billingFormData.billingCompanyId) {
-                fields.VRNA__Billing_Company__c = this.billingFormData.billingCompanyId;
-            }
 
             await updateRecord({ fields });
 

@@ -211,50 +211,20 @@
 
             <!-- Section 2: Billing Company, Initial Premium, Agency Code, UW Contact -->
             <div class="form-fields-grid billing-section-two">
-                <!-- Billing Company (searchable) -->
-                <div class="field-wrapper lookup-field-wrapper">
-                    <label class="lookup-label">
-                        <abbr class="slds-required" title="required">*</abbr>
-                        Billing Company
-                    </label>
-
-                    <div class="lookup-container">
-                        <template if:true={selectedBillingCompany}>
-                            <div class="lookup-selected">
-                                <span class="lookup-selected-text">{selectedBillingCompany.name}</span>
-                                <button type="button" class="lookup-clear-btn" onclick={clearBillingCompanySelection} aria-label="Clear billing company">
-                                    <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
-                                </button>
-                            </div>
-                        </template>
-
-                        <template if:true={showBillingCompanySearchInput}>
-                            <div class="lookup-input-wrapper">
-                                <lightning-icon icon-name="utility:search" size="xx-small" class="lookup-search-icon"></lightning-icon>
-                                <input
-                                    type="text"
-                                    class="lookup-input"
-                                    placeholder="Search billing companies..."
-                                    value={billingCompanySearchKey}
-                                    onfocus={handleBillingCompanyFocus}
-                                    onblur={handleBillingCompanyBlur}
-                                    oninput={handleBillingCompanySearch}
-                                    data-id="billingCompanySearch"
-                                    role="combobox"
-                                    aria-autocomplete="list" />
-                            </div>
-                        </template>
-
-                        <template if:true={showBillingCompanyDropdown}>
-                            <div class="lookup-dropdown" role="listbox">
-                                <template for:each={filteredBillingCompanyOptions} for:item="company">
-                                    <div key={company.id} class="lookup-dropdown-item" data-id={company.id} onclick={handleBillingCompanySelect} role="option">
-                                        <span class="dropdown-item-primary">{company.name}</span>
-                                    </div>
-                                </template>
-                            </div>
-                        </template>
-                    </div>
+                <!-- Billing Company -->
+                <div class="field-wrapper">
+                    <lightning-record-picker
+                        data-id="billingCompany"
+                        label="Billing Company"
+                        object-api-name="Account"
+                        value={billingFormData.billingCompanyId}
+                        onchange={handleBillingCompanyChange}
+                        filter={billingCompanyFilter}
+                        display-info={billingCompanyDisplayInfo}
+                        matching-info={billingCompanyMatchingInfo}
+                        required
+                        placeholder="Search billing companies...">
+                    </lightning-record-picker>
                 </div>
                 
                 <div class="field-wrapper">
@@ -274,7 +244,7 @@
                 </div>
 
                 <!-- Agency Code (if Agency billing) -->
-                <template if:true={showAgencyCodeFields}>
+                <!-- <template if:true={showAgencyCodeFields}> -->
                     <div class="field-wrapper lookup-field-wrapper">
                         <label class="lookup-label">
                             <template if:true={isAgencyCodeRequired}>
@@ -376,7 +346,7 @@
                             </div>
                         </div>
                     </div>
-                </template>
+                <!-- </template> -->
             </div>
 
         </div>
