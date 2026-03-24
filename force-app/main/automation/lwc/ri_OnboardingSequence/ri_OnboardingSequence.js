@@ -179,11 +179,17 @@ export default class RiOnboardingSequence extends LightningElement {
                 let displayExecutionTime = '';
                 let timelineDate = null;
 
-                // Compute execution date from Execution_Time__c and scheduleFrequency
-                executionDate = this.computeNextExecution(
-                    automation.executionTime,
-                    automation.scheduleFrequency
-                );
+                // Use server-calculated execution date if available (based on record's date field),
+                // otherwise compute from Execution_Time__c and scheduleFrequency
+                if (automation.calculatedExecutionDate) {
+                    // Use noon to avoid timezone edge cases shifting the date by a day
+                    executionDate = new Date(automation.calculatedExecutionDate + 'T12:00:00');
+                } else {
+                    executionDate = this.computeNextExecution(
+                        automation.executionTime,
+                        automation.scheduleFrequency
+                    );
+                }
 
                 if (executionDate) {
                     // Format to show both date and time in EST for internal use

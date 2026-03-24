@@ -452,6 +452,9 @@ public with sharing class RI_OnboardingSequenceController {
         /** @description Whether the current user is the automation owner */
         @AuraEnabled
         public Boolean isOwner;
+        /** @description Calculated execution date based on the record's date field and where clause offset */
+        @AuraEnabled
+        public Date calculatedExecutionDate;
     }
 
     /**
