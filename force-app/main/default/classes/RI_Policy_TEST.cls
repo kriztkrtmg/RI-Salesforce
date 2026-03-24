@@ -187,7 +187,7 @@ public class RI_Policy_TEST {
     static void testUpdatePolicyLostDateNotWritten() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [
-            SELECT Id, VRNA__Expiration_Date__c, VRNA__Status__c
+            SELECT Id, VRNA__Expiration_Date__c, VRNA__Status__c, VRNA__Prior_Expired_Policy__c, VRNA__Superseded_By__c
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :accId
             LIMIT 1
@@ -237,7 +237,7 @@ public class RI_Policy_TEST {
     static void testUpdatePolicyStatusFlatCancel() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [
-            SELECT Id, VRNA__Expiration_Date__c, VRNA__Cancellation_Date__c, VRNA__Status__c
+            SELECT Id, VRNA__Expiration_Date__c, VRNA__Cancellation_Date__c, VRNA__Status__c, VRNA__Superseded_By__c
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :accId
             LIMIT 1
@@ -283,7 +283,7 @@ public class RI_Policy_TEST {
     static void testUpdatePolicyStatusCancel() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [
-            SELECT Id, VRNA__Cancellation_Date__c, VRNA__Status__c
+            SELECT Id, VRNA__Cancellation_Date__c, VRNA__Status__c, VRNA__Superseded_By__c
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :accId
             LIMIT 1
@@ -308,5 +308,168 @@ public class RI_Policy_TEST {
             policy.Lost_Date__c,
             'Lost Date should be set to Cancellation date.'
         );
+    }
+
+    @isTest
+    static void testUpdatePolicyLostDateNotSoldUsesPriorExpiredExpiration() {
+        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
+        Id remarketRt = RI_TestUtility.POLICY_REMARKET;
+
+        VRNA__Policy__c expiring = RI_TestUtility.createWrittenPolicy(accId, false);
+        expiring.VRNA__Status__c = 'New';
+        expiring.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        expiring.VRNA__Expiration_Date__c = Date.today().addDays(200);
+        insert expiring;
+
+        VRNA__Policy__c remarketShell = RI_TestUtility.createPolicyWithRecordType(
+            accId,
+            remarketRt,
+            Date.today(),
+            Date.today().addDays(30)
+        );
+        remarketShell.VRNA__Prior_Expired_Policy__c = expiring.Id;
+        remarketShell.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        insert remarketShell;
+
+        VRNA__Policy__c oldRemarket = remarketShell.clone(true, true, true, true);
+        remarketShell.VRNA__Status__c = 'Not Written (Not Sold)';
+
+        RI_PolicyUpdateHelper.updatePolicyLostDate(
+            new List<VRNA__Policy__c>{ remarketShell },
+            new Map<Id, VRNA__Policy__c>{ remarketShell.Id => oldRemarket }
+        );
+
+        System.assertEquals(
+            expiring.VRNA__Expiration_Date__c,
+            remarketShell.Lost_Date__c,
+            'Remarket NWNS lost date should use the expiring (prior) policy term end'
+        );
+    }
+
+    @isTest
+    static void testUpdatePolicyLostDateCancelledClearsWhenSuperseded() {
+        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
+
+        VRNA__Policy__c superseding = RI_TestUtility.createWrittenPolicy(accId, false);
+        superseding.VRNA__Status__c = 'New';
+        superseding.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        insert superseding;
+
+        VRNA__Policy__c cancelled = RI_TestUtility.createWrittenPolicy(accId, false);
+        cancelled.VRNA__Status__c = 'Cancelled';
+        cancelled.VRNA__Cancellation_Date__c = Date.today().addDays(-5);
+        cancelled.VRNA__Superseded_By__c = superseding.Id;
+        cancelled.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        insert cancelled;
+
+        VRNA__Policy__c oldCopy = cancelled.clone(true, true, true, true);
+        oldCopy.VRNA__Status__c = 'New';
+        oldCopy.VRNA__Superseded_By__c = null;
+        oldCopy.VRNA__Cancellation_Date__c = null;
+
+        VRNA__Policy__c newCopy = cancelled.clone(true, true, true, true);
+
+        RI_PolicyUpdateHelper.updatePolicyLostDate(
+            new List<VRNA__Policy__c>{ newCopy },
+            new Map<Id, VRNA__Policy__c>{ newCopy.Id => oldCopy }
+        );
+
+        System.assertEquals(
+            null,
+            newCopy.Lost_Date__c,
+            'Lost date cleared when cancelled policy is superseded by a Written record type policy'
+        );
+    }
+
+    @isTest
+    static void testUpdatePolicyLostDateCancelledKeepsCancellationDateWhenSupersededByNonWrittenRt() {
+        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
+        Date cancelDate = Date.today().addDays(-3);
+
+        VRNA__Policy__c remarketShell = RI_TestUtility.createPolicyWithRecordType(
+            accId,
+            RI_TestUtility.POLICY_REMARKET,
+            Date.today(),
+            Date.today().addDays(30)
+        );
+        remarketShell.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        insert remarketShell;
+
+        VRNA__Policy__c cancelled = RI_TestUtility.createWrittenPolicy(accId, false);
+        cancelled.VRNA__Status__c = 'Cancelled';
+        cancelled.VRNA__Cancellation_Date__c = cancelDate;
+        cancelled.VRNA__Superseded_By__c = remarketShell.Id;
+        cancelled.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        insert cancelled;
+
+        VRNA__Policy__c oldCopy = cancelled.clone(true, true, true, true);
+        oldCopy.VRNA__Status__c = 'New';
+        oldCopy.VRNA__Superseded_By__c = null;
+        oldCopy.VRNA__Cancellation_Date__c = null;
+
+        VRNA__Policy__c newCopy = cancelled.clone(true, true, true, true);
+
+        RI_PolicyUpdateHelper.updatePolicyLostDate(
+            new List<VRNA__Policy__c>{ newCopy },
+            new Map<Id, VRNA__Policy__c>{ newCopy.Id => oldCopy }
+        );
+
+        System.assertEquals(
+            cancelDate,
+            newCopy.Lost_Date__c,
+            'Lost date stays cancellation date when superseding policy is not a Written record type'
+        );
+    }
+
+    @isTest
+    static void testUpdatePolicyLostDateNwmsFromWrittenCancelledUsesCancellationDate() {
+        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
+
+        Date cancelDate = Date.today().addDays(-12);
+        VRNA__Policy__c written = RI_TestUtility.createWrittenPolicy(accId, false);
+        written.VRNA__Status__c = 'Cancelled';
+        written.VRNA__Cancellation_Date__c = cancelDate;
+        written.VRNA__Expiration_Date__c = Date.today().addDays(90);
+        written.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        insert written;
+
+        VRNA__Policy__c oldSnap = written.clone(true, true, true, true);
+        written.VRNA__Status__c = 'Not Written (Not Sold)';
+
+        RI_PolicyUpdateHelper.updatePolicyLostDate(
+            new List<VRNA__Policy__c>{ written },
+            new Map<Id, VRNA__Policy__c>{ written.Id => oldSnap }
+        );
+
+        System.assertEquals(
+            cancelDate,
+            written.Lost_Date__c,
+            'Mark-as-lost style NWNS from Written Cancelled should keep lost date on cancellation date'
+        );
+    }
+
+    @isTest
+    static void testUpdatePolicyLostDateReinstateClearsLostDate() {
+        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
+
+        VRNA__Policy__c policy = [
+            SELECT Id, VRNA__Expiration_Date__c
+            FROM VRNA__Policy__c
+            WHERE VRNA__Account__c = :accId
+            LIMIT 1
+        ];
+        VRNA__Policy__c oldNwms = policy.clone(true, true, true, true);
+        oldNwms.VRNA__Status__c = 'Not Written (Not Sold)';
+        oldNwms.Lost_Date__c = policy.VRNA__Expiration_Date__c;
+
+        policy.VRNA__Status__c = 'Pre-Qualification';
+        policy.Lost_Date__c = oldNwms.Lost_Date__c;
+
+        RI_PolicyUpdateHelper.updatePolicyLostDate(
+            new List<VRNA__Policy__c>{ policy },
+            new Map<Id, VRNA__Policy__c>{ policy.Id => oldNwms }
+        );
+
+        System.assertEquals(null, policy.Lost_Date__c, 'Reinstate / active status should clear Lost Date');
     }
 }

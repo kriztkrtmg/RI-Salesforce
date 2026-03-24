@@ -49,8 +49,11 @@ public with sharing class RI_PolicyUpdateHelper {
      * @description Updates the Lost_Date__c field based on policy status and business rules.
      *
      * Business Rules:
-     * - Status 'Cancelled' or 'Flat Cancelled' -> set Lost Date to Cancellation Date
-     * - Status 'Not Written (Not Sold)' -> set Lost Date to Expiration Date
+     * - Status 'Cancelled' or 'Flat Cancelled' -> Lost Date = Cancellation Date; clear Lost Date only when superseded by a policy whose Record Type Name contains 'Written' (case-insensitive). Otherwise keep/set cancellation date.
+     * - Status 'Not Written (Not Sold)' with Prior Expired -> Lost Date = prior policy expiration (Remarket / expiring term)
+     * - Status 'Not Written (Not Sold)' after Written Cancelled/Flat Cancelled (e.g. Mark as Lost) -> Lost Date = Cancellation Date
+     * - Status 'Not Written (Not Sold)' otherwise -> Lost Date = this policy's expiration (NWNS does not clear Lost Date based on Superseded_By — only cancelled policies use that for removal)
+     * - Any other status (e.g. reinstated New/Renewal) -> clear Lost Date
      *
      * @param policies List of new or updated policies
      * @param oldMap Optional map of old policy values for comparison
@@ -59,28 +62,124 @@ public with sharing class RI_PolicyUpdateHelper {
         if (policies == null || policies.isEmpty()) {
             return;
         }
+
+        Set<Id> priorPolicyIds = new Set<Id>();
+        Set<Id> supersedingPolicyIds = new Set<Id>();
         for (VRNA__Policy__c policy : policies) {
-            VRNA__Policy__c oldPolicy = oldMap != null ? oldMap.get(policy.Id) : null;
-            if (oldMap == null || (oldPolicy != null && policy.VRNA__Status__c != oldPolicy.VRNA__Status__c)) {
-                updatePolicyLostDate(policy);
+            if (!shouldRecalculateLostDate(policy, oldMap)) {
+                continue;
+            }
+            if (policy.VRNA__Status__c == 'Not Written (Not Sold)' && policy.VRNA__Prior_Expired_Policy__c != null) {
+                priorPolicyIds.add(policy.VRNA__Prior_Expired_Policy__c);
+            }
+            if (
+                (policy.VRNA__Status__c == 'Cancelled' || policy.VRNA__Status__c == 'Flat Cancelled') &&
+                policy.VRNA__Superseded_By__c != null
+            ) {
+                supersedingPolicyIds.add(policy.VRNA__Superseded_By__c);
+            }
+        }
+
+        Map<Id, Date> priorExpirationById = new Map<Id, Date>();
+        if (!priorPolicyIds.isEmpty() && Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            for (VRNA__Policy__c prior : [
+                SELECT Id, VRNA__Expiration_Date__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :priorPolicyIds
+            ]) {
+                priorExpirationById.put(prior.Id, prior.VRNA__Expiration_Date__c);
+            }
+        }
+
+        Set<Id> supersedingWrittenRecordTypeIds = buildSupersedingIdsWithWrittenRecordTypeName(supersedingPolicyIds);
+
+        for (VRNA__Policy__c policy : policies) {
+            if (shouldRecalculateLostDate(policy, oldMap)) {
+                VRNA__Policy__c oldPolicy = oldMap != null ? oldMap.get(policy.Id) : null;
+                applyLostDateForStatus(policy, priorExpirationById, oldPolicy, supersedingWrittenRecordTypeIds);
             }
         }
     }
 
     /**
-     * @description Updates the Lost_Date__c field based on policy status and business rules.
-     *
-     * Business Rules:
-     * - Status 'Cancelled' or 'Flat Cancelled' -> set Lost Date to Cancellation Date
-     * - Status 'Not Written (Not Sold)' -> set Lost Date to Expiration Date
-     *
-     * @param policy Policy to update
+     * @description Ids of superseding policies whose RecordType.Name contains 'Written' (case-insensitive)
      */
-    private static void updatePolicyLostDate(VRNA__Policy__c policy) {
+    private static Set<Id> buildSupersedingIdsWithWrittenRecordTypeName(Set<Id> supersedingPolicyIds) {
+        Set<Id> result = new Set<Id>();
+        if (supersedingPolicyIds == null || supersedingPolicyIds.isEmpty()) {
+            return result;
+        }
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            return result;
+        }
+        for (VRNA__Policy__c superseding : [
+            SELECT Id, RecordType.Name
+            FROM VRNA__Policy__c
+            WHERE Id IN :supersedingPolicyIds
+        ]) {
+            if (
+                String.isNotBlank(superseding.RecordType.Name) &&
+                superseding.RecordType.Name.containsIgnoreCase('Written')
+            ) {
+                result.add(superseding.Id);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * @description True when Lost Date should be recalculated (insert, status change, or supersede link change)
+     */
+    private static Boolean shouldRecalculateLostDate(VRNA__Policy__c policy, Map<Id, VRNA__Policy__c> oldMap) {
+        if (oldMap == null) {
+            return true;
+        }
+        VRNA__Policy__c oldPolicy = oldMap.get(policy.Id);
+        if (oldPolicy == null) {
+            return true;
+        }
+        return policy.VRNA__Status__c != oldPolicy.VRNA__Status__c ||
+            policy.VRNA__Superseded_By__c != oldPolicy.VRNA__Superseded_By__c;
+    }
+
+    /**
+     * @description Sets Lost_Date__c from cancellation, prior-term expiration, or current policy expiration
+     * @param oldPolicy Prior version of the policy on update; null on insert
+     */
+    private static void applyLostDateForStatus(
+        VRNA__Policy__c policy,
+        Map<Id, Date> priorExpirationById,
+        VRNA__Policy__c oldPolicy,
+        Set<Id> supersedingWrittenRecordTypeIds
+    ) {
         if (policy.VRNA__Status__c == 'Cancelled' || policy.VRNA__Status__c == 'Flat Cancelled') {
-            policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
+            if (
+                policy.VRNA__Superseded_By__c != null &&
+                supersedingWrittenRecordTypeIds != null &&
+                supersedingWrittenRecordTypeIds.contains(policy.VRNA__Superseded_By__c)
+            ) {
+                policy.Lost_Date__c = null;
+            } else {
+                policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
+            }
         } else if (policy.VRNA__Status__c == 'Not Written (Not Sold)') {
-            policy.Lost_Date__c = policy.VRNA__Expiration_Date__c;
+            if (
+                policy.VRNA__Prior_Expired_Policy__c != null &&
+                priorExpirationById.containsKey(policy.VRNA__Prior_Expired_Policy__c)
+            ) {
+                policy.Lost_Date__c = priorExpirationById.get(policy.VRNA__Prior_Expired_Policy__c);
+            } else if (
+                oldPolicy != null &&
+                (oldPolicy.VRNA__Status__c == 'Cancelled' ||
+                oldPolicy.VRNA__Status__c == 'Flat Cancelled') &&
+                policy.VRNA__Cancellation_Date__c != null
+            ) {
+                policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
+            } else {
+                policy.Lost_Date__c = policy.VRNA__Expiration_Date__c;
+            }
+        } else {
+            policy.Lost_Date__c = null;
         }
     }
 

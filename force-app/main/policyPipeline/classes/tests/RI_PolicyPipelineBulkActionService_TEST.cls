@@ -139,9 +139,9 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             'Detailed lost reason should match'
         );
         System.assertEquals(
-            'Pre-Qualification',
+            'Not Written (Not Sold)',
             updatedPolicies[0].VRNA__Status__c,
-            'Status should be Pre-Qualification for Prospective winback'
+            'Prospective mark-as-lost with winback should be NWNS'
         );
         System.assertEquals(
             Date.today().addDays(30),
@@ -305,9 +305,9 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             'Detailed lost reason should match'
         );
         System.assertEquals(
-            'Pre-Qualification',
+            'Not Written (Not Sold)',
             updated.VRNA__Status__c,
-            'Status should be Pre-Qualification for Prospective winback'
+            'Prospective mark-as-lost with winback should be NWNS'
         );
         System.assertEquals(Date.today().addDays(15), updated.VRNA__Next_X_Date__c, 'Next X date should match');
         System.assertEquals(
@@ -401,7 +401,11 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             'Winback prospect flag should be false for Prospective'
         );
         System.assertEquals('Winback', updated.Policy_Identifier_Tag__c, 'Policy should be tagged as Winback');
-        System.assertEquals('Pre-Qualification', updated.VRNA__Status__c, 'Status should be Pre-Qualification');
+        System.assertEquals(
+            'Not Written (Not Sold)',
+            updated.VRNA__Status__c,
+            'Prospective updateXDate with winback should be NWNS'
+        );
 
         // Verify no winback clone was created (Prospective policies update in-place)
         List<VRNA__Policy__c> winbackClones = [
@@ -471,7 +475,11 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             updated.Has_Winback_Prospect__c,
             'Has_Winback_Prospect__c should be false for Prospective'
         );
-        System.assertEquals('Pre-Qualification', updated.VRNA__Status__c, 'Status should be Pre-Qualification');
+        System.assertEquals(
+            'Not Written (Not Sold)',
+            updated.VRNA__Status__c,
+            'Prospective updateXDate with winback should be NWNS'
+        );
         System.assertEquals(
             Date.today().addDays(30),
             updated.NB_Policy_Follow_Up_Date__c,
@@ -529,9 +537,9 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             'Has_Winback_Prospect__c should be false for Prospective'
         );
         System.assertEquals(
-            'Pre-Qualification',
+            'Not Written (Not Sold)',
             updated.VRNA__Status__c,
-            'Status should be Pre-Qualification for Prospective winback'
+            'Prospective mark-as-lost with winback should be NWNS'
         );
         System.assertEquals(
             Date.today().addDays(30),
@@ -578,6 +586,105 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         System.assertEquals('Called twice, offered discount', updated.Save_Effort__c, 'Save effort should be set');
         System.assertEquals('Not Written (Not Sold)', updated.VRNA__Status__c, 'Status should be Not Written');
         System.assertEquals(false, updated.Has_Winback_Prospect__c, 'Winback should be false');
+    }
+
+    @isTest
+    static void testMarkAsLostPackageParentWinbackCreatesChildLobs() {
+        Account acc = RI_TestUtility.createAccount('Package Winback Test Acct');
+        insert acc;
+
+        Id writtenLobRt = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+            .get('Written_PL_LOB')
+            .getRecordTypeId();
+
+        VRNA__Policy__c packageParent = RI_TestUtility.createWrittenPolicyWithType(
+            acc.Id,
+            'Homeowners',
+            'Package Parent',
+            false
+        );
+        packageParent.VRNA__Status__c = 'New';
+        packageParent.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        insert packageParent;
+
+        VRNA__Policy__c lob = RI_TestUtility.createWrittenPolicyWithType(acc.Id, 'Personal Auto', 'Package LOB', false);
+        lob.RecordTypeId = writtenLobRt;
+        lob.VRNA__LOBs_Parent_Policy__c = packageParent.Id;
+        lob.VRNA__Status__c = 'New';
+        lob.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        insert lob;
+
+        RI_MarkAsLostDto dto = new RI_MarkAsLostDto();
+        dto.policyId = packageParent.Id;
+        dto.lostReason = 'Price';
+        dto.detailedLostReason = 'Package test lost detail';
+        dto.nextXDate = String.valueOf(Date.today().addDays(50));
+        dto.winback = true;
+
+        Test.startTest();
+        RI_PolicyPipelineBulkActionService.markAsLost(new List<RI_MarkAsLostDto>{ dto });
+        Test.stopTest();
+
+        List<VRNA__Policy__c> winbacks = [
+            SELECT Id, VRNA__Package_Type__c, VRNA__LOBs_Parent_Policy__c
+            FROM VRNA__Policy__c
+            WHERE VRNA__Account__c = :acc.Id AND Policy_Identifier_Tag__c = 'Winback'
+        ];
+
+        System.assertEquals(2, winbacks.size(), 'Expect package parent winback plus one LOB child');
+
+        // Assert by parent/child graph; org automation may alter VRNA__Package_Type__c on insert
+        VRNA__Policy__c lobWinback;
+        VRNA__Policy__c shellWinback;
+        for (VRNA__Policy__c w : winbacks) {
+            if (w.VRNA__LOBs_Parent_Policy__c != null) {
+                lobWinback = w;
+            } else {
+                shellWinback = w;
+            }
+        }
+        System.assertNotEquals(null, shellWinback, 'One winback should be the package shell (no LOB parent)');
+        System.assertNotEquals(null, lobWinback, 'One winback should be the LOB child under the new parent');
+        System.assertEquals(
+            shellWinback.Id,
+            lobWinback.VRNA__LOBs_Parent_Policy__c,
+            'LOB winback should point at new package parent winback'
+        );
+    }
+
+    @isTest
+    static void testMarkAsLostWrittenCancelledGoesToNotWrittenNotSold() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+        Id writtenRtId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+            .get('Written_PL')
+            .getRecordTypeId();
+
+        VRNA__Policy__c writtenPolicy = RI_TestUtility.createPolicy(acc.Id, 'Cancelled', false);
+        writtenPolicy.RecordTypeId = writtenRtId;
+        writtenPolicy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        writtenPolicy.VRNA__Cancellation_Date__c = Date.today().addDays(-1);
+        insert writtenPolicy;
+
+        RI_MarkAsLostDto dto = new RI_MarkAsLostDto();
+        dto.policyId = writtenPolicy.Id;
+        dto.lostReason = 'Price';
+        dto.detailedLostReason = 'Lost after cancel';
+        dto.winback = false;
+
+        Test.startTest();
+        RI_PolicyPipelineBulkActionService.markAsLost(new List<RI_MarkAsLostDto>{ dto });
+        Test.stopTest();
+
+        VRNA__Policy__c updated = [
+            SELECT Id, VRNA__Status__c
+            FROM VRNA__Policy__c
+            WHERE Id = :writtenPolicy.Id
+        ];
+        System.assertEquals(
+            'Not Written (Not Sold)',
+            updated.VRNA__Status__c,
+            'Written policy marked lost from Cancelled should move to NWNS'
+        );
     }
 
     @isTest
