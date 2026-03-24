@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 03-19-2026
+  @last modified by  : Ranjan Koirala
+-->
 <template>
     <div class="policy-header-container">
         <!-- Top Row: Icon, Policy Info, and Actions -->
@@ -605,4 +612,11 @@
     <template lwc:if={showSyncQuoteRush}>
         <c-ri_-sync-quote-rush-lead record-id={recordId}></c-ri_-sync-quote-rush-lead>
     </template>
+
+    <!-- Quote Assist Modal -->
+    <c-ri_quote-assist
+        record-id={recordId}
+        show={isQuoteAssistModalOpen}
+        onclose={handleCloseQuoteAssistModal}
+    ></c-ri_quote-assist>
 </template>

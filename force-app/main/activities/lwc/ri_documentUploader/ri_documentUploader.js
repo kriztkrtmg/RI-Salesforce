@@ -33,6 +33,7 @@ export default class RiDocumentUploader extends LightningElement {
     @api isMultiple = false;
     @api isUploadRequired = false;
     @api isErrorAndOmissionChecked = false;
+    @api notePrefix = '';
     @api noteId; // For linking documents to notes when uploading from UW submissions
 
     @track selectedFiles = [];
@@ -223,8 +224,9 @@ export default class RiDocumentUploader extends LightningElement {
             }));
             this.selectedFiles = [...this.selectedFiles, ...newFiles];
 
-            // Clear the file input
+            // Clear the file input and notes for next file
             event.target.value = '';
+            this.fileNotes = '';
 
             // Clear any previous errors
             this.fileError = '';
@@ -274,15 +276,23 @@ export default class RiDocumentUploader extends LightningElement {
 
     async uploadSingleFile(fileData) {
         try {
+            const fileNote = fileData.notes || this.fileNotes || '';
+            let resolvedNotes;
+            if (this.notePrefix) {
+                resolvedNotes = fileNote ? `${this.notePrefix} - ${fileNote}` : this.notePrefix;
+            } else {
+                resolvedNotes = fileNote || this.comments || '';
+            }
+
             const documentUploadRequest = {
                 fileName: fileData.name,
                 fileExtension: fileData.extension,
                 recordId: this.recordId,
-                documentType: fileData.documentType, // Use the documentType from the fileData
-                notes: fileData.notes || this.comments, // Use file-specific notes or fallback to comments
+                documentType: fileData.documentType,
+                notes: resolvedNotes,
                 customDocumentTypeName: this.customDocumentTypeName,
                 shareWithAgent: this.shareDocumentWithAgent,
-                noteId: this.noteId // Include note ID for linking documents to notes
+                noteId: this.noteId
             };
 
             const uploadFileRequestMeta = await prepareUploadRequest({documentUploadRequest});
@@ -315,7 +325,7 @@ export default class RiDocumentUploader extends LightningElement {
             }
 
             if (this.isErrorAndOmissionChecked) {
-                this.handleCreateEvent(fileData.name, result.docId);
+                this.handleCreateEvent(fileData.name, result.docId, resolvedNotes);
             }
 
             // Remove individual success toast - will be shown after all uploads complete
@@ -377,11 +387,11 @@ export default class RiDocumentUploader extends LightningElement {
         }
     }
 
-    handleCreateEvent(fileName, documentId) {
+    handleCreateEvent(fileName, documentId, notes) {
 		const eventData = {
 			whatId: this.recordId,
             subject: 'Document Uploaded - ' + fileName,
-			description: this.comments,
+			description: notes || this.comments || '',
 			documentId : documentId
 		}
 
