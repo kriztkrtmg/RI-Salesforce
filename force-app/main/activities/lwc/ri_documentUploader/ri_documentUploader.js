@@ -34,6 +34,7 @@ export default class RiDocumentUploader extends LightningElement {
     @api isUploadRequired = false;
     @api isErrorAndOmissionChecked = false;
     @api notePrefix = '';
+    @api suppressToasts = false;
     @api noteId; // For linking documents to notes when uploading from UW submissions
 
     @track selectedFiles = [];
@@ -406,6 +407,9 @@ export default class RiDocumentUploader extends LightningElement {
     }
 
     showToast(title, message, variant) {
+        if (this.suppressToasts) {
+            return;
+        }
         this.dispatchEvent(
             new ShowToastEvent({
                 title,
