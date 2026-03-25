@@ -33,7 +33,6 @@ private class RI_GoalSettingDTO_TEST {
 
         System.assertEquals(3, RI_GoalSettingDTO.WRITTEN_RECORD_TYPES.size(), 'WRITTEN_RECORD_TYPES size');
         System.assertEquals(3, RI_GoalSettingDTO.PROSPECTIVE_RECORD_TYPES.size(), 'PROSPECTIVE_RECORD_TYPES size');
-        System.assertEquals(6, RI_GoalSettingDTO.ALL_OPPORTUNITY_RECORD_TYPES.size(), 'ALL_OPPORTUNITY_RECORD_TYPES size');
         System.assertEquals(3, RI_GoalSettingDTO.RENEWAL_RECORD_TYPE_NAMES.size(), 'RENEWAL_RECORD_TYPE_NAMES size');
         System.assertEquals(5, RI_GoalSettingDTO.RENEWAL_BASE_STATUSES.size(), 'RENEWAL_BASE_STATUSES size');
         System.assertEquals(5, RI_GoalSettingDTO.RENEWED_SUPERSEDING_STATUSES.size(), 'RENEWED_SUPERSEDING_STATUSES size');

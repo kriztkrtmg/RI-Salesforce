@@ -368,13 +368,15 @@
 }
 
 .gs-badge--on-track {
-    background: #d4fad4;
-    color: #0a5e0e;
+    background: #ebf7e6;
+    color: #22683e;
+    border: 1px solid #b8e5b4;
 }
 
 .gs-badge--behind {
-    background: #fee2e2;
-    color: #991b1b;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid rgba(251, 191, 36, 0.35);
 }
 
 .gs-badge--not-set {

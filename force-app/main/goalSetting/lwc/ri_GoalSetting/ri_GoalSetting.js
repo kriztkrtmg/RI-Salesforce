@@ -270,7 +270,7 @@ export default class Ri_GoalSetting extends LightningElement {
             const barWidthPct = calcBarWidthPct(actual, target);
 
             // Color based on actual vs target
-            const barColor = actual >= target ? '#41b658' : '#fe7765';
+            const barColor = actual >= target ? '#41b658' : '#f59e0b';
             const barColorClass = actual >= target ? 'gs-progress__fill--green' : 'gs-progress__fill--red';
 
             const barStyle = `width: ${barWidthPct.toFixed(1)}%; background: ${barColor};`;
@@ -481,6 +481,17 @@ export default class Ri_GoalSetting extends LightningElement {
     }
 
     // ─── Goal Form ────────────────────────────────────────────────────────────
+
+    handleNumericInput(event) {
+        const input = event.target;
+        const allowDecimal = input.name === 'targetBoundPremium';
+        const cleaned = allowDecimal
+            ? input.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1')
+            : input.value.replace(/\D/g, '');
+        if (input.value !== cleaned) {
+            input.value = cleaned;
+        }
+    }
 
     handleFormChange(event) {
         const { name, value } = event.target;

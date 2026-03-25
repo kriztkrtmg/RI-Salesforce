@@ -396,7 +396,7 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
             FROM VRNA__Policy__c
             WHERE VRNA__Primary_Producer__c IN :allUserIds
               AND VRNA__Branch__c IN :allAgencyNames
-              AND RecordType.DeveloperName IN :RI_GoalSettingDTO.ALL_OPPORTUNITY_RECORD_TYPES
+              AND RecordType.DeveloperName IN :RI_GoalSettingDTO.PROSPECTIVE_RECORD_TYPES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
               AND VRNA__House__c = false
@@ -416,7 +416,17 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
             totalByUser.put(producer, existing + (Integer) ar.get('cnt'));
         }
 
-        return computeRatePerUser(writtenByUser, totalByUser, allUserIds, 2);
+        // Denominator = written this month + prospective all time
+        Map<Id, Integer> denominatorByUser = new Map<Id, Integer>();
+        for (Id userId : allUserIds) {
+            Integer written = writtenByUser.containsKey(userId) ? writtenByUser.get(userId) : 0;
+            Integer prospective = totalByUser.containsKey(userId) ? totalByUser.get(userId) : 0;
+            if (written + prospective > 0) {
+                denominatorByUser.put(userId, written + prospective);
+            }
+        }
+
+        return computeRatePerUser(writtenByUser, denominatorByUser, allUserIds, 2);
     }
 
     /**
@@ -442,13 +452,16 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
             FROM VRNA__Policy__c
             WHERE VRNA__Primary_Producer__c IN :allUserIds
               AND VRNA__Branch__c IN :allAgencyNames
+              AND VRNA__Expiration_Date__c >= LAST_N_DAYS:60
+              AND VRNA__Expiration_Date__c <= NEXT_N_DAYS:90
               AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
               AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
-              AND VRNA__House__c = false
-              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :targetYear
-              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :targetMonth
+              AND CreatedBy.Is_Test_User__c = false
+              AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND Customer_Service_Representative__r.Is_Test_User__c = false
             GROUP BY VRNA__Primary_Producer__c, VRNA__Branch__c
         ]) {
             Id producer = (Id) ar.get('producer');
@@ -467,15 +480,22 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
             FROM VRNA__Policy__c
             WHERE VRNA__Primary_Producer__c IN :allUserIds
               AND VRNA__Branch__c IN :allAgencyNames
+              AND VRNA__Expiration_Date__c >= LAST_N_DAYS:60
+              AND VRNA__Expiration_Date__c <= NEXT_N_DAYS:90
               AND RecordType.Name IN :RENEWAL_RECORD_TYPE_NAMES
               AND VRNA__Status__c IN :RENEWAL_BASE_STATUSES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
-              AND VRNA__House__c = false
-              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :targetYear
-              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :targetMonth
-              AND VRNA__Superseded_By__c != null
+              AND CreatedBy.Is_Test_User__c = false
+              AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND Customer_Service_Representative__r.Is_Test_User__c = false
               AND VRNA__Superseded_By__r.VRNA__Status__c IN :RENEWED_SUPERSEDING_STATUSES
+              AND VRNA__Superseded_By__r.CCV_Policy__c = false
+              AND VRNA__Superseded_By__r.CreatedBy.Is_Test_User__c = false
+              AND VRNA__Superseded_By__r.VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Superseded_By__r.VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND VRNA__Superseded_By__r.Customer_Service_Representative__r.Is_Test_User__c = false
             GROUP BY VRNA__Primary_Producer__c, VRNA__Branch__c
         ]) {
             Id producer = (Id) ar.get('producer');
