@@ -1898,6 +1898,10 @@
         <enabled>true</enabled>
         <externalCredentialPrincipal>HobNob_Auth-HobNob Principal</externalCredentialPrincipal>
     </externalCredentialPrincipalAccesses>
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>Oracle_Auth-Oracle Principal</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Agent_Bio__c</field>
