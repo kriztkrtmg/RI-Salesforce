@@ -672,6 +672,8 @@ export default class Ri_commercialAccountForm extends LightningElement {
             { field: 'country', message: 'Country is required' },
             { field: 'email', message: 'Email address is required' },
             { field: 'phone', message: 'Phone number is required' },
+            { field: 'firstName', message: 'First name is required' },
+            { field: 'lastName', message: 'Last name is required' },
         ]);
         if (!requiredResult.isValid) {
             Object.assign(this.errors, requiredResult.errors);

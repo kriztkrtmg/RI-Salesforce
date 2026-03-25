@@ -383,6 +383,7 @@
             <div class="form-row two-columns">
                 <div class="form-field">
                     <label class="field-label">
+                        <span class="required-asterisk">*</span>
                         <span class="label-text">First Name</span>
                     </label>
                     <input
@@ -392,11 +393,16 @@
                         placeholder="Enter first name..."
                         value={formData.firstName}
                         onchange={handleInputChange}
+                        aria-required="true"
                     />
+                    <template lwc:if={errors.firstName}>
+                        <span class="error-message">{errors.firstName}</span>
+                    </template>
                 </div>
 
                 <div class="form-field">
                     <label class="field-label">
+                        <span class="required-asterisk">*</span>
                         <span class="label-text">Last Name</span>
                     </label>
                     <input
@@ -406,7 +412,11 @@
                         placeholder="Enter last name..."
                         value={formData.lastName}
                         onchange={handleInputChange}
+                        aria-required="true"
                     />
+                    <template lwc:if={errors.lastName}>
+                        <span class="error-message">{errors.lastName}</span>
+                    </template>
                 </div>
             </div>
 
