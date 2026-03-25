@@ -1,6 +1,6 @@
 /**
  * @description Selector for Account data used by the Agent Bio feature.
- *              Retrieves Employee record type Accounts by Id for bio generation.
+ *              Retrieves Employee record type Accounts by npn for bio generation.
  * @author Ranjan Koirala
  */
 public with sharing class RI_AgentBioSelector {
@@ -9,11 +9,11 @@ public with sharing class RI_AgentBioSelector {
 
     /**
      * @description Returns an Employee Account by Id with fields needed for Agent Bio.
-     * @param recordId The Account Id.
+     * @param npn National Producer Number.
      * @return Account The Account, or null if not found or not Employee record type.
      */
-    public static Account getEmployeeAccountForBio(Id recordId) {
-        if (recordId == null) {
+    public static Account getEmployeeAccountForBio(String npn) {
+        if (npn == null) {
             return null;
         }
 
@@ -39,7 +39,7 @@ public with sharing class RI_AgentBioSelector {
                 Agent_Bio__c,
                 RecordType.DeveloperName
             FROM Account
-            WHERE Id = :recordId AND RecordType.DeveloperName = :EMPLOYEE_RECORD_TYPE
+            WHERE National_Producer_Number__c = :npn AND RecordType.DeveloperName = :EMPLOYEE_RECORD_TYPE
             WITH SYSTEM_MODE
             LIMIT 1
         ];

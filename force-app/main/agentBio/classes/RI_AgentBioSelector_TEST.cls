@@ -11,7 +11,9 @@ private class RI_AgentBioSelector_TEST {
         insert testUser;
 
         Account employeeAccount = RI_AgentBioTestUtils.createTestEmployeeAccount(testUser);
-        insert employeeAccount;
+        System.runAs(testUser) {
+            insert employeeAccount;
+        }
 
         Account nonEmployeeAccount = RI_AgentBioTestUtils.createTestNonEmployeeAccount();
         insert nonEmployeeAccount;
@@ -22,7 +24,7 @@ private class RI_AgentBioSelector_TEST {
         Account employeeAccount = RI_AgentBioTestUtils.getEmployeeAccount();
 
         Test.startTest();
-        Account result = RI_AgentBioSelector.getEmployeeAccountForBio(employeeAccount.Id);
+        Account result = RI_AgentBioSelector.getEmployeeAccountForBio(employeeAccount.National_Producer_Number__c);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return employee account');
@@ -42,24 +44,20 @@ private class RI_AgentBioSelector_TEST {
 
     @IsTest
     static void testGetEmployeeAccountForBioNonEmployee() {
-        Account nonEmployeeAccount = RI_AgentBioTestUtils.getNonEmployeeAccount();
-
         Test.startTest();
-        Account result = RI_AgentBioSelector.getEmployeeAccountForBio(nonEmployeeAccount.Id);
+        Account result = RI_AgentBioSelector.getEmployeeAccountForBio('NONEMPLOYEENPN999');
         Test.stopTest();
 
-        System.assertEquals(null, result, 'Should return null for non-employee account');
+        System.assertEquals(null, result, 'Should return null for NPN not matching an Employee account');
     }
 
     @IsTest
-    static void testGetEmployeeAccountForBioInvalidId() {
-        String fakeId = RI_TestUtility.getFakeId(Account.SObjectType);
-
+    static void testGetEmployeeAccountForBioInvalidNpn() {
         Test.startTest();
-        Account result = RI_AgentBioSelector.getEmployeeAccountForBio(fakeId);
+        Account result = RI_AgentBioSelector.getEmployeeAccountForBio('INVALIDNPN999');
         Test.stopTest();
 
-        System.assertEquals(null, result, 'Should return null for invalid Id');
+        System.assertEquals(null, result, 'Should return null for invalid NPN');
     }
 
     @IsTest
@@ -67,7 +65,7 @@ private class RI_AgentBioSelector_TEST {
         Account employeeAccount = RI_AgentBioTestUtils.getEmployeeAccount();
 
         Test.startTest();
-        Account result = RI_AgentBioSelector.getEmployeeAccountForBio(employeeAccount.Id);
+        Account result = RI_AgentBioSelector.getEmployeeAccountForBio(employeeAccount.National_Producer_Number__c);
         Test.stopTest();
 
         System.assertNotEquals(null, result.VRNA__First_Name__c, 'Should have first name');

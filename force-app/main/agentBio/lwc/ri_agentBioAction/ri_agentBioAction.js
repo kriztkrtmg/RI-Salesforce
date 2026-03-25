@@ -4,6 +4,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { CurrentPageReference } from 'lightning/navigation';
 import { getRecord, getFieldValue, updateRecord } from 'lightning/uiRecordApi';
 import AGENT_BIO_FIELD from '@salesforce/schema/Account.Agent_Bio__c';
+import NPN_FIELD from '@salesforce/schema/Account.National_Producer_Number__c';
 import generateBioFromAccount from '@salesforce/apex/RI_AgentBioController.generateBioFromAccount';
 
 /**
@@ -28,7 +29,7 @@ export default class Ri_agentBioAction extends LightningElement {
         }
     }
 
-    @wire(getRecord, { recordId: '$recordId', fields: [AGENT_BIO_FIELD] })
+    @wire(getRecord, { recordId: '$recordId', fields: [AGENT_BIO_FIELD, NPN_FIELD] })
     account;
 
     connectedCallback() {
@@ -70,8 +71,15 @@ export default class Ri_agentBioAction extends LightningElement {
     get toneOptions() {
         return [
             { label: 'Professional', value: 'professional' },
-            { label: 'Friendly', value: 'friendly' }
+            { label: 'Trustworthy', value: 'trustworthy' },
+            { label: 'Concise', value: 'concise' },
+            { label: 'Approachable', value: 'approachable' },
+            { label: 'Conversational', value: 'conversational' }
         ];
+    }
+
+    get npn() {
+        return getFieldValue(this.account?.data, NPN_FIELD)
     }
 
     get titleLabel() {
@@ -157,7 +165,7 @@ export default class Ri_agentBioAction extends LightningElement {
 
     async executeBioAction(tone) {
         const response = await generateBioFromAccount({ 
-            recordId: this.recordId, 
+            npn: this.npn, 
             tone, 
             regenerate: this.regenerate 
         });

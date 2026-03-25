@@ -94,24 +94,41 @@ public with sharing class RI_AgentBioController {
      */
     @AuraEnabled
     @SuppressWarnings('PMD.AvoidBooleanMethodParameters')
-    public static AgentBioResponse generateBioFromAccount(String recordId, String tone, Boolean regenerate) {
-        if (String.isBlank(recordId)) {
-            RI_ExceptionUtils.throwAuraHandledException('Record Id is required.');
+    public static AgentBioResponse generateBioFromAccount(String npn, String tone, Boolean regenerate) {
+        try {
+            if (String.isBlank(npn)) {
+                RI_ExceptionUtils.throwAuraHandledException('National Producer Number is required.');
+            }
+
+            Account account = RI_AgentBioSelector.getEmployeeAccountForBio(npn);
+            if (account == null) {
+                RI_ExceptionUtils.throwAuraHandledException('Account not found or is not an Employee account.');
+            }
+
+            // AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, tone);
+
+            // // If regenerate is true, clear bioToImprove to generate from scratch
+            // if (regenerate == true) {
+            //     request.bioToImprove = null;
+            // }
+
+            // for mimimal payload, keeping it simple
+            RI_OracleAgentBioPayload payload = new RI_OracleAgentBioPayload(npn);
+            payload.regenerate = regenerate;
+            payload.setTone(tone);
+
+            // make request to Oracle for bio generation
+            RI_OracleAgentBioResponseWrapper response = RI_OracleCalloutService.generateAgentBio(payload);
+            String formattedBioText = RI_AgentBioRichTextFormatter.format(response.bio);
+            return new AgentBioResponse(formattedBioText);
+        } catch (Exception e) {
+            if (e instanceof AuraHandledException) {
+                throw e;
+            } else {
+                RI_ExceptionUtils.throwAuraHandledException(e.getMessage());
+            }
         }
-
-        Account account = RI_AgentBioSelector.getEmployeeAccountForBio(recordId);
-        if (account == null) {
-            RI_ExceptionUtils.throwAuraHandledException('Account not found or is not an Employee account.');
-        }
-
-        AgentBioRequest request = RI_AgentBioMapper.toAgentBioRequest(account, tone);
-
-        // If regenerate is true, clear bioToImprove to generate from scratch
-        if (regenerate == true) {
-            request.bioToImprove = null;
-        }
-
-        return generateBio(request);
+        return null;
     }
 
     /**

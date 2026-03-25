@@ -11,17 +11,19 @@ private class RI_AgentBioController_TEST {
         insert testUser;
 
         Account employeeAccount = RI_AgentBioTestUtils.createTestEmployeeAccount(testUser);
-        insert employeeAccount;
+        System.runAs(testUser) {
+            insert employeeAccount;
+        }
     }
 
     @IsTest
     static void testGenerateBioFromAccountSuccess() {
-        Test.setMock(HttpCalloutMock.class, new RI_AgentBioTestUtils.SuccessMockWithGeneratedBio());
+        Test.setMock(HttpCalloutMock.class, new RI_AgentBioTestUtils.OracleSuccessMock());
         Account employeeAccount = RI_AgentBioTestUtils.getEmployeeAccount();
 
         Test.startTest();
         RI_AgentBioController.AgentBioResponse response = RI_AgentBioController.generateBioFromAccount(
-            employeeAccount.Id,
+            employeeAccount.National_Producer_Number__c,
             'professional',
             false
         );
@@ -33,85 +35,69 @@ private class RI_AgentBioController_TEST {
     }
 
     @IsTest
-    static void testGenerateBioFromAccountNullRecordId() {
+    static void testGenerateBioFromAccountNullNpn() {
         Test.startTest();
         try {
             RI_AgentBioController.generateBioFromAccount(null, 'professional', false);
             System.assert(false, 'Should have thrown AuraHandledException');
         } catch (AuraHandledException e) {
-            System.assert(e.getMessage().contains('Record Id is required'), 'Error message should mention record Id');
+            System.assert(
+                e.getMessage().contains('National Producer Number is required'),
+                'Error message should mention NPN'
+            );
         }
         Test.stopTest();
     }
 
     @IsTest
-    static void testGenerateBioFromAccountBlankRecordId() {
+    static void testGenerateBioFromAccountBlankNpn() {
         Test.startTest();
         try {
             RI_AgentBioController.generateBioFromAccount('   ', 'professional', false);
             System.assert(false, 'Should have thrown AuraHandledException');
         } catch (AuraHandledException e) {
-            System.assert(e.getMessage().contains('Record Id is required'), 'Error message should mention record Id');
+            System.assert(
+                e.getMessage().contains('National Producer Number is required'),
+                'Error message should mention NPN'
+            );
         }
         Test.stopTest();
     }
 
     @IsTest
     static void testGenerateBioFromAccountNonEmployee() {
-        Account nonEmployee = RI_AgentBioTestUtils.createTestNonEmployeeAccount();
-        insert nonEmployee;
-
         Test.startTest();
         try {
-            RI_AgentBioController.generateBioFromAccount(nonEmployee.Id, 'professional', false);
+            RI_AgentBioController.generateBioFromAccount('UNKNOWN_NPN_999', 'professional', false);
             System.assert(false, 'Should have thrown AuraHandledException');
         } catch (AuraHandledException e) {
             RI_AgentBioTestUtils.assertAuraExceptionContains(
                 e,
-                'not an Employee account',
-                'Error message should mention Employee account'
+                'Account not found',
+                'Error message should mention account not found'
             );
         }
         Test.stopTest();
     }
 
     @IsTest
-    static void testGenerateBioFromAccountError400() {
-        Test.setMock(HttpCalloutMock.class, new RI_AgentBioTestUtils.Error400SimpleMock());
+    static void testGenerateBioFromAccountOracleError() {
+        Test.setMock(HttpCalloutMock.class, new RI_AgentBioTestUtils.OracleErrorMock());
         Account employeeAccount = RI_AgentBioTestUtils.getEmployeeAccount();
 
         Test.startTest();
         try {
-            RI_AgentBioController.generateBioFromAccount(employeeAccount.Id, 'professional', false);
+            RI_AgentBioController.generateBioFromAccount(
+                employeeAccount.National_Producer_Number__c,
+                'professional',
+                false
+            );
             System.assert(false, 'Should have thrown AuraHandledException');
         } catch (AuraHandledException e) {
             RI_AgentBioTestUtils.assertAuraExceptionContains(
                 e,
-                'Agent Bio service error',
-                'Error message should mention service error'
-            );
-            System.assert(
-                e.getMessage().contains('Agent last name is required'),
-                'Error message should contain API error detail'
-            );
-        }
-        Test.stopTest();
-    }
-
-    @IsTest
-    static void testGenerateBioFromAccountError500() {
-        Test.setMock(HttpCalloutMock.class, new RI_AgentBioTestUtils.Error500Mock());
-        Account employeeAccount = RI_AgentBioTestUtils.getEmployeeAccount();
-
-        Test.startTest();
-        try {
-            RI_AgentBioController.generateBioFromAccount(employeeAccount.Id, 'professional', false);
-            System.assert(false, 'Should have thrown AuraHandledException');
-        } catch (AuraHandledException e) {
-            RI_AgentBioTestUtils.assertAuraExceptionContains(
-                e,
-                'Agent Bio service error',
-                'Error message should mention service error'
+                'Oracle service error',
+                'Error message should contain Oracle error detail'
             );
         }
         Test.stopTest();
@@ -222,15 +208,15 @@ private class RI_AgentBioController_TEST {
 
     @IsTest
     static void testGenerateBioFromAccountWithImprovement() {
-        Test.setMock(HttpCalloutMock.class, new RI_AgentBioTestUtils.SuccessMockWithGeneratedBio());
+        Test.setMock(HttpCalloutMock.class, new RI_AgentBioTestUtils.OracleSuccessMock());
         Account employeeAccount = RI_AgentBioTestUtils.getEmployeeAccount();
         employeeAccount.Agent_Bio__c = 'Existing bio to improve';
         update employeeAccount;
 
         Test.startTest();
         RI_AgentBioController.AgentBioResponse response = RI_AgentBioController.generateBioFromAccount(
-            employeeAccount.Id,
-            'friendly',
+            employeeAccount.National_Producer_Number__c,
+            'professional',
             false
         );
         Test.stopTest();
@@ -241,14 +227,14 @@ private class RI_AgentBioController_TEST {
 
     @IsTest
     static void testGenerateBioFromAccountWithRegenerate() {
-        Test.setMock(HttpCalloutMock.class, new RI_AgentBioTestUtils.SuccessMockWithGeneratedBio());
+        Test.setMock(HttpCalloutMock.class, new RI_AgentBioTestUtils.OracleSuccessMock());
         Account employeeAccount = RI_AgentBioTestUtils.getEmployeeAccount();
         employeeAccount.Agent_Bio__c = 'Existing bio that should be ignored';
         update employeeAccount;
 
         Test.startTest();
         RI_AgentBioController.AgentBioResponse response = RI_AgentBioController.generateBioFromAccount(
-            employeeAccount.Id,
+            employeeAccount.National_Producer_Number__c,
             'professional',
             true
         );

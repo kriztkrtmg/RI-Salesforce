@@ -258,6 +258,44 @@ public with sharing class RI_AgentBioTestUtils {
         }
     }
 
+    /**
+     * @description Mock for successful Oracle API response with generated bio
+     */
+    public class OracleSuccessMock implements HttpCalloutMock {
+        /**
+         * @description Responds with a successful Oracle API response with generated bio
+         * @param req The HTTP request
+         * @return HttpResponse The HTTP response
+         */
+        public HttpResponse respond(HttpRequest req) {
+            HttpResponse res = new HttpResponse();
+            res.setStatusCode(200);
+            res.setBody(
+                '{"success":true,"data":{"npn":"NPN123456","agentName":"John Doe","bio":"Generated bio text","cacheHit":false,"version":1}}'
+            );
+            return res;
+        }
+    }
+
+    /**
+     * @description Mock for Oracle API error response
+     */
+    public class OracleErrorMock implements HttpCalloutMock {
+        /**
+         * @description Responds with an Oracle API error response
+         * @param req The HTTP request
+         * @return HttpResponse The HTTP response
+         */
+        public HttpResponse respond(HttpRequest req) {
+            HttpResponse res = new HttpResponse();
+            res.setStatusCode(200);
+            res.setBody(
+                '{"success":false,"error":{"code":"500","message":"Oracle service error","details":"Something went wrong"}}'
+            );
+            return res;
+        }
+    }
+
     // ==================== TEST DATA BUILDERS ====================
 
     /**
@@ -386,7 +424,7 @@ public with sharing class RI_AgentBioTestUtils {
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static User createTestUser() {
-        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        Profile adminProfile = [SELECT Id FROM Profile WHERE Name = 'System Administrator' LIMIT 1];
         return new User(
             FirstName = 'Test',
             LastName = 'Employee',
@@ -396,7 +434,7 @@ public with sharing class RI_AgentBioTestUtils {
             TimeZoneSidKey = 'America/New_York',
             LocaleSidKey = 'en_US',
             EmailEncodingKey = 'UTF-8',
-            ProfileId = standardProfile.Id,
+            ProfileId = adminProfile.Id,
             LanguageLocaleKey = 'en_US'
         );
     }
@@ -423,6 +461,7 @@ public with sharing class RI_AgentBioTestUtils {
         employeeAccount.VRNA__License_State__c = 'GA';
         employeeAccount.Years_In_Industry__c = 10;
         employeeAccount.Agent_Bio__c = 'Existing bio';
+        employeeAccount.National_Producer_Number__c = 'NPN123456';
         return employeeAccount;
     }
 
@@ -450,7 +489,12 @@ public with sharing class RI_AgentBioTestUtils {
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static Account getEmployeeAccount() {
-        return [SELECT Id FROM Account WHERE RecordType.DeveloperName = 'Employee' LIMIT 1];
+        return [
+            SELECT Id, National_Producer_Number__c
+            FROM Account
+            WHERE RecordType.DeveloperName = 'Employee'
+            LIMIT 1
+        ];
     }
 
     /**
