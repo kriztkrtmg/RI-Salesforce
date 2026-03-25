@@ -30,7 +30,9 @@ public with sharing class RI_QuoteAssistHelper {
         Quote_Assist__c quoteAssist = new Quote_Assist__c();
         quoteAssist.Policy__c = data.policyId;
         quoteAssist.Quote_Assist_Type__c = data.quoteAssistType;
-        quoteAssist.OwnerId = data.assigneeId;
+        quoteAssist.OwnerId = String.isNotBlank(data.assigneeId)
+            ? data.assigneeId
+            : RI_QuoteAssistPipelineConstants.getQuoteAssistQueueId();
         quoteAssist.Turnaround_Date__c = data.turnaroundDate;
         quoteAssist.Quote_Assist_Requested_By__c = String.isNotBlank(data.requestedById)
             ? data.requestedById
@@ -56,7 +58,7 @@ public with sharing class RI_QuoteAssistHelper {
         }
 
         if (!Schema.sObjectType.RI_Notes__c.isCreateable()) {
-            RI_ExceptionUtils.throwAuraHandledException('User does not have permission to create Note records.');
+            RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_NOTE_CREATE);
         }
 
         RI_Notes__c note = new RI_Notes__c();
@@ -73,9 +75,7 @@ public with sharing class RI_QuoteAssistHelper {
      */
     private static void validateQuoteAssistAccess() {
         if (!Schema.sObjectType.Quote_Assist__c.isCreateable()) {
-            RI_ExceptionUtils.throwAuraHandledException(
-                'User does not have permission to create Quote Assist records.'
-            );
+            RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_QA_CREATE);
         }
     }
 
@@ -89,7 +89,7 @@ public with sharing class RI_QuoteAssistHelper {
             return;
         }
         if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-            RI_ExceptionUtils.throwAuraHandledException('User does not have permission to update Policy records.');
+            RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_POLICY_UPDATE);
         }
         VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId);
         policy.On_Quote_Assist__c = isOnQuoteAssist;

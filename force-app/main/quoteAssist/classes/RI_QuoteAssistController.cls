@@ -3,17 +3,12 @@
  * @author Ranjan Koirala
  * @date 2025-11-25
  */
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_QuoteAssistController {
     // Constants
     private static final String QUOTE_ASSIST_QUEUE_DEV_NAME = RI_QuoteAssistPipelineConstants.QUOTE_ASSIST_QUEUE_DEV_NAME;
     private static final String FEATURE_NAME_QUOTE_ASSIST = 'Quote Assist';
 
-    // Error Messages
-    private static final String ERROR_POLICY_ACCESS = 'User does not have access to Policy records.';
-    private static final String ERROR_GROUP_ACCESS = 'User does not have access to Group records.';
-    private static final String ERROR_QUOTE_ASSIST_ACCESS = 'User does not have access to Quote Assist records.';
-    private static final String ERROR_QUEUE_NOT_FOUND = 'Quote Assist Queue not found.';
-    private static final String QUEUE_ID_PREFIX = '00G';
     private static final String MSG_REQUEST_UNCLAIMED = 'The request has not been claimed yet and is pending in the Quote Assist queue.';
     private static final String MSG_REQUEST_ASSIGNED = 'The request is currently assigned to {0}.';
 
@@ -22,7 +17,7 @@ public with sharing class RI_QuoteAssistController {
      */
     private static void validatePolicyAccess() {
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            RI_ExceptionUtils.throwAuraHandledException(ERROR_POLICY_ACCESS);
+            RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_POLICY_ACCESS);
         }
     }
 
@@ -88,11 +83,13 @@ public with sharing class RI_QuoteAssistController {
                     wrapper.existingQuoteAssistOwnerName = existingQuoteAssist.Owner?.Name;
                     wrapper.isExistingQuoteAssistClaimed =
                         existingQuoteAssist.OwnerId != null &&
-                        !String.valueOf(existingQuoteAssist.OwnerId).startsWith(QUEUE_ID_PREFIX);
+                        existingQuoteAssist.OwnerId.getSObjectType() != Group.SObjectType;
                 }
             }
 
             return wrapper;
+        } catch (AuraHandledException e) {
+            throw e;
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error retrieving policy information: ' + e.getMessage());
             return null;
@@ -107,17 +104,18 @@ public with sharing class RI_QuoteAssistController {
     public static String getQuoteAssistQueueId() {
         try {
             validateGroupAccess();
-            Group queue = queryQuoteAssistQueue();
+            Id queueId = RI_QuoteAssistPipelineConstants.getQuoteAssistQueueId();
 
-            if (queue == null) {
-                RI_ExceptionUtils.throwAuraHandledException(ERROR_QUEUE_NOT_FOUND);
-                return null; // Unreachable, but required by compiler
+            if (queueId == null) {
+                RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_QUEUE_NOT_FOUND);
             }
 
-            return queue.Id;
+            return queueId;
+        } catch (AuraHandledException e) {
+            throw e;
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error retrieving Quote Assist Queue: ' + e.getMessage());
-            return null; // Unreachable, but required by compiler
+            return null;
         }
     }
 
@@ -129,7 +127,7 @@ public with sharing class RI_QuoteAssistController {
     public static List<CarrierOption> getIssuingCarriers() {
         try {
             if (!Schema.sObjectType.Account.isAccessible()) {
-                RI_ExceptionUtils.throwAuraHandledException('User does not have access to Account records.');
+                RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_ACCOUNT_ACCESS);
                 return null;
             }
 
@@ -137,7 +135,7 @@ public with sharing class RI_QuoteAssistController {
                 SELECT Id, Name
                 FROM Account
                 WHERE VRNA__Issuing_Carrier__c = TRUE
-                WITH SYSTEM_MODE
+                WITH USER_MODE
                 ORDER BY Name ASC
                 LIMIT 2000
             ];
@@ -147,6 +145,8 @@ public with sharing class RI_QuoteAssistController {
                 options.add(new CarrierOption(carrier.Id, carrier.Name));
             }
             return options;
+        } catch (AuraHandledException e) {
+            throw e;
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error retrieving issuing carriers: ' + e.getMessage());
             return null;
@@ -158,22 +158,8 @@ public with sharing class RI_QuoteAssistController {
      */
     private static void validateGroupAccess() {
         if (!Schema.sObjectType.Group.isAccessible()) {
-            RI_ExceptionUtils.throwAuraHandledException(ERROR_GROUP_ACCESS);
+            RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_GROUP_ACCESS);
         }
-    }
-
-    /**
-     * @description Queries for Quote Assist Queue
-     * @return Group The queue record or null if not found
-     */
-    private static Group queryQuoteAssistQueue() {
-        List<Group> queues = [
-            SELECT Id
-            FROM Group
-            WHERE DeveloperName = :QUOTE_ASSIST_QUEUE_DEV_NAME AND Type = 'Queue'
-            LIMIT 1
-        ];
-        return queues.isEmpty() ? null : queues[0];
     }
 
     /**
@@ -195,6 +181,8 @@ public with sharing class RI_QuoteAssistController {
             RI_QuoteAssistHelper.createActivityNote(data.policyId, data.additionalNotes);
 
             return quoteAssistId;
+        } catch (AuraHandledException e) {
+            throw e;
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error creating Quote Assist: ' + e.getMessage());
             return null; // Unreachable, but required by compiler
@@ -225,7 +213,7 @@ public with sharing class RI_QuoteAssistController {
      */
     private static void validateQuoteAssistAccess() {
         if (!Schema.sObjectType.Quote_Assist__c.isAccessible()) {
-            RI_ExceptionUtils.throwAuraHandledException(ERROR_QUOTE_ASSIST_ACCESS);
+            RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_QUOTE_ASSIST_ACCESS);
         }
     }
 
@@ -235,30 +223,7 @@ public with sharing class RI_QuoteAssistController {
      * @return Quote_Assist__c The existing quote assist or null
      */
     private static Quote_Assist__c queryIncompleteQuoteAssist(String policyId) {
-        QuoteAssistQueryHelper helper = new QuoteAssistQueryHelper();
-        return helper.queryIncompleteQuoteAssist(policyId);
-    }
-
-    /**
-     * @description Inner class for Quote Assist queries without sharing
-     * This is needed because Quote Assist object is now private
-     */
-    private without sharing class QuoteAssistQueryHelper {
-        /**
-         * @description Queries for incomplete quote assist (irrespective of type)
-         * @param policyId The policy ID
-         * @return Quote_Assist__c The existing quote assist or null
-         */
-        @SuppressWarnings('PMD.ApexCRUDViolation')
-        private Quote_Assist__c queryIncompleteQuoteAssist(String policyId) {
-            List<Quote_Assist__c> existingQuoteAssists = [
-                SELECT Id, Name, Quote_Assist_Type__c, OwnerId, Owner.Name
-                FROM Quote_Assist__c
-                WHERE Policy__c = :policyId AND Policy__r.On_Quote_Assist__c = TRUE
-                LIMIT 1
-            ];
-            return existingQuoteAssists.isEmpty() ? null : existingQuoteAssists[0];
-        }
+        return RI_QuoteAssistQueryHelper.queryIncompleteQuoteAssist(policyId);
     }
 
     /**
@@ -275,10 +240,7 @@ public with sharing class RI_QuoteAssistController {
             : (String.isNotBlank(quoteAssistType) ? quoteAssistType : 'Unknown');
 
         String ownerMessage;
-        if (
-            existingQuoteAssist.OwnerId == null ||
-            String.valueOf(existingQuoteAssist.OwnerId).startsWith(QUEUE_ID_PREFIX)
-        ) {
+        if (existingQuoteAssist.OwnerId == null || existingQuoteAssist.OwnerId.getSObjectType() == Group.SObjectType) {
             ownerMessage = MSG_REQUEST_UNCLAIMED;
         } else {
             String ownerName = existingQuoteAssist.Owner?.Name;

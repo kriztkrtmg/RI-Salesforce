@@ -26,9 +26,6 @@ const DEFAULT_FILTERS = {
     requestorFilter: [],
     assigneeFilter: [],
     riskStateFilter: [],
-    billingTypeFilter: [],
-    customerTierFilter: [],
-    payModeFilter: [],
     neededByFromFilter: '',
     neededByToFilter: '',
 };
@@ -112,9 +109,6 @@ export default class Ri_quoteAssistPipelineLandingPage extends LightningElement 
             'requestorFilter',
             'assigneeFilter',
             'riskStateFilter',
-            'billingTypeFilter',
-            'customerTierFilter',
-            'payModeFilter',
         ];
 
         for (const filterKey of arrayFilters) {
@@ -212,9 +206,6 @@ export default class Ri_quoteAssistPipelineLandingPage extends LightningElement 
             requestorFilter: filters?.requestorFilter || [],
             assigneeFilter: filters?.assigneeFilter || [],
             riskStateFilter: filters?.riskStateFilter || [],
-            billingTypeFilter: filters?.billingTypeFilter || [],
-            customerTierFilter: filters?.customerTierFilter || [],
-            payModeFilter: filters?.payModeFilter || [],
             neededByFromFilter: filters?.neededByFromFilter || '',
             neededByToFilter: filters?.neededByToFilter || '',
             ...additionalParams,
