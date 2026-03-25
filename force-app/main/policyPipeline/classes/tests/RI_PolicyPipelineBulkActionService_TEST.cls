@@ -653,7 +653,7 @@ private class RI_PolicyPipelineBulkActionService_TEST {
     }
 
     @isTest
-    static void testMarkAsLostWrittenCancelledGoesToNotWrittenNotSold() {
+    static void testMarkAsLostWrittenCancelledKeepsCancelledStatus() {
         Account acc = [SELECT Id FROM Account LIMIT 1];
         Id writtenRtId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
             .get('Written_PL')
@@ -676,15 +676,12 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         Test.stopTest();
 
         VRNA__Policy__c updated = [
-            SELECT Id, VRNA__Status__c
+            SELECT Id, VRNA__Status__c, Lost_Reason__c
             FROM VRNA__Policy__c
             WHERE Id = :writtenPolicy.Id
         ];
-        System.assertEquals(
-            'Not Written (Not Sold)',
-            updated.VRNA__Status__c,
-            'Written policy marked lost from Cancelled should move to NWNS'
-        );
+        System.assertEquals('Cancelled', updated.VRNA__Status__c, 'Written policy marked lost should stay Cancelled');
+        System.assertEquals('Price', updated.Lost_Reason__c, 'Lost reason should still be saved');
     }
 
     @isTest
@@ -716,11 +713,7 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             WHERE Id = :writtenPolicy.Id
         ];
 
-        System.assertEquals(
-            'Not Written (Not Sold)',
-            updated.VRNA__Status__c,
-            'Status should be Not Written for Written record type'
-        );
+        System.assertEquals('New', updated.VRNA__Status__c, 'Written policy should keep status when marked lost');
         System.assertEquals(
             true,
             updated.Has_Winback_Prospect__c,

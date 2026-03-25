@@ -75,10 +75,9 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                 VRNA__Policy__c existing = existingPolicies.get(Id.valueOf(policy.policyId));
                 String rtDevName = resolveRecordTypeDeveloperName(existing);
 
+                // Written policies stay on their current status (e.g. Cancelled, New); only Prospective/Remarket move to NWNS
                 Boolean shouldUpdateStatus =
-                    rtDevName.containsIgnoreCase('Prospective') ||
-                    rtDevName.containsIgnoreCase('Remarket') ||
-                    rtDevName.containsIgnoreCase('Written');
+                    rtDevName.containsIgnoreCase('Prospective') || rtDevName.containsIgnoreCase('Remarket');
 
                 if (shouldUpdateStatus) {
                     policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
