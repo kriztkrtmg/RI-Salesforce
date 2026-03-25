@@ -32,13 +32,6 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             // Get the original automation
             Communication_Automation__c originalAutomation = loadOriginalAutomation(automationId);
 
-            // Check if this is already a rescheduled automation (but allow immediate execution)
-            if (originalAutomation.Is_Reschedule__c == true && !isImmediate) {
-                throw new AuraHandledException(
-                    'Cannot reschedule an automation that has already been rescheduled. Please use the original automation for rescheduling.'
-                );
-            }
-
             // Parse the execution date/time and prepare automation details
             AutomationExecutionDetails executionDetails = prepareExecutionDetails(
                 originalAutomation,
@@ -48,6 +41,15 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
 
             // Create a record-specific where clause
             String recordSpecificWhereClause = 'Id = \'' + recordId + '\'';
+
+            // Check if a rescheduled automation already exists for this record
+            // If so, update it instead of creating a duplicate
+            if (!isImmediate) {
+                Communication_Automation__c existing = findExistingReschedule(automationId, recordId);
+                if (existing != null) {
+                    return updateExistingReschedule(existing, executionDetails, rescheduleReason);
+                }
+            }
 
             // Create the new automation (clone)
             Communication_Automation__c newAutomation = createNewAutomation(
@@ -78,6 +80,68 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             Logger.saveLog();
             throw new AuraHandledException('Error creating record-specific automation: ' + e.getMessage());
         }
+    }
+
+    /**
+     * @description Finds an existing rescheduled automation for the given record
+     * @param originalAutomationId The original automation ID (to match naming pattern)
+     * @param recordId The record ID
+     * @return Communication_Automation__c The existing rescheduled automation, or null
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static Communication_Automation__c findExistingReschedule(String originalAutomationId, String recordId) {
+        String recordWhereClause = 'Id = \'' + recordId + '\'';
+        // Where_Clause__c is a long text area and cannot be filtered in SOQL,
+        // so query by Is_Reschedule__c and filter in Apex
+        List<Communication_Automation__c> candidates = [
+            SELECT Id, Name, Job_Id__c, Where_Clause__c
+            FROM Communication_Automation__c
+            WHERE Is_Reschedule__c = TRUE AND Is_Active__c = TRUE
+        ];
+        for (Communication_Automation__c candidate : candidates) {
+            if (candidate.Where_Clause__c == recordWhereClause) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @description Updates an existing rescheduled automation with new execution time and reason
+     * @param existing The existing rescheduled automation
+     * @param executionDetails The new execution details
+     * @param rescheduleReason The new reschedule reason
+     * @return String The automation ID
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static String updateExistingReschedule(
+        Communication_Automation__c existing,
+        AutomationExecutionDetails executionDetails,
+        String rescheduleReason
+    ) {
+        Logger.info('Updating existing rescheduled automation: ' + existing.Id);
+
+        // Cancel any existing scheduled job
+        if (String.isNotBlank(existing.Job_Id__c)) {
+            try {
+                System.abortJob(existing.Job_Id__c);
+            } catch (Exception e) {
+                Logger.warn('Could not abort existing job: ' + e.getMessage());
+            }
+        }
+
+        existing.Execution_Time__c = executionDetails.executionTime;
+        existing.Next_Execution_Time__c = executionDetails.executionTime;
+        existing.Reschedule_Reason__c = rescheduleReason;
+        existing.Is_Active__c = true;
+        update existing;
+
+        // Re-schedule the automation
+        RI_CommAutomationSchedulerUtils.scheduleAutomation(existing);
+
+        Logger.info('Rescheduled automation updated: ' + existing.Id);
+        Logger.saveLog();
+        return existing.Id;
     }
 
     /**

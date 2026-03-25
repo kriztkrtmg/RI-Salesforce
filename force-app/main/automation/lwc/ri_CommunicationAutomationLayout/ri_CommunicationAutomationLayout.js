@@ -17,6 +17,7 @@ import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomat
 import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
 import getSMSTemplateById from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplateById';
 import getAutomationSummaryCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationSummaryCounts';
+import getAutomationTargetDates from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationTargetDates';
 
 // Import field reference
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
@@ -565,6 +566,18 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 await this.loadAllAutomations(false);
                 return;
             }
+
+            // Load target dates for this automation
+            let targetDates = [];
+            let formattedTargetDates = [];
+            try {
+                const targetDatesMap = await getAutomationTargetDates({ automationIds: [automationId] });
+                targetDates = targetDatesMap[automationId] || [];
+                formattedTargetDates = this.formatTargetDates(targetDates);
+            } catch (err) {
+                console.error('Error loading target dates for automation:', err);
+            }
+
             // Add computed properties
             const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
             const enrichedAutomation = {
@@ -578,7 +591,9 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 recordCount: '-',
                 recordCountLoaded: false,
                 displayDescription: this.truncateDescription(fullDescription),
-                fullDescription: fullDescription
+                fullDescription: fullDescription,
+                targetDates: targetDates,
+                formattedTargetDates: formattedTargetDates
             };
 
             // Check if automation already exists (edit case)
@@ -762,6 +777,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             });
             
             this.filterAutomations();
+            await this.loadTargetDates();
             await this.loadRecordCounts();
         } catch (error) {
             this.showToast('Error', error.body?.message || 'Failed to load automations', 'error');
@@ -772,6 +788,47 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 this.isLoadingAutomations = false;
             }
         }
+    }
+
+    // Load target dates for all automations based on where clause date expressions
+    async loadTargetDates() {
+        try {
+            const automationIds = this.allAutomations.map(a => a.Id);
+            if (automationIds.length === 0) return;
+
+            const targetDatesMap = await getAutomationTargetDates({ automationIds });
+
+            this.allAutomations = this.allAutomations.map(automation => {
+                const dates = targetDatesMap[automation.Id] || [];
+                return {
+                    ...automation,
+                    targetDates: dates,
+                    formattedTargetDates: this.formatTargetDates(dates)
+                };
+            });
+            this.filterAutomations();
+        } catch (error) {
+            console.error('Error loading target dates:', error);
+        }
+    }
+
+    // Format a list of date strings (yyyy-MM-dd) to display objects with formatted date and key
+    formatTargetDates(dateList) {
+        if (!dateList || dateList.length === 0) return [];
+        const today = new Date().toISOString().split('T')[0];
+        return dateList.map(dateString => {
+            try {
+                const parts = dateString.split('-');
+                if (parts.length !== 3) return { key: dateString, label: dateString };
+                const label = dateString === today ? ' (Today)' : '';
+                return {
+                    key: dateString,
+                    label: `${parts[1]}/${parts[2]}/${parts[0]}${label}`
+                };
+            } catch (error) {
+                return { key: dateString, label: dateString };
+            }
+        });
     }
 
     // Load record counts (summary only - lazy load section counts)

@@ -220,7 +220,8 @@ public with sharing class RI_OnboardingSequenceHelper {
         // 2. Single query: which of the feasible Daily automations have already been triggered for this record today?
         Set<Id> alreadyRunToday = getAutomationIdsAlreadyRunForRecordToday(recordId, feasibleDailyAutomationIds);
 
-        // 3. Second pass: only show automations that are not triggered today (or not Daily)
+        // 3. Second pass: only show automations that are upcoming and not already executed
+        Date today = Date.today();
         for (Communication_Automation__c automation : feasibleAutomations) {
             try {
                 if (automation.Schedule_Frequency__c == 'Daily' && alreadyRunToday.contains(automation.Id)) {
@@ -236,6 +237,19 @@ public with sharing class RI_OnboardingSequenceHelper {
                     record,
                     objectType
                 );
+
+                // Exclude automations whose calculated execution date is in the past
+                if (data.calculatedExecutionDate != null && data.calculatedExecutionDate < today) {
+                    Logger.info(
+                        'Skipping automation ' +
+                            automation.Name +
+                            ' in onboarding: execution date ' +
+                            data.calculatedExecutionDate +
+                            ' is in the past.'
+                    );
+                    continue;
+                }
+
                 recordAutomations.add(data);
             } catch (Exception e) {
                 Logger.error('Error building automation data: ' + e.getMessage(), e);
