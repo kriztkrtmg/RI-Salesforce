@@ -2,8 +2,8 @@
   @description       : 
   @author            : Ranjan Koirala
   @group             : 
-  @last modified on  : 03-10-2026
-  @last modified by  : Sumee
+  @last modified on  : 02-24-2026
+  @last modified by  : Ranjan Koirala
 -->
 <template>
     <template lwc:if={isOpen}>
@@ -31,7 +31,7 @@
             <template lwc:else>
                 <div class="drawer-header">
                     <div class="drawer-header-section">
-                        <c-ri-_-policy-header record-id={policyId} is-dashboard-view="true"></c-ri-_-policy-header>
+                        <c-ri-_-policy-header record-id={policyId} is-dashboard-view="true" onpolicyupdated={handlePolicyUpdated}></c-ri-_-policy-header>
                     </div>                
                 </div>
 
@@ -39,15 +39,9 @@
                     <template lwc:if={showPolicyContent}>
                         <div class="drawer-body">
                             <div class="drawer-main-column">
-                                <!-- Intake Form panel above progress indicator (matches CAO page layout) -->
-                                <template lwc:if={showIntakeFormPanel}>
-                                    <div class="drawer-section drawer-intake-form-section">
-                                        <c-ri-_-outreach-invite record-id={policyId}></c-ri-_-outreach-invite>
-                                    </div>
-                                </template>
                                 <template lwc:if={showStageContinuityPath}>
                                     <div class="drawer-section">
-                                        <c-ri-_-stage-continuity-path policy-id={policyId}></c-ri-_-stage-continuity-path>
+                                        <c-ri-_-stage-continuity-path policy-id={policyId} onpolicyupdated={handlePolicyUpdated}></c-ri-_-stage-continuity-path>
                                     </div>
                                 </template>
                                 <div class="drawer-section">
@@ -56,8 +50,11 @@
                             </div>
 
                             <div class="drawer-sidebar-column">
-                                <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
+                                <!-- Policy Recommendations Section -->
+                                    <c-ri-_-policy-recommendations record-id={policyId}></c-ri-_-policy-recommendations>
 
+                                <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
+                                
                                 <!-- Follow Up Section — only when viewing a remarket policy (not cancelled-no-remarket) -->
                                 <template lwc:if={showFollowUpSection}>
                                     <div class="accordion-section">
@@ -69,11 +66,35 @@
                                                     alternative-text="Toggle section"
                                                     class="chevron-icon">
                                                 </lightning-button-icon>
-                                                <h3 class="section-title">Follow Up</h3>
+                                                <h3 class="section-title">Follow up confirmation</h3>
                                             </div>
                                         </div>
                                         <template lwc:if={showFollowUpContent}>
-                                            <c-ri-_-follow-up-action-wrapper record-id={policyId} hide-card="true"></c-ri-_-follow-up-action-wrapper>
+                                            <c-ri-_-follow-up-action-wrapper
+                                                record-id={effectiveFollowUpPolicyId}
+                                                hide-card="true"
+                                                pipeline-type={pipelineContext}
+                                                onfollowupupdated={handleFollowUpUpdated}>
+                                            </c-ri-_-follow-up-action-wrapper>
+                                        </template>
+                                    </div>
+                                </template>
+                                <!-- Payment confirmation: Remarket or Written record types only -->
+                                <template lwc:if={showPaymentConfirmationSection}>
+                                    <div class="accordion-section">
+                                        <div class="section-header" onclick={handleTogglePaymentConfirmation}>
+                                            <div class="section-header-left">
+                                                <lightning-button-icon
+                                                    icon-name={paymentConfirmationChevron}
+                                                    variant="bare"
+                                                    alternative-text="Toggle section"
+                                                    class="chevron-icon">
+                                                </lightning-button-icon>
+                                                <h3 class="section-title">Payment confirmation</h3>
+                                            </div>
+                                        </div>
+                                        <template lwc:if={showPaymentConfirmationContent}>
+                                            <c-ri-_-update-payment-confirmation record-id={policyId} hide-card="true"></c-ri-_-update-payment-confirmation>
                                         </template>
                                     </div>
                                 </template>

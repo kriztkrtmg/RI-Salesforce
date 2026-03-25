@@ -4,6 +4,7 @@
     <active>true</active>
     <description>Lost Reason field is required only when any policy is moved to Not Written (Not Sold) Status.</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     NOT(ISNEW()),
     ISPICKVAL(VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
     ISCHANGED(VRNA__Status__c),

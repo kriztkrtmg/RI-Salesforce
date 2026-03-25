@@ -73,7 +73,12 @@ export default class Ri_StageContinuityPath extends LightningElement {
         this.wiredPolicyResult = result;
         const { data, error } = result;
         if (data) {
-            this.currentStatus = getFieldValue(data, STATUS_FIELD);
+            const newStatus = getFieldValue(data, STATUS_FIELD);
+            // When status changes, refresh the days-in-stage wire to bust the cache
+            if (this.currentStatus && this.currentStatus !== newStatus && this.wiredDaysInStageResult) {
+                refreshApex(this.wiredDaysInStageResult);
+            }
+            this.currentStatus = newStatus;
             this.recordTypeId = getFieldValue(data, RECORD_TYPE_FIELD);
             this.createdDate = getFieldValue(data, CREATED_DATE_FIELD);
             this.accountId = getFieldValue(data, ACCOUNT_FIELD);
@@ -113,6 +118,15 @@ export default class Ri_StageContinuityPath extends LightningElement {
         } else {
             this.daysInStage = null;
         }
+    }
+
+    /** Called by parent components to refresh cached wire data after policy updates */
+    @api
+    async refresh() {
+        await Promise.all([
+            refreshApex(this.wiredPolicyResult),
+            refreshApex(this.wiredDaysInStageResult)
+        ]);
     }
 
     get stages() {
@@ -186,12 +200,12 @@ export default class Ri_StageContinuityPath extends LightningElement {
         return this.recordTypeName?.toLowerCase().includes('remarket') || false;
     }
 
-    get selectedPolicies(){
-        return [{
+    get selectedPolicy() {
+        return {
             Id: this.effectivePolicyId,
             Name: this.policyName,
-            VRNA__Expiration_Date__c: this.expirationDate
-        }];
+            VRNA__Expiration_Date__c: this.expirationDate,
+        };
     }
 
     get markAsLostPipelineType() {
@@ -288,6 +302,10 @@ export default class Ri_StageContinuityPath extends LightningElement {
         this.isMarkAsLostModalOpen = false;
     }
 
+    handleCancelMarkAsLost() {
+        this.template.querySelector('[data-id="markAsLostModal"]').handleClose();
+    }
+
     async handleMarkAsLost(event) {
         const lostPoliciesData = event.detail?.lostPoliciesData;
         if (!lostPoliciesData || lostPoliciesData.length === 0) {
@@ -302,7 +320,8 @@ export default class Ri_StageContinuityPath extends LightningElement {
             this.isMarkAsLostModalOpen = false;
             this.showToast('Success', 'Policy marked as lost successfully', 'success');
             await refreshApex(this.wiredPolicyResult);
-            setTimeout(() => window.location.reload(), 2000);
+            await refreshApex(this.wiredDaysInStageResult);
+            this.dispatchEvent(new CustomEvent('policyupdated', { bubbles: true, composed: true }));
         } catch (error) {
             this.handleError(error);
         } finally {
@@ -330,12 +349,13 @@ export default class Ri_StageContinuityPath extends LightningElement {
             await updateRecord({ fields });
 
             this.showToast('Success', MESSAGES.STAGE_UPDATE_SUCCESS, 'success');
-            
+
             //stop spinner before reloading
             this.isLoading = false;
 
-            //reload immediately after successful update
-            setTimeout(() => window.location.reload(), 300); // small delay so toast renders
+            await refreshApex(this.wiredPolicyResult);
+            await refreshApex(this.wiredDaysInStageResult);
+            this.dispatchEvent(new CustomEvent('policyupdated', { bubbles: true, composed: true }));
             
         } catch (error) {
             this.handleError(error);

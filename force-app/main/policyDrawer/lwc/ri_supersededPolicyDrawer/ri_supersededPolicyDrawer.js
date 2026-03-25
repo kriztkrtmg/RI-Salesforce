@@ -32,13 +32,33 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
      */
     @api drawerContext = '';
 
+    /**
+     * Pipeline follow-up context passed from the parent pipeline:
+     *   'new_business'  — Policy Pipeline (Prospective record types)
+     *   'cancellation'  — Cancellation Pipeline (Written record types)
+     *   ''              — Renewal Pipeline (default, Remarket record types)
+     */
+    @api pipelineContext = '';
+
     /** Original cancelled policy number shown in the remarket banner */
     @api originalPolicyName = '';
+
+    /**
+     * When set, overrides policyId as the target record for the Follow Up wrapper.
+     * Used by the Cancellation Pipeline to always write follow-up data to the
+     * original cancelled policy regardless of which policy is displayed in the drawer.
+     */
+    @api followUpPolicyId = null;
+
+    get effectiveFollowUpPolicyId() {
+        return this.followUpPolicyId || this.policyId;
+    }
 
     @track isOpen = false;
     @track recordTypeName;
     @track policyStatus;
     @track followUpCollapsed = false;
+    @track paymentConfirmationCollapsed = false;
     @track accessDeniedFromWire = false;
     @track wireErrorType = '';
 
@@ -77,8 +97,29 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
         return !this.followUpCollapsed;
     }
 
+    get showPaymentConfirmationContent() {
+        return !this.paymentConfirmationCollapsed;
+    }
+
+    get paymentConfirmationChevron() {
+        return this.paymentConfirmationCollapsed ? 'utility:chevrondown' : 'utility:chevronup';
+    }
+
     get showFollowUpSection() {
-        return this.isRemarketPolicy && !this.isCancelledNoRemarket;
+        if (this.pipelineContext === 'new_business' || this.pipelineContext === 'cancellation') {
+            return true;
+        }
+        return !this.isCancelledNoRemarket;
+    }
+
+    /**
+     * Payment confirmation: only Remarket or Written record types (not NB/cancellation-only cases).
+     */
+    get showPaymentConfirmationSection() {
+        if (this.isCancelledNoRemarket) {
+            return false;
+        }
+        return this.isRemarketPolicy || this.isWrittenPolicy;
     }
 
     /**
@@ -134,8 +175,26 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
         return this.followUpCollapsed ? 'utility:chevrondown' : 'utility:chevronup';
     }
 
+    handlePolicyUpdated() {
+        // Refresh stage continuity path so days-in-stage updates from cache
+        const stagePath = this.template.querySelector('c-ri-_-stage-continuity-path');
+        if (stagePath) {
+            stagePath.refresh();
+        }
+        // Notify pipeline table to reload data
+        this.dispatchEvent(new CustomEvent('followupupdated'));
+    }
+
     handleToggleFollowUp() {
         this.followUpCollapsed = !this.followUpCollapsed;
+    }
+
+    handleTogglePaymentConfirmation() {
+        this.paymentConfirmationCollapsed = !this.paymentConfirmationCollapsed;
+    }
+
+    handleFollowUpUpdated() {
+        this.dispatchEvent(new CustomEvent('followupupdated', { bubbles: true, composed: true }));
     }
 
     handleClose() {

@@ -6,7 +6,9 @@
  * @last modified by  : Sankalpa KC
  **/
 
-@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
+@SuppressWarnings(
+    'PMD.ApexCRUDViolation, PMD.ApexSOQLInjection, PMD.AvoidDeeplyNestedIfStmts, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.NcssMethodCount, PMD.StdCyclomaticComplexity'
+)
 public without sharing class RI_PolicyPipelineBulkActionService {
     private static final String OWNER_ID = UserInfo.getUserId();
     private static final String TASK_TYPE = 'Prospect Follow-up';
@@ -46,23 +48,179 @@ public without sharing class RI_PolicyPipelineBulkActionService {
     public static void markAsLost(List<RI_MarkAsLostDto> lostPoliciesData) {
         try {
             List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
+            Map<Id, String> winbackPolicyNextXDates = new Map<Id, String>();
+
+            List<Id> policyIdList = new List<Id>();
+            for (RI_MarkAsLostDto p : lostPoliciesData) {
+                policyIdList.add(Id.valueOf(p.policyId));
+            }
+            Map<Id, VRNA__Policy__c> existingPolicies = new Map<Id, VRNA__Policy__c>(
+                [
+                    SELECT Id, RecordType.DeveloperName, VRNA__Status__c
+                    FROM VRNA__Policy__c
+                    WHERE Id IN :policyIdList
+                    WITH SYSTEM_MODE
+                ]
+            );
+
             for (RI_MarkAsLostDto policy : lostPoliciesData) {
                 VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf(policy.policyId));
                 policyToUpdate.Lost_Reason__c = policy.lostReason;
                 policyToUpdate.Detailed_Lost_Reason__c = policy.detailedLostReason;
-                policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
-                if (policy.nextXDate != null && policy.nextXDate.trim() != '') {
-                    policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(policy.nextXDate);
-                    if (policy.pipelineType != null && policy.pipelineType == 'renewal_pipeline') {
-                        policyToUpdate.Policy_Follow_Up_Date__c = Date.valueOf(policy.nextXDate);
-                        policyToUpdate.Policy_Follow_Up_Reason__c = 'Account Review Follow-Up';
-                    }
+
+                if (String.isNotBlank(policy.saveEffort)) {
+                    policyToUpdate.Save_Effort__c = policy.saveEffort;
                 }
+
+                VRNA__Policy__c existing = existingPolicies.get(Id.valueOf(policy.policyId));
+                String rtDevName = existing?.RecordType?.DeveloperName ?? '';
+                String currentStatus = existing?.VRNA__Status__c ?? '';
+
+                Boolean shouldUpdateStatus =
+                    rtDevName.containsIgnoreCase('Prospective') ||
+                    rtDevName.containsIgnoreCase('Remarket') ||
+                    (rtDevName.containsIgnoreCase('Written') && currentStatus != 'Cancelled');
+
+                if (shouldUpdateStatus) {
+                    policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
+                }
+
+                if (policy.winback == true) {
+                    if (String.isNotBlank(policy.nextXDate)) {
+                        policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(policy.nextXDate);
+                    }
+
+                    if (rtDevName.containsIgnoreCase('Prospective')) {
+                        policyToUpdate.Policy_Identifier_Tag__c = 'Winback';
+                        policyToUpdate.Has_Winback_Prospect__c = false;
+                        policyToUpdate.VRNA__Status__c = 'Pre-Qualification';
+                        if (String.isNotBlank(policy.nextXDate)) {
+                            policyToUpdate.NB_Policy_Follow_Up_Date__c = Date.valueOf(policy.nextXDate);
+                        }
+                        policyToUpdate.NB_Policy_Follow_Up_Reason__c = 'Win-Back Follow-Up';
+                    } else {
+                        policyToUpdate.Has_Winback_Prospect__c = true;
+                        winbackPolicyNextXDates.put(Id.valueOf(policy.policyId), policy.nextXDate);
+                    }
+                    policyToUpdate.Has_Winback_Prospect__c = true;
+                    winbackPolicyNextXDates.put(Id.valueOf(policy.policyId), policy.nextXDate);
+                }
+
                 policies.add(policyToUpdate);
             }
-            update policies;
+
+            Database.update(policies, AccessLevel.SYSTEM_MODE);
+
+            if (!winbackPolicyNextXDates.isEmpty()) {
+                createWinbackPolicies(winbackPolicyNextXDates);
+            }
         } catch (Exception e) {
-            throw new AuraHandledException('Error marking policies as lost: ' + e.getMessage());
+            String errorMsg = e.getMessage();
+            if (e instanceof DmlException) {
+                errorMsg = '';
+                for (Integer i = 0; i < ((DmlException) e).getNumDml(); i++) {
+                    if (i > 0) {
+                        errorMsg += ' | ';
+                    }
+                    errorMsg += ((DmlException) e).getDmlMessage(i);
+                }
+            }
+            AuraHandledException ahe = new AuraHandledException(errorMsg);
+            ahe.setMessage(errorMsg);
+            throw ahe;
+        }
+    }
+
+    /**
+     * @description Updates the Next X-Date for a policy and optionally creates a Winback prospect
+     * @param policyId The ID of the policy to update
+     * @param nextXDate The next X-Date value to set
+     * @param winback Whether to flag as winback and create a winback prospect policy
+     */
+    public static void updateXDate(String policyId, String nextXDate, Boolean winback) {
+        try {
+            VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf(policyId));
+            policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(nextXDate);
+
+            Map<Id, String> winbackPolicyNextXDates = new Map<Id, String>();
+
+            if (winback == true) {
+                VRNA__Policy__c existing = [
+                    SELECT Id, RecordType.DeveloperName
+                    FROM VRNA__Policy__c
+                    WHERE Id = :policyId
+                    WITH SYSTEM_MODE
+                    LIMIT 1
+                ];
+                String rtDevName = existing?.RecordType?.DeveloperName ?? '';
+
+                if (rtDevName.containsIgnoreCase('Prospective')) {
+                    policyToUpdate.Policy_Identifier_Tag__c = 'Winback';
+                    policyToUpdate.Has_Winback_Prospect__c = false;
+                    policyToUpdate.VRNA__Status__c = 'Pre-Qualification';
+                    policyToUpdate.NB_Policy_Follow_Up_Date__c = Date.valueOf(nextXDate);
+                    policyToUpdate.NB_Policy_Follow_Up_Reason__c = 'Win-Back Follow-Up';
+                } else {
+                    policyToUpdate.Has_Winback_Prospect__c = true;
+                    winbackPolicyNextXDates.put(Id.valueOf(policyId), nextXDate);
+                }
+            }
+
+            Database.update(policyToUpdate, AccessLevel.SYSTEM_MODE);
+
+            if (!winbackPolicyNextXDates.isEmpty()) {
+                createWinbackPolicies(winbackPolicyNextXDates);
+            }
+        } catch (Exception e) {
+            String errorMsg = e.getMessage();
+            if (e instanceof DmlException) {
+                errorMsg = ((DmlException) e).getDmlMessage(0);
+            }
+            AuraHandledException ahe = new AuraHandledException(errorMsg);
+            ahe.setMessage(errorMsg);
+            throw ahe;
+        }
+    }
+
+    /**
+     * @description Creates new Winback prospective policies cloned from the given lost policies
+     * @param policyNextXDates Map of source policy Id to nextXDate string for the new winback prospect
+     */
+    private static void createWinbackPolicies(Map<Id, String> policyNextXDates) {
+        List<VRNA__Policy__c> sourcePolicies = [
+            SELECT
+                Id,
+                RecordType.DeveloperName,
+                VRNA__Policy_Type__c,
+                VRNA__Account__c,
+                VRNA__First_Named_Insured__c,
+                VRNA__Agency__c,
+                VRNA__Branch__c,
+                VRNA__Department__c,
+                VRNA__House__c,
+                VRNA__Primary_Producer__c,
+                VRNA__Account_Manager__c,
+                Customer_Service_Representative__c,
+                VRNA__Policy_Issuing_State_picklist__c,
+                Risk_Address__Street__s,
+                Risk_Address__City__s,
+                Risk_Address__StateCode__s,
+                Risk_Address__PostalCode__s,
+                Risk_Address__CountryCode__s,
+                VRNA__Expiration_Date__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyNextXDates.keySet()
+            WITH SYSTEM_MODE
+        ];
+
+        List<VRNA__Policy__c> winbackPolicies = new List<VRNA__Policy__c>();
+        for (VRNA__Policy__c source : sourcePolicies) {
+            String nextXDate = policyNextXDates.get(source.Id);
+            winbackPolicies.add(RI_PolicyHelper.getPolicyClonedForWinback(source, nextXDate));
+        }
+
+        if (!winbackPolicies.isEmpty()) {
+            Database.insert(winbackPolicies, AccessLevel.SYSTEM_MODE);
         }
     }
 
@@ -75,16 +233,45 @@ public without sharing class RI_PolicyPipelineBulkActionService {
             List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
             for (Map<String, Object> data : updateFollowUpData) {
                 String followUpReason = String.valueOf(data.get('newFollowUpReason'));
-                VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf((String) data.get('policyId')));
-                policyToUpdate.Policy_Follow_Up_Date__c = Date.valueOf((String) data.get('newFollowUpDate'));
-                policyToUpdate.Policy_Follow_Up_Reason__c = followUpReason;
-
-                // Handle notes appending
+                String newDate = (String) data.get('newFollowUpDate');
+                String fieldContext = data.containsKey('fieldContext')
+                    ? String.valueOf(data.get('fieldContext'))
+                    : null;
                 String newNote = String.valueOf(data.get('newFollowUpNote'));
-                if (String.isNotBlank(newNote)) {
-                    newNote = newNote.replace('|||', '');
-                    String existingNotes = String.valueOf(data.get('currentFollowUpNote'));
-                    policyToUpdate.Policy_Follow_Up_Notes__c = appendNote(newNote, existingNotes, followUpReason);
+                String existingNotes = String.valueOf(data.get('currentFollowUpNote'));
+
+                VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf((String) data.get('policyId')));
+
+                if (fieldContext == 'new_business') {
+                    policyToUpdate.NB_Policy_Follow_Up_Date__c = Date.valueOf(newDate);
+                    policyToUpdate.NB_Policy_Follow_Up_Reason__c = followUpReason;
+                    if (String.isNotBlank(newNote)) {
+                        newNote = newNote.replace('|||', '');
+                        policyToUpdate.NB_Policy_Follow_Up_Notes__c = appendNote(
+                            newNote,
+                            existingNotes,
+                            followUpReason
+                        );
+                    }
+                } else if (fieldContext == 'cancellation') {
+                    policyToUpdate.Cancellation_Policy_Follow_Up_Date__c = Date.valueOf(newDate);
+                    policyToUpdate.Cancellation_Policy_Follow_Up_Reason__c = followUpReason;
+                    if (String.isNotBlank(newNote)) {
+                        newNote = newNote.replace('|||', '');
+                        policyToUpdate.Cancellation_Policy_Follow_Up_Notes__c = appendNote(
+                            newNote,
+                            existingNotes,
+                            followUpReason
+                        );
+                    }
+                } else {
+                    // Default: renewal pipeline fields
+                    policyToUpdate.Policy_Follow_Up_Date__c = Date.valueOf(newDate);
+                    policyToUpdate.Policy_Follow_Up_Reason__c = followUpReason;
+                    if (String.isNotBlank(newNote)) {
+                        newNote = newNote.replace('|||', '');
+                        policyToUpdate.Policy_Follow_Up_Notes__c = appendNote(newNote, existingNotes, followUpReason);
+                    }
                 }
                 policies.add(policyToUpdate);
             }

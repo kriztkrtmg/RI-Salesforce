@@ -1,79 +1,131 @@
 <template>
-  <div style="position:relative;">
-    <div class="slds-form-element">
-      <template if:true={label}>
-        <label class="slds-form-element__label" for="naics-search">
-          <template if:true={required}>
-            <abbr class="slds-required" title="required">*</abbr>
-          </template>
-          {label}
-        </label>
-      </template>
-      <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
-        <lightning-icon icon-name="utility:search" size="x-small"
-          class="slds-icon slds-input__icon slds-input__icon_left"></lightning-icon>
-        <input id="naics-search" type="text" class="slds-input naics-input"
-          placeholder={placeholder} value={searchKey} required={required}
-          onkeyup={handleSearchKeyChange} onfocus={handleFocus} onblur={handleBlur} autocomplete="off" />
-        <template if:true={searchKey}>
-          <button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" title="Clear"
-            onclick={clearSearch}>
-            <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
-            <span class="slds-assistive-text">Clear</span>
-          </button>
-        </template>
-      </div>
-      <template if:true={loading}>
-        <div class="slds-is-relative slds-p-vertical_x-small">
-          <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
-        </div>
-      </template>
-      <template if:true={showDropdown}>
-        <div class="slds-dropdown slds-dropdown_fluid search-results-container">
-          <ul class="slds-listbox slds-listbox_vertical" role="listbox">
-            <template for:each={results} for:item="result">
-              <li key={result.code} role="presentation" class="slds-listbox__item">
-                <div class={getItemClass} role="option" onclick={handleOptionClick} data-code={result.code}
-                  data-description={result.description} data-sic={result.sic} data-industry={result.industry}>
-                  <span class="slds-media slds-listbox__option_entity">
-                    <span class="slds-media__figure">
-                      <lightning-icon icon-name="standard:process" size="small"></lightning-icon>
-                    </span>
-                    <span class="slds-media__body">
-                      <span class="slds-listbox__option-text">
-                        <strong>{result.code}</strong>: {result.description}
-                        <br>
-                        <small class="slds-text-body_x-small slds-text-color_weak">
-                          <strong>Industry:</strong> {result.industry}
-                        </small>
-                      </span>
-                    </span>
-                  </span>
-                </div>
-              </li>
+    <div class="naics-container">
+        <div class="slds-form-element">
+            <template if:true={label}>
+                <label class="naics-label" for="naics-search">
+                    <template if:true={required}>
+                        <span class="naics-required">*</span>
+                    </template>
+                    {label}
+                </label>
             </template>
-          </ul>
-        </div>
-      </template>
-      <template if:true={resultOnDisplay}>
-        <div class="slds-p-top_medium">
-            <div class="slds-box slds-theme_shade">
-                <div>
-                    <div class="slds-m-bottom_xx-small">
-                        <span class="slds-text-heading_small"><strong>Description:</strong> {selectedResult.description}</span>
+            <div class="naics-input-wrapper">
+                <div
+                    class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right"
+                >
+                    <lightning-icon
+                        icon-name="utility:search"
+                        size="x-small"
+                        class="slds-icon slds-input__icon slds-input__icon_left"
+                    ></lightning-icon>
+                    <input
+                        id="naics-search"
+                        type="text"
+                        class="slds-input naics-input"
+                        placeholder={placeholder}
+                        value={searchKey}
+                        required={required}
+                        onkeyup={handleSearchKeyChange}
+                        onfocus={handleFocus}
+                        onblur={handleBlur}
+                        autocomplete="off"
+                    />
+                    <template if:true={searchKey}>
+                        <button
+                            class="slds-button slds-button_icon slds-input__icon slds-input__icon_right"
+                            title="Clear"
+                            onclick={clearSearch}
+                        >
+                            <lightning-icon
+                                icon-name="utility:clear"
+                                size="x-small"
+                            ></lightning-icon>
+                            <span class="slds-assistive-text">Clear</span>
+                        </button>
+                    </template>
+                </div>
+                <template if:true={loading}>
+                    <div class="naics-loading">
+                        <div class="naics-spinner" role="status">
+                            <span class="slds-assistive-text">Loading</span>
+                        </div>
                     </div>
-                    <div class="slds-m-bottom_xx-small">
-                        <span class="slds-text-body_regular"><strong>Code:</strong> {selectedResult.naicsCode}</span>
+                </template>
+                <template if:true={showDropdown}>
+                    <div
+                        class="slds-dropdown slds-dropdown_fluid search-results-container"
+                        onmousedown={handleDropdownMouseDown}
+                    >
+                        <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+                            <template for:each={results} for:item="result">
+                                <li
+                                    key={result.code}
+                                    role="presentation"
+                                    class="slds-listbox__item"
+                                >
+                                    <div
+                                        class={getItemClass}
+                                        role="option"
+                                        onclick={handleOptionClick}
+                                        data-code={result.code}
+                                        data-description={result.description}
+                                        data-sic={result.sic}
+                                        data-industry={result.industry}
+                                    >
+                                        <span class="slds-media slds-listbox__option_entity">
+                                            <span class="slds-media__figure">
+                                                <lightning-icon
+                                                    icon-name="standard:process"
+                                                    size="small"
+                                                ></lightning-icon>
+                                            </span>
+                                            <span class="slds-media__body">
+                                                <span class="slds-listbox__option-text">
+                                                    <strong>{result.code}</strong>
+                                                    : {result.description}
+                                                    <br />
+                                                    <small
+                                                        class="slds-text-body_x-small slds-text-color_weak"
+                                                    >
+                                                        <strong>Industry:</strong>
+                                                        {result.industry}
+                                                    </small>
+                                                </span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
                     </div>
-                    <div class="slds-m-top_xx-small">
-                        <small class="slds-text-body_regular slds-text-color_weak">
-                            <strong>Industry:</strong> {selectedResult.nationalIndustryTitle}
-                        </small>
+                </template>
+            </div>
+            <template if:true={resultOnDisplay}>
+                <div class="slds-p-top_medium">
+                    <div class="slds-box slds-theme_shade">
+                        <div>
+                            <div class="slds-m-bottom_xx-small">
+                                <span class="slds-text-heading_small">
+                                    <strong>Description:</strong>
+                                    {selectedResult.description}
+                                </span>
+                            </div>
+                            <div class="slds-m-bottom_xx-small">
+                                <span class="slds-text-body_regular">
+                                    <strong>Code:</strong>
+                                    {selectedResult.naicsCode}
+                                </span>
+                            </div>
+                            <div class="slds-m-top_xx-small">
+                                <small class="slds-text-body_regular slds-text-color_weak">
+                                    <strong>Industry:</strong>
+                                    {selectedResult.nationalIndustryTitle}
+                                </small>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </template>
         </div>
-    </template>
     </div>
-  </div>
 </template>

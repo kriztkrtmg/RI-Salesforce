@@ -49,7 +49,7 @@
                             <div class="resize-handle" data-column="policyNumber" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
                         <div class={noticeReceivedDateHeaderClass} style={noticeReceivedDateColumnStyle} data-column="noticeReceivedDate" onclick={handleSort}>
-                            <span class="header-label">Notice Received</span>
+                            <span class="header-label">Notice Received / Reason</span>
                             <template lwc:if={showNoticeReceivedDateSortIcon}>
                                 <span class="sort-icon-container" data-direction={noticeReceivedDateSortDirection}>
                                     <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -62,8 +62,8 @@
                             </template>
                             <div class="resize-handle" data-column="noticeReceivedDate" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
-                        <div class={statusHeaderClass} style={statusColumnStyle} data-column="status" onclick={handleSort}>
-                            <span class="header-label">Status</span>
+                        <div class={statusHeaderClass} style={statusColumnStyle} data-column="cancellationDate" onclick={handleSort}>
+                            <span class="header-label">Status / Cancelled Date</span>
                             <template lwc:if={showStatusSortIcon}>
                                 <span class="sort-icon-container" data-direction={statusSortDirection}>
                                     <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -75,20 +75,6 @@
                                 </span>
                             </template>
                             <div class="resize-handle" data-column="status" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
-                        </div>
-                        <div class={cancellationDateHeaderClass} style={cancellationDateColumnStyle} data-column="cancellationDate" onclick={handleSort}>
-                            <span class="header-label">Cancelled Date / Reason</span>
-                            <template lwc:if={showCancellationDateSortIcon}>
-                                <span class="sort-icon-container" data-direction={cancellationDateSortDirection}>
-                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
-                                    </svg>
-                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
-                                    </svg>
-                                </span>
-                            </template>
-                            <div class="resize-handle" data-column="cancellationDate" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
                         <div class={premiumHeaderClass} style={cancelledPremiumColumnStyle} data-column="cancelledPremium" onclick={handleSort}>
                             <span class="header-label">Cancelled Premium</span>
@@ -117,6 +103,24 @@
                                 </span>
                             </template>
                             <div class="resize-handle" data-column="producer" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
+                        </div>
+                        <div class={followUpHeaderClass} style={followUpColumnStyle} data-column="followUpDate" onclick={handleSort}>
+                            <span class="header-label">Follow-up Date / Reason</span>
+                            <template lwc:if={showFollowUpSortIcon}>
+                                <span class="sort-icon-container" data-direction={followUpSortDirection}>
+                                    <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                    </svg>
+                                    <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                            </template>
+                            <div class="resize-handle" data-column="followUp" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
+                        </div>
+                        <div class={lostReasonHeaderClass} style={lostReasonColumnStyle}>
+                            <span class="header-label">Lost Reason</span>
+                            <div class="resize-handle" data-column="lostReason" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
                         </div>
                         <div class={remarketStatusHeaderClass} style={remarketStatusColumnStyle} data-column="remarketStatus" onclick={handleSort}>
                             <span class="header-label">Remarket Status</span>
@@ -187,14 +191,15 @@
                                 </div>
                             </div>
 
-                            <!-- Notice Received Date -->
+                            <!-- Notice Received Date / Cancellation Reason -->
                             <div class="data-cell notice-received-cell" style={noticeReceivedDateColumnStyle}>
                                 <div class="notice-received-info">
                                     <span class="notice-received-date">{policy.displayNoticeReceivedDate}</span>
+                                    <span class="notice-received-reason" title={policy.displayCancellationReason}>{policy.displayCancellationReason}</span>
                                 </div>
                             </div>
 
-                            <!-- Status Badge -->
+                            <!-- Status / Cancelled Date -->
                             <div class="data-cell status-cell" style={statusColumnStyle}>
                                 <div class="status-wrapper">
                                     <div class={policy.statusClass} data-status={policy.displayStatus}>
@@ -202,15 +207,7 @@
                                             {policy.displayStatus}
                                         </span>
                                     </div>
-                                    <div class="status-time" style={policy.statusColor}>{policy.statusTimeIndicator}</div>
-                                </div>
-                            </div>
-
-                            <!-- Cancelled Date/Reason -->
-                            <div class="data-cell cancellation-cell" style={cancellationDateColumnStyle}>
-                                <div class="cancellation-info">
-                                    <div class="cancellation-date">{policy.displayCancellationDate}</div>
-                                    <div class="cancellation-reason">{policy.displayCancellationReason}</div>
+                                    <div class="status-time" style={policy.statusColor}>{policy.statusDateLine}</div>
                                 </div>
                             </div>
 
@@ -239,6 +236,19 @@
                                         </template>
                                     </div>
                                 </div>
+                            </div>
+
+                            <!-- Follow-up Date / Reason -->
+                            <div class="data-cell followup-cell" style={followUpColumnStyle}>
+                                <div class="followup-info">
+                                    <div class="followup-date">{policy.displayFollowUpDate}</div>
+                                    <div class="followup-reason">{policy.displayFollowUpReason}</div>
+                                </div>
+                            </div>
+
+                            <!-- Lost Reason -->
+                            <div class="data-cell lost-reason-cell" style={lostReasonColumnStyle}>
+                                <span class="lost-reason-text" title={policy.displayLostReason}>{policy.displayLostReason}</span>
                             </div>
 
                             <!-- Remarket Status -->
@@ -311,7 +321,10 @@
         policy-id={supersededPolicyId}
         drawer-context={drawerContext}
         original-policy-name={drawerOriginalPolicyName}
-        onclose={handleCloseDrawer}>
+        pipeline-context="cancellation"
+        follow-up-policy-id={followUpPolicyId}
+        onclose={handleCloseDrawer}
+        onfollowupupdated={handleFollowUpUpdated}>
     </c-ri-_superseded-policy-drawer>
 </template>
 

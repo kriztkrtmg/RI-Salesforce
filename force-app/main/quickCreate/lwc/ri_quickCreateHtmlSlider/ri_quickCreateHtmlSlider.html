@@ -1,0 +1,83 @@
+<template>
+    <div class="slide-container">
+        <!-- Viewport with hidden scrollbar — navigation via buttons -->
+        <div class="slides-viewport">
+            <div class="slides">
+                <template for:each={slides} for:item="slide">
+                    <div key={slide.id} class="slide-item">
+                        <div
+                            class={slide.slideClassValue}
+                            data-image-id={slide.imageId}
+                            onclick={handleSlideClick}
+                            onmousedown={handleLongPressStart}
+                            onmouseup={handleLongPressEnd}
+                            onmouseleave={handleLongPressEnd}
+                            ontouchstart={handleLongPressStart}
+                            ontouchend={handleLongPressEnd}
+                        >
+                            <div class="html-preview" lwc:dom="manual" data-slide-id={slide.id}></div>
+                        </div>
+                        <div class="slide-checkbox-container">
+                            <button
+                                class={slide.checkboxClass}
+                                data-image-id={slide.imageId}
+                                onclick={handleCheckboxClick}
+                            ></button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Footer: pages count (left) + nav buttons (right) -->
+        <div class="slider-footer">
+            <span class="pages-count">{pagesSelectedLabel}</span>
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick={handleScrollLeft} disabled={isScrollLeftDisabled}>
+                    <lightning-icon icon-name="utility:chevronleft" size="xx-small"></lightning-icon>
+                </button>
+                <button class="nav-btn" onclick={handleScrollRight} disabled={isScrollRightDisabled}>
+                    <lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         OLD HORIZONTAL-SCROLL IMPLEMENTATION (kept for potential rollback)
+         To restore: replace the slide-container above with this block,
+         revert handleSlideClick to toggle selection, remove handleCheckboxClick
+         and nav button handlers from JS, and uncomment old CSS styles.
+    ========================================================================
+    <div class="slide-container">
+        <div class="slides-wrapper">
+            <div class="slides">
+                <template for:each={slides} for:item="slide">
+                    <div
+                        key={slide.id}
+                        class={slide.slideClassValue}
+                        data-image-id={slide.imageId}
+                        onclick={handleSlideClick}
+                        onmousedown={handleLongPressStart}
+                        onmouseup={handleLongPressEnd}
+                        onmouseleave={handleLongPressEnd}
+                        ontouchstart={handleLongPressStart}
+                        ontouchend={handleLongPressEnd}
+                    >
+                        <div class="html-preview" lwc:dom="manual" data-slide-id={slide.id}></div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+    ======================================================================= -->
+
+    <!-- Full-size preview overlay (click image or long-press to open) -->
+    <template if:true={isPreviewVisible}>
+        <div class="preview-overlay" onclick={closePreview}>
+            <div class="preview-content">
+                <img src={previewImage} alt="Slide Preview" class="preview-image" />
+            </div>
+        </div>
+    </template>
+</template>

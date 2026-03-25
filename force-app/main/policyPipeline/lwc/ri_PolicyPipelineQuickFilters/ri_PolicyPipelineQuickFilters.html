@@ -71,6 +71,27 @@
                     </template>
                 </div>
 
+                <!-- Due Bucket -->
+                <div class="filter-group">
+                    <label class="filter-label">Due Bucket</label>
+                    <div class="checkbox-group due-bucket-grid">
+                        <div class="due-bucket-column">
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="checkbox-input" checked={isDueTodayChecked} onchange={handleDueTodayChange} />
+                                <span class="checkbox-text">Today</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="checkbox-input" checked={isOverdueChecked} onchange={handleOverdueChange} />
+                                <span class="checkbox-text">Overdue</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="checkbox-input" checked={isFutureDueChecked} onchange={handleFutureDueChange} />
+                                <span class="checkbox-text">Future</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Date Filters -->
                 <div class="date-filters-group">
                     <!-- Effective Date -->
@@ -122,6 +143,35 @@
                                         name="expirationDateToFilter" data-id="expirationDateToFilter"
                                         value={localFilters.expirationDateToFilter}
                                         onchange={handleExpirationDateToChange}
+                                        class="date-input" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Follow-Up Date -->
+                    <div class="filter-group">
+                        <label class="filter-label">Follow-Up Date</label>
+                        <div class="date-range-group">
+                            <div class="date-inputs-row">
+                                <div class="date-input-wrapper">
+                                    <label class="date-input-label">From</label>
+                                    <input
+                                        type="date"
+                                        name="followUpDateFromFilter"
+                                        data-id="followUpDateFromFilter"
+                                        value={localFilters.followUpDateFromFilter}
+                                        onchange={handleFollowUpDateFromChange}
+                                        class="date-input" />
+                                </div>
+                                <div class="date-input-wrapper">
+                                    <label class="date-input-label">To</label>
+                                    <input
+                                        type="date"
+                                        name="followUpDateToFilter"
+                                        data-id="followUpDateToFilter"
+                                        value={localFilters.followUpDateToFilter}
+                                        onchange={handleFollowUpDateToChange}
                                         class="date-input" />
                                 </div>
                             </div>
@@ -331,25 +381,48 @@
                         <div class="filter-group">
                             <label class="filter-label">House</label>
                             <div class="house-segmented-control">
-                                <button 
+                                <button
                                     class={houseAllButtonClass}
                                     data-value="all"
                                     onclick={handleHouseChange}>
                                     All
                                 </button>
-                                <button 
+                                <button
                                     class={houseYesButtonClass}
                                     data-value="yes"
                                     onclick={handleHouseChange}>
                                     Yes
                                 </button>
-                                <button 
+                                <button
                                     class={houseNoButtonClass}
                                     data-value="no"
                                     onclick={handleHouseChange}>
                                     No
                                 </button>
                             </div>
+                        </div>
+                        <!-- Policy Identifier Tag Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">Identifier Tag</label>
+                            <div class="dropdown-container">
+                                <select
+                                    name="policyIdentifierTagFilter"
+                                    onchange={handlePolicyIdentifierTagChange}
+                                    value=""
+                                    class="custom-select">
+                                    <option value="">Select Identifier</option>
+                                    <template for:each={availablePolicyIdentifierTagOptions} for:item="option">
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    </template>
+                                </select>
+                            </div>
+                            <template if:true={selectedPolicyIdentifierTagPills.length}>
+                                <lightning-pill-container
+                                    items={selectedPolicyIdentifierTagPills}
+                                    onitemremove={handleRemovePolicyIdentifierTag}
+                                    class="slds-m-top_x-small">
+                                </lightning-pill-container>
+                            </template>
                         </div>
                         <!-- User Lookup Fields -->
                         <div class="lookup-fields-group">

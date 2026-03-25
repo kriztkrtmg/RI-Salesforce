@@ -1,0 +1,228 @@
+<!--
+  @description       : Confirmation / summary page for Quick Create Submission
+  @author            : Renegade Engineering
+  @group             : Quick Create Submission
+  @last modified on  : 02-02-2026
+  @last modified by  : Renegade Engineering
+-->
+<template>
+    <!-- Loading overlay when Confirm Submission is in progress -->
+    <template lwc:if={isSubmitting}>
+        <div class="loading-overlay" role="status" aria-live="polite" aria-label="Submitting">
+            <lightning-spinner alternative-text="Submitting..." size="medium"></lightning-spinner>
+        </div>
+    </template>
+
+    <!-- Loading -->
+    <template lwc:if={isLoadingDocs}>
+        <div class="slds-align_absolute-center" style="height: 40vh;">
+            <lightning-spinner alternative-text="Loading confirmation..." size="medium"></lightning-spinner>
+        </div>
+    </template>
+
+    <template lwc:if={isDataLoaded}>
+        <div class="page-container">
+
+            <!-- Main Card -->
+            <div class="confirmation-card">
+
+                <h1 class="page-title">Confirm Your Details</h1>
+
+                <!-- ─── Policy Information ─── -->
+                <div class="summary-section section-border">
+                    <div class="section-header-row">
+                        <h2 class="section-title">Policy Information</h2>
+                        <lightning-button-icon
+                            icon-name="utility:edit"
+                            variant="bare"
+                            alternative-text="Edit Policy Information"
+                            onclick={handleEditPolicyBilling}
+                            class="edit-icon">
+                        </lightning-button-icon>
+                    </div>
+                    <div class="summary-fields">
+                        <div class="summary-field">
+                            <span class="field-label">Policy/Coverage Type</span>
+                            <span class="field-value">{policyType}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Carrier</span>
+                            <span class="field-value">{carrier}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Effective Date</span>
+                            <span class="field-value">{effectiveDate}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Expiration Date</span>
+                            <span class="field-value">{expirationDate}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Premium Amount</span>
+                            <span class="field-value">{premiumAmount}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ─── Billing Information ─── -->
+                <div class="summary-section section-border">
+                    <div class="section-header-row">
+                        <h2 class="section-title">Billing Information</h2>
+                        <lightning-button-icon
+                            icon-name="utility:edit"
+                            variant="bare"
+                            alternative-text="Edit Billing Information"
+                            onclick={handleEditPolicyBilling}
+                            class="edit-icon">
+                        </lightning-button-icon>
+                    </div>
+                    <div class="summary-fields">
+                        <div class="summary-field">
+                            <span class="field-label">Billing Type</span>
+                            <span class="field-value">{billingType}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Payment Method</span>
+                            <span class="field-value">{paymentMethod}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Pay Mode</span>
+                            <span class="field-value">{payMode}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Initial Amount Collected</span>
+                            <span class="field-value">{initialAmountCollected}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Billed Via Broker?</span>
+                            <span class="field-value">{billedViaBroker}</span>
+                        </div>
+                    </div>
+                    <div class="summary-fields">
+                        <div class="summary-field">
+                            <span class="field-label">Billing Company</span>
+                            <span class="field-value">{billingCompany}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Initial Premium Amount</span>
+                            <span class="field-value">{initialPremiumAmount}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Agency code</span>
+                            <span class="field-value">{agencyCode}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Underwriting Contact</span>
+                            <span class="field-value">{uwContact}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Post-Bind Inspection Required?</span>
+                            <span class="field-value">{postBindInspection}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ─── Documents ─── -->
+                <div class="summary-section">
+                    <div class="section-header-row">
+                        <h2 class="section-title">Documents</h2>
+                        <lightning-button-icon
+                            icon-name="utility:edit"
+                            variant="bare"
+                            alternative-text="Edit Documents"
+                            onclick={handleEditDocuments}
+                            class="edit-icon">
+                        </lightning-button-icon>
+                    </div>
+
+                    <template lwc:if={hasDocuments}>
+                        <template for:each={documentRows} for:item="row">
+                            <div key={row.key} class="summary-fields">
+                                <template for:each={row.items} for:item="doc">
+                                    <div key={doc.key} class="summary-field">
+                                        <span class="field-label">{doc.label}</span>
+                                        <span class="field-value field-value-link">{doc.fileName}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </template>
+
+                    <template lwc:elseif={isLoadingDocs}>
+                        <lightning-spinner alternative-text="Loading documents..." size="small"></lightning-spinner>
+                    </template>
+
+                    <template lwc:else>
+                        <p class="empty-message">No documents uploaded.</p>
+                    </template>
+                </div>
+            </div>
+
+            <!-- ─── Consent Details (visible only when Agency + billing, same as binding consent modal visibility) ─── -->
+            <template lwc:if={requiresBindingConsent}>
+                <div class="consent-card">
+                    <h2 class="consent-title">Consent Details</h2>
+
+                    <div class="consent-conditions">
+                        <div class="consent-item">
+                            <lightning-icon
+                                icon-name="utility:check"
+                                size="x-small"
+                                class="consent-check-icon">
+                            </lightning-icon>
+                            <span class="consent-text">Billing has been completed.</span>
+                        </div>
+                        <div class="consent-item">
+                            <lightning-icon
+                                icon-name="utility:check"
+                                size="x-small"
+                                class="consent-check-icon">
+                            </lightning-icon>
+                            <span class="consent-text">Minimum Earned Premium (25%) requirement has been met.</span>
+                        </div>
+                        <div class="consent-item">
+                            <lightning-icon
+                                icon-name="utility:check"
+                                size="x-small"
+                                class="consent-check-icon">
+                            </lightning-icon>
+                            <span class="consent-text">All required documents (invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified.</span>
+                        </div>
+                    </div>
+
+                    <div class="consent-divider"></div>
+
+                    <div class="consent-checkbox-wrapper">
+                        <lightning-input
+                            type="checkbox"
+                            label="I agree to the consent above."
+                            checked={consentAgreed}
+                            onchange={handleConsentChange}
+                            required
+                            class="consent-checkbox">
+                        </lightning-input>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </template>
+
+    <!-- ─── Footer ─── -->
+    <div class="bottom-navigation">
+        <div class="nav-content-wrapper">
+            <div class="nav-left">
+                <button class="save-exit-button" onclick={handleSaveAndExit}>
+                    Save and Exit
+                </button>
+            </div>
+            <div class="nav-right">
+                <button class="back-button" onclick={handleBackClick}>
+                    Back
+                </button>
+                <button class="confirm-button" onclick={handleConfirmSubmission} disabled={cannotConfirm}>
+                    Confirm Submission
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
