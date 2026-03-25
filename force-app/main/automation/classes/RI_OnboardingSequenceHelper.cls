@@ -347,6 +347,33 @@ public with sharing class RI_OnboardingSequenceHelper {
 
             Logger.info('Processing where clause: ' + whereClause);
 
+            // For onboarding view: expand future date equality to range so records
+            // that will match in the future are shown as upcoming automations.
+            // e.g. "Expiration_Date = TODAY_PLUS_30" becomes ">=" so a policy expiring
+            // May 23 shows up today (March 23) with execution date April 23.
+            // Also handles past-anchor dates (e.g. Created_Date = TODAY_PLUS_3) where the
+            // intent is to fire N days AFTER the anchor event (execution = anchor + N).
+            RI_CommunicationAutomationDateUtils.DateExpressionInfo dateInfo = RI_CommunicationAutomationDateUtils.extractDateExpression(
+                whereClause
+            );
+            if (dateInfo != null && dateInfo.offset > 0) {
+                whereClause = whereClause.replace(
+                    dateInfo.fullMatch,
+                    '(' +
+                        dateInfo.fieldName +
+                        ' >= TODAY_PLUS_' +
+                        dateInfo.offset +
+                        ' OR (' +
+                        dateInfo.fieldName +
+                        ' <= TODAY_PLUS_0 AND ' +
+                        dateInfo.fieldName +
+                        ' >= TODAY_MINUS_' +
+                        dateInfo.offset +
+                        ')' +
+                        ')'
+                );
+            }
+
             // Process dynamic date expressions
             String processedWhereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
             Logger.info('Processed where clause: ' + processedWhereClause);
@@ -540,6 +567,83 @@ public with sharing class RI_OnboardingSequenceHelper {
         }
 
         return data;
+    }
+
+    /**
+     * @description Calculates the execution date for a specific record based on the automation's
+     *              where clause date expression. E.g. if the policy expires May 23 and the
+     *              automation uses TODAY_PLUS_30, execution date = May 23 - 30 = April 23.
+     * @param automation The automation configuration
+     * @param record The target record
+     * @return Date The calculated execution date, or null if not applicable
+     */
+    @SuppressWarnings('PMD.ApexSOQLInjection,PMD.ApexCRUDViolation')
+    private static Date calculateRecordExecutionDate(Communication_Automation__c automation, SObject record) {
+        try {
+            RI_CommunicationAutomationDateUtils.DateExpressionInfo dateInfo = RI_CommunicationAutomationDateUtils.extractDateExpression(
+                automation.Where_Clause__c
+            );
+            if (dateInfo == null) {
+                return null;
+            }
+
+            // Query the target record's date field value.
+            // For Policy Change automations viewed from a Policy page, the target object
+            // is VRNA__Change_Request_Endorsement__c but the record is a Policy — query
+            // the endorsement linked to the policy instead.
+            String recordId = String.escapeSingleQuotes((String) record.get('Id'));
+            String targetObject = automation.Target_Object__c;
+            String recordObjectType = record.getSObjectType().getDescribe().getName();
+            String dateQuery;
+            if (targetObject == 'VRNA__Change_Request_Endorsement__c' && recordObjectType == 'VRNA__Policy__c') {
+                dateQuery =
+                    'SELECT ' +
+                    dateInfo.fieldName +
+                    ' FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = \'' +
+                    recordId +
+                    '\' ORDER BY CreatedDate DESC LIMIT 1';
+            } else {
+                dateQuery =
+                    'SELECT ' +
+                    dateInfo.fieldName +
+                    ' FROM ' +
+                    targetObject +
+                    ' WHERE Id = \'' +
+                    recordId +
+                    '\' LIMIT 1';
+            }
+            List<SObject> dateRecords = Database.query(dateQuery);
+
+            if (!dateRecords.isEmpty()) {
+                Object dateValue = dateRecords[0].get(dateInfo.fieldName);
+                Date anchorDate = null;
+                if (dateValue instanceof Date) {
+                    anchorDate = (Date) dateValue;
+                } else if (dateValue instanceof DateTime) {
+                    anchorDate = ((DateTime) dateValue).date();
+                }
+                if (anchorDate != null) {
+                    Date normalExec = anchorDate.addDays(-dateInfo.offset);
+                    // For past anchor dates with positive offset (TODAY_PLUS_N):
+                    // If the normal calculation (fire N days before) is already past,
+                    // try the inverted calculation (fire N days after) instead.
+                    // Only use the inverted date if it is still upcoming.
+                    // e.g. Created_Date = April 1, TODAY_PLUS_3 → normal = March 29 (past) → inverted = April 4 (upcoming) ✓
+                    // e.g. Expired Expiration = March 24, TODAY_PLUS_30 → normal = Feb 22 (past) → inverted = April 23
+                    //      but that's filtered downstream by the past-execution-date check in buildRecordAutomationsList
+                    if (anchorDate < Date.today() && dateInfo.offset > 0 && normalExec < Date.today()) {
+                        Date invertedExec = anchorDate.addDays(dateInfo.offset);
+                        if (invertedExec >= Date.today()) {
+                            return invertedExec;
+                        }
+                    }
+                    return normalExec;
+                }
+            }
+        } catch (Exception e) {
+            Logger.warn('Could not calculate execution date: ' + e.getMessage());
+        }
+        return null;
     }
 
     /**

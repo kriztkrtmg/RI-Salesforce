@@ -215,6 +215,150 @@ public with sharing class RI_CommunicationAutomationDateUtils {
     }
 
     /**
+     * @description Inner class to hold parsed date expression information from a where clause
+     */
+    public class DateExpressionInfo {
+        public String fieldName;
+        public String fullMatch;
+        public Integer offset; // positive for PLUS, negative for MINUS
+    }
+
+    /**
+     * @description Parses the where clause to extract the date field name, operator, and offset
+     *              from expressions like "VRNA__Expiration_Date__c = TODAY_PLUS_30"
+     * @param whereClause The where clause to parse
+     * @return DateExpressionInfo The parsed date expression, or null if no expression found
+     */
+    public static DateExpressionInfo extractDateExpression(String whereClause) {
+        if (String.isBlank(whereClause)) {
+            return null;
+        }
+
+        // Match: field_name = TODAY_PLUS_N or field_name = TODAY_MINUS_N
+        Pattern p = Pattern.compile('([a-zA-Z_][\\w.]+)\\s*=\\s*TODAY_(PLUS|MINUS)_(\\d+)');
+        Matcher m = p.matcher(whereClause);
+
+        if (m.find()) {
+            DateExpressionInfo info = new DateExpressionInfo();
+            info.fieldName = m.group(1);
+            info.fullMatch = m.group(0);
+            Integer days = Integer.valueOf(m.group(3));
+            info.offset = m.group(2) == 'PLUS' ? days : -days;
+            return info;
+        }
+
+        return null;
+    }
+
+    /**
+     * @description Calculates all upcoming execution dates for an automation by querying actual records
+     *              from the target object. Finds all matching records' date values and works backwards
+     *              to determine when the automation will execute for each.
+     *              Example: WHERE VRNA__Expiration_Date__c = TODAY_PLUS_30
+     *              Policy expires May 23 → execution date = May 23 - 30 = April 23
+     *              Policy expires Jun 15 → execution date = Jun 15 - 30 = May 16
+     *              If no date expression is found, defaults to today.
+     * @param targetObject The target object API name (e.g. VRNA__Policy__c)
+     * @param whereClause The where clause containing date expressions
+     * @return List<String> Distinct execution dates in ISO format (yyyy-MM-dd), sorted ascending
+     */
+    @SuppressWarnings('PMD.ApexSOQLInjection,PMD.ApexCRUDViolation')
+    public static List<String> calculateExecutionDates(String targetObject, String whereClause) {
+        List<String> executionDates = new List<String>();
+
+        if (String.isBlank(whereClause) || String.isBlank(targetObject)) {
+            executionDates.add(formatDateToISO(Date.today()));
+            return executionDates;
+        }
+
+        DateExpressionInfo dateInfo = extractDateExpression(whereClause);
+
+        if (dateInfo == null) {
+            executionDates.add(formatDateToISO(Date.today()));
+            return executionDates;
+        }
+
+        try {
+            // Replace "field = TODAY_PLUS/MINUS_N" with a range that captures both
+            // future-anchor records (fire N days before) and past-anchor records (fire N days after)
+            Date resolvedFutureDate = Date.today().addDays(dateInfo.offset);
+            Date resolvedPastDate = Date.today().addDays(-dateInfo.offset);
+            String futureClause = dateInfo.fieldName + ' >= ' + formatDateToISO(resolvedFutureDate);
+            String pastClause =
+                '(' +
+                dateInfo.fieldName +
+                ' <= ' +
+                formatDateToISO(Date.today()) +
+                ' AND ' +
+                dateInfo.fieldName +
+                ' >= ' +
+                formatDateToISO(resolvedPastDate) +
+                ')';
+            String modifiedClause = whereClause.replace(
+                dateInfo.fullMatch,
+                '(' + futureClause + ' OR ' + pastClause + ')'
+            );
+
+            // Process any remaining dynamic dates in the clause
+            modifiedClause = RI_CommunicationAutomationUtils.processDynamicDates(modifiedClause);
+
+            // Query all matching records ordered by date
+            String query =
+                'SELECT ' +
+                dateInfo.fieldName +
+                ' FROM ' +
+                targetObject +
+                ' WHERE ' +
+                modifiedClause +
+                ' ORDER BY ' +
+                dateInfo.fieldName +
+                ' ASC';
+
+            List<SObject> results = Database.query(query);
+
+            // Collect distinct execution dates
+            Set<String> distinctDates = new Set<String>();
+            for (SObject record : results) {
+                Object dateValue = record.get(dateInfo.fieldName);
+                Date anchorDate = null;
+
+                if (dateValue instanceof Date) {
+                    anchorDate = (Date) dateValue;
+                } else if (dateValue instanceof DateTime) {
+                    anchorDate = ((DateTime) dateValue).date();
+                }
+
+                if (anchorDate != null) {
+                    // For past anchor dates with positive offset where the normal
+                    // execution (anchor - offset) is already past, try anchor + offset instead.
+                    Date normalExec = anchorDate.addDays(-dateInfo.offset);
+                    Date execDateValue = normalExec;
+                    if (anchorDate < Date.today() && dateInfo.offset > 0 && normalExec < Date.today()) {
+                        Date invertedExec = anchorDate.addDays(dateInfo.offset);
+                        if (invertedExec >= Date.today()) {
+                            execDateValue = invertedExec;
+                        }
+                    }
+                    String execDate = formatDateToISO(execDateValue);
+                    distinctDates.add(execDate);
+                }
+            }
+
+            if (!distinctDates.isEmpty()) {
+                executionDates.addAll(distinctDates);
+                executionDates.sort();
+                return executionDates;
+            }
+        } catch (Exception e) {
+            // Fall through to default
+        }
+
+        // Fallback: resolve from expression only (today + offset)
+        executionDates.add(formatDateToISO(Date.today().addDays(dateInfo.offset)));
+        return executionDates;
+    }
+
+    /**
      * @description Extracts numeric characters from the beginning of a string (including negative numbers)
      * @param inputString The string to extract numbers from
      * @return String The extracted number string
