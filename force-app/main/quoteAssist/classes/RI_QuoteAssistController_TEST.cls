@@ -787,7 +787,10 @@ private class RI_QuoteAssistController_TEST {
 
     @IsTest
     static void testQueryIncompleteQuoteAssistAsRestrictedUser() {
-        // Run as a user who may lack object access to cover isAccessible check
+        // Query the policy ID as admin first, then run the helper as restricted user
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE On_Quote_Assist__c = TRUE LIMIT 1];
+        Id policyId = policy.Id;
+
         User accountManager = [
             SELECT Id
             FROM User
@@ -795,10 +798,8 @@ private class RI_QuoteAssistController_TEST {
             LIMIT 1
         ];
         System.runAs(accountManager) {
-            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE On_Quote_Assist__c = TRUE LIMIT 1];
-
             Test.startTest();
-            Quote_Assist__c result = RI_QuoteAssistQueryHelper.queryIncompleteQuoteAssist(policy.Id);
+            Quote_Assist__c result = RI_QuoteAssistQueryHelper.queryIncompleteQuoteAssist(policyId);
             Test.stopTest();
 
             // Result depends on profile permissions -- may return null if no access or the record if access granted
