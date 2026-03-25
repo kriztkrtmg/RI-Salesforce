@@ -72,7 +72,7 @@ const buildAmberBarStyle = (pct) => {
  * Builds an achieved percentage label string.
  */
 const getAchievedLabel = (pct) => {
-    return `${Math.floor(pct)}% achieved`;
+    return `${Math.floor(pct)}% of total goal achieved`;
 };
 
 /**
