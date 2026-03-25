@@ -416,4 +416,203 @@ private class RI_CommunicationAutomationUtils_TEST {
         String expectedDateTime = RI_CommunicationAutomationDateUtils.formatDateTimeToISO(Date.today().addDays(-7));
         System.assert(result.contains(expectedDateTime), 'Should contain correct datetime');
     }
+
+    // ===== Tests for extractDateExpression =====
+
+    @IsTest
+    static void testExtractDateExpressionWithTodayPlus() {
+        Test.startTest();
+        RI_CommunicationAutomationDateUtils.DateExpressionInfo result = RI_CommunicationAutomationDateUtils.extractDateExpression(
+            'VRNA__Expiration_Date__c = TODAY_PLUS_30'
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should extract date expression');
+        System.assertEquals('VRNA__Expiration_Date__c', result.fieldName, 'Should extract field name');
+        System.assertEquals(30, result.offset, 'Should extract offset as positive');
+        System.assertEquals('VRNA__Expiration_Date__c = TODAY_PLUS_30', result.fullMatch, 'Should capture full match');
+    }
+
+    @IsTest
+    static void testExtractDateExpressionWithTodayMinus() {
+        Test.startTest();
+        RI_CommunicationAutomationDateUtils.DateExpressionInfo result = RI_CommunicationAutomationDateUtils.extractDateExpression(
+            'VRNA__Effective_Date__c = TODAY_MINUS_15'
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should extract date expression');
+        System.assertEquals('VRNA__Effective_Date__c', result.fieldName, 'Should extract field name');
+        System.assertEquals(-15, result.offset, 'Should extract offset as negative');
+    }
+
+    @IsTest
+    static void testExtractDateExpressionWithComplexClause() {
+        String clause = '(VRNA__Status__c != \'Pending\') AND Pay_Mode__c = \'Manual\' AND VRNA__Expiration_Date__c = TODAY_PLUS_30';
+
+        Test.startTest();
+        RI_CommunicationAutomationDateUtils.DateExpressionInfo result = RI_CommunicationAutomationDateUtils.extractDateExpression(
+            clause
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should extract from complex clause');
+        System.assertEquals('VRNA__Expiration_Date__c', result.fieldName, 'Should extract correct field');
+        System.assertEquals(30, result.offset, 'Should extract correct offset');
+    }
+
+    @IsTest
+    static void testExtractDateExpressionWithNoExpression() {
+        Test.startTest();
+        RI_CommunicationAutomationDateUtils.DateExpressionInfo result = RI_CommunicationAutomationDateUtils.extractDateExpression(
+            'VRNA__Status__c = \'Active\''
+        );
+        Test.stopTest();
+
+        System.assertEquals(null, result, 'Should return null when no date expression');
+    }
+
+    @IsTest
+    static void testExtractDateExpressionWithBlank() {
+        Test.startTest();
+        RI_CommunicationAutomationDateUtils.DateExpressionInfo result = RI_CommunicationAutomationDateUtils.extractDateExpression(
+            ''
+        );
+        Test.stopTest();
+
+        System.assertEquals(null, result, 'Should return null for blank input');
+    }
+
+    @IsTest
+    static void testExtractDateExpressionWithNull() {
+        Test.startTest();
+        RI_CommunicationAutomationDateUtils.DateExpressionInfo result = RI_CommunicationAutomationDateUtils.extractDateExpression(
+            null
+        );
+        Test.stopTest();
+
+        System.assertEquals(null, result, 'Should return null for null input');
+    }
+
+    // ===== Tests for calculateExecutionDates =====
+
+    @IsTest
+    static void testCalculateExecutionDatesWithMatchingRecords() {
+        Account testAccount = RI_TestUtility.createAccount('Target Date Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        testPolicy.VRNA__Expiration_Date__c = Date.today().addDays(35);
+        insert testPolicy;
+
+        Test.startTest();
+        // TODAY_MINUS_30: execution = expiration - 30 (fire 30 days before expiration)
+        List<String> result = RI_CommunicationAutomationDateUtils.calculateExecutionDates(
+            'VRNA__Policy__c',
+            'VRNA__Expiration_Date__c = TODAY_MINUS_30'
+        );
+        Test.stopTest();
+
+        System.assert(!result.isEmpty(), 'Should return at least one date');
+        // Policy expires at today+35, MINUS_30 → execution = (today+35) - 30 = today+5
+        Date expectedDate = Date.today().addDays(5);
+        String expectedISO = RI_CommunicationAutomationDateUtils.formatDateToISO(expectedDate);
+        System.assert(result.contains(expectedISO), 'Should contain execution date for matching policy');
+    }
+
+    @IsTest
+    static void testCalculateExecutionDatesReturnsAllDistinctDates() {
+        Account testAccount = RI_TestUtility.createAccount('Multi Date Test');
+        insert testAccount;
+
+        VRNA__Policy__c policy1 = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        policy1.VRNA__Expiration_Date__c = Date.today().addDays(35);
+
+        VRNA__Policy__c policy2 = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        policy2.VRNA__Expiration_Date__c = Date.today().addDays(60);
+
+        insert new List<VRNA__Policy__c>{ policy1, policy2 };
+
+        Test.startTest();
+        // TODAY_MINUS_30: execution = expiration - 30
+        List<String> result = RI_CommunicationAutomationDateUtils.calculateExecutionDates(
+            'VRNA__Policy__c',
+            'VRNA__Expiration_Date__c = TODAY_MINUS_30'
+        );
+        Test.stopTest();
+
+        System.assert(result.size() >= 2, 'Should return dates for both policies');
+        String date1 = RI_CommunicationAutomationDateUtils.formatDateToISO(Date.today().addDays(5));
+        String date2 = RI_CommunicationAutomationDateUtils.formatDateToISO(Date.today().addDays(30));
+        System.assert(result.contains(date1), 'Should contain first execution date');
+        System.assert(result.contains(date2), 'Should contain second execution date');
+    }
+
+    @IsTest
+    static void testCalculateExecutionDatesWithNoDateExpression() {
+        Test.startTest();
+        List<String> result = RI_CommunicationAutomationDateUtils.calculateExecutionDates(
+            'VRNA__Policy__c',
+            'VRNA__Status__c = \'Active\''
+        );
+        Test.stopTest();
+
+        System.assertEquals(1, result.size(), 'Should return one date');
+        String expectedISO = RI_CommunicationAutomationDateUtils.formatDateToISO(Date.today());
+        System.assertEquals(expectedISO, result[0], 'Should default to today');
+    }
+
+    @IsTest
+    static void testCalculateExecutionDatesWithBlankInputs() {
+        Test.startTest();
+        List<String> resultBlank = RI_CommunicationAutomationDateUtils.calculateExecutionDates('', '');
+        List<String> resultNull = RI_CommunicationAutomationDateUtils.calculateExecutionDates(null, null);
+        Test.stopTest();
+
+        String expectedISO = RI_CommunicationAutomationDateUtils.formatDateToISO(Date.today());
+        System.assertEquals(1, resultBlank.size(), 'Should return one date for blank');
+        System.assertEquals(expectedISO, resultBlank[0], 'Should default to today for blank');
+        System.assertEquals(1, resultNull.size(), 'Should return one date for null');
+        System.assertEquals(expectedISO, resultNull[0], 'Should default to today for null');
+    }
+
+    @IsTest
+    static void testCalculateExecutionDatesWithInvalidQuery() {
+        Test.startTest();
+        List<String> result = RI_CommunicationAutomationDateUtils.calculateExecutionDates(
+            'VRNA__Policy__c',
+            'Invalid_Field__c = TODAY_PLUS_30'
+        );
+        Test.stopTest();
+
+        // Falls back to today + offset when query fails
+        System.assertEquals(1, result.size(), 'Should return one fallback date');
+        Date expectedDate = Date.today().addDays(30);
+        String expectedISO = RI_CommunicationAutomationDateUtils.formatDateToISO(expectedDate);
+        System.assertEquals(expectedISO, result[0], 'Should fallback to today + offset');
+    }
+
+    @IsTest
+    static void testCalculateExecutionDatesWithPastAnchorPlusOffset() {
+        Account testAccount = RI_TestUtility.createAccount('Past Anchor Test Account');
+        insert testAccount;
+
+        // Policy with expiration date in the past (e.g. 2 days ago)
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        testPolicy.VRNA__Expiration_Date__c = Date.today().addDays(-2);
+        insert testPolicy;
+
+        Test.startTest();
+        List<String> result = RI_CommunicationAutomationDateUtils.calculateExecutionDates(
+            'VRNA__Policy__c',
+            'VRNA__Expiration_Date__c = TODAY_PLUS_5'
+        );
+        Test.stopTest();
+
+        System.assert(!result.isEmpty(), 'Should return at least one date for past anchor');
+        // Past anchor: execution = anchorDate + offset = (today-2) + 5 = today+3
+        Date expectedDate = Date.today().addDays(3);
+        String expectedISO = RI_CommunicationAutomationDateUtils.formatDateToISO(expectedDate);
+        System.assert(result.contains(expectedISO), 'Past anchor should use anchorDate + offset');
+    }
 }

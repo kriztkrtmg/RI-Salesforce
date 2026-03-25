@@ -88,7 +88,7 @@
                                 >
                                     Triggering Today
                                 </button>
-                                
+
                                 <button
                                     class={filterActiveButtonClass}
                                     data-filter="active"
@@ -121,17 +121,24 @@
 
                 <!-- Automation List with Accordion by Lifecycle -->
                 <div class="automation-list scrollable-column">
-<lightning-accordion allow-multiple-sections-open active-section-name={activeSectionNames} onsectiontoggle={handleSectionToggle}>
+                    <lightning-accordion
+                        allow-multiple-sections-open
+                        active-section-name={activeSectionNames}
+                        onsectiontoggle={handleSectionToggle}
+                    >
                         <template for:each={groupedAutomations} for:item="lifecycleGroup">
-                            <lightning-accordion-section 
-                                key={lifecycleGroup.lifecycle} 
-                                name={lifecycleGroup.lifecycle} 
+                            <lightning-accordion-section
+                                key={lifecycleGroup.lifecycle}
+                                name={lifecycleGroup.lifecycle}
                                 label={lifecycleGroup.label}
                                 class="lifecycle-accordion-section"
-                                data-lifecycle={lifecycleGroup.lifecycle}>
-                                
+                                data-lifecycle={lifecycleGroup.lifecycle}
+                            >
                                 <template if:true={lifecycleGroup.automations.length}>
-                                    <template for:each={lifecycleGroup.automations} for:item="automation">
+                                    <template
+                                        for:each={lifecycleGroup.automations}
+                                        for:item="automation"
+                                    >
                                         <div key={automation.Id} class="automation-card">
                                             <div class="automation-card-content">
                                                 <!-- Left Side - Toggle Switch -->
@@ -150,12 +157,21 @@
 
                                                 <!-- Middle Section - Name and Description -->
                                                 <div class="content-section">
-                                                    <div class="automation-name">{automation.Name}</div>
-                                                    <div class="automation-description" title={automation.fullDescription}>
-                                                        <template if:true={automation.displayDescription}>
+                                                    <div class="automation-name">
+                                                        {automation.Name}
+                                                    </div>
+                                                    <div
+                                                        class="automation-description"
+                                                        title={automation.fullDescription}
+                                                    >
+                                                        <template
+                                                            if:true={automation.displayDescription}
+                                                        >
                                                             {automation.displayDescription}
                                                         </template>
-                                                        <template if:false={automation.displayDescription}>
+                                                        <template
+                                                            if:false={automation.displayDescription}
+                                                        >
                                                             No description available.
                                                         </template>
                                                     </div>
@@ -191,29 +207,66 @@
 
                                                     <!-- Next Schedule -->
                                                     <div class="detail-column">
-                                                        <div class="detail-label">Next Schedule</div>
-                                                        <template if:true={automation.Next_Execution_Time__c}>
-                                                            <div class="detail-value date-field" data-full-date={automation.formattedNextExecutionFull} title={automation.formattedNextExecutionFull}>
+                                                        <div class="detail-label">
+                                                            Next Schedule
+                                                        </div>
+                                                        <template
+                                                            if:true={automation.Next_Execution_Time__c}
+                                                        >
+                                                            <div
+                                                                class="detail-value date-field"
+                                                                data-full-date={automation.formattedNextExecutionFull}
+                                                                title={automation.formattedNextExecutionFull}
+                                                            >
                                                                 {automation.formattedNextExecution}
                                                             </div>
                                                         </template>
-                                                        <template if:false={automation.Next_Execution_Time__c}>
+                                                        <template
+                                                            if:false={automation.Next_Execution_Time__c}
+                                                        >
                                                             <div class="detail-value not-scheduled">
                                                                 Not scheduled
                                                             </div>
                                                         </template>
                                                     </div>
 
+                                                    <!-- Target Dates -->
+                                                    <div class="detail-column">
+                                                        <div class="detail-label">Execution Dates</div>
+                                                        <template if:true={automation.formattedTargetDates.length}>
+                                                            <div class="detail-value target-dates">
+                                                                <template for:each={automation.formattedTargetDates} for:item="dateItem">
+                                                                    <span key={dateItem.key} class="target-date-item">{dateItem.label}</span>
+                                                                </template>
+                                                            </div>
+                                                        </template>
+                                                        <template if:false={automation.formattedTargetDates.length}>
+                                                            <div class="detail-value not-scheduled">No records</div>
+                                                        </template>
+                                                    </div>
+
                                                     <!-- Last Execution -->
                                                     <div class="detail-column">
-                                                        <div class="detail-label">Last Execution</div>
-                                                        <template if:true={automation.Last_Execution_Time__c}>
-                                                            <div class="detail-value date-field" data-full-date={automation.formattedLastExecutionFull} title={automation.formattedLastExecutionFull}>
+                                                        <div class="detail-label">
+                                                            Last Execution
+                                                        </div>
+                                                        <template
+                                                            if:true={automation.Last_Execution_Time__c}
+                                                        >
+                                                            <div
+                                                                class="detail-value date-field"
+                                                                data-full-date={automation.formattedLastExecutionFull}
+                                                                title={automation.formattedLastExecutionFull}
+                                                            >
                                                                 {automation.formattedLastExecution}
                                                             </div>
                                                         </template>
-                                                        <template if:false={automation.Last_Execution_Time__c}>
-                                                            <div class="detail-value never">Never</div>
+                                                        <template
+                                                            if:false={automation.Last_Execution_Time__c}
+                                                        >
+                                                            <div class="detail-value never">
+                                                                Never
+                                                            </div>
                                                         </template>
                                                     </div>
 
@@ -221,14 +274,36 @@
                                                     <div class="detail-column">
                                                         <div class="detail-label">Record Count</div>
                                                         <template if:true={automation.Is_Active__c}>
-                                                            <div class="record-count-column" data-id={automation.Id} data-name={automation.Name} data-target-object={automation.Target_Object__c} onclick={handleOpenRecordsModal}>
-                                                                <div class="detail-value slds-text-link">{automation.recordCount}</div>
-                                                                <div class="detail-value target-object slds-text-link">{automation.targetObjectLabel}</div>
+                                                            <div
+                                                                class="record-count-column"
+                                                                data-id={automation.Id}
+                                                                data-name={automation.Name}
+                                                                data-target-object={automation.Target_Object__c}
+                                                                onclick={handleOpenRecordsModal}
+                                                            >
+                                                                <div
+                                                                    class="detail-value slds-text-link"
+                                                                >
+                                                                    {automation.recordCount}
+                                                                </div>
+                                                                <div
+                                                                    class="detail-value target-object slds-text-link"
+                                                                >
+                                                                    {automation.targetObjectLabel}
+                                                                </div>
                                                             </div>
                                                         </template>
-                                                        <template if:false={automation.Is_Active__c}>
-                                                            <div class="detail-value not-scheduled">-</div>
-                                                            <div class="detail-value target-object slds-text-link">{automation.targetObjectLabel}</div>
+                                                        <template
+                                                            if:false={automation.Is_Active__c}
+                                                        >
+                                                            <div class="detail-value not-scheduled">
+                                                                -
+                                                            </div>
+                                                            <div
+                                                                class="detail-value target-object slds-text-link"
+                                                            >
+                                                                {automation.targetObjectLabel}
+                                                            </div>
                                                         </template>
                                                     </div>
 
@@ -252,7 +327,7 @@
                                                             data-id={automation.Id}
                                                             class="edit-button"
                                                         ></lightning-button-icon>
-                                                        
+
                                                         <!-- Clone Button - Always visible -->
                                                         <lightning-button-icon
                                                             icon-name="utility:copy"
@@ -262,7 +337,7 @@
                                                             data-id={automation.Id}
                                                             class="clone-button"
                                                         ></lightning-button-icon>
-                                                        
+
                                                         <!-- Preview Button - Always visible -->
                                                         <lightning-button-icon
                                                             icon-name="utility:preview"
@@ -272,37 +347,42 @@
                                                             data-id={automation.Id}
                                                             class="preview-button"
                                                         ></lightning-button-icon>
-                                                        
+
                                                         <!-- Delete Button - Only for Inactive Automations -->
                                                         <lightning-button-icon
-                                                                icon-name="action:delete"
-                                                                variant="bare"
-                                                                alternative-text="Delete Automation"
-                                                                onclick={handleDeleteAutomation}
-                                                                data-id={automation.Id}
-                                                                class="delete-button-large"
-                                                            ></lightning-button-icon>
+                                                            icon-name="action:delete"
+                                                            variant="bare"
+                                                            alternative-text="Delete Automation"
+                                                            onclick={handleDeleteAutomation}
+                                                            data-id={automation.Id}
+                                                            class="delete-button-large"
+                                                        ></lightning-button-icon>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </template>
                                 </template>
-                                
+
                                 <template if:false={lifecycleGroup.automations.length}>
                                     <div class="no-automations-message">
                                         <div class="slds-text-align_center slds-p-around_medium">
-                                            <lightning-icon 
-                                                icon-name="utility:info" 
-                                                size="medium" 
+                                            <lightning-icon
+                                                icon-name="utility:info"
+                                                size="medium"
                                                 variant="inverse"
-                                                class="slds-m-bottom_small">
-                                            </lightning-icon>
-                                            <div class="slds-text-heading_small slds-text-color_weak">
+                                                class="slds-m-bottom_small"
+                                            ></lightning-icon>
+                                            <div
+                                                class="slds-text-heading_small slds-text-color_weak"
+                                            >
                                                 No {lifecycleGroup.lifecycle} automations
                                             </div>
-                                            <div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
-                                                Create your first automation for this lifecycle stage
+                                            <div
+                                                class="slds-text-body_small slds-text-color_weak slds-m-top_x-small"
+                                            >
+                                                Create your first automation for this lifecycle
+                                                stage
                                             </div>
                                         </div>
                                     </div>
@@ -318,7 +398,7 @@
     <!-- Automation Form Modal -->
     <template if:true={showAutomationForm}>
         <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
-            <div class="slds-modal__container" style="max-width: 95vw; width: 95vw;">
+            <div class="slds-modal__container" style="max-width: 95vw; width: 95vw">
                 <header class="slds-modal__header">
                     <h2 class="slds-text-heading_medium">{modalTitle}</h2>
                     <button
@@ -496,7 +576,7 @@
                                         onchange={handleSMSRecipientTypeChange}
                                     ></lightning-combobox>
                                 </div>
-                                <div class="slds-col slds-size_1-of-2"> 
+                                <div class="slds-col slds-size_1-of-2">
                                     <lightning-textarea
                                         label="Custom Message"
                                         value={smsCustomMessage}
@@ -566,7 +646,6 @@
         <div class="slds-backdrop slds-backdrop_open backdrop-blur"></div>
     </template>
 
-
     <!-- Success Toast -->
     <template if:true={showSuccess}>
         <div class="slds-notify slds-notify_toast slds-theme_success">
@@ -584,8 +663,6 @@
             </div>
         </div>
     </template>
-
-
 
     <!-- Add Automation Modal -->
     <c-ri-_-add-automation-modal
@@ -623,13 +700,13 @@
         record-id={recordId}
         onclose={handleClosePreview}
     ></c-ri_-automation-preview>
-    
+
     <!-- Records Modal Component -->
     <c-ri_-automation-records-modal
         show-modal={showRecordsModal}
         automation-id={recordsModalAutomationId}
         automation-name={recordsModalAutomationName}
         target-object={targetObject}
-        onclose={handleCloseRecordsModal}>
-    </c-ri_-automation-records-modal>
+        onclose={handleCloseRecordsModal}
+    ></c-ri_-automation-records-modal>
 </template>
