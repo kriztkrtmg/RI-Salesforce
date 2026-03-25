@@ -56,14 +56,9 @@ public without sharing class RI_RenewalRateGoalService {
               AND CALENDAR_YEAR(Goal_Date__c) = :year
               AND CALENDAR_MONTH(Goal_Date__c) = :month
         ];
-        if (goals.isEmpty()) {
-            return result;
-        }
-
-        result.hasGoal = true;
-
         for (Goal__c g : goals) {
             if (g.Target_Renewal_Rate__c != null && g.Target_Renewal_Rate__c > 0) {
+                result.hasGoal = true;
                 result.targetRenewalRate = g.Target_Renewal_Rate__c;
                 break;
             }

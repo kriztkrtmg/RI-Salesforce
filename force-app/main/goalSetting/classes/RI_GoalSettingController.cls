@@ -19,26 +19,46 @@ public without sharing class RI_GoalSettingController {
      *              Falls back to role-only check if the linked employee record is missing/inactive.
      */
     private static List<Id> getManagerAgencyIds(Id userId) {
+        // Use the employee account Branch to pick the primary agency.
+        // The employee account Branch__c value matches the Agency__c record Name,
+        // so we filter down to the single agency that corresponds to the user's branch.
+        List<Agency_Member__c> activeMembers = [
+            SELECT Agency__c, Employee_Record_Account__r.Branch__c
+            FROM Agency_Member__c
+            WHERE User__c = :userId
+                AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
+                AND Employee_Record_Account__c != NULL
+                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
+        ];
+        if (!activeMembers.isEmpty()) {
+            String userBranch = activeMembers[0].Employee_Record_Account__r.Branch__c;
+            if (String.isNotBlank(userBranch)) {
+                // Collect all agency IDs from the manager's memberships
+                Set<Id> candidateAgencyIds = new Set<Id>();
+                for (Agency_Member__c am : activeMembers) {
+                    candidateAgencyIds.add(am.Agency__c);
+                }
+                // Find the agency whose Name matches the employee account branch
+                for (Agency__c agency : [
+                    SELECT Id, Name FROM Agency__c WHERE Id IN :candidateAgencyIds
+                ]) {
+                    if (agency.Name == userBranch) {
+                        return new List<Id>{ agency.Id };
+                    }
+                }
+            }
+            // If no branch match found, fall back to first active agency
+            return new List<Id>{ activeMembers[0].Agency__c };
+        }
+        // Fallback: role-only check if no active employee record found
         List<Id> agencyIds = new List<Id>();
         for (Agency_Member__c am : [
             SELECT Agency__c
             FROM Agency_Member__c
             WHERE User__c = :userId
                 AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
-                AND Employee_Record_Account__c != NULL
-                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
         ]) {
             agencyIds.add(am.Agency__c);
-        }
-        if (agencyIds.isEmpty()) {
-            for (Agency_Member__c am : [
-                SELECT Agency__c
-                FROM Agency_Member__c
-                WHERE User__c = :userId
-                    AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
-            ]) {
-                agencyIds.add(am.Agency__c);
-            }
         }
         return agencyIds;
     }
@@ -605,13 +625,16 @@ public without sharing class RI_GoalSettingController {
             FROM VRNA__Policy__c
             WHERE VRNA__Primary_Producer__c IN :agencyUserIds
               AND VRNA__Branch__c IN :agencyNames
+              AND VRNA__Expiration_Date__c >= LAST_N_DAYS:60
+              AND VRNA__Expiration_Date__c <= NEXT_N_DAYS:90
               AND RecordType.Name IN :RI_GoalSettingDTO.RENEWAL_RECORD_TYPE_NAMES
               AND VRNA__Status__c IN :RI_GoalSettingDTO.RENEWAL_BASE_STATUSES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
-              AND VRNA__House__c = false
-              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
-              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
+              AND CreatedBy.Is_Test_User__c = false
+              AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND Customer_Service_Representative__r.Is_Test_User__c = false
             GROUP BY VRNA__Branch__c
         ]) {
             expiringByBranch.put((String) ar.get('branch'), (Integer) ar.get('cnt'));
@@ -623,15 +646,22 @@ public without sharing class RI_GoalSettingController {
             FROM VRNA__Policy__c
             WHERE VRNA__Primary_Producer__c IN :agencyUserIds
               AND VRNA__Branch__c IN :agencyNames
+              AND VRNA__Expiration_Date__c >= LAST_N_DAYS:60
+              AND VRNA__Expiration_Date__c <= NEXT_N_DAYS:90
               AND RecordType.Name IN :RI_GoalSettingDTO.RENEWAL_RECORD_TYPE_NAMES
               AND VRNA__Status__c IN :RI_GoalSettingDTO.RENEWAL_BASE_STATUSES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
-              AND VRNA__House__c = false
-              AND CALENDAR_YEAR(VRNA__Expiration_Date__c) = :year
-              AND CALENDAR_MONTH(VRNA__Expiration_Date__c) = :month
-              AND VRNA__Superseded_By__c != null
+              AND CreatedBy.Is_Test_User__c = false
+              AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND Customer_Service_Representative__r.Is_Test_User__c = false
               AND VRNA__Superseded_By__r.VRNA__Status__c IN :RI_GoalSettingDTO.RENEWED_SUPERSEDING_STATUSES
+              AND VRNA__Superseded_By__r.CCV_Policy__c = false
+              AND VRNA__Superseded_By__r.CreatedBy.Is_Test_User__c = false
+              AND VRNA__Superseded_By__r.VRNA__Primary_Producer__r.Is_Test_User__c = false
+              AND VRNA__Superseded_By__r.VRNA__Account_Manager__r.Is_Test_User__c = false
+              AND VRNA__Superseded_By__r.Customer_Service_Representative__r.Is_Test_User__c = false
             GROUP BY VRNA__Branch__c
         ]) {
             renewedByBranch.put((String) ar.get('branch'), (Integer) ar.get('cnt'));
@@ -687,7 +717,7 @@ public without sharing class RI_GoalSettingController {
             FROM VRNA__Policy__c
             WHERE VRNA__Primary_Producer__c IN :agencyUserIds
               AND VRNA__Branch__c IN :agencyNames
-              AND RecordType.DeveloperName IN :RI_GoalSettingDTO.ALL_OPPORTUNITY_RECORD_TYPES
+              AND RecordType.DeveloperName IN :RI_GoalSettingDTO.PROSPECTIVE_RECORD_TYPES
               AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
               AND CCV_Policy__c = false
               AND VRNA__House__c = false
@@ -701,18 +731,20 @@ public without sharing class RI_GoalSettingController {
         }
 
         Integer totalWritten = 0;
-        Integer totalOpps = 0;
+        Integer totalProspective = 0;
         for (String agName : agencyNames) {
             if (writtenByBranch.containsKey(agName)) {
                 totalWritten += writtenByBranch.get(agName);
             }
             if (totalOppsByBranch.containsKey(agName)) {
-                totalOpps += totalOppsByBranch.get(agName);
+                totalProspective += totalOppsByBranch.get(agName);
             }
         }
 
-        if (totalOpps > 0) {
-            dash.overallCloseRate = (Decimal.valueOf(totalWritten) / Decimal.valueOf(totalOpps) * 100).setScale(
+        // Denominator = written this month + prospective all time
+        Integer totalDenominator = totalWritten + totalProspective;
+        if (totalDenominator > 0) {
+            dash.overallCloseRate = (Decimal.valueOf(totalWritten) / Decimal.valueOf(totalDenominator) * 100).setScale(
                 0, RoundingMode.FLOOR
             );
         }
