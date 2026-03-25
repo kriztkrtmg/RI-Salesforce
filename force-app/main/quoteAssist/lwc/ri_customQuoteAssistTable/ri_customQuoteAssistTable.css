@@ -1,0 +1,934 @@
+/* Custom Table Container */
+.custom-table-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Loading Container */
+.loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+    padding: 2rem;
+}
+
+/* Table Wrapper */
+.table-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e6e9f0;
+    border-radius: 8px;
+    box-sizing: border-box;
+    flex: 1;
+    min-height: 250px;
+    overflow: hidden;
+}
+
+/* Scroll container for both header and body */
+.table-scroll-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.table-content {
+    min-width: 100%;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+/* Scrollable Table Body Container */
+.table-body-container {
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
+    max-height: 550px;
+}
+
+/* Table Header Row */
+.table-header-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    width: 100%;
+    height: 40px;
+    flex: none;
+    order: 0;
+    margin: 0;
+    background: #f5f7fc;
+    border-bottom: 1px solid #e6e9f0;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    z-index: 10;
+}
+
+/* Header Cells */
+.header-cell {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 10px;
+    gap: 10px;
+    height: 40px;
+    background: #f5f7fc;
+    border: 1px solid #e6e9f0;
+    margin: 0px -1px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.header-cell.checkbox-cell {
+    order: 0;
+    justify-content: center;
+}
+
+.header-cell.policy-account-cell {
+    order: 1;
+}
+
+.header-cell.department-cell {
+    order: 2;
+}
+
+.header-cell.risk-state-cell {
+    order: 3;
+}
+
+.header-cell.status-cell {
+    order: 4;
+}
+
+.header-cell.premium-cell {
+    order: 5;
+}
+
+.header-cell.support-type-cell {
+    order: 6;
+}
+
+.header-cell.needed-by-cell {
+    order: 7;
+}
+
+.header-cell.carriers-cell {
+    order: 8;
+}
+
+.header-cell.requestor-assignee-cell {
+    order: 9;
+}
+
+.header-cell.actions-cell {
+    order: 10;
+}
+
+/* Resize Handle */
+.resize-handle {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 20;
+    background: transparent;
+    transition: background-color 0.15s ease;
+}
+
+.resize-handle:hover {
+    background-color: rgba(2, 42, 192, 0.3);
+}
+
+.resize-handle:active {
+    background-color: rgba(2, 42, 192, 0.5);
+}
+
+/* Resizing state */
+.custom-table-container.resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.custom-table-container.resizing * {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.header-label {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    white-space: nowrap;
+}
+
+/* Sortable Header Styles */
+.header-cell.sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s ease;
+}
+
+.header-cell.sortable:hover {
+    background-color: #e6e9f0;
+}
+
+.header-cell.sortable:active {
+    background-color: #d9dce6;
+}
+
+/* Sort Icon Container */
+.sort-icon-container {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+    gap: 1px;
+    flex-shrink: 0;
+}
+
+/* Sort Arrows */
+.sort-arrow {
+    width: 8px;
+    height: 5px;
+    color: #a0a4b0;
+    transition: color 0.2s ease;
+}
+
+/* Inactive state - both arrows gray */
+.sort-icon-container[data-direction="NONE"] .sort-arrow {
+    color: #a0a4b0;
+}
+
+/* ASC - up arrow active (dark), down arrow inactive (gray) */
+.sort-icon-container[data-direction="ASC"] .sort-arrow-up {
+    color: #191919;
+}
+
+.sort-icon-container[data-direction="ASC"] .sort-arrow-down {
+    color: #d0d3db;
+}
+
+/* DESC - down arrow active (dark), up arrow inactive (gray) */
+.sort-icon-container[data-direction="DESC"] .sort-arrow-down {
+    color: #191919;
+}
+
+.sort-icon-container[data-direction="DESC"] .sort-arrow-up {
+    color: #d0d3db;
+}
+
+/* Hover state for sortable headers */
+.header-cell.sortable:hover .sort-arrow {
+    color: #5a5f70;
+}
+
+.header-cell.sortable:hover
+    .sort-icon-container[data-direction="ASC"]
+    .sort-arrow-up,
+.header-cell.sortable:hover
+    .sort-icon-container[data-direction="DESC"]
+    .sort-arrow-down {
+    color: #191919;
+}
+
+/* Custom Checkbox */
+.custom-checkbox {
+    width: 16px;
+    height: 16px;
+    background: #232a40;
+    border-radius: 3.2px;
+    cursor: pointer;
+    flex: none;
+    order: 0;
+}
+
+/* Table Data Row */
+.table-data-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    width: 100%;
+    min-height: 67px;
+    flex: none;
+    align-self: stretch;
+    margin: -1px 0px;
+}
+
+/* Data Cells */
+.data-cell {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding: 5px 10px;
+    gap: 10px;
+    min-height: 67px;
+    background: #ffffff;
+    border: 1px solid #e6e9f0;
+    margin: 0px -1px;
+    flex-shrink: 0;
+}
+
+.data-cell.checkbox-cell {
+    flex-direction: row;
+    justify-content: center;
+    order: 0;
+    align-self: stretch;
+}
+
+.data-cell.policy-account-cell {
+    flex-direction: row;
+    order: 1;
+    align-self: stretch;
+}
+
+.data-cell.department-cell {
+    flex-direction: row;
+    order: 2;
+    align-self: stretch;
+}
+
+.data-cell.risk-state-cell {
+    flex-direction: row;
+    order: 3;
+    align-self: stretch;
+}
+
+.data-cell.status-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 4;
+}
+
+.data-cell.premium-cell {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 12px;
+    gap: 6px;
+    order: 5;
+    align-self: stretch;
+}
+
+.data-cell.support-type-cell {
+    flex-direction: row;
+    order: 6;
+    align-self: stretch;
+}
+
+.data-cell.needed-by-cell {
+    flex-direction: row;
+    order: 7;
+    align-self: stretch;
+}
+
+.data-cell.carriers-cell {
+    flex-direction: row;
+    order: 8;
+    align-self: stretch;
+    overflow: visible;
+}
+
+.data-cell.requestor-assignee-cell {
+    flex-direction: row;
+    order: 9;
+    align-self: stretch;
+}
+
+.data-cell.actions-cell {
+    flex-direction: row;
+    justify-content: center;
+    padding: 5px 10px;
+    gap: 10px;
+    order: 10;
+    align-self: stretch;
+}
+
+/* Account Info */
+.account-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.account-name {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-name .policy-link {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    text-decoration: none;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-name .policy-link:hover {
+    text-decoration: underline;
+}
+
+.account-company {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5a5f70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-company .account-link {
+    text-decoration: none;
+}
+
+.account-company .account-link:hover {
+    text-decoration: underline;
+}
+
+/* Generic Cell Text */
+.cell-text {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Support Type Link (admin only) */
+.support-type-link {
+    color: #022ac0;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.support-type-link:hover {
+    text-decoration: underline;
+}
+
+.unassigned-text {
+    color: #939393;
+    font-style: italic;
+}
+
+/* Requestor / Assignee Combined Cell */
+.requestor-assignee-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.cell-text-bold {
+    font-family:
+        "Archivo",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cell-text-secondary {
+    font-family:
+        "Archivo",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Status Badge */
+.status-wrapper {
+    display: flex;
+    flex-direction: column;
+    padding: 0px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.status-badge {
+    display: inline-flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 16px;
+    gap: 10px;
+    max-width: 100%;
+    width: auto;
+    height: 20px;
+    border-radius: 38px;
+    flex: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    position: relative;
+}
+
+.status-label {
+    font-family: "Instrument Sans", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* Status Badge Styles using data attributes */
+
+/* Pre-Qualification */
+.status-badge[data-status="Pre-Qualification"] {
+    background: #f9e4d2 !important;
+}
+.status-label[data-status="Pre-Qualification"] {
+    color: #d1412a !important;
+}
+
+/* Quoting */
+.status-badge[data-status="Quoting"] {
+    background: #fcf2cf !important;
+}
+.status-label[data-status="Quoting"] {
+    color: #914123 !important;
+}
+
+/* Submission to Carrier(s) */
+.status-badge[data-status="Submission to Carrier(s)"] {
+    background: #eaf5fe !important;
+}
+.status-label[data-status="Submission to Carrier(s)"] {
+    color: #107cad !important;
+}
+
+/* Proposal */
+.status-badge[data-status="Proposal"] {
+    background: #f6f2fb !important;
+}
+.status-label[data-status="Proposal"] {
+    color: #7526e3 !important;
+}
+
+/* Pending */
+.status-badge[data-status="Pending"] {
+    background: #fef1ed !important;
+}
+.status-label[data-status="Pending"] {
+    color: #d83a00 !important;
+}
+
+/* New */
+.status-badge[data-status="New"] {
+    background: #d4fad4 !important;
+}
+.status-label[data-status="New"] {
+    color: #0a5e0e !important;
+}
+
+/* Not Written (Not Sold) */
+.status-badge[data-status="Not Written (Not Sold)"] {
+    background: #ffe5e5 !important;
+}
+.status-label[data-status="Not Written (Not Sold)"] {
+    color: #b91c1c !important;
+}
+
+/* Default Status */
+.status-badge[data-status="status-default"] {
+    background: #e6e9f0 !important;
+}
+.status-label[data-status="status-default"] {
+    color: #191919 !important;
+}
+
+/* Premium */
+.premium-amount {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+}
+
+/* Carriers Info */
+.carriers-info {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    width: 100%;
+}
+
+.carriers-info > .cell-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.carriers-overflow-badge {
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #022ac0;
+    white-space: nowrap;
+    cursor: default;
+}
+
+/* Fixed-position carriers tooltip (rendered outside overflow containers) */
+.carriers-tooltip-fixed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    filter: drop-shadow(0 0 4.4px rgba(0, 0, 0, 0.08))
+        drop-shadow(0 4.3px 4.4px rgba(0, 0, 0, 0.09))
+        drop-shadow(0 -1px 1.44px rgba(0, 0, 0, 0.03));
+}
+
+.carriers-tooltip-nubbin {
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 6px solid #232a40;
+    flex-shrink: 0;
+}
+
+.carriers-tooltip-body {
+    background: #232a40;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 140px;
+    max-width: 420px;
+    width: max-content;
+}
+
+.carriers-tooltip-item {
+    font-family: "SF Pro", Arial, sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 19px;
+    color: #ffffff;
+}
+
+/* Actions Button (neutral outline — for claimed rows) */
+.actions-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 12px;
+    gap: 8px;
+    width: 107px;
+    height: 32px;
+    background: #ffffff;
+    border: 1px solid #232a40;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    color: #232a40;
+    transition: background-color 0.2s ease;
+}
+
+.actions-button:hover {
+    background: #f5f7fc;
+}
+
+.action-icon {
+    width: 12px;
+    height: 10px;
+    flex-shrink: 0;
+}
+
+/* Claim Button (brand/dark — for unclaimed rows) */
+.claim-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    gap: 8px;
+    flex: 1;
+    height: 32px;
+    background: #232a40;
+    border: none;
+    border-radius: 9999px;
+    cursor: pointer;
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.claim-button:hover {
+    background: #191919;
+}
+
+.claim-button:active {
+    background: #0d0d0d;
+}
+
+/* Pagination */
+.pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-top: 1px solid #e6e9f0;
+    background: #ffffff;
+    flex-shrink: 0;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.pagination-left {
+    flex: 1;
+}
+
+/* Page Size Split Button */
+.page-size-split-button {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 32px;
+}
+
+.page-size-main-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 0px 16px;
+    gap: 8px;
+    height: 32px;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px 0px 0px 9999px;
+    cursor: default;
+    margin-right: -1px;
+}
+
+.page-size-dropdown-button {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 0px 9999px 9999px 0px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.page-size-dropdown-button:hover {
+    background: #f5f5f5;
+}
+
+.showing-text {
+    font-family: "Archivo", Arial, sans-serif;
+    font-size: 12px;
+    color: #5a5f70;
+}
+
+.pagination-right {
+    /* Auto layout */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    width: 261px;
+    height: 32px;
+    flex: none;
+    order: 1;
+    flex-grow: 0;
+}
+
+.pagination-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 0px 16px;
+    gap: 8px;
+    height: 32px;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    cursor: pointer;
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    transition: all 0.2s ease;
+}
+
+.pagination-button-previous {
+    width: 92px;
+    border-radius: 9999px 0px 0px 9999px;
+    margin: 0px -1px;
+    flex: none;
+    order: 0;
+    flex-grow: 0;
+}
+
+.pagination-button-info {
+    width: 79px;
+    border-radius: 0px;
+    margin: 0px -1px;
+    flex: none;
+    order: 1;
+    flex-grow: 0;
+    cursor: default;
+}
+
+.pagination-button-next {
+    width: 92px;
+    border-radius: 0px 9999px 9999px 0px;
+    flex: none;
+    order: 2;
+    flex-grow: 0;
+}
+
+.pagination-label {
+    width: auto;
+    height: 19px;
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 12px;
+    line-height: 19px;
+    text-align: center;
+    color: #232a40;
+    flex: none;
+    order: 1;
+    flex-grow: 0;
+    white-space: nowrap;
+}
+
+.pagination-button:hover:not(:disabled) {
+    background: #f5f5f5;
+}
+
+.pagination-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* No Data Message */
+.no-data-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: #5a5f70;
+    font-family: "Archivo", Arial, sans-serif;
+    font-size: 12px;
+}

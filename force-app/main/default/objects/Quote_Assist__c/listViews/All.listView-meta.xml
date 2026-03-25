@@ -3,12 +3,10 @@
     <fullName>All</fullName>
     <columns>NAME</columns>
     <columns>Policy__c</columns>
-    <columns>Status__c</columns>
-    <columns>Priority__c</columns>
     <columns>Quote_Assist_Type__c</columns>
+    <columns>Turnaround_Date__c</columns>
     <columns>Quote_Assist_Requested_By__c</columns>
     <columns>CREATED_DATE</columns>
-    <columns>Complete_Quote_By__c</columns>
     <columns>OWNER.ALIAS</columns>
     <filterScope>Everything</filterScope>
     <label>All</label>

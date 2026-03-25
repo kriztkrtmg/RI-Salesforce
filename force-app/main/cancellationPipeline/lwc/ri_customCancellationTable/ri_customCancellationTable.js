@@ -147,9 +147,9 @@ export default class Ri_customCancellationTable extends LightningElement {
         'Written (Sold)': { color: '#0A5E0E' },
         'Not Written (Not Sold)': { color: '#B91C1C' },
         'Flat Cancelled': { color: '#923c0a' },
-        'New': { color: '#218C5A' },
+        'New': { color: '#0A5E0E' },
         'Expired': { color: '#991B1B' },
-        'Pre-Qualification': { color: '#0B827C' }
+        'Pre-Qualification': { color: '#D1412A' }
     };
 
     // ==========================================

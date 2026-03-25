@@ -2,7 +2,7 @@
   @description       : 
   @author            : Ranjan Koirala
   @group             : 
-  @last modified on  : 03-03-2026
+  @last modified on  : 03-23-2026
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -194,7 +194,7 @@
                                                             </template>
                                                             <template if:true={activity.isNote}>
                                                                 <span class="activity-status">
-                                                                    Priority: {activity.priority}
+                                                                    Status: Noted
                                                                 </span>
                                                             </template>
                                                             <template if:true={activity.isQuote}>
@@ -343,12 +343,8 @@
                                                             </div>
                                                         </template>
                                                         <template if:true={activity.isNote}>
-                                                            <!-- <div>
-                                                                <b>Priority:</b>
-                                                                &nbsp;{activity.priority}
-                                                            </div> -->
                                                             <div>
-                                                                <b>Assigned To:</b>
+                                                                <b>Created By:</b>
                                                                 <a
                                                                     href={activity.assignedToLink}
                                                                     target="_blank"

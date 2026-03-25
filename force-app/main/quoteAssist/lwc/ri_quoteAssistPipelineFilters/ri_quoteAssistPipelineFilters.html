@@ -1,0 +1,312 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 03-24-2026
+  @last modified by  : Ranjan Koirala
+-->
+<template>
+    <div class="filters-container">
+        <!-- Quick Filters Section -->
+        <div class="filter-section">
+            <!-- Heading -->
+            <div class="section-heading">
+                <div class="heading-icon">
+                    <svg
+                        width="18"
+                        height="28"
+                        viewBox="0 0 18 28"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            d="M7.9125 18.65L11.7938 14H8.79375L9.3375 9.74375L5.86875 14.75H8.475L7.9125 18.65ZM6 21.5L6.75 16.25H3L9.75 6.5H11.25L10.5 12.5H15L7.5 21.5H6Z"
+                            fill="#5A5F70"
+                        />
+                    </svg>
+                </div>
+                <span class="heading-text">QUICK FILTERS</span>
+                <!-- Action Buttons -->
+                <div class="filter-actions">
+                    <button class="filter-action-button reset-button" onclick={handleResetFilters}>
+                        Reset
+                    </button>
+                    <button
+                        class="filter-action-button apply-button"
+                        onclick={handleApplyFilters}
+                        disabled={isApplyButtonDisabled}
+                    >
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters Content -->
+            <div class="filters-content">
+                <!-- Support Types Filter (Checkboxes) -->
+                <div class="filter-group">
+                    <label class="filter-label">Support Type</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input
+                                type="checkbox"
+                                class="checkbox-input"
+                                checked={isSupportTypeQuoteAssistChecked}
+                                data-supporttype="Quote Assist"
+                                onchange={handleSupportTypeChange}
+                            />
+                            <span class="checkbox-text">Quote Assist</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input
+                                type="checkbox"
+                                class="checkbox-input"
+                                checked={isSupportTypeReferralHandoffChecked}
+                                data-supporttype="Referral Handoff"
+                                onchange={handleSupportTypeChange}
+                            />
+                            <span class="checkbox-text">Referral Handoff</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Department Filter (Checkboxes) -->
+                <div class="filter-group">
+                    <label class="filter-label">Department</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input
+                                type="checkbox"
+                                class="checkbox-input"
+                                checked={isDepartmentPersonalChecked}
+                                data-department="Personal"
+                                onchange={handleDepartmentChange}
+                            />
+                            <span class="checkbox-text">Personal</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input
+                                type="checkbox"
+                                class="checkbox-input"
+                                checked={isDepartmentCommercialChecked}
+                                data-department="Commercial"
+                                onchange={handleDepartmentChange}
+                            />
+                            <span class="checkbox-text">Commercial</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input
+                                type="checkbox"
+                                class="checkbox-input"
+                                checked={isDepartmentTruckingChecked}
+                                data-department="Trucking"
+                                onchange={handleDepartmentChange}
+                            />
+                            <span class="checkbox-text">Trucking</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Risk State Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Risk State</label>
+                    <c-ri_filter-search-select
+                        placeholder="Select Risk State"
+                        options={availableRiskStateOptions}
+                        onselectoption={handleRiskStateAutoCompleteSelect}
+                    ></c-ri_filter-search-select>
+                    <template lwc:if={selectedRiskStatePills.length}>
+                        <lightning-pill-container
+                            items={selectedRiskStatePills}
+                            onitemremove={handleRemoveRiskState}
+                            class="slds-m-top_x-small"
+                        ></lightning-pill-container>
+                    </template>
+                </div>
+
+                <!-- Policy Status Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Policy Status</label>
+                    <div class="dropdown-container">
+                        <select
+                            name="policyStatusFilter"
+                            onchange={handlePolicyStatusChange}
+                            value=""
+                            class="custom-select"
+                        >
+                            <option value="">Select Policy Status</option>
+                            <template for:each={availablePolicyStatusOptions} for:item="option">
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            </template>
+                        </select>
+                    </div>
+                    <template lwc:if={selectedPolicyStatusPills.length}>
+                        <lightning-pill-container
+                            items={selectedPolicyStatusPills}
+                            onitemremove={handleRemovePolicyStatus}
+                            class="slds-m-top_x-small"
+                        ></lightning-pill-container>
+                    </template>
+                </div>
+
+                <!-- Claim Status Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Claim Status</label>
+                    <div class="dropdown-container">
+                        <select
+                            name="claimStatusFilter"
+                            onchange={handleClaimStatusChange}
+                            value=""
+                            class="custom-select"
+                        >
+                            <option value="">Select Claim Status</option>
+                            <template for:each={availableClaimStatusOptions} for:item="option">
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            </template>
+                        </select>
+                    </div>
+                    <template lwc:if={selectedClaimStatusPills.length}>
+                        <lightning-pill-container
+                            items={selectedClaimStatusPills}
+                            onitemremove={handleRemoveClaimStatus}
+                            class="slds-m-top_x-small"
+                        ></lightning-pill-container>
+                    </template>
+                </div>
+            </div>
+
+            <!-- More Filters Section -->
+            <div class="more-filters-section">
+                <!-- Horizontal Divider -->
+                <div class="horizontal-divider"></div>
+
+                <div
+                    class="more-filters-header"
+                    role="button"
+                    tabindex="0"
+                    aria-expanded={moreFiltersExpanded}
+                    onclick={handleMoreFiltersToggle}
+                    onkeydown={handleMoreFiltersKeydown}
+                >
+                    <div class="heading-left">
+                        <div class="heading-icon">
+                            <svg
+                                width="18"
+                                height="22"
+                                viewBox="0 0 18 22"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M8.25 17.75V13.25H9.75V14.75H15.75V16.25H9.75V17.75H8.25ZM2.25 16.25V14.75H6.75V16.25H2.25ZM5.25 13.25V11.75H2.25V10.25H5.25V8.75H6.75V13.25H5.25ZM8.25 11.75V10.25H15.75V11.75H8.25ZM11.25 8.75V4.25H12.75V5.75H15.75V7.25H12.75V8.75H11.25ZM2.25 7.25V5.75H9.75V7.25H2.25Z"
+                                    fill="#5A5F70"
+                                />
+                            </svg>
+                        </div>
+                        <span class="heading-text">MORE FILTERS</span>
+                    </div>
+                    <lightning-icon
+                        icon-name={moreFiltersToggleIcon}
+                        size="x-small"
+                        class="toggle-icon"
+                    ></lightning-icon>
+                </div>
+
+                <template lwc:if={moreFiltersExpanded}>
+                    <div class="more-filters-content">
+                        <!-- Requestor -->
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="requestorPicker"
+                                name="requestorFilter"
+                                label="Requestor"
+                                placeholder="Search Requestors..."
+                                object-api-name="User"
+                                onchange={handleRequestorChange}
+                                multiple
+                            ></lightning-record-picker>
+                            <template lwc:if={selectedRequestors.length}>
+                                <lightning-pill-container
+                                    items={selectedRequestors}
+                                    onitemremove={handleRemoveRequestor}
+                                    class="slds-m-top_x-small"
+                                ></lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Assignee -->
+                        <div class="filter-group">
+                            <lightning-record-picker
+                                data-id="assigneePicker"
+                                name="assigneeFilter"
+                                label="Assignee"
+                                placeholder="Search Assignees..."
+                                object-api-name="User"
+                                onchange={handleAssigneeChange}
+                                multiple
+                            ></lightning-record-picker>
+                            <template lwc:if={selectedAssignees.length}>
+                                <lightning-pill-container
+                                    items={selectedAssignees}
+                                    onitemremove={handleRemoveAssignee}
+                                    class="slds-m-top_x-small"
+                                ></lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Needed By Date Range -->
+                        <div class="filter-group">
+                            <label class="filter-label">Needed by</label>
+                            <div class="date-range-group">
+                                <div class="date-inputs-row">
+                                    <div class="date-input-wrapper">
+                                        <label class="date-input-label">From</label>
+                                        <input
+                                            type="date"
+                                            name="neededByFromFilter"
+                                            data-id="neededByFromFilter"
+                                            value={localFilters.neededByFromFilter}
+                                            onchange={handleNeededByFromChange}
+                                            class="date-input"
+                                        />
+                                    </div>
+                                    <div class="date-input-wrapper">
+                                        <label class="date-input-label">To</label>
+                                        <input
+                                            type="date"
+                                            name="neededByToFilter"
+                                            data-id="neededByToFilter"
+                                            value={localFilters.neededByToFilter}
+                                            onchange={handleNeededByToChange}
+                                            class="date-input"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="filter-actions">
+                            <button
+                                class="filter-action-button reset-button"
+                                onclick={handleResetFilters}
+                            >
+                                Reset
+                            </button>
+                            <button
+                                class="filter-action-button apply-button"
+                                onclick={handleApplyFilters}
+                                disabled={isApplyButtonDisabled}
+                            >
+                                Apply Filters
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+</template>

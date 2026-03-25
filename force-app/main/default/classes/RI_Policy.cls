@@ -218,6 +218,9 @@ public with sharing class RI_Policy {
                 RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(ownerUpdatedPolicies);
             }
 
+            // Create Quote Assist trail notes when policy stage changes
+            RI_QuoteAssistStageChangeHelper.createStageChangeNotes(current, historyMap);
+
             // Evaluate and flag payment-related risks if initial premium changes
             // List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
             // for (VRNA__Policy__c policy : current) {
