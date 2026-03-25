@@ -1,9 +1,8 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <decisions>
-        <description
-		>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
+        <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
         <name>Did_We_Find_Compliance_Team_Queue</name>
         <label>Did We Find Compliance Team Queue?</label>
         <locationX>380</locationX>
@@ -63,8 +62,7 @@
     <formulas>
         <name>Task_Subject_Default</name>
         <dataType>String</dataType>
-        <expression
-		>&apos;Compliance Audit Task - &apos; &amp; TEXT({!PolicyRecord.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!PolicyRecord.VRNA__First_Named_Insured__c}</expression>
+        <expression>&apos;Compliance Audit Task - &apos; &amp; TEXT({!PolicyRecord.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!PolicyRecord.VRNA__First_Named_Insured__c}</expression>
     </formulas>
     <formulas>
         <name>todayplus15</name>
@@ -104,8 +102,7 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <description
-		>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
+        <description>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
         <name>Find_Compliance_Team_Queue</name>
         <label>Find Compliance Team Queue</label>
         <locationX>380</locationX>
