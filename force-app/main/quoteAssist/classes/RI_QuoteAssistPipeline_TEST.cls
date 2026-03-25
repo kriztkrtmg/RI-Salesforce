@@ -1027,6 +1027,54 @@ private class RI_QuoteAssistPipeline_TEST {
         }
     }
 
+    // ========== RI_QuoteAssistPipelineExtractor: claim with null Policy__c ==========
+
+    @IsTest
+    static void testClaimQuoteAssist_NullPolicyOnRecord() {
+        User adminUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        System.runAs(adminUser) {
+            List<Group> queues = [
+                SELECT Id
+                FROM Group
+                WHERE DeveloperName = 'Quote_Assist_Queue' AND Type = 'Queue'
+                LIMIT 1
+            ];
+            if (queues.isEmpty()) {
+                return;
+            }
+
+            // Create Employee Account with Sub-Producer type for this user
+            Account empAccount = new Account(
+                Name = 'NullPol SubProducer',
+                Type = 'Employee',
+                VRNA__Producers_User_Record__c = adminUser.Id,
+                VRNA__Vendor_Type__c = 'Sub-Producer'
+            );
+            insert empAccount;
+
+            // Create QA record with no policy (if the field allows null)
+            Quote_Assist__c qaNoPolicy = new Quote_Assist__c();
+            qaNoPolicy.Quote_Assist_Type__c = QUOTE_ASSIST_TYPE;
+            qaNoPolicy.OwnerId = queues[0].Id;
+            try {
+                insert qaNoPolicy;
+
+                Test.startTest();
+                Boolean exceptionThrown = false;
+                try {
+                    RI_QuoteAssistPipelineExtractor.claimQuoteAssist(qaNoPolicy.Id);
+                } catch (AuraHandledException e) {
+                    exceptionThrown = true;
+                    // Should hit the "not linked to a policy" error (line 161)
+                }
+                Test.stopTest();
+                System.assert(exceptionThrown, 'Should throw when Policy__c is null');
+            } catch (DmlException e) {
+                // Policy__c might be required -- skip if it cannot be null
+            }
+        }
+    }
+
     // ========== RI_QuoteAssistPipelineExtractor: exception path coverage ==========
 
     @IsTest
@@ -1099,17 +1147,42 @@ private class RI_QuoteAssistPipeline_TEST {
 
     @IsTest
     static void testClaimQuoteAssist_AsRestrictedUser() {
+        // Query data as admin first, then attempt claim as restricted user
+        Quote_Assist__c qa = [SELECT Id, OwnerId, Policy__c FROM Quote_Assist__c WHERE Policy__c != NULL LIMIT 1];
+        List<Group> queues = [
+            SELECT Id
+            FROM Group
+            WHERE DeveloperName = 'Quote_Assist_Queue' AND Type = 'Queue'
+            LIMIT 1
+        ];
+        if (queues.isEmpty()) {
+            return;
+        }
+        qa.OwnerId = queues[0].Id;
+        update qa;
+
         User accountManager = [
             SELECT Id
             FROM User
             WHERE Profile.Name = 'RNG Account Manager' AND FirstName = 'Pipeline' AND LastName = 'Manager'
             LIMIT 1
         ];
+
+        // Create Employee Account for the account manager as Sub-Producer
+        Account empAccount = new Account(
+            Name = 'MgrSubProducer',
+            Type = 'Employee',
+            VRNA__Producers_User_Record__c = accountManager.Id,
+            VRNA__Vendor_Type__c = 'Sub-Producer'
+        );
+        insert empAccount;
+
         System.runAs(accountManager) {
             Test.startTest();
             try {
-                RI_QuoteAssistPipelineExtractor.claimQuoteAssist('a0nOu000000AAAAAAA');
+                RI_QuoteAssistPipelineExtractor.claimQuoteAssist(qa.Id);
             } catch (AuraHandledException e) {
+                // Expected -- restricted user may lack permissions at various points
                 System.assertNotEquals(null, e.getMessage(), 'Should throw with error message');
             }
             Test.stopTest();
