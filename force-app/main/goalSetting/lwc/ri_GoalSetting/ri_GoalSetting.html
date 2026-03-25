@@ -336,6 +336,7 @@
                                 name="targetBoundPremium"
                                 placeholder="Enter target bound premium"
                                 value={goalForm.targetBoundPremium}
+                                oninput={handleNumericInput}
                                 onchange={handleFormChange} />
                         </div>
 
@@ -349,6 +350,7 @@
                                 name="targetCloseRate"
                                 placeholder="Enter target close rate (0-100)"
                                 value={goalForm.targetCloseRate}
+                                oninput={handleNumericInput}
                                 onchange={handleFormChange} />
                         </div>
 
@@ -421,6 +423,7 @@
                                 name="targetRenewalRate"
                                 placeholder="Enter target renewal rate (0-100)"
                                 value={renewalRateValue}
+                                oninput={handleNumericInput}
                                 onchange={handleRenewalRateChange} />
                         </div>
 

@@ -27,15 +27,6 @@ public without sharing class RI_GoalSettingDTO {
         'Prospective_Basic_Benefits'
     };
 
-    /** Pre-combined Written + Prospective list used in the close rate total opportunities query. */
-    public static final List<String> ALL_OPPORTUNITY_RECORD_TYPES = new List<String>{
-        'Written_PL',
-        'Written_P_and_C',
-        'Written_Benefits',
-        'Prospective_PL',
-        'Prospective_P_C',
-        'Prospective_Basic_Benefits'
-    };
 
     // ── Renewal rate constants ───────────────────────────────────────────────
     /** Written policy record type names used in renewal rate calculations. */
