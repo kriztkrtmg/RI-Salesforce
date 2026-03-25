@@ -211,7 +211,7 @@ private class RI_GoalSettingController_TEST {
         });
 
         Test.startTest();
-        RI_GoalSettingController.saveGoals(goalsJson);
+        RI_GoalSettingController.saveGoals(goalsJson, false);
         Test.stopTest();
 
         List<Goal__c> goals = [
@@ -244,7 +244,7 @@ private class RI_GoalSettingController_TEST {
         });
 
         Test.startTest();
-        RI_GoalSettingController.saveGoals(goalsJson);
+        RI_GoalSettingController.saveGoals(goalsJson, false);
         Test.stopTest();
 
         Goal__c updated = [
@@ -273,7 +273,7 @@ private class RI_GoalSettingController_TEST {
         Test.startTest();
         Boolean exceptionThrown = false;
         try {
-            RI_GoalSettingController.saveGoals(goalsJson);
+            RI_GoalSettingController.saveGoals(goalsJson, false);
         } catch (AuraHandledException e) {
             exceptionThrown = true;
         }
@@ -574,7 +574,7 @@ private class RI_GoalSettingController_TEST {
         Test.startTest();
         Boolean exceptionThrown = false;
         try {
-            RI_GoalSettingController.saveGoals(goalsJson);
+            RI_GoalSettingController.saveGoals(goalsJson, false);
         } catch (AuraHandledException e) {
             exceptionThrown = true;
         }
