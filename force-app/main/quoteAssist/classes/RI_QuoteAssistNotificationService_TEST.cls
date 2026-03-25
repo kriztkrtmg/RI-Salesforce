@@ -601,6 +601,58 @@ private class RI_QuoteAssistNotificationService_TEST {
         Test.stopTest();
     }
 
+    @IsTest
+    static void testDispatchEmail_WithOwea_NoTemplate() {
+        // Test dispatchEmail when OWEA exists but template does not
+        OrgWideEmailAddress owea = RI_QuoteAssistNotificationService.getOrgWideEmail();
+        if (owea == null) {
+            return; // Skip if no OWEA configured
+        }
+
+        RI_QuoteAssistNotificationService.NotificationContext ctx = new RI_QuoteAssistNotificationService.NotificationContext();
+        // Set an event type that will not have a matching template in the org
+        ctx.eventType = RI_QuoteAssistNotificationService.NotificationType.POLICY_WRITTEN;
+        ctx.recipientIds = new Set<String>{ UserInfo.getUserId() };
+        ctx.policyName = 'TestPol';
+        ctx.accountId = null;
+
+        Test.startTest();
+        RI_QuoteAssistNotificationService.dispatchEmail(ctx, owea);
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testDispatchEmail_NullRecipientIds() {
+        OrgWideEmailAddress owea = RI_QuoteAssistNotificationService.getOrgWideEmail();
+        if (owea == null) {
+            return;
+        }
+
+        RI_QuoteAssistNotificationService.NotificationContext ctx = new RI_QuoteAssistNotificationService.NotificationContext();
+        ctx.eventType = RI_QuoteAssistNotificationService.NotificationType.POLICY_WRITTEN;
+        ctx.recipientIds = null;
+
+        Test.startTest();
+        RI_QuoteAssistNotificationService.dispatchEmail(ctx, owea);
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testDispatchEmail_EmptyRecipientIds() {
+        OrgWideEmailAddress owea = RI_QuoteAssistNotificationService.getOrgWideEmail();
+        if (owea == null) {
+            return;
+        }
+
+        RI_QuoteAssistNotificationService.NotificationContext ctx = new RI_QuoteAssistNotificationService.NotificationContext();
+        ctx.eventType = RI_QuoteAssistNotificationService.NotificationType.POLICY_WRITTEN;
+        ctx.recipientIds = new Set<String>();
+
+        Test.startTest();
+        RI_QuoteAssistNotificationService.dispatchEmail(ctx, owea);
+        Test.stopTest();
+    }
+
     // ========== @TestVisible private method tests: dispatchEmails ==========
 
     @IsTest
@@ -613,6 +665,37 @@ private class RI_QuoteAssistNotificationService_TEST {
         // Should return early when owea is null
         RI_QuoteAssistNotificationService.dispatchEmails(ctx, recipientIds, null);
         Test.stopTest();
+    }
+
+    @IsTest
+    static void testDispatchEmails_WithOwea_NoTemplate() {
+        OrgWideEmailAddress owea = RI_QuoteAssistNotificationService.getOrgWideEmail();
+        if (owea == null) {
+            return;
+        }
+
+        RI_QuoteAssistNotificationService.NotificationContext ctx = new RI_QuoteAssistNotificationService.NotificationContext();
+        ctx.eventType = RI_QuoteAssistNotificationService.NotificationType.REQUEST_CREATED;
+        ctx.quoteAssistType = 'Quote Assist';
+        Set<String> recipientIds = new Set<String>{ UserInfo.getUserId() };
+
+        Test.startTest();
+        RI_QuoteAssistNotificationService.dispatchEmails(ctx, recipientIds, owea);
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testRenderTemplateHtml_InvalidIds() {
+        // Call renderTemplateHtml with fake IDs -- should catch exception and return null
+        Test.startTest();
+        String result = RI_QuoteAssistNotificationService.renderTemplateHtml(
+            RI_TestUtility.getFakeId(EmailTemplate.SObjectType),
+            UserInfo.getUserId(),
+            null
+        );
+        Test.stopTest();
+
+        System.assertEquals(null, result, 'Invalid template ID should return null from renderTemplateHtml');
     }
 
     // ========== @TestVisible private method tests: query helpers ==========

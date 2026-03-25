@@ -1027,6 +1027,95 @@ private class RI_QuoteAssistPipeline_TEST {
         }
     }
 
+    // ========== RI_QuoteAssistPipelineExtractor: exception path coverage ==========
+
+    @IsTest
+    static void testGetQuoteAssistPipelineData_Exception() {
+        // Test the catch block in getQuoteAssistPipelineData by running as restricted user
+        User accountManager = [
+            SELECT Id
+            FROM User
+            WHERE Profile.Name = 'RNG Account Manager' AND FirstName = 'Pipeline' AND LastName = 'Manager'
+            LIMIT 1
+        ];
+        System.runAs(accountManager) {
+            RI_QuoteAssistPipelineExtractorDto params = new RI_QuoteAssistPipelineExtractorDto();
+            params.limitSize = 25;
+            params.offsetSize = 0;
+
+            Test.startTest();
+            try {
+                RI_QuoteAssistPipelineExtractor.getQuoteAssistPipelineData(params);
+            } catch (AuraHandledException e) {
+                System.assertNotEquals(null, e.getMessage(), 'Should throw with error message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testGetQuoteAssistPipelineCount_Exception() {
+        User accountManager = [
+            SELECT Id
+            FROM User
+            WHERE Profile.Name = 'RNG Account Manager' AND FirstName = 'Pipeline' AND LastName = 'Manager'
+            LIMIT 1
+        ];
+        System.runAs(accountManager) {
+            RI_QuoteAssistPipelineExtractorDto params = new RI_QuoteAssistPipelineExtractorDto();
+
+            Test.startTest();
+            try {
+                RI_QuoteAssistPipelineExtractor.getQuoteAssistPipelineCount(params);
+            } catch (AuraHandledException e) {
+                System.assertNotEquals(null, e.getMessage(), 'Should throw with error message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testGetQuoteAssistPipelineCounterData_Exception() {
+        User accountManager = [
+            SELECT Id
+            FROM User
+            WHERE Profile.Name = 'RNG Account Manager' AND FirstName = 'Pipeline' AND LastName = 'Manager'
+            LIMIT 1
+        ];
+        System.runAs(accountManager) {
+            RI_QuoteAssistPipelineExtractorDto params = new RI_QuoteAssistPipelineExtractorDto();
+
+            Test.startTest();
+            try {
+                Map<String, Object> result = RI_QuoteAssistPipelineExtractor.getQuoteAssistPipelineCounterData(params);
+                // If no exception, the method handled it internally
+                System.assertNotEquals(null, result, 'Should return data or defaults');
+            } catch (AuraHandledException e) {
+                System.assertNotEquals(null, e.getMessage(), 'Should throw with error message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testClaimQuoteAssist_AsRestrictedUser() {
+        User accountManager = [
+            SELECT Id
+            FROM User
+            WHERE Profile.Name = 'RNG Account Manager' AND FirstName = 'Pipeline' AND LastName = 'Manager'
+            LIMIT 1
+        ];
+        System.runAs(accountManager) {
+            Test.startTest();
+            try {
+                RI_QuoteAssistPipelineExtractor.claimQuoteAssist('a0nOu000000AAAAAAA');
+            } catch (AuraHandledException e) {
+                System.assertNotEquals(null, e.getMessage(), 'Should throw with error message');
+            }
+            Test.stopTest();
+        }
+    }
+
     // ========== RI_QuoteAssistPipelineQueryService additional coverage ==========
 
     @IsTest

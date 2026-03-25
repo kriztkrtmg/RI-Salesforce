@@ -323,6 +323,11 @@ public with sharing class RI_QuoteAssistController {
         @AuraEnabled
         public String label;
 
+        /**
+         * @description Constructor for CarrierOption
+         * @param value The value of the option (Account Id)
+         * @param label The label of the option (Account Name)
+         */
         public CarrierOption(String value, String label) {
             this.value = value;
             this.label = label;

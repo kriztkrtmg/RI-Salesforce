@@ -70,7 +70,7 @@ public with sharing class RI_QuoteAssistNotificationService {
     /**
      * @description Sends notification to the Quote Assist requester for policy events.
      *              Skips if the current user is the requester.
-     * @param policyId The policy ID
+     * @param policyIds The policy IDs
      * @param newStatus The new policy status (null for quote-added events)
      * @param notifType The type of notification (enum name as String)
      */
@@ -409,6 +409,9 @@ public with sharing class RI_QuoteAssistNotificationService {
     /**
      * @description Dispatches emails to multiple recipients (for queue member notifications).
      *              Renders the template once and reuses the HTML for all recipients.
+     * @param ctx Notification context
+     * @param recipientIds Set of recipient IDs
+     * @param owea OrgWideEmailAddress
      */
     @TestVisible
     private static void dispatchEmails(NotificationContext ctx, Set<String> recipientIds, OrgWideEmailAddress owea) {

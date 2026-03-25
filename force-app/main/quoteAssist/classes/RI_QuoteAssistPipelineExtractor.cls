@@ -154,6 +154,12 @@ public with sharing class RI_QuoteAssistPipelineExtractor {
     // =========================================================================
 
     private without sharing class ClaimHelper {
+        /**
+         * @description Performs the necessary updates and note creation to claim a quote assist record
+         * @param record The Quote_Assist__c record being claimed
+         * @param userId The ID of the user claiming the record
+         * @param subProducer The Account of the sub-producer claiming the record
+         */
         public void claimRecord(Quote_Assist__c record, Id userId, Account subProducer) {
             if (record.Policy__c == null) {
                 throw new AuraHandledException('This request cannot be claimed because it is not linked to a policy.');
