@@ -47,6 +47,7 @@ private class RI_PolicyHelper_TEST {
                 VRNA__Effective_Date__c,
                 VRNA__Expiration_Date__c,
                 VRNA__Policy_Type__c,
+                VRNA__Package_Type__c,
                 VRNA__Account__c,
                 VRNA__First_Named_Insured__c,
                 VRNA__Agency__c,
@@ -194,11 +195,10 @@ private class RI_PolicyHelper_TEST {
         );
         System.assertEquals('Pre-Qualification', cloned.VRNA__Status__c, 'VRNA__Status__c should be Pre-Qualification');
 
-        // Effective date should be set to source expiration date
         System.assertEquals(
-            source.VRNA__Expiration_Date__c,
+            null,
             cloned.VRNA__Effective_Date__c,
-            'VRNA__Effective_Date__c on the clone should equal source VRNA__Expiration_Date__c'
+            'Winback prospect clone should not carry an effective date'
         );
 
         // Expiration date must be nulled out
