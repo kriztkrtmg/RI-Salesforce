@@ -26,6 +26,7 @@
                 <elementReference>Get_Policy_Record.Id</elementReference>
             </value>
         </inputParameters>
+        <nameSegment>RI_AscendCheckoutEmailChain</nameSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>

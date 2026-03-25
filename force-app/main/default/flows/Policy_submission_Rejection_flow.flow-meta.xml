@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -152,8 +152,7 @@
         </rules>
     </decisions>
     <decisions>
-        <description
-		>Check if there are Task with title NB Info Request task that are opened with past due date</description>
+        <description>Check if there are Task with title NB Info Request task that are opened with past due date</description>
         <name>Has_opened_task_with_past_due_date</name>
         <label>Has opened task with past due date</label>
         <locationX>586</locationX>
@@ -250,8 +249,7 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description
-	>When AM rejects the Policy then create NB Info Request Task and assign it to the Primary Producer of the Policy.</description>
+    <description>When AM rejects the Policy then create NB Info Request Task and assign it to the Primary Producer of the Policy.</description>
     <environments>Default</environments>
     <formulas>
         <description>This holds the three working days date time excludes weekends</description>
@@ -344,8 +342,7 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
-        <description
-		>Fetch any one completed task, this is fetched to get the due date of the 1st NB Info Task</description>
+        <description>Fetch any one completed task, this is fetched to get the due date of the 1st NB Info Task</description>
         <name>Get_any_one_complete_task</name>
         <label>Get any one complete task</label>
         <locationX>861</locationX>
@@ -374,8 +371,7 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <description
-		>Fetch any one task with title &quot;NB Info Request&quot; which has completed status and whose due date is past.</description>
+        <description>Fetch any one task with title &quot;NB Info Request&quot; which has completed status and whose due date is past.</description>
         <name>Get_completed_and_past_due_date_task_with_title_NB_Info_Request</name>
         <label>Get completed and past due date task with title NB Info Request</label>
         <locationX>316</locationX>
@@ -490,8 +486,7 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <description
-		>Extract any one task with the title NB Info Request, whose status is not completed and whose due date is not past</description>
+        <description>Extract any one task with the title NB Info Request, whose status is not completed and whose due date is not past</description>
         <name>Get_opened_task_with_title_NB_Info_Request</name>
         <label>Get opened task with title NB Info Request</label>
         <locationX>50</locationX>
@@ -589,7 +584,7 @@ This is later added to the Task description</description>
         <inputAssignments>
             <field>Claimed_By__c</field>
             <value>
-                <stringValue />
+                <stringValue></stringValue>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <description>AM should be notified.</description>
@@ -30,8 +30,7 @@
         <inputParameters>
             <name>body</name>
             <value>
-                <stringValue
-				>NB Info Request Task is not closed within 3 days by producer, and the policy commission is marked as exempt.</stringValue>
+                <stringValue>NB Info Request Task is not closed within 3 days by producer, and the policy commission is marked as exempt.</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -41,7 +40,6 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -333,7 +331,7 @@ if not closed, then update Commission_Status__c to Exempt and Reassign the task 
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Obsolete</status>
+    <status>Draft</status>
     <variables>
         <description>Holds the AccountManager Id</description>
         <name>AccountManager</name>

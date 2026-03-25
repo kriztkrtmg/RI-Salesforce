@@ -37,7 +37,6 @@
         </inputParameters>
         <nameSegment>submit</nameSegment>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <description>Once the Finance Audit Requirement Task is completed, create a Finance Approval Request. Finance Approval Request should be created only once</description>
