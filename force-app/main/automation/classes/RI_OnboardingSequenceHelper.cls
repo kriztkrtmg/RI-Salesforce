@@ -356,22 +356,17 @@ public with sharing class RI_OnboardingSequenceHelper {
             RI_CommunicationAutomationDateUtils.DateExpressionInfo dateInfo = RI_CommunicationAutomationDateUtils.extractDateExpression(
                 whereClause
             );
-            if (dateInfo != null && dateInfo.offset > 0) {
-                whereClause = whereClause.replace(
-                    dateInfo.fullMatch,
-                    '(' +
-                        dateInfo.fieldName +
-                        ' >= TODAY_PLUS_' +
-                        dateInfo.offset +
-                        ' OR (' +
-                        dateInfo.fieldName +
-                        ' <= TODAY_PLUS_0 AND ' +
-                        dateInfo.fieldName +
-                        ' >= TODAY_MINUS_' +
-                        dateInfo.offset +
-                        ')' +
-                        ')'
-                );
+            // Show automation if anchorDate +/- N is today or a future date:
+            // anchorDate + offset >= today → anchorDate >= today - offset
+            if (dateInfo != null) {
+                Integer reverseOffset = -dateInfo.offset;
+                String expandedExpr;
+                if (reverseOffset >= 0) {
+                    expandedExpr = dateInfo.fieldName + ' >= TODAY_PLUS_' + reverseOffset;
+                } else {
+                    expandedExpr = dateInfo.fieldName + ' >= TODAY_MINUS_' + Math.abs(reverseOffset);
+                }
+                whereClause = whereClause.replace(dateInfo.fullMatch, expandedExpr);
             }
 
             // Process dynamic date expressions
@@ -513,6 +508,9 @@ public with sharing class RI_OnboardingSequenceHelper {
         // Automation type (default to Custom if blank)
         data.automationType = String.isNotBlank(automation.Type__c) ? automation.Type__c : 'Custom';
 
+        // Calculate execution date from the record's date field and the where clause offset
+        data.calculatedExecutionDate = calculateRecordExecutionDate(automation, record);
+
         // Owner info
         data.ownerId = automation.OwnerId;
         data.ownerName = automation.Owner != null ? automation.Owner.Name : null;
@@ -623,21 +621,10 @@ public with sharing class RI_OnboardingSequenceHelper {
                     anchorDate = ((DateTime) dateValue).date();
                 }
                 if (anchorDate != null) {
-                    Date normalExec = anchorDate.addDays(-dateInfo.offset);
-                    // For past anchor dates with positive offset (TODAY_PLUS_N):
-                    // If the normal calculation (fire N days before) is already past,
-                    // try the inverted calculation (fire N days after) instead.
-                    // Only use the inverted date if it is still upcoming.
-                    // e.g. Created_Date = April 1, TODAY_PLUS_3 → normal = March 29 (past) → inverted = April 4 (upcoming) ✓
-                    // e.g. Expired Expiration = March 24, TODAY_PLUS_30 → normal = Feb 22 (past) → inverted = April 23
-                    //      but that's filtered downstream by the past-execution-date check in buildRecordAutomationsList
-                    if (anchorDate < Date.today() && dateInfo.offset > 0 && normalExec < Date.today()) {
-                        Date invertedExec = anchorDate.addDays(dateInfo.offset);
-                        if (invertedExec >= Date.today()) {
-                            return invertedExec;
-                        }
-                    }
-                    return normalExec;
+                    // PLUS adds, MINUS subtracts — offset sign already reflects direction
+                    // e.g. TODAY_PLUS_3 (offset=3): anchor + 3
+                    // e.g. TODAY_MINUS_30 (offset=-30): anchor - 30
+                    return anchorDate.addDays(dateInfo.offset);
                 }
             }
         } catch (Exception e) {
