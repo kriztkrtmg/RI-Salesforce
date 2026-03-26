@@ -123,13 +123,32 @@
                                     </div>
                                     <div class="banner-message">
                                         {notEnabledMessage}
-                                        <template lwc:if={policyUrl}>
+                                        <template lwc:if={showUpdateDetailsLink}>
                                             &nbsp;
                                             <a href={policyUrl} class="policy-link" target="_blank">
                                                 Update Details Here
                                             </a>
                                         </template>
                                     </div>
+                                    <template lwc:if={availabilityRows.length}>
+                                        <div class="banner-availability">
+                                            <div class="availability-heading">Currently available for:</div>
+                                            <div class="availability-grid">
+                                                <span class="availability-dept availability-col-header">Department</span>
+                                                <span class="availability-sep availability-col-header">&rsaquo;</span>
+                                                <span class="availability-lob availability-col-header">Line of Business</span>
+                                                <span class="availability-sep availability-col-header">&rsaquo;</span>
+                                                <span class="availability-states availability-col-header">States</span>
+                                                <template for:each={availabilityRows} for:item="row">
+                                                    <span key={row.deptKey} class="availability-dept">{row.department}</span>
+                                                    <span key={row.sep1Key} class="availability-sep">&rsaquo;</span>
+                                                    <span key={row.lobKey} class="availability-lob">{row.lob}</span>
+                                                    <span key={row.sep2Key} class="availability-sep">&rsaquo;</span>
+                                                    <span key={row.statesKey} class="availability-states">{row.states}</span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
                                 </div>
                             </template>
 

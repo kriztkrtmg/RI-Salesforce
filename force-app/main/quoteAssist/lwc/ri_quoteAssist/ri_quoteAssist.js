@@ -16,9 +16,9 @@ import createQuoteAssist from '@salesforce/apex/RI_QuoteAssistController.createQ
 const QUOTE_ASSIST_TYPE = 'Quote Assist';
 const REFERRAL_HANDOFF_TYPE = 'Referral Handoff';
 const MODAL_CLOSE_DELAY = 2000;
-const SUCCESS_MESSAGE = 'Quote Assist request submitted successfully';
-const SUCCESS_WITH_DOCS_MESSAGE =
-    'Documents uploaded and Quote Assist request submitted successfully';
+const SUCCESS_MESSAGE_TEMPLATE = '{0} request submitted successfully';
+const SUCCESS_WITH_DOCS_MESSAGE_TEMPLATE =
+    'Documents uploaded and {0} request submitted successfully';
 const DEFAULT_ERROR_MESSAGE = 'An unexpected error occurred';
 const MS_PER_DAY = 86400000;
 
@@ -137,6 +137,7 @@ export default class Ri_QuoteAssist extends LightningElement {
     existingQuoteAssistType = '';
     existingQuoteAssistOwnerName = '';
     isExistingQuoteAssistClaimed = false;
+    availableConfigs = [];
 
     // ============================================
     // Lifecycle
@@ -188,6 +189,7 @@ export default class Ri_QuoteAssist extends LightningElement {
                 policyInfo?.existingQuoteAssistOwnerName || '';
             this.isExistingQuoteAssistClaimed =
                 policyInfo?.isExistingQuoteAssistClaimed === true;
+            this.availableConfigs = policyInfo?.availableConfigs || [];
         } catch (error) {
             this.showError(this.getErrorMessage(error));
         } finally {
@@ -378,6 +380,10 @@ export default class Ri_QuoteAssist extends LightningElement {
         return !this.isFeatureEnabled;
     }
 
+    get hasMissingFields() {
+        return this.isProspectivePolicy && (!this.policyState || !this.departmentType || !this.lobType);
+    }
+
     get notEnabledMessage() {
         if (!this.isProspectivePolicy) {
             return 'Quote Assist is only available for prospective policies. This policy is not eligible for a Quote Assist request.';
@@ -396,6 +402,41 @@ export default class Ri_QuoteAssist extends LightningElement {
         const state =
             US_STATE_NAMES[code.toUpperCase()] || code || 'this state';
         return `Quote Assist is currently unavailable for ${this.lobType || ''} policies under the ${this.departmentType || ''} department in ${state}.`;
+    }
+
+    get availabilityRows() {
+        if (
+            this.hasMissingFields ||
+            !this.isProspectivePolicy ||
+            !this.availableConfigs?.length
+        ) {
+            return [];
+        }
+        return this.availableConfigs.map((config, idx) => {
+            const base = `${config.department}-${config.lob}-${idx}`;
+            return {
+                department: config.department || '',
+                lob: config.lob || '',
+                states: config.states || '',
+                deptKey: `${base}-dept`,
+                sep1Key: `${base}-sep1`,
+                lobKey: `${base}-lob`,
+                sep2Key: `${base}-sep2`,
+                statesKey: `${base}-states`,
+            };
+        });
+    }
+
+    get showUpdateDetailsLink() {
+        return this.hasMissingFields && !this.isOnPolicyPage;
+    }
+
+    get isOnPolicyPage() {
+        try {
+            return window.location.pathname.includes(this.recordId);
+        } catch (e) {
+            return false;
+        }
     }
 
     get policyUrl() {
@@ -446,9 +487,9 @@ export default class Ri_QuoteAssist extends LightningElement {
                 this.isUploading = false;
             }
 
-            this.showSuccess(
-                hasDocuments ? SUCCESS_WITH_DOCS_MESSAGE : SUCCESS_MESSAGE
-            );
+            const typeLabel = this.supportType || QUOTE_ASSIST_TYPE;
+            const template = hasDocuments ? SUCCESS_WITH_DOCS_MESSAGE_TEMPLATE : SUCCESS_MESSAGE_TEMPLATE;
+            this.showSuccess(template.replace('{0}', typeLabel));
             this.resetFormFields();
 
             this.closeTimeoutId = setTimeout(() => {

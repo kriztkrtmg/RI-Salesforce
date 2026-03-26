@@ -45,9 +45,11 @@ export default class Ri_comboxWithAutoComplete extends LightningElement {
     filterOptions(event) {
         this.searchTerm = event.detail.value;
         this.applyFilter();
+        this.isOpen = true;
     }
 
     handleSelectOption(event) {
+        event.preventDefault();
         this.dispatchEvent(
             new CustomEvent('selectoption', {
                 detail: {

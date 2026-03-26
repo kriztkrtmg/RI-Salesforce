@@ -42,6 +42,44 @@ public with sharing class RI_FeatureConfigService {
     }
 
     /**
+     * @description Returns per-config availability rows for a feature, preserving the relationship
+     *              between department, LOB, and enabled states for each configuration record.
+     * @param featureName The name of the feature.
+     * @return A list of FeatureAvailabilityRow objects, one per config record.
+     */
+    public static List<FeatureAvailabilityRow> getFeatureAvailability(String featureName) {
+        List<FeatureAvailabilityRow> rows = new List<FeatureAvailabilityRow>();
+        if (String.isBlank(featureName)) {
+            return rows;
+        }
+
+        for (RI_Feature_Config__mdt config : getConfigs(featureName)) {
+            FeatureAvailabilityRow row = new FeatureAvailabilityRow();
+            row.department = config.Enabled_For_All_Departments__c == true
+                ? 'All'
+                : safe(config.Enabled_Departments__c);
+            row.lob = config.Enabled_For_All_LOBs__c == true ? 'All' : safe(config.Enabled_LOBs__c);
+            row.states = config.Enabled_For_All_States__c == true ? 'All States' : safe(config.Enabled_States__c);
+            rows.add(row);
+        }
+
+        return rows;
+    }
+
+    private static String safe(String val) {
+        return val != null ? val.trim() : '';
+    }
+
+    public class FeatureAvailabilityRow {
+        @AuraEnabled
+        public String department;
+        @AuraEnabled
+        public String lob;
+        @AuraEnabled
+        public String states;
+    }
+
+    /**
      * @description For testing purposes only - allows injection of mock config data without relying on actual Custom Metadata records.
      * @param featureName The name of the feature for which to retrieve configs.
      * @return A list of config records for the specified feature.

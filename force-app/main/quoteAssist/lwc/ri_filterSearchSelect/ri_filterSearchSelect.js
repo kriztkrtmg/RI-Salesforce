@@ -130,6 +130,7 @@ export default class Ri_filterSearchSelect extends LightningElement {
     }
 
     handleSelectOption(event) {
+        event.preventDefault();
         const value = event.currentTarget.dataset.value;
         const label = event.currentTarget.dataset.label;
 

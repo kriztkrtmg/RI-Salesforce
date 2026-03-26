@@ -74,6 +74,11 @@ public with sharing class RI_QuoteAssistController {
                 wrapper.policyState
             );
 
+            // If not enabled, provide availability info so the UI can show supported configurations
+            if (!wrapper.isEnabledForState && wrapper.isProspectivePolicy) {
+                wrapper.availableConfigs = RI_FeatureConfigService.getFeatureAvailability(FEATURE_NAME_QUOTE_ASSIST);
+            }
+
             // If policy already has an active Quote Assist request, get details for banner messaging
             if (wrapper.isOnQuoteAssist) {
                 validateQuoteAssistAccess();
@@ -312,6 +317,8 @@ public with sharing class RI_QuoteAssistController {
         public String existingQuoteAssistOwnerName;
         @AuraEnabled
         public Boolean isExistingQuoteAssistClaimed;
+        @AuraEnabled
+        public List<RI_FeatureConfigService.FeatureAvailabilityRow> availableConfigs;
     }
 
     /**

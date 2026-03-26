@@ -2,7 +2,7 @@
   @description       : 
   @author            : Ranjan Koirala
   @group             : 
-  @last modified on  : 03-23-2026
+  @last modified on  : 03-26-2026
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -361,10 +361,12 @@
                                                                     &nbsp;{activity.relatedToName}
                                                                 </a>
                                                             </div> -->
-                                                            <div>
-                                                                <b>Content:</b>
-                                                                &nbsp;{activity.sanitizedDescription}
-                                                            </div>
+                                                            <template if:true={activity.sanitizedDescription}>
+                                                                <div>
+                                                                    <b>Content:</b>
+                                                                    &nbsp;{activity.sanitizedDescription}
+                                                                </div>
+                                                            </template>
                                                         </template>
                                                         <template if:true={activity.isQuote}>
                                                             <div>

@@ -1,8 +1,8 @@
-<messaging:emailTemplate subject="Policy Written - {!relatedTo.Name}" recipientType="User" relatedToType="Account">
+<messaging:emailTemplate subject="Quote Added - {!relatedTo.Name}" recipientType="User" relatedToType="Account">
    <messaging:htmlEmailBody >
       <html xmlns="http://www.w3.org/1999/xhtml">
          <head>
-            <title>Policy Written</title>
+            <title>Quote Added</title>
             <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
             </meta>
             <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -44,7 +44,7 @@
                            <tr>
                               <td style="background:#FFFFFF;border-radius:12px;padding:32px 28px;font-family:NoirNo1,sans-serif;">
                                  <div style="font-size:16px;font-weight:600;line-height:24px;color:#191919;padding-bottom:16px;">Hi <b>{{RequesterFirstName}}</b>,</div>
-                                 <div style="font-size:14px;font-weight:400;line-height:22px;color:#232A40;padding-bottom:24px;">Great news! A policy you submitted a Quote Assist request for has been written (sold). Below are the details.</div>
+                                 <div style="font-size:14px;font-weight:400;line-height:22px;color:#232A40;padding-bottom:24px;">A quote has been added to a policy you submitted a {{QuoteAssistType}} request for. Below are the details.</div>
                                  <!-- Details box -->
                                  <div style="background:#F5F7FC;border-radius:12px;padding:16px 20px;margin-bottom:20px;">
                                     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:NoirNo1,sans-serif;font-size:13px;line-height:18px;color:#191919;">
@@ -53,19 +53,19 @@
                                           <td style="text-align:right;font-weight:600;">{{PolicyName}}</td>
                                        </tr>
                                        <tr>
-                                          <td style="padding:6px 0;">Account</td>
-                                          <td style="text-align:right;font-weight:600;">{{AccountName}}</td>
+                                          <td style="padding:6px 0;">Issuing Carrier</td>
+                                          <td style="text-align:right;font-weight:600;">{{CarrierName}}</td>
                                        </tr>
                                        <tr>
-                                          <td style="padding:6px 0;">Department</td>
-                                          <td style="text-align:right;font-weight:600;">{{Department}}</td>
+                                          <td style="padding:6px 0;">Premium</td>
+                                          <td style="text-align:right;font-weight:600;">{{Premium}}</td>
                                        </tr>
                                        <tr>
-                                          <td style="padding:6px 0;">New Status</td>
-                                          <td style="text-align:right;font-weight:600;">{{NewStatus}}</td>
+                                          <td style="padding:6px 0;">Quote Status</td>
+                                          <td style="text-align:right;font-weight:600;">{{QuoteStatus}}</td>
                                        </tr>
                                        <tr>
-                                          <td style="padding:6px 0;">Updated By</td>
+                                          <td style="padding:6px 0;">Added By</td>
                                           <td style="text-align:right;font-weight:600;">{{UpdatedBy}}</td>
                                        </tr>
                                     </table>
