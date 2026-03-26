@@ -6,13 +6,12 @@
  * @since 2026-03
  */
 @SuppressWarnings('PMD.CyclomaticComplexity')
- public with sharing class RI_QuickCreateAccountHelper {
+public with sharing class RI_QuickCreateAccountHelper {
     /**
      * @description Custom exception thrown when a platform duplicate rule detects a match.
      *              Contains the matched Account ID so the caller can query and display it.
      */
     public class DuplicateDetectedException extends Exception {
-        
         /**
          * @description The ID of the matched Account record
          */
@@ -78,7 +77,12 @@
         con.FirstName = details.firstName;
         con.LastName = getContactLastName(details, payload.department);
         con.Email = details.email;
-        con.Phone = details.phone;
+        if (payload.department == 'Commercial') {
+            con.Phone = details.businessPhone;
+            con.MobilePhone = details.phone;
+        } else {
+            con.Phone = details.phone;
+        }
         con.IsPrimaryContact__c = true;
 
         if (details.address != null) {
