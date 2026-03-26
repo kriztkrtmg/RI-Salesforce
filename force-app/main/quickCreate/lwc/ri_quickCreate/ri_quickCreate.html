@@ -592,11 +592,11 @@
                                                         <span class="opp-policy-name">
                                                             {policy.policyName}
                                                         </span>
-                                                        <template lwc:if={policy.isAnchor}>
+                                                        <template lwc:if={policy.identifierTag}>
                                                             <span
                                                                 class="opp-badge opp-badge--anchor"
                                                             >
-                                                                Anchor
+                                                                {policy.identifierTag}
                                                             </span>
                                                         </template>
                                                         <template lwc:if={policy.hasStatus}>

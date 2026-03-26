@@ -226,6 +226,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
                 hasStatus: !!status,
                 statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}`,
                 isAnchor: index === 0, // First (oldest) policy is anchor
+                identifierTag: policy.Policy_Identifier_Tag__c || '',
                 isSelectedForQuoting: this._selectedQuotingPolicyId === policy.Id,
                 isSelectedForProposal: this._selectedProposalPolicyIds.has(policy.Id),
                 isSelectedForSubmission: this._selectedSubmissionPolicyId === policy.Id,
