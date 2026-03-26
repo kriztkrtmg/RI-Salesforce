@@ -84,6 +84,24 @@ public with sharing class TF_PolicyFieldUpdateService {
     }
 
     /**
+     * @description Updates Prior Policy Expiration Date when Expiration Date changes.
+     *              Stores the previous Expiration Date value so that downstream processes
+     *              (e.g., PCH updates for Reinstatement/Cancellation) have the correct prior value.
+     * @param current List of Policy records
+     * @param historyMap Map of old Policy records by ID
+     */
+    public static void updatePriorPolicyExpirationDate(List<SObject> current, Map<Id, SObject> historyMap) {
+        List<VRNA__Policy__c> scope = (List<VRNA__Policy__c>) TF_TriggerScopeUtils.getScopeRecords(
+            current,
+            historyMap,
+            new List<String>{ 'VRNA__Expiration_Date__c' },
+            TF_TriggerScopeUtils.FieldChangeMode.ANY_CHANGE
+        );
+
+        processPriorExpirationDateUpdates(scope, (Map<Id, VRNA__Policy__c>) historyMap);
+    }
+
+    /**
      * @description Updates Commission Status for late submissions
      * @param current List of Policy records
      * @param historyMap Map of old Policy records by ID (optional - null for before insert)
@@ -237,6 +255,23 @@ public with sharing class TF_PolicyFieldUpdateService {
             policy.VRNA__Effective_Date__c,
             policy.Policy_Term__c
         );
+    }
+
+    /**
+     * @description Sets Prior Policy Expiration Date to the old Expiration Date value
+     * @param policies List of Policy records where Expiration Date changed
+     * @param oldPoliciesMap Map of old Policy records by ID
+     */
+    private static void processPriorExpirationDateUpdates(
+        List<VRNA__Policy__c> policies,
+        Map<Id, VRNA__Policy__c> oldPoliciesMap
+    ) {
+        for (VRNA__Policy__c policy : policies) {
+            VRNA__Policy__c oldPolicy = oldPoliciesMap?.get(policy.Id);
+            if (oldPolicy != null && oldPolicy.VRNA__Expiration_Date__c != null) {
+                policy.VRNA__Prior_Policy_Expiration_Date__c = oldPolicy.VRNA__Expiration_Date__c;
+            }
+        }
     }
 
     /**

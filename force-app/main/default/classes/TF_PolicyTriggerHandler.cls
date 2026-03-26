@@ -43,6 +43,9 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
         // Update Policy Term and Expiration Date based on changes
         TF_PolicyFieldUpdateService.updatePolicyTermAndExpiration(newPolicies, oldPoliciesMap);
 
+        // Update Prior Policy Expiration Date when Expiration Date changes
+        TF_PolicyFieldUpdateService.updatePriorPolicyExpirationDate(newPolicies, oldPoliciesMap);
+
         // Update Commission Status for late submissions
         TF_PolicyFieldUpdateService.updateCommissionStatus(newPolicies, oldPoliciesMap);
 

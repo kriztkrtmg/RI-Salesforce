@@ -386,4 +386,92 @@ private class TF_PolicyFieldUpdateServiceTest {
             'Follow-up count should increment from 0 to 1 when date changes'
         );
     }
+
+    @IsTest
+    static void testUpdatePriorPolicyExpirationDateOnChange() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        policy.VRNA__Expiration_Date__c = Date.newInstance(2025, 8, 31);
+        policy.VRNA__Prior_Policy_Expiration_Date__c = null;
+        insert policy;
+
+        // Simulate expiration date change
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy = policy.clone(true);
+        oldPolicy.VRNA__Expiration_Date__c = Date.newInstance(2025, 8, 31);
+        oldPolicyMap.put(policy.Id, oldPolicy);
+
+        policy.VRNA__Expiration_Date__c = Date.newInstance(2026, 8, 31);
+
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateService.updatePriorPolicyExpirationDate(policies, oldPolicyMap);
+        Test.stopTest();
+
+        System.assertEquals(
+            Date.newInstance(2025, 8, 31),
+            policy.VRNA__Prior_Policy_Expiration_Date__c,
+            'Prior Policy Expiration Date should be set to the old expiration date'
+        );
+    }
+
+    @IsTest
+    static void testUpdatePriorPolicyExpirationDateMultipleChanges() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        policy.VRNA__Expiration_Date__c = Date.newInstance(2026, 8, 31);
+        policy.VRNA__Prior_Policy_Expiration_Date__c = Date.newInstance(2025, 8, 31);
+        insert policy;
+
+        // Simulate second expiration date change
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy = policy.clone(true);
+        oldPolicy.VRNA__Expiration_Date__c = Date.newInstance(2026, 8, 31);
+        oldPolicyMap.put(policy.Id, oldPolicy);
+
+        policy.VRNA__Expiration_Date__c = Date.newInstance(2027, 8, 31);
+
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateService.updatePriorPolicyExpirationDate(policies, oldPolicyMap);
+        Test.stopTest();
+
+        System.assertEquals(
+            Date.newInstance(2026, 8, 31),
+            policy.VRNA__Prior_Policy_Expiration_Date__c,
+            'Prior Policy Expiration Date should update to the most recent prior value, not the original'
+        );
+    }
+
+    @IsTest
+    static void testUpdatePriorPolicyExpirationDateNoChange() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        policy.VRNA__Expiration_Date__c = Date.newInstance(2025, 8, 31);
+        policy.VRNA__Prior_Policy_Expiration_Date__c = null;
+        insert policy;
+
+        // Simulate no expiration date change
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy = policy.clone(true);
+        oldPolicy.VRNA__Expiration_Date__c = Date.newInstance(2025, 8, 31);
+        oldPolicyMap.put(policy.Id, oldPolicy);
+
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateService.updatePriorPolicyExpirationDate(policies, oldPolicyMap);
+        Test.stopTest();
+
+        System.assertEquals(
+            null,
+            policy.VRNA__Prior_Policy_Expiration_Date__c,
+            'Prior Policy Expiration Date should not change when expiration date has not changed'
+        );
+    }
 }
