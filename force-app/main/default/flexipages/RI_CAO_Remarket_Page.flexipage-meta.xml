@@ -6228,6 +6228,21 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
+                    <name>accountId</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>context</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>policyId</name>
+                </componentInstanceProperties>
+                <componentName>ri_PolicyRecommendations</componentName>
+                <identifier>c_ri_PolicyRecommendations</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
                     <name>tabs</name>
                     <value>Facet-621801b8-795f-41d4-be06-db6a9006d70a</value>
                 </componentInstanceProperties>
