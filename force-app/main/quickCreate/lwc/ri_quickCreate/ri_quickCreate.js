@@ -609,6 +609,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                     actionName: 'view',
                 },
             });
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            setTimeout(() => this.resetState(), 500);
         } else {
             this.dispatchEvent(
                 new ShowToastEvent({
@@ -618,6 +620,11 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                 })
             );
         }
+    }
+
+    handleChildSaveAndExit() {
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => this.resetState(), 500);
     }
 
     handleContinue() {

@@ -665,6 +665,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Handles Save and Exit - navigates to the Anchor policy page
      */
     handleSaveAndExit() {
+        this.dispatchEvent(new CustomEvent('saveandexit'));
         if (this.anchorPolicyId) {
             this[NavigationMixin.Navigate]({
                 type: 'standard__recordPage',
@@ -675,7 +676,6 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 }
             });
         } else {
-            // Fallback to home if no anchor policy
             this[NavigationMixin.Navigate]({
                 type: 'standard__namedPage',
                 attributes: {
@@ -771,6 +771,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     handleSuccessSaveAndExit() {
         this.showSuccessStep = false;
         this.confettiParticles = [];
+        this.dispatchEvent(new CustomEvent('saveandexit'));
         if (this.anchorPolicyId) {
             this[NavigationMixin.Navigate]({
                 type: 'standard__recordPage',

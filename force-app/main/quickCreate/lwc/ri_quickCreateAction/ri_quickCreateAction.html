@@ -4,6 +4,7 @@
         <c-ri_quick-create-proposal
             policies={proposalPolicyIds}
             onback={handleProposalBack}
+            onsaveandexit={handleChildSaveAndExit}
         ></c-ri_quick-create-proposal>
     </template>
 
@@ -13,6 +14,7 @@
             account-id={accountId}
             policy-id={submissionPolicyId}
             onback={handleSubmissionBack}
+            onsaveandexit={handleSubmissionSaveAndExit}
         ></c-ri_-quick-create-submission>
     </template>
 
