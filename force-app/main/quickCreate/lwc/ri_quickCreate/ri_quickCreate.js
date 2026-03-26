@@ -92,6 +92,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     @track policySaveSpinnerMessage = '';
     @track _currentAccountId = null;
     @track _hasSuggestedLobs = true;
+    @track isCallModalOpen = false;
+    @track isEmailModalOpen = false;
 
     // Private Properties
     _recordId = '';
@@ -414,6 +416,24 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     handleClearSelection(event) {
         event.preventDefault();
         this.clearSelection();
+    }
+
+    handleCallClick(event) {
+        event.preventDefault();
+        this.isCallModalOpen = true;
+    }
+
+    handleCloseCallModal() {
+        this.isCallModalOpen = false;
+    }
+
+    handleEmailClick(event) {
+        event.preventDefault();
+        this.isEmailModalOpen = true;
+    }
+
+    handleCloseEmailModal() {
+        this.isEmailModalOpen = false;
     }
 
     handleDropdownScroll(event) {
@@ -892,6 +912,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this.policySaveSpinnerMessage = '';
         this._currentAccountId = null;
         this._wiredPoliciesResult = null;
+        this.isCallModalOpen = false;
+        this.isEmailModalOpen = false;
     }
 
     handleError(error, contextMessage) {

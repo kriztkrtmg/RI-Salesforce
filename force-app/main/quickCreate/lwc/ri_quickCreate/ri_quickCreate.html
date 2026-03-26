@@ -249,10 +249,10 @@
 
                                             <div class="selected-account-actions">
                                                 <template lwc:if={selectedAccount.phone}>
-                                                    <a
+                                                    <button
                                                         class="action-button"
-                                                        href={selectedAccountPhoneHref}
                                                         title="Call"
+                                                        onclick={handleCallClick}
                                                     >
                                                         <svg
                                                             width="17"
@@ -266,13 +266,13 @@
                                                                 fill="#232A40"
                                                             />
                                                         </svg>
-                                                    </a>
+                                                    </button>
                                                 </template>
                                                 <template lwc:if={selectedAccount.email}>
-                                                    <a
+                                                    <button
                                                         class="action-button"
-                                                        href={selectedAccountEmailHref}
                                                         title="Email"
+                                                        onclick={handleEmailClick}
                                                     >
                                                         <svg
                                                             width="20"
@@ -286,7 +286,7 @@
                                                                 fill="#232A40"
                                                             />
                                                         </svg>
-                                                    </a>
+                                                    </button>
                                                 </template>
                                                 <button
                                                     class="selected-account-clear"
@@ -704,6 +704,35 @@
                         <p class="policy-save-loading-text">{policySaveSpinnerMessage}</p>
                     </div>
                 </template>
+
+                <!-- Call Modal -->
+                <c-popup-modal
+                    is-open={isCallModalOpen}
+                    onclosemodal={handleCloseCallModal}
+                    size="medium"
+                >
+                    <div class="slds-p-around_medium">
+                        <c-ri_-call
+                            record-id={selectedAccountId}
+                            object-api-name="Account"
+                        ></c-ri_-call>
+                    </div>
+                </c-popup-modal>
+
+                <!-- Email Modal -->
+                <c-popup-modal
+                    is-open={isEmailModalOpen}
+                    onclosemodal={handleCloseEmailModal}
+                    size="large"
+                >
+                    <div class="slds-p-around_medium">
+                        <c-ri_-send-email
+                            record-id={selectedAccountId}
+                            embedded-mode="true"
+                            oncloseparentmodal={handleCloseEmailModal}
+                        ></c-ri_-send-email>
+                    </div>
+                </c-popup-modal>
             </template>
         </div>
     </template>
