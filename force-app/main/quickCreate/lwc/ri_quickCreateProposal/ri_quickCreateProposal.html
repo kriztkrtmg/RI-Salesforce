@@ -365,6 +365,21 @@
                     </template>
                 </c-popup-modal>
 
+                <!-- Delete Confirmation Modal -->
+                <c-popup-modal
+                    is-open={isDeleteConfirmOpen}
+                    size="extra-small"
+                    onclosemodal={handleCancelDelete}
+                >
+                    <div class="delete-confirm-content">
+                        <p class="delete-confirm-message">Are you sure you want to delete this quote?</p>
+                        <div class="delete-confirm-actions">
+                            <button class="footer-btn footer-btn-secondary" onclick={handleCancelDelete}>Cancel</button>
+                            <button class="footer-btn footer-btn-delete" onclick={handleConfirmDelete}>Delete</button>
+                        </div>
+                    </div>
+                </c-popup-modal>
+
                 <!-- Market Access / Start Quoting Modal -->
                 <c-popup-modal
                     is-open={isMarketAccessModalOpen}

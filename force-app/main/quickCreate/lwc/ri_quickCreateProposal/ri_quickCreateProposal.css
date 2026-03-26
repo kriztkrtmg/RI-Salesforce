@@ -553,6 +553,43 @@ button.footer-btn.footer-btn-primary:disabled {
 }
 
 /* ============================================================
+   Delete Confirmation Modal
+   ============================================================ */
+
+.delete-confirm-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    text-align: center;
+    min-height: 100%;
+}
+
+.delete-confirm-message {
+    font-family: 'Archivo', 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.9375rem;
+    color: #232a40;
+    margin: 0 0 1.5rem;
+}
+
+.delete-confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+button.footer-btn.footer-btn-delete {
+    background-color: #d32f2f;
+    color: #ffffff;
+    border: none;
+}
+
+button.footer-btn.footer-btn-delete:hover {
+    background-color: #b71c1c;
+}
+
+/* ============================================================
    Add Quote Button
    ============================================================ */
 

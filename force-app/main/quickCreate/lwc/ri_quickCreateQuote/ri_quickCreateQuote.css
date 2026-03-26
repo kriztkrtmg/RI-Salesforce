@@ -14,11 +14,11 @@
     /* Textarea */
     --slds-c-textarea-color-border: #cbd5e0;
 
-    /* Brand button → dark navy */
-    --sds-c-button-brand-color-background: #1a202c;
-    --sds-c-button-brand-color-background-hover: #2d3748;
-    --sds-c-button-brand-color-border: #1a202c;
-    --sds-c-button-brand-color-border-hover: #2d3748;
+    /* Brand button → dark navy (kept for any remaining lightning-buttons) */
+    --sds-c-button-brand-color-background: #232a40;
+    --sds-c-button-brand-color-background-hover: #232a40;
+    --sds-c-button-brand-color-border: #232a40;
+    --sds-c-button-brand-color-border-hover: #232a40;
 
     /* Neutral button */
     --sds-c-button-neutral-color-border: #cbd5e0;
@@ -303,6 +303,40 @@
     padding-top: 1.25rem;
     border-top: 1px solid #edf2f7;
     margin-top: 1.5rem;
+}
+
+.cancel-btn {
+    height: 2rem;
+    padding: 0 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #232a40;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.save-btn {
+    height: 2rem;
+    padding: 0 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #232a40;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.save-btn:disabled {
+    background-color: #c9c9c9;
+    cursor: not-allowed;
+    opacity: 0.7;
 }
 
 /* ============================================================
