@@ -433,8 +433,8 @@ export default class Ri_GoalSetting extends LightningElement {
         this.goalForm = { ...EMPTY_GOAL_FORM };
         this._selectedMemberIds = this.agencyMembers.map(m => m.id);
         this.isEditMode = false;
-        this.modalYear = this.selectedYear;
-        this.modalMonth = this.selectedMonth;
+        this.modalYear = String(new Date().getFullYear());
+        this.modalMonth = String(new Date().getMonth() + 1);
         this.modalError = null;
         this.isModalOpen = true;
     }
@@ -579,7 +579,7 @@ export default class Ri_GoalSetting extends LightningElement {
         }));
 
         this.isSaving = true;
-        saveGoals({ goalsJson: JSON.stringify(goalsPayload) })
+        saveGoals({ goalsJson: JSON.stringify(goalsPayload), spreadToYear: !this.isEditMode })
             .then(() => {
                 this.isSaving = false;
                 this.handleCloseModal();
@@ -602,8 +602,8 @@ export default class Ri_GoalSetting extends LightningElement {
     handleOpenRenewalModal() {
         this.renewalRateValue = null;
         this.renewalModalError = null;
-        this.renewalYear = this.selectedYear;
-        this.renewalMonth = this.selectedMonth;
+        this.renewalYear = String(new Date().getFullYear());
+        this.renewalMonth = String(new Date().getMonth() + 1);
 
         this.isRenewalModalOpen = true;
     }

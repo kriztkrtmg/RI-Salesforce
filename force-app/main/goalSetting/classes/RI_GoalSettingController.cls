@@ -50,17 +50,8 @@ public without sharing class RI_GoalSettingController {
             // If no branch match found, fall back to first active agency
             return new List<Id>{ activeMembers[0].Agency__c };
         }
-        // Fallback: role-only check if no active employee record found
-        List<Id> agencyIds = new List<Id>();
-        for (Agency_Member__c am : [
-            SELECT Agency__c
-            FROM Agency_Member__c
-            WHERE User__c = :userId
-                AND Agency_Member_Role__c = :RI_GoalSettingDTO.AGENCY_MANAGER
-        ]) {
-            agencyIds.add(am.Agency__c);
-        }
-        return agencyIds;
+        // No active membership found — return empty
+        return new List<Id>();
     }
 
     private static Boolean isSystemAdmin(Id userId) {
@@ -74,7 +65,12 @@ public without sharing class RI_GoalSettingController {
 
     private static List<Id> getAllAgencyIds() {
         Set<Id> ids = new Set<Id>();
-        for (Agency_Member__c am : [SELECT Agency__c FROM Agency_Member__c WHERE Agency__c != NULL]) {
+        for (Agency_Member__c am : [
+            SELECT Agency__c FROM Agency_Member__c
+            WHERE Agency__c != NULL
+                AND Employee_Record_Account__c != NULL
+                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
+        ]) {
             ids.add(am.Agency__c);
         }
         return new List<Id>(ids);
@@ -102,6 +98,7 @@ public without sharing class RI_GoalSettingController {
             FROM Agency_Member__c
             WHERE User__c = :userId
                 AND Employee_Record_Account__c != NULL
+                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
             LIMIT 1
         ]) {
             return am.Employee_Record_Account__c;
@@ -112,12 +109,17 @@ public without sharing class RI_GoalSettingController {
     private static List<Id> getUserAgencyIds(Id userId) {
         Set<Id> ids = new Set<Id>();
         Id empAccountId = getEmployeeAccountId(userId);
+        if (empAccountId == null) {
+            return new List<Id>(ids);
+        }
         for (Agency_Member__c am : [
             SELECT Agency__c
             FROM Agency_Member__c
             WHERE Agency__c != NULL
+                AND Employee_Record_Account__c != NULL
+                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
                 AND (User__c = :userId
-                     OR (Employee_Record_Account__c != NULL AND Employee_Record_Account__c = :empAccountId))
+                     OR Employee_Record_Account__c = :empAccountId)
         ]) {
             ids.add(am.Agency__c);
         }
@@ -151,6 +153,8 @@ public without sharing class RI_GoalSettingController {
             FROM Agency_Member__c
             WHERE Agency__c IN :agencyIds
                 AND User__c != NULL
+                AND Employee_Record_Account__c != NULL
+                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
             ORDER BY User__r.Name ASC
         ];
 
@@ -239,6 +243,8 @@ public without sharing class RI_GoalSettingController {
                 FROM Agency_Member__c
                 WHERE User__c = :userId
                     AND Agency_Member_Role__c != :RI_GoalSettingDTO.AGENCY_MANAGER
+                    AND Employee_Record_Account__c != NULL
+                    AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
             ]) {
                 memberIds.add(am.Id);
             }
@@ -309,7 +315,7 @@ public without sharing class RI_GoalSettingController {
      *                         and targetCloseRate.
      */
     @AuraEnabled
-    public static void saveGoals(String goalsJson) {
+    public static void saveGoals(String goalsJson, Boolean spreadToYear) {
         try {
             List<RI_GoalSettingDTO.GoalInputDTO> goals = (List<RI_GoalSettingDTO.GoalInputDTO>) JSON.deserialize(
                 goalsJson,
@@ -329,15 +335,23 @@ public without sharing class RI_GoalSettingController {
                 }
             }
 
-            Map<Id, Goal__c> existingByMemberId = new Map<Id, Goal__c>();
+            Integer startMonth = sharedGoalDate.month();
+            Integer goalYear = sharedGoalDate.year();
+            Integer endMonth = (spreadToYear == true) ? 12 : startMonth;
+
+            // Query all existing goals from startMonth through endMonth for the year
+            Date rangeStart = Date.newInstance(goalYear, startMonth, 1);
+            Date rangeEnd = Date.newInstance(goalYear, endMonth, 1).addMonths(1).addDays(-1);
+            Map<String, Goal__c> existingByKey = new Map<String, Goal__c>();
             for (Goal__c existing : [
-                SELECT Id, Agency_Member__c
+                SELECT Id, Agency_Member__c, Goal_Date__c
                 FROM Goal__c
                 WHERE Agency_Member__c IN :memberIds
-                    AND CALENDAR_YEAR(Goal_Date__c) = :sharedGoalDate.year()
-                    AND CALENDAR_MONTH(Goal_Date__c) = :sharedGoalDate.month()
+                    AND Goal_Date__c >= :rangeStart
+                    AND Goal_Date__c <= :rangeEnd
             ]) {
-                existingByMemberId.put(existing.Agency_Member__c, existing);
+                String key = String.valueOf(existing.Agency_Member__c) + '-' + String.valueOf(existing.Goal_Date__c.month());
+                existingByKey.put(key, existing);
             }
 
             List<Goal__c> recordsToInsert = new List<Goal__c>();
@@ -345,21 +359,25 @@ public without sharing class RI_GoalSettingController {
 
             for (RI_GoalSettingDTO.GoalInputDTO g : goals) {
                 Id memberId = (Id) g.agencyMemberId;
-                Goal__c record;
 
-                if (existingByMemberId.containsKey(memberId)) {
-                    record = existingByMemberId.get(memberId);
-                    recordsToUpdate.add(record);
-                } else {
-                    record = new Goal__c(
-                        Agency_Member__c = memberId,
-                        Goal_Date__c = Date.valueOf(g.goalDate)
-                    );
-                    recordsToInsert.add(record);
+                for (Integer m = startMonth; m <= endMonth; m++) {
+                    String key = String.valueOf(memberId) + '-' + String.valueOf(m);
+                    Goal__c record;
+
+                    if (existingByKey.containsKey(key)) {
+                        record = existingByKey.get(key);
+                        recordsToUpdate.add(record);
+                    } else {
+                        record = new Goal__c(
+                            Agency_Member__c = memberId,
+                            Goal_Date__c = Date.newInstance(goalYear, m, 1)
+                        );
+                        recordsToInsert.add(record);
+                    }
+
+                    record.Target_Bound_Premium__c = g.targetBoundPremium;
+                    record.Target_Close_Rate__c = g.targetCloseRate;
                 }
-
-                record.Target_Bound_Premium__c = g.targetBoundPremium;
-                record.Target_Close_Rate__c = g.targetCloseRate;
             }
 
             if (!recordsToInsert.isEmpty()) {
@@ -411,6 +429,8 @@ public without sharing class RI_GoalSettingController {
                 FROM Agency_Member__c
                 WHERE Agency__c IN :agencyIds
                     AND User__c != NULL
+                    AND Employee_Record_Account__c != NULL
+                    AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
             ];
 
             Set<Id> allUserIds = new Set<Id>();
@@ -430,34 +450,41 @@ public without sharing class RI_GoalSettingController {
                 throw new AuraHandledException('No agency members found.');
             }
 
-            Date goalDate = Date.newInstance(year, month, 1);
+            // Spread renewal goal from selected month through December
+            Date rangeStart = Date.newInstance(year, month, 1);
+            Date rangeEnd = Date.newInstance(year, 12, 31);
 
-            Map<Id, Goal__c> existingByMemberId = new Map<Id, Goal__c>();
+            Map<String, Goal__c> existingByKey = new Map<String, Goal__c>();
             for (Goal__c existing : [
-                SELECT Id, Agency_Member__c
+                SELECT Id, Agency_Member__c, Goal_Date__c
                 FROM Goal__c
                 WHERE Agency_Member__c IN :memberIds
-                    AND CALENDAR_YEAR(Goal_Date__c) = :year
-                    AND CALENDAR_MONTH(Goal_Date__c) = :month
+                    AND Goal_Date__c >= :rangeStart
+                    AND Goal_Date__c <= :rangeEnd
             ]) {
-                existingByMemberId.put(existing.Agency_Member__c, existing);
+                String key = String.valueOf(existing.Agency_Member__c) + '-' + String.valueOf(existing.Goal_Date__c.month());
+                existingByKey.put(key, existing);
             }
 
             List<Goal__c> recordsToInsert = new List<Goal__c>();
             List<Goal__c> recordsToUpdate = new List<Goal__c>();
 
             for (Id memberId : memberIds) {
-                if (existingByMemberId.containsKey(memberId)) {
-                    Goal__c record = existingByMemberId.get(memberId);
-                    record.Target_Renewal_Rate__c = targetRenewalRate;
-                    recordsToUpdate.add(record);
-                } else {
-                    Goal__c record = new Goal__c(
-                        Agency_Member__c = memberId,
-                        Goal_Date__c = goalDate,
-                        Target_Renewal_Rate__c = targetRenewalRate
-                    );
-                    recordsToInsert.add(record);
+                for (Integer m = month; m <= 12; m++) {
+                    String key = String.valueOf(memberId) + '-' + String.valueOf(m);
+
+                    if (existingByKey.containsKey(key)) {
+                        Goal__c record = existingByKey.get(key);
+                        record.Target_Renewal_Rate__c = targetRenewalRate;
+                        recordsToUpdate.add(record);
+                    } else {
+                        Goal__c record = new Goal__c(
+                            Agency_Member__c = memberId,
+                            Goal_Date__c = Date.newInstance(year, m, 1),
+                            Target_Renewal_Rate__c = targetRenewalRate
+                        );
+                        recordsToInsert.add(record);
+                    }
                 }
             }
 
@@ -604,9 +631,16 @@ public without sharing class RI_GoalSettingController {
         // agencyUserIds mirrors the original seenUserIds (all de-duped producers)
         Set<Id> agencyUserIds = collectUserIds(allMembers);
 
+        // Resolve branch name using same logic as RI_Policy_AMSharing:
+        // Retail/Franchise → Agency Name; Platform/Hive → "Platform"
         Map<Id, String> agencyNameMap = new Map<Id, String>();
-        for (Agency__c ag : [SELECT Id, Name FROM Agency__c WHERE Id IN :agencyIds]) {
-            agencyNameMap.put(ag.Id, ag.Name);
+        for (Agency__c ag : [SELECT Id, Name, Agency_Type__c FROM Agency__c WHERE Id IN :agencyIds]) {
+            if (ag.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+                ag.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE) {
+                agencyNameMap.put(ag.Id, ag.Name);
+            } else {
+                agencyNameMap.put(ag.Id, 'Platform');
+            }
         }
         Set<String> agencyNames = new Set<String>();
         for (String name : agencyNameMap.values()) {
