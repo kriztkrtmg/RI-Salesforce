@@ -790,7 +790,10 @@ export default class Ri_commercialAccountForm extends LightningElement {
 
     prefillFormData(data) {
         if (data) {
-            this.formData = { ...this.formData, ...data };
+            const sanitizedData = { ...data };
+            delete sanitizedData.firstName;
+            delete sanitizedData.lastName;
+            this.formData = { ...this.formData, ...sanitizedData };
         }
     }
 
