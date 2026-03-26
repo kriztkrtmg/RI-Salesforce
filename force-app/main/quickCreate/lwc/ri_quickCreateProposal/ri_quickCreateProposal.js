@@ -253,6 +253,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             toggleIcon: isExpanded ? 'utility:chevronup' : 'utility:chevrondown',
             proposals: formattedProposals,
             hasProposals: formattedProposals.length > 0,
+            addQuoteLabel: formattedProposals.length > 0 ? 'Add Another Quote' : 'Add Quote',
             allSelected
         };
     }
