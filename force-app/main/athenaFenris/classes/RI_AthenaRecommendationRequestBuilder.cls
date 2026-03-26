@@ -3,7 +3,7 @@
  *              Maps person (name, email, phone, DOB), address (from Account shipping), and currentProducts (from active policies).
  * @group Athena
  * @author Sumee
- * @last modified on  : 03-10-2026
+ * @last modified on  : 03-26-2026
  * @last modified by  : Sumee
  */
 public with sharing class RI_AthenaRecommendationRequestBuilder {
@@ -112,9 +112,6 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
         address.put('zipCode', nullToEmpty(acc.ShippingPostalCode));
 
         List<String> currentProducts = getCurrentProducts(accountId);
-        if (currentProducts == null || currentProducts.isEmpty()) {
-            currentProducts = new List<String>{ '' };
-        }
 
         Map<String, Object> payload = new Map<String, Object>();
         payload.put('person', person);
