@@ -74,10 +74,12 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
                     return contact.Id;
                 }
             }
-            when 'VRNA__Policy__c' {
+            when 'VRNA__Policy__c', 'VRNA__Change_Request_Endorsement__c' {
+                // Policy Change: targetRecord is the resolved Policy, so use Policy account for Primary Contact
                 Id accountId = (Id) targetRecord.get('VRNA__Account__c');
                 if (
                     accountId != null &&
+                    accountContactsMap != null &&
                     accountContactsMap.containsKey(accountId) &&
                     accountContactsMap.get(accountId) != null &&
                     accountContactsMap.get(accountId).size() > 0 &&
@@ -102,7 +104,12 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
             return null;
         }
 
-        if (targetObject == 'VRNA__Policy__c' || targetObject == 'Account') {
+        // Policy Change: targetRecord is the resolved Policy, so use Policy primary producer
+        if (
+            targetObject == 'VRNA__Policy__c' ||
+            targetObject == 'VRNA__Change_Request_Endorsement__c' ||
+            targetObject == 'Account'
+        ) {
             Id producerId = (Id) targetRecord.get('VRNA__Primary_Producer__c');
             Logger.info('Primary Producer ID from record: ' + producerId);
             if (producerId != null) {
@@ -121,7 +128,12 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
      * @return Id The account manager user ID if found, null otherwise
      */
     private static Id getAccountManagerRecipient(sObject targetRecord, String targetObject) {
-        if (targetObject == 'VRNA__Policy__c' || targetObject == 'Account') {
+        // Policy Change: targetRecord is the resolved Policy, so use Policy account manager
+        if (
+            targetObject == 'VRNA__Policy__c' ||
+            targetObject == 'VRNA__Change_Request_Endorsement__c' ||
+            targetObject == 'Account'
+        ) {
             Id accountManagerId = (Id) targetRecord.get('VRNA__Account_Manager__c');
             if (accountManagerId != null) {
                 return accountManagerId; // Return User ID
@@ -229,8 +241,9 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
     ) {
         Id producerId = null;
 
+        // Policy Change: targetRecord is the resolved Policy
         switch on targetObject {
-            when 'VRNA__Policy__c' {
+            when 'VRNA__Policy__c', 'VRNA__Change_Request_Endorsement__c' {
                 producerId = (Id) targetRecord.get('VRNA__Primary_Producer__c');
             }
             when 'Account' {
@@ -283,8 +296,9 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
         Map<Id, User> accountManagerUserMap
     ) {
         Id accountManagerId = null;
+        // Policy Change: targetRecord is the resolved Policy
         switch on targetObject {
-            when 'VRNA__Policy__c' {
+            when 'VRNA__Policy__c', 'VRNA__Change_Request_Endorsement__c' {
                 accountManagerId = (Id) targetRecord.get('VRNA__Account_Manager__c');
             }
             when 'Account' {

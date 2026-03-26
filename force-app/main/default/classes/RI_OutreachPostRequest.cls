@@ -1,9 +1,15 @@
+/** @description RI_OutreachPostRequest class */
 @SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_OutreachPostRequest {
+    /** @description Agent */
     public Agent agent;
+    /** @description Contact */
     public ContactInfo contact;
+    /** @description Type */
     public String type;
+    /** @description Parent id */
     public String parentId;
+    /** @description Parent type */
     public String parentType;
     /** Account (lead) id; always sent so consumer can link to the lead. */
     public String leadId;
@@ -21,46 +27,78 @@ public with sharing class RI_OutreachPostRequest {
         templates = new List<TemplateInfo>();
     }
 
+    /** @description TemplateInfo class */
     public class TemplateInfo {
+        /** @description Name */
         public String name;
+        /** @description Id */
         public String id;
     }
 
+    /** @description ContactInfo class */
     public class ContactInfo {
+        /** @description First name */
         public String firstName;
+        /** @description Last name */
         public String lastName;
+        /** @description Email */
         public String email;
+        /** @description Phone number */
         public String phoneNumber;
+        /** @description Gender */
         public String gender;
+        /** @description Marital status */
         public String maritalStatus;
+        /** @description Dob */
         public Date dob;
+        /** @description Address */
         public Address address;
+        /** @description Is employee */
         public Boolean isEmployee;
     }
 
+    /** @description Address class */
     public class Address {
+        /** @description Line1 */
         public String line1;
+        /** @description Line2 */
         public String line2;
+        /** @description City */
         public String city;
+        /** @description County */
         public String county;
+        /** @description State code */
         public String stateCode;
+        /** @description Zip code */
         public String zipCode;
+        /** @description Country code */
         public String countryCode;
+        /** @description State or province code */
         public String stateOrProvinceCode;
+        /** @description Postal code */
         public String postalCode;
+        /** @description Type code */
         public String typeCode;
     }
 
+    /** @description Agent class */
     public class Agent {
+        /** @description First name */
         public String firstName;
+        /** @description Last name */
         public String lastName;
+        /** @description Display name */
         public String displayName;
+        /** @description Email */
         public String email;
+        /** @description Phone number */
         public String phoneNumber;
+        /** @description Avatar */
         public String avatar;
     }
 
     // Method to map Outreach__c to OutreachPostRequest
+    /** @description map Outreach To Post Request */
     @SuppressWarnings('PMD.ExcessiveParameterList')
     public static RI_OutreachPostRequest mapOutreachToPostRequest(
         User owner,

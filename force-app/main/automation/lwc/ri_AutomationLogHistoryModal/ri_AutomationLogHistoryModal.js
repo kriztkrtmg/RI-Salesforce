@@ -23,7 +23,7 @@ export default class Ri_AutomationLogHistoryModal extends LightningElement {
         const runs = [];
         let currentKey = null;
         let currentEntries = [];
-
+        // Logs are returned DESC (newest first); we group by jobId so first group = most recent run
         this.logs.forEach((log) => {
             const key = log.jobId ? log.jobId : 'NO_JOB_ID';
 
@@ -51,6 +51,7 @@ export default class Ri_AutomationLogHistoryModal extends LightningElement {
         const emailCount = entries.filter((e) => e.action === 'Email Sent').length;
         const smsCount = entries.filter((e) => e.action === 'SMS Sent').length;
         const taskCount = entries.filter((e) => e.action === 'Task Created').length;
+        const noCommCount = entries.filter((e) => e.action === 'No communication').length;
         const successCount = entries.filter(
             (e) => (e.status || '').toLowerCase() === 'success'
         ).length;
@@ -67,6 +68,7 @@ export default class Ri_AutomationLogHistoryModal extends LightningElement {
             successCount,
             failedCount,
             totalCount: entries.length,
+            noCommCount,
             entries
         };
     }

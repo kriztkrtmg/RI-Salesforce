@@ -52,18 +52,29 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
                     this.automation.Schedule_Frequency__c
             );
 
-            // Build the query for specific records (bypassing where clause)
-            String targetQuery = RI_CommAutomationSchedulerHelper.buildTargetQuery(this.automation);
-
-            // Replace the where clause with our specific record ID (always just 1 record)
-            if (targetQuery.contains(' WHERE ')) {
+            // Build the query for specific record(s). For Policy Change, recordId is the Policy Id
+            // (triggered from Policy page); we query policies so we process that one policy.
+            String targetQuery;
+            if (this.automation.Target_Object__c == 'VRNA__Change_Request_Endorsement__c') {
+                String policyFieldList = RI_CommAutomationDataBuilder.buildDynamicFieldList('VRNA__Policy__c');
                 targetQuery =
-                    targetQuery.substring(0, targetQuery.indexOf(' WHERE ')) +
-                    ' WHERE Id = \'' +
-                    this.recordId +
+                    'SELECT ' +
+                    policyFieldList +
+                    ' FROM VRNA__Policy__c WHERE Id = \'' +
+                    String.escapeSingleQuotes(String.valueOf(this.recordId)) +
                     '\'';
+                Logger.info('Policy Change immediate: recordId is Policy Id, querying policy: ' + targetQuery);
             } else {
-                targetQuery += ' WHERE Id = \'' + this.recordId + '\'';
+                targetQuery = RI_CommAutomationSchedulerHelper.buildTargetQuery(this.automation);
+                if (targetQuery.contains(' WHERE ')) {
+                    targetQuery =
+                        targetQuery.substring(0, targetQuery.indexOf(' WHERE ')) +
+                        ' WHERE Id = \'' +
+                        String.escapeSingleQuotes(String.valueOf(this.recordId)) +
+                        '\'';
+                } else {
+                    targetQuery += ' WHERE Id = \'' + String.escapeSingleQuotes(String.valueOf(this.recordId)) + '\'';
+                }
             }
 
             Logger.info('Built immediate query: ' + targetQuery);
@@ -130,6 +141,8 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
 
             // Process the records
             Set<String> successfullyProcessedRecordIds = processRecords(filteredScope);
+            this.recordsProcessed += successfullyProcessedRecordIds.size();
+            this.recordsFailed += (filteredScope.size() - successfullyProcessedRecordIds.size());
 
             // Create skipped automation records for successfully processed records
             createSkippedAutomationRecords(successfullyProcessedRecordIds);

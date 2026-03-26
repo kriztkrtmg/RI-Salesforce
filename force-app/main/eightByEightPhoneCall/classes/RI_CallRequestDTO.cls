@@ -9,9 +9,14 @@ public with sharing class RI_CallRequestDTO {
     public String agentId;
     public String callerId;
     public String callSource;
+    /** @description Contact number */
     public String contactNumber;
+    /** @description Partner id */
     public String partnerId;
+    /** @description Policy id */
     public String policyId;
+    /** @description Queue id */
     public String queueId;
+    /** @description Task id */
     public String taskId;
 }

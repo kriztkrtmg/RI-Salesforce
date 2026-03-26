@@ -13,7 +13,9 @@ export default class RiCustomToggle extends LightningElement {
 
         const newState = !this.checked;
         this.dispatchEvent(new CustomEvent('change', {
-            detail: { checked: newState }
+            detail: { checked: newState },
+            bubbles: true,
+            composed: true
         }));
     }
 

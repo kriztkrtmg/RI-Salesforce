@@ -109,8 +109,8 @@ public with sharing class RI_CommAutomationDashboardController {
     /**
      * @description Returns a single sample record Id for a not-yet-saved automation definition,
      *              based on target object, where clause, and targeting fields. Uses the same
-     *              query as the condition-validation record list (no user activation or
-     *              communication-flag filters), so the preview reflects the raw condition.
+     *              query as the condition-validation record list (with communication flags;
+     *              no user activation filter for unsaved automations).
      * @param targetObject The target object API name
      * @param whereClause The automation where clause
      * @param targetAgencies Comma-separated agency names

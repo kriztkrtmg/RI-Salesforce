@@ -116,6 +116,20 @@ public with sharing class RI_CommAutomationFieldDefinitions {
     };
 
     /**
+     * @description Map of Policy Change (Change Request Endorsement) fields for automation queries.
+     * Communication uses the related Policy; only Id and VRNA__Policy__c are required for resolution.
+     */
+    public static final Map<String, String> CHANGE_REQUEST_ENDORSEMENT_FIELDS = new Map<String, String>{
+        'Id' => 'ID',
+        'VRNA__Policy__c' => 'Policy ID',
+        'Name' => 'Name',
+        'CreatedDate' => 'Created Date',
+        'VRNA__Status__c' => 'Status',
+        'VRNA__Type__c' => 'Type',
+        'VRNA__Endorsement_Effective_Date__c' => 'Endorsement Effective Date'
+    };
+
+    /**
      * @description Map of Contact fields that can be included in queries
      * Key: Field API Name, Value: Field Label
      */
@@ -274,6 +288,8 @@ public with sharing class RI_CommAutomationFieldDefinitions {
             return ACCOUNT_FIELDS;
         } else if (objectName == 'Task') {
             return TASK_FIELDS;
+        } else if (objectName == 'VRNA__Change_Request_Endorsement__c') {
+            return CHANGE_REQUEST_ENDORSEMENT_FIELDS;
         } else {
             // Default fields for unknown objects
             return new Map<String, String>{

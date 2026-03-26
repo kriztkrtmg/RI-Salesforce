@@ -13,12 +13,16 @@ public with sharing class RI_EmailTemplateBuilderController {
         public String templateName;
         @AuraEnabled
         public String templateDescription;
+        /** @description Email content */
         @AuraEnabled
         public String emailContent;
+        /** @description Email subject */
         @AuraEnabled
         public String emailSubject;
+        /** @description Recipient type */
         @AuraEnabled
         public String recipientType;
+        /** @description Target object type */
         @AuraEnabled
         public String targetObjectType;
     }
@@ -49,7 +53,12 @@ public with sharing class RI_EmailTemplateBuilderController {
             }
 
             // Add target object fields using actual object names
-            if (targetObjectType == 'VRNA__Policy__c' || targetObjectType == 'Policy') {
+            if (
+                targetObjectType == 'VRNA__Policy__c' ||
+                targetObjectType == 'Policy' ||
+                targetObjectType == 'VRNA__Change_Request_Endorsement__c'
+            ) {
+                // Policy Change: communication uses Policy for sender/recipient and merge fields
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('VRNA__Policy__c'));
             } else if (targetObjectType == 'Account') {
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('Account'));

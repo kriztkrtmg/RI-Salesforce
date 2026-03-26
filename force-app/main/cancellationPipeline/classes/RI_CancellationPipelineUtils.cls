@@ -217,6 +217,7 @@ public class RI_CancellationPipelineUtils {
         return conditions;
     }
 
+    /** @description build Premium Filter Conditions */
     public static String buildPremiumFilterConditions(String minPremium, String maxPremium) {
         String conditions = '';
 

@@ -45,7 +45,9 @@ public without sharing class RI_AccountSelector {
         'VRNA__Primary_Producer__c',
         'VRNA__Account_Manager__c',
         'VRNA__Total_In_Force_CL_Policies__c',
-        'VRNA__Total_In_Force_PL_Policies__c'
+        'VRNA__Total_In_Force_PL_Policies__c',
+        'VRAS__Payment_Preference__c',
+        'VRNA__Referral_Source__c'
     };
 
     /**
