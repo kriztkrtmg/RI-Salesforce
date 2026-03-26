@@ -81,7 +81,7 @@ export default class PopupModal extends LightningElement {
         window.scrollTo(0, this.scrollPosition);
     }
 
-    handleClose() {
+    @api handleClose() {
         this.isClosing = true;
         setTimeout(() => {
             this.isClosing = false;

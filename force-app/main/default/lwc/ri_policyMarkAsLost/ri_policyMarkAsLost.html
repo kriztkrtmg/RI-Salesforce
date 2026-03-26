@@ -1,0 +1,112 @@
+<!--
+    @description       : Single policy mark as lost modal content
+    @author            : Renegade Product Team
+    @group             : Policy
+-->
+<template>
+    <div class="wrapper">
+        <!-- Loading Overlay -->
+        <template if:true={isLoading}>
+            <div class="loading-overlay">
+                <c-loading-status
+                    is-loading={isLoading}
+                    message="Hold on we are saving your details"
+                ></c-loading-status>
+            </div>
+        </template>
+
+        <!-- Fixed Header -->
+        <div class="modal-header">
+            <h1 class="title">Mark as Lost</h1>
+            <div>
+                <span class="opportunity-badge">{policy.Name}</span>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Scrollable Body -->
+        <div class="body">
+            <div class="form-body">
+                <!-- Lost Reason -->
+                <div class="form-cell">
+                    <lightning-combobox
+                        label="Lost Reason"
+                        placeholder="-- None --"
+                        name="lostReason"
+                        options={lostReasonOptions}
+                        value={policyData.lostReason}
+                        onchange={handleLostReasonChange}
+                        required
+                    ></lightning-combobox>
+                </div>
+
+                <!-- Detailed Lost Reason -->
+                <div class="form-cell">
+                    <label class="field-label required">Detailed Lost Reason</label>
+                    <textarea
+                        class="custom-textarea"
+                        oninput={handleDetailedReasonChange}
+                        placeholder="Describe in detail why this policy was lost..."
+                    >{policyData.detailedLostReason}</textarea>
+                </div>
+
+                <!-- Save Effort -->
+                <div class="form-cell">
+                    <label class="field-label">Save Effort</label>
+                    <textarea
+                        class="custom-textarea"
+                        oninput={handleSaveEffortChange}
+                        placeholder="Describe what effort was made to save this policy..."
+                    >{policyData.saveEffort}</textarea>
+                </div>
+
+                <!-- Winback Checkbox -->
+                <div class="checkbox-row">
+                    <label class="checkbox-label">
+                        <input
+                            type="checkbox"
+                            class="custom-checkbox"
+                            checked={policyData.winback}
+                            onchange={handleWinbackChange}
+                        />
+                        <span class="checkbox-text">Winback</span>
+                    </label>
+                    <div class="tooltip-wrapper">
+                        <svg class="info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                        </svg>
+                        <div class="tooltip-box">This will create a new Winback prospective policy</div>
+                    </div>
+                </div>
+
+                <!-- Next X-Date (shown only when Winback is checked) -->
+                <template if:true={policyData.winback}>
+                    <div class="form-cell">
+                        <lightning-input
+                            type="date"
+                            label="Next X-date"
+                            name="nextXDate"
+                            value={policyData.nextXDate}
+                            onchange={handleNextDateChange}
+                            min={minDate}
+                            required
+                        ></lightning-input>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Fixed Footer -->
+        <div class="footer">
+            <button class="btn-cancel" onclick={closeModal}>Cancel</button>
+            <button
+                class="btn-primary"
+                onclick={handleMarkAsLost}
+                disabled={isButtonDisabled}
+            >Mark as Lost</button>
+        </div>
+    </div>
+</template>

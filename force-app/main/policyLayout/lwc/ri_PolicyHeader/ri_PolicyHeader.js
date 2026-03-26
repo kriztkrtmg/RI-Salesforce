@@ -1,7 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue, updateRecord, deleteRecord } from 'lightning/uiRecordApi';
 import { refreshApex } from '@salesforce/apex';
-import { NavigationMixin } from 'lightning/navigation';
+import { CurrentPageReference, NavigationMixin } from 'lightning/navigation';
 import { encodeDefaultFieldValues } from 'lightning/pageReferenceUtils';
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -11,6 +11,7 @@ import POLICY_RECORD_TYPE_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.Reco
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_Renewal.checkPolicyAndRedirect';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import updateXDate from '@salesforce/apex/RI_PolicyPipelineExtractor.updateXDate';
 // import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
 import getActionsForPolicy from '@salesforce/apex/RI_PolicyActionConfigController.getActionsForPolicy';
 import getOutreachesForPolicy from '@salesforce/apex/RI_OutreachFormService.getOutreachesForPolicy';
@@ -89,7 +90,8 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Status__c',
     'VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
     'VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c',
-    'VRNA__Policy__c.Payment_Type__c'
+    'VRNA__Policy__c.Payment_Type__c',
+    'VRNA__Policy__c.Has_Winback_Prospect__c'
 ];
 
 // Status constants for button visibility
@@ -140,6 +142,8 @@ const STATUS_BADGE_MAP = {
 
 const DEFAULT_STATUS_BADGE = { label: '', bgColor: '#F5F7FC', textColor: '#191919' };
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
+/** Must match ri_PolicyRecommendations OPEN_QUOTING_SESSION_KEY */
+const OPEN_QUOTING_SESSION_KEY = 'VRNA_crossSellOpenQuotingPolicyId';
 
 export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     @api recordId;
@@ -157,6 +161,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     _hasRefreshed = false;
     _previousRecordId = null;
     _previousAccountId = null;
+    _pageRef = null;
+    _openQuotingFromStateDone = false;
 
     // UI State
     isDropdownOpen = false;
@@ -316,6 +322,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         }
     }
 
+    @wire(CurrentPageReference)
+    wiredPageRef({ data }) {
+        this._pageRef = data;
+        this._maybeOpenQuotingFromState();
+    }
+
     // ==================== LIFECYCLE HOOKS ====================
     connectedCallback() {
         this._boundHandleOutsideClick = this.handleOutsideClick.bind(this);
@@ -325,11 +337,70 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     renderedCallback() {
-        // Track recordId changes to reset refresh flag
+        // Track recordId changes to reset refresh flag and open-quoting state
         if (this.recordId && this._previousRecordId !== this.recordId) {
             this._previousRecordId = this.recordId;
             this._hasRefreshed = false;
+            this._openQuotingFromStateDone = false;
         }
+        this._maybeOpenQuotingFromState();
+    }
+
+    /**
+     * When URL state has openQuoting=1 (e.g. from cross-sell Start Quoting), open Explore Markets
+     * modal and auto-launch the quoting tool on the new policy page.
+     * Navigate state is often missing on standard__recordPage; cross-sell also sets sessionStorage.
+     */
+    _maybeOpenQuotingFromState() {
+        if (!this.recordId || this._openQuotingFromStateDone) return;
+        let openQuoting = false;
+        let openMarketplaceOnly = false; // cross-sell: show Marketplace only, don't auto-open Quote on Salesforce
+        const state = this._pageRef?.state || {};
+        // State may be namespaced (e.g. c__openQuoting) when passed via URL
+        openQuoting =
+            state.openQuoting === '1' ||
+            state.openQuoting === true ||
+            state.c__openQuoting === '1' ||
+            state.c__openQuoting === true;
+        // Navigate state is often missing on standard__recordPage; cross-sell sets sessionStorage
+        if (!openQuoting) {
+            try {
+                const pendingId = sessionStorage.getItem(OPEN_QUOTING_SESSION_KEY);
+                if (pendingId && pendingId === this.recordId) {
+                    openQuoting = true;
+                    openMarketplaceOnly = true; // from cross-sell: open Marketplace to choose route (Quote Rush, etc.)
+                    sessionStorage.removeItem(OPEN_QUOTING_SESSION_KEY);
+                }
+            } catch (e) {
+                /* ignore */
+            }
+        }
+        if (!openQuoting) return;
+        this._openQuotingFromStateDone = true;
+        // Defer so Explore Markets modal and market access are rendered
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => this._handleAthenaStartQuoting({ openMarketplaceOnly }), 800);
+    }
+
+    /**
+     * Opens Explore Markets modal. If openMarketplaceOnly is false, also auto-launches the quoting tool
+     * (Quote on Salesforce / address screen). For cross-sell (openMarketplaceOnly true), user stays on
+     * Marketplace to choose route (Quote on Salesforce, Quote via Quote Rush, etc.).
+     */
+    _handleAthenaStartQuoting(payload = {}) {
+        this.isExploreMarketsModalOpen = true;
+        if (payload.openMarketplaceOnly) return; // cross-sell: only show Marketplace, don't auto-open quoting tool
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => {
+            try {
+                const marketAccess = this.template.querySelector('c-ri-_-policy-pipeline-market-access');
+                if (marketAccess && typeof marketAccess.autoLaunchQuotingTool === 'function') {
+                    marketAccess.autoLaunchQuotingTool();
+                }
+            } catch (err) {
+                /* Modal is open — user can click "Quote on Salesforce" manually */
+            }
+        }, 600);
     }
 
     async refreshData() {
@@ -1395,12 +1466,12 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     // }
 
     // ==================== MODAL DATA GETTERS ====================
-    get selectedPolicies() {
-        return [{
+    get selectedPolicy() {
+        return {
             Id: this.recordId,
             Name: getFieldValue(this.policyRecord, NAME_FIELD),
-            VRNA__Expiration_Date__c: getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD)
-        }];
+            VRNA__Expiration_Date__c: getFieldValue(this.policyRecord, EXPIRATION_DATE_FIELD),
+        };
     }
 
     get policyActionRow() {
@@ -1551,36 +1622,29 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isSetXDateModalOpen = false;
     }
 
-    handleXDateChange(event) {
-        this.nextXDateValue = event.target.value;
-    }
-
-    async handleSaveXDate() {
-        if (this.nextXDateValue) {
-            const selectedDate = this.toMidnight(new Date(this.nextXDateValue));
-            if (selectedDate < this.getTodayMidnight()) {
-                this.dispatchEvent(new ShowToastEvent({
-                    title: 'Error',
-                    message: 'Next X-Date cannot be in the past. Please select today or a future date.',
-                    variant: 'error'
-                }));
-                return;
-            }
-        }
+    async handleSaveXDate(event) {
+        const { nextXDate, winback } = event.detail;
 
         this.isSetXDateLoading = true;
         try {
-            await updateRecord({
-                fields: {
-                    Id: this.recordId,
-                    [NEXT_X_DATE_FIELD.fieldApiName]: this.nextXDateValue
-                }
+            await updateXDate({
+                policyId: this.recordId,
+                nextXDate: nextXDate,
+                winback: winback
             });
             this.isSetXDateModalOpen = false;
-            this.dispatchEvent(new ShowToastEvent({ title: 'Success', message: 'Next X-Date updated successfully', variant: 'success' }));
+            this.dispatchEvent(
+                new ShowToastEvent({ title: 'Success', message: 'Next X-Date updated successfully', variant: 'success' })
+            );
             refreshApex(this.wiredPolicyResult);
         } catch (error) {
-            this.dispatchEvent(new ShowToastEvent({ title: 'Error', message: error.body?.message || 'Failed to update Next X-Date', variant: 'error' }));
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: error.body?.message || 'Failed to update Next X-Date',
+                    variant: 'error'
+                })
+            );
         } finally {
             this.isSetXDateLoading = false;
         }
@@ -2060,6 +2124,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isMarkAsLostModalOpen = false;
     }
 
+    handleCancelMarkAsLost() {
+        this.template.querySelector('[data-id="markAsLostModal"]').handleClose();
+    }
+
     async handleMarkAsLost(event) {
         const lostPoliciesData = event.detail?.lostPoliciesData;
 
@@ -2232,6 +2300,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
             //     return this.showCreateComplianceTask;
             case 'handleSendDecPageAndInvoiceToMortgagee':
                 return this.showSendDecPageAndInvoiceToMortgagee;
+            case 'handleSetXDate':
+                return !this.hasWinBackProspect;
             default:
                 // No edge conditions - action passes
                 return true;
@@ -2239,6 +2309,10 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     // ==================== DYNAMIC ACTION VISIBILITY GETTERS ====================
+
+    get hasWinBackProspect() {
+        return getFieldValue(this.policyRecord, 'VRNA__Policy__c.Has_Winback_Prospect__c') === true;
+    }
 
     /**
      * True when the policy has a latest outreach that is NOT in error (disable Send Intake Form only then).

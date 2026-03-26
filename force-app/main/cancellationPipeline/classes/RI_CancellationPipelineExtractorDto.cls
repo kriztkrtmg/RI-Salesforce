@@ -128,6 +128,24 @@ public class RI_CancellationPipelineExtractorDto {
     public List<CSRFilter> csrFilter { get; set; }
 
     /**
+     * @description Due bucket filter values for follow-up date filtering (e.g., 'today', 'overdue', 'future')
+     */
+    @AuraEnabled
+    public List<String> dueBucketFilter { get; set; }
+
+    /**
+     * @description Start date for follow-up date range filter (Cancellation_Policy_Follow_Up_Date__c)
+     */
+    @AuraEnabled
+    public String followUpDateFromFilter { get; set; }
+
+    /**
+     * @description End date for follow-up date range filter (Cancellation_Policy_Follow_Up_Date__c)
+     */
+    @AuraEnabled
+    public String followUpDateToFilter { get; set; }
+
+    /**
      * @description Inner class to represent billing company filter data
      */
     public class BillingCompanyFilter {
@@ -243,5 +261,6 @@ public class RI_CancellationPipelineExtractorDto {
         this.branchFilter = new List<BranchFilter>();
         this.departmentFilter = new List<DepartmentFilter>();
         this.csrFilter = new List<CSRFilter>();
+        this.dueBucketFilter = new List<String>();
     }
 }

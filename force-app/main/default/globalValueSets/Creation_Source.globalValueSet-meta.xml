@@ -65,6 +65,11 @@
         <default>false</default>
         <label>Wholesale</label>
     </customValue>
+    <customValue>
+        <fullName>Cross-sell</fullName>
+        <default>false</default>
+        <label>Cross-sell</label>
+    </customValue>
     <description>How the record was created.</description>
     <masterLabel>Creation Source</masterLabel>
     <sorted>false</sorted>

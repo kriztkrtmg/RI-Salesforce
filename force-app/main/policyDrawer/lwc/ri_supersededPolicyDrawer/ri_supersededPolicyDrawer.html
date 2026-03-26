@@ -56,6 +56,9 @@
                             </div>
 
                             <div class="drawer-sidebar-column">
+                                <!-- Policy Recommendations Section -->
+                                    <c-ri-_-policy-recommendations record-id={policyId}></c-ri-_-policy-recommendations>
+
                                 <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
 
                                 <!-- Follow Up Section — only when viewing a remarket policy (not cancelled-no-remarket) -->
@@ -69,11 +72,35 @@
                                                     alternative-text="Toggle section"
                                                     class="chevron-icon">
                                                 </lightning-button-icon>
-                                                <h3 class="section-title">Follow Up</h3>
+                                                <h3 class="section-title">Follow-Up</h3>
                                             </div>
                                         </div>
                                         <template lwc:if={showFollowUpContent}>
-                                            <c-ri-_-follow-up-action-wrapper record-id={policyId} hide-card="true"></c-ri-_-follow-up-action-wrapper>
+                                            <c-ri-_-follow-up-action-wrapper
+                                                record-id={effectiveFollowUpPolicyId}
+                                                hide-card="true"
+                                                pipeline-type={pipelineContext}
+                                                onfollowupupdated={handleFollowUpUpdated}>
+                                            </c-ri-_-follow-up-action-wrapper>
+                                        </template>
+                                    </div>
+                                </template>
+                                <!-- Payment confirmation: Remarket or Written record types only -->
+                                <template lwc:if={showPaymentConfirmationSection}>
+                                    <div class="accordion-section">
+                                        <div class="section-header" onclick={handleTogglePaymentConfirmation}>
+                                            <div class="section-header-left">
+                                                <lightning-button-icon
+                                                    icon-name={paymentConfirmationChevron}
+                                                    variant="bare"
+                                                    alternative-text="Toggle section"
+                                                    class="chevron-icon">
+                                                </lightning-button-icon>
+                                                <h3 class="section-title">Payment confirmation</h3>
+                                            </div>
+                                        </div>
+                                        <template lwc:if={showPaymentConfirmationContent}>
+                                            <c-ri-_-update-payment-confirmation record-id={policyId} hide-card="true"></c-ri-_-update-payment-confirmation>
                                         </template>
                                     </div>
                                 </template>

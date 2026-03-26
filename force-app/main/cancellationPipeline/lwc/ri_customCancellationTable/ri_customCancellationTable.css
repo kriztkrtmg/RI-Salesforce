@@ -110,24 +110,28 @@
     order: 3;
 }
 
-.header-cell.cancellation-cell {
+.header-cell.premium-cell {
     order: 4;
 }
 
-.header-cell.premium-cell {
+.header-cell.producer-cell {
     order: 5;
 }
 
-.header-cell.producer-cell {
+.header-cell.followup-cell {
     order: 6;
 }
 
-.header-cell.remarket-status-cell {
+.header-cell.lost-reason-cell {
     order: 7;
 }
 
-.header-cell.actions-cell {
+.header-cell.remarket-status-cell {
     order: 8;
+}
+
+.header-cell.actions-cell {
+    order: 9;
 }
 
 /* Resize Handle */
@@ -312,23 +316,13 @@
     order: 3;
 }
 
-.data-cell.cancellation-cell {
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 5px 10px;
-    gap: 4px;
-    order: 4;
-    align-self: stretch;
-}
-
 .data-cell.premium-cell {
     display: flex;
     flex-direction: row;
     align-items: center;
     padding: 8px 12px;
     gap: 6px;
-    order: 5;
+    order: 4;
     align-self: stretch;
 }
 
@@ -338,11 +332,21 @@
     align-items: flex-start;
     padding: 5px 10px;
     gap: 4px;
+    order: 5;
+    align-self: stretch;
+}
+
+.data-cell.followup-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
     order: 6;
     align-self: stretch;
 }
 
-.data-cell.remarket-status-cell {
+.data-cell.lost-reason-cell {
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -352,11 +356,21 @@
     align-self: stretch;
 }
 
+.data-cell.remarket-status-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 8;
+    align-self: stretch;
+}
+
 .data-cell.actions-cell {
     flex-direction: row;
     padding: 5px 10px;
     gap: 10px;
-    order: 8;
+    order: 9;
     align-self: stretch;
 }
 
@@ -719,6 +733,19 @@
     white-space: nowrap;
 }
 
+.notice-received-reason {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Remarket Status Column */
 .remarket-status-wrapper {
     display: flex;
@@ -958,6 +985,20 @@
     color: #991B1B !important;
 }
 
+/* Lost Reason */
+.lost-reason-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Follow-up Info */
 .cancellation-info {
     display: flex;
@@ -983,6 +1024,43 @@
 }
 
 .cancellation-reason {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Follow-up Info */
+.followup-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.followup-date {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.followup-reason {
     font-family: 'Archivo', Arial, sans-serif;
     font-style: normal;
     font-weight: 400;

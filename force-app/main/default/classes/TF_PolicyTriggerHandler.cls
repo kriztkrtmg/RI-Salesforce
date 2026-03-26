@@ -22,6 +22,9 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
 
         //Update Commission Status for late submissions
         TF_PolicyFieldUpdateService.updateCommissionStatus(newPolicies, null);
+
+        // Set NB Follow Up Date to today for new Prospective policies
+        TF_PolicyFieldUpdateService.updateNBFollowUpDate(newPolicies);
     }
 
     /**
@@ -45,6 +48,9 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
 
         // Update Follow Up Count when Follow Up Date is updated
         TF_PolicyFieldUpdateServiceSecond.updateFollowUpCount(newPolicies, oldPoliciesMap);
+
+        // Set Cancellation Follow Up Date when Cancellation Notice Received Date is first populated
+        TF_PolicyFieldUpdateService.updateCancellationFollowUpDate(newPolicies, oldPoliciesMap);
     }
 
     /**
