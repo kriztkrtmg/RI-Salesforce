@@ -80,7 +80,8 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     @track isQuotingExpanded = false;
     @track isProposalExpanded = false;
     @track isSubmissionExpanded = false;
-    
+    @track isNavigateExpanded = false;
+
     // Selected policies for each section
     _selectedQuotingPolicyId = null;
     _selectedProposalPolicyIds = new Set();
@@ -141,6 +142,11 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         return this.isSubmissionExpanded ? 'utility:chevronup' : 'utility:chevrondown';
     }
 
+    get navigateToggleIcon() {
+        return this.isNavigateExpanded ? 'utility:chevronup' : 'utility:chevrondown';
+    }
+
+
     // ============================================================
     // Getters - Section Classes (for highlighting expanded section)
     // ============================================================
@@ -155,6 +161,10 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
 
     get submissionSectionClass() {
         return this.isSubmissionExpanded ? 'action-section action-section--expanded' : 'action-section';
+    }
+
+    get navigateSectionClass() {
+        return this.isNavigateExpanded ? 'action-section action-section--expanded' : 'action-section';
     }
 
     // ============================================================
@@ -188,6 +198,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     get isGotoSubmissionDisabled() {
         return !this._selectedSubmissionPolicyId;
     }
+
 
     // ============================================================
     // Data Processing
@@ -287,6 +298,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         if (this.isQuotingExpanded) {
             this.isProposalExpanded = false;
             this.isSubmissionExpanded = false;
+            this.isNavigateExpanded = false;
         }
     }
 
@@ -295,6 +307,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         if (this.isProposalExpanded) {
             this.isQuotingExpanded = false;
             this.isSubmissionExpanded = false;
+            this.isNavigateExpanded = false;
         }
     }
 
@@ -303,6 +316,16 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         if (this.isSubmissionExpanded) {
             this.isQuotingExpanded = false;
             this.isProposalExpanded = false;
+            this.isNavigateExpanded = false;
+        }
+    }
+
+    handleToggleNavigate() {
+        this.isNavigateExpanded = !this.isNavigateExpanded;
+        if (this.isNavigateExpanded) {
+            this.isQuotingExpanded = false;
+            this.isProposalExpanded = false;
+            this.isSubmissionExpanded = false;
         }
     }
 
@@ -417,14 +440,15 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     }
 
     /**
-     * Navigates to the anchor policy page
+     * Navigates to the clicked policy page
      */
-    handleGoToPolicy() {
-        if (this.anchorPolicyId) {
+    handleNavigateToPolicy(event) {
+        const policyId = event.currentTarget.dataset.policyId;
+        if (policyId) {
             this[NavigationMixin.Navigate]({
                 type: 'standard__recordPage',
                 attributes: {
-                    recordId: this.anchorPolicyId,
+                    recordId: policyId,
                     objectApiName: 'VRNA__Policy__c',
                     actionName: 'view'
                 }

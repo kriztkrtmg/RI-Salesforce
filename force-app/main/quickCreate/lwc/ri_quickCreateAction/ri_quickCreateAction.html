@@ -287,8 +287,12 @@
                 </section>
 
                 <!-- Section 4: Go to Policy Page -->
-                <section class="action-section action-section--navigate">
-                    <button class="section-header-btn" onclick={handleGoToPolicy}>
+                <section class={navigateSectionClass}>
+                    <button
+                        class="section-header-btn"
+                        onclick={handleToggleNavigate}
+                        aria-expanded={isNavigateExpanded}
+                    >
                         <div class="section-icon section-icon--navigate">
                             <lightning-icon icon-name="utility:jump_to_right" size="small"></lightning-icon>
                         </div>
@@ -297,11 +301,52 @@
                             <span class="section-description">Save and exit</span>
                         </div>
                         <lightning-icon
-                            icon-name="utility:chevrondown"
+                            icon-name={navigateToggleIcon}
                             size="x-small"
                             class="section-chevron"
                         ></lightning-icon>
                     </button>
+                    <template lwc:if={isNavigateExpanded}>
+                        <div class="section-content">
+                            <template lwc:if={hasPolicies}>
+                                <div class="policy-list">
+                                    <template for:each={policies} for:item="policy">
+                                        <div
+                                            key={policy.id}
+                                            class="policy-item policy-item--clickable"
+                                            data-policy-id={policy.id}
+                                            onclick={handleNavigateToPolicy}
+                                        >
+                                            <div class="policy-label">
+                                                <div class="policy-icon-wrapper">
+                                                    <c-ri_quick-create-policy-icon
+                                                        policy-type={policy.policyType}
+                                                    ></c-ri_quick-create-policy-icon>
+                                                </div>
+                                                <div class="policy-details">
+                                                    <div class="policy-title-row">
+                                                        <span class="policy-name">{policy.policyName}</span>
+                                                        <template lwc:if={policy.identifierTag}>
+                                                            <span class="badge badge--anchor">{policy.identifierTag}</span>
+                                                        </template>
+                                                        <template lwc:if={policy.hasStatus}>
+                                                            <span class="badge" style={policy.statusStyle}>{policy.status}</span>
+                                                        </template>
+                                                    </div>
+                                                    <span class="policy-meta">{policy.addressLine} | Effective Date: {policy.effectiveDateFormatted}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <div class="empty-section">
+                                    <p>No policies available for this account.</p>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
                 </section>
 
             </div>

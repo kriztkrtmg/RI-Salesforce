@@ -317,6 +317,25 @@
     border-color: #232a40;
 }
 
+.policy-item--clickable {
+    cursor: pointer;
+}
+
+.policy-item--clickable:hover {
+    border-color: #232a40;
+    background-color: #f8f9fb;
+}
+
+.navigate-chevron {
+    margin-left: auto;
+    flex-shrink: 0;
+    --sds-c-icon-color-foreground-default: #8f9fc5;
+}
+
+.policy-item--clickable:hover .navigate-chevron {
+    --sds-c-icon-color-foreground-default: #232a40;
+}
+
 .policy-label {
     display: flex;
     align-items: center;
