@@ -417,6 +417,7 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
     font-weight: 600;
     font-size: 14px;
     height: 40px;
+    min-width: 280px;
     padding: 0 1rem;
     border-radius: 8px;
     cursor: pointer;
@@ -440,6 +441,7 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
 .back-button {
     background-color: #e6e9f0;
     color: #232a40;
+    min-width: 150px;
 }
 
 .back-button:hover:not(:disabled) {
@@ -450,7 +452,6 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
 .continue-button {
     background-color: #232a40;
     color: #ffffff;
-    min-width: 294px;
 }
 
 .continue-button:hover:not(:disabled) {

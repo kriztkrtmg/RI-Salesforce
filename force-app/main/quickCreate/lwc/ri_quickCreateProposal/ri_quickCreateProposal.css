@@ -105,6 +105,7 @@
 .footer-btn {
     padding: 0 1rem;
     height: 40px;
+    min-width: 280px;
     font-size: 0.875rem;
     font-weight: 600;
     border-radius: 8px;
@@ -130,6 +131,7 @@ button.footer-btn.footer-btn-outline {
     background-color: #e6e9f0;
     color: #232a40;
     border: none;
+    min-width: 150px;
 }
 
 button.footer-btn.footer-btn-outline:hover {
@@ -141,7 +143,6 @@ button.footer-btn.footer-btn-primary {
     background-color: #232a40;
     color: #ffffff;
     border: none;
-    min-width: 294px;
 }
 
 button.footer-btn.footer-btn-primary:hover:not(:disabled) {
