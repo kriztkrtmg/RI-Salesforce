@@ -146,6 +146,49 @@ private class RI_PolicyPipelineFilterBuilder_TEST {
         System.assert(conditions[0].contains('Anchor'), 'Condition should contain Anchor');
     }
 
+    @isTest
+    static void testPolicyIdentifierTagCrossSellIncludesCreationSource() {
+        RI_PolicyPipelineExtractorDto params = emptyDto();
+        params.policyIdentifierTagFilter = new List<String>{ 'CrossSell' };
+
+        Test.startTest();
+        List<String> conditions = RI_PolicyPipelineFilterBuilder.buildFilterConditions(params);
+        Test.stopTest();
+
+        System.assertEquals(1, conditions.size(), 'One OR-group for CrossSell');
+        System.assert(
+            conditions[0].contains('Policy_Identifier_Tag__c'),
+            'Should reference tag field: ' + conditions[0]
+        );
+        System.assert(conditions[0].contains('CrossSell'), 'Should match CrossSell tag: ' + conditions[0]);
+        System.assert(
+            conditions[0].contains('Creation_Source__c'),
+            'Should reference creation source: ' + conditions[0]
+        );
+        System.assert(
+            conditions[0].contains('Cross-sell'),
+            'Should match Cross-sell creation source: ' + conditions[0]
+        );
+    }
+
+    @isTest
+    static void testPolicyIdentifierTagCrossSellCombinedWithOtherTags() {
+        RI_PolicyPipelineExtractorDto params = emptyDto();
+        params.policyIdentifierTagFilter = new List<String>{ 'CrossSell', 'Winback' };
+
+        Test.startTest();
+        List<String> conditions = RI_PolicyPipelineFilterBuilder.buildFilterConditions(params);
+        Test.stopTest();
+
+        System.assertEquals(1, conditions.size(), 'One grouped OR for tag slice + cross-sell slice');
+        System.assert(conditions[0].startsWith('('), 'Should wrap OR of slices: ' + conditions[0]);
+        System.assert(conditions[0].contains('Winback'), 'Should include Winback tag filter: ' + conditions[0]);
+        System.assert(
+            conditions[0].contains('Cross-sell'),
+            'CrossSell slice should include creation source: ' + conditions[0]
+        );
+    }
+
     // ---------------------------------------------------------------------------
     // Branch filter -> VRNA__Branch__c IN (...)
     // ---------------------------------------------------------------------------
