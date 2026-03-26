@@ -251,6 +251,57 @@ public with sharing class RI_PolicyUpdateHelper {
     }
 
     /**
+     * @description When a policy's record type changes to Written (Written Sold), clears Lost_Date__c
+     * on the Prior Expired Policy if one exists.
+     *
+     * @param policies List of updated policies
+     * @param oldMap Map of old policy values for comparison
+     */
+    public static void clearLostDateOnPriorPolicyForWritten(
+        VRNA__Policy__c[] policies,
+        Map<Id, VRNA__Policy__c> oldMap
+    ) {
+        if (policies == null || policies.isEmpty() || oldMap == null) {
+            return;
+        }
+
+        Map<Id, RecordTypeInfo> recordTypeInfosById = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosById();
+
+        Set<Id> priorPolicyIds = new Set<Id>();
+        for (VRNA__Policy__c policy : policies) {
+            VRNA__Policy__c oldPolicy = oldMap.get(policy.Id);
+            if (
+                policy.RecordTypeId != oldPolicy.RecordTypeId &&
+                policy.VRNA__Prior_Expired_Policy__c != null &&
+                recordTypeInfosById.containsKey(policy.RecordTypeId) &&
+                recordTypeInfosById.get(policy.RecordTypeId).getDeveloperName().containsIgnoreCase('Written')
+            ) {
+                priorPolicyIds.add(policy.VRNA__Prior_Expired_Policy__c);
+            }
+        }
+
+        if (priorPolicyIds.isEmpty()) {
+            return;
+        }
+
+        List<VRNA__Policy__c> priorPoliciesToUpdate = new List<VRNA__Policy__c>();
+        if (Schema.sObjectType.VRNA__Policy__c.isAccessible() && Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            for (VRNA__Policy__c prior : [
+                SELECT Id, Lost_Date__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :priorPolicyIds AND Lost_Date__c != NULL
+            ]) {
+                prior.Lost_Date__c = null;
+                priorPoliciesToUpdate.add(prior);
+            }
+        }
+
+        if (!priorPoliciesToUpdate.isEmpty()) {
+            update priorPoliciesToUpdate;
+        }
+    }
+
+    /**
      * @description Updates the policy status to 'Flat Cancelled' if cancellation date is on or before effective date.
      *
      * @param policyListOld List of old policy records
