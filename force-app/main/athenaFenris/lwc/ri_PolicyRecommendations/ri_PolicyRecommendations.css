@@ -309,13 +309,14 @@
 	margin: 0;
 }
 
-/* Cards wrapper - gap 12px */
+/* Cards wrapper - gap 12px; top spacing below widget header */
 .cards {
 	display: flex;
 	flex-direction: column;
 	align-items: stretch;
 	gap: 12px;
 	width: 100%;
+	margin-top: 14px;
 }
 
 /* Recommendation Card - #FAFAFA, 8px radius, 12px padding */
