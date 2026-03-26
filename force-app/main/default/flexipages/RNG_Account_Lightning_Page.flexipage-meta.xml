@@ -2426,9 +2426,15 @@
                 <fieldItem>Record.Lead_Summary_Link__c</fieldItem>
                 <identifier>RecordLead_Summary_Link_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Lead_Summary_Link__c}</leftValue>
                         <operator>NE</operator>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Creation_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>ILF</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>

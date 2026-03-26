@@ -580,6 +580,10 @@ button.footer-btn.footer-btn-primary:disabled {
     gap: 1rem;
 }
 
+.delete-confirm-actions .footer-btn {
+    min-width: 120px;
+}
+
 button.footer-btn.footer-btn-delete {
     background-color: #d32f2f;
     color: #ffffff;
