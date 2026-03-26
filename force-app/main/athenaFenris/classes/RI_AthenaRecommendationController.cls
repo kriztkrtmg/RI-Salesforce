@@ -3,7 +3,7 @@
  *              Builds the request via RI_AthenaRecommendationRequestBuilder and calls RI_AthenaRecommendationService.
  * @group Athena
  * @author Sumee
- * @last modified on  : 03-10-2026
+ * @last modified on  : 03-26-2026
  * @last modified by  : Sumee
  */
 public with sharing class RI_AthenaRecommendationController {
@@ -37,7 +37,7 @@ public with sharing class RI_AthenaRecommendationController {
                 accountId
             );
             if (currentProducts == null || currentProducts.isEmpty()) {
-                currentProducts = new List<String>{ '' };
+                return EMPTY_RECOMMENDATIONS_JSON;
             }
 
             // Build the request payload for Athena

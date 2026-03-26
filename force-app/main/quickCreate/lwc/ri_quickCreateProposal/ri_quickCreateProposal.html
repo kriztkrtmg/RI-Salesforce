@@ -216,7 +216,7 @@
                                         data-policy-id={policy.policyId}
                                         onclick={handleStartQuoting}
                                     >
-                                        Start Quoting on Salesforce Rater
+                                        View Carriers
                                     </button>
                                 </div>
 
@@ -328,7 +328,7 @@
                                             onclick={handleAddQuote}
                                         >
                                             <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
-                                            <span>Add Quote</span>
+                                            <span>{policy.addQuoteLabel}</span>
                                         </button>
                                     </div>
                                 </template>
@@ -363,6 +363,21 @@
                             onfilecleared={handleFileCleared}
                         ></c-ri_quick-create-quote>
                     </template>
+                </c-popup-modal>
+
+                <!-- Delete Confirmation Modal -->
+                <c-popup-modal
+                    is-open={isDeleteConfirmOpen}
+                    size="extra-small"
+                    onclosemodal={handleCancelDelete}
+                >
+                    <div class="delete-confirm-content">
+                        <p class="delete-confirm-message">Are you sure you want to delete this quote?</p>
+                        <div class="delete-confirm-actions">
+                            <button class="footer-btn footer-btn-secondary" onclick={handleCancelDelete}>Cancel</button>
+                            <button class="footer-btn footer-btn-delete" onclick={handleConfirmDelete}>Delete</button>
+                        </div>
+                    </div>
                 </c-popup-modal>
 
                 <!-- Market Access / Start Quoting Modal -->

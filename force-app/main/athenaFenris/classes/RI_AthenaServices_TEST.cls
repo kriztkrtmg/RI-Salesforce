@@ -6,7 +6,7 @@
  *              Uses inner HttpCalloutMock implementations for Auth0 token and Athena API responses.
  * @group Athena
  * @author Sumee
- * @last modified on  : 03-13-2026
+ * @last modified on  : 03-26-2026
  * @last modified by  : Sumee
  */
 @IsTest
@@ -111,27 +111,6 @@ private class RI_AthenaServices_TEST {
             res.setHeader('Content-Type', 'application/json');
             res.setStatusCode(200);
             res.setBody('{"token_type":"Bearer","expires_in":86400}');
-            return res;
-        }
-    }
-
-    /** @description Auth success + empty recommendations (e.g. after calling Athena with no mappable products). */
-    private class AthenaEmptyRecommendationsMock implements HttpCalloutMock {
-        /**
-         * @description Returns 200 with token or empty recommendations based on endpoint.
-         * @param req the HTTP request to respond to
-         * @return HttpResponse the mock HTTP response
-         */
-        public HttpResponse respond(HttpRequest req) {
-            HttpResponse res = new HttpResponse();
-            res.setHeader('Content-Type', 'application/json');
-            if (req.getEndpoint().contains('oauth/token')) {
-                res.setStatusCode(200);
-                res.setBody(MOCK_AUTH_RESPONSE);
-            } else {
-                res.setStatusCode(200);
-                res.setBody(EMPTY_RECOMMENDATIONS);
-            }
             return res;
         }
     }
@@ -448,21 +427,6 @@ private class RI_AthenaServices_TEST {
     }
 
     @IsTest
-    static void requestBuildernoPoliciesUsesPlaceholderInPayload() {
-        Account acc = RI_TestUtility.createAccount('No Policies Placeholder Account');
-        insert acc;
-
-        Test.startTest();
-        String payload = RI_AthenaRecommendationRequestBuilder.build(acc.Id, null);
-        Test.stopTest();
-
-        Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(payload);
-        List<Object> products = (List<Object>) parsed.get('currentProducts');
-        System.assertEquals(1, products.size(), 'Placeholder should be a single empty string entry');
-        System.assertEquals('', (String) products[0], 'API expects currentProducts as [""] when none mapped');
-    }
-
-    @IsTest
     static void requestBuilderdeduplicates() {
         Account acc = getTestAccount();
 
@@ -573,8 +537,6 @@ private class RI_AthenaServices_TEST {
         Account acc = RI_TestUtility.createAccount('No Policies Controller Test');
         insert acc;
 
-        Test.setMock(HttpCalloutMock.class, new AthenaEmptyRecommendationsMock());
-
         Test.startTest();
         String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null);
         Test.stopTest();
@@ -585,7 +547,7 @@ private class RI_AthenaServices_TEST {
         System.assertEquals(
             0,
             recs.size(),
-            'No policies: Athena is called with [""]; mock returns empty recommendations'
+            'Account with no policies should return empty recommendations without API call'
         );
     }
 
