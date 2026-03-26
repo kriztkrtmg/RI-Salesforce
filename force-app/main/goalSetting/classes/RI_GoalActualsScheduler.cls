@@ -207,6 +207,8 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
             FROM Agency_Member__c
             WHERE Agency__c IN :agencyIds
                 AND User__c != null
+                AND Employee_Record_Account__c != NULL
+                AND Employee_Record_Account__r.VRNA__Active_Employee__c = true
         ]) {
             if (!maps.agencyToUserIds.containsKey(am.Agency__c)) {
                 maps.agencyToUserIds.put(am.Agency__c, new Set<Id>());
@@ -214,8 +216,15 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
             maps.agencyToUserIds.get(am.Agency__c).add(am.User__c);
         }
 
-        for (Agency__c agency : [SELECT Id, Name FROM Agency__c WHERE Id IN :agencyIds]) {
-            maps.agencyNameById.put(agency.Id, agency.Name);
+        // Resolve branch name using same logic as RI_Policy_AMSharing:
+        // Retail/Franchise → Agency Name; Platform/Hive → "Platform"
+        for (Agency__c agency : [SELECT Id, Name, Agency_Type__c FROM Agency__c WHERE Id IN :agencyIds]) {
+            if (agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+                agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE) {
+                maps.agencyNameById.put(agency.Id, agency.Name);
+            } else {
+                maps.agencyNameById.put(agency.Id, 'Platform');
+            }
         }
 
         return maps;
