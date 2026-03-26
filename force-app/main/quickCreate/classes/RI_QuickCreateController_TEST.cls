@@ -409,7 +409,11 @@ private class RI_QuickCreateController_TEST {
                 WHERE Id = :result.accountId
             ];
             System.assertEquals('Test Personal Account', createdAccount.Name, 'Account name should match');
-            System.assertEquals('Individual_Account_Suspect_Prospect', createdAccount.RecordType.DeveloperName, 'Record type should be Individual_Account_Suspect_Prospect');
+            System.assertEquals(
+                'Individual_Account_Suspect_Prospect',
+                createdAccount.RecordType.DeveloperName,
+                'Record type should be Individual_Account_Suspect_Prospect'
+            );
 
             // Verify Contact was created
             Contact createdContact = [
@@ -535,13 +539,22 @@ private class RI_QuickCreateController_TEST {
             );
 
             Test.startTest();
-            try {
-                RI_QuickCreateController.createPersonalAccount(payload);
-                System.assert(false, 'Should have thrown exception for missing last name');
-            } catch (AuraHandledException e) {
-                System.assert(e.getMessage().length() > 0, 'Should have error message');
-            }
+            RI_QuickCreateController.AccountCreationResult result = RI_QuickCreateController.createPersonalAccount(
+                payload
+            );
             Test.stopTest();
+
+            System.assertEquals(true, result.isSuccess, 'Should succeed when last name blank but insured name set');
+            Contact createdContact = [
+                SELECT LastName
+                FROM Contact
+                WHERE Id = :result.contactId
+            ];
+            System.assertEquals(
+                'No LastName Account',
+                createdContact.LastName,
+                'Contact LastName should fall back to insured name per getContactLastName'
+            );
         }
     }
 
@@ -585,7 +598,23 @@ private class RI_QuickCreateController_TEST {
                 WHERE Id = :result.accountId
             ];
             System.assertEquals('Test Commercial LLC', createdAccount.Name, 'Account name should match');
-            System.assertEquals('Business_Account_Suspect_Prospect', createdAccount.RecordType.DeveloperName, 'Record type should be Business_Account_Suspect_Prospect');
+            System.assertEquals(
+                'Business_Account_Suspect_Prospect',
+                createdAccount.RecordType.DeveloperName,
+                'Record type should be Business_Account_Suspect_Prospect'
+            );
+
+            Contact createdContact = [
+                SELECT Id, Phone, MobilePhone
+                FROM Contact
+                WHERE Id = :result.contactId
+            ];
+            System.assertEquals('5559998888', createdContact.Phone, 'Contact Phone should map from business phone');
+            System.assertEquals(
+                '5557776666',
+                createdContact.MobilePhone,
+                'Contact MobilePhone should map from contact phone number'
+            );
         }
     }
 
