@@ -2,10 +2,11 @@
  * @description       : Landing page container/orchestrator for Quote Assist Pipeline
  * @author            : Renegade
  * @group             : Quote Assist Pipeline
- * @last modified on  : 03-24-2026
+ * @last modified on  : 03-26-2026
  * @last modified by  : Ranjan Koirala
  **/
 import { LightningElement } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import currentUserId from '@salesforce/user/Id';
 import getQuoteAssistPipelineData from '@salesforce/apex/RI_QuoteAssistPipelineExtractor.getQuoteAssistPipelineData';
@@ -30,7 +31,7 @@ const DEFAULT_FILTERS = {
     neededByToFilter: '',
 };
 
-export default class Ri_quoteAssistPipelineLandingPage extends LightningElement {
+export default class Ri_quoteAssistPipelineLandingPage extends NavigationMixin(LightningElement) {
     quoteAssists = [];
     error;
     loading = false;
@@ -404,17 +405,31 @@ export default class Ri_quoteAssistPipelineLandingPage extends LightningElement 
 
     async handleClaimConfirm(event) {
         const quoteAssistId = event.detail.quoteAssistId;
+        const typeLabel = this.claimRecord?.Quote_Assist_Type__c || 'Quote Assist';
         try {
+            const policyId = this.claimRecord?.Policy__c;
             await claimQuoteAssist({ quoteAssistId });
             this.showClaimModal = false;
             this.claimRecord = null;
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: 'Success',
-                    message: 'Quote Assist claimed successfully.',
+                    message: `${typeLabel} claimed successfully. Go to the policy page in the new tab to start working on it.`,
                     variant: 'success',
                 })
             );
+            if (policyId) {
+                this[NavigationMixin.GenerateUrl]({
+                    type: 'standard__recordPage',
+                    attributes: {
+                        recordId: policyId,
+                        objectApiName: 'VRNA__Policy__c',
+                        actionName: 'view',
+                    },
+                }).then((url) => {
+                    window.open(url, '_blank');
+                });
+            }
             await this.init();
         } catch (err) {
             console.error('Error claiming quote assist:', err);
@@ -427,7 +442,7 @@ export default class Ri_quoteAssistPipelineLandingPage extends LightningElement 
                     title: 'Error',
                     message:
                         err.body?.message ||
-                        'An error occurred while claiming the Quote Assist.',
+                        `An error occurred while claiming the ${typeLabel}.`,
                     variant: 'error',
                 })
             );

@@ -678,7 +678,6 @@
     flex-direction: column;
     gap: 2px;
     min-width: 140px;
-    max-width: 420px;
     width: max-content;
 }
 
@@ -688,6 +687,7 @@
     font-size: 14px;
     line-height: 19px;
     color: #ffffff;
+    white-space: nowrap;
 }
 
 /* Actions Button (neutral outline — for claimed rows) */

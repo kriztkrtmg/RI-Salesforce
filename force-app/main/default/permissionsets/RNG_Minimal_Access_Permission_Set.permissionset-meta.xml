@@ -14270,7 +14270,7 @@
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
         <object>Quote_Assist__c</object>
-        <viewAllRecords>false</viewAllRecords>
+        <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>
@@ -14672,10 +14672,6 @@
     </tabSettings>
     <tabSettings>
         <tab>Request__c</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
-        <tab>Quote_Assist__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>

@@ -87,6 +87,10 @@ public with sharing class RI_QuoteAssistNotificationService {
             // Bulk-query all Quote Assist and Policy records upfront
             Map<Id, Quote_Assist__c> quoteAssistByPolicy = getQuoteAssistsForPolicies(policyIds);
             Map<Id, VRNA__Policy__c> policiesById = getPoliciesWithAccounts(policyIds);
+            Map<Id, Proposed_Carrier__c> latestCarrierByPolicy = new Map<Id, Proposed_Carrier__c>();
+            if (eventType == NotificationType.QUOTE_ADDED) {
+                latestCarrierByPolicy = getLatestProposedCarriers(policyIds);
+            }
 
             for (Id policyId : policyIds) {
                 Quote_Assist__c quoteAssist = quoteAssistByPolicy.get(policyId);
@@ -108,6 +112,7 @@ public with sharing class RI_QuoteAssistNotificationService {
                 ctx.eventType = eventType;
                 ctx.recipientIds = new Set<String>{ requesterId };
                 ctx.targetId = policyId;
+                ctx.quoteAssistType = quoteAssist.Quote_Assist_Type__c;
                 ctx.requesterFirstName = quoteAssist.Quote_Assist_Requested_By__r.FirstName;
                 ctx.policyName = policy.Name;
                 ctx.accountName = policy.VRNA__Account__r != null ? policy.VRNA__Account__r.Name : '';
@@ -116,6 +121,15 @@ public with sharing class RI_QuoteAssistNotificationService {
                 ctx.newStatus = newStatus;
                 ctx.updatedByName = currentUserName;
                 ctx.policyUrl = sfBaseUrl + '/' + policyId;
+
+                if (eventType == NotificationType.QUOTE_ADDED) {
+                    Proposed_Carrier__c carrier = latestCarrierByPolicy.get(policyId);
+                    if (carrier != null) {
+                        ctx.carrierName = carrier.Carrier_Name__r != null ? carrier.Carrier_Name__r.Name : '';
+                        ctx.premium = formatCurrency(carrier.Premium__c);
+                        ctx.quoteStatus = carrier.Status__c;
+                    }
+                }
 
                 dispatchNotification(ctx, cachedNotifType);
                 dispatchEmail(ctx, cachedOwea);
@@ -171,8 +185,8 @@ public with sharing class RI_QuoteAssistNotificationService {
                 ctx.accountName = policy != null && policy.VRNA__Account__r != null ? policy.VRNA__Account__r.Name : '';
                 ctx.department = policy != null ? policy.VRNA__Department__c : '';
                 ctx.accountId = policy != null ? policy.VRNA__Account__c : null;
-                ctx.policyCoverageType = qa.Policy__r.VRNA__Policy_Type__c;
-                ctx.riskState = qa.Policy__r.VRNA__Policy_Issuing_State_picklist__c;
+                ctx.policyCoverageType = policy != null ? policy.VRNA__Policy_Type__c : '';
+                ctx.riskState = policy != null ? policy.VRNA__Policy_Issuing_State_picklist__c : '';
                 ctx.turnaroundDate = qa.Turnaround_Date__c;
                 ctx.policyUrl = sfBaseUrl + '/' + qa.Policy__c;
                 ctx.pipelineUrl = sfBaseUrl + '/lightning/n/Quote_Assist';
@@ -274,6 +288,12 @@ public with sharing class RI_QuoteAssistNotificationService {
         String policyUrl;
         @TestVisible
         String pipelineUrl;
+        @TestVisible
+        String carrierName;
+        @TestVisible
+        String premium;
+        @TestVisible
+        String quoteStatus;
     }
 
     // =========================================================================
@@ -314,7 +334,7 @@ public with sharing class RI_QuoteAssistNotificationService {
                     '.';
             }
             when POLICY_WRITTEN {
-                title = 'Quote Assist Policy - Written';
+                title = safe(ctx.quoteAssistType) + ' Policy - Written';
                 body =
                     'Policy ' +
                     safe(ctx.policyName) +
@@ -323,7 +343,7 @@ public with sharing class RI_QuoteAssistNotificationService {
                     '.';
             }
             when POLICY_NOT_WRITTEN {
-                title = 'Quote Assist Policy - Not Written';
+                title = safe(ctx.quoteAssistType) + ' Policy - Not Written';
                 body =
                     'Policy ' +
                     safe(ctx.policyName) +
@@ -332,12 +352,18 @@ public with sharing class RI_QuoteAssistNotificationService {
                     '.';
             }
             when QUOTE_ADDED {
-                title = 'Quote Assist Policy - Quote Added';
+                title = safe(ctx.quoteAssistType) + ' Policy - Quote Added';
                 body =
                     'A quote has been added to policy ' +
                     safe(ctx.policyName) +
                     ' by ' +
                     safe(ctx.updatedByName) +
+                    '. Carrier: ' +
+                    safe(ctx.carrierName) +
+                    ', Premium: ' +
+                    safe(ctx.premium) +
+                    ', Status: ' +
+                    safe(ctx.quoteStatus) +
                     '.';
             }
         }
@@ -493,7 +519,10 @@ public with sharing class RI_QuoteAssistNotificationService {
             '{{UpdatedBy}}' => safe(ctx.updatedByName),
             '{{ClaimedBy}}' => safe(ctx.updatedByName),
             '{{PolicyUrl}}' => safe(ctx.policyUrl),
-            '{{PipelineUrl}}' => safe(ctx.pipelineUrl)
+            '{{PipelineUrl}}' => safe(ctx.pipelineUrl),
+            '{{CarrierName}}' => safe(ctx.carrierName),
+            '{{Premium}}' => safe(ctx.premium),
+            '{{QuoteStatus}}' => safe(ctx.quoteStatus)
         };
         for (String placeholder : replacements.keySet()) {
             html = html.replace(placeholder, replacements.get(placeholder));
@@ -520,7 +549,7 @@ public with sharing class RI_QuoteAssistNotificationService {
                 return 'Quote Added - ' + safe(ctx.policyName);
             }
             when else {
-                return 'Quote Assist Notification';
+                return safe(ctx.quoteAssistType) + ' Notification';
             }
         }
     }
@@ -604,11 +633,42 @@ public with sharing class RI_QuoteAssistNotificationService {
     }
 
     @TestVisible
+    private static String formatCurrency(Decimal amount) {
+        if (amount == null) {
+            return '';
+        }
+        return '$' + amount.setScale(2).format();
+    }
+
+    @TestVisible
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static Map<Id, Proposed_Carrier__c> getLatestProposedCarriers(List<Id> policyIds) {
+        Map<Id, Proposed_Carrier__c> result = new Map<Id, Proposed_Carrier__c>();
+        for (Proposed_Carrier__c pc : [
+            SELECT Id, Policy__c, Carrier_Name__c, Carrier_Name__r.Name, Premium__c, Status__c
+            FROM Proposed_Carrier__c
+            WHERE Policy__c IN :policyIds
+            WITH SYSTEM_MODE
+            ORDER BY CreatedDate DESC
+        ]) {
+            if (!result.containsKey(pc.Policy__c)) {
+                result.put(pc.Policy__c, pc);
+            }
+        }
+        return result;
+    }
+
+    @TestVisible
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static Map<Id, Quote_Assist__c> getQuoteAssistsForPolicies(List<Id> policyIds) {
         Map<Id, Quote_Assist__c> result = new Map<Id, Quote_Assist__c>();
         for (Quote_Assist__c qa : [
-            SELECT Id, Policy__c, Quote_Assist_Requested_By__c, Quote_Assist_Requested_By__r.FirstName
+            SELECT
+                Id,
+                Policy__c,
+                Quote_Assist_Type__c,
+                Quote_Assist_Requested_By__c,
+                Quote_Assist_Requested_By__r.FirstName
             FROM Quote_Assist__c
             WHERE Policy__c IN :policyIds
             WITH SYSTEM_MODE
@@ -627,7 +687,14 @@ public with sharing class RI_QuoteAssistNotificationService {
     private static Map<Id, VRNA__Policy__c> getPoliciesWithAccounts(List<Id> policyIds) {
         return new Map<Id, VRNA__Policy__c>(
             [
-                SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Department__c
+                SELECT
+                    Id,
+                    Name,
+                    VRNA__Account__c,
+                    VRNA__Account__r.Name,
+                    VRNA__Department__c,
+                    VRNA__Policy_Type__c,
+                    VRNA__Policy_Issuing_State_picklist__c
                 FROM VRNA__Policy__c
                 WHERE Id IN :policyIds
                 WITH SYSTEM_MODE

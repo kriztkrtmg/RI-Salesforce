@@ -9709,6 +9709,10 @@
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>
+        <tab>Quote_Assist</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
         <tab>Quote_Assist__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>

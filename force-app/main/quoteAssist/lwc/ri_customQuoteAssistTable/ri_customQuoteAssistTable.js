@@ -404,7 +404,7 @@ export default class Ri_customQuoteAssistTable extends LightningElement {
             };
         }
 
-        const full = carriers.join(', ');
+        const full = carriers.join('; ');
 
         if (carriers.length === 1) {
             return {
@@ -433,7 +433,7 @@ export default class Ri_customQuoteAssistTable extends LightningElement {
     handleCarrierTooltipShow(event) {
         const wrapper = event.currentTarget;
         const carriersStr = wrapper.dataset.carriers || '';
-        const items = carriersStr.split(', ').filter((c) => c);
+        const items = carriersStr.split('; ').filter((c) => c);
         if (items.length === 0) return;
 
         this.carriersTooltipItems = items;
