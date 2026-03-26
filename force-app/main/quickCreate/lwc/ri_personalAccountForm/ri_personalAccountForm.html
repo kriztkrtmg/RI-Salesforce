@@ -183,6 +183,11 @@
                             data-id="customerAccountId"
                             message-when-value-missing="Customer Name is required"
                         ></lightning-record-picker>
+                        <template lwc:if={errors.customerAccountId}>
+                            <span class="error-message">
+                                {errors.customerAccountId}
+                            </span>
+                        </template>
                     </div>
                 </template>
 
@@ -205,6 +210,11 @@
                             data-id="partnerAccountId"
                             message-when-value-missing="Referral Partner is required"
                         ></lightning-record-picker>
+                        <template lwc:if={errors.partnerAccountId}>
+                            <span class="error-message">
+                                {errors.partnerAccountId}
+                            </span>
+                        </template>
                     </div>
                 </template>
             </div>
