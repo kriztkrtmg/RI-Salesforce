@@ -425,6 +425,7 @@ public with sharing class RI_QuickCreateController {
             policy.VRNA__Status__c = 'Pre-Qualification';
             policy.VRNA__Target_Premium__c = targetPremium;
             policy.RecordTypeId = recordTypeId;
+            policy.VRNA__NAICS_Code__c = getAccountNaicsCode(accountId);
 
             if (String.isNotBlank(effectiveDate)) {
                 policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
@@ -496,6 +497,7 @@ public with sharing class RI_QuickCreateController {
             policy.VRNA__Department__c = (isCommercial == true) ? 'Commercial' : 'Personal';
             policy.VRNA__Status__c = 'Proposal';
             policy.RecordTypeId = recordTypeId;
+            policy.VRNA__NAICS_Code__c = getAccountNaicsCode(accountId);
             // policy.Creation_Source__c = 'Quick_Create';
 
             if (String.isNotBlank(effectiveDate)) {
@@ -658,5 +660,26 @@ public with sharing class RI_QuickCreateController {
         public Boolean hasDuplicate;
         @AuraEnabled
         public Account duplicateAccount;
+    }
+
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static String getAccountNaicsCode(String accountId) {
+        if (String.isBlank(accountId)) {
+            return null;
+        }
+
+        List<Account> accounts = [
+            SELECT Business_NAICS_Code__r.NAICS_Code__c
+            FROM Account
+            WHERE Id = :accountId
+            WITH USER_MODE
+            LIMIT 1
+        ];
+
+        if (accounts.isEmpty()) {
+            return null;
+        }
+
+        return accounts[0].Business_NAICS_Code__r != null ? accounts[0].Business_NAICS_Code__r.NAICS_Code__c : null;
     }
 }
