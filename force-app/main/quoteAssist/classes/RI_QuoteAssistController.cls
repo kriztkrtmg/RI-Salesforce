@@ -255,7 +255,7 @@ public with sharing class RI_QuoteAssistController {
         }
 
         String errorMessage = String.format(
-            'A Quote Assist request of type "{0}" already exists for this policy. {1}',
+            'A {0} request already exists for this policy. {1}',
             new List<String>{ existingType, ownerMessage }
         );
 

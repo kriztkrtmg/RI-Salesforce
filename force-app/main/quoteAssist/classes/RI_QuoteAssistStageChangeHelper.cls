@@ -35,8 +35,8 @@ public with sharing class RI_QuoteAssistStageChangeHelper {
             collectNotificationTargets(policy, policyWrittenIds, policyNotWrittenIds);
         }
 
-        // Query requestors to skip note creation when the current user is the requestor
-        Map<Id, Id> policyToRequestorMap = getRequestorsByPolicyIds(eligiblePolicyIds);
+        // Query requestors and type to skip note creation when the current user is the requestor
+        Map<Id, Quote_Assist__c> policyToQAMap = getQuoteAssistByPolicyIds(eligiblePolicyIds);
         Id currentUserId = UserInfo.getUserId();
 
         for (VRNA__Policy__c policy : current) {
@@ -44,13 +44,14 @@ public with sharing class RI_QuoteAssistStageChangeHelper {
                 continue;
             }
 
-            Id requestorId = policyToRequestorMap.get(policy.Id);
-            if (requestorId != null && requestorId == currentUserId) {
+            Quote_Assist__c qa = policyToQAMap.get(policy.Id);
+            if (qa != null && qa.Quote_Assist_Requested_By__c == currentUserId) {
                 continue;
             }
 
+            String requestType = qa != null ? qa.Quote_Assist_Type__c : null;
             VRNA__Policy__c oldPolicy = historyMap.get(policy.Id);
-            notesToInsert.add(buildStageChangeNote(policy, oldPolicy));
+            notesToInsert.add(buildStageChangeNote(policy, oldPolicy, requestType));
         }
 
         insertNotes(notesToInsert);
@@ -90,26 +91,31 @@ public with sharing class RI_QuoteAssistStageChangeHelper {
             !processedStageChangePolicyIds.contains(policy.Id);
     }
 
-    private static Map<Id, Id> getRequestorsByPolicyIds(Set<Id> policyIds) {
-        Map<Id, Id> policyToRequestor = new Map<Id, Id>();
+    private static Map<Id, Quote_Assist__c> getQuoteAssistByPolicyIds(Set<Id> policyIds) {
+        Map<Id, Quote_Assist__c> policyToQA = new Map<Id, Quote_Assist__c>();
         if (policyIds.isEmpty()) {
-            return policyToRequestor;
+            return policyToQA;
         }
         for (Quote_Assist__c qa : [
-            SELECT Policy__c, Quote_Assist_Requested_By__c
+            SELECT Policy__c, Quote_Assist_Requested_By__c, Quote_Assist_Type__c
             FROM Quote_Assist__c
             WHERE Policy__c IN :policyIds AND Quote_Assist_Requested_By__c != NULL
             WITH SYSTEM_MODE
         ]) {
-            policyToRequestor.put(qa.Policy__c, qa.Quote_Assist_Requested_By__c);
+            policyToQA.put(qa.Policy__c, qa);
         }
-        return policyToRequestor;
+        return policyToQA;
     }
 
-    private static RI_Notes__c buildStageChangeNote(VRNA__Policy__c policy, VRNA__Policy__c oldPolicy) {
+    private static RI_Notes__c buildStageChangeNote(
+        VRNA__Policy__c policy,
+        VRNA__Policy__c oldPolicy,
+        String requestType
+    ) {
+        String typeLabel = String.isNotBlank(requestType) ? requestType : 'Quote Assist';
         String oldStage = String.isNotBlank(oldPolicy.VRNA__Status__c) ? oldPolicy.VRNA__Status__c : 'N/A';
         return new RI_Notes__c(
-            Name = 'Quote Assist Request - Updated',
+            Name = typeLabel + ' Request - Updated',
             Content__c = UserInfo.getName() +
                 ' changed policy stage from ' +
                 oldStage +
