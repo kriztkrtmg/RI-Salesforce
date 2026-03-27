@@ -68,6 +68,43 @@ public with sharing class RI_CommAutomationDashboardHelper {
     }
 
     /**
+     * @description Gets all execution dates for a list of automations by querying actual target
+     *              records and calculating when the automation will fire for each
+     * @param automationIds List of automation IDs to calculate execution dates for
+     * @return Map<String, List<String>> Map of automation ID to list of execution dates (yyyy-MM-dd)
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static Map<String, List<String>> getAutomationTargetDates(List<String> automationIds) {
+        Map<String, List<String>> targetDates = new Map<String, List<String>>();
+
+        if (automationIds == null || automationIds.isEmpty()) {
+            return targetDates;
+        }
+
+        List<Communication_Automation__c> automations = [
+            SELECT Id, Where_Clause__c, Target_Object__c
+            FROM Communication_Automation__c
+            WHERE Id IN :automationIds
+        ];
+
+        for (Communication_Automation__c automation : automations) {
+            try {
+                targetDates.put(
+                    automation.Id,
+                    RI_CommunicationAutomationDateUtils.calculateExecutionDates(
+                        automation.Target_Object__c,
+                        automation.Where_Clause__c
+                    )
+                );
+            } catch (Exception e) {
+                targetDates.put(automation.Id, new List<String>());
+            }
+        }
+
+        return targetDates;
+    }
+
+    /**
      * @description Gets all skipped automation records for multiple automations in a single query
      * @param automations List of automations to get skipped records for
      * @return Map<String, Set<String>> Map of automation ID to set of skipped record IDs

@@ -270,7 +270,7 @@ pipelines:
                         set -e
                         echo "🔑 Authenticating to Production org..."
                         sf org login jwt --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
-                      # Determine if tests are needed and set specified tests if provided
+                      # Determine if tests are needed (production uses RunLocalTests only in deployToOrg.sh)
                       - |
                         set -e
                         chmod +x ./checkTestsNeeded.sh
@@ -281,11 +281,6 @@ pipelines:
                         else
                           export RUN_TESTS=false
                         fi
-                        if [ -z "$PROD_TESTS" ]; then
-                          chmod +x ./generateTestList.sh
-                          export PROD_TESTS="$(./generateTestList.sh)"
-                        fi
-                        export TESTS_TO_RUN="${PROD_TESTS:-}"
                       # Deploy components to Prod org using master build manifest
                       - |
                         set -e

@@ -27,6 +27,20 @@ public with sharing class RI_CommAutomationDashboardController {
     }
 
     /**
+     * @description Gets target dates for automations based on their where clause date expressions
+     * @param automationIds List of automation IDs to calculate target dates for
+     * @return Map<String, String> Map of automation ID to target date in ISO format (yyyy-MM-dd)
+     */
+    @AuraEnabled
+    public static Map<String, List<String>> getAutomationTargetDates(List<String> automationIds) {
+        try {
+            return RI_CommAutomationDashboardHelper.getAutomationTargetDates(automationIds);
+        } catch (Exception e) {
+            return new Map<String, List<String>>();
+        }
+    }
+
+    /**
      * @description Gets skipped automation records for a specific automation
      * @param automationId The ID of the communication automation
      * @param startDateStr Start date for filtering (optional)

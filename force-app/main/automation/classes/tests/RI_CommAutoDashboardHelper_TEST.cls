@@ -265,4 +265,104 @@ private class RI_CommAutoDashboardHelper_TEST {
         // Should handle null Next_Execution_Time__c gracefully
         System.assertEquals(3, result.get('active'), 'Should have 3 active automations');
     }
+
+    // ===== Tests for getAutomationTargetDates =====
+
+    @IsTest
+    static void testGetAutomationTargetDatesWithValidIds() {
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Schedule_Frequency__c != 'Immediate'
+            LIMIT 2
+        ];
+
+        List<String> automationIds = new List<String>();
+        for (Communication_Automation__c auto : automations) {
+            automationIds.add(auto.Id);
+        }
+
+        Test.startTest();
+        Map<String, List<String>> result = RI_CommAutomationDashboardHelper.getAutomationTargetDates(automationIds);
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assertEquals(automationIds.size(), result.size(), 'Should return dates for each automation');
+    }
+
+    @IsTest
+    static void testGetAutomationTargetDatesWithNullIds() {
+        Test.startTest();
+        Map<String, List<String>> result = RI_CommAutomationDashboardHelper.getAutomationTargetDates(null);
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assertEquals(0, result.size(), 'Should return empty map for null IDs');
+    }
+
+    @IsTest
+    static void testGetAutomationTargetDatesWithEmptyIds() {
+        Test.startTest();
+        Map<String, List<String>> result = RI_CommAutomationDashboardHelper.getAutomationTargetDates(
+            new List<String>()
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assertEquals(0, result.size(), 'Should return empty map for empty IDs');
+    }
+
+    @IsTest
+    static void testGetAutomationTargetDatesWithDateExpression() {
+        Communication_Automation__c dateAuto = RI_TestUtility.createCommunicationAutomation(
+            'Date Expression Auto',
+            'VRNA__Policy__c'
+        );
+        dateAuto.Where_Clause__c = 'VRNA__Expiration_Date__c = TODAY_PLUS_30';
+        insert dateAuto;
+
+        Test.startTest();
+        Map<String, List<String>> result = RI_CommAutomationDashboardHelper.getAutomationTargetDates(
+            new List<String>{ dateAuto.Id }
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assert(result.containsKey(dateAuto.Id), 'Should contain the automation ID');
+        System.assert(!result.get(dateAuto.Id).isEmpty(), 'Should return at least one date');
+    }
+
+    @IsTest
+    static void testGetAutomationTargetDatesWithNoDateExpression() {
+        Communication_Automation__c automation = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Name = 'Active Daily Today'
+            LIMIT 1
+        ];
+
+        Test.startTest();
+        Map<String, List<String>> result = RI_CommAutomationDashboardHelper.getAutomationTargetDates(
+            new List<String>{ automation.Id }
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Result should not be null');
+        String expectedDate = RI_CommunicationAutomationDateUtils.formatDateToISO(Date.today());
+        System.assertEquals(expectedDate, result.get(automation.Id)[0], 'Should default to today');
+    }
+
+    @IsTest
+    static void testGetAutomationTargetDatesWithInvalidId() {
+        Id fakeId = RI_TestUtility.getFakeId(Communication_Automation__c.SObjectType);
+
+        Test.startTest();
+        Map<String, List<String>> result = RI_CommAutomationDashboardHelper.getAutomationTargetDates(
+            new List<String>{ fakeId }
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assertEquals(0, result.size(), 'Should return empty map for invalid ID');
+    }
 }
