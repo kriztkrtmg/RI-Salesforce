@@ -22,16 +22,16 @@ const DEFAULT_COLUMN_WIDTHS = {
 };
 
 const MIN_COLUMN_WIDTHS = {
-    policyAccount: 180,
-    department: 90,
-    riskState: 80,
-    status: 130,
-    targetPremium: 110,
-    supportType: 60,
-    neededBy: 90,
-    carriers: 130,
-    requestorAssignee: 150,
-    actions: 120,
+    policyAccount: 178,
+    department: 110,
+    riskState: 88,
+    status: 140,
+    targetPremium: 130,
+    supportType: 110,
+    neededBy: 106,
+    carriers: 140,
+    requestorAssignee: 160,
+    actions: 136,
 };
 
 export default class Ri_customQuoteAssistTable extends LightningElement {

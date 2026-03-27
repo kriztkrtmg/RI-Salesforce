@@ -891,12 +891,13 @@ private class RI_QuoteAssistNotificationService_TEST {
             RI_QuoteAssistStageChangeHelper.createStageChangeNotes(new List<VRNA__Policy__c>{ policy }, historyMap);
             Test.stopTest();
 
+            // Note should be created since current user (adminUser) is NOT the requestor (accountManager)
             List<RI_Notes__c> notes = [
                 SELECT Id, Content__c
                 FROM RI_Notes__c
                 WHERE Policy__c = :policy.Id AND Name = 'Quote Assist Request - Updated'
             ];
-            System.assertEquals(1, notes.size(), 'Should create trail note for status change to New');
+            System.assertEquals(1, notes.size(), 'Should create trail note when updater is not the requestor');
             System.assert(notes[0].Content__c.contains('New'), 'Note should mention new status');
         }
     }
@@ -926,7 +927,7 @@ private class RI_QuoteAssistNotificationService_TEST {
                 FROM RI_Notes__c
                 WHERE Policy__c = :policy.Id AND Name = 'Quote Assist Request - Updated'
             ];
-            System.assertEquals(1, notes.size(), 'Should create trail note for Not Written status');
+            System.assertEquals(1, notes.size(), 'Should create trail note when updater is not the requestor');
         }
     }
 
@@ -956,7 +957,7 @@ private class RI_QuoteAssistNotificationService_TEST {
                 FROM RI_Notes__c
                 WHERE Policy__c = :policy.Id AND Name = 'Quote Assist Request - Updated'
             ];
-            System.assertEquals(1, notes.size(), 'Should create note even when old status is null');
+            System.assertEquals(1, notes.size(), 'Should create note when updater is not the requestor');
             System.assert(notes[0].Content__c.contains('N/A'), 'Old stage should show N/A');
         }
     }
@@ -984,13 +985,13 @@ private class RI_QuoteAssistNotificationService_TEST {
             RI_QuoteAssistStageChangeHelper.createStageChangeNotes(updatedPolicies, historyMap);
             Test.stopTest();
 
-            // Verify notes created only for QA-enabled policies with changed status
+            // Notes created for QA policies where updater is not the requestor
             List<RI_Notes__c> notes = [
                 SELECT Id
                 FROM RI_Notes__c
                 WHERE Name = 'Quote Assist Request - Updated'
             ];
-            System.assert(notes.size() >= 1, 'Should create notes for QA policies with changed status');
+            System.assert(notes.size() >= 1, 'Should create notes for QA policies when updater is not the requestor');
         }
     }
 }

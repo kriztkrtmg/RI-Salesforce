@@ -183,7 +183,7 @@ public with sharing class RI_QuoteAssistController {
             Id quoteAssistId = RI_QuoteAssistHelper.createQuoteAssistRecord(data);
 
             // Always create a high-priority Activity Note for the Quote Assist request
-            RI_QuoteAssistHelper.createActivityNote(data.policyId, data.additionalNotes);
+            RI_QuoteAssistHelper.createActivityNote(data.policyId, data.quoteAssistType, data.additionalNotes);
 
             return quoteAssistId;
         } catch (AuraHandledException e) {

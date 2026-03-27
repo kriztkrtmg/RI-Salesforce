@@ -670,7 +670,7 @@ private class RI_QuoteAssistController_TEST {
             ];
 
             Test.startTest();
-            RI_QuoteAssistHelper.createActivityNote(policy.Id, 'Test note content');
+            RI_QuoteAssistHelper.createActivityNote(policy.Id, 'Quote Assist', 'Test note content');
             Test.stopTest();
 
             List<RI_Notes__c> notes = [
@@ -696,7 +696,7 @@ private class RI_QuoteAssistController_TEST {
             ];
 
             Test.startTest();
-            RI_QuoteAssistHelper.createActivityNote(policy.Id, '');
+            RI_QuoteAssistHelper.createActivityNote(policy.Id, 'Quote Assist', '');
             Test.stopTest();
 
             List<RI_Notes__c> notes = [
@@ -713,7 +713,7 @@ private class RI_QuoteAssistController_TEST {
     @IsTest
     static void testCreateActivityNoteNullPolicyId() {
         Test.startTest();
-        RI_QuoteAssistHelper.createActivityNote(null, 'Some content');
+        RI_QuoteAssistHelper.createActivityNote(null, 'Quote Assist', 'Some content');
         Test.stopTest();
 
         // Should not throw, just silently return
@@ -742,7 +742,7 @@ private class RI_QuoteAssistController_TEST {
     @IsTest
     static void testCreateActivityNoteBlankPolicyId() {
         Test.startTest();
-        RI_QuoteAssistHelper.createActivityNote('', 'Some notes');
+        RI_QuoteAssistHelper.createActivityNote('', 'Quote Assist', 'Some notes');
         Test.stopTest();
 
         // Should return early, no notes created

@@ -93,7 +93,7 @@ public with sharing class RI_QuoteAssistPipelineExtractor {
         }
 
         List<Quote_Assist__c> records = [
-            SELECT Id, OwnerId, Policy__c
+            SELECT Id, OwnerId, Policy__c, Quote_Assist_Type__c
             FROM Quote_Assist__c
             WHERE Id = :quoteAssistId
             WITH SYSTEM_MODE
@@ -167,7 +167,7 @@ public with sharing class RI_QuoteAssistPipelineExtractor {
 
             updatePolicySubProducer(record.Policy__c, subProducer.Id);
             assignOwner(record, userId);
-            createClaimNote(record.Policy__c, subProducer);
+            createClaimNote(record.Policy__c, subProducer, record.Quote_Assist_Type__c);
         }
 
         private void updatePolicySubProducer(Id policyId, Id subProducerId) {
@@ -187,14 +187,17 @@ public with sharing class RI_QuoteAssistPipelineExtractor {
             update record;
         }
 
-        private void createClaimNote(Id policyId, Account subProducer) {
+        private void createClaimNote(Id policyId, Account subProducer, String requestType) {
             if (!Schema.sObjectType.RI_Notes__c.isCreateable()) {
                 throw new AuraHandledException('Insufficient permissions to create claim note.');
             }
 
+            String typeLabel = String.isNotBlank(requestType) ? requestType : 'Quote Assist';
+
             insert new RI_Notes__c(
-                Name = 'Quote Assist Request - Claimed',
-                Content__c = 'Quote Assist request claimed by ' +
+                Name = typeLabel + ' Request - Claimed',
+                Content__c = typeLabel +
+                    ' request claimed by ' +
                     (subProducer != null ? subProducer.Name : UserInfo.getName()),
                 Priority__c = 'High',
                 Policy__c = policyId

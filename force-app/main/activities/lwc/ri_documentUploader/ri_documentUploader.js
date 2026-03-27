@@ -209,7 +209,16 @@ export default class RiDocumentUploader extends LightningElement {
             // Check if document type is selected when showDocumentType is true
             if (this.showDocumentType && (!this.documentType || this.documentType === '')) {
                 this.fileError = 'Please select a document type before adding files';
-                // Clear the file input
+                event.target.value = '';
+                return;
+            }
+
+            // Validate file sizes (50 MB limit)
+            const MAX_FILE_SIZE = 50 * 1024 * 1024;
+            const oversizedFiles = Array.from(files).filter(file => file.size > MAX_FILE_SIZE);
+            if (oversizedFiles.length > 0) {
+                const names = oversizedFiles.map(f => f.name).join(', ');
+                this.fileError = `File size exceeds the 50 MB limit: ${names}`;
                 event.target.value = '';
                 return;
             }
