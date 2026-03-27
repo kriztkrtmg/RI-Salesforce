@@ -13,6 +13,7 @@ import ACCOUNT_OBJECT from '@salesforce/schema/Account';
 import LEAD_SOURCE_FIELD from '@salesforce/schema/Account.VRNA__Referral_Source__c';
 import createCommercialAccount from '@salesforce/apex/RI_QuickCreateController.createCommercialAccount';
 import checkDuplicateAccount from '@salesforce/apex/RI_QuickCreateController.checkDuplicateAccount';
+import updateAccountNaics from '@salesforce/apex/RI_NaicsLookupController.updateAccountNaics';
 
 import {
     CUSTOMER_ACCOUNT_FILTER,
@@ -577,6 +578,10 @@ export default class Ri_commercialAccountForm extends LightningElement {
                 return;
             }
 
+            if (this.formData.naicsCode) {
+                await this.updateAccountNaicsData(result.accountId);
+            }
+
             this._skipDuplicateCheck = false;
             this._allowDuplicates = false;
             this.submitSuccess = `Account "${result.accountName}" created successfully.`;
@@ -672,6 +677,8 @@ export default class Ri_commercialAccountForm extends LightningElement {
             { field: 'country', message: 'Country is required' },
             { field: 'email', message: 'Email address is required' },
             { field: 'phone', message: 'Phone number is required' },
+            { field: 'firstName', message: 'First name is required' },
+            { field: 'lastName', message: 'Last name is required' },
         ]);
         if (!requiredResult.isValid) {
             Object.assign(this.errors, requiredResult.errors);
@@ -783,7 +790,10 @@ export default class Ri_commercialAccountForm extends LightningElement {
 
     prefillFormData(data) {
         if (data) {
-            this.formData = { ...this.formData, ...data };
+            const sanitizedData = { ...data };
+            delete sanitizedData.firstName;
+            delete sanitizedData.lastName;
+            this.formData = { ...this.formData, ...sanitizedData };
         }
     }
 
@@ -842,5 +852,24 @@ export default class Ri_commercialAccountForm extends LightningElement {
         this.submitError = errorMessage;
         // eslint-disable-next-line @lwc/lwc/no-async-operation
         setTimeout(() => scrollToFirstError(this.template), 0);
+    }
+
+    async updateAccountNaicsData(accountId) {
+        try {
+            const request = {
+                recordId: accountId,
+                naicsCode: this.formData.naicsCode,
+                naicsDescription: this.formData.naicsDescription || null,
+                sicCode: this.formData.naicsSicCode || null,
+                nationalIndustryTitle: this.formData.naicsIndustryTitle || null,
+            };
+            await updateAccountNaics({ request });
+        } catch (error) {
+            // Keep account creation flow consistent with Quick Submission:
+            // proceed, but notify that NAICS sync failed.
+            const errorMessage = extractAuraError(error);
+            this.submitError =
+                'Account created, but NAICS update failed: ' + errorMessage;
+        }
     }
 }

@@ -14,6 +14,9 @@ const TAB_PERSONAL = 'personal';
 const TAB_COMMERCIAL = 'commercial';
 
 // Shared fields that persist across both form types
+// NOTE: Keep contact first/last names out of cross-tab transfer.
+// For Commercial tab, contact names should not be auto-derived
+// from Personal insured/search name.
 const SHARED_FIELDS = [
     'leadSource',
     'customerAccountId',
@@ -23,8 +26,6 @@ const SHARED_FIELDS = [
     'state',
     'zipCode',
     'country',
-    'firstName',
-    'lastName',
     'email',
     'phone',
 ];
