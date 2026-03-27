@@ -531,4 +531,62 @@ private class TF_PolicyFieldUpdateServiceTest {
         System.assertEquals(null, policy.Policy_Follow_Up_Date__c, 'Null follow-up date should remain null');
         System.assertEquals(null, policy.Policy_Follow_Up_Reason__c, 'Null follow-up reason should remain null');
     }
+
+    @IsTest
+    static void testClearFollowUpFieldsSkippedForWinbackPreQualification() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Quoting', false);
+        policy.NB_Policy_Follow_Up_Date__c = Date.today();
+        policy.NB_Policy_Follow_Up_Reason__c = 'Win-Back Follow-Up';
+        policy.Policy_Follow_Up_Date__c = Date.today().addDays(5);
+        policy.Policy_Follow_Up_Reason__c = 'Quote Follow-Up';
+        policy.Cancellation_Policy_Follow_Up_Date__c = Date.today().addDays(10);
+        policy.Cancellation_Policy_Follow_Up_Reason__c = 'Outreach Follow-Up';
+        policy.Policy_Identifier_Tag__c = 'Winback';
+        insert policy;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy = policy.clone(true);
+        oldPolicy.VRNA__Status__c = 'Quoting';
+        oldPolicyMap.put(policy.Id, oldPolicy);
+
+        policy.VRNA__Status__c = 'Pre-Qualification';
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateServiceSecond.clearFollowUpFieldsOnStatusChange(policies, oldPolicyMap);
+        Test.stopTest();
+
+        System.assertEquals(
+            Date.today(),
+            policy.NB_Policy_Follow_Up_Date__c,
+            'NB follow-up date should be preserved for Winback Pre-Qualification'
+        );
+        System.assertEquals(
+            'Win-Back Follow-Up',
+            policy.NB_Policy_Follow_Up_Reason__c,
+            'NB follow-up reason should be preserved for Winback Pre-Qualification'
+        );
+        System.assertEquals(
+            Date.today().addDays(5),
+            policy.Policy_Follow_Up_Date__c,
+            'Policy follow-up date should be preserved for Winback Pre-Qualification'
+        );
+        System.assertEquals(
+            'Quote Follow-Up',
+            policy.Policy_Follow_Up_Reason__c,
+            'Policy follow-up reason should be preserved for Winback Pre-Qualification'
+        );
+        System.assertEquals(
+            Date.today().addDays(10),
+            policy.Cancellation_Policy_Follow_Up_Date__c,
+            'Cancellation follow-up date should be preserved for Winback Pre-Qualification'
+        );
+        System.assertEquals(
+            'Outreach Follow-Up',
+            policy.Cancellation_Policy_Follow_Up_Reason__c,
+            'Cancellation follow-up reason should be preserved for Winback Pre-Qualification'
+        );
+    }
 }

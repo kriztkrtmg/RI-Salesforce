@@ -139,9 +139,9 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             'Detailed lost reason should match'
         );
         System.assertEquals(
-            'Not Written (Not Sold)',
+            'Pre-Qualification',
             updatedPolicies[0].VRNA__Status__c,
-            'Prospective mark-as-lost with winback should be NWNS'
+            'Prospective mark-as-lost with winback should be Pre-Qualification'
         );
         System.assertEquals(
             Date.today().addDays(30),
@@ -305,9 +305,9 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             'Detailed lost reason should match'
         );
         System.assertEquals(
-            'Not Written (Not Sold)',
+            'Pre-Qualification',
             updated.VRNA__Status__c,
-            'Prospective mark-as-lost with winback should be NWNS'
+            'Prospective mark-as-lost with winback should be Pre-Qualification'
         );
         System.assertEquals(Date.today().addDays(15), updated.VRNA__Next_X_Date__c, 'Next X date should match');
         System.assertEquals(
@@ -537,9 +537,9 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             'Has_Winback_Prospect__c should be false for Prospective'
         );
         System.assertEquals(
-            'Not Written (Not Sold)',
+            'Pre-Qualification',
             updated.VRNA__Status__c,
-            'Prospective mark-as-lost with winback should be NWNS'
+            'Prospective mark-as-lost with winback should be Pre-Qualification'
         );
         System.assertEquals(
             Date.today().addDays(30),

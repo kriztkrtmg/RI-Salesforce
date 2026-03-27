@@ -91,6 +91,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                     if (rtDevName.containsIgnoreCase('Prospective')) {
                         policyToUpdate.Policy_Identifier_Tag__c = 'Winback';
                         policyToUpdate.Has_Winback_Prospect__c = false;
+                        policyToUpdate.VRNA__Status__c = 'Pre-Qualification';
                         if (String.isNotBlank(policy.nextXDate)) {
                             policyToUpdate.NB_Policy_Follow_Up_Date__c = Date.valueOf(policy.nextXDate);
                         }
