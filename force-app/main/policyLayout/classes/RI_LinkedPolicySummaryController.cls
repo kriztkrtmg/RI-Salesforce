@@ -50,13 +50,15 @@ public with sharing class RI_LinkedPolicySummaryController {
                         RecordType.DeveloperName,
                         VRNA__Department__c,
                         VRNA__Policy_Issuing_State_picklist__c,
-                        Active_Policy__c
+                        Active_Policy__c,
+                        Policy_Identifier_Tag__c
                     FROM VRNA__Policy__c
                     WHERE
                         VRNA__Account__c = :accountId
                         AND CCV_Policy__c = FALSE
                         AND VRNA__Package_Type__c != 'Package LOB'
-                        AND (RecordType.DeveloperName LIKE '%Prospective%' OR RecordType.DeveloperName LIKE '%Remarket%')
+                        AND (RecordType.DeveloperName LIKE '%Prospective%'
+                        OR RecordType.DeveloperName LIKE '%Remarket%')
                         AND (NOT RecordType.DeveloperName LIKE '%LOB%')
                         AND VRNA__Status__c != 'Not Written (Not Sold)'
                     ORDER BY VRNA__Expiration_Date__c DESC NULLS LAST, VRNA__Effective_Date__c DESC NULLS LAST
@@ -85,7 +87,8 @@ public with sharing class RI_LinkedPolicySummaryController {
                     RecordType.DeveloperName,
                     VRNA__Department__c,
                     VRNA__Policy_Issuing_State_picklist__c,
-                    Active_Policy__c
+                    Active_Policy__c,
+                    Policy_Identifier_Tag__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :accountId AND CCV_Policy__c = FALSE AND VRNA__Package_Type__c != 'Package LOB'
                 ORDER BY VRNA__Expiration_Date__c DESC NULLS LAST, VRNA__Effective_Date__c DESC NULLS LAST

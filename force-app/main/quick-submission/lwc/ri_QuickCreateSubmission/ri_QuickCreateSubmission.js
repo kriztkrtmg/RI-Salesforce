@@ -122,7 +122,9 @@ export default class Ri_QuickCreateSubmission extends LightningElement {
     }
 
     handleSaveAndExit() {
-        window.location.href = `/lightning/r/VRNA__Policy__c/${this.policy.Id}/view`;
+        this.dispatchEvent(
+            new CustomEvent('saveandexit', { detail: { policyId: this.policy.Id } })
+        );
     }
 
     handleBackClick() {

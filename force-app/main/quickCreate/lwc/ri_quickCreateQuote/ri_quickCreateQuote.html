@@ -235,17 +235,8 @@
 
         <!-- Footer Actions -->
         <div class="form-footer">
-            <lightning-button
-                variant="neutral"
-                label="Cancel"
-                onclick={handleCancel}
-            ></lightning-button>
-            <lightning-button
-                variant="brand"
-                label={saveButtonLabel}
-                onclick={handleSave}
-                disabled={isSaveDisabled}
-            ></lightning-button>
+            <button class="cancel-btn" onclick={handleCancel}>Cancel</button>
+            <button class="save-btn" onclick={handleSave} disabled={isSaveDisabled}>{saveButtonLabel}</button>
         </div>
     </div>
 </template>

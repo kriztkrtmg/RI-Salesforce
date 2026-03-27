@@ -56,7 +56,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
             }
             Map<Id, VRNA__Policy__c> existingPolicies = new Map<Id, VRNA__Policy__c>(
                 [
-                    SELECT Id, RecordType.DeveloperName, VRNA__Status__c
+                    SELECT Id, RecordTypeId, RecordType.DeveloperName
                     FROM VRNA__Policy__c
                     WHERE Id IN :policyIdList
                     WITH SYSTEM_MODE
@@ -73,13 +73,11 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                 }
 
                 VRNA__Policy__c existing = existingPolicies.get(Id.valueOf(policy.policyId));
-                String rtDevName = existing?.RecordType?.DeveloperName ?? '';
-                String currentStatus = existing?.VRNA__Status__c ?? '';
+                String rtDevName = resolveRecordTypeDeveloperName(existing);
 
+                // Written policies stay on their current status (e.g. Cancelled, New); only Prospective/Remarket move to NWNS
                 Boolean shouldUpdateStatus =
-                    rtDevName.containsIgnoreCase('Prospective') ||
-                    rtDevName.containsIgnoreCase('Remarket') ||
-                    (rtDevName.containsIgnoreCase('Written') && currentStatus != 'Cancelled');
+                    rtDevName.containsIgnoreCase('Prospective') || rtDevName.containsIgnoreCase('Remarket');
 
                 if (shouldUpdateStatus) {
                     policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
@@ -93,7 +91,6 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                     if (rtDevName.containsIgnoreCase('Prospective')) {
                         policyToUpdate.Policy_Identifier_Tag__c = 'Winback';
                         policyToUpdate.Has_Winback_Prospect__c = false;
-                        policyToUpdate.VRNA__Status__c = 'Pre-Qualification';
                         if (String.isNotBlank(policy.nextXDate)) {
                             policyToUpdate.NB_Policy_Follow_Up_Date__c = Date.valueOf(policy.nextXDate);
                         }
@@ -102,8 +99,6 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                         policyToUpdate.Has_Winback_Prospect__c = true;
                         winbackPolicyNextXDates.put(Id.valueOf(policy.policyId), policy.nextXDate);
                     }
-                    policyToUpdate.Has_Winback_Prospect__c = true;
-                    winbackPolicyNextXDates.put(Id.valueOf(policy.policyId), policy.nextXDate);
                 }
 
                 policies.add(policyToUpdate);
@@ -146,18 +141,18 @@ public without sharing class RI_PolicyPipelineBulkActionService {
 
             if (winback == true) {
                 VRNA__Policy__c existing = [
-                    SELECT Id, RecordType.DeveloperName
+                    SELECT Id, RecordTypeId, RecordType.DeveloperName
                     FROM VRNA__Policy__c
                     WHERE Id = :policyId
                     WITH SYSTEM_MODE
                     LIMIT 1
                 ];
-                String rtDevName = existing?.RecordType?.DeveloperName ?? '';
+                String rtDevName = resolveRecordTypeDeveloperName(existing);
 
                 if (rtDevName.containsIgnoreCase('Prospective')) {
                     policyToUpdate.Policy_Identifier_Tag__c = 'Winback';
                     policyToUpdate.Has_Winback_Prospect__c = false;
-                    policyToUpdate.VRNA__Status__c = 'Pre-Qualification';
+                    policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
                     policyToUpdate.NB_Policy_Follow_Up_Date__c = Date.valueOf(nextXDate);
                     policyToUpdate.NB_Policy_Follow_Up_Reason__c = 'Win-Back Follow-Up';
                 } else {
@@ -187,10 +182,26 @@ public without sharing class RI_PolicyPipelineBulkActionService {
      * @param policyNextXDates Map of source policy Id to nextXDate string for the new winback prospect
      */
     private static void createWinbackPolicies(Map<Id, String> policyNextXDates) {
+        if (policyNextXDates == null || policyNextXDates.isEmpty()) {
+            return;
+        }
+
+        Set<Id> sourceIdSet = policyNextXDates.keySet();
+        Set<Id> packageParentIdsWithLobChildren = new Set<Id>();
+        for (VRNA__Policy__c lobPointer : [
+            SELECT VRNA__LOBs_Parent_Policy__c
+            FROM VRNA__Policy__c
+            WHERE VRNA__LOBs_Parent_Policy__c IN :sourceIdSet AND VRNA__Package_Type__c = 'Package LOB'
+            WITH SYSTEM_MODE
+        ]) {
+            packageParentIdsWithLobChildren.add(lobPointer.VRNA__LOBs_Parent_Policy__c);
+        }
+
         List<VRNA__Policy__c> sourcePolicies = [
             SELECT
                 Id,
                 RecordType.DeveloperName,
+                VRNA__Package_Type__c,
                 VRNA__Policy_Type__c,
                 VRNA__Account__c,
                 VRNA__First_Named_Insured__c,
@@ -209,18 +220,88 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                 Risk_Address__CountryCode__s,
                 VRNA__Expiration_Date__c
             FROM VRNA__Policy__c
-            WHERE Id IN :policyNextXDates.keySet()
+            WHERE Id IN :sourceIdSet
             WITH SYSTEM_MODE
         ];
 
-        List<VRNA__Policy__c> winbackPolicies = new List<VRNA__Policy__c>();
+        List<VRNA__Policy__c> packageParentWinbacks = new List<VRNA__Policy__c>();
+        List<Id> packageParentSourceIds = new List<Id>();
+        List<VRNA__Policy__c> standaloneWinbacks = new List<VRNA__Policy__c>();
+
         for (VRNA__Policy__c source : sourcePolicies) {
             String nextXDate = policyNextXDates.get(source.Id);
-            winbackPolicies.add(RI_PolicyHelper.getPolicyClonedForWinback(source, nextXDate));
+            Boolean isPackageParent =
+                source.VRNA__Package_Type__c == 'Package Parent' || packageParentIdsWithLobChildren.contains(source.Id);
+            if (isPackageParent) {
+                VRNA__Policy__c parentWinback = RI_PolicyHelper.getPolicyClonedForWinback(source, nextXDate, null);
+                // Source may no longer have Package_Type after status update; shell must stay Package Parent for LOB children
+                parentWinback.VRNA__Package_Type__c = 'Package Parent';
+                packageParentWinbacks.add(parentWinback);
+                packageParentSourceIds.add(source.Id);
+            } else {
+                standaloneWinbacks.add(RI_PolicyHelper.getPolicyClonedForWinback(source, nextXDate, null));
+            }
         }
 
-        if (!winbackPolicies.isEmpty()) {
-            Database.insert(winbackPolicies, AccessLevel.SYSTEM_MODE);
+        if (!packageParentWinbacks.isEmpty()) {
+            Database.insert(packageParentWinbacks, AccessLevel.SYSTEM_MODE);
+        }
+
+        Map<Id, Id> sourcePackageParentIdToWinbackId = new Map<Id, Id>();
+        for (Integer i = 0; i < packageParentSourceIds.size(); i++) {
+            sourcePackageParentIdToWinbackId.put(packageParentSourceIds[i], packageParentWinbacks[i].Id);
+        }
+
+        List<VRNA__Policy__c> childWinbacks = new List<VRNA__Policy__c>();
+        if (!sourcePackageParentIdToWinbackId.isEmpty()) {
+            List<VRNA__Policy__c> childSources = [
+                SELECT
+                    Id,
+                    RecordType.DeveloperName,
+                    VRNA__Package_Type__c,
+                    VRNA__LOBs_Parent_Policy__c,
+                    VRNA__Policy_Type__c,
+                    VRNA__Account__c,
+                    VRNA__First_Named_Insured__c,
+                    VRNA__Agency__c,
+                    VRNA__Branch__c,
+                    VRNA__Department__c,
+                    VRNA__House__c,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Account_Manager__c,
+                    Customer_Service_Representative__c,
+                    VRNA__Policy_Issuing_State_picklist__c,
+                    Risk_Address__Street__s,
+                    Risk_Address__City__s,
+                    Risk_Address__StateCode__s,
+                    Risk_Address__PostalCode__s,
+                    Risk_Address__CountryCode__s,
+                    VRNA__Expiration_Date__c
+                FROM VRNA__Policy__c
+                WHERE
+                    VRNA__LOBs_Parent_Policy__c IN :sourcePackageParentIdToWinbackId.keySet()
+                    AND VRNA__Package_Type__c = 'Package LOB'
+                WITH SYSTEM_MODE
+            ];
+
+            for (VRNA__Policy__c childSource : childSources) {
+                Id writtenParentId = childSource.VRNA__LOBs_Parent_Policy__c;
+                Id newParentWinbackId = sourcePackageParentIdToWinbackId.get(writtenParentId);
+                String parentNextXDate = policyNextXDates.get(writtenParentId);
+                if (newParentWinbackId != null) {
+                    childWinbacks.add(
+                        RI_PolicyHelper.getPolicyClonedForWinback(childSource, parentNextXDate, newParentWinbackId)
+                    );
+                }
+            }
+        }
+
+        if (!childWinbacks.isEmpty()) {
+            Database.insert(childWinbacks, AccessLevel.SYSTEM_MODE);
+        }
+
+        if (!standaloneWinbacks.isEmpty()) {
+            Database.insert(standaloneWinbacks, AccessLevel.SYSTEM_MODE);
         }
     }
 
@@ -405,5 +486,28 @@ public without sharing class RI_PolicyPipelineBulkActionService {
             }
         }
         return accountIds;
+    }
+
+    /**
+     * @description Resolves policy record type developer name when SOQL relationship is blank
+     */
+    private static String resolveRecordTypeDeveloperName(VRNA__Policy__c policy) {
+        if (policy == null) {
+            return '';
+        }
+        if (policy.RecordType != null && String.isNotBlank(policy.RecordType.DeveloperName)) {
+            return policy.RecordType.DeveloperName;
+        }
+        if (policy.RecordTypeId != null) {
+            for (
+                Schema.RecordTypeInfo rti : Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+                    .values()
+            ) {
+                if (rti.getRecordTypeId() == policy.RecordTypeId && String.isNotBlank(rti.getDeveloperName())) {
+                    return rti.getDeveloperName();
+                }
+            }
+        }
+        return '';
     }
 }

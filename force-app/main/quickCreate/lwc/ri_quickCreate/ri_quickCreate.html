@@ -12,6 +12,7 @@
             account-id={selectedAccountId}
             show-title="true"
             open-submission-policy-id={openSubmissionPolicyId}
+            onsaveandexit={handleChildSaveAndExit}
         ></c-ri_quick-create-action>
     </template>
 
@@ -225,7 +226,7 @@
                                                     <template lwc:if={selectedAccount.email}>
                                                         <template lwc:if={selectedAccount.phone}>
                                                             <span class="subtitle-separator">
-                                                                |
+                                                                &nbsp;|&nbsp;
                                                             </span>
                                                         </template>
                                                         <span>{selectedAccount.email}</span>
@@ -237,7 +238,7 @@
                                                             lwc:if={selectedAccount.hasPhoneOrEmail}
                                                         >
                                                             <span class="subtitle-separator">
-                                                                |
+                                                                &nbsp;|&nbsp;
                                                             </span>
                                                         </template>
                                                         <span>
@@ -457,7 +458,7 @@
                                                                         <span
                                                                             class="subtitle-separator"
                                                                         >
-                                                                            |
+                                                                            &nbsp;|&nbsp;
                                                                         </span>
                                                                     </template>
                                                                     <span>{account.email}</span>
@@ -471,7 +472,7 @@
                                                                         <span
                                                                             class="subtitle-separator"
                                                                         >
-                                                                            |
+                                                                            &nbsp;|&nbsp;
                                                                         </span>
                                                                     </template>
                                                                     <template
@@ -480,7 +481,7 @@
                                                                         <span
                                                                             class="subtitle-separator"
                                                                         >
-                                                                            |
+                                                                            &nbsp;|&nbsp;
                                                                         </span>
                                                                     </template>
                                                                     <span>
@@ -592,11 +593,11 @@
                                                         <span class="opp-policy-name">
                                                             {policy.policyName}
                                                         </span>
-                                                        <template lwc:if={policy.isAnchor}>
+                                                        <template lwc:if={policy.identifierTag}>
                                                             <span
                                                                 class="opp-badge opp-badge--anchor"
                                                             >
-                                                                Anchor
+                                                                {policy.identifierTag}
                                                             </span>
                                                         </template>
                                                         <template lwc:if={policy.hasStatus}>

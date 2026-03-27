@@ -117,6 +117,21 @@ public with sharing class RI_PolicyHelper {
      * @return VRNA__Policy__c The cloned policy configured as a winback prospect
      */
     public static VRNA__Policy__c getPolicyClonedForWinback(VRNA__Policy__c originalPolicy, String nextXDate) {
+        return getPolicyClonedForWinback(originalPolicy, nextXDate, null);
+    }
+
+    /**
+     * @description Clones a policy for winback; optional package LOB parent links the clone under a new package-parent winback
+     * @param originalPolicy The original policy to clone
+     * @param nextXDate The next X-date string to set on the winback policy (nullable)
+     * @param lobsParentWinbackId When set, clone is a Package LOB child of this prospective parent
+     * @return VRNA__Policy__c The cloned policy configured as a winback prospect
+     */
+    public static VRNA__Policy__c getPolicyClonedForWinback(
+        VRNA__Policy__c originalPolicy,
+        String nextXDate,
+        Id lobsParentWinbackId
+    ) {
         VRNA__Policy__c winbackPolicy = new VRNA__Policy__c();
 
         // Set Prospective record type
@@ -157,7 +172,18 @@ public with sharing class RI_PolicyHelper {
         winbackPolicy.Risk_Address__StateCode__s = originalPolicy.Risk_Address__StateCode__s;
         winbackPolicy.Risk_Address__PostalCode__s = originalPolicy.Risk_Address__PostalCode__s;
         winbackPolicy.Risk_Address__CountryCode__s = originalPolicy.Risk_Address__CountryCode__s;
-        winbackPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
+
+        String originalPackageType = originalPolicy.getPopulatedFieldsAsMap().containsKey('VRNA__Package_Type__c')
+            ? (String) originalPolicy.get('VRNA__Package_Type__c')
+            : null;
+        if (lobsParentWinbackId != null) {
+            winbackPolicy.VRNA__LOBs_Parent_Policy__c = lobsParentWinbackId;
+            winbackPolicy.VRNA__Package_Type__c = 'Package LOB';
+        } else if (originalPackageType == 'Package Parent') {
+            winbackPolicy.VRNA__Package_Type__c = 'Package Parent';
+        } else {
+            winbackPolicy.VRNA__Package_Type__c = originalPackageType;
+        }
 
         return winbackPolicy;
     }

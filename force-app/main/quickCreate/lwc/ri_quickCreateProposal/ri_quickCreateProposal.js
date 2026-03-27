@@ -253,6 +253,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             toggleIcon: isExpanded ? 'utility:chevronup' : 'utility:chevrondown',
             proposals: formattedProposals,
             hasProposals: formattedProposals.length > 0,
+            addQuoteLabel: formattedProposals.length > 0 ? 'Add Another Quote' : 'Add Quote',
             allSelected
         };
     }
@@ -614,20 +615,27 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     }
 
     /**
-     * Handles Delete action for a proposal
+     * Handles Delete action for a proposal — opens confirmation modal
      */
-    async handleDeleteProposal(event) {
-        const proposalId = event.currentTarget.dataset.proposalId;
-        
-        // Confirm deletion
-        // eslint-disable-next-line no-alert
-        const confirmed = window.confirm('Are you sure you want to delete this quote?');
-        if (!confirmed) return;
-        
+    isDeleteConfirmOpen = false;
+    _proposalIdToDelete = null;
+
+    handleDeleteProposal(event) {
+        this._proposalIdToDelete = event.currentTarget.dataset.proposalId;
+        this.isDeleteConfirmOpen = true;
+    }
+
+    handleCancelDelete() {
+        this.isDeleteConfirmOpen = false;
+        this._proposalIdToDelete = null;
+    }
+
+    async handleConfirmDelete() {
+        this.isDeleteConfirmOpen = false;
         this._setLoading(true, 'Deleting quote...');
 
         try {
-            await deleteProposal({ proposalId });
+            await deleteProposal({ proposalId: this._proposalIdToDelete });
 
             this.dispatchEvent(new ShowToastEvent({
                 title: 'Success',
@@ -635,7 +643,6 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 variant: 'success'
             }));
 
-            // Refresh the list
             await this.initializePolicies();
         } catch (error) {
             console.error('Error deleting proposal:', error);
@@ -645,6 +652,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 variant: 'error'
             }));
         } finally {
+            this._proposalIdToDelete = null;
             this._setLoading(false);
         }
     }
@@ -657,6 +665,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Handles Save and Exit - navigates to the Anchor policy page
      */
     handleSaveAndExit() {
+        this.dispatchEvent(new CustomEvent('saveandexit'));
         if (this.anchorPolicyId) {
             this[NavigationMixin.Navigate]({
                 type: 'standard__recordPage',
@@ -667,7 +676,6 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 }
             });
         } else {
-            // Fallback to home if no anchor policy
             this[NavigationMixin.Navigate]({
                 type: 'standard__namedPage',
                 attributes: {
@@ -763,6 +771,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     handleSuccessSaveAndExit() {
         this.showSuccessStep = false;
         this.confettiParticles = [];
+        this.dispatchEvent(new CustomEvent('saveandexit'));
         if (this.anchorPolicyId) {
             this[NavigationMixin.Navigate]({
                 type: 'standard__recordPage',

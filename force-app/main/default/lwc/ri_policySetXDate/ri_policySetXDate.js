@@ -61,9 +61,7 @@ export default class Ri_policySetXDate extends LightningElement {
     }
 
     get winbackTooltipText() {
-        return this.isProspective
-            ? 'This will mark the policy as Winback opportunity'
-            : 'This will create a new Winback prospective policy';
+        return 'Re-enters prospect pipeline on X-date (new opportunity for Written/Remarket).';
     }
 
     get isSaveDisabled() {

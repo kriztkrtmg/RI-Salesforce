@@ -580,7 +580,7 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
     async handleSaveAndContinue() {
         if (!this.validatePolicyFields() || !this.validateBillingFields()) {
-            return;
+            return false;
         }
 
         this.isLoading = true;
@@ -615,18 +615,23 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             this.dispatchEvent(new CustomEvent('policybillingcomplete', {
                 detail: { account: this.account, policy: this.policy }
             }));
+            return true;
         } catch (error) {
             this.dispatchEvent(new CustomEvent('showerror', {
                 detail: { title: 'Error', message: 'Failed to save: ' + this.extractErrorMessage(error) }
             }));
+            return false;
         } finally {
             this.isLoading = false;
         }
     }
 
     handleSaveAndExit() {
-        this.handleSaveAndContinue().then(() => {
-            window.location.href = `/lightning/r/VRNA__Policy__c/${this.policy.Id}/view`;
+        if (this.isLoading) return;
+        this.handleSaveAndContinue().then((saved) => {
+            if (saved) {
+                this.dispatchEvent(new CustomEvent('saveandexit'));
+            }
         });
     }
 

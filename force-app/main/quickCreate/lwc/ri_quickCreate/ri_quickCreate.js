@@ -609,6 +609,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                     actionName: 'view',
                 },
             });
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            setTimeout(() => this.resetState(), 500);
         } else {
             this.dispatchEvent(
                 new ShowToastEvent({
@@ -618,6 +620,11 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                 })
             );
         }
+    }
+
+    handleChildSaveAndExit() {
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => this.resetState(), 500);
     }
 
     handleContinue() {
@@ -729,7 +736,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                     status,
                     hasStatus: !!status,
                     statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}`,
-                    isAnchor: index === 0,
+                    identifierTag: policy.Policy_Identifier_Tag__c || '',
                     isFromRecommended,
                 };
             });
