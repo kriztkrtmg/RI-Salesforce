@@ -31,4 +31,19 @@ public without sharing class RI_QuoteAssistQueryHelper {
         ];
         return existingQuoteAssists.isEmpty() ? null : existingQuoteAssists[0];
     }
+
+    /**
+     * @description Queries issuing carrier accounts ordered by name.
+     *              Caller is responsible for CRUD/FLS validation.
+     * @return List of Account records with Id and Name
+     */
+    public static List<Account> queryIssuingCarriers() {
+        return [
+            SELECT Id, Name
+            FROM Account
+            WHERE VRNA__Issuing_Carrier__c = TRUE AND RecordType.DeveloperName = 'Carrier_Broker_Billing_Company'
+            WITH SYSTEM_MODE
+            ORDER BY Name ASC
+        ];
+    }
 }

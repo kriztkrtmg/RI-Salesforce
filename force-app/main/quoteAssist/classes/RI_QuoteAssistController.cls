@@ -136,14 +136,7 @@ public with sharing class RI_QuoteAssistController {
                 return null;
             }
 
-            List<Account> carriers = [
-                SELECT Id, Name
-                FROM Account
-                WHERE VRNA__Issuing_Carrier__c = TRUE
-                WITH USER_MODE
-                ORDER BY Name ASC
-                LIMIT 2000
-            ];
+            List<Account> carriers = RI_QuoteAssistQueryHelper.queryIssuingCarriers();
 
             List<CarrierOption> options = new List<CarrierOption>();
             for (Account carrier : carriers) {
