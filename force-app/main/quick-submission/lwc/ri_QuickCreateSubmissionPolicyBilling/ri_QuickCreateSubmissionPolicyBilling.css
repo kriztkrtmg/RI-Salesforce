@@ -1,0 +1,508 @@
+/* Page Container */
+.page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 120px 24px;
+    background: transparent;
+    min-height: 100vh;
+    position: relative;
+}
+
+/* Loading overlay when Save and Continue is in progress */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+/* Card Styling */
+.policy-card,
+.billing-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Section Headers */
+.section-header {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 30px;
+    color: #000000;
+    margin: 0 0 24px 0;
+}
+
+/* Form Fields Grid */
+.form-fields-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px 20px;
+}
+
+.field-wrapper {
+    width: calc(50% - 10px);
+    min-width: 300px;
+}
+
+.field-wrapper-full {
+    width: 100%;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Default field styling – white background             */
+/* ──────────────────────────────────────────────────── */
+.field-wrapper lightning-input:not(.readonly-field):not(.prefilled),
+.field-wrapper lightning-combobox:not(.prefilled),
+.field-wrapper lightning-record-picker:not(.prefilled),
+.field-wrapper-full lightning-input:not(.readonly-field):not(.prefilled),
+.field-wrapper-full lightning-combobox:not(.prefilled),
+.field-wrapper-full lightning-record-picker:not(.prefilled) {
+    --slds-c-input-color-background: #FFFFFF;
+    --slds-c-input-color-border: #D1D6E5;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Pre-filled fields – glacier/blue tint background     */
+/* Applied dynamically when a field has a value         */
+/* ──────────────────────────────────────────────────── */
+.field-wrapper lightning-input.prefilled,
+.field-wrapper lightning-combobox.prefilled,
+.field-wrapper lightning-record-picker.prefilled {
+    --slds-c-input-color-background: #F2FDFE;
+    --slds-c-input-color-border: #D1D6E5;
+    --slds-c-input-text-color: #191919;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Read-only fields – light gray background             */
+/* ──────────────────────────────────────────────────── */
+.field-wrapper lightning-input.readonly-field,
+.field-wrapper-full lightning-input.readonly-field {
+    --slds-c-input-color-background: #F5F7FC;
+    --slds-c-input-color-border: #D1D6E5;
+}
+
+/* Input Labels */
+.field-wrapper lightning-input label,
+.field-wrapper lightning-combobox label,
+.field-wrapper lightning-record-picker label,
+.field-wrapper-full lightning-input label,
+.field-wrapper-full lightning-combobox label,
+.field-wrapper-full lightning-record-picker label {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: #212121;
+}
+
+/* Input Fields Height */
+.field-wrapper lightning-input input,
+.field-wrapper lightning-combobox input,
+.field-wrapper lightning-record-picker input,
+.field-wrapper-full lightning-input input,
+.field-wrapper-full lightning-combobox input,
+.field-wrapper-full lightning-record-picker input {
+    height: 32px;
+    font-size: 14px;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Agency Code & UW Contact fields – white bg per Figma */
+/* ──────────────────────────────────────────────────── */
+.field-wrapper lightning-input.agency-field,
+.field-wrapper lightning-input.uw-contact-field {
+    --slds-c-input-color-background: #FFFFFF;
+    --slds-c-input-color-border: #D1D6E5;
+    --slds-c-input-text-color: #191919;
+}
+
+/* Agency code input — filled state */
+.lookup-input-filled {
+    background: #F2FDFE;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Info Toast Banner (per Figma: 32px height, left      */
+/* blue border, light bg, right-side rounded corners)   */
+/* ──────────────────────────────────────────────────── */
+.info-toast {
+    display: flex;
+    align-items: stretch;
+    height: 32px;
+    margin-top: 8px;
+    width: 100%;
+}
+
+.info-toast-border {
+    width: 4px;
+    flex-shrink: 0;
+    background: #88BAD9;
+    border-radius: 4px 0 0 4px;
+}
+
+.info-toast-body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px 8px 8px;
+    background: #F5F7FC;
+    border-radius: 0 4px 4px 0;
+}
+
+.info-toast-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    --slds-c-icon-color-foreground-default: #8AB8D7;
+}
+
+.info-toast-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #212121;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Toggle Styling                                       */
+/* ──────────────────────────────────────────────────── */
+.toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+/* Toggle switch colors: ON = Ebony Clay, OFF = Ebony Clay/300 */
+lightning-input[type="toggle"] {
+    --slds-c-checkbox-toggle-color-background-checked: #232A40;
+    --slds-c-checkbox-toggle-color-background: #8F9FC5;
+}
+
+lightning-input[type="toggle"] .slds-checkbox_faux {
+    background-color: #8F9FC5;
+}
+
+lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
+    background-color: #232A40;
+}
+
+/* Billing Section 2 spacing */
+.billing-section-two {
+    margin-top: 16px;
+}
+
+/* Side-by-side toggles row — mirrors the 2-column form grid */
+.toggles-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    width: 100%;
+}
+
+.toggles-row .toggle-row {
+    width: calc(50% - 10px);
+    min-width: 300px;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Lookup Fields (Agency Code & UW Contact)            */
+/* ──────────────────────────────────────────────────── */
+.lookup-container {
+    position: relative;
+}
+
+.lookup-label {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: #212121;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.lookup-label .slds-required {
+    color: #c23934;
+    margin-right: 4px;
+}
+
+.lookup-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.lookup-search-icon {
+    position: absolute;
+    left: 10px;
+    width: 14px;
+    height: 14px;
+    z-index: 1;
+    pointer-events: none;
+    --slds-c-icon-color-foreground-default: #8F9FC5;
+}
+
+.lookup-input {
+    width: 100%;
+    height: 32px;
+    padding: 0 12px 0 32px;
+    border: 1px solid #D1D6E5;
+    border-radius: 4px;
+    background: #FFFFFF;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 14px;
+    color: #191919;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.lookup-input:focus {
+    border-color: #88BAD9;
+    box-shadow: 0 0 0 1px #88BAD9;
+}
+
+.lookup-input::placeholder {
+    color: #8F9FC5;
+}
+
+.lookup-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border: 1px solid #D1D6E5;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+}
+
+.lookup-dropdown-item {
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-bottom: 1px solid #F0F2F5;
+}
+
+.lookup-dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.lookup-dropdown-item:hover {
+    background-color: #F5F7FC;
+}
+
+.dropdown-item-primary {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #191919;
+}
+
+.dropdown-item-secondary {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 12px;
+    color: #6B7280;
+}
+
+.lookup-selected {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    padding: 0 8px 0 12px;
+    border: 1px solid #D1D6E5;
+    border-radius: 4px;
+    background: #F2FDFE;
+}
+
+.lookup-selected-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 14px;
+    color: #191919;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lookup-clear-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    border-radius: 50%;
+    transition: background-color 0.15s ease;
+    flex-shrink: 0;
+}
+
+.lookup-clear-btn:hover {
+    background: #E6E9F0;
+}
+
+.lookup-clear-btn lightning-icon {
+    --slds-c-icon-color-foreground-default: #6B7280;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Bottom Navigation – Fixed Footer (Figma: Rectangle 19237) */
+/* ──────────────────────────────────────────────────── */
+.bottom-navigation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px 40px;
+    background: #FFFFFF;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+    position: fixed;
+    bottom: 2.4rem;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    border-top: 1px solid #E8EBF0;
+}
+
+.nav-content-wrapper {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Button Styling (aligned with ri_quickCreateProposal) */
+/* ──────────────────────────────────────────────────── */
+.save-exit-button,
+.back-button,
+.continue-button {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    height: 40px;
+    min-width: 280px;
+    padding: 0 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    outline: none;
+    border: none;
+    white-space: nowrap;
+}
+
+/* Save and Exit – filled neutral */
+.save-exit-button {
+    background-color: #e6e9f0;
+    color: #232a40;
+}
+
+.save-exit-button:hover:not(:disabled) {
+    background-color: #d8dce5;
+}
+
+/* Back – filled neutral */
+.back-button {
+    background-color: #e6e9f0;
+    color: #232a40;
+    min-width: 150px;
+}
+
+.back-button:hover:not(:disabled) {
+    background-color: #d8dce5;
+}
+
+/* Save and Continue – dark navy filled (CTA) */
+.continue-button {
+    background-color: #232a40;
+    color: #ffffff;
+}
+
+.continue-button:hover:not(:disabled) {
+    background-color: #1a1f30;
+}
+
+.save-exit-button:disabled,
+.back-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.continue-button:disabled {
+    background-color: #c9c9c9;
+    color: #ffffff;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Responsive Design                                    */
+/* ──────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .field-wrapper {
+        width: 100%;
+    }
+
+    .nav-content-wrapper {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .nav-left,
+    .nav-right {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .save-exit-button,
+    .back-button,
+    .continue-button {
+        width: 100%;
+    }
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Accessibility                                        */
+/* ──────────────────────────────────────────────────── */
+.save-exit-button:focus,
+.back-button:focus,
+.continue-button:focus {
+    outline: 2px solid #88BAD9;
+    outline-offset: 2px;
+}

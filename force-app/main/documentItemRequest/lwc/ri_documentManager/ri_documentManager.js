@@ -46,6 +46,8 @@ export default class Ri_documentManager extends LightningElement {
     @api showBackButton = false;
     @api isSubmitting = false;
     @api showNavigationFooter = false;  // Control visibility of Complete Submission and Back buttons
+    @api continueButtonLabel = 'Complete Submission';  // e.g. 'Save and Continue' for Quick Create flow
+    @api showSaveAndExitButton = false;  // When true, show "Save and Exit" on the left (Quick Create flow)
     @api isInModal = false;  // Flag to indicate if component is inside a modal
     
     get bottomNavigationClass() {
@@ -2970,6 +2972,10 @@ export default class Ri_documentManager extends LightningElement {
 
     handleBackClick() {
         this.dispatchEvent(new CustomEvent('backclick'));
+    }
+
+    handleSaveAndExit() {
+        this.dispatchEvent(new CustomEvent('saveandexit', { bubbles: true, composed: true }));
     }
 
     // Handle toggle submitter details

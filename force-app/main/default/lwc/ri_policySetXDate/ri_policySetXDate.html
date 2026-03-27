@@ -1,0 +1,72 @@
+<!--
+    @description       : Single policy Set X-Date modal content
+    @author            : Renegade Product Team
+    @group             : Policy
+-->
+<template>
+    <div class="wrapper">
+        <!-- Loading Overlay -->
+        <template if:true={isLoading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Fixed Header -->
+        <div class="modal-header">
+            <h1 class="title">Set X-Date</h1>
+            <p class="subtitle">Set the Next X-Date for this policy.</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Scrollable Body -->
+        <div class="body">
+            <div class="form-body">
+                <!-- Winback Checkbox -->
+                <div class="checkbox-row">
+                    <label class="checkbox-label">
+                        <input
+                            type="checkbox"
+                            class="custom-checkbox"
+                            checked={policyData.winback}
+                            onchange={handleWinbackChange}
+                            disabled={isLoading}
+                        />
+                        <span class="checkbox-text">Create Winback</span>
+                    </label>
+                    <div class="tooltip-wrapper" tabindex="0" role="button" aria-label="Help for Create Winback">
+                        <svg class="info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                        </svg>
+                        <div class="tooltip-box">{winbackTooltipText}</div>
+                    </div>
+                </div>
+
+                <!-- Next X-Date (shown only when Winback is checked) -->
+                <template if:true={policyData.winback}>
+                    <div class="form-cell">
+                        <lightning-input
+                            type="date"
+                            label="Next X-date"
+                            name="nextXDate"
+                            value={policyData.nextXDate}
+                            onchange={handleXDateChange}
+                            min={minDate}
+                            required
+                            disabled={isLoading}
+                        ></lightning-input>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Fixed Footer -->
+        <div class="footer">
+            <button class="btn-cancel" onclick={handleCancel} disabled={isLoading}>Cancel</button>
+            <button class="btn-primary" onclick={handleSave} disabled={isSaveDisabled}>Save</button>
+        </div>
+    </div>
+</template>

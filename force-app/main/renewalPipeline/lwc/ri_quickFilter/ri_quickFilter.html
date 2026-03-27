@@ -122,6 +122,16 @@
                     </div>
                 </div>
 
+                <!-- Payment confirmation (filter key in Apex: Renewal Payment) -->
+                <div class="filter-group">
+                    <label class="filter-label">Payment confirmation</label>
+                    <div class="button-group">
+                        <button type="button" class={renewalPaymentButtonClassAll} data-value="All" onclick={handleRenewalPaymentChange}>All</button>
+                        <button type="button" class={renewalPaymentButtonClassYes} data-value="Yes" onclick={handleRenewalPaymentChange}>Yes</button>
+                        <button type="button" class={renewalPaymentButtonClassNo} data-value="No" onclick={handleRenewalPaymentChange}>No</button>
+                    </div>
+                </div>
+
                 <!-- Billing Type -->
                 <div class="filter-group">
                     <label class="filter-label">Billing Type</label>

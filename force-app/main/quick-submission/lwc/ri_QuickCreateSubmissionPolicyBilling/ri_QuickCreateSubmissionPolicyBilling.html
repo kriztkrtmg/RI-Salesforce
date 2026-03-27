@@ -1,0 +1,403 @@
+<!--
+  @description       : Combined Policy and Billing Information Page for Quick Create Submission
+  @author            : Renegade Engineering
+  @group             : Quick Create Submission
+  @last modified on  : 02-02-2026
+  @last modified by  : Renegade Engineering
+-->
+<template>
+    <div class="page-container">
+        <!-- Loading overlay when saving -->
+        <template if:true={isLoading}>
+            <div class="loading-overlay" role="status" aria-live="polite" aria-label="Saving">
+                <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Policy Information Card -->
+        <div class="policy-card">
+            <h2 class="section-header">Policy Information</h2>
+            
+            <div class="form-fields-grid" data-section="policy">
+                <!-- Row 1: Policy Type & Expiration Date -->
+                <div class="field-wrapper">
+                    <lightning-combobox
+                        data-id="policyCoverageType"
+                        label="Policy/Coverage Type"
+                        name="policyCoverageType"
+                        value={policyFormData.policyCoverageType}
+                        options={policyTypeOptions}
+                        onchange={handlePolicyFieldChange}
+                        required
+                        message-when-value-missing="Policy/Coverage Type is required"
+                        class={policyCoverageTypeClass}>
+                    </lightning-combobox>
+                </div>
+                
+                <div class="field-wrapper">
+                    <lightning-input
+                        data-id="expirationDate"
+                        label="Expiration Date"
+                        name="expirationDate"
+                        value={policyFormData.expirationDate}
+                        onchange={handlePolicyFieldChange}
+                        type="date"
+                        required
+                        message-when-value-missing="Expiration Date is required"
+                        class={expirationDateClass}>
+                    </lightning-input>
+                </div>
+
+                <!-- Row 2: Issuing Carrier & Effective Date -->
+                <div class="field-wrapper">
+                    <lightning-record-picker
+                        data-id="carrier"
+                        label="Issuing Carrier"
+                        object-api-name="Account"
+                        value={policyFormData.carrier}
+                        onchange={handleCarrierChange}
+                        filter={carrierFilter}
+                        display-info={carrierDisplayInfo}
+                        matching-info={carrierMatchingInfo}
+                        required
+                        placeholder="Type and search carrier here..."
+                        class={carrierClass}>
+                    </lightning-record-picker>
+                </div>
+                
+                <div class="field-wrapper">
+                    <lightning-input
+                        data-id="effectiveDate"
+                        label="Effective Date"
+                        name="effectiveDate"
+                        value={policyFormData.effectiveDate}
+                        onchange={handlePolicyFieldChange}
+                        type="date"
+                        required
+                        message-when-value-missing="Effective Date is required"
+                        class={effectiveDateClass}>
+                    </lightning-input>
+                </div>
+
+                <!-- Row 3: Policy Bound Date -->
+                <div class="field-wrapper">
+                    <lightning-input
+                        data-id="policyBoundDate"
+                        label="Policy Bound Date"
+                        name="policyBoundDate"
+                        value={policyFormData.policyBoundDate}
+                        onchange={handlePolicyFieldChange}
+                        type="date"
+                        required
+                        message-when-value-missing="Policy Bound Date is required"
+                        class={policyBoundDateClass}>
+                    </lightning-input>
+                </div>
+
+                <!-- Row 4: Policy Number -->
+                <div class="field-wrapper">
+                    <lightning-input
+                        data-id="policyNumber"
+                        label="Policy Number"
+                        name="policyNumber"
+                        value={policyFormData.policyNumber}
+                        onchange={handlePolicyFieldChange}
+                        required
+                        message-when-value-missing="Policy Number is required"
+                        placeholder="Enter the policy number..."
+                        class={policyNumberClass}>
+                    </lightning-input>
+                </div>
+            </div>
+        </div>
+
+        <!-- Billing Information Card -->
+        <div class="billing-card">
+            <h2 class="section-header">Billing Information</h2>
+
+            <div class="form-fields-grid" data-section="billing">
+                <!-- Row 1: Billing Type | Billing Frequency -->
+                <div class="field-wrapper">
+                    <lightning-combobox
+                        data-id="billingType"
+                        label="Billing Type"
+                        name="billingType"
+                        value={billingFormData.billingType}
+                        options={billingTypeOptions}
+                        onchange={handleBillingFieldChange}
+                        required
+                        placeholder="Select Billing Type"
+                        message-when-value-missing="Billing Type is required">
+                    </lightning-combobox>
+                </div>
+
+                <div class="field-wrapper">
+                    <lightning-combobox
+                        data-id="billingFrequency"
+                        label="Billing Frequency"
+                        name="billingFrequency"
+                        value={billingFormData.billingFrequency}
+                        options={billingFrequencyOptions}
+                        onchange={handleBillingFieldChange}
+                        required
+                        placeholder="Select Billing Frequency"
+                        message-when-value-missing="Billing Frequency is required">
+                    </lightning-combobox>
+                </div>
+
+                <!-- Row 2: Payment Method | Pay Mode -->
+                <div class="field-wrapper">
+                    <lightning-combobox
+                        data-id="paymentMethod"
+                        label="Payment Method"
+                        name="paymentMethod"
+                        value={billingFormData.paymentMethod}
+                        options={paymentMethodOptions}
+                        onchange={handleBillingFieldChange}
+                        required
+                        placeholder="Select Payment Method"
+                        message-when-value-missing="Payment Method is required">
+                    </lightning-combobox>
+                </div>
+
+                <div class="field-wrapper">
+                    <lightning-combobox
+                        data-id="payMode"
+                        label="Pay Mode"
+                        name="payMode"
+                        value={billingFormData.payMode}
+                        options={payModeOptions}
+                        onchange={handleBillingFieldChange}
+                        required
+                        placeholder="Select Pay Mode"
+                        message-when-value-missing="Pay Mode is required">
+                    </lightning-combobox>
+                </div>
+
+                <!-- Row 3: Initial Premium Amount | Initial Amount Collected -->
+                <div class="field-wrapper">
+                    <lightning-input
+                        data-id="initialPremiumAmount"
+                        label="Initial Premium Amount"
+                        name="initialPremiumAmount"
+                        value={billingFormData.initialPremiumAmount}
+                        onchange={handleBillingFieldChange}
+                        type="number"
+                        formatter="currency"
+                        step="0.01"
+                        required
+                        placeholder="Enter Initial Premium Amount"
+                        message-when-value-missing="Initial Premium Amount is required">
+                    </lightning-input>
+                </div>
+
+                 <div class="field-wrapper">
+                    <lightning-input
+                        data-id="initialAmountCollected"
+                        label="Initial Amount Collected"
+                        name="initialAmountCollected"
+                        value={billingFormData.initialAmountCollected}
+                        onchange={handleBillingFieldChange}
+                        type="number"
+                        formatter="currency"
+                        step="0.01"
+                        required
+                        placeholder="Enter Initial Amount Collected"
+                        message-when-value-missing="Initial Amount Collected is required">
+                    </lightning-input>
+                </div>
+
+                <!-- Row 4: Billed Via Broker | Post-Bind Inspection Required? -->
+                <div class="field-wrapper">
+                    <div class="toggle-row">
+                        <lightning-input
+                            type="toggle"
+                            label="Billed Via Broker"
+                            name="billedViaBroker"
+                            checked={billingFormData.billedViaBroker}
+                            onchange={handleBilledViaBrokerChange}
+                            message-toggle-active=""
+                            message-toggle-inactive="">
+                        </lightning-input>
+                        <lightning-helptext
+                            content="Check this box if you're working with a broker/MGA">
+                        </lightning-helptext>
+                    </div>
+                </div>
+
+                <div class="field-wrapper">
+                    <div class="toggle-row">
+                        <lightning-input
+                            type="toggle"
+                            label="Post-Bind Inspection Required?"
+                            name="postBindInspectionRequired"
+                            checked={billingFormData.postBindInspectionRequired}
+                            onchange={handlePostBindInspectionChange}
+                            message-toggle-active=""
+                            message-toggle-inactive="">
+                        </lightning-input>
+                    </div>
+                </div>
+
+                <!-- Row 5: Billing Company | Agency Code -->
+                <div class="field-wrapper">
+                    <lightning-record-picker
+                        data-id="billingCompany"
+                        label="Billing Company"
+                        object-api-name="Account"
+                        value={billingFormData.billingCompanyId}
+                        onchange={handleBillingCompanyChange}
+                        filter={billingCompanyFilter}
+                        display-info={billingCompanyDisplayInfo}
+                        matching-info={billingCompanyMatchingInfo}
+                        required
+                        placeholder="Search billing companies...">
+                    </lightning-record-picker>
+                </div>
+
+                <div class="field-wrapper lookup-field-wrapper">
+                    <label class="lookup-label">
+                        <template if:true={isAgencyCodeRequired}>
+                            <abbr class="slds-required" title="required">*</abbr>
+                        </template>
+                        Agency Code
+                    </label>
+
+                    <div class="lookup-container">
+                        <input
+                            type="text"
+                            class={agencyCodeInputClass}
+                            placeholder="Select or type your agency code..."
+                            value={agencyCodeSearchKey}
+                            onfocus={handleAgencyCodeFocus}
+                            onblur={handleAgencyCodeBlur}
+                            oninput={handleAgencyCodeSearch}
+                            data-id="agencyCodeSearch"
+                            role="combobox"
+                            aria-autocomplete="list" />
+
+                        <template if:true={showAgencyCodeDropdown}>
+                            <div class="lookup-dropdown" role="listbox">
+                                <template for:each={filteredAgencyCodeOptions} for:item="option">
+                                    <div key={option.id} class="lookup-dropdown-item" data-id={option.id} onclick={handleAgencyCodeSelect} role="option">
+                                        <span class="dropdown-item-primary">{option.code}</span>
+                                        <span class="dropdown-item-secondary">{option.carrierName} · {option.formattedState}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="info-toast">
+                        <div class="info-toast-border"></div>
+                        <div class="info-toast-body">
+                            <lightning-icon icon-name="utility:info" size="x-small" class="info-toast-icon"></lightning-icon>
+                            <span class="info-toast-text">Agency Code is mandatory for Agency billed policies.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 6: Underwriting Contact -->
+                <div class="field-wrapper lookup-field-wrapper">
+                    <label class="lookup-label">
+                        <template if:true={isUWContactRequired}>
+                            <abbr class="slds-required" title="required">*</abbr>
+                        </template>
+                        Underwriting Contact
+                    </label>
+
+                    <div class="lookup-container">
+                        <template if:true={selectedUWContact}>
+                            <div class="lookup-selected">
+                                <span class="lookup-selected-text">{selectedUWContact.name}</span>
+                                <button type="button" class="lookup-clear-btn" onclick={clearUWContactSelection} aria-label="Clear underwriting contact">
+                                    <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
+                                </button>
+                            </div>
+                        </template>
+
+                        <template if:true={showUWContactSearchInput}>
+                            <div class="lookup-input-wrapper">
+                                <lightning-icon icon-name="utility:search" size="xx-small" class="lookup-search-icon"></lightning-icon>
+                                <input
+                                    type="text"
+                                    class="lookup-input"
+                                    placeholder="Search contacts..."
+                                    value={uwContactSearchKey}
+                                    onfocus={handleUWContactFocus}
+                                    onblur={handleUWContactBlur}
+                                    oninput={handleUWContactSearch}
+                                    data-id="uwContactSearch"
+                                    role="combobox"
+                                    aria-autocomplete="list" />
+                            </div>
+                        </template>
+
+                        <template if:true={showUWContactDropdown}>
+                            <div class="lookup-dropdown" role="listbox">
+                                <template for:each={filteredUWContactOptions} for:item="contact">
+                                    <div key={contact.id} class="lookup-dropdown-item" data-id={contact.id} onclick={handleUWContactSelect} role="option">
+                                        <span class="dropdown-item-primary">{contact.name}</span>
+                                        <span class="dropdown-item-secondary">{contact.email}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="info-toast">
+                        <div class="info-toast-border"></div>
+                        <div class="info-toast-body">
+                            <lightning-icon icon-name="utility:info" size="x-small" class="info-toast-icon"></lightning-icon>
+                            <span class="info-toast-text">UW Contact is mandatory for Agency-billed Commercial policies.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-navigation">
+            <div class="nav-content-wrapper">
+                <div class="nav-left">
+                    <button
+                        type="button"
+                        onclick={handleSaveAndExit}
+                        class="save-exit-button"
+                        disabled={isLoading}>
+                        Save and Exit
+                    </button>
+                </div>
+                
+                <div class="nav-right">
+                    <button
+                        type="button"
+                        onclick={handleBackClick}
+                        class="back-button"
+                        disabled={isLoading}>
+                        Back
+                    </button>
+                    
+                    <template if:false={isLoading}>
+                        <button
+                            type="button"
+                            onclick={handleSaveAndContinue}
+                            class="continue-button">
+                            Save and Continue
+                        </button>
+                    </template>
+                    
+                    <template if:true={isLoading}>
+                        <button
+                            type="button"
+                            class="continue-button"
+                            disabled>
+                            Saving...
+                        </button>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

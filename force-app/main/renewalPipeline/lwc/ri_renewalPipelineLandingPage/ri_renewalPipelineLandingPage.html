@@ -22,6 +22,10 @@
         <div class={mainContentClass}>
             <!-- Header Section Container -->
             <div class="header-container">
+                <c-ri-_-renewal-rate-goal-indicator
+                    renewed-count={counterData.renewed}
+                    expiring-count={counterData.expiringLobs}>
+                </c-ri-_-renewal-rate-goal-indicator>
                 <div class="filter-container">
                     <div class="search-filter-group">
                         <button class="filter-toggle-button" onclick={handleToggleFilters}>
@@ -63,7 +67,9 @@
                     onrowselection={handleRowSelection}
                     onactionclick={handleActionClick}
                     onrenewalcreated={handleRenewalCreated}
-                    onsortchange={handleSortChange}>
+                    onsortchange={handleSortChange}
+                    onfollowupupdated={handleFollowUpUpdated}
+                    onpipelinedatareload={handlePipelineDataReload}>
                 </c-ri-_custom-renewal-table>
             </div>
 

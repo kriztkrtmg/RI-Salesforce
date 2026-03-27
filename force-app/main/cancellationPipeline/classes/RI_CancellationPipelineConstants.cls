@@ -141,7 +141,8 @@ public class RI_CancellationPipelineConstants {
         'VRNA__Superseded_By__r.Id, VRNA__Policy_Issuing_State_picklist__c, ' +
         'VRNA__Agency_Business_Type__c, Days_Between_Effective_and_Cancellation__c, VRNA__Expiration_Date__c, VRNA__Department__c, ' +
         'VRNA__Policy_Number__c, VRNA__Branch__c, Customer_Service_Representative__c, Customer_Service_Representative__r.Name, ' +
-        'Customer_Service_Representative__r.Is_Test_User__c, Pay_Mode__c, Cancellation_Notice_Received_Date__c';
+        'Customer_Service_Representative__r.Is_Test_User__c, Pay_Mode__c, Cancellation_Notice_Received_Date__c, ' +
+        'Cancellation_Policy_Follow_Up_Date__c, Cancellation_Policy_Follow_Up_Reason__c, Cancellation_Policy_Follow_Up_Notes__c';
 
     /**
      * @description Mapping from UI Type filters to actual Latest_Cancellation_Reason__c values

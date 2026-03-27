@@ -3,8 +3,15 @@
  * @author            : Binod
  * @last modified on  : 09-04-2025
  **/
-@SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
+@SuppressWarnings(
+    'PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation, PMD.DebugsShouldUseLoggingLevel, PMD.AvoidDeeplyNestedIfStmts, PMD.CyclomaticComplexity, PMD.ApexDoc, PMD.AvoidDebugStatements, PMD.StdCyclomaticComplexity'
+)
 public with sharing class RI_QuickProposal {
+    /**
+     * @description Creates an account (if needed) and a policy from the given account data map.
+     * @param accountData map of account/policy fields (e.g. AccountId, VRNA__Policy_Type__c, Creation_Source__c)
+     * @return Id the created policy Id, or null if creation failed
+     */
     @AuraEnabled
     public static Id createAccountOrPolicy(Map<String, String> accountData) {
         try {
@@ -168,15 +175,20 @@ public with sharing class RI_QuickProposal {
                 (accountData.containsKey('Lob') && isNotNullOrEmpty((String) accountData.get('Lob'))) ||
                 (accountData.containsKey('AccountId') && isNotNullOrEmpty((String) accountData.get('AccountId')))
             ) {
-                policy.RecordTypeId = (Id) getPolicyRecordTypeId((String) accountData.get('Lob'), accountId);
+                String lobValue = accountData.containsKey('Lob') ? (String) accountData.get('Lob') : null;
+                policy.RecordTypeId = (Id) getPolicyRecordTypeId(lobValue, accountId);
                 policy.VRNA__Department__c = getDepartmentForLobOrAccount(
-                    accountData.containsKey('Lob') && accountData.get('Lob') != null
-                        ? (String) accountData.get('Lob').trim()
-                        : '',
+                    lobValue != null ? lobValue.trim() : '',
                     accountId
                 );
             }
-            policy.VRNA__Status__c = 'Pre-Qualification';
+            String creationSource = accountData.containsKey('Creation_Source__c')
+                ? (String) accountData.get('Creation_Source__c')
+                : null;
+            policy.VRNA__Status__c = isNotNullOrEmpty(creationSource) &&
+                'Cross-sell'.equalsIgnoreCase(creationSource.trim())
+                ? 'Quoting'
+                : 'Pre-Qualification';
             if (
                 accountData.containsKey('VRNA__Effective_Date__c') &&
                 isNotNullOrEmpty((String) accountData.get('VRNA__Effective_Date__c'))
@@ -227,9 +239,21 @@ public with sharing class RI_QuickProposal {
         }
         return policy;
     }
+
+    /**
+     * @description Returns true if the string is not null and not empty.
+     * @param value the string to check
+     * @return Boolean true when value is non-null and non-empty
+     */
     private static Boolean isNotNullOrEmpty(String value) {
         return value != null && !String.isEmpty(value) && value != '';
     }
+
+    /**
+     * @description Creates a proposed carrier (quote) record from the given quote data.
+     * @param quoteData map of quote fields (e.g. Carrier_Name__c, Policy__c, Premium__c)
+     * @return String the created Proposed_Carrier__c Id, or null if required data is missing
+     */
     @AuraEnabled
     public static string createQuote(Map<String, String> quoteData) {
         try {
@@ -285,6 +309,13 @@ public with sharing class RI_QuickProposal {
             throw new AuraHandledException(e.getMessage());
         }
     }
+
+    /**
+     * @description Inserts or updates proposed coverage records for a quote.
+     * @param coverages list of maps with coverage field values
+     * @param quoteId the Proposed_Carrier__c Id to associate new coverages to
+     * @param action 'insert' to insert, 'update' to update
+     */
     @AuraEnabled
     public static void createOrUpdateCoverages(List<Map<String, String>> coverages, Id quoteId, String action) {
         List<Proposed_Coverage__c> proposedCoverages = new List<Proposed_Coverage__c>();
@@ -325,6 +356,13 @@ public with sharing class RI_QuickProposal {
             }
         }
     }
+
+    /**
+     * @description Returns the RecordType Id for Policy (Prospective PL or P&C) based on LOB or account.
+     * @param lob line of business (e.g. Personal, Commercial); may be overridden by selectedAccountId
+     * @param selectedAccountId optional account Id used to derive department when lob is empty
+     * @return Id the Policy RecordType Id
+     */
     @AuraEnabled(cacheable=true)
     public static Id getPolicyRecordTypeId(String lob, String selectedAccountId) {
         String developerName;
@@ -345,6 +383,12 @@ public with sharing class RI_QuickProposal {
         return rt != null ? rt.Id : null;
     }
 
+    /**
+     * @description Returns department (Personal or Commercial) for the given LOB or account.
+     * @param lob line of business; ignored when selectedAccountId is provided
+     * @param selectedAccountId optional account Id; when set, department is derived from account Record_Type_Initial__c
+     * @return String 'Personal' or 'Commercial'
+     */
     @AuraEnabled(cacheable=true)
     public static String getDepartmentForLobOrAccount(String lob, String selectedAccountId) {
         if (selectedAccountId != null) {
@@ -359,6 +403,12 @@ public with sharing class RI_QuickProposal {
         }
         return lob;
     }
+
+    /**
+     * @description Returns the Account RecordType Id for the given LOB (Personal or Commercial).
+     * @param lob line of business: 'Personal' or 'Commercial'
+     * @return Id the Account RecordType Id
+     */
     @AuraEnabled(cacheable=true)
     public static Id getAccountRecordTypeIdForLOB(String lob) {
         String developerName;
@@ -375,6 +425,12 @@ public with sharing class RI_QuickProposal {
         ];
         return rt != null ? rt.Id : null;
     }
+
+    /**
+     * @description Returns proposed carriers (quotes) for the given policy.
+     * @param policyId the Policy Id to load proposals for
+     * @return List<Proposed_Carrier__c> list of proposals, or empty list if policyId is empty
+     */
     @AuraEnabled(cacheable=true)
     public static List<Proposed_Carrier__c> getProposals(String policyId) {
         // Check if policyId is not null or empty
@@ -389,6 +445,7 @@ public with sharing class RI_QuickProposal {
                 Carrier_Name__r.Name,
                 Carrier_Name__r.Carrier_Short_Name__c,
                 Billing_Company__r.Name,
+                Policy__c,
                 Premium__c,
                 Status__c,
                 Comments__c,
@@ -400,6 +457,12 @@ public with sharing class RI_QuickProposal {
         ]; // Adjust relationship and filters as needed
         return proposals;
     }
+
+    /**
+     * @description Returns a map of quote Id to list of document Id strings for the given quote details.
+     * @param quoteDetails list of maps containing 'Id' (quote Id) per entry
+     * @return Map<String, List<String>> quote Id to list of document JSON strings
+     */
     @AuraEnabled
     public static Map<String, List<String>> getSelectedDocIds(List<Map<String, String>> quoteDetails) {
         Map<String, List<String>> docIdsMap = new Map<String, List<String>>();
@@ -422,6 +485,11 @@ public with sharing class RI_QuickProposal {
         }
         return docIdsMap;
     }
+
+    /**
+     * @description Deletes the proposed carrier (quote) with the given Id.
+     * @param proposalId the Proposed_Carrier__c Id to delete
+     */
     @AuraEnabled
     public static void deleteProposal(String proposalId) {
         try {
@@ -440,6 +508,12 @@ public with sharing class RI_QuickProposal {
             throw new AuraHandledException('Error deleting proposal: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Updates an existing proposed carrier with the given quote data.
+     * @param quoteData map containing at least 'Id' and optional fields to update
+     * @return String the updated proposal Id or error message
+     */
     @AuraEnabled
     public static string updateProposal(Map<String, Object> quoteData) {
         try {
@@ -490,11 +564,10 @@ public with sharing class RI_QuickProposal {
         }
     }
 
-    /*
-     * @name: getCoverages
-     * @description: Method to retrieve proposed coverages for a given quote Id
-     * @param: String quoteId
-     * @return: List<Proposed_Coverage__c>
+    /**
+     * @description Retrieves proposed coverages for the given quote Id.
+     * @param quoteId the Proposed_Carrier__c Id to load coverages for
+     * @return List<Proposed_Coverage__c> list of coverages, or empty list if quoteId is empty
      */
     @AuraEnabled(cacheable=true)
     public static List<Proposed_Coverage__c> getCoverages(String quoteId) {
@@ -514,11 +587,9 @@ public with sharing class RI_QuickProposal {
         return coverages;
     }
 
-    /*
-     * @name: deleteCoverage
-     * @description: Method to delete a coverage record
-     * @param: String coverageId
-     * @return: void
+    /**
+     * @description Deletes the proposed coverage with the given Id.
+     * @param coverageId the Proposed_Coverage__c Id to delete
      */
     @AuraEnabled
     public static void deleteCoverage(String coverageId) {

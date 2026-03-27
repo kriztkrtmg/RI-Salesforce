@@ -1,0 +1,137 @@
+/**
+ * Account Creation Container Styles
+ * 
+ * Follows Figma design specifications with custom styling
+ * for tabs and container layout.
+ */
+
+/* =========================================================================
+   CONTAINER
+   ========================================================================= */
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+    gap: 20px;
+    background: #ffffff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 973px;
+    box-sizing: border-box;
+}
+
+/* =========================================================================
+   HEADER
+   ========================================================================= */
+
+.header {
+    width: 100%;
+}
+
+.header-title {
+    font-family: "Archivo", sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 20px;
+    color: #000000;
+    margin: 0;
+    padding: 0;
+}
+
+/* =========================================================================
+   TAB NAVIGATION
+   ========================================================================= */
+
+.tab-container {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 0;
+    width: 100%;
+    background: #ffffff;
+}
+
+.tab-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    height: 40px;
+    background: #ffffff;
+    border: none;
+    cursor: pointer;
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    transition: all 0.2s ease;
+}
+
+.tab-button:focus {
+    outline: none;
+}
+
+.tab-button:focus-visible {
+    outline: 2px solid #0176d3;
+    outline-offset: -2px;
+}
+
+.tab-active {
+    color: #232a40;
+    border-bottom: 3px solid #232a40;
+}
+
+.tab-inactive {
+    color: #5c5c5c;
+    border-bottom: 1px solid #c9c9c9;
+}
+
+.tab-inactive:hover {
+    color: #232a40;
+    background: #f7f7f7;
+}
+
+.tab-spacer {
+    flex: 1;
+    height: 40px;
+    background: #ffffff;
+    border-bottom: 1px solid #c9c9c9;
+}
+
+/* =========================================================================
+   TAB CONTENT
+   ========================================================================= */
+
+.tab-content {
+    width: 100%;
+}
+
+/* =========================================================================
+   RESPONSIVE ADJUSTMENTS
+   ========================================================================= */
+
+@media (max-width: 768px) {
+    .container {
+        padding: 16px;
+        gap: 16px;
+    }
+
+    .header-title {
+        font-size: 18px;
+    }
+
+    .tab-button {
+        font-size: 13px;
+        padding: 0 8px;
+    }
+}

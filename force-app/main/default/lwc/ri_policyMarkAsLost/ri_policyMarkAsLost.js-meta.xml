@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <isExposed>false</isExposed>
+    <masterLabel>Policy Mark As Lost</masterLabel>
+    <description>Single policy mark as lost modal content with 2x2 grid layout</description>
+</LightningComponentBundle>

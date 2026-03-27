@@ -1,7 +1,96 @@
+/* =========================================================================
+   NAICS INPUT COMPONENT
+   ========================================================================= */
+
+.naics-container {
+    width: 100%;
+}
+
+/* =========================================================================
+   LABEL
+   ========================================================================= */
+
+.naics-label {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 0;
+    gap: 0;
+    margin-bottom: 4px;
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 13px;
+    line-height: 18px;
+    color: #2e2e2e;
+}
+
+.naics-required {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 12px;
+    line-height: 17px;
+    color: #b60554;
+    margin-right: 2px;
+}
+
+/* =========================================================================
+   INPUT WRAPPER & INPUT
+   ========================================================================= */
+
+.naics-input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.naics-input {
+    border-radius: 8px;
+}
+
+/* =========================================================================
+   LOADING SPINNER
+   ========================================================================= */
+
+.naics-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 0;
+}
+
+.naics-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #e6e9f0;
+    border-top-color: #232a40;
+    border-radius: 50%;
+    animation: naics-spin 0.6s linear infinite;
+}
+
+@keyframes naics-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================================================
+   SEARCH RESULTS DROPDOWN
+   ========================================================================= */
+
 .search-results-container {
     max-height: 300px;
     overflow-y: auto;
     overflow-x: hidden;
+    margin-top: 4px;
 }
 
 .search-results-container::-webkit-scrollbar {
@@ -20,4 +109,21 @@
 
 .search-results-container::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
+}
+
+/* =========================================================================
+   DROPDOWN OPTIONS
+   ========================================================================= */
+
+.search-results-container .slds-listbox__item {
+    border-bottom: 1px solid #e6e9f0;
+    cursor: pointer;
+}
+
+.search-results-container .slds-listbox__item:last-child {
+    border-bottom: none;
+}
+
+.search-results-container .slds-listbox__option:hover {
+    background: #f7f9fc;
 }

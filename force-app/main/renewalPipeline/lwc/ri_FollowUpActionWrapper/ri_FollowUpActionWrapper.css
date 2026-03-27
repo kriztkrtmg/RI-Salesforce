@@ -2,6 +2,10 @@
     display: flex;
     align-items: center;
     gap: 0.125rem;
+    color: #6b7280;
+    background: #f9fafb;
+    padding: 12px;
+    border-radius: 6px;
 }
 
 .button-container {

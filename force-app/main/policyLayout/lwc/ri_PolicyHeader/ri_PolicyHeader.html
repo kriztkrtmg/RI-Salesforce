@@ -383,10 +383,15 @@
     </c-popup-modal>
 
     <!-- Mark as Lost Modal -->
-    <c-popup-modal is-open={isMarkAsLostModalOpen} onclosemodal={handleCloseMarkAsLostModal} size="large">
-        <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedPolicies} is-loading={isMarkAsLostLoading}
+    <c-popup-modal data-id="markAsLostModal" is-open={isMarkAsLostModalOpen} onclosemodal={handleCloseMarkAsLostModal} size="medium">
+        <!-- <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedPolicies} is-loading={isMarkAsLostLoading}
             pipeline-type={markAsLostPipelineType}
-            onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost>
+            onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost> -->
+        <c-ri-_policy-mark-as-lost policy={selectedPolicy} is-loading={isMarkAsLostLoading}
+            pipeline-type={markAsLostPipelineType}
+            is-prospective={isProspective}
+            onmarkaslost={handleMarkAsLost}
+            oncancelmodal={handleCancelMarkAsLost}></c-ri-_policy-mark-as-lost>
     </c-popup-modal>
 
     <!-- Submit Policy (Won) Modal -->
@@ -457,29 +462,13 @@
     <!-- Set X-Date Modal -->
     <c-popup-modal is-open={isSetXDateModalOpen} onclosemodal={handleCloseSetXDateModal} size="small"
         disable-close={isSetXDateLoading} allow-overflow>
-        <div class="slds-p-around_medium set-x-date-modal-container">
-            <template lwc:if={isSetXDateLoading}>
-                <div class="loading-overlay">
-                    <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
-                </div>
-            </template>
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Set X-Date</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
-                    Set the Next X-Date for this policy.
-                </p>
-            </div>
-            <div class="slds-form-element slds-m-top_medium">
-                <lightning-input type="date" label="Next X-Date" value={nextXDateValue} min={minDate}
-                    onchange={handleXDateChange} required disabled={isSetXDateLoading}></lightning-input>
-            </div>
-            <div class="slds-m-top_large slds-text-align_right">
-                <lightning-button variant="neutral" label="Cancel" onclick={handleCloseSetXDateModal}
-                    class="slds-m-right_small" disabled={isSetXDateLoading}></lightning-button>
-                <lightning-button variant="brand" label="Save" onclick={handleSaveXDate}
-                    disabled={isSetXDateLoading}></lightning-button>
-            </div>
-        </div>
+        <c-ri_policy-set-x-date
+            initial-next-x-date={nextXDateValue}
+            is-loading={isSetXDateLoading}
+            is-prospective={isProspective}
+            onsavexdate={handleSaveXDate}
+            oncancelmodal={handleCloseSetXDateModal}
+        ></c-ri_policy-set-x-date>
     </c-popup-modal>
 
     <!-- Change Record Type Modal -->

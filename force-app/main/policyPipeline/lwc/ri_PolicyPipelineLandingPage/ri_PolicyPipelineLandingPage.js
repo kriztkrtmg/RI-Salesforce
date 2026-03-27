@@ -2,7 +2,7 @@ import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
 import getTotalOpportunityData from '@salesforce/apex/RI_PolicyPipelineExtractor.getTotalOpportunityData';
-import getDaysSinceStatusChange from '@salesforce/apex/RI_RenewalPipelineUtils.getDaysSinceStatusChange';
+import getDaysSinceStatusChange from '@salesforce/apex/RI_RenewalPipelineUtils.getDaysSinceStatusChangeFresh';
 import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
@@ -30,7 +30,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     @track modals = {
         filter: false,
         bulkAction: false,
-        followUp: false,
         markAsLost: false,
         documentRequest: false,
         exploreMarkets: false,
@@ -56,6 +55,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         expirationDateToFilter: '',
         effectiveDateFromFilter: '',
         effectiveDateToFilter: '',
+        followUpDateFromFilter: '',
+        followUpDateToFilter: '',
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
         primaryProducerFilter: [],
@@ -65,6 +66,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         leadSourceFilter: [],
         referralPartnerFilter: [],
         houseFilter: null,
+        policyIdentifierTagFilter: [],
         branchFilter: [],
         departmentFilter: [],
         lobFilter: [],
@@ -131,7 +133,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             'departmentFilter',
             'agencyBusinessTypeFilter',
             'leadSourceFilter',
-            'referralPartnerFilter'
+            'referralPartnerFilter',
+            'policyIdentifierTagFilter'
         ];
 
         for (const filterKey of arrayFilters) {
@@ -215,6 +218,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 leadSourceFilter: [],
                 referralPartnerFilter: [],
                 houseFilter: null,
+                policyIdentifierTagFilter: [],
                 branchFilter: [],
                 departmentFilter: [],
             };
@@ -258,6 +262,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         }
         if (this.filters.houseFilter) {
             activeSections.push('house');
+        }
+        if (this.filters.policyIdentifierTagFilter?.length > 0) {
+            activeSections.push('policyIdentifierTag');
         }
         if (this.filters.branchFilter?.length > 0) {
             activeSections.push('branch');
@@ -321,6 +328,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 expirationDateToFilter: this.filters.expirationDateToFilter,
                 effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
                 effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                followUpDateFromFilter: this.filters.followUpDateFromFilter || '',
+                followUpDateToFilter: this.filters.followUpDateToFilter || '',
                 initialPremiumMinimumFilter:
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
@@ -334,6 +343,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
                 leadSourceFilter: this.filters.leadSourceFilter,
                 referralPartnerFilter: this.filters.referralPartnerFilter,
+                dueBucketFilter: this.filters.dueBucketFilter || [],
+                policyIdentifierTagFilter: this.filters.policyIdentifierTagFilter,
             };
             // Only include houseFilter if it's not null (null means "All" - don't filter)
             if (this.filters.houseFilter !== null && this.filters.houseFilter !== undefined) {
@@ -364,6 +375,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 expirationDateToFilter: this.filters.expirationDateToFilter,
                 effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
                 effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                followUpDateFromFilter: this.filters.followUpDateFromFilter || '',
+                followUpDateToFilter: this.filters.followUpDateToFilter || '',
                 initialPremiumMinimumFilter:
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
@@ -377,6 +390,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
                 leadSourceFilter: this.filters.leadSourceFilter,
                 referralPartnerFilter: this.filters.referralPartnerFilter,
+                dueBucketFilter: this.filters.dueBucketFilter || [],
+                policyIdentifierTagFilter: this.filters.policyIdentifierTagFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -399,7 +414,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             }
 
             const formattedData = data.map((policy) => {
-                const daysInStage = daysMap[policy.Id] || null;
+                const daysInStage = daysMap[policy.Id] ?? null;
                 return {
                     ...policy,
                     email: policy?.VRNA__Account__r?.VRNA__Email__c || '',
@@ -461,6 +476,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 expirationDateToFilter: this.filters.expirationDateToFilter,
                 effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
                 effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                followUpDateFromFilter: this.filters.followUpDateFromFilter || '',
+                followUpDateToFilter: this.filters.followUpDateToFilter || '',
                 initialPremiumMinimumFilter:
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
@@ -474,6 +491,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 agencyBusinessTypeFilter: this.filters.agencyBusinessTypeFilter,
                 leadSourceFilter: this.filters.leadSourceFilter,
                 referralPartnerFilter: this.filters.referralPartnerFilter,
+                policyIdentifierTagFilter: this.filters.policyIdentifierTagFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -534,19 +552,22 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             expirationDateToFilter: '',
             effectiveDateFromFilter: '',
             effectiveDateToFilter: '',
+            followUpDateFromFilter: '',
+            followUpDateToFilter: '',
             initialPremiumMinimumFilter: '',
             initialPremiumMaximumFilter: '',
             primaryProducerFilter: [],
             accountManagerFilter: [],
             csrFilter: [],
             houseFilter: null,
+            policyIdentifierTagFilter: [],
             branchFilter: [],
             departmentFilter: [],
             agencyBusinessTypeFilter: [],
             leadSourceFilter: [],
             referralPartnerFilter: [],
         };
-        
+
         // Clear persisted filters
         this.clearPersistedFilters();
         
@@ -588,6 +609,17 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
      * @description Handles page navigation event from the custom table component
      * @param {Event} event - The event object containing page navigation details
      */
+    handleFollowUpUpdated() {
+        this.loadData();
+    }
+
+    /**
+     * @description Reloads pipeline data when the superseded policy drawer is closed (same as refresh)
+     */
+    async handlePipelineDataReload() {
+        await this.init();
+    }
+
     async handlePageNavigate(event) {
         try {
             const { pageNumber } = event.detail;
@@ -663,4 +695,5 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         this.pageNumber = 1;
         await this.init();
     }
+
 }

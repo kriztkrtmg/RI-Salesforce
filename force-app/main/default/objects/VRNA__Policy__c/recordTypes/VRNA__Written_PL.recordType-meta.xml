@@ -82,6 +82,10 @@
             <fullName>Wholesale</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Cross-sell</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Rate_Increase_Reason__c</picklist>

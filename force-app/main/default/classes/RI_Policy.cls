@@ -218,6 +218,8 @@ public with sharing class RI_Policy {
                 RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(ownerUpdatedPolicies);
             }
 
+            RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(current, historyMap);
+
             // Create Quote Assist trail notes when policy stage changes
             RI_QuoteAssistStageChangeHelper.createStageChangeNotes(current, historyMap);
 

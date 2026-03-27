@@ -76,7 +76,8 @@ public class RI_PipelineSortingUtils {
                         'VRNA__Policy_Type__c',
                         'VRNA__Primary_Producer__r.Name',
                         'VRNA__Account_Manager__r.Name',
-                        'VRNA__Superseded_By__r.VRNA__Status__c'
+                        'VRNA__Superseded_By__r.VRNA__Status__c',
+                        'Cancellation_Policy_Follow_Up_Date__c'
                     }
                 );
             }
@@ -111,7 +112,8 @@ public class RI_PipelineSortingUtils {
                         'VRNA__Policy_Type__c',
                         'VRNA__Target_Premium__c',
                         'VRNA__Primary_Producer__r.Name',
-                        'VRNA__Account_Manager__r.Name'
+                        'VRNA__Account_Manager__r.Name',
+                        'NB_Policy_Follow_Up_Date__c'
                     }
                 );
             }

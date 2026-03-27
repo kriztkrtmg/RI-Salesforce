@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Created by Lightning App Builder</description>
-    <flexiPage>Goal_Setting</flexiPage>
+    <description>Goal Setting tab for managing agency producer goals</description>
     <label>Goal Setting</label>
+    <lwcComponent>ri_GoalSetting</lwcComponent>
     <motif>Custom24: Building</motif>
 </CustomTab>

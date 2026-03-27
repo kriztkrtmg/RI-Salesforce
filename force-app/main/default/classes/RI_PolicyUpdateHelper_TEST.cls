@@ -77,4 +77,86 @@ private class RI_PolicyUpdateHelper_TEST {
         // Should not throw an exception
         System.assert(true, 'Method should handle null list without throwing exception');
     }
+
+    /**
+     * @description Test that clearLostDateOnPriorPolicyForWritten clears Lost_Date__c on prior policy
+     * when current policy record type changes to Written
+     */
+    @IsTest
+    static void testClearLostDateOnPriorPolicyWhenRecordTypeChangesToWritten() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        // Create prior policy with Lost_Date__c set
+        VRNA__Policy__c priorPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false);
+        priorPolicy.Lost_Date__c = Date.today().addDays(-30);
+        insert priorPolicy;
+
+        // Create current policy with Remarket record type linked to prior
+        VRNA__Policy__c currentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        currentPolicy.RecordTypeId = RI_TestUtility.POLICY_REMARKET;
+        currentPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
+        insert currentPolicy;
+
+        // Simulate record type change to Written
+        Id writtenRtId = RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL);
+        VRNA__Policy__c oldVersion = currentPolicy.clone(true, true, false, false);
+
+        currentPolicy.RecordTypeId = writtenRtId;
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ currentPolicy.Id => oldVersion };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(new List<VRNA__Policy__c>{ currentPolicy }, oldMap);
+        Test.stopTest();
+
+        VRNA__Policy__c updatedPrior = [SELECT Lost_Date__c FROM VRNA__Policy__c WHERE Id = :priorPolicy.Id];
+        System.assertEquals(null, updatedPrior.Lost_Date__c, 'Lost_Date__c should be cleared on the prior policy');
+    }
+
+    /**
+     * @description Test that clearLostDateOnPriorPolicyForWritten does nothing when record type did not change
+     */
+    @IsTest
+    static void testClearLostDateOnPriorPolicyNoChangeWhenRecordTypeSame() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c priorPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false);
+        priorPolicy.Lost_Date__c = Date.today().addDays(-30);
+        insert priorPolicy;
+
+        Id writtenRtId = RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL);
+        VRNA__Policy__c currentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        currentPolicy.RecordTypeId = writtenRtId;
+        currentPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
+        insert currentPolicy;
+
+        // No record type change - old and new are the same Written RT
+        VRNA__Policy__c oldVersion = currentPolicy.clone(true, true, false, false);
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ currentPolicy.Id => oldVersion };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(new List<VRNA__Policy__c>{ currentPolicy }, oldMap);
+        Test.stopTest();
+
+        VRNA__Policy__c updatedPrior = [SELECT Lost_Date__c FROM VRNA__Policy__c WHERE Id = :priorPolicy.Id];
+        System.assertNotEquals(
+            null,
+            updatedPrior.Lost_Date__c,
+            'Lost_Date__c should remain unchanged when record type did not change'
+        );
+    }
+
+    /**
+     * @description Test that clearLostDateOnPriorPolicyForWritten handles null inputs gracefully
+     */
+    @IsTest
+    static void testClearLostDateOnPriorPolicyWithNullInputs() {
+        Test.startTest();
+        RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(null, null);
+        RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(new List<VRNA__Policy__c>(), null);
+        Test.stopTest();
+
+        System.assert(true, 'Method should handle null/empty inputs without throwing exception');
+    }
 }
