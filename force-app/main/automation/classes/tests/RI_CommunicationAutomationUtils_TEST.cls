@@ -597,8 +597,9 @@ private class RI_CommunicationAutomationUtils_TEST {
         Account testAccount = RI_TestUtility.createAccount('Past Anchor Test Account');
         insert testAccount;
 
-        // Policy with expiration date in the past (e.g. 2 days ago)
+        // Policy with expiration date in the past (e.g. 2 days ago); effective must be <= expiration (org validation)
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        testPolicy.VRNA__Effective_Date__c = Date.today().addDays(-30);
         testPolicy.VRNA__Expiration_Date__c = Date.today().addDays(-2);
         insert testPolicy;
 
