@@ -59,12 +59,17 @@ public with sharing class TF_PolicyFieldUpdateServiceSecond {
      */
     private static void clearFollowUpFields(List<VRNA__Policy__c> policies) {
         for (VRNA__Policy__c policy : policies) {
+            if (policy.VRNA__Status__c == 'Pre-Qualification' && policy.Policy_Identifier_Tag__c == 'Winback') {
+                continue;
+            }
             policy.NB_Policy_Follow_Up_Date__c = null;
             policy.NB_Policy_Follow_Up_Reason__c = null;
             policy.Policy_Follow_Up_Date__c = null;
             policy.Policy_Follow_Up_Reason__c = null;
-            policy.Cancellation_Policy_Follow_Up_Date__c = null;
-            policy.Cancellation_Policy_Follow_Up_Reason__c = null;
+            if (policy.Cancellation_Notice_Received_Date__c == null) {
+                policy.Cancellation_Policy_Follow_Up_Date__c = null;
+                policy.Cancellation_Policy_Follow_Up_Reason__c = null;
+            }
         }
     }
 }
