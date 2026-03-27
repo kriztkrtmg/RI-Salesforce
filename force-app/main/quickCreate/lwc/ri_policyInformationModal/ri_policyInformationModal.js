@@ -7,8 +7,12 @@
  */
 import { LightningElement, api, track, wire } from 'lwc';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
+import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
+import ACCOUNT_PRIMARY_PRODUCER_FIELD from '@salesforce/schema/Account.VRNA__Primary_Producer__c';
+import ACCOUNT_MANAGER_FIELD from '@salesforce/schema/Account.VRNA__Account_Manager__c';
+import USER_ID from '@salesforce/user/Id';
 import createPolicy from '@salesforce/apex/RI_QuickCreateController.createPolicy';
 import createWonPolicy from '@salesforce/apex/RI_QuickCreateController.createWonPolicy';
 import getLoggedInUserEmployeeInfo from '@salesforce/apex/RI_QuickCreateController.getLoggedInUserEmployeeInfo';
@@ -19,6 +23,7 @@ const PL_RT_LABEL = 'Prospective PL';
 const CL_RT_LABEL = 'Prospective CL';
 
 export default class Ri_policyInformationModal extends LightningElement {
+    @api isOpen = false;
     @api accountId;
 
     // Setter ensures _policyRecordTypeId is re-resolved if accountType arrives
@@ -40,6 +45,7 @@ export default class Ri_policyInformationModal extends LightningElement {
     @track newPolicy = {
         policyCoverageType: '',
         effectiveDate: '',
+        expirationDate: '',
         targetPremium: '',
         primaryProducerId: '',
         accountManagerId: '',
@@ -61,6 +67,8 @@ export default class Ri_policyInformationModal extends LightningElement {
     _accountType;
     _policyObjectInfoData;
     _policyRecordTypeId;
+    _accountPrimaryProducerId;
+    _accountManagerId;
 
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
     wiredPolicyObjectInfo({ data }) {
@@ -83,6 +91,14 @@ export default class Ri_policyInformationModal extends LightningElement {
         }
     }
 
+    @wire(getRecord, { recordId: '$accountId', fields: [ACCOUNT_PRIMARY_PRODUCER_FIELD, ACCOUNT_MANAGER_FIELD] })
+    wiredAccount({ data }) {
+        if (data) {
+            this._accountPrimaryProducerId = getFieldValue(data, ACCOUNT_PRIMARY_PRODUCER_FIELD) || '';
+            this._accountManagerId = getFieldValue(data, ACCOUNT_MANAGER_FIELD) || '';
+        }
+    }
+
     @wire(getLoggedInUserEmployeeInfo, { isCommercial: '$isCommercial' })
     wiredEmployeeInfo({ data }) {
         if (data) {
@@ -91,6 +107,14 @@ export default class Ri_policyInformationModal extends LightningElement {
             this.newPolicy = { ...this.newPolicy, primaryProducerId: producerId, accountManagerId: managerId };
             this.wonPolicy = { ...this.wonPolicy, primaryProducerId: producerId, accountManagerId: managerId };
         }
+    }
+
+    get primaryProducerId() {
+        return this._accountPrimaryProducerId || USER_ID;
+    }
+
+    get accountManagerId() {
+        return this._accountManagerId || USER_ID;
     }
 
     get isCommercial() {
@@ -130,28 +154,16 @@ export default class Ri_policyInformationModal extends LightningElement {
         return this.isLoading;
     }
 
-    get primaryProducerFilter() {
-        return {
-            criteria: [
-                {
-                    fieldPath: 'VRNA__Producer__c',
-                    operator: 'eq',
-                    value: true
-                }
-            ]
-        };
+    get newPolicyFormClass() {
+        return this.activeTab === TAB_NEW
+            ? 'policy-modal-form policy-modal-form--two-col'
+            : 'policy-modal-form policy-modal-form--two-col policy-modal-form--hidden';
     }
 
-    get accountManagerFilter() {
-        return {
-            criteria: [
-                {
-                    fieldPath: 'VRNA__Account_Manager__c',
-                    operator: 'eq',
-                    value: true
-                }
-            ]
-        };
+    get wonPolicyFormClass() {
+        return this.activeTab === TAB_WON
+            ? 'policy-modal-form policy-modal-form--two-col'
+            : 'policy-modal-form policy-modal-form--two-col policy-modal-form--hidden';
     }
 
     get carrierFilter() {
@@ -168,6 +180,22 @@ export default class Ri_policyInformationModal extends LightningElement {
 
     get carrierMatchingInfo() {
         return { primaryField: { fieldPath: 'Name' } };
+    }
+
+    get primaryProducerFilter() {
+        return {
+            criteria: [
+                { fieldPath: 'VRNA__Producer__c', operator: 'eq', value: true }
+            ]
+        };
+    }
+
+    get accountManagerFilter() {
+        return {
+            criteria: [
+                { fieldPath: 'VRNA__Account_Manager__c', operator: 'eq', value: true }
+            ]
+        };
     }
 
     handleTabNewPolicy() {
@@ -224,6 +252,14 @@ export default class Ri_policyInformationModal extends LightningElement {
         this.wonPolicy = { ...this.wonPolicy, [name]: value };
     }
 
+    handleOverlayClick() {
+        this.dispatchEvent(new CustomEvent('cancel'));
+    }
+
+    handleContainerClick(event) {
+        event.stopPropagation();
+    }
+
     handleCancel() {
         this.dispatchEvent(new CustomEvent('cancel'));
     }
@@ -245,8 +281,19 @@ export default class Ri_policyInformationModal extends LightningElement {
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
+        if (!this.newPolicy.effectiveDate) {
+            this.errorMessage = 'Effective Date is required.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+            return;
+        }
         if (!this.newPolicy.accountManagerId) {
             this.errorMessage = 'Account Manager is required.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+            return;
+        }
+        if (this.newPolicy.expirationDate && this.newPolicy.effectiveDate &&
+            new Date(this.newPolicy.expirationDate) < new Date(this.newPolicy.effectiveDate)) {
+            this.errorMessage = 'Expiration Date must be on or after Effective Date.';
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
@@ -269,9 +316,10 @@ export default class Ri_policyInformationModal extends LightningElement {
                 accountId: this.accountId,
                 policyType: this.newPolicy.policyCoverageType,
                 effectiveDate: this.newPolicy.effectiveDate || null,
+                expirationDate: this.newPolicy.expirationDate || null,
                 targetPremium: targetPremiumNum,
-                primaryProducerId: this.newPolicy.primaryProducerId || null,
-                accountManagerId: this.newPolicy.accountManagerId || null,
+                primaryProducerId: this.newPolicy.primaryProducerId || this.primaryProducerId || null,
+                accountManagerId: this.newPolicy.accountManagerId || this.accountManagerId || null,
                 house: this.newPolicy.house === true,
                 isCommercial: this.isCommercial
             });
@@ -293,8 +341,25 @@ export default class Ri_policyInformationModal extends LightningElement {
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
+        if (!this.wonPolicy.effectiveDate) {
+            this.errorMessage = 'Effective Date is required.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+            return;
+        }
         if (!this.wonPolicy.accountManagerId) {
             this.errorMessage = 'Account Manager is required.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+            return;
+        }
+        if (this.wonPolicy.expirationDate && this.wonPolicy.effectiveDate &&
+            new Date(this.wonPolicy.expirationDate) < new Date(this.wonPolicy.effectiveDate)) {
+            this.errorMessage = 'Expiration Date must be on or after Effective Date.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+            return;
+        }
+        if (this.wonPolicy.policyBoundDate && this.wonPolicy.effectiveDate &&
+            new Date(this.wonPolicy.policyBoundDate) > new Date(this.wonPolicy.effectiveDate)) {
+            this.errorMessage = 'Policy Bound Date must be on or before Effective Date.';
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
@@ -319,8 +384,8 @@ export default class Ri_policyInformationModal extends LightningElement {
                 premiumAmount: premiumNum ?? null,
                 policyNumber: this.wonPolicy.policyNumber || null,
                 policyBoundDate: this.wonPolicy.policyBoundDate || null,
-                primaryProducerId: this.wonPolicy.primaryProducerId || null,
-                accountManagerId: this.wonPolicy.accountManagerId || null,
+                primaryProducerId: this.wonPolicy.primaryProducerId || this.primaryProducerId || null,
+                accountManagerId: this.wonPolicy.accountManagerId || this.accountManagerId || null,
                 house: this.wonPolicy.house === true,
                 isCommercial: this.isCommercial
             });

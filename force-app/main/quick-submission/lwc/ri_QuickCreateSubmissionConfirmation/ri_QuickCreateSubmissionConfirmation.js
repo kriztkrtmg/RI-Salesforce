@@ -256,7 +256,7 @@ export default class Ri_QuickCreateSubmissionConfirmation extends LightningEleme
                 Id: this.policy.Id,
                 [STATUS_FIELD.fieldApiName]: 'Written (Sold)',
                 'VRNA__Billing_Company__c': this.policy.VRNA__Billing_Company__c,
-                [BINDING_CONSENT_FIELD.fieldApiName]: true
+                [BINDING_CONSENT_FIELD.fieldApiName]: this.consentAgreed
             };
             await updateRecord({ fields });
             return { status: 'Written (Sold)' };

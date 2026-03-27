@@ -1,31 +1,100 @@
 /**
- * Policy Information modal – matches Figma (Policy Information, New Policy / Won Policy tabs)
+ * Policy Information modal 
  */
-.policy-info-modal {
+
+/* ── Overlay & container ──────────────────────────── */
+
+.policy-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
     display: flex;
     flex-direction: column;
-    height: 100%;
-    background: var(--qc-bg-primary, #fff);
+    align-items: center;
+    justify-content: center;
+    z-index: 7000;
+    padding: 1rem;
+    overflow-y: auto;
 }
 
-.policy-info-header {
+.policy-modal-container {
+    overflow: visible;
+}
+
+.policy-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    overflow: visible;
+}
+
+/* ── Close button (Figma: 24px bordered circle) ───── */
+
+.policy-modal-close-row {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.policy-modal-close-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 24px;
+    height: 24px;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+}
+
+.policy-modal-close-btn:hover {
+    background: #f3f3f3;
+}
+
+/* ── Card (Figma: 20px radius, shadow) ────────────── */
+
+.policy-modal-card {
+    display: flex;
+    flex-direction: column;
+    width: 680px;
+    max-width: calc(100vw - 2rem);
+    background: #ffffff;
+    box-shadow:
+        0 -1px 1.7px rgba(0, 0, 0, 0.03),
+        0 5.7px 5.9px rgba(0, 0, 0, 0.07),
+        0 0 5.9px rgba(0, 0, 0, 0.07);
+    border-radius: 20px;
+}
+
+/* ── Header ───────────────────────────────────────── */
+
+.policy-modal-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     padding: 16px;
+    min-height: 60px;
+    background: #ffffff;
+    border-radius: 20px 20px 0 0;
     border-bottom: 1px solid #c9c9c9;
-    text-align: center;
 }
 
-.policy-info-title {
+.policy-modal-title {
+    font-weight: 400;
     font-size: 20px;
     line-height: 28px;
-    font-weight: 400;
+    text-align: center;
     color: #03234d;
     margin: 0;
 }
 
-.policy-info-tabs {
+/* ── Tabs ─────────────────────────────────────────── */
+
+.policy-modal-tabs {
     display: flex;
-    border-bottom: 1px solid #c9c9c9;
-    padding: 0 16px 0 0;
+    padding: 0;
 }
 
 .policy-info-tab {
@@ -38,7 +107,6 @@
     background: transparent;
     border: none;
     border-bottom: 1px solid #c9c9c9;
-    margin-bottom: -1px;
     cursor: pointer;
     font-family: inherit;
     z-index: 0;
@@ -54,101 +122,85 @@
     z-index: 1;
 }
 
-.policy-info-body {
+.policy-modal-tab-spacer {
     flex: 1;
-    min-height: 0;
-    padding: 16px;
-    overflow-x: hidden;
-    overflow-y: auto;
+    border-bottom: 1px solid #c9c9c9;
 }
 
-.policy-info-form {
+/* ── Body ─────────────────────────────────────────── */
+
+.policy-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+}
+
+.policy-modal-form {
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
-.policy-info-form--two-col {
+.policy-modal-form--two-col {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
 }
 
-.policy-info-form--won {
-    gap: 16px;
+.policy-modal-form--hidden {
+    visibility: hidden;
+    position: absolute;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
 }
 
-.policy-info-field {
+/* ── Fields ───────────────────────────────────────── */
+
+.policy-modal-field {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-.policy-info-label {
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 18px;
-    color: #2e2e2e;
-}
-
-.policy-info-required {
-    color: #b60554;
-    margin-right: 2px;
-}
-
-.policy-info-input {
+.policy-modal-input {
     --slds-c-input-radius-border: 8px;
 }
 
-.policy-info-field lightning-record-picker {
+.policy-modal-field lightning-record-picker {
     width: 100%;
 }
 
-.policy-info-field--toggle {
-}
+/* ── Footer ───────────────────────────────────────── */
 
-.policy-info-toggle-row {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-
-/* Toggle switch colors: ON = Ebony Clay, OFF = Ebony Clay/300 (match QuickCreateSubmissionPolicyBilling) */
-.policy-info-modal lightning-input[type="toggle"] {
-    --slds-c-checkbox-toggle-color-background-checked: #232a40;
-    --slds-c-checkbox-toggle-color-background: #8f9fc5;
-}
-
-.policy-info-modal lightning-input[type="toggle"] .slds-checkbox_faux {
-    background-color: #8f9fc5;
-}
-
-.policy-info-modal lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
-    background-color: #232a40;
-}
-
-.policy-info-footer {
+.policy-modal-footer {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px 16px;
+    padding: 16px 12px;
+    min-height: 64px;
+    background: #ffffff;
     border-top: 1px solid #c9c9c9;
-    background: #fff;
+    border-radius: 0 0 20px 20px;
 }
 
-.policy-info-footer-actions {
+.policy-modal-footer-actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
 }
 
-.policy-info-error {
+.policy-modal-error {
     font-size: 13px;
     color: #b60554;
     margin: 0;
 }
 
-.policy-info-btn {
+.policy-modal-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     height: 32px;
     padding: 0 16px;
     font-size: 14px;
@@ -158,28 +210,39 @@
     font-family: inherit;
 }
 
-.policy-info-btn--neutral {
+.policy-modal-btn--neutral {
     background: #fff;
     border: 1px solid #5c5c5c;
     color: #232a40;
 }
 
-.policy-info-btn--neutral:hover {
-    background: #f5f6f8;
+.policy-modal-btn--neutral:hover {
+    background: #f3f3f3;
 }
 
-.policy-info-btn--brand {
+.policy-modal-btn--brand {
     background: #232a40;
     border: none;
     color: #fff;
 }
 
-.policy-info-btn--brand:hover {
-    background: #1a1f30;
+.policy-modal-btn--brand:hover {
+    background: #1a2030;
 }
 
+.policy-modal-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ── Responsive ───────────────────────────────────── */
+
 @media (max-width: 480px) {
-    .policy-info-form--two-col {
+    .policy-modal-card {
+        width: auto;
+    }
+
+    .policy-modal-form--two-col {
         grid-template-columns: 1fr;
     }
 }

@@ -678,21 +678,16 @@
                 </div>
 
                 <!-- Policy Information modal (Add new LOB) -->
-                <c-popup-modal
+                <c-ri_policy-information-modal
                     is-open={showPolicyModal}
-                    size="medium"
-                    onclosemodal={handleClosePolicyModal}
-                >
-                    <c-ri_policy-information-modal
-                        account-id={selectedAccountId}
-                        account-type={selectedAccountType}
-                        oncancel={handleClosePolicyModal}
-                        onsaving={handlePolicySaveStart}
-                        onsavenewpolicy={handleSaveNewPolicy}
-                        onsavewonpolicy={handleSaveWonPolicy}
-                        onsaveerror={handlePolicySaveError}
-                    ></c-ri_policy-information-modal>
-                </c-popup-modal>
+                    account-id={selectedAccountId}
+                    account-type={selectedAccountType}
+                    oncancel={handleClosePolicyModal}
+                    onsaving={handlePolicySaveStart}
+                    onsavenewpolicy={handleSaveNewPolicy}
+                    onsavewonpolicy={handleSaveWonPolicy}
+                    onsaveerror={handlePolicySaveError}
+                ></c-ri_policy-information-modal>
 
                 <!-- Full-screen loading overlay when saving from Policy Information modal -->
                 <template lwc:if={showPolicySaveSpinner}>
