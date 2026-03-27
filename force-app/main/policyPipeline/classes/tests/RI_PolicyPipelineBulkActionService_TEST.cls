@@ -402,9 +402,9 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         );
         System.assertEquals('Winback', updated.Policy_Identifier_Tag__c, 'Policy should be tagged as Winback');
         System.assertEquals(
-            'Not Written (Not Sold)',
+            'Pre-Qualification',
             updated.VRNA__Status__c,
-            'Prospective updateXDate with winback should be NWNS'
+            'Prospective updateXDate with winback should be Pre-Qualification'
         );
 
         // Verify no winback clone was created (Prospective policies update in-place)
@@ -476,9 +476,9 @@ private class RI_PolicyPipelineBulkActionService_TEST {
             'Has_Winback_Prospect__c should be false for Prospective'
         );
         System.assertEquals(
-            'Not Written (Not Sold)',
+            'Pre-Qualification',
             updated.VRNA__Status__c,
-            'Prospective updateXDate with winback should be NWNS'
+            'Prospective updateXDate with winback should be Pre-Qualification'
         );
         System.assertEquals(
             Date.today().addDays(30),
