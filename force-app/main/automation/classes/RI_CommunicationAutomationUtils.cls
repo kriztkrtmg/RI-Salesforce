@@ -61,6 +61,9 @@ public with sharing class RI_CommunicationAutomationUtils {
             return whereClause;
         }
 
+        // Normalize TOMORROW, YESTERDAY, bare PLUS/MINUS patterns to TODAY_PLUS_N / TODAY_MINUS_N
+        whereClause = RI_CommunicationAutomationDateUtils.normalizeDateLiterals(whereClause);
+
         // Expand DateTime equality conditions to day ranges
         whereClause = RI_CommunicationAutomationDateUtils.expandDateTimeEqualityToRanges(whereClause);
 

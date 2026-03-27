@@ -215,6 +215,163 @@ public with sharing class RI_CommunicationAutomationDateUtils {
     }
 
     /**
+     * @description Inner class to hold parsed date expression information from a where clause
+     */
+    public class DateExpressionInfo {
+        public String fieldName;
+        public String fullMatch;
+        public Integer offset; // positive for PLUS, negative for MINUS
+    }
+
+    /**
+     * @description Parses the where clause to extract the date field name and total offset.
+     *              Supports patterns: TODAY_PLUS_N, TOMORROW_MINUS_N, PLUS_N, MINUS_N,
+     *              TODAY, TOMORROW, YESTERDAY (and all combinations).
+     *              The total offset accounts for the base date literal:
+     *              TODAY=0, TOMORROW=+1, YESTERDAY=-1, combined with PLUS/MINUS.
+     * @param whereClause The where clause to parse
+     * @return DateExpressionInfo The parsed date expression, or null if no expression found
+     */
+    public static DateExpressionInfo extractDateExpression(String whereClause) {
+        if (String.isBlank(whereClause)) {
+            return null;
+        }
+
+        // Pattern 1: field = [BASE_]DIRECTION_N
+        // Matches: TODAY_PLUS_3, TOMORROW_MINUS_5, PLUS_3, MINUS_3, AFTER_3, BEFORE_60
+        Pattern p1 = Pattern.compile(
+            '([a-zA-Z_][\\w.]+)\\s*=\\s*(?:(TODAY|TOMORROW|YESTERDAY)_)?(PLUS|MINUS|AFTER|BEFORE)_(\\d+)'
+        );
+        Matcher m1 = p1.matcher(whereClause);
+
+        if (m1.find()) {
+            DateExpressionInfo info = new DateExpressionInfo();
+            info.fieldName = m1.group(1);
+            info.fullMatch = m1.group(0);
+            String base = m1.group(2);
+            Integer baseOffset = 0;
+            if ('TOMORROW'.equals(base)) {
+                baseOffset = 1;
+            } else if ('YESTERDAY'.equals(base)) {
+                baseOffset = -1;
+            }
+            Integer days = Integer.valueOf(m1.group(4));
+            String direction = m1.group(3);
+            Integer dirOffset = ('PLUS'.equals(direction) || 'AFTER'.equals(direction)) ? days : -days;
+            info.offset = baseOffset + dirOffset;
+            return info;
+        }
+
+        // Pattern 2: field = BASE (bare literal, no PLUS/MINUS)
+        // Matches: TODAY, TOMORROW, YESTERDAY
+        Pattern p2 = Pattern.compile('([a-zA-Z_][\\w.]+)\\s*=\\s*(TODAY|TOMORROW|YESTERDAY)(?!_)');
+        Matcher m2 = p2.matcher(whereClause);
+
+        if (m2.find()) {
+            DateExpressionInfo info = new DateExpressionInfo();
+            info.fieldName = m2.group(1);
+            info.fullMatch = m2.group(0);
+            String literal = m2.group(2);
+            if ('TOMORROW'.equals(literal)) {
+                info.offset = 1;
+            } else if ('YESTERDAY'.equals(literal)) {
+                info.offset = -1;
+            } else {
+                info.offset = 0;
+            }
+            return info;
+        }
+
+        return null;
+    }
+
+    /**
+     * @description Calculates all upcoming execution dates for an automation by querying actual records
+     *              from the target object. Finds all matching records' date values and works backwards
+     *              to determine when the automation will execute for each.
+     *              Example: WHERE VRNA__Expiration_Date__c = TODAY_PLUS_30
+     *              Policy expires May 23 → execution date = May 23 - 30 = April 23
+     *              Policy expires Jun 15 → execution date = Jun 15 - 30 = May 16
+     *              If no date expression is found, defaults to today.
+     * @param targetObject The target object API name (e.g. VRNA__Policy__c)
+     * @param whereClause The where clause containing date expressions
+     * @return List<String> Distinct execution dates in ISO format (yyyy-MM-dd), sorted ascending
+     */
+    @SuppressWarnings('PMD.ApexSOQLInjection,PMD.ApexCRUDViolation')
+    public static List<String> calculateExecutionDates(String targetObject, String whereClause) {
+        List<String> executionDates = new List<String>();
+
+        if (String.isBlank(whereClause) || String.isBlank(targetObject)) {
+            executionDates.add(formatDateToISO(Date.today()));
+            return executionDates;
+        }
+
+        DateExpressionInfo dateInfo = extractDateExpression(whereClause);
+
+        if (dateInfo == null) {
+            executionDates.add(formatDateToISO(Date.today()));
+            return executionDates;
+        }
+
+        try {
+            // Show records where anchorDate + offset >= today → anchorDate >= today - offset
+            Date resolvedDate = Date.today().addDays(-dateInfo.offset);
+            String modifiedClause = whereClause.replace(
+                dateInfo.fullMatch,
+                dateInfo.fieldName + ' >= ' + formatDateToISO(resolvedDate)
+            );
+
+            // Process any remaining dynamic dates in the clause
+            modifiedClause = RI_CommunicationAutomationUtils.processDynamicDates(modifiedClause);
+
+            // Query all matching records ordered by date
+            String query =
+                'SELECT ' +
+                dateInfo.fieldName +
+                ' FROM ' +
+                targetObject +
+                ' WHERE ' +
+                modifiedClause +
+                ' ORDER BY ' +
+                dateInfo.fieldName +
+                ' ASC';
+
+            List<SObject> results = Database.query(query);
+
+            // Collect distinct execution dates
+            Set<String> distinctDates = new Set<String>();
+            for (SObject record : results) {
+                Object dateValue = record.get(dateInfo.fieldName);
+                Date anchorDate = null;
+
+                if (dateValue instanceof Date) {
+                    anchorDate = (Date) dateValue;
+                } else if (dateValue instanceof DateTime) {
+                    anchorDate = ((DateTime) dateValue).date();
+                }
+
+                if (anchorDate != null) {
+                    // PLUS adds, MINUS subtracts — offset sign already reflects direction
+                    String execDate = formatDateToISO(anchorDate.addDays(dateInfo.offset));
+                    distinctDates.add(execDate);
+                }
+            }
+
+            if (!distinctDates.isEmpty()) {
+                executionDates.addAll(distinctDates);
+                executionDates.sort();
+                return executionDates;
+            }
+        } catch (Exception e) {
+            // Fall through to default
+        }
+
+        // Fallback: resolve from expression only (today + offset)
+        executionDates.add(formatDateToISO(Date.today().addDays(dateInfo.offset)));
+        return executionDates;
+    }
+
+    /**
      * @description Extracts numeric characters from the beginning of a string (including negative numbers)
      * @param inputString The string to extract numbers from
      * @return String The extracted number string
@@ -230,5 +387,104 @@ public with sharing class RI_CommunicationAutomationDateUtils {
             }
         }
         return numberStr;
+    }
+
+    /**
+     * @description Normalizes all date literal patterns in a where clause to TODAY_PLUS_N / TODAY_MINUS_N
+     *              format so that existing date resolution logic can process them.
+     *              Supports: TOMORROW_PLUS_N, YESTERDAY_MINUS_N, bare PLUS_N/MINUS_N,
+     *              AFTER_N, BEFORE_N, bare TOMORROW, bare YESTERDAY.
+     * @param whereClause The where clause to normalize
+     * @return String The normalized where clause
+     */
+    public static String normalizeDateLiterals(String whereClause) {
+        if (String.isBlank(whereClause)) {
+            return whereClause;
+        }
+
+        String result = whereClause;
+
+        // 0. Normalize AFTER_N → PLUS_N and BEFORE_N → MINUS_N (semantic aliases)
+        Pattern afterP = Pattern.compile('(?<![a-zA-Z_])AFTER_(\\d+)');
+        Matcher afterM = afterP.matcher(result);
+        while (afterM.find()) {
+            result = afterM.replaceFirst('PLUS_' + afterM.group(1));
+            afterM = afterP.matcher(result);
+        }
+        Pattern beforeP = Pattern.compile('(?<![a-zA-Z_])BEFORE_(\\d+)');
+        Matcher beforeM = beforeP.matcher(result);
+        while (beforeM.find()) {
+            result = beforeM.replaceFirst('MINUS_' + beforeM.group(1));
+            beforeM = beforeP.matcher(result);
+        }
+
+        // 1. Normalize TOMORROW_PLUS_N, TOMORROW_MINUS_N
+        result = normalizeBaseLiteral(result, 'TOMORROW', 1);
+        // 2. Normalize YESTERDAY_PLUS_N, YESTERDAY_MINUS_N
+        result = normalizeBaseLiteral(result, 'YESTERDAY', -1);
+
+        // 3. Bare TOMORROW / YESTERDAY (not followed by _PLUS or _MINUS, already handled above)
+        if (result.contains('TOMORROW')) {
+            result = result.replaceAll('TOMORROW(?!_)', 'TODAY_PLUS_1');
+        }
+        if (result.contains('YESTERDAY')) {
+            result = result.replaceAll('YESTERDAY(?!_)', 'TODAY_MINUS_1');
+        }
+
+        // 4. Bare PLUS_N / MINUS_N (not preceded by _ so won't match TODAY_PLUS_N)
+        Pattern barePM = Pattern.compile('(?<!_)(PLUS|MINUS)_(\\d+)');
+        Matcher m = barePM.matcher(result);
+        while (m.find()) {
+            result = m.replaceFirst('TODAY_$0');
+            m = barePM.matcher(result);
+        }
+
+        return result;
+    }
+
+    /**
+     * @description Normalizes a specific base literal (TOMORROW or YESTERDAY) combined with PLUS/MINUS
+     *              to TODAY_PLUS_N / TODAY_MINUS_N by computing the total offset.
+     * @param whereClause The where clause
+     * @param base The base literal (TOMORROW or YESTERDAY)
+     * @param baseOffset The day offset for the base (+1 for TOMORROW, -1 for YESTERDAY)
+     * @return String The normalized where clause
+     */
+    private static String normalizeBaseLiteral(String whereClause, String base, Integer baseOffset) {
+        String result = whereClause;
+
+        // Process BASE_PLUS_N
+        String plusPrefix = base + '_PLUS_';
+        while (result.contains(plusPrefix)) {
+            Integer idx = result.indexOf(plusPrefix);
+            String afterPrefix = result.substring(idx + plusPrefix.length());
+            String numberStr = extractNumberFromString(afterPrefix);
+            if (String.isNotBlank(numberStr)) {
+                Integer total = baseOffset + Integer.valueOf(numberStr);
+                String original = plusPrefix + numberStr;
+                String normalized = total >= 0 ? 'TODAY_PLUS_' + total : 'TODAY_MINUS_' + Math.abs(total);
+                result = result.replace(original, normalized);
+            } else {
+                break;
+            }
+        }
+
+        // Process BASE_MINUS_N
+        String minusPrefix = base + '_MINUS_';
+        while (result.contains(minusPrefix)) {
+            Integer idx = result.indexOf(minusPrefix);
+            String afterPrefix = result.substring(idx + minusPrefix.length());
+            String numberStr = extractNumberFromString(afterPrefix);
+            if (String.isNotBlank(numberStr)) {
+                Integer total = baseOffset - Integer.valueOf(numberStr);
+                String original = minusPrefix + numberStr;
+                String normalized = total >= 0 ? 'TODAY_PLUS_' + total : 'TODAY_MINUS_' + Math.abs(total);
+                result = result.replace(original, normalized);
+            } else {
+                break;
+            }
+        }
+
+        return result;
     }
 }
