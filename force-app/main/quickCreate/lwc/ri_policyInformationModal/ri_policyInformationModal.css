@@ -149,7 +149,11 @@
 }
 
 .policy-modal-form--hidden {
-    display: none;
+    visibility: hidden;
+    position: absolute;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
 }
 
 /* ── Fields ───────────────────────────────────────── */

@@ -86,6 +86,42 @@
                                             class="policy-modal-input"
                                         ></lightning-input>
                                     </div>
+                                    <!-- Row 3: Primary Producer | Account Manager -->
+                                    <div class="policy-modal-field slds-form-element">
+                                        <lightning-record-picker
+                                            label="Primary Producer"
+                                            object-api-name="User"
+                                            value={newPolicy.primaryProducerId}
+                                            onchange={handlePrimaryProducerChange}
+                                            filter={primaryProducerFilter}
+                                            class="policy-modal-input"
+                                            data-id="primaryProducerPicker"
+                                        ></lightning-record-picker>
+                                    </div>
+                                    <div class="policy-modal-field slds-form-element">
+                                        <lightning-record-picker
+                                            label="Account Manager"
+                                            object-api-name="User"
+                                            value={newPolicy.accountManagerId}
+                                            onchange={handleAccountManagerChange}
+                                            filter={accountManagerFilter}
+                                            required
+                                            class="policy-modal-input"
+                                            data-id="accountManagerPicker"
+                                        ></lightning-record-picker>
+                                    </div>
+                                    <!-- Row 4: House -->
+                                    <div class="policy-modal-field">
+                                        <lightning-input
+                                            type="toggle"
+                                            name="house"
+                                            label="House"
+                                            checked={newPolicy.house}
+                                            onchange={handleNewPolicyFieldChange}
+                                            message-toggle-active=""
+                                            message-toggle-inactive=""
+                                        ></lightning-input>
+                                    </div>
                                 </div>
 
                             <!-- Won Policy tab -->
@@ -137,7 +173,44 @@
                                             class="policy-modal-input"
                                         ></lightning-input>
                                     </div>
-                                    <!-- Row 3: Issuing Carrier -->
+                                    <!-- Row 3: Primary Producer | Account Manager -->
+                                    <div class="policy-modal-field slds-form-element">
+                                        <lightning-record-picker
+                                            label="Primary Producer"
+                                            object-api-name="User"
+                                            value={wonPolicy.primaryProducerId}
+                                            placeholder="Search Primary Producers..."
+                                            onchange={handleWonPrimaryProducerChange}
+                                            filter={primaryProducerFilter}
+                                            class="policy-modal-input"
+                                            data-id="wonPrimaryProducerPicker"
+                                        ></lightning-record-picker>
+                                    </div>
+                                    <div class="policy-modal-field slds-form-element">
+                                        <lightning-record-picker
+                                            label="Account Manager"
+                                            object-api-name="User"
+                                            value={wonPolicy.accountManagerId}
+                                            placeholder="Search Account Managers..."
+                                            onchange={handleWonAccountManagerChange}
+                                            filter={accountManagerFilter}
+                                            required
+                                            class="policy-modal-input"
+                                            data-id="wonAccountManagerPicker"
+                                        ></lightning-record-picker>
+                                    </div>
+                                    <!-- Row 4: House | Issuing Carrier -->
+                                    <div class="policy-modal-field">
+                                        <lightning-input
+                                            type="toggle"
+                                            name="wonHouse"
+                                            label="House"
+                                            checked={wonPolicy.house}
+                                            onchange={handleWonPolicyToggleChange}
+                                            message-toggle-active=""
+                                            message-toggle-inactive=""
+                                        ></lightning-input>
+                                    </div>
                                     <div class="policy-modal-field slds-form-element">
                                         <lightning-record-picker
                                             label="Issuing Carrier"
@@ -152,7 +225,7 @@
                                             data-id="carrierPicker"
                                         ></lightning-record-picker>
                                     </div>
-                                    <!-- Row 4: Premium Amount | Policy Number -->
+                                    <!-- Row 5: Premium Amount | Policy Number -->
                                     <div class="policy-modal-field">
                                         <lightning-input
                                             type="number"
