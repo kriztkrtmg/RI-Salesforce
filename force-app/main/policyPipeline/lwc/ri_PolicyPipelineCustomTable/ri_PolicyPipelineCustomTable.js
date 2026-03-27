@@ -16,7 +16,7 @@ const DEFAULT_COLUMN_WIDTHS = {
     addedDate: 180,
     targetPremium: 140,
     effectiveDate: 130,
-    followUp: 180,
+    followUp: 185,
     producer: 180,
     actions: 150
 };
@@ -28,7 +28,7 @@ const MIN_COLUMN_WIDTHS = {
     addedDate: 160,
     targetPremium: 140,
     effectiveDate: 130,
-    followUp: 160,
+    followUp: 185,
     producer: 140,
     actions: 100
 };
@@ -424,33 +424,58 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             let daysText = '';
             let hasDaysInStage = false;
             if (displayStatus !== 'New') {
-                if (daysInStage !== null && daysInStage !== undefined) {
-                    hasDaysInStage = true;
-                    if (daysInStage === 0) {
-                        const createdDiff = this.calculateDaysBetween(policy.CreatedDate, new Date());
-                        if (createdDiff === null || createdDiff === undefined || createdDiff === 0) {
-                            daysText = 'Today';
-                        } else if (createdDiff === 1) {
-                            daysText = 'Since 1 day';
-                        } else {
-                            daysText = `Since ${createdDiff} days`;
-                        }
-                    } else if (daysInStage === 1) {
-                        daysText = 'Since 1 day';
-                    } else {
-                        daysText = `Since ${daysInStage} days`;
-                    }
-                } else {
-                    hasDaysInStage = true; // Set to true so the UI displays the fallback text
-                    const createdDiff = this.calculateDaysBetween(policy.CreatedDate, new Date());
-                    if (createdDiff === null || createdDiff === undefined || createdDiff === 0 || createdDiff < 0) {
-                        daysText = 'Today';
-                    } else if (createdDiff === 1) {
-                        daysText = 'Since 1 day';
-                    } else {
-                        daysText = `Since ${createdDiff} days`;
+                // FIX: Align with ri_StageContinuityPath logic.
+                // Apex (getDaysSinceStatusChange) already falls back to CreatedDate
+                // when no status history exists, so daysInStage === 0 means
+                // "status changed today" — not "no history". The old code
+                // re-calculated from CreatedDate on 0, which showed stale days
+                // after Mark-as-Lost (status updated same day).
+                let days = daysInStage;
+                if (days === null || days === undefined) {
+                    if (policy.CreatedDate) {
+                        days = this.calculateDaysBetween(policy.CreatedDate, new Date());
                     }
                 }
+                if (days === null || days === undefined || days < 0) {
+                    days = 0;
+                }
+                hasDaysInStage = true;
+                if (days === 0) {
+                    daysText = 'Today';
+                } else if (days === 1) {
+                    daysText = 'Since 1 day';
+                } else {
+                    daysText = `Since ${days} days`;
+                }
+
+                // OLD IMPLEMENTATION — kept for rollback reference
+                // if (daysInStage !== null && daysInStage !== undefined) {
+                //     hasDaysInStage = true;
+                //     if (daysInStage === 0) {
+                //         const createdDiff = this.calculateDaysBetween(policy.CreatedDate, new Date());
+                //         if (createdDiff === null || createdDiff === undefined || createdDiff === 0) {
+                //             daysText = 'Today';
+                //         } else if (createdDiff === 1) {
+                //             daysText = 'Since 1 day';
+                //         } else {
+                //             daysText = `Since ${createdDiff} days`;
+                //         }
+                //     } else if (daysInStage === 1) {
+                //         daysText = 'Since 1 day';
+                //     } else {
+                //         daysText = `Since ${daysInStage} days`;
+                //     }
+                // } else {
+                //     hasDaysInStage = true;
+                //     const createdDiff = this.calculateDaysBetween(policy.CreatedDate, new Date());
+                //     if (createdDiff === null || createdDiff === undefined || createdDiff === 0 || createdDiff < 0) {
+                //         daysText = 'Today';
+                //     } else if (createdDiff === 1) {
+                //         daysText = 'Since 1 day';
+                //     } else {
+                //         daysText = `Since ${createdDiff} days`;
+                //     }
+                // }
             }
             const identifierTag = policy.Policy_Identifier_Tag__c || '';
             return {

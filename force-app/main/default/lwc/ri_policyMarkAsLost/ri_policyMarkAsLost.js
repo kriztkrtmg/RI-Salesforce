@@ -2,10 +2,14 @@ import { LightningElement, api, wire, track } from 'lwc';
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
+/** Matches VRNA__Policy__c.Detailed_Lost_Reason__c (Text 255) */
+const DETAILED_LOST_REASON_MAX_LENGTH = 255;
+
 export default class Ri_policyMarkAsLost extends LightningElement {
     @api policy = {};
     @api isLoading = false;
     @api pipelineType;
+    @api isProspective = false;
 
     @track policyData = {
         lostReason: '',
@@ -34,7 +38,10 @@ export default class Ri_policyMarkAsLost extends LightningElement {
     }
 
     handleLostReasonChange(event) {
-        this.policyData = { ...this.policyData, lostReason: event.detail.value };
+        this.policyData = {
+            ...this.policyData,
+            lostReason: event.detail.value,
+        };
     }
 
     handleNextDateChange(event) {
@@ -42,11 +49,17 @@ export default class Ri_policyMarkAsLost extends LightningElement {
     }
 
     handleDetailedReasonChange(event) {
-        this.policyData = { ...this.policyData, detailedLostReason: event.target.value };
+        this.policyData = {
+            ...this.policyData,
+            detailedLostReason: event.target.value,
+        };
     }
 
     handleSaveEffortChange(event) {
-        this.policyData = { ...this.policyData, saveEffort: event.target.value };
+        this.policyData = {
+            ...this.policyData,
+            saveEffort: event.target.value,
+        };
     }
 
     handleWinbackChange(event) {
@@ -72,6 +85,9 @@ export default class Ri_policyMarkAsLost extends LightningElement {
     }
 
     handleMarkAsLost() {
+        if (this.detailedLostReasonOverMax) {
+            return;
+        }
         try {
             const lostPoliciesData = [
                 {
@@ -84,7 +100,9 @@ export default class Ri_policyMarkAsLost extends LightningElement {
                     pipelineType: this.pipelineType,
                 },
             ];
-            this.dispatchEvent(new CustomEvent('markaslost', { detail: { lostPoliciesData } }));
+            this.dispatchEvent(
+                new CustomEvent('markaslost', { detail: { lostPoliciesData } })
+            );
             logInteraction({
                 actionName: 'Policy Marked as Lost',
                 description: 'Policy marked as lost and NextX date set.',
@@ -104,11 +122,47 @@ export default class Ri_policyMarkAsLost extends LightningElement {
         return `${year}-${month}-${day}`;
     }
 
+    get winbackTooltipText() {
+        return 'Re-enters prospect pipeline on X-date (new opportunity for Written/Remarket).';
+    }
+
+    get detailedLostReasonLength() {
+        return (this.policyData.detailedLostReason || '').length;
+    }
+
+    get detailedLostReasonOverMax() {
+        return this.detailedLostReasonLength > DETAILED_LOST_REASON_MAX_LENGTH;
+    }
+
+    get detailedLostReasonCharCountLabel() {
+        return `${this.detailedLostReasonLength}/${DETAILED_LOST_REASON_MAX_LENGTH} characters`;
+    }
+
+    get detailedLostReasonTextareaClass() {
+        const base = 'custom-textarea custom-textarea-compact';
+        return this.detailedLostReasonOverMax
+            ? `${base} custom-textarea--invalid`
+            : base;
+    }
+
+    get detailedLostReasonCounterClass() {
+        return this.detailedLostReasonOverMax
+            ? 'char-count char-count--invalid'
+            : 'char-count';
+    }
+
+    get detailedLostReasonAriaInvalid() {
+        return this.detailedLostReasonOverMax ? 'true' : 'false';
+    }
+
     get isButtonDisabled() {
-        const { lostReason, detailedLostReason, winback, nextXDate } = this.policyData;
+        const { lostReason, detailedLostReason, winback, nextXDate } =
+            this.policyData;
 
         if (!lostReason || lostReason.trim() === '') return true;
-        if (!detailedLostReason || detailedLostReason.trim() === '') return true;
+        if (!detailedLostReason || detailedLostReason.trim() === '')
+            return true;
+        if (this.detailedLostReasonOverMax) return true;
 
         if (winback) {
             if (!nextXDate) return true;

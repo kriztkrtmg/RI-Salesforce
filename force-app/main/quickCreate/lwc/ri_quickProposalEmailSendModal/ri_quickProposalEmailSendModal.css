@@ -1,0 +1,129 @@
+/* Two-column inline layout */
+.email-send-wrapper {
+    display: flex;
+    gap: 2rem;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* ============================================================
+   Left column: form
+   ============================================================ */
+
+.form-column {
+    flex: 0 0 40%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.field-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #181818;
+}
+
+.required {
+    color: #c23934;
+    margin-left: 0.125rem;
+}
+
+/* Select / combobox */
+.select-wrapper {
+    position: relative;
+}
+
+.field-select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0.5rem 2rem 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: #181818;
+    background-color: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    cursor: pointer;
+    outline: none;
+}
+
+.field-select:focus {
+    border-color: #1b6dae;
+    box-shadow: 0 0 0 1px #1b6dae;
+}
+
+.select-arrow {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.625rem;
+    color: #706e6b;
+    pointer-events: none;
+}
+
+/* Text input */
+.field-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: #181818;
+    background-color: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.field-input:focus {
+    border-color: #1b6dae;
+    box-shadow: 0 0 0 1px #1b6dae;
+}
+
+/* Textarea */
+.field-textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: #181818;
+    background-color: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    resize: vertical;
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.field-textarea:focus {
+    border-color: #1b6dae;
+    box-shadow: 0 0 0 1px #1b6dae;
+}
+
+/* ============================================================
+   Right column: email preview
+   ============================================================ */
+
+.preview-column {
+    flex: 1;
+    overflow-y: auto;
+    background-color: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+}
+
+.email-preview {
+    font-size: 0.875rem;
+    color: #181818;
+    line-height: 1.6;
+}

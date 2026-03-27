@@ -164,6 +164,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     wiredPolicyIdentifierTagPicklistValues({ error, data }) {
         if (data) {
             this.allPolicyIdentifierTagOptions = this.policyIdentifierTagOptions = data.values
+                .filter(({ value }) => value === 'Winback')
                 .map(({ label, value }) => ({ label, value }))
                 .sort((a, b) => a.label.localeCompare(b.label));
         } else if (error) {

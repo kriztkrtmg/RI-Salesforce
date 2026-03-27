@@ -96,6 +96,9 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	/** Quick Create: rec id while "Add Policy" is in progress (shows loading on that panel's button). */
 	@track _creatingPolicyRecId = null;
 
+	/** Record / policy widget : section collapsed ( hidden content ) Open by default. Quick create ignores this  */
+	@track _widgetSectionCollapsed = false;
+
 	// Inline status banner (replaces page-level toasts)
 	@track _statusMessage = null;
 	@track _statusVariant = 'success';
@@ -128,8 +131,31 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		return (this.context || '').toString().toLowerCase() === 'quickcreate';
 	}
 
-	get headerClass() {
-		return 'header';
+	/** Record/policy widget content visibility (Quick Create always expanded). */
+	get showWidgetCollapsibleContent() {
+		if (this.isQuickCreateContext) return true;
+		return !this._widgetSectionCollapsed;
+	}
+
+	get isWidgetSectionExpanded() {
+		return !this._widgetSectionCollapsed;
+	}
+
+	get widgetSectionChevron() {
+		return this._widgetSectionCollapsed ? 'utility:chevrondown' : 'utility:chevronup';
+	}
+
+	handleToggleWidgetSection() {
+		if (this.isQuickCreateContext) return;
+		this._widgetSectionCollapsed = !this._widgetSectionCollapsed;
+	}
+
+	handleWidgetSectionKeydown(event) {
+		if (this.isQuickCreateContext) return;
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			this.handleToggleWidgetSection();
+		}
 	}
 
 	/** True when body content (cards or inline panels) should be visible. Quick Create has no section-level collapse. */

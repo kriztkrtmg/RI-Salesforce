@@ -52,6 +52,9 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
         // Update Follow Up Count when Follow Up Date is updated
         TF_PolicyFieldUpdateServiceSecond.updateFollowUpCount(newPolicies, oldPoliciesMap);
 
+        // Clear all follow-up fields when Status changes
+        TF_PolicyFieldUpdateServiceSecond.clearFollowUpFieldsOnStatusChange(newPolicies, oldPoliciesMap);
+
         // Set Cancellation Follow Up Date when Cancellation Notice Received Date is first populated
         TF_PolicyFieldUpdateService.updateCancellationFollowUpDate(newPolicies, oldPoliciesMap);
     }

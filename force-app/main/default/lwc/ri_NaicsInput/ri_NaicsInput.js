@@ -120,22 +120,23 @@ export default class Ri_NaicsInput extends LightningElement {
       this.dispatchEvent(new CustomEvent('clearsearch', { name: this.name }));
   }
 
-  handleOptionClick(event) {
+  handleDropdownMouseDown(event) {
+      // Prevent blur on the input when clicking inside the dropdown
       event.preventDefault();
-      event.stopPropagation();
-      
+  }
+
+  handleOptionClick(event) {
       const naicsCode = event.currentTarget.dataset.code;
       const description = event.currentTarget.dataset.description;
       const sicCode = event.currentTarget.dataset.sic || null;
       const nationalIndustryTitle = event.currentTarget.dataset.industry || null;
-      
-      this.selectedResult = { naicsCode, description, sicCode , nationalIndustryTitle };
+
+      this.selectedResult = { naicsCode, description, sicCode, nationalIndustryTitle };
       this.searchKey = `${naicsCode}: ${description}`;
       this.showDropdown = false;
 
       this.dispatchEvent(new CustomEvent('naicsselected', { name: this.name, detail: this.selectedResult }));
 
-      // Prevent blur from hiding the dropdown too early
       if (this.blurTimeout) {
           clearTimeout(this.blurTimeout);
       }
@@ -154,6 +155,10 @@ export default class Ri_NaicsInput extends LightningElement {
   }
 
   handleBlur() {
+      // Don't hide dropdown while loading results
+      if (this.loading) {
+          return;
+      }
       // Delay hiding dropdown to allow click event to register
       this.blurTimeout = setTimeout(() => {
           this.showDropdown = false;

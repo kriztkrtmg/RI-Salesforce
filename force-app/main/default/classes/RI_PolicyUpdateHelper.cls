@@ -49,8 +49,12 @@ public with sharing class RI_PolicyUpdateHelper {
      * @description Updates the Lost_Date__c field based on policy status and business rules.
      *
      * Business Rules:
-     * - Status 'Cancelled' or 'Flat Cancelled' -> set Lost Date to Cancellation Date
-     * - Status 'Not Written (Not Sold)' -> set Lost Date to Expiration Date
+     * - Status 'Cancelled' or 'Flat Cancelled' -> Lost Date = Cancellation Date; clear Lost Date only when superseded by a policy whose Record Type Name contains 'Written' (case-insensitive). Otherwise keep/set cancellation date.
+     * - Status 'Not Written (Not Sold)' after same-record Cancelled/Flat Cancelled (e.g. Written cancelled + Mark as Lost / winback) -> Lost Date = this policy's Cancellation Date (takes precedence over Prior Expired so superseded written policies are not driven by prior term end)
+     * - Status 'Not Written (Not Sold)' with Prior Expired -> Lost Date = prior's cancellation date when prior is Cancelled/Flat Cancelled; otherwise prior expiration (active/expiring term)
+     * - Status 'Not Written (Not Sold)' with no Prior Expired but a Cancelled/Flat Cancelled initial policy has VRNA__Superseded_By__c = this policy (remarket shell) -> Lost Date = that initial policy's cancellation date (or expiration fallback via same resolver)
+     * - Status 'Not Written (Not Sold)' otherwise -> Lost Date = this policy's expiration (NWNS does not clear Lost Date based on Superseded_By — only cancelled policies use that for removal)
+     * - Any other status (e.g. reinstated New/Renewal) -> clear Lost Date
      *
      * @param policies List of new or updated policies
      * @param oldMap Optional map of old policy values for comparison
@@ -59,28 +63,241 @@ public with sharing class RI_PolicyUpdateHelper {
         if (policies == null || policies.isEmpty()) {
             return;
         }
+
+        Set<Id> priorPolicyIds = new Set<Id>();
+        Set<Id> supersedingPolicyIds = new Set<Id>();
+        Set<Id> nwmsShellIdsForReverseSupersedeLookup = new Set<Id>();
         for (VRNA__Policy__c policy : policies) {
-            VRNA__Policy__c oldPolicy = oldMap != null ? oldMap.get(policy.Id) : null;
-            if (oldMap == null || (oldPolicy != null && policy.VRNA__Status__c != oldPolicy.VRNA__Status__c)) {
-                updatePolicyLostDate(policy);
+            if (!shouldRecalculateLostDate(policy, oldMap)) {
+                continue;
+            }
+            if (policy.VRNA__Status__c == 'Not Written (Not Sold)' && policy.VRNA__Prior_Expired_Policy__c != null) {
+                priorPolicyIds.add(policy.VRNA__Prior_Expired_Policy__c);
+            }
+            if (policy.VRNA__Status__c == 'Not Written (Not Sold)' && policy.VRNA__Prior_Expired_Policy__c == null) {
+                nwmsShellIdsForReverseSupersedeLookup.add(policy.Id);
+            }
+            if (
+                (policy.VRNA__Status__c == 'Cancelled' || policy.VRNA__Status__c == 'Flat Cancelled') &&
+                policy.VRNA__Superseded_By__c != null
+            ) {
+                supersedingPolicyIds.add(policy.VRNA__Superseded_By__c);
+            }
+        }
+
+        Map<Id, Date> priorLostDateFromPriorPolicyById = new Map<Id, Date>();
+        if (!priorPolicyIds.isEmpty() && Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            for (VRNA__Policy__c prior : [
+                SELECT Id, VRNA__Expiration_Date__c, VRNA__Status__c, VRNA__Cancellation_Date__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :priorPolicyIds
+            ]) {
+                priorLostDateFromPriorPolicyById.put(prior.Id, resolveLostDateFromPriorPolicyForRemarket(prior));
+            }
+        }
+
+        Set<Id> supersedingWrittenRecordTypeIds = buildSupersedingIdsWithWrittenRecordTypeName(supersedingPolicyIds);
+
+        Map<Id, Date> lostDateByShellIdFromCancelledInitial = buildLostDateFromCancelledInitialSupersedingShell(
+            nwmsShellIdsForReverseSupersedeLookup
+        );
+
+        for (VRNA__Policy__c policy : policies) {
+            if (shouldRecalculateLostDate(policy, oldMap)) {
+                VRNA__Policy__c oldPolicy = oldMap != null ? oldMap.get(policy.Id) : null;
+                applyLostDateForStatus(
+                    policy,
+                    priorLostDateFromPriorPolicyById,
+                    oldPolicy,
+                    supersedingWrittenRecordTypeIds,
+                    lostDateByShellIdFromCancelledInitial
+                );
             }
         }
     }
 
     /**
-     * @description Updates the Lost_Date__c field based on policy status and business rules.
-     *
-     * Business Rules:
-     * - Status 'Cancelled' or 'Flat Cancelled' -> set Lost Date to Cancellation Date
-     * - Status 'Not Written (Not Sold)' -> set Lost Date to Expiration Date
-     *
-     * @param policy Policy to update
+     * @description Initial policy Cancelled/Flat Cancelled with VRNA__Superseded_By__c -> NWNS shell: lost date from that initial (cancellation when set).
      */
-    private static void updatePolicyLostDate(VRNA__Policy__c policy) {
+    private static Map<Id, Date> buildLostDateFromCancelledInitialSupersedingShell(Set<Id> nwmsShellIds) {
+        Map<Id, Date> result = new Map<Id, Date>();
+        if (nwmsShellIds == null || nwmsShellIds.isEmpty()) {
+            return result;
+        }
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            return result;
+        }
+        for (VRNA__Policy__c initial : [
+            SELECT Id, VRNA__Superseded_By__c, VRNA__Status__c, VRNA__Cancellation_Date__c, VRNA__Expiration_Date__c
+            FROM VRNA__Policy__c
+            WHERE
+                VRNA__Superseded_By__c IN :nwmsShellIds
+                AND (VRNA__Status__c = 'Cancelled'
+                OR VRNA__Status__c = 'Flat Cancelled')
+        ]) {
+            if (initial.VRNA__Superseded_By__c == null) {
+                continue;
+            }
+            Date lostDate = resolveLostDateFromPriorPolicyForRemarket(initial);
+            if (lostDate != null) {
+                result.put(initial.VRNA__Superseded_By__c, lostDate);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * @description For NWNS remarket shells linked to a prior policy: use prior cancellation date when prior is lost via cancel; else prior term end (expiration).
+     */
+    private static Date resolveLostDateFromPriorPolicyForRemarket(VRNA__Policy__c prior) {
+        if (prior == null) {
+            return null;
+        }
+        if (prior.VRNA__Status__c == 'Cancelled' || prior.VRNA__Status__c == 'Flat Cancelled') {
+            if (prior.VRNA__Cancellation_Date__c != null) {
+                return prior.VRNA__Cancellation_Date__c;
+            }
+        }
+        return prior.VRNA__Expiration_Date__c;
+    }
+
+    /**
+     * @description Ids of superseding policies whose RecordType.Name contains 'Written' (case-insensitive)
+     */
+    private static Set<Id> buildSupersedingIdsWithWrittenRecordTypeName(Set<Id> supersedingPolicyIds) {
+        Set<Id> result = new Set<Id>();
+        if (supersedingPolicyIds == null || supersedingPolicyIds.isEmpty()) {
+            return result;
+        }
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            return result;
+        }
+        for (VRNA__Policy__c superseding : [
+            SELECT Id, RecordType.Name
+            FROM VRNA__Policy__c
+            WHERE Id IN :supersedingPolicyIds
+        ]) {
+            if (
+                String.isNotBlank(superseding.RecordType.Name) &&
+                superseding.RecordType.Name.containsIgnoreCase('Written')
+            ) {
+                result.add(superseding.Id);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * @description True when Lost Date should be recalculated (insert, status change, or supersede link change)
+     */
+    private static Boolean shouldRecalculateLostDate(VRNA__Policy__c policy, Map<Id, VRNA__Policy__c> oldMap) {
+        if (oldMap == null) {
+            return true;
+        }
+        VRNA__Policy__c oldPolicy = oldMap.get(policy.Id);
+        if (oldPolicy == null) {
+            return true;
+        }
+        return policy.VRNA__Status__c != oldPolicy.VRNA__Status__c ||
+            policy.VRNA__Superseded_By__c != oldPolicy.VRNA__Superseded_By__c;
+    }
+
+    /**
+     * @description Sets Lost_Date__c from cancellation, prior policy (cancel date or term end), or current policy expiration
+     * @param oldPolicy Prior version of the policy on update; null on insert
+     */
+    private static void applyLostDateForStatus(
+        VRNA__Policy__c policy,
+        Map<Id, Date> priorLostDateFromPriorPolicyById,
+        VRNA__Policy__c oldPolicy,
+        Set<Id> supersedingWrittenRecordTypeIds,
+        Map<Id, Date> lostDateByShellIdFromCancelledInitial
+    ) {
         if (policy.VRNA__Status__c == 'Cancelled' || policy.VRNA__Status__c == 'Flat Cancelled') {
-            policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
+            if (
+                policy.VRNA__Superseded_By__c != null &&
+                supersedingWrittenRecordTypeIds != null &&
+                supersedingWrittenRecordTypeIds.contains(policy.VRNA__Superseded_By__c)
+            ) {
+                policy.Lost_Date__c = null;
+            } else {
+                policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
+            }
         } else if (policy.VRNA__Status__c == 'Not Written (Not Sold)') {
-            policy.Lost_Date__c = policy.VRNA__Expiration_Date__c;
+            if (
+                oldPolicy != null &&
+                (oldPolicy.VRNA__Status__c == 'Cancelled' ||
+                oldPolicy.VRNA__Status__c == 'Flat Cancelled') &&
+                policy.VRNA__Cancellation_Date__c != null
+            ) {
+                policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
+            } else if (
+                policy.VRNA__Prior_Expired_Policy__c != null &&
+                priorLostDateFromPriorPolicyById.containsKey(policy.VRNA__Prior_Expired_Policy__c)
+            ) {
+                policy.Lost_Date__c = priorLostDateFromPriorPolicyById.get(policy.VRNA__Prior_Expired_Policy__c);
+            } else if (
+                policy.VRNA__Prior_Expired_Policy__c == null &&
+                lostDateByShellIdFromCancelledInitial != null &&
+                lostDateByShellIdFromCancelledInitial.containsKey(policy.Id)
+            ) {
+                policy.Lost_Date__c = lostDateByShellIdFromCancelledInitial.get(policy.Id);
+            } else {
+                policy.Lost_Date__c = policy.VRNA__Expiration_Date__c;
+            }
+        } else {
+            policy.Lost_Date__c = null;
+        }
+    }
+
+    /**
+     * @description When a policy's record type changes to Written (Written Sold), clears Lost_Date__c
+     * on the Prior Expired Policy if one exists.
+     *
+     * @param policies List of updated policies
+     * @param oldMap Map of old policy values for comparison
+     */
+    public static void clearLostDateOnPriorPolicyForWritten(
+        VRNA__Policy__c[] policies,
+        Map<Id, VRNA__Policy__c> oldMap
+    ) {
+        if (policies == null || policies.isEmpty() || oldMap == null) {
+            return;
+        }
+
+        Map<Id, RecordTypeInfo> recordTypeInfosById = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosById();
+
+        Set<Id> priorPolicyIds = new Set<Id>();
+        for (VRNA__Policy__c policy : policies) {
+            VRNA__Policy__c oldPolicy = oldMap.get(policy.Id);
+            if (
+                policy.RecordTypeId != oldPolicy.RecordTypeId &&
+                policy.VRNA__Prior_Expired_Policy__c != null &&
+                recordTypeInfosById.containsKey(policy.RecordTypeId) &&
+                recordTypeInfosById.get(policy.RecordTypeId).getDeveloperName().containsIgnoreCase('Written')
+            ) {
+                priorPolicyIds.add(policy.VRNA__Prior_Expired_Policy__c);
+            }
+        }
+
+        if (priorPolicyIds.isEmpty()) {
+            return;
+        }
+
+        List<VRNA__Policy__c> priorPoliciesToUpdate = new List<VRNA__Policy__c>();
+        if (Schema.sObjectType.VRNA__Policy__c.isAccessible() && Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            for (VRNA__Policy__c prior : [
+                SELECT Id, Lost_Date__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :priorPolicyIds AND Lost_Date__c != NULL
+            ]) {
+                prior.Lost_Date__c = null;
+                priorPoliciesToUpdate.add(prior);
+            }
+        }
+
+        if (!priorPoliciesToUpdate.isEmpty()) {
+            update priorPoliciesToUpdate;
         }
     }
 

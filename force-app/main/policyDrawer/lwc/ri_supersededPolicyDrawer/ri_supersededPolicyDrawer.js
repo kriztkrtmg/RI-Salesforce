@@ -109,7 +109,7 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
         if (this.pipelineContext === 'new_business' || this.pipelineContext === 'cancellation') {
             return true;
         }
-        return this.isRemarketPolicy && !this.isCancelledNoRemarket;
+        return !this.isCancelledNoRemarket;
     }
 
     /**
@@ -174,6 +174,16 @@ export default class Ri_supersededPolicyDrawer extends LightningElement {
 
     get followUpChevron() {
         return this.followUpCollapsed ? 'utility:chevrondown' : 'utility:chevronup';
+    }
+
+    handlePolicyUpdated() {
+        // Refresh stage continuity path so days-in-stage updates from cache
+        const stagePath = this.template.querySelector('c-ri-_-stage-continuity-path');
+        if (stagePath) {
+            stagePath.refresh();
+        }
+        // Notify pipeline table to reload data
+        this.dispatchEvent(new CustomEvent('followupupdated'));
     }
 
     handleToggleFollowUp() {

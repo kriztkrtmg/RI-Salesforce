@@ -8,47 +8,49 @@
 	padding: 0;
 	background: #ffffff;
 	border: 1px solid #e5e7eb;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 	border-radius: 8px;
-	border-left: 1px solid #e6e9f0;
-	font-family: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+	box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05);
+	font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	margin-bottom: 12px;
 }
 
-/* Header: Frame 626137 - icon + title (centered) */
-.header {
+/* Widget header: left-aligned with collapse chevron */
+.widget-section-header {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
-	justify-content: center;
-	padding: 16px 16px 12px;
-	gap: 6px;
+	justify-content: space-between;
 	width: 100%;
 	box-sizing: border-box;
+	padding: 12px 16px;
+	background: #eff2f8;
+	border-bottom: 1px solid #e6e9f0;
+	border-radius: 8px 8px 0 0;
 }
 
-/* purple gradient box with icon (compass/star style) */
-.header-icon {
-	width: 24px;
-	height: 24px;
-	flex-shrink: 0;
-	aspect-ratio: 1 / 1;
+.widget-section-header-left {
 	display: flex;
+	flex-direction: row;
 	align-items: center;
-	justify-content: center;
+	cursor: pointer;
+	transition: opacity 0.2s ease;
 }
 
-.header-logo-svg {
-	width: 24px;
-	height: 24px;
-	display: block;
+.widget-section-header-left:hover {
+	opacity: 0.7;
+}
+
+.widget-header-chevron {
+	margin-right: 8px;
+	flex-shrink: 0;
 }
 
 .title {
-	font-family: 'Archivo', sans-serif;
-	font-weight: 700;
+	font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	font-size: 16px;
-	line-height: 17px;
-	color: #000000;
+	font-weight: 600;
+	line-height: 24px;
+	color: #111827;
 	margin: 0;
 }
 
@@ -177,10 +179,6 @@
 	border-radius: 2px;
 	transition: width 0.2s ease;
 }
-.qc-panel-item {
-	/* reuse modal-list-item */
-}
-
 /* Suggested LOBs:badge to blue */
 .qc-detail-panel .modal-confidence_high {
 	background: #eff6ff;
@@ -311,13 +309,14 @@
 	margin: 0;
 }
 
-/* Cards wrapper - gap 12px */
+/* Cards wrapper - gap 12px; top spacing below widget header */
 .cards {
 	display: flex;
 	flex-direction: column;
 	align-items: stretch;
 	gap: 12px;
 	width: 100%;
+	margin-top: 14px;
 }
 
 /* Recommendation Card - #FAFAFA, 8px radius, 12px padding */
@@ -599,6 +598,7 @@
 	color: #111827;
 	margin: 0;
 	text-align: center;
+	width: 100%;
 }
 
 .modal-header .modal-close-btn {

@@ -160,6 +160,15 @@ public with sharing class RI_RenewalPipelineUtils {
      * @param policyIds List<Id> List of policy Ids to check
      * @return Map<Id, Integer> Map of policy Id to days since last status change
      */
+    /**
+     * @description Non-cacheable version for imperative calls (e.g. pipeline table reload).
+     * Bypasses LDS client cache so callers always get fresh data.
+     */
+    @AuraEnabled
+    public static Map<Id, Integer> getDaysSinceStatusChangeFresh(List<Id> policyIds) {
+        return getDaysSinceStatusChange(policyIds);
+    }
+
     @AuraEnabled(cacheable=true)
     public static Map<Id, Integer> getDaysSinceStatusChange(List<Id> policyIds) {
         Map<Id, Integer> daysMap = new Map<Id, Integer>();

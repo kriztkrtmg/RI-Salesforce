@@ -6,6 +6,11 @@
  * @last modified by  : Renegade AI
  **/
 public class RI_PolicyPipelineFilterBuilder {
+    /** Picklist API value on VRNA__Policy__c.Policy_Identifier_Tag__c for cross-sell tagging in the pipeline UI. */
+    private static final String POLICY_IDENTIFIER_TAG_CROSSSELL = 'CrossSell';
+    /** Global value set API value on VRNA__Policy__c.Creation_Source__c when policy is created from cross-sell flows. */
+    private static final String CREATION_SOURCE_CROSS_SELL = 'Cross-sell';
+
     /**
      * @description Builds all filter conditions from the DTO parameters
      * @param params RI_PolicyPipelineExtractorDto Parameters containing all filter values
@@ -23,8 +28,8 @@ public class RI_PolicyPipelineFilterBuilder {
         //Add house filter condition
         addHouseCondition(params.houseFilter, conditions);
 
-        //Add policy identifier tag filter condition
-        addPicklistCondition(params.policyIdentifierTagFilter, 'Policy_Identifier_Tag__c', conditions);
+        //Add policy identifier tag filter (CrossSell also matches Creation_Source__c = Cross-sell)
+        addPolicyIdentifierTagCondition(params.policyIdentifierTagFilter, conditions);
 
         //Add branch filter condition
         addPicklistCondition(extractBranchValues(params.branchFilter), 'VRNA__Branch__c', conditions);
@@ -115,6 +120,51 @@ public class RI_PolicyPipelineFilterBuilder {
     }
 
     /**
+     * @description Identifier tag filter: CrossSell includes policies tagged CrossSell OR created with Creation_Source__c Cross-sell.
+     * @param values Selected tag API values from the pipeline UI
+     * @param conditions SOQL WHERE fragments to append
+     */
+    private static void addPolicyIdentifierTagCondition(List<String> values, List<String> conditions) {
+        if (values == null || values.isEmpty()) {
+            return;
+        }
+        List<String> otherTags = new List<String>();
+        Boolean includeCrossSellSlice = false;
+        for (String val : values) {
+            if (val == POLICY_IDENTIFIER_TAG_CROSSSELL) {
+                includeCrossSellSlice = true;
+            } else if (String.isNotBlank(val)) {
+                otherTags.add(val);
+            }
+        }
+        List<String> orParts = new List<String>();
+        if (!otherTags.isEmpty()) {
+            List<String> quoted = new List<String>();
+            for (String v : otherTags) {
+                quoted.add('\'' + String.escapeSingleQuotes(v) + '\'');
+            }
+            orParts.add('Policy_Identifier_Tag__c IN (' + String.join(quoted, ', ') + ')');
+        }
+        if (includeCrossSellSlice) {
+            orParts.add(
+                '(Policy_Identifier_Tag__c = \'' +
+                    String.escapeSingleQuotes(POLICY_IDENTIFIER_TAG_CROSSSELL) +
+                    '\' OR Creation_Source__c = \'' +
+                    String.escapeSingleQuotes(CREATION_SOURCE_CROSS_SELL) +
+                    '\')'
+            );
+        }
+        if (orParts.isEmpty()) {
+            return;
+        }
+        if (orParts.size() == 1) {
+            conditions.add(orParts[0]);
+        } else {
+            conditions.add('(' + String.join(orParts, ' OR ') + ')');
+        }
+    }
+
+    /**
      * @description Adds house filter condition
      * @param houseFilter Boolean flag (null = all, true = house only, false = non-house)
      * @param conditions List to add the condition to
@@ -124,7 +174,6 @@ public class RI_PolicyPipelineFilterBuilder {
             conditions.add('VRNA__House__c = ' + houseFilter);
         }
     }
-
 
     /**
      * @description Extracts IDs from primary producer filter DTOs

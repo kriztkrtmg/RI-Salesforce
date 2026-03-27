@@ -45,20 +45,35 @@
                 <div class="form-cell">
                     <label class="field-label required">Detailed Lost Reason</label>
                     <textarea
-                        class="custom-textarea"
+                        class={detailedLostReasonTextareaClass}
+                        rows="2"
+                        aria-invalid={detailedLostReasonAriaInvalid}
                         oninput={handleDetailedReasonChange}
                         placeholder="Describe in detail why this policy was lost..."
-                    >{policyData.detailedLostReason}</textarea>
+                    >
+{policyData.detailedLostReason}</textarea
+                    >
+                    <template if:true={detailedLostReasonOverMax}>
+                        <div class="field-error" role="alert">
+                            Detailed Lost Reason cannot exceed 255 characters.
+                        </div>
+                    </template>
+                    <div class={detailedLostReasonCounterClass}>
+                        {detailedLostReasonCharCountLabel}
+                    </div>
                 </div>
 
                 <!-- Save Effort -->
                 <div class="form-cell">
                     <label class="field-label">Save Effort</label>
                     <textarea
-                        class="custom-textarea"
+                        class="custom-textarea custom-textarea-compact"
+                        rows="2"
                         oninput={handleSaveEffortChange}
                         placeholder="Describe what effort was made to save this policy..."
-                    >{policyData.saveEffort}</textarea>
+                    >
+{policyData.saveEffort}</textarea
+                    >
                 </div>
 
                 <!-- Winback Checkbox -->
@@ -70,13 +85,28 @@
                             checked={policyData.winback}
                             onchange={handleWinbackChange}
                         />
-                        <span class="checkbox-text">Winback</span>
+                        <span class="checkbox-text">Create Winback</span>
                     </label>
-                    <div class="tooltip-wrapper">
-                        <svg class="info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                    <div
+                        class="tooltip-wrapper"
+                        tabindex="0"
+                        role="button"
+                        aria-label="Help for Create Winback"
+                    >
+                        <svg
+                            class="info-icon"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            aria-hidden="true"
+                        >
+                            <path
+                                fill-rule="evenodd"
+                                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                                clip-rule="evenodd"
+                            />
                         </svg>
-                        <div class="tooltip-box">This will create a new Winback prospective policy</div>
+                        <div class="tooltip-box">{winbackTooltipText}</div>
                     </div>
                 </div>
 
@@ -102,11 +132,9 @@
         <!-- Fixed Footer -->
         <div class="footer">
             <button class="btn-cancel" onclick={closeModal}>Cancel</button>
-            <button
-                class="btn-primary"
-                onclick={handleMarkAsLost}
-                disabled={isButtonDisabled}
-            >Mark as Lost</button>
+            <button class="btn-primary" onclick={handleMarkAsLost} disabled={isButtonDisabled}>
+                Mark as Lost
+            </button>
         </div>
     </div>
 </template>

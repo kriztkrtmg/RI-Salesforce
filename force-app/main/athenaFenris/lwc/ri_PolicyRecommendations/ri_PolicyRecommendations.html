@@ -3,31 +3,26 @@
 		<div class="container">
 		<!-- Header + divider: hidden on Quick Create (parent uses "Suggested LOBs" only) -->
 			<template if:false={isQuickCreateContext}>
-			<div class={headerClass}>
-				<div class="header-icon" title="Cross-sell Recommendations">
-					<!-- Solid fill #6660E0 so icon shows in LWC Shadow DOM (gradient url() can fail to resolve) -->
-					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="header-logo-svg" role="img" aria-label="Cross-sell Recommendations">
-						<path d="M22.1077 11.8613H15.4615C14.9538 11.8613 14.4923 12.2767 14.4923 12.8305C14.4923 13.3844 14.9077 13.7997 15.4615 13.7997H22.1077C22.6154 13.7997 23.0769 13.3844 23.0769 12.8305C23.0769 12.2767 22.6615 11.8613 22.1077 11.8613Z" fill="#6660E0"/>
-						<path d="M15.4615 6.78436H22.1077C22.6154 6.78436 23.0769 6.36898 23.0769 5.81513C23.0769 5.26128 22.6615 4.8459 22.1077 4.8459H15.4615C14.9538 4.8459 14.4923 5.26128 14.4923 5.81513C14.4923 6.36898 14.9077 6.78436 15.4615 6.78436Z" fill="#6660E0"/>
-						<path d="M7.24613 18.5074C6.55382 18.5074 5.99997 19.0613 5.99997 19.7536C5.99997 20.4459 6.55382 20.9997 7.24613 20.9997C7.93843 20.9997 8.49228 20.4459 8.49228 19.7536C8.49228 19.0613 7.93843 18.5074 7.24613 18.5074Z" fill="#6660E0"/>
-						<path d="M12.1384 10.3382L13.3384 9.78436C13.7077 9.59974 13.7077 9.09205 13.3384 8.90744L12.1384 8.35359H12.0923L10.7538 7.66128C9.9692 7.29205 9.3692 6.6459 8.99997 5.90744L8.35382 4.56898C8.35382 4.52282 8.0769 3.92282 8.0769 3.92282L7.79997 3.32282C7.61536 2.95359 7.10767 2.95359 6.92305 3.32282L6.3692 4.52282C6.3692 4.56898 5.72305 5.90744 5.72305 5.90744C5.35382 6.69205 4.70767 7.29205 3.9692 7.66128L2.63074 8.30744H2.58459L1.98459 8.63051L1.38459 8.90744C1.01536 9.09205 1.01536 9.59974 1.38459 9.78436L2.58459 10.3382H2.63074L3.9692 11.0305C4.75382 11.3997 5.35382 12.0459 5.72305 12.7844L6.3692 14.1228C6.3692 14.169 6.64613 14.769 6.64613 14.769L6.92305 15.369C7.10767 15.7382 7.61536 15.7382 7.79997 15.369L8.35382 14.169C8.35382 14.1228 8.99997 12.7844 8.99997 12.7844C9.3692 11.9997 10.0154 11.3997 10.7538 11.0305L12.0923 10.3844H12.1384V10.3382ZM9.92305 9.32282C8.7692 9.87667 7.84613 10.7997 7.29228 11.9536V11.9997C6.73844 10.7997 5.81536 9.87667 4.66151 9.32282C5.81536 8.72282 6.73844 7.79974 7.29228 6.69205V6.6459C7.84613 7.79974 8.7692 8.72282 9.92305 9.27667V9.32282Z" fill="#6660E0"/>
-						<path d="M22.1077 18.7844H12.923C12.4154 18.7844 11.9538 19.1997 11.9538 19.7536C11.9538 20.3074 12.3692 20.7228 12.923 20.7228H22.1077C22.6154 20.7228 23.0769 20.3074 23.0769 19.7536C23.0769 19.1997 22.6615 18.7844 22.1077 18.7844Z" fill="#6660E0"/>
-					</svg>
+			<div class="widget-section-header">
+				<div class="widget-section-header-left" onclick={handleToggleWidgetSection} onkeydown={handleWidgetSectionKeydown} role="button" tabindex="0" aria-expanded={isWidgetSectionExpanded} aria-controls="cross-sell-widget-panel">
+					<lightning-button-icon icon-name={widgetSectionChevron} variant="bare" alternative-text="Toggle Cross-sell Recommendations" class="widget-header-chevron"></lightning-button-icon>
+					<h2 class="title">Cross-sell Recommendations</h2>
 				</div>
-				<h2 class="title">Cross-sell Recommendations</h2>
 			</div>
-			<div class="divider"></div>
 			</template>
 
 		<!-- Inline status banner -->
 		<template if:true={hasStatus}>
-			<div class={statusBannerClass} role="status">
-				<span class="status-banner-text">{_statusMessage}</span>
-				<button type="button" class="status-banner-close" onclick={handleDismissStatus} aria-label="Dismiss">&#215;</button>
-			</div>
+			<template if:true={showWidgetCollapsibleContent}>
+				<div class={statusBannerClass} role="status">
+					<span class="status-banner-text">{_statusMessage}</span>
+					<button type="button" class="status-banner-close" onclick={handleDismissStatus} aria-label="Dismiss">&#215;</button>
+				</div>
+			</template>
 		</template>
 
-		<div class="body">
+		<template if:true={showWidgetCollapsibleContent}>
+		<div class="body" id="cross-sell-widget-panel">
 			<!-- Loading -->
 			<template if:true={isLoading}>
 				<div class="loading">
@@ -413,6 +408,7 @@
 			</template>
 		</template>
 	</div>
+	</template>
 	</div>
 
 	<!-- Detail Modal -->
@@ -449,7 +445,7 @@
 							<div class="modal-loading-center">
 								<div class="modal-loading-spinner" role="status" aria-label="Loading"></div>
 								<div class="modal-loading-items">
-									<span class="modal-loading-text">Fetching Information from Fenris Lookup...</span>
+									<span class="modal-loading-text">Fetching information from Renegade Intelligence...</span>
 									<span class="modal-loading-text">Populating related information...</span>
 								</div>
 							</div>
