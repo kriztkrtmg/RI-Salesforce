@@ -66,8 +66,10 @@ public with sharing class TF_PolicyFieldUpdateServiceSecond {
             policy.NB_Policy_Follow_Up_Reason__c = null;
             policy.Policy_Follow_Up_Date__c = null;
             policy.Policy_Follow_Up_Reason__c = null;
-            policy.Cancellation_Policy_Follow_Up_Date__c = null;
-            policy.Cancellation_Policy_Follow_Up_Reason__c = null;
+            if (policy.Cancellation_Notice_Received_Date__c == null) {
+                policy.Cancellation_Policy_Follow_Up_Date__c = null;
+                policy.Cancellation_Policy_Follow_Up_Reason__c = null;
+            }
         }
     }
 }

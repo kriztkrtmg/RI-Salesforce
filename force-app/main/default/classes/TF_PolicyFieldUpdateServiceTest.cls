@@ -589,4 +589,46 @@ private class TF_PolicyFieldUpdateServiceTest {
             'Cancellation follow-up reason should be preserved for Winback Pre-Qualification'
         );
     }
+
+    @IsTest
+    static void testClearFollowUpFieldsPreservesCancellationWhenPCHSet() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        policy.NB_Policy_Follow_Up_Date__c = Date.today();
+        policy.NB_Policy_Follow_Up_Reason__c = 'In-take Follow-Up';
+        policy.Policy_Follow_Up_Date__c = Date.today().addDays(5);
+        policy.Policy_Follow_Up_Reason__c = 'Quote Follow-Up';
+        policy.Cancellation_Notice_Received_Date__c = Date.today().addDays(-2);
+        policy.Cancellation_Policy_Follow_Up_Date__c = Date.today().addDays(-2);
+        policy.Cancellation_Policy_Follow_Up_Reason__c = 'Outreach Follow-Up';
+        insert policy;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy = policy.clone(true);
+        oldPolicy.VRNA__Status__c = 'New';
+        oldPolicyMap.put(policy.Id, oldPolicy);
+
+        policy.VRNA__Status__c = 'Cancelled';
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateServiceSecond.clearFollowUpFieldsOnStatusChange(policies, oldPolicyMap);
+        Test.stopTest();
+
+        System.assertEquals(null, policy.NB_Policy_Follow_Up_Date__c, 'NB follow-up date should be cleared');
+        System.assertEquals(null, policy.NB_Policy_Follow_Up_Reason__c, 'NB follow-up reason should be cleared');
+        System.assertEquals(null, policy.Policy_Follow_Up_Date__c, 'Policy follow-up date should be cleared');
+        System.assertEquals(null, policy.Policy_Follow_Up_Reason__c, 'Policy follow-up reason should be cleared');
+        System.assertEquals(
+            Date.today().addDays(-2),
+            policy.Cancellation_Policy_Follow_Up_Date__c,
+            'Cancellation follow-up date should be preserved when PCH set Cancellation Notice Received Date'
+        );
+        System.assertEquals(
+            'Outreach Follow-Up',
+            policy.Cancellation_Policy_Follow_Up_Reason__c,
+            'Cancellation follow-up reason should be preserved when PCH set Cancellation Notice Received Date'
+        );
+    }
 }
