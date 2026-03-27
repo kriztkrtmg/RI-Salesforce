@@ -136,14 +136,7 @@ public with sharing class RI_QuoteAssistController {
                 return null;
             }
 
-            List<Account> carriers = [
-                SELECT Id, Name
-                FROM Account
-                WHERE VRNA__Issuing_Carrier__c = TRUE
-                WITH USER_MODE
-                ORDER BY Name ASC
-                LIMIT 2000
-            ];
+            List<Account> carriers = RI_QuoteAssistQueryHelper.queryIssuingCarriers();
 
             List<CarrierOption> options = new List<CarrierOption>();
             for (Account carrier : carriers) {
@@ -183,7 +176,7 @@ public with sharing class RI_QuoteAssistController {
             Id quoteAssistId = RI_QuoteAssistHelper.createQuoteAssistRecord(data);
 
             // Always create a high-priority Activity Note for the Quote Assist request
-            RI_QuoteAssistHelper.createActivityNote(data.policyId, data.additionalNotes);
+            RI_QuoteAssistHelper.createActivityNote(data.policyId, data.quoteAssistType, data.additionalNotes);
 
             return quoteAssistId;
         } catch (AuraHandledException e) {
@@ -255,7 +248,7 @@ public with sharing class RI_QuoteAssistController {
         }
 
         String errorMessage = String.format(
-            'A Quote Assist request of type "{0}" already exists for this policy. {1}',
+            'A {0} request already exists for this policy. {1}',
             new List<String>{ existingType, ownerMessage }
         );
 

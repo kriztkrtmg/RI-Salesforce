@@ -670,7 +670,7 @@ private class RI_QuoteAssistController_TEST {
             ];
 
             Test.startTest();
-            RI_QuoteAssistHelper.createActivityNote(policy.Id, 'Test note content');
+            RI_QuoteAssistHelper.createActivityNote(policy.Id, 'Quote Assist', 'Test note content');
             Test.stopTest();
 
             List<RI_Notes__c> notes = [
@@ -696,7 +696,7 @@ private class RI_QuoteAssistController_TEST {
             ];
 
             Test.startTest();
-            RI_QuoteAssistHelper.createActivityNote(policy.Id, '');
+            RI_QuoteAssistHelper.createActivityNote(policy.Id, 'Quote Assist', '');
             Test.stopTest();
 
             List<RI_Notes__c> notes = [
@@ -713,7 +713,7 @@ private class RI_QuoteAssistController_TEST {
     @IsTest
     static void testCreateActivityNoteNullPolicyId() {
         Test.startTest();
-        RI_QuoteAssistHelper.createActivityNote(null, 'Some content');
+        RI_QuoteAssistHelper.createActivityNote(null, 'Quote Assist', 'Some content');
         Test.stopTest();
 
         // Should not throw, just silently return
@@ -742,7 +742,7 @@ private class RI_QuoteAssistController_TEST {
     @IsTest
     static void testCreateActivityNoteBlankPolicyId() {
         Test.startTest();
-        RI_QuoteAssistHelper.createActivityNote('', 'Some notes');
+        RI_QuoteAssistHelper.createActivityNote('', 'Quote Assist', 'Some notes');
         Test.stopTest();
 
         // Should return early, no notes created
@@ -910,9 +910,10 @@ private class RI_QuoteAssistController_TEST {
     static void testGetIssuingCarriersSuccess() {
         User adminUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
         System.runAs(adminUser) {
-            Account carrier1 = new Account(Name = 'Carrier Alpha', VRNA__Issuing_Carrier__c = true);
-            Account carrier2 = new Account(Name = 'Carrier Beta', VRNA__Issuing_Carrier__c = true);
+            Account carrier1 = RI_TestUtility.createCarrierAccount('Carrier Alpha');
+            Account carrier2 = RI_TestUtility.createCarrierAccount('Carrier Beta');
             Account nonCarrier = new Account(Name = 'Non-Carrier', VRNA__Issuing_Carrier__c = false);
+
             insert new List<Account>{ carrier1, carrier2, nonCarrier };
 
             Test.startTest();

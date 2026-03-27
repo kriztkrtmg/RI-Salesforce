@@ -52,7 +52,7 @@ public with sharing class RI_QuoteAssistHelper {
      * @param policyId The policy ID
      * @param notes The additional notes content
      */
-    public static void createActivityNote(String policyId, String notes) {
+    public static void createActivityNote(String policyId, String quoteAssistType, String notes) {
         if (String.isBlank(policyId)) {
             return;
         }
@@ -61,8 +61,10 @@ public with sharing class RI_QuoteAssistHelper {
             RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_NOTE_CREATE);
         }
 
+        String typeLabel = String.isNotBlank(quoteAssistType) ? quoteAssistType : 'Quote Assist';
+
         RI_Notes__c note = new RI_Notes__c();
-        note.Name = 'Quote Assist Request - Created';
+        note.Name = typeLabel + ' Request - Created';
         note.Content__c = String.isNotBlank(notes) ? notes : '';
         note.Policy__c = policyId;
         note.Priority__c = 'High';

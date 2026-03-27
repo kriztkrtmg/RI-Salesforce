@@ -21,6 +21,7 @@ public with sharing class RI_QuoteAssistStageChangeHelper {
         List<RI_Notes__c> notesToInsert = new List<RI_Notes__c>();
         List<Id> policyWrittenIds = new List<Id>();
         List<Id> policyNotWrittenIds = new List<Id>();
+        Set<Id> eligiblePolicyIds = new Set<Id>();
 
         for (VRNA__Policy__c policy : current) {
             VRNA__Policy__c oldPolicy = historyMap.get(policy.Id);
@@ -30,8 +31,27 @@ public with sharing class RI_QuoteAssistStageChangeHelper {
             }
 
             processedStageChangePolicyIds.add(policy.Id);
-            notesToInsert.add(buildStageChangeNote(policy, oldPolicy));
+            eligiblePolicyIds.add(policy.Id);
             collectNotificationTargets(policy, policyWrittenIds, policyNotWrittenIds);
+        }
+
+        // Query requestors and type to skip note creation when the current user is the requestor
+        Map<Id, Quote_Assist__c> policyToQAMap = getQuoteAssistByPolicyIds(eligiblePolicyIds);
+        Id currentUserId = UserInfo.getUserId();
+
+        for (VRNA__Policy__c policy : current) {
+            if (!eligiblePolicyIds.contains(policy.Id)) {
+                continue;
+            }
+
+            Quote_Assist__c qa = policyToQAMap.get(policy.Id);
+            if (qa != null && qa.Quote_Assist_Requested_By__c == currentUserId) {
+                continue;
+            }
+
+            String requestType = qa != null ? qa.Quote_Assist_Type__c : null;
+            VRNA__Policy__c oldPolicy = historyMap.get(policy.Id);
+            notesToInsert.add(buildStageChangeNote(policy, oldPolicy, requestType));
         }
 
         insertNotes(notesToInsert);
@@ -71,10 +91,31 @@ public with sharing class RI_QuoteAssistStageChangeHelper {
             !processedStageChangePolicyIds.contains(policy.Id);
     }
 
-    private static RI_Notes__c buildStageChangeNote(VRNA__Policy__c policy, VRNA__Policy__c oldPolicy) {
+    private static Map<Id, Quote_Assist__c> getQuoteAssistByPolicyIds(Set<Id> policyIds) {
+        Map<Id, Quote_Assist__c> policyToQA = new Map<Id, Quote_Assist__c>();
+        if (policyIds.isEmpty()) {
+            return policyToQA;
+        }
+        for (Quote_Assist__c qa : [
+            SELECT Policy__c, Quote_Assist_Requested_By__c, Quote_Assist_Type__c
+            FROM Quote_Assist__c
+            WHERE Policy__c IN :policyIds AND Quote_Assist_Requested_By__c != NULL
+            WITH SYSTEM_MODE
+        ]) {
+            policyToQA.put(qa.Policy__c, qa);
+        }
+        return policyToQA;
+    }
+
+    private static RI_Notes__c buildStageChangeNote(
+        VRNA__Policy__c policy,
+        VRNA__Policy__c oldPolicy,
+        String requestType
+    ) {
+        String typeLabel = String.isNotBlank(requestType) ? requestType : 'Quote Assist';
         String oldStage = String.isNotBlank(oldPolicy.VRNA__Status__c) ? oldPolicy.VRNA__Status__c : 'N/A';
         return new RI_Notes__c(
-            Name = 'Quote Assist Request - Updated',
+            Name = typeLabel + ' Request - Updated',
             Content__c = UserInfo.getName() +
                 ' changed policy stage from ' +
                 oldStage +
@@ -83,18 +124,6 @@ public with sharing class RI_QuoteAssistStageChangeHelper {
             Priority__c = 'High',
             Policy__c = policy.Id
         );
-    }
-
-    private static void collectNotificationTargets(
-        VRNA__Policy__c policy,
-        List<Id> policyWrittenIds,
-        List<Id> policyNotWrittenIds
-    ) {
-        if (policy.VRNA__Status__c == RI_QuoteAssistNotificationService.STATUS_NEW) {
-            policyWrittenIds.add(policy.Id);
-        } else if (policy.VRNA__Status__c == RI_QuoteAssistNotificationService.STATUS_NOT_WRITTEN) {
-            policyNotWrittenIds.add(policy.Id);
-        }
     }
 
     private static void insertNotes(List<RI_Notes__c> notes) {
@@ -107,6 +136,18 @@ public with sharing class RI_QuoteAssistStageChangeHelper {
             return;
         }
         insert notes;
+    }
+
+    private static void collectNotificationTargets(
+        VRNA__Policy__c policy,
+        List<Id> policyWrittenIds,
+        List<Id> policyNotWrittenIds
+    ) {
+        if (policy.VRNA__Status__c == RI_QuoteAssistNotificationService.STATUS_NEW) {
+            policyWrittenIds.add(policy.Id);
+        } else if (policy.VRNA__Status__c == RI_QuoteAssistNotificationService.STATUS_NOT_WRITTEN) {
+            policyNotWrittenIds.add(policy.Id);
+        }
     }
 
     private static void sendStageChangeNotifications(List<Id> policyWrittenIds, List<Id> policyNotWrittenIds) {

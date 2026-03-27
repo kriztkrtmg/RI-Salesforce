@@ -279,6 +279,11 @@ export default class Ri_QuoteAssist extends LightningElement {
         return `radio-outer${this.isReferralHandoffSelected ? ' selected' : ''}`;
     }
 
+    get documentUploadLabel() {
+        const typeLabel = this.supportType || QUOTE_ASSIST_TYPE;
+        return `Uploaded on ${typeLabel.toLowerCase()} request`;
+    }
+
     // ============================================
     // Form Field Handlers
     // ============================================
