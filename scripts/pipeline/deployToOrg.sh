@@ -25,6 +25,8 @@ set -e
 # Notes:
 #   - For partial deployments (deploy_all_files=false), a manifest file must exist
 #     at ./manifest/changed-components.xml
+#   - When run_tests=true: org alias PROD always uses RunLocalTests; other orgs use
+#     RunSpecifiedTests if TESTS_TO_RUN (comma-separated) is set, else RunLocalTests.
 #   - Test results are displayed in a formatted summary if tests are run
 #   - Deployment failures are logged with detailed error messages
 # =============================================================================
@@ -183,15 +185,26 @@ trap 'rm -f "$DEPLOY_OUTPUT" "$TEST_RESULT" "$TEST_SUMMARY"' EXIT
 
 log "Starting deployment to $ORG_ALIAS org..."
 
-# Set test flag if needed
-TEST_FLAG=""
+# Production only: always RunLocalTests. Other orgs: RunSpecifiedTests when TESTS_TO_RUN is set
+# (one --tests per class); otherwise RunLocalTests.
+DEPLOY_TEST_ARGS=()
 if [ "$RUN_TESTS" = "true" ] && [ "$ORG_ALIAS" != "DEVORG" ]; then
-    if [ -n "$TESTS_TO_RUN" ]; then
-        log "Running specified tests during deployment"
-        TEST_FLAG="-l RunSpecifiedTests --tests $TESTS_TO_RUN"
+    if [ "$ORG_ALIAS" = "PROD" ]; then
+        log "Running all local tests (RunLocalTests — production)"
+        DEPLOY_TEST_ARGS=(-l RunLocalTests)
+    elif [ -n "$TESTS_TO_RUN" ]; then
+        log "Running specified tests (RunSpecifiedTests, one --tests per class)"
+        DEPLOY_TEST_ARGS=(-l RunSpecifiedTests)
+        IFS=',' read -ra _test_names <<< "$TESTS_TO_RUN"
+        for _n in "${_test_names[@]}"; do
+            _n="${_n#"${_n%%[![:space:]]*}"}"
+            _n="${_n%"${_n##*[![:space:]]}"}"
+            [ -z "$_n" ] && continue
+            DEPLOY_TEST_ARGS+=(--tests "$_n")
+        done
     else
-        log "Running all local tests during deployment"
-        TEST_FLAG="-l RunLocalTests"
+        log "Running all local tests during deployment (RunLocalTests)"
+        DEPLOY_TEST_ARGS=(-l RunLocalTests)
     fi
 fi
 
@@ -202,7 +215,7 @@ if [ "$DEPLOY_ALL_FILES" = "true" ]; then
     log "Deploying all files to $ORG_ALIAS..."
     
     # Run deployment and capture output
-    sf project deploy start --target-org "$ORG_ALIAS" -d "force-app/main" --ignore-conflicts $TEST_FLAG -w 180 --concise --json > "$DEPLOY_OUTPUT" 2>&1
+    sf project deploy start --target-org "$ORG_ALIAS" -d "force-app/main" --ignore-conflicts "${DEPLOY_TEST_ARGS[@]}" -w 180 --concise --json > "$DEPLOY_OUTPUT" 2>&1
     
     DEPLOY_SUCCESS=$(validate_deployment_output "$DEPLOY_OUTPUT")
     
@@ -210,7 +223,7 @@ elif [ -f "./manifest/changed-components.xml" ]; then
     log "Deploying changed components to $ORG_ALIAS..."
     
     # Run deployment and capture output, filtering out warning messages
-    sf project deploy start --target-org "$ORG_ALIAS" --manifest ./manifest/changed-components.xml --ignore-conflicts $TEST_FLAG -w 180 --concise --json 2>&1 | grep -v "Warning:" > "$DEPLOY_OUTPUT"
+    sf project deploy start --target-org "$ORG_ALIAS" --manifest ./manifest/changed-components.xml --ignore-conflicts "${DEPLOY_TEST_ARGS[@]}" -w 180 --concise --json 2>&1 | grep -v "Warning:" > "$DEPLOY_OUTPUT"
     
     DEPLOY_SUCCESS=$(validate_deployment_output "$DEPLOY_OUTPUT")
     

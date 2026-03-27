@@ -744,7 +744,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
      *              Only admins and agency managers can add automations.
      */
     get canAddAutomation() {
-        return this.isAdmin || this.isAgencyManager;
+        return this.isAdmin || this.isAgencyManager || this.allAutomations.length <= 0;
     }
 
     handleAutomationMenuSelect(event) {

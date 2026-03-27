@@ -480,4 +480,49 @@ private class RI_CommAutoDashboardController_TEST {
 
         System.assertNotEquals(null, result, 'Should return skipped automation records with past dates');
     }
+
+    // ===== Tests for getAutomationTargetDates =====
+
+    @IsTest
+    static void testGetAutomationTargetDates() {
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        Map<String, List<String>> result = RI_CommAutomationDashboardController.getAutomationTargetDates(
+            new List<String>{ automation.Id }
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return target dates map');
+        System.assertEquals(1, result.size(), 'Should return one entry');
+        System.assert(result.containsKey(automation.Id), 'Should contain the automation ID');
+    }
+
+    @IsTest
+    static void testGetAutomationTargetDatesWithNullIds() {
+        Test.startTest();
+
+        Map<String, List<String>> result = RI_CommAutomationDashboardController.getAutomationTargetDates(null);
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return empty map for null IDs');
+        System.assertEquals(0, result.size(), 'Should have no entries');
+    }
+
+    @IsTest
+    static void testGetAutomationTargetDatesWithEmptyIds() {
+        Test.startTest();
+
+        Map<String, List<String>> result = RI_CommAutomationDashboardController.getAutomationTargetDates(
+            new List<String>()
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return empty map for empty IDs');
+        System.assertEquals(0, result.size(), 'Should have no entries');
+    }
 }
