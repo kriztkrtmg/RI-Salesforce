@@ -16,8 +16,14 @@ private class RI_ProposalEmailHelper_TEST {
         Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
 
+        Contact testContact = RI_TestUtility.createContact();
+        testContact.AccountId = account.Id;
+        insert testContact;
+
         Account carrier = RI_TestUtility.createCarrierAccount('Test Carrier Account');
         insert carrier;
+        carrier.VRNA__Company_Logo_URL__c = 'https://example.com/test-carrier-logo.png';
+        update carrier;
 
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(account.Id, null, false);
         insert testPolicy;
@@ -74,12 +80,16 @@ private class RI_ProposalEmailHelper_TEST {
         List<Map<String, String>> selectedProposals = new List<Map<String, String>>{
             new Map<String, String>{
                 'CarrierName' => testProposal.Carrier_Name__r.Name,
+                'CarrierShortName' => testProposal.Carrier_Name__r.Name,
+                'CarrierLogoUrl' => 'https://example.com/test-carrier-logo.png',
                 'Premium__c' => String.valueOf(1000),
+                'Policy_Term__c' => '12',
+                'Comments__c' => testProposal.Comments__c,
+                'Competitive_Quote_Flag__c' => 'true',
                 'Id' => testProposal.Id
             }
         };
 
-        // New signature: Map<String, List<String>> policiesAndProposals
         Map<String, List<String>> policiesAndProposals = new Map<String, List<String>>{
             testPolicy.Id => new List<String>{ testProposal.Id }
         };
@@ -108,6 +118,84 @@ private class RI_ProposalEmailHelper_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'EmailMessage should not be null when all valid inputs are provided');
+        if (result.body != null) {
+            System.assert(
+                result.body.contains('test-carrier-logo.png'),
+                'Email body should include carrier logo img src when CarrierLogoUrl is set'
+            );
+            System.assert(
+                !result.body.contains('Issuing Carrier'),
+                'Inner data table header should be removed in favor of card layout'
+            );
+            System.assert(
+                result.body.contains('Recommended'),
+                'Competitive_Quote_Flag__c should render Recommended ribbon'
+            );
+            System.assert(
+                result.body.contains('Homeowners'),
+                'Quote card should include policy type (VRNA__Policy_Type__c) as section title'
+            );
+            System.assert(
+                result.body.contains('Test comments'),
+                'Email body should include proposal comments in the notes bar'
+            );
+            System.assert(result.body.contains('/12 mo'), 'Premium should include term as /{term} mo');
+            System.assert(result.body.contains('$'), 'Premium should include a dollar sign');
+            System.assert(
+                !result.body.contains('$$'),
+                'Premium must not show a double dollar sign (strip leading $ from map value before formatting)'
+            );
+            System.assert(result.body.contains('M12.6441 12.0531'), 'Email body should include document-link SVG path');
+            System.assert(result.body.contains('M2.06055 5.48961'), 'Email body should include notes SVG path');
+        }
+    }
+
+    /**
+     * @description When a proposal has no document IDs, the email must not contain the old placeholder text.
+     */
+    @IsTest
+    static void testNoDocumentsPlaceholderOmittedWhenEmpty() {
+        Contact testContact = [SELECT Id FROM Contact LIMIT 1];
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        Proposed_Carrier__c testProposal = [
+            SELECT Id, Carrier_Name__r.Name, Comments__c
+            FROM Proposed_Carrier__c
+            LIMIT 1
+        ];
+
+        List<Map<String, String>> selectedProposals = new List<Map<String, String>>{
+            new Map<String, String>{
+                'CarrierName' => testProposal.Carrier_Name__r.Name,
+                'CarrierShortName' => testProposal.Carrier_Name__r.Name,
+                'Premium__c' => '$500',
+                'Policy_Term__c' => '6',
+                'Comments__c' => '',
+                'Id' => testProposal.Id
+            }
+        };
+        Map<String, List<String>> policiesAndProposals = new Map<String, List<String>>{
+            testPolicy.Id => new List<String>{ testProposal.Id }
+        };
+        Map<String, List<String>> emptyDocIds = new Map<String, List<String>>();
+
+        Test.startTest();
+        RI_ProposalEmailHelper.EmailMessage result = RI_ProposalEmailHelper.generateEmailPreview(
+            selectedProposals,
+            null,
+            policiesAndProposals,
+            testContact.Id,
+            emptyDocIds
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result);
+        if (result.body != null) {
+            System.assert(
+                !result.body.contains('No documents attached'),
+                'Do not render placeholder when there are no documents'
+            );
+            System.assert(!result.body.contains('$$'), 'Leading $ in Premium__c must not produce $$ in output');
+        }
     }
 
     /**
@@ -142,7 +230,6 @@ private class RI_ProposalEmailHelper_TEST {
             new Map<String, String>{ 'Id' => testProposal.Id }
         };
 
-        // An empty map — the guard clause checks isEmpty() in addition to null
         Map<String, List<String>> emptyPoliciesAndProposals = new Map<String, List<String>>();
 
         Test.startTest();
@@ -207,7 +294,7 @@ private class RI_ProposalEmailHelper_TEST {
             selectedProposals,
             null,
             policiesAndProposals,
-            null, // null contactId — should trigger guard
+            null,
             null
         );
         Test.stopTest();
@@ -223,8 +310,6 @@ private class RI_ProposalEmailHelper_TEST {
      */
     @IsTest
     static void testGetDocumentDownloadUrl() {
-        // Renegade_Org_Settings__c (base URL 'https://example.com') and RI_Crypto_Key__c
-        // are inserted in testSetup — both are required by getDocumentDownloadUrl.
         Test.startTest();
         String downloadUrl = RI_ProposalEmailHelper.getDocumentDownloadUrl('someDocId');
         Test.stopTest();

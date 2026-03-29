@@ -67,12 +67,14 @@ public with sharing class RI_QuickCreateProposalController {
                     Carrier_Name__c,
                     Carrier_Name__r.Name,
                     Carrier_Name__r.Carrier_Short_Name__c,
+                    Carrier_Name__r.VRNA__Company_Logo_URL__c,
                     Billing_Company__c,
                     Billing_Company__r.Name,
                     Premium__c,
                     Policy_Term__c,
                     Status__c,
                     Comments__c,
+                    Competitive_Quote_Flag__c,
                     CreatedDate
                 FROM Proposed_Carrier__c
                 WHERE Policy__c IN :policyIds
