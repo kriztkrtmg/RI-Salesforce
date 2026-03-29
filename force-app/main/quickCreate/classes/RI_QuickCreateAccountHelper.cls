@@ -130,7 +130,7 @@ public with sharing class RI_QuickCreateAccountHelper {
             ? details.insuredName
             : buildPersonalAccountName(details.firstName, details.lastName);
         acc.VRNA__First_Name__c = details.firstName;
-        acc.VRNA__Last_Name__c = details.lastName;
+        acc.VRNA__Last_Name__c = getContactLastName(details, 'Personal');
         acc.Phone = details.phone;
     }
 
