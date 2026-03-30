@@ -13,6 +13,11 @@ public without sharing class RI_PolicyPipelineBulkActionService {
     private static final String OWNER_ID = UserInfo.getUserId();
     private static final String TASK_TYPE = 'Prospect Follow-up';
     private static final String FOLLOW_UP_RECORD_TYPE_ID = RI_Utils.getRecordTypeIdByDevName('Task', 'Follow_Up');
+    /** @description BOP package parent policy types: child LOBs are provisioned by platform automation; do not Apex-clone on winback */
+    private static final Set<String> BOP_PACKAGE_PARENT_POLICY_TYPES = new Set<String>{
+        'Business Owners',
+        'Business Owners Policy'
+    };
 
     /**
      * @description Creates follow-up tasks for the given policies and updates the policies with task IDs
@@ -225,6 +230,11 @@ public without sharing class RI_PolicyPipelineBulkActionService {
             WITH SYSTEM_MODE
         ];
 
+        Map<Id, String> sourcePolicyTypeById = new Map<Id, String>();
+        for (VRNA__Policy__c sp : sourcePolicies) {
+            sourcePolicyTypeById.put(sp.Id, sp.VRNA__Policy_Type__c);
+        }
+
         List<VRNA__Policy__c> packageParentWinbacks = new List<VRNA__Policy__c>();
         List<Id> packageParentSourceIds = new List<Id>();
         List<VRNA__Policy__c> standaloneWinbacks = new List<VRNA__Policy__c>();
@@ -287,6 +297,9 @@ public without sharing class RI_PolicyPipelineBulkActionService {
 
             for (VRNA__Policy__c childSource : childSources) {
                 Id writtenParentId = childSource.VRNA__LOBs_Parent_Policy__c;
+                if (isBopPackageParentPolicyType(sourcePolicyTypeById.get(writtenParentId))) {
+                    continue;
+                }
                 Id newParentWinbackId = sourcePackageParentIdToWinbackId.get(writtenParentId);
                 String parentNextXDate = policyNextXDates.get(writtenParentId);
                 if (newParentWinbackId != null) {
@@ -304,6 +317,13 @@ public without sharing class RI_PolicyPipelineBulkActionService {
         if (!standaloneWinbacks.isEmpty()) {
             Database.insert(standaloneWinbacks, AccessLevel.SYSTEM_MODE);
         }
+    }
+
+    /**
+     * @description True when winback source is a BOP-style package parent (automation creates BOP Liability / BOP Property).
+     */
+    private static Boolean isBopPackageParentPolicyType(String policyType) {
+        return policyType != null && BOP_PACKAGE_PARENT_POLICY_TYPES.contains(policyType);
     }
 
     /**

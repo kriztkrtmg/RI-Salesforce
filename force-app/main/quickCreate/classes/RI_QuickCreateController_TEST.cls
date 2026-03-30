@@ -431,9 +431,9 @@ private class RI_QuickCreateController_TEST {
     static void testCreatePersonalAccountWithReferralCustomer() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
-            Account existingCustomer = [SELECT Id, Type FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
-            existingCustomer.Type = 'Customer';
-            update existingCustomer;
+            Account customerAccount = RI_TestUtility.createAccount('Existing Customer Account');
+            customerAccount.Type = 'Customer';
+            insert customerAccount;
 
             RI_QuickCreatePayload payload = buildPersonalPayload(
                 'Referral Test Account',
@@ -448,7 +448,7 @@ private class RI_QuickCreateController_TEST {
                 '10001',
                 null
             );
-            payload.accountDetails.selectedCustomerId = existingCustomer.Id;
+            payload.accountDetails.selectedCustomerId = customerAccount.Id;
 
             Test.startTest();
             RI_QuickCreateController.AccountCreationResult result = RI_QuickCreateController.createPersonalAccount(
@@ -461,7 +461,7 @@ private class RI_QuickCreateController_TEST {
             // Verify Customer_Name__c was set
             Account createdAccount = [SELECT Id, Customer_Name__c FROM Account WHERE Id = :result.accountId];
             System.assertEquals(
-                existingCustomer.Id,
+                customerAccount.Id,
                 createdAccount.Customer_Name__c,
                 'Customer_Name__c should be set to customer account'
             );
