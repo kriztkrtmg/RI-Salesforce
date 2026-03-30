@@ -60,7 +60,7 @@ global with sharing class RI_MCP_QuoteAPI {
         } catch (JSONException ex) {
             Logger.error('MCP Quote JSON parse error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, 'Invalid request body: ' + ex.getMessage());
-        } catch (AuraHandledException ex) {
+        } catch (RI_ServiceException ex) {
             Logger.error('MCP Quote service error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ex.getMessage());
         } catch (IllegalArgumentException ex) {
@@ -166,7 +166,19 @@ global with sharing class RI_MCP_QuoteAPI {
             quotesToInsert.add(quote);
         }
 
-        insert quotesToInsert;
+        try {
+            insert quotesToInsert;
+        } catch (DmlException dmlEx) {
+            String dmlMsg = '';
+            for (Integer i = 0; i < dmlEx.getNumDml(); i++) {
+                if (i > 0) {
+                    dmlMsg += ' | ';
+                }
+                dmlMsg += dmlEx.getDmlMessage(i);
+            }
+            sendErrorResponse(RI_ResponseCode.BAD_REQUEST, dmlMsg);
+            return;
+        }
 
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.CREATED);
         resp.setMessage(quotesToInsert.size() + ' quote(s) created successfully.');

@@ -55,7 +55,7 @@ global with sharing class RI_MCP_CarrierAPI {
             } else {
                 sendErrorResponse(RI_ResponseCode.NOT_FOUND, 'Unknown resource: ' + resource);
             }
-        } catch (AuraHandledException ex) {
+        } catch (RI_ServiceException ex) {
             Logger.error('MCP Carrier GET service error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ex.getMessage());
         } catch (Exception ex) {
@@ -68,16 +68,20 @@ global with sharing class RI_MCP_CarrierAPI {
 
     private static void handleGetLibrary() {
         Map<String, String> params = RestContext.request.params;
-        String states = params.get('states');
-        String lobs = params.get('lobs');
-        String carrierName = params.get('carrierName');
-        String raterAvailabilities = params.get('raterAvailabilities');
+        // Accept both singular and plural param names for flexibility
+        String states = params.containsKey('states') ? params.get('states') : params.get('state');
+        String lobs = params.containsKey('lobs') ? params.get('lobs') : params.get('lob');
+        String carrierName = params.containsKey('carrierName') ? params.get('carrierName') : params.get('name');
+        String raterAvailabilities = params.containsKey('raterAvailabilities')
+            ? params.get('raterAvailabilities')
+            : params.get('hasRater');
 
+        // Pass empty strings instead of null to avoid NullPointerException in escapeSingleQuotes
         List<Carrier_Library__c> carriers = RI_CarrierLibraryExtractor.getAllCarrier(
-            states,
-            lobs,
-            carrierName,
-            raterAvailabilities
+            states != null ? states : '',
+            lobs != null ? lobs : '',
+            carrierName != null ? carrierName : '',
+            raterAvailabilities != null ? raterAvailabilities : ''
         );
 
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);

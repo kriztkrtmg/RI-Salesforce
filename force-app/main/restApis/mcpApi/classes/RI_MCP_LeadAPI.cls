@@ -77,7 +77,7 @@ global with sharing class RI_MCP_LeadAPI {
         } catch (JSONException ex) {
             Logger.error('MCP Lead POST JSON parse error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, 'Invalid request body: ' + ex.getMessage());
-        } catch (AuraHandledException ex) {
+        } catch (RI_ServiceException ex) {
             Logger.error('MCP Lead POST service error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ex.getMessage());
         } catch (Exception ex) {
@@ -99,7 +99,8 @@ global with sharing class RI_MCP_LeadAPI {
         String category = req.category != null ? req.category : '';
         Boolean leadAdmin = req.leadAdmin != null ? req.leadAdmin : false;
 
-        List<VRNA__Policy__c> records = RI_LeadBankPipelineController.getLeadBankPipelineData(
+        // Call internal method directly to avoid RI_ServiceException from @AuraEnabled wrapper
+        List<VRNA__Policy__c> records = RI_LeadBankPipelineController.getLeadBankPipelineDataInternal(
             req.params,
             category,
             leadAdmin
@@ -122,7 +123,12 @@ global with sharing class RI_MCP_LeadAPI {
         String category = req.category != null ? req.category : '';
         Boolean leadAdmin = req.leadAdmin != null ? req.leadAdmin : false;
 
-        Integer count = RI_LeadBankPipelineController.getLeadBankPipelineCounts(req.params, category, leadAdmin);
+        // Call internal method directly to avoid RI_ServiceException from @AuraEnabled wrapper
+        Integer count = RI_LeadBankPipelineController.getLeadBankPipelineCountsInternal(
+            req.params,
+            category,
+            leadAdmin
+        );
 
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
         resp.setMessage(RI_ApiResponseHelper.SUCCESS_MESSAGE);
@@ -179,7 +185,8 @@ global with sharing class RI_MCP_LeadAPI {
         assignParams.assignWindowDate = assignWindowDate;
         assignParams.assignType = req.assignType;
 
-        Boolean success = RI_LeadBankPipelineController.assignLead(assignParams);
+        // Call internal method directly to avoid RI_ServiceException from @AuraEnabled wrapper
+        Boolean success = RI_LeadBankPipelineController.assignLeadInternal(assignParams);
 
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
         resp.setMessage(RI_ApiResponseHelper.SUCCESS_MESSAGE);
@@ -203,7 +210,8 @@ global with sharing class RI_MCP_LeadAPI {
             return;
         }
 
-        Map<String, Object> result = RI_LeadClaimController.claimLead(leadId);
+        // Call internal method directly to avoid RI_ServiceException from @AuraEnabled wrapper
+        Map<String, Object> result = RI_LeadClaimController.claimLeadInternal(leadId);
 
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
         resp.setMessage(RI_ApiResponseHelper.SUCCESS_MESSAGE);

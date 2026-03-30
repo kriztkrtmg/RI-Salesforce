@@ -66,7 +66,7 @@ global with sharing class RI_MCP_CommunicationAPI {
             } else {
                 sendErrorResponse(RI_ResponseCode.NOT_FOUND, 'Unknown resource: ' + resource);
             }
-        } catch (AuraHandledException ex) {
+        } catch (RI_ServiceException ex) {
             Logger.error('MCP Communication GET service error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ex.getMessage());
         } catch (Exception ex) {
@@ -109,7 +109,7 @@ global with sharing class RI_MCP_CommunicationAPI {
         } catch (JSONException ex) {
             Logger.error('MCP Communication POST JSON parse error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, 'Invalid request body: ' + ex.getMessage());
-        } catch (AuraHandledException ex) {
+        } catch (RI_ServiceException ex) {
             Logger.error('MCP Communication POST service error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ex.getMessage());
         } catch (Exception ex) {
@@ -122,7 +122,8 @@ global with sharing class RI_MCP_CommunicationAPI {
 
     private static void handleGetMessages(String recordIdStr) {
         Id recordId = Id.valueOf(recordIdStr);
-        List<Event> messages = RI_MessagingController.getRecentMessages(recordId);
+        // Call internal method directly to avoid AuraHandledException from @AuraEnabled wrapper
+        List<Event> messages = RI_MessagingController.getRecentMessagesInternal(recordId);
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
         resp.setMessage(RI_ApiResponseHelper.SUCCESS_MESSAGE);
         resp.setData(messages);
@@ -139,7 +140,8 @@ global with sharing class RI_MCP_CommunicationAPI {
     }
 
     private static void handleGetTemplates() {
-        List<SMS_Template__c> templates = RI_MessagingController.getSMSTemplates();
+        // Call internal method directly to avoid AuraHandledException from @AuraEnabled wrapper
+        List<SMS_Template__c> templates = RI_MessagingController.getSMSTemplatesInternal();
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
         resp.setMessage(RI_ApiResponseHelper.SUCCESS_MESSAGE);
         resp.setData(templates);
@@ -157,7 +159,8 @@ global with sharing class RI_MCP_CommunicationAPI {
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, 'toNumber, messageBody, and recordId are required.');
             return;
         }
-        RI_MessagingController.sendTwilioSMS(smsReq.toNumber, smsReq.messageBody, Id.valueOf(smsReq.recordId));
+        // Call RI_TwilioService directly to avoid RI_ServiceException from @AuraEnabled wrapper
+        RI_TwilioService.sendSMS(smsReq.toNumber, smsReq.messageBody, Id.valueOf(smsReq.recordId));
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
         resp.setMessage('SMS sent successfully.');
         RI_ApiResponseHelper.setResponse(resp);

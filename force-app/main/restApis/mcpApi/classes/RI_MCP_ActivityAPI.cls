@@ -114,8 +114,8 @@ global with sharing class RI_MCP_ActivityAPI {
         List<RI_ActivityWrapper> activities;
         try {
             activities = RI_ActivityTimelineController.getActivities((Id) recordId);
-        } catch (AuraHandledException ahEx) {
-            Logger.warn('RI_MCP_ActivityAPI.handleGetTimeline AuraHandledException: ' + ahEx.getMessage());
+        } catch (RI_ServiceException ahEx) {
+            Logger.warn('RI_MCP_ActivityAPI.handleGetTimeline RI_ServiceException: ' + ahEx.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ahEx.getMessage());
             return;
         } catch (Exception ex) {
@@ -142,8 +142,8 @@ global with sharing class RI_MCP_ActivityAPI {
         List<RI_ActivityWrapper> activities;
         try {
             activities = RI_ActivityTimelineController.getPriorPolicyActivities((Id) policyId);
-        } catch (AuraHandledException ahEx) {
-            Logger.warn('RI_MCP_ActivityAPI.handleGetPriorActivities AuraHandledException: ' + ahEx.getMessage());
+        } catch (RI_ServiceException ahEx) {
+            Logger.warn('RI_MCP_ActivityAPI.handleGetPriorActivities RI_ServiceException: ' + ahEx.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ahEx.getMessage());
             return;
         } catch (Exception ex) {
@@ -250,9 +250,10 @@ global with sharing class RI_MCP_ActivityAPI {
 
         RI_Notes__c savedNote;
         try {
-            savedNote = RI_NotesController.saveNoteRecord(params);
-        } catch (AuraHandledException ahEx) {
-            Logger.warn('RI_MCP_ActivityAPI.handleCreateNote AuraHandledException: ' + ahEx.getMessage());
+            // Call internal method directly to avoid AuraHandledException from @AuraEnabled wrapper
+            savedNote = RI_NotesController.saveNoteRecordInternal(params);
+        } catch (RI_ServiceException ahEx) {
+            Logger.warn('RI_MCP_ActivityAPI.handleCreateNote RI_ServiceException: ' + ahEx.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ahEx.getMessage());
             return;
         }

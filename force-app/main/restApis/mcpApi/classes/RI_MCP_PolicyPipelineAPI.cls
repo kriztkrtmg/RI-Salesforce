@@ -48,6 +48,9 @@ global with sharing class RI_MCP_PolicyPipelineAPI {
         } catch (JSONException ex) {
             Logger.error('MCP Policy Pipeline JSON parse error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, 'Invalid request body: ' + ex.getMessage());
+        } catch (RI_ServiceException ex) {
+            Logger.error('MCP Policy Pipeline service error: ' + ex.getMessage());
+            sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ex.getMessage());
         } catch (Exception ex) {
             Logger.error('MCP Policy Pipeline unexpected error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.SERVER_ERROR, ex.getMessage());
@@ -57,7 +60,7 @@ global with sharing class RI_MCP_PolicyPipelineAPI {
     }
 
     private static void handleData(RI_PolicyPipelineExtractorDto params) {
-        List<VRNA__Policy__c> policies = RI_PolicyPipelineExtractor.getPolicyPipelineData(params);
+        List<VRNA__Policy__c> policies = RI_PolicyPipelineQueryService.queryPolicies(params);
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
         resp.setMessage(RI_ApiResponseHelper.SUCCESS_MESSAGE);
         resp.setData(policies);
@@ -65,7 +68,7 @@ global with sharing class RI_MCP_PolicyPipelineAPI {
     }
 
     private static void handleCount(RI_PolicyPipelineExtractorDto params) {
-        Integer count = RI_PolicyPipelineExtractor.getPolicyPipelineCount(params);
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
         resp.setMessage(RI_ApiResponseHelper.SUCCESS_MESSAGE);
         resp.setData(count);
@@ -73,7 +76,7 @@ global with sharing class RI_MCP_PolicyPipelineAPI {
     }
 
     private static void handleCounters(RI_PolicyPipelineExtractorDto params) {
-        Map<String, Object> opportunityData = RI_PolicyPipelineExtractor.getTotalOpportunityData(params);
+        Map<String, Object> opportunityData = RI_PolicyPipelineQueryService.getTotalOpportunityData(params);
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
         resp.setMessage(RI_ApiResponseHelper.SUCCESS_MESSAGE);
         resp.setData(opportunityData);

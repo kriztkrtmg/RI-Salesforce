@@ -74,7 +74,7 @@ global with sharing class RI_MCP_DocumentAPI {
             } else {
                 sendErrorResponse(RI_ResponseCode.NOT_FOUND, 'Unknown resource: ' + resource);
             }
-        } catch (AuraHandledException ex) {
+        } catch (RI_ServiceException ex) {
             Logger.error('MCP Document GET service error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ex.getMessage());
         } catch (Exception ex) {
@@ -120,7 +120,7 @@ global with sharing class RI_MCP_DocumentAPI {
         } catch (JSONException ex) {
             Logger.error('MCP Document POST JSON parse error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, 'Invalid request body: ' + ex.getMessage());
-        } catch (AuraHandledException ex) {
+        } catch (RI_ServiceException ex) {
             Logger.error('MCP Document POST service error: ' + ex.getMessage());
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, ex.getMessage());
         } catch (Exception ex) {
@@ -145,7 +145,8 @@ global with sharing class RI_MCP_DocumentAPI {
             parentType = DEFAULT_PARENT_TYPE;
         }
 
-        List<Document_Item__c> items = RI_DocumentItemController.getDocumentItems(parentId, parentType);
+        // Call service directly to avoid RI_ServiceException from @AuraEnabled wrapper
+        List<Document_Item__c> items = RI_DocumentItemService.getDocumentItems(parentId, parentType);
         RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
         resp.setMessage(RI_ApiResponseHelper.SUCCESS_MESSAGE);
         resp.setData(items);
@@ -203,23 +204,24 @@ global with sharing class RI_MCP_DocumentAPI {
             return;
         }
 
+        // Call RI_DocumentItemService directly to avoid RI_ServiceException from @AuraEnabled controller
         if (ACTION_MARK_UPLOADED.equals(req.action)) {
-            Document_Item__c updated = RI_DocumentItemController.markAsUploaded(itemId, req.vdocsDocId, req.fileName);
+            Document_Item__c updated = RI_DocumentItemService.markAsUploaded(itemId, req.vdocsDocId, req.fileName);
             sendSuccessData(updated);
         } else if (ACTION_MARK_REQUESTED.equals(req.action)) {
-            RI_DocumentItemController.markAsRequested(itemId);
+            RI_DocumentItemService.markAsRequested(itemId);
             sendSuccessNoData();
         } else if (ACTION_MARK_CANCELLED.equals(req.action)) {
-            RI_DocumentItemController.markAsCancelled(itemId);
+            RI_DocumentItemService.markAsCancelled(itemId);
             sendSuccessNoData();
         } else if (ACTION_MARK_CANCELLED_WITH_REASON.equals(req.action)) {
-            RI_DocumentItemController.markAsCancelledWithReason(itemId, req.reason);
+            RI_DocumentItemService.markAsCancelledWithReason(itemId, req.reason);
             sendSuccessNoData();
         } else if (ACTION_MARK_ESIGN_REQUESTED.equals(req.action)) {
-            RI_DocumentItemController.markAsESignRequested(itemId, req.eSignSubmissionId);
+            RI_DocumentItemService.markAsESignRequested(itemId, req.eSignSubmissionId);
             sendSuccessNoData();
         } else if (ACTION_MARK_WAIVER_REQUESTED.equals(req.action)) {
-            RI_DocumentItemController.markAsWaiverRequested(itemId, req.waiverSubmissionId);
+            RI_DocumentItemService.markAsWaiverRequested(itemId, req.waiverSubmissionId);
             sendSuccessNoData();
         } else {
             sendErrorResponse(RI_ResponseCode.BAD_REQUEST, 'Unknown action: ' + req.action);
