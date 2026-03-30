@@ -10,5 +10,6 @@ public enum RI_QuestionCategoryType {
     SAGE_DRIVER,
     SAGE_ADDITIONAL,
     SAGE_PARTY,
-    SAGE_COVERAGE
+    SAGE_COVERAGE,
+    UNDERWRITING
 }
