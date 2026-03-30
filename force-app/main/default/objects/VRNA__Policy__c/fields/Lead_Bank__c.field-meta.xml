@@ -2,8 +2,8 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Lead_Bank__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
-    <externalId>false</externalId>
     <description>Reference to the current Lead Bank record associated with this Policy. This field enables updating the existing Lead Bank record instead of creating new ones when reassigning leads.</description>
+    <externalId>false</externalId>
     <label>Lead Bank</label>
     <referenceTo>Lead_Bank__c</referenceTo>
     <relationshipLabel>Policies</relationshipLabel>

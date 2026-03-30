@@ -5,7 +5,6 @@
     <description>Determines if Winback prospect policy is created from this record.</description>
     <externalId>false</externalId>
     <label>Has Winback Prospect</label>
-    <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>

@@ -5,7 +5,6 @@
     <externalId>false</externalId>
     <label>Policy Identifier Tag</label>
     <required>false</required>
-    <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Customer_Renewal_Short_URL__c</fullName>
+    <description>Customer Renewal Short URL for use in sending SMS</description>
     <externalId>false</externalId>
     <inlineHelpText>Customer Renewal Short URL for use in sending SMS</inlineHelpText>
-    <description>Customer Renewal Short URL for use in sending SMS</description>
     <label>Customer Renewal Short URL</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>Url</type>
 </CustomField>

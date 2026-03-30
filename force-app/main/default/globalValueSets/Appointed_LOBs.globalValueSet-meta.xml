@@ -301,18 +301,6 @@
         <label>Worker&apos;s Compensation</label>
     </customValue>
     <customValue>
-        <fullName>FSA</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>FSA</label>
-    </customValue>
-    <customValue>
-        <fullName>Group Life</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Group Life</label>
-    </customValue>
-    <customValue>
         <fullName>Group Medical</fullName>
         <default>false</default>
         <isActive>false</isActive>
@@ -349,16 +337,52 @@
         <label>Commercial Auto</label>
     </customValue>
     <customValue>
-        <fullName>Computers</fullName>
+        <fullName>Church / Religious Organization</fullName>
         <default>false</default>
         <isActive>false</isActive>
-        <label>Computers</label>
+        <label>Church / Religious Organization</label>
+    </customValue>
+    <customValue>
+        <fullName>BOP Liability</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>BOP Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Auto</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Auto</label>
+    </customValue>
+    <customValue>
+        <fullName>Group Life</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Group Life</label>
     </customValue>
     <customValue>
         <fullName>Annuity</fullName>
         <default>false</default>
         <isActive>false</isActive>
         <label>Annuity</label>
+    </customValue>
+    <customValue>
+        <fullName>FSA</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>FSA</label>
+    </customValue>
+    <customValue>
+        <fullName>Critical Illness</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Critical Illness</label>
+    </customValue>
+    <customValue>
+        <fullName>Computers</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Computers</label>
     </customValue>
     <customValue>
         <fullName>Cancer Policy</fullName>
@@ -379,28 +403,10 @@
         <label>BOP Property</label>
     </customValue>
     <customValue>
-        <fullName>BOP Liability</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>BOP Liability</label>
-    </customValue>
-    <customValue>
-        <fullName>Auto</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Auto</label>
-    </customValue>
-    <customValue>
         <fullName>Accident</fullName>
         <default>false</default>
         <isActive>false</isActive>
         <label>Accident</label>
-    </customValue>
-    <customValue>
-        <fullName>Critical Illness</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Critical Illness</label>
     </customValue>
     <masterLabel>Appointed LOBs</masterLabel>
     <sorted>false</sorted>

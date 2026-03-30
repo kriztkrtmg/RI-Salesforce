@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Written_P_and_C</fullName>
     <active>true</active>
@@ -25,116 +25,6 @@
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>Creation_Source__c</picklist>
-        <values>
-            <fullName>ILF</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lead Bank</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lead Conversion</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Manual</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>New Business Flow</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>QuickCreate</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Customer Onboarding</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>QuickCreate_global</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>QuickCreate_home</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>QuickCreate_utility</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>PolicyQuickAdd</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Quick_Submission</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Wholesale</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Cross-sell</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>Rate_Increase_Reason__c</picklist>
-        <values>
-            <fullName>Not Applicable</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Claim</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Company Rate Increase</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Endorsement</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lost Defensive Driving Discount</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lost Multi-Policy Discount</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lost Pay in Full or EFT Discount</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Pay History</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Protection Class</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Tickets%2FAccident</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Weather</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Youthful Driver</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -168,15 +58,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -237,6 +127,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
@@ -244,8 +138,27 @@
             <fullName>Yes</fullName>
             <default>false</default>
         </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Cancellation_Policy_Follow_Up_Reason__c</picklist>
         <values>
-            <fullName>Requested</fullName>
+            <fullName>Outreach Follow-Up</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Payment Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposal Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Win-Back Follow-Up</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -299,15 +212,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -326,15 +239,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -404,6 +317,80 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Creation_Source__c</picklist>
+        <values>
+            <fullName>Cross-sell</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Customer Onboarding</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>ILF</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lead Bank</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lead Conversion</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manual</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Business Flow</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>PolicyQuickAdd</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate_global</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate_home</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate_utility</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quick_Submission</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wholesale</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Cross_Sell_Source__c</picklist>
+        <values>
+            <fullName>Identified Offering</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quick Create</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>System</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Defensive_Driving_Discount_applied__c</picklist>
         <values>
             <fullName>Need to Send for eSign</fullName>
@@ -418,15 +405,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -445,15 +432,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -472,15 +459,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -597,15 +584,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -624,15 +611,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -651,15 +638,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -678,15 +665,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -705,6 +692,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
@@ -712,8 +703,34 @@
             <fullName>Yes</fullName>
             <default>false</default>
         </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Insured_prefer_100K_or_carrier_limit__c</picklist>
         <values>
-            <fullName>Requested</fullName>
+            <fullName>Carrier Limitation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured Request</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Limit_Category__c</picklist>
+        <values>
+            <fullName>Manual Update Required</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Standard</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Preferred</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Standard</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -732,6 +749,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
@@ -739,23 +760,19 @@
             <fullName>Yes</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Requested</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Lost_Reason__c</picklist>
         <values>
-            <fullName>Amount of Claims Submitted</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Insured Refused to Complete UW Requirements</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Agent Not Providing Docs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agents Licensing Issue</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Amount of Claims Submitted</fullName>
             <default>false</default>
         </values>
         <values>
@@ -771,15 +788,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Change of Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Changes in Business Insurance Needs</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Chargeback or Fraudulent Transaction</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Change of Agent</fullName>
             <default>false</default>
         </values>
         <values>
@@ -791,11 +808,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Duplicate NFIP Policies</fullName>
+            <fullName>Divorced</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Divorced</fullName>
+            <fullName>Duplicate NFIP Policies</fullName>
             <default>false</default>
         </values>
         <values>
@@ -823,7 +840,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Agents Licensing Issue</fullName>
+            <fullName>Insured Refused to Complete UW Requirements</fullName>
             <default>false</default>
         </values>
         <values>
@@ -879,7 +896,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Reconstruction Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Regulatory Changes</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renovation Completed</fullName>
             <default>false</default>
         </values>
         <values>
@@ -910,14 +935,6 @@
             <fullName>Voidance Due to Credit Card Error</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Renovation Completed</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Reconstruction Completed</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>MVRs_provided_with_Quote_if_applicable__c</picklist>
@@ -934,15 +951,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -954,6 +971,29 @@
         </values>
         <values>
             <fullName>SALESFORCE</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>NB_Policy_Follow_Up_Reason__c</picklist>
+        <values>
+            <fullName>In-take Follow-Up</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Payment Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposal Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Win-Back Follow-Up</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -972,6 +1012,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
@@ -979,8 +1023,30 @@
             <fullName>Yes</fullName>
             <default>false</default>
         </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Offered_300K_Personal_Liability_limit__c</picklist>
         <values>
-            <fullName>Requested</fullName>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Offered_Auto_Pay_Declined_by_insured__c</picklist>
+        <values>
+            <fullName>Carrier doesn%E2%80%99t offer Auto-Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -999,15 +1065,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1056,15 +1122,7 @@
     <picklistValues>
         <picklist>Payment_Type__c</picklist>
         <values>
-            <fullName>ACH / EFT</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Due on Receipt</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Mortgagee Pay</fullName>
+            <fullName>ACH %2F EFT</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1084,7 +1142,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Due on Receipt</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Money Order</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mortgagee Pay</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1142,6 +1208,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
@@ -1149,8 +1219,38 @@
             <fullName>Yes</fullName>
             <default>false</default>
         </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Policy_Follow_Up_Reason__c</picklist>
         <values>
-            <fullName>Requested</fullName>
+            <fullName>Account Review Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposal Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote Follow-Up</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Policy_Identifier_Tag__c</picklist>
+        <values>
+            <fullName>Anchor</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>CrossSell</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Winback</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1182,6 +1282,17 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Post_Bind_Inspection_Required__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Proof_of_Homeownership_Discount_applied__c</picklist>
         <values>
             <fullName>Need to Send for eSign</fullName>
@@ -1196,15 +1307,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1223,15 +1334,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1250,15 +1361,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1277,15 +1388,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1304,6 +1415,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
@@ -1311,19 +1426,104 @@
             <fullName>Yes</fullName>
             <default>false</default>
         </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Rate_Increase_Reason__c</picklist>
         <values>
-            <fullName>Requested</fullName>
+            <fullName>Claim</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Company Rate Increase</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Endorsement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lost Defensive Driving Discount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lost Multi-Policy Discount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lost Pay in Full or EFT Discount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pay History</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Protection Class</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tickets%2FAccident</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Weather</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Youthful Driver</fullName>
             <default>false</default>
         </values>
     </picklistValues>
     <picklistValues>
         <picklist>Referred_by__c</picklist>
         <values>
-            <fullName>Lead Owner</fullName>
+            <fullName>Field Marketing Representative</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Field Marketing Representative</fullName>
+            <fullName>Lead Owner</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Renewal_Decision_Logged__c</picklist>
+        <values>
+            <fullName>Renew As-Is</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renew with Changes</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Switch to New Carrier</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Requote_Justification_Logged__c</picklist>
+        <values>
+            <fullName>Client Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Coverage Gaps</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Required</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Price Increase</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1370,6 +1570,33 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Risk_Reason__c</picklist>
+        <values>
+            <fullName>Carrier Non-Renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Changes in Coverage Needs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Client Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Market Conditions</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium Increase %3E 15%25</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Underwriting Cancellation</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Risk_Review_Call_Outcome_Logged__c</picklist>
         <values>
             <fullName>Connected</fullName>
@@ -1403,15 +1630,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1430,15 +1657,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1457,15 +1684,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1484,15 +1711,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1511,15 +1738,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1538,15 +1765,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1572,6 +1799,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Renegade Insurance Franchising LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Renegade Insurance Holdco%2C Inc</fullName>
             <default>false</default>
         </values>
@@ -1580,31 +1811,12 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Renegade Insurance Franchising LLC</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Renegade Wholesale</fullName>
             <default>false</default>
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>VRNA__Are_benefits_purchased_through_a_trust__c</picklist>
-        <values>
-            <fullName>No</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>VRNA__Billing_Frequency__c</picklist>
-        <values>
-            <fullName>Annual</fullName>
-            <default>false</default>
-        </values>
         <values>
             <fullName>10 Pay</fullName>
             <default>false</default>
@@ -1646,26 +1858,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Annual</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Full Payment</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Monthly Pay</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Billing_Type__c</picklist>
-        <values>
-            <fullName>Agency</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Broker</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Direct</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1680,7 +1881,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>All Coverage Insurance Solutions, Inc.</fullName>
+            <fullName>All Coverage Insurance Solutions%2C Inc%2E</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1688,7 +1889,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Apex P&amp;C Insurance Agency LLC</fullName>
+            <fullName>Apex P%26C Insurance Agency LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1696,7 +1897,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Bellwether Risk Management, LLC</fullName>
+            <fullName>Bellwether Risk Management%2C LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1704,11 +1905,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Bonham &amp; Associates LLC</fullName>
+            <fullName>Bonham %26 Associates LLC</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Bound Insurance Agency, INC.</fullName>
+            <fullName>Bound Insurance Agency%2C INC%2E</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1768,11 +1969,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Hithkari, Inc</fullName>
+            <fullName>Hithkari%2C Inc</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Insurance Eagle, LLC</fullName>
+            <fullName>Insurance Eagle%2C LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1832,7 +2033,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Munoz &amp; Munoz LLC</fullName>
+            <fullName>Munoz %26 Munoz LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1913,152 +2114,6 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>VRNA__Broker_Commission_Basis__c</picklist>
-        <values>
-            <fullName>Agency Commission</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Policy Premium</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Cancellation_Reason__c</picklist>
-        <values>
-            <fullName>Account No Longer Meets Eligibility</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Account Out of Business</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Agent or Firm Request</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Agent or Firm Terminated Carrier or TPA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Carrier Requested</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Changed Carriers</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Conversion</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Coverage Sold</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Discontinued Line of Coverage</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Duplicate Plan</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Failure to Meet Participation Guidelines</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Group Coverage</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Group moved to Exchange</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Insured Cannot Afford</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Insured Request</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Insured has Moved</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Job Completed</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>License or Appointment Issue</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lost Broker of Record for this Product</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Merger and Acquisition</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>More Competitive Quote</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Non-payment of Premium</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>None Selected</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Other</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Pending</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Plan Added in Error</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Rates</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Replaced Carrier</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Replaced Product</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Rewritten</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Short Term Policy</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>UW Reason</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Withdrawn</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>VRNA__Carrier_Business_Type__c</picklist>
         <values>
             <fullName>New Business</fullName>
@@ -2074,35 +2129,6 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>VRNA__Commission_Basis__c</picklist>
-        <values>
-            <fullName>Agency Commission</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Policy Premium</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Country_Insured__c</picklist>
-        <values>
-            <fullName>United States%28US%29</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Crime_Coverage_Basis__c</picklist>
-        <values>
-            <fullName>Discovery</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Loss Sustained</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>VRNA__Department__c</picklist>
         <values>
             <fullName>Commercial</fullName>
@@ -2114,362 +2140,6 @@
         </values>
         <values>
             <fullName>Trucking</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__First_Named_Insured_Marital_Status__c</picklist>
-        <values>
-            <fullName>C - Domestic Partner</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>D - Divorced</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>M - Married</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>P - Separated</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>S - Single</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>W - Widowed</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Funding__c</picklist>
-        <values>
-            <fullName>Fully Insured</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Level Funded</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Self-Insured</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Homeowner_Policy_Type__c</picklist>
-        <values>
-            <fullName>All Risks Condominium Tenants Homeowners</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>All Risks Tenants Homeowners</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Condominium Tenants Homeowners</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Dwelling Fire - Special with Additional Extended Coverage %28currently Texas Only%29</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Dwelling Fire-Basic Fire</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Dwelling Fire-Broad</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Dwelling Fire-Fire and Extended Coverage</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Dwelling Fire-Fire, Extended Coverage &amp; VMM</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Dwelling Fire-Special</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Earthquake Policy</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Homeowners Form 1</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Homeowners Form 2</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Homeowners Form 3</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Homeowners Form 5</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Homeowners Form 7</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Hurricane Relief Policy</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Mobile Homeowners</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Modified Coverage Form</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Other</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Tenants Homeowners</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Texas Condominium Form B</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Texas Condominium Form C</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Texas Homeowners Form A</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Texas Homeowners Form B</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Texas Homeowners Form C</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Texas Tenant Form B</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Texas Tenant Form C</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Installments_Frequency__c</picklist>
-        <values>
-            <fullName>Annual</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Monthly</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Quarterly</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Semi-Annual</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Weekly</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>per Pay Cycle</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Name_of_Trust__c</picklist>
-        <values>
-            <fullName>AAOA %28Affiliated Services%29</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>AGC of Alaska</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>AGC of Washington</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>AIMS</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>AWB</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>BHT</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>CAMPS</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>CEHIT</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Deschutes Investments</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Evergreen Security Trust</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>HCCMCA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>HIHIT</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Kavi</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>MBA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Northwest Employers Trust</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Northwest Tech Trust</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Professional Benefits Health Trust</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>The Alliance GA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>The Alliance SA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Vigilant Manufacturers Trust</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>WAHIT</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>WBACC</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>WBBA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>WCTA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>WET</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>WFB %28WA Farm Bureau%29</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>WFCA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>WHIT</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>WSRHIT</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>WTIA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Washington Counties Insurance Fund %28WCIF%29</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Western Healthcare Alliance %28WHA%29</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Package_Type__c</picklist>
-        <values>
-            <fullName>Monoline</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Package Parent</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Paid_To_Party__c</picklist>
-        <values>
-            <fullName>Agency</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Billing Company</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Plan_Type__c</picklist>
-        <values>
-            <fullName>HMO</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Indemnity</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>POS</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>PPO</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Supplemental</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -2707,7 +2377,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Agriculture Scheduled &amp; Unscheduled Personal Property</fullName>
+            <fullName>Agriculture Scheduled %26 Unscheduled Personal Property</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2723,15 +2393,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Boiler And Machinery</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>BOP Liability</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>BOP Property</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Boiler And Machinery</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2743,7 +2413,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Church/Religious Organization</fullName>
+            <fullName>Church%2FReligious Organization</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2787,7 +2457,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Contractor&apos;s Equipment Floater</fullName>
+            <fullName>Contractor%27s Equipment Floater</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2863,11 +2533,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Hospital Indemnity</fullName>
+            <fullName>HR Consulting</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>HR Consulting</fullName>
+            <fullName>Hospital Indemnity</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2931,7 +2601,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Non Profit Directors &amp; Officers</fullName>
+            <fullName>Non Profit Directors %26 Officers</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2951,7 +2621,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Owners &amp; Contractors</fullName>
+            <fullName>Owners %26 Contractors</fullName>
             <default>false</default>
         </values>
         <values>
@@ -3015,6 +2685,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Unladen Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Valuable Papers</fullName>
             <default>false</default>
         </values>
@@ -3023,115 +2697,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Worker&apos;s Compensation</fullName>
+            <fullName>Worker%27s Compensation</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Workplace Violence</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Producer_Commission_Type__c</picklist>
-        <values>
-            <fullName>Global</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Individual</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Multi-Producer</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Split - Individual</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Split - Shared</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Profit_Center__c</picklist>
-        <values>
-            <fullName>None</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Program__c</picklist>
-        <values>
-            <fullName>All</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Rate_Basis__c</picklist>
-        <values>
-            <fullName>ACA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Banded</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Composite</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Rx_Card_Status__c</picklist>
-        <values>
-            <fullName>Creditable Rx Coverage</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>No Rx Card</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Non-Creditable Rx Coverage</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Smoker_Status__c</picklist>
-        <values>
-            <fullName>No</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Split_Type__c</picklist>
-        <values>
-            <fullName>None</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Split - Individual</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Split - Shared</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Stamping_Fee_Payable_To__c</picklist>
-        <values>
-            <fullName>Billing Company</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Surplus Lines Stamping Fee Company</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -3171,24 +2741,6 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>VRNA__Sub_Coverage__c</picklist>
-        <values>
-            <fullName>All</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Surplus_Lines_Tax_Payable_To__c</picklist>
-        <values>
-            <fullName>Billing Company</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Surplus Line Tax Company</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>Wind_Mitigation_discount__c</picklist>
         <values>
             <fullName>Need to Send for eSign</fullName>
@@ -3203,15 +2755,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Requested</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Requested</fullName>
             <default>false</default>
         </values>
     </picklistValues>

@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>QuoteRush_Synced__c</fullName>
     <defaultValue>false</defaultValue>
-    <description>
-        Indicates whether the record has been synchronized with QuoteRush at least once. This field is automatically
+    <description>Indicates whether the record has been synchronized with QuoteRush at least once. This field is automatically
         updated during the synchronization process and serves as a tracking mechanism to identify which records have
-        been processed through the QuoteRush integration.
-    </description>
+        been processed through the QuoteRush integration.</description>
     <externalId>false</externalId>
     <label>QuoteRush Synced</label>
     <trackHistory>false</trackHistory>

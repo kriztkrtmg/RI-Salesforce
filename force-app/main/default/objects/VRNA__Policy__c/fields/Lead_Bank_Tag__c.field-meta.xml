@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Lead_Bank_Tag__c</fullName>
-    <externalId>false</externalId>
     <description>Automatically calculates and displays tags for Lead Bank policies based on business rules. Tag logic: 1) New: stays for 5 days from lead added date, 2) Late: No status change within 6 or more days from created date, 3) In-Progress: On Status change, 4) Urgent: If today is less than 5 days from effective date, 5) Won: Record Type changed to Written. Tag precedence (only ONE tag shown): Won &gt; Urgent &gt; In-Progress &gt; Bundle Lead (Account has multiple policies) &gt; High Intent (Referral Source: Referral Partner, Customer Referral, or Agency Website) &gt; New &gt; Late.</description>
+    <externalId>false</externalId>
     <formula>IF(
   BEGINS(RecordType.DeveloperName, &quot;Written_&quot;),
   &quot;Won&quot;,

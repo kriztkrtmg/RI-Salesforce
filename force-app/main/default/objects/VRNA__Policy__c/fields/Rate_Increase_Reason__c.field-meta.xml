@@ -71,6 +71,12 @@
                 <default>false</default>
                 <label>Lost Multi-Policy Discount</label>
             </value>
+            <value>
+                <fullName>None</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>None</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

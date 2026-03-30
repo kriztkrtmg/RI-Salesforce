@@ -1,32 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Renewal_Prep_Flag__c</fullName>
-    <description>Auto-classifies policies as Renewal Prep when: Status = 'Renewal Prep'/'Policy Review'/'Quoting'/'Proposal'/'Pending'/'Submission to Carrier(s)'/'Submission to Underwriters', Record Type = 'Remarketive', Monoline/Package = 'Monoline'/'Package Parent', Prior Expired Policy ≠ Blank, CCV = False</description>
+    <description>Auto-classifies policies as Renewal Prep when: Status = &apos;Renewal Prep&apos;/&apos;Policy Review&apos;/&apos;Quoting&apos;/&apos;Proposal&apos;/&apos;Pending&apos;/&apos;Submission to Carrier(s)&apos;/&apos;Submission to Underwriters&apos;, Record Type = &apos;Remarketive&apos;, Monoline/Package = &apos;Monoline&apos;/&apos;Package Parent&apos;, Prior Expired Policy ≠ Blank, CCV = False</description>
     <externalId>false</externalId>
     <formula>AND(
     OR(
-        ISPICKVAL(VRNA__Status__c, "Renewal Prep"),
-        ISPICKVAL(VRNA__Status__c, "Policy Review"),
-        ISPICKVAL(VRNA__Status__c, "Quoting"),
-        ISPICKVAL(VRNA__Status__c, "Proposal"),
-        ISPICKVAL(VRNA__Status__c, "Pending"),
-        ISPICKVAL(VRNA__Status__c, "Submission to Carrier(s)"),
-        ISPICKVAL(VRNA__Status__c, "Submission to Underwriters")
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal Prep&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Policy Review&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier(s)&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Submission to Underwriters&quot;)
     ),
     OR(
-        RecordType.DeveloperName = "Remarket_PL",
-        RecordType.DeveloperName = "Remarket_P_C",
-        RecordType.DeveloperName = "Remarket_Basic_Benefits"
+        RecordType.DeveloperName = &quot;Remarket_PL&quot;,
+        RecordType.DeveloperName = &quot;Remarket_P_C&quot;,
+        RecordType.DeveloperName = &quot;Remarket_Basic_Benefits&quot;
     ),
     OR(
-        ISPICKVAL(VRNA__Package_Type__c, "Monoline"),
-        ISPICKVAL(VRNA__Package_Type__c, "Package Parent")
+        ISPICKVAL(VRNA__Package_Type__c, &quot;Monoline&quot;),
+        ISPICKVAL(VRNA__Package_Type__c, &quot;Package Parent&quot;)
     ),
     NOT(ISBLANK(VRNA__Prior_Expired_Policy__c)),
     NOT(CCV_Policy__c)
 )</formula>
     <label>Renewal Prep Flag</label>
-    <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>

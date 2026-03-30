@@ -1,70 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Cancellation_Tag__c</fullName>
-    <description>
-        Categorizes policies in the cancellation pipeline, but only if Ever_Cancelled__c = true:
+    <description>Categorizes policies in the cancellation pipeline, but only if Ever_Cancelled__c = true:
 
-        1. Not Started – if Save Cancellation Task status is "Not Started"
+        1. Not Started – if Save Cancellation Task status is &quot;Not Started&quot;
         2. In Progress – if:
-           - Save Cancellation Task status is "In Progress", OR
+           - Save Cancellation Task status is &quot;In Progress&quot;, OR
            - Superseding policy exists AND its status is NOT one of:
              • Not Written (Not Sold)
              • Renewal
              • Non-Renewed
         3. Saved – if:
-           - Policy status is New, Renewal, or blank AND Latest PCH Type is not "Cancellation", OR
+           - Policy status is New, Renewal, or blank AND Latest PCH Type is not &quot;Cancellation&quot;, OR
            - Superseding policy status is New or Renewal
         4. Lost – if:
-           - Policy status is "Not Written (Not Sold)", OR
-           - Superseding policy status is "Not Written (Not Sold)"
+           - Policy status is &quot;Not Written (Not Sold)&quot;, OR
+           - Superseding policy status is &quot;Not Written (Not Sold)&quot;
 
-        Evaluated in this order. Returns blank if no conditions match or Ever_Cancelled__c is false.
-    </description>
+        Evaluated in this order. Returns blank if no conditions match or Ever_Cancelled__c is false.</description>
     <externalId>false</externalId>
-    <formula>
-      IF(
+    <formula>IF(
   /* Step 1: Only tag if Ever_Cancelled = true and CCV_Policy = false */
   AND(Ever_Cancelled__c, NOT(CCV_Policy__c)),
 
   /* Step 2: Skip tagging if policy or superseding policy is Expired */
   IF(
     OR(
-      ISPICKVAL(VRNA__Status__c, "Expired"),
+      ISPICKVAL(VRNA__Status__c, &quot;Expired&quot;),
       AND(
         NOT(ISBLANK(VRNA__Superseded_By__c)),
-        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Expired")
+        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Expired&quot;)
       )
     ),
-    "",
+    &quot;&quot;,
 
-    /* Step 3: Priority 1: New/Renewal anywhere => Saved */
+    /* Step 3: Priority 1: New/Renewal anywhere =&gt; Saved */
     IF(
       OR(
-        ISPICKVAL(VRNA__Status__c, "New"),
-        ISPICKVAL(VRNA__Status__c, "Renewal"),
-        ISPICKVAL(VRNA__Status__c, ""),
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;&quot;),
         AND(
           NOT(ISBLANK(VRNA__Superseded_By__c)),
           NOT(VRNA__Superseded_By__r.CCV_Policy__c),
           OR(
-            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "New"),
-            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Renewal"),
-            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "")
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;New&quot;),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Renewal&quot;),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;&quot;)
           )
         )
       ),
-      "Saved",
+      &quot;Saved&quot;,
 
-      /* Step 4: Priority 2: Not Written (Not Sold) anywhere => Lost */
+      /* Step 4: Priority 2: Not Written (Not Sold) anywhere =&gt; Lost */
       IF(
         OR(
-          ISPICKVAL(VRNA__Status__c, "Not Written (Not Sold)"),
+          ISPICKVAL(VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
           AND(
             NOT(ISBLANK(VRNA__Superseded_By__c)),
-            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Not Written (Not Sold)")
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Not Written (Not Sold)&quot;)
           )
         ),
-        "Lost",
+        &quot;Lost&quot;,
 
         /* Step 5: Cancellation flow */
         IF(
@@ -72,42 +69,41 @@
     AND(
         NOT(ISBLANK(VRNA__Superseded_By__c)),
         OR(
-            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Pending Cancellation"),
-            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Cancelled"),
-            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Flat Cancelled")
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Pending Cancellation&quot;),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Cancelled&quot;),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Flat Cancelled&quot;)
         )
     ),
-    "",
+    &quot;&quot;,
 
     /* Else process cancellation logic */
     IF(
         AND(
             OR(
-                ISPICKVAL(VRNA__Status__c, "Cancelled"),
-                ISPICKVAL(VRNA__Status__c, "Flat Cancelled"),
-                ISPICKVAL(VRNA__Status__c, "Pending Cancellation")
+                ISPICKVAL(VRNA__Status__c, &quot;Cancelled&quot;),
+                ISPICKVAL(VRNA__Status__c, &quot;Flat Cancelled&quot;),
+                ISPICKVAL(VRNA__Status__c, &quot;Pending Cancellation&quot;)
             ),
             NOT(ISBLANK(VRNA__Cancellation_Date__c))
         ),
         /* Inside grace period (inclusive ≤ 15 days) */
         IF(
-            VRNA__Cancellation_Date__c >= (TODAY() - 15),
+            VRNA__Cancellation_Date__c &gt;= (TODAY() - 15),
             IF(
-                Cancellation_Task_Status__c = "In Progress",
-                "In Progress",
-                "Not Started"
+                Cancellation_Task_Status__c = &quot;In Progress&quot;,
+                &quot;In Progress&quot;,
+                &quot;Not Started&quot;
             ),
-            "Lost"
+            &quot;Lost&quot;
         ),
-        ""
+        &quot;&quot;
     )
 )
       )
     )
   ),
-  "" /* Else: Not Ever_Cancelled or CCV_Policy = true → no tag */
-)
-    </formula>
+  &quot;&quot; /* Else: Not Ever_Cancelled or CCV_Policy = true → no tag */
+)</formula>
     <label>Cancellation Tag</label>
     <required>false</required>
     <trackHistory>false</trackHistory>

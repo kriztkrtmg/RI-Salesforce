@@ -18,6 +18,6 @@
     <required>false</required>
     <scale>2</scale>
     <trackHistory>false</trackHistory>
-    <trackTrending>false</trackrending>
+    <trackTrending>false</trackTrending>
     <type>Currency</type>
 </CustomField>

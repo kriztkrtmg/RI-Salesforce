@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <customValue>
         <fullName>AIG</fullName>
@@ -335,8 +335,13 @@
         <default>false</default>
         <label>WRIGHT</label>
     </customValue>
-    <description
-	>The &quot;Quoting Carrier Code&quot; global picklist stores carrier codes utilized by the Rating and Quoting services. Upon receiving successful quote results from the Quoting Tool LWC, users can select quotes to save in the &quot;Proposed Carrier&quot; object.
+    <customValue>
+        <fullName>PEOPLETRUST</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>PEOPLETRUST</label>
+    </customValue>
+    <description>The &quot;Quoting Carrier Code&quot; global picklist stores carrier codes utilized by the Rating and Quoting services. Upon receiving successful quote results from the Quoting Tool LWC, users can select quotes to save in the &quot;Proposed Carrier&quot; object.
 To facilitate this process, the selected Carrier Code from the picklist is used to query the &quot;Carrier Attribute&quot; object. This object establishes a relationship with the corresponding Carrier Account, ensuring that all necessary attributes are linked for saving the quote.</description>
     <masterLabel>Quoting Carrier Code</masterLabel>
     <sorted>false</sorted>

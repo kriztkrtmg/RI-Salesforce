@@ -1,9 +1,8 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Is_differentiated__c</fullName>
     <defaultValue>false</defaultValue>
-    <description
-	>This field is used to differentiate between policies, such as those transferred from one owner to another. It can be used for multiple purposes.</description>
+    <description>This field is used to differentiate between policies, such as those transferred from one owner to another. It can be used for multiple purposes.</description>
     <externalId>false</externalId>
     <label>Platform Transferred?</label>
     <trackHistory>false</trackHistory>

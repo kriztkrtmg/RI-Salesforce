@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Branch__c</fullName>
     <deprecated>false</deprecated>
@@ -313,8 +313,6 @@
                 <label>Wisco Insurance Group LLC</label>
             </value>
         </valueSetDefinition>
-
-        <!-- Renegade Insurance -->
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Active Auto Insurance</valueName>
@@ -387,8 +385,10 @@
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Savannah</valueName>
         </valueSettings>
-
-        <!-- Renegade Insurance Franchising LLC -->
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Platform</valueName>
+        </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>AAD Group LLC</valueName>
@@ -479,7 +479,7 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>Maximum valueName Insurance</valueName>
+            <valueName>Maximum Value Insurance</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -549,14 +549,6 @@
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Wisco Insurance Group LLC</valueName>
         </valueSettings>
-
-        <!-- Renegade Insurance LLC -->
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
-            <valueName>Platform</valueName>
-        </valueSettings>
-
-        <!-- Renegade Wholesale -->
         <valueSettings>
             <controllingFieldValue>Renegade Wholesale</controllingFieldValue>
             <valueName>Stratos Risk LLC</valueName>

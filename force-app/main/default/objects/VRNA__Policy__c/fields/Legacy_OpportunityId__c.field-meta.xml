@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Legacy_OpportunityId__c</fullName>
+    <caseSensitive>false</caseSensitive>
     <description>Used for migrating data from our previous Salesforce implementation to Veruna.</description>
     <externalId>true</externalId>
     <inlineHelpText>Used for migrating data from our previous Salesforce implementation to Veruna.</inlineHelpText>

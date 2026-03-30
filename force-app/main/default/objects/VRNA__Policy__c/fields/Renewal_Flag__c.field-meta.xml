@@ -1,31 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Renewal_Flag__c</fullName>
-    <description>Auto-classifies policies as Renewal when: Status = 'New'/'Renewal'/'Pending Cancellation'/'Non-Renewed', Record Type = 'Written', Monoline/Package = 'Monoline'/'Package Parent', Prior Expired Policy ≠ Blank and Status = 'Expired', Agency Business Type = 'Renewal', CCV = False</description>
+    <description>Auto-classifies policies as Renewal when: Status = &apos;New&apos;/&apos;Renewal&apos;/&apos;Pending Cancellation&apos;/&apos;Non-Renewed&apos;, Record Type = &apos;Written&apos;, Monoline/Package = &apos;Monoline&apos;/&apos;Package Parent&apos;, Prior Expired Policy ≠ Blank and Status = &apos;Expired&apos;, Agency Business Type = &apos;Renewal&apos;, CCV = False</description>
     <externalId>false</externalId>
     <formula>AND(
     Active_Policy__c,
     OR(
-        ISPICKVAL(VRNA__Status__c, "Renewal"),
-        ISPICKVAL(VRNA__Status__c, "Pending Cancellation"),
-        ISPICKVAL(VRNA__Status__c, "Non-Renewed")
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Pending Cancellation&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Non-Renewed&quot;)
     ),
     OR(
-        RecordType.DeveloperName = "Written_PL",
-        RecordType.DeveloperName = "Written_P_and_C",
-        RecordType.DeveloperName = "Written_Benefits"
+        RecordType.DeveloperName = &quot;Written_PL&quot;,
+        RecordType.DeveloperName = &quot;Written_P_and_C&quot;,
+        RecordType.DeveloperName = &quot;Written_Benefits&quot;
     ),
     OR(
-        ISPICKVAL(VRNA__Package_Type__c, "Monoline"),
-        ISPICKVAL(VRNA__Package_Type__c, "Package Parent")
+        ISPICKVAL(VRNA__Package_Type__c, &quot;Monoline&quot;),
+        ISPICKVAL(VRNA__Package_Type__c, &quot;Package Parent&quot;)
     ),
     NOT(ISBLANK(VRNA__Prior_Expired_Policy__c)),
-    ISPICKVAL(VRNA__Prior_Expired_Policy__r.VRNA__Status__c, "Expired"),
-    ISPICKVAL(VRNA__Agency_Business_Type__c, "Renewal"),
+    ISPICKVAL(VRNA__Prior_Expired_Policy__r.VRNA__Status__c, &quot;Expired&quot;),
+    ISPICKVAL(VRNA__Agency_Business_Type__c, &quot;Renewal&quot;),
     NOT(CCV_Policy__c)
 )</formula>
     <label>Renewal Flag</label>
-    <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>

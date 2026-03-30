@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Risk_Profile_Related_Risk__c</fullName>
-    <description>This field identifies risks associated with changes in the insured entity's risk profile. It helps in assessing and managing policy adjustments based on evolving risk conditions.</description>
+    <description>This field identifies risks associated with changes in the insured entity&apos;s risk profile. It helps in assessing and managing policy adjustments based on evolving risk conditions.</description>
     <externalId>false</externalId>
     <label>Risk Profile Related Risk</label>
     <required>false</required>

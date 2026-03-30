@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Department__c</fullName>
     <deprecated>false</deprecated>
@@ -35,38 +35,38 @@
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Accident</controllingFieldValue>
-            <controllingFieldValue>Animal Liability</controllingFieldValue>
-            <controllingFieldValue>Condominium</controllingFieldValue>
+            <controllingFieldValue>Personal Inland Marine</controllingFieldValue>
+            <controllingFieldValue>Excess Flood</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
+            <controllingFieldValue>Motorcycle</controllingFieldValue>
+            <controllingFieldValue>Personal Liability</controllingFieldValue>
             <controllingFieldValue>Dwelling Fire</controllingFieldValue>
             <controllingFieldValue>Earthquake</controllingFieldValue>
-            <controllingFieldValue>Excess Flood</controllingFieldValue>
-            <controllingFieldValue>Excess Liability</controllingFieldValue>
             <controllingFieldValue>Fine Arts</controllingFieldValue>
             <controllingFieldValue>Flood</controllingFieldValue>
             <controllingFieldValue>Glass</controllingFieldValue>
-            <controllingFieldValue>Golf Cart</controllingFieldValue>
+            <controllingFieldValue>Travel</controllingFieldValue>
+            <controllingFieldValue>Personal &amp; Premises Liability</controllingFieldValue>
+            <controllingFieldValue>Animal Liability</controllingFieldValue>
+            <controllingFieldValue>Condominium</controllingFieldValue>
             <controllingFieldValue>Homeowners</controllingFieldValue>
+            <controllingFieldValue>Installation / Builders Risk</controllingFieldValue>
+            <controllingFieldValue>Golf Cart</controllingFieldValue>
+            <controllingFieldValue>Pet Insurance</controllingFieldValue>
+            <controllingFieldValue>Renters</controllingFieldValue>
+            <controllingFieldValue>Life</controllingFieldValue>
+            <controllingFieldValue>Roadside Assistance</controllingFieldValue>
             <controllingFieldValue>Home Protection</controllingFieldValue>
             <controllingFieldValue>Hurricane</controllingFieldValue>
-            <controllingFieldValue>Identity Theft</controllingFieldValue>
-            <controllingFieldValue>Installation / Builders Risk</controllingFieldValue>
-            <controllingFieldValue>Life</controllingFieldValue>
             <controllingFieldValue>Mobile Homeowners</controllingFieldValue>
-            <controllingFieldValue>Motorcycle</controllingFieldValue>
-            <controllingFieldValue>Personal &amp; Premises Liability</controllingFieldValue>
-            <controllingFieldValue>Personal Auto</controllingFieldValue>
-            <controllingFieldValue>Personal Inland Marine</controllingFieldValue>
-            <controllingFieldValue>Personal Liability</controllingFieldValue>
             <controllingFieldValue>Personal Package</controllingFieldValue>
             <controllingFieldValue>Personal Umbrella</controllingFieldValue>
-            <controllingFieldValue>Pet Insurance</controllingFieldValue>
             <controllingFieldValue>Recreational Vehicles</controllingFieldValue>
-            <controllingFieldValue>Renters</controllingFieldValue>
-            <controllingFieldValue>Roadside Assistance</controllingFieldValue>
             <controllingFieldValue>Scheduled Property</controllingFieldValue>
             <controllingFieldValue>Small Farm/Ranch</controllingFieldValue>
             <controllingFieldValue>Surety</controllingFieldValue>
-            <controllingFieldValue>Travel</controllingFieldValue>
+            <controllingFieldValue>Excess Liability</controllingFieldValue>
+            <controllingFieldValue>Identity Theft</controllingFieldValue>
             <controllingFieldValue>Valuable Papers</controllingFieldValue>
             <controllingFieldValue>Watercraft</controllingFieldValue>
             <controllingFieldValue>Wind Policies</controllingFieldValue>
@@ -75,84 +75,85 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Accident</controllingFieldValue>
-            <controllingFieldValue>Accountants Professional</controllingFieldValue>
-            <controllingFieldValue>Agricultural Output Program</controllingFieldValue>
-            <controllingFieldValue>Agriculture Liability</controllingFieldValue>
-            <controllingFieldValue>Agriculture Package</controllingFieldValue>
-            <controllingFieldValue>Agriculture Property</controllingFieldValue>
-            <controllingFieldValue>Agriculture Scheduled &amp; Unscheduled Personal Property</controllingFieldValue>
-            <controllingFieldValue>Architects Professional</controllingFieldValue>
+            <controllingFieldValue>Commercial Inland Marine</controllingFieldValue>
+            <controllingFieldValue>Excess Flood</controllingFieldValue>
+            <controllingFieldValue>Inland Marine</controllingFieldValue>
+            <controllingFieldValue>Kidnap and Ransom</controllingFieldValue>
             <controllingFieldValue>Artisans</controllingFieldValue>
-            <controllingFieldValue>Aviation</controllingFieldValue>
-            <controllingFieldValue>Boiler And Machinery</controllingFieldValue>
             <controllingFieldValue>BOP Liability</controllingFieldValue>
+            <controllingFieldValue>Electronic Data Processing</controllingFieldValue>
             <controllingFieldValue>BOP Property</controllingFieldValue>
             <controllingFieldValue>Business Automobile</controllingFieldValue>
             <controllingFieldValue>Business Owners</controllingFieldValue>
-            <controllingFieldValue>Church/Religious Organization</controllingFieldValue>
             <controllingFieldValue>Commercial Articles</controllingFieldValue>
             <controllingFieldValue>Commercial Cyber And Privacy Liability</controllingFieldValue>
             <controllingFieldValue>Commercial Fire</controllingFieldValue>
-            <controllingFieldValue>Commercial Inland Marine</controllingFieldValue>
-            <controllingFieldValue>Commercial Output Program</controllingFieldValue>
             <controllingFieldValue>Commercial Package</controllingFieldValue>
             <controllingFieldValue>Commercial Property</controllingFieldValue>
             <controllingFieldValue>Commercial Umbrella</controllingFieldValue>
-            <controllingFieldValue>Computers</controllingFieldValue>
+            <controllingFieldValue>Accountants Professional</controllingFieldValue>
+            <controllingFieldValue>Agriculture Liability</controllingFieldValue>
+            <controllingFieldValue>Agriculture Package</controllingFieldValue>
             <controllingFieldValue>Consulting Agreement</controllingFieldValue>
+            <controllingFieldValue>Agriculture Property</controllingFieldValue>
+            <controllingFieldValue>Agriculture Scheduled &amp; Unscheduled Personal Property</controllingFieldValue>
+            <controllingFieldValue>Architects Professional</controllingFieldValue>
+            <controllingFieldValue>Aviation</controllingFieldValue>
+            <controllingFieldValue>Hospital Indemnity</controllingFieldValue>
+            <controllingFieldValue>Boiler And Machinery</controllingFieldValue>
+            <controllingFieldValue>Computers</controllingFieldValue>
             <controllingFieldValue>Contractor&apos;s Equipment Floater</controllingFieldValue>
-            <controllingFieldValue>Contractors Special Liability</controllingFieldValue>
             <controllingFieldValue>Crime</controllingFieldValue>
             <controllingFieldValue>Crop</controllingFieldValue>
             <controllingFieldValue>Directors And Officers</controllingFieldValue>
             <controllingFieldValue>Earthquake</controllingFieldValue>
-            <controllingFieldValue>Electronic Data Processing</controllingFieldValue>
             <controllingFieldValue>Employers Liability</controllingFieldValue>
             <controllingFieldValue>Employment Practices Liability</controllingFieldValue>
             <controllingFieldValue>Equine Liability</controllingFieldValue>
+            <controllingFieldValue>HR Consulting</controllingFieldValue>
             <controllingFieldValue>Errors And Omissions</controllingFieldValue>
-            <controllingFieldValue>Excess Flood</controllingFieldValue>
-            <controllingFieldValue>Excess Liability</controllingFieldValue>
             <controllingFieldValue>Fiduciary</controllingFieldValue>
             <controllingFieldValue>Flood</controllingFieldValue>
             <controllingFieldValue>Garage And Dealers</controllingFieldValue>
-            <controllingFieldValue>Garage Keepers Legal Liability</controllingFieldValue>
             <controllingFieldValue>General Liability</controllingFieldValue>
             <controllingFieldValue>Glass</controllingFieldValue>
-            <controllingFieldValue>Hospital Indemnity</controllingFieldValue>
-            <controllingFieldValue>HR Consulting</controllingFieldValue>
-            <controllingFieldValue>Inland Marine</controllingFieldValue>
+            <controllingFieldValue>Stop-Loss</controllingFieldValue>
+            <controllingFieldValue>Contractors Special Liability</controllingFieldValue>
             <controllingFieldValue>Installation / Builders Risk</controllingFieldValue>
             <controllingFieldValue>Insurance Agents</controllingFieldValue>
             <controllingFieldValue>Internet Liability</controllingFieldValue>
-            <controllingFieldValue>Joint Apprentice Training Committee</controllingFieldValue>
-            <controllingFieldValue>Kidnap and Ransom</controllingFieldValue>
+            <controllingFieldValue>Garage Keepers Legal Liability</controllingFieldValue>
+            <controllingFieldValue>Occupational Accident</controllingFieldValue>
+            <controllingFieldValue>Owners &amp; Contractors</controllingFieldValue>
             <controllingFieldValue>Lawyers Professional</controllingFieldValue>
             <controllingFieldValue>Liquor Liability</controllingFieldValue>
             <controllingFieldValue>Livestock Mortality</controllingFieldValue>
             <controllingFieldValue>Media Professional</controllingFieldValue>
             <controllingFieldValue>Medical Professional Liability</controllingFieldValue>
             <controllingFieldValue>Miscellaneous Professional Liability</controllingFieldValue>
-            <controllingFieldValue>Municipal Fiduciary Liability</controllingFieldValue>
-            <controllingFieldValue>Non Profit Directors &amp; Officers</controllingFieldValue>
-            <controllingFieldValue>Occupational Accident</controllingFieldValue>
+            <controllingFieldValue>Agricultural Output Program</controllingFieldValue>
+            <controllingFieldValue>Commercial Output Program</controllingFieldValue>
+            <controllingFieldValue>Roadside Assistance</controllingFieldValue>
             <controllingFieldValue>Ocean Marine</controllingFieldValue>
             <controllingFieldValue>Open Cargo</controllingFieldValue>
-            <controllingFieldValue>Owners &amp; Contractors</controllingFieldValue>
             <controllingFieldValue>Physicians And Surgeons</controllingFieldValue>
             <controllingFieldValue>Pollution Liability</controllingFieldValue>
+            <controllingFieldValue>Church/Religious Organization</controllingFieldValue>
+            <controllingFieldValue>Unladen Liability</controllingFieldValue>
             <controllingFieldValue>Railroad Protective Liability</controllingFieldValue>
-            <controllingFieldValue>Roadside Assistance</controllingFieldValue>
             <controllingFieldValue>Signs</controllingFieldValue>
-            <controllingFieldValue>Social Media</controllingFieldValue>
             <controllingFieldValue>Special Event</controllingFieldValue>
             <controllingFieldValue>Special Multi-Peril</controllingFieldValue>
-            <controllingFieldValue>Stop-Loss</controllingFieldValue>
             <controllingFieldValue>Surety</controllingFieldValue>
+            <controllingFieldValue>Excess Liability</controllingFieldValue>
+            <controllingFieldValue>Joint Apprentice Training Committee</controllingFieldValue>
+            <controllingFieldValue>Municipal Fiduciary Liability</controllingFieldValue>
+            <controllingFieldValue>Non Profit Directors &amp; Officers</controllingFieldValue>
+            <controllingFieldValue>Social Media</controllingFieldValue>
             <controllingFieldValue>Truckers</controllingFieldValue>
             <controllingFieldValue>Trustee Fiduciary Liability</controllingFieldValue>
-            <controllingFieldValue>Union Liability</controllingFieldValue>
             <controllingFieldValue>Valuable Papers</controllingFieldValue>
+            <controllingFieldValue>Union Liability</controllingFieldValue>
             <controllingFieldValue>Wind Policies</controllingFieldValue>
             <controllingFieldValue>Worker&apos;s Compensation</controllingFieldValue>
             <controllingFieldValue>Workplace Violence</controllingFieldValue>
@@ -160,59 +161,60 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Accident</controllingFieldValue>
+            <controllingFieldValue>Individual Retirement Account</controllingFieldValue>
+            <controllingFieldValue>Mutual Fund</controllingFieldValue>
+            <controllingFieldValue>Retirement Plan</controllingFieldValue>
+            <controllingFieldValue>Long-Term Care</controllingFieldValue>
+            <controllingFieldValue>Medicare Supplement</controllingFieldValue>
             <controllingFieldValue>Accidental Death &amp; Dismemberment</controllingFieldValue>
-            <controllingFieldValue>Annuity</controllingFieldValue>
             <controllingFieldValue>Cancer Policy</controllingFieldValue>
             <controllingFieldValue>COBRA</controllingFieldValue>
             <controllingFieldValue>Critical Illness</controllingFieldValue>
-            <controllingFieldValue>Dental (for use with accounting download only - Std. 703)</controllingFieldValue>
             <controllingFieldValue>FSA</controllingFieldValue>
+            <controllingFieldValue>HRA</controllingFieldValue>
+            <controllingFieldValue>HSA</controllingFieldValue>
+            <controllingFieldValue>Individual Short-Term Medical</controllingFieldValue>
+            <controllingFieldValue>Life &amp; AD&amp;D</controllingFieldValue>
+            <controllingFieldValue>Life Dependent</controllingFieldValue>
+            <controllingFieldValue>Medicare Advantage</controllingFieldValue>
+            <controllingFieldValue>Medicare Part D</controllingFieldValue>
+            <controllingFieldValue>Medigap</controllingFieldValue>
+            <controllingFieldValue>Organ Transplant</controllingFieldValue>
             <controllingFieldValue>Group Dental</controllingFieldValue>
             <controllingFieldValue>Group Life</controllingFieldValue>
             <controllingFieldValue>Group Medical</controllingFieldValue>
+            <controllingFieldValue>Self-Funded RX</controllingFieldValue>
             <controllingFieldValue>Group Vision</controllingFieldValue>
-            <controllingFieldValue>Health</controllingFieldValue>
-            <controllingFieldValue>HRA</controllingFieldValue>
-            <controllingFieldValue>HSA</controllingFieldValue>
             <controllingFieldValue>Individual Dental</controllingFieldValue>
             <controllingFieldValue>Individual Life</controllingFieldValue>
             <controllingFieldValue>Individual Medical</controllingFieldValue>
-            <controllingFieldValue>Individual Retirement Account</controllingFieldValue>
-            <controllingFieldValue>Individual Short-Term Medical</controllingFieldValue>
             <controllingFieldValue>Individual Vision</controllingFieldValue>
-            <controllingFieldValue>Life &amp; AD&amp;D</controllingFieldValue>
-            <controllingFieldValue>Life Dependent</controllingFieldValue>
-            <controllingFieldValue>Life</controllingFieldValue>
-            <controllingFieldValue>Long-Term Care</controllingFieldValue>
-            <controllingFieldValue>Long-Term Disability</controllingFieldValue>
-            <controllingFieldValue>Medicare Advantage</controllingFieldValue>
-            <controllingFieldValue>Medicare Part D</controllingFieldValue>
-            <controllingFieldValue>Medicare Supplement</controllingFieldValue>
-            <controllingFieldValue>Medigap</controllingFieldValue>
-            <controllingFieldValue>Mutual Fund</controllingFieldValue>
-            <controllingFieldValue>Organ Transplant</controllingFieldValue>
-            <controllingFieldValue>Retirement Plan</controllingFieldValue>
-            <controllingFieldValue>Self-Funded RX</controllingFieldValue>
-            <controllingFieldValue>Short-Term Disability</controllingFieldValue>
-            <controllingFieldValue>Tail Coverage</controllingFieldValue>
+            <controllingFieldValue>Health</controllingFieldValue>
             <controllingFieldValue>Term Life</controllingFieldValue>
+            <controllingFieldValue>Annuity</controllingFieldValue>
+            <controllingFieldValue>Life</controllingFieldValue>
+            <controllingFieldValue>Long-Term Disability</controllingFieldValue>
             <controllingFieldValue>Whole Life</controllingFieldValue>
+            <controllingFieldValue>Tail Coverage</controllingFieldValue>
+            <controllingFieldValue>Dental (for use with accounting download only - Std. 703)</controllingFieldValue>
+            <controllingFieldValue>Short-Term Disability</controllingFieldValue>
             <valueName>Benefits</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Business Automobile</controllingFieldValue>
             <controllingFieldValue>Commercial Package</controllingFieldValue>
-            <controllingFieldValue>Excess Liability</controllingFieldValue>
             <controllingFieldValue>Garage And Dealers</controllingFieldValue>
             <controllingFieldValue>General Liability</controllingFieldValue>
             <controllingFieldValue>Garage Keepers Legal Liability</controllingFieldValue>
-            <controllingFieldValue>Motor Carrier</controllingFieldValue>
-            <controllingFieldValue>Motor Truck Cargo</controllingFieldValue>
             <controllingFieldValue>Non-Trucking Liability</controllingFieldValue>
             <controllingFieldValue>Occupational Accident</controllingFieldValue>
             <controllingFieldValue>Physical Damage</controllingFieldValue>
             <controllingFieldValue>Roadside Assistance</controllingFieldValue>
+            <controllingFieldValue>Motor Carrier</controllingFieldValue>
+            <controllingFieldValue>Motor Truck Cargo</controllingFieldValue>
+            <controllingFieldValue>Unladen Liability</controllingFieldValue>
             <controllingFieldValue>Surety</controllingFieldValue>
+            <controllingFieldValue>Excess Liability</controllingFieldValue>
             <controllingFieldValue>Transportation</controllingFieldValue>
             <controllingFieldValue>Truckers</controllingFieldValue>
             <controllingFieldValue>Worker&apos;s Compensation</controllingFieldValue>

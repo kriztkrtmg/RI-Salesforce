@@ -5,8 +5,7 @@
     <description>Indicates whether this policy has ever had a Cancellation-type Change Request Endorsement created, regardless of the cancellation reason being populated or not.</description>
     <externalId>false</externalId>
     <label>Ever Cancelled</label>
-    <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>
-</CustomField> 
+</CustomField>

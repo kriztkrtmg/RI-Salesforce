@@ -5,15 +5,15 @@
     <externalId>false</externalId>
     <formula>CASE(
             Cancellation_Tag__c,
-            "Not Started", 1,
-            "In Progress", 2,
-            "Saved", 3,
-            "Lost", 4,
+            &quot;Not Started&quot;, 1,
+            &quot;In Progress&quot;, 2,
+            &quot;Saved&quot;, 3,
+            &quot;Lost&quot;, 4,
             5
         )</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <label>Cancellation Tag Priority</label>
-    <precision>2</precision>
+    <precision>18</precision>
     <required>false</required>
     <scale>0</scale>
     <trackHistory>false</trackHistory>

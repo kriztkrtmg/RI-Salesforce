@@ -1,32 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Rewrite_Flag__c</fullName>
-    <description>Auto-classifies policies as Rewrite (subset of Renewal) when: All renewal conditions are met, Agency Business Type = 'Rewrite', Current Carrier ≠ Prior Policy Carrier, Prior Expired Policy's Prior Expired Policy ≠ Null, CCV = False</description>
+    <description>Auto-classifies policies as Rewrite (subset of Renewal) when: All renewal conditions are met, Agency Business Type = &apos;Rewrite&apos;, Current Carrier ≠ Prior Policy Carrier, Prior Expired Policy&apos;s Prior Expired Policy ≠ Null, CCV = False</description>
     <externalId>false</externalId>
     <formula>AND(
     Active_Policy__c,
     OR(
-        ISPICKVAL(VRNA__Status__c, "Renewal"),
-        ISPICKVAL(VRNA__Status__c, "Pending Cancellation"),
-        ISPICKVAL(VRNA__Status__c, "Non-Renewed")
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Pending Cancellation&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Non-Renewed&quot;)
     ),
     OR(
-        RecordType.DeveloperName = "Written_PL",
-        RecordType.DeveloperName = "Written_P_and_C",
-        RecordType.DeveloperName = "Written_Benefits"
+        RecordType.DeveloperName = &quot;Written_PL&quot;,
+        RecordType.DeveloperName = &quot;Written_P_and_C&quot;,
+        RecordType.DeveloperName = &quot;Written_Benefits&quot;
     ),
     OR(
-        ISPICKVAL(VRNA__Package_Type__c, "Monoline"),
-        ISPICKVAL(VRNA__Package_Type__c, "Package Parent")
+        ISPICKVAL(VRNA__Package_Type__c, &quot;Monoline&quot;),
+        ISPICKVAL(VRNA__Package_Type__c, &quot;Package Parent&quot;)
     ),
     NOT(ISBLANK(VRNA__Prior_Expired_Policy__c)),
-    ISPICKVAL(VRNA__Agency_Business_Type__c, "Rewrite"),
+    ISPICKVAL(VRNA__Agency_Business_Type__c, &quot;Rewrite&quot;),
     VRNA__Issuing_Carrier__c != VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c,
     NOT(ISBLANK(VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c)),
     NOT(CCV_Policy__c)
 )</formula>
     <label>Rewrite Flag</label>
-    <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>
