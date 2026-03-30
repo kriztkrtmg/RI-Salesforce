@@ -35,7 +35,25 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     _selectedProposals = new Map(); // Map<policyId, Set<proposalId>>
     _policyRecordsMap = new Map(); // Map<policyId, raw SObject record>
     _proposalFilesMap = new Map(); // Map<proposalId, {fileName, docId}>
-    
+    _recordId = null;
+
+    /**
+     * Operating mode: 'quickCreate' (wizard flow) or 'flexipage' (record page).
+     */
+    @api source = 'quickCreate';
+
+    @api
+    get recordId() {
+        return this._recordId;
+    }
+    set recordId(value) {
+        this._recordId = value;
+        if (this.isFlexipageMode && value && this._policies.length === 0) {
+            this._policies = [value];
+            this.initializePolicies();
+        }
+    }
+
     @api
     get policies() {
         return this._policies;
@@ -80,6 +98,17 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     @track sentToContactName = '';
     @track sentToEmail = '';
 
+    // Flexipage Wizard Modal State
+    @track isFlexipageWizardModalOpen = false;
+    @track flexipageWizardStep = 'preview'; // 'preview' | 'email' | 'success'
+    @track flexipagePreviewPoliciesAndProposals = null;
+    @track isFlexipageWizardLoading = false;
+    @track flexipageWizardLoadingMessage = 'Loading...';
+    @track flexipageWizardErrorMessage = '';
+    @track isFlexipageSuccessModalOpen = false;
+    _toastZIndexStyle = null;
+    _toastTopStyle = null;
+
 
     // ============================================================
     // Lifecycle Hooks
@@ -88,8 +117,12 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     connectedCallback() {
         if (this._policies.length > 0) {
             this.initializePolicies();
+        } else if (this.isFlexipageMode && this.recordId) {
+            this._policies = [this.recordId];
+            this.initializePolicies();
         }
     }
+
 
     // ============================================================
     // Wire: Fetch contact for the anchor (oldest) policy
@@ -160,6 +193,72 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             }
         });
         return rows;
+    }
+
+    // ============================================================
+    // Flexipage Mode Getters
+    // ============================================================
+
+    get isFlexipageMode() {
+        return this.source === 'flexipage';
+    }
+
+    get isQuickCreateMode() {
+        return !this.isFlexipageMode;
+    }
+
+    get pageWrapperClass() {
+        return this.isFlexipageMode ? 'page-wrapper flexipage-wrapper' : 'page-wrapper';
+    }
+
+    get loadingOverlayClass() {
+        return this.isFlexipageMode ? 'loading-overlay loading-overlay--flexipage' : 'loading-overlay';
+    }
+
+    get flexipageProposals() {
+        return this.policyCards[0]?.proposals || [];
+    }
+
+    get flexipagePolicyId() {
+        return this.policyCards[0]?.policyId || null;
+    }
+
+    get flexipageAddQuoteLabel() {
+        return this.policyCards[0]?.addQuoteLabel || 'Add Quote';
+    }
+
+    get hasFlexipageProposals() {
+        return this.flexipageProposals.length > 0;
+    }
+
+    get flexipageAllSelected() {
+        return this.policyCards[0]?.allSelected || false;
+    }
+
+    get isFlexipagePreviewDisabled() {
+        return this.isContinueDisabled;
+    }
+
+    get isFlexipagePreviewStep() {
+        return this.flexipageWizardStep === 'preview';
+    }
+
+    get isFlexipageEmailStep() {
+        return this.flexipageWizardStep === 'email';
+    }
+
+    get isFlexipageSuccessStep() {
+        return this.flexipageWizardStep === 'success';
+    }
+
+    get isFlexipageEmailModalOpen() {
+        return this.isFlexipageWizardModalOpen && this.flexipageWizardStep === 'email';
+    }
+
+    get flexipageWizardContentClass() {
+        return this.flexipageWizardStep === 'email'
+            ? 'flexipage-wizard-content'
+            : 'flexipage-wizard-content flexipage-wizard-content--fit';
     }
 
     /**
@@ -816,6 +915,166 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     }
 
     // ============================================================
+    // Flexipage Mode Handlers
+    // ============================================================
+
+    /**
+     * Opens the Add Quote modal for the single flexipage policy.
+     */
+    handleFlexipageAddQuote() {
+        const policyId = this.flexipagePolicyId;
+        const policyCard = this.policyCards.find(p => p.policyId === policyId);
+        this.selectedPolicyForQuote = {
+            policyId: policyId,
+            policyName: policyCard?.policyName || ''
+        };
+        this.isEditMode = false;
+        this.proposalToEdit = null;
+        this.isAddQuoteModalOpen = true;
+    }
+
+    /**
+     * Opens the wizard modal starting at the Preview step.
+     */
+    handleFlexipagePreview() {
+        const selectionData = this.getSelectedProposals();
+        if (Object.keys(selectionData).length === 0) return;
+        this.flexipagePreviewPoliciesAndProposals = selectionData;
+        this.flexipageWizardStep = 'preview';
+        this.flexipageWizardErrorMessage = '';
+        this.isFlexipageWizardModalOpen = true;
+        this._applyToastZIndex();
+        this._applyToastTop();
+    }
+
+    /**
+     * Triggers the popup-modal's close animation, which then fires 'closemodal'.
+     */
+    handleFlexipageWizardClose() {
+        const modal = this.template.querySelector('c-popup-modal[data-id="flexipage-wizard"]');
+        if (modal) {
+            modal.handleClose();
+        } else {
+            this.handleCloseFlexipageWizardModal();
+        }
+    }
+
+    /**
+     * Closes the flexipage wizard modal and resets state.
+     */
+    handleCloseFlexipageWizardModal() {
+        this.isFlexipageWizardModalOpen = false;
+        this.flexipageWizardStep = 'preview';
+        this.flexipagePreviewPoliciesAndProposals = null;
+        this.flexipageWizardErrorMessage = '';
+        if (!this.isFlexipageSuccessModalOpen) {
+            this._removeToastZIndex();
+        }
+    }
+
+    /**
+     * Advances from Preview to Email step inside the flexipage wizard modal.
+     */
+    handleFlexipageCreateProposal() {
+        try {
+            const previewModal = this.template.querySelector(
+                'c-ri_quick-proposal-preview-modal'
+            );
+            this._lastSelectedSlides = previewModal ? previewModal.getSelectedSlides() : [];
+            this.flexipageWizardErrorMessage = '';
+            this._setFlexipageWizardLoading(true, 'Creating proposal...');
+            this.emailSendPoliciesAndProposals = this.getSelectedProposals();
+            this.flexipageWizardStep = 'email';
+        } catch (error) {
+            this.flexipageWizardErrorMessage = this.extractErrorMessage(error);
+            this._setFlexipageWizardLoading(false);
+        }
+    }
+
+    /**
+     * Goes back one step inside the flexipage wizard modal.
+     */
+    handleFlexipageWizardBack() {
+        this.flexipageWizardErrorMessage = '';
+        if (this.flexipageWizardStep === 'email') {
+            this.emailSendPoliciesAndProposals = null;
+            this.flexipageWizardStep = 'preview';
+        } else {
+            this.handleCloseFlexipageWizardModal();
+        }
+    }
+
+    /**
+     * Delegates send to the email component inside the flexipage wizard modal.
+     */
+    handleFlexipageSendProposal() {
+        this.flexipageWizardErrorMessage = '';
+        const emailModal = this.template.querySelector(
+            'c-ri_quick-proposal-email-send-modal'
+        );
+        if (emailModal) {
+            emailModal.send();
+        }
+    }
+
+    /**
+     * Handles email send success inside the flexipage wizard modal.
+     */
+    handleFlexipageEmailSendSuccess(event) {
+        this.sentToContactName = event.detail?.contactName || '';
+        this.sentToEmail = event.detail?.toEmail || '';
+        this.emailSendPoliciesAndProposals = null;
+        this.flexipagePreviewPoliciesAndProposals = null;
+        this.flexipageWizardErrorMessage = '';
+        // Remove top transform so Success toast shows at bottom (visible via z-index)
+        this._removeToastTop();
+        // Close wizard modal, open separate success modal
+        this.isFlexipageWizardModalOpen = false;
+        this.flexipageWizardStep = 'preview';
+        this.isFlexipageSuccessModalOpen = true;
+        this._generateConfettiParticles();
+    }
+
+    handleCloseFlexipageSuccessModal() {
+        this.isFlexipageSuccessModalOpen = false;
+        this.confettiParticles = [];
+        this._removeToastZIndex();
+    }
+
+    /**
+     * Dismisses the error banner inside the wizard modal.
+     */
+    handleDismissFlexipageWizardError() {
+        this.flexipageWizardErrorMessage = '';
+    }
+
+    /**
+     * Closes the wizard modal and reloads the policy page.
+     */
+    handleFlexipageSaveAndExit() {
+        this.isFlexipageSuccessModalOpen = false;
+        this.confettiParticles = [];
+        this._removeToastZIndex();
+
+        // Reload the current record page
+        // eslint-disable-next-line no-eval
+        try {
+            eval("$A.get('e.force:refreshView').fire()");
+        } catch (e) {
+            window.location.reload();
+        }
+    }
+
+    handleFlexipagePreviewLoadingChange(event) {
+        this._setFlexipageWizardLoading(event.detail.isLoading, 'Generating proposal preview...');
+    }
+
+    handleFlexipageEmailLoadingChange(event) {
+        const message = event.detail.message || 'Creating proposal...';
+        this._setFlexipageWizardLoading(event.detail.isLoading, message);
+    }
+
+    // ============================================================
     // Helper Methods
     // ============================================================
 
@@ -828,6 +1087,50 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             this.loadingMessage = message;
         } else if (!value) {
             this.loadingMessage = 'Loading...';
+        }
+    }
+
+    /**
+     * Raises z-index of Salesforce toasts so they render above popup-modal backdrop (z-index 9001).
+     * Only changes z-index — no position change.
+     */
+    _applyToastZIndex() {
+        if (this._toastZIndexStyle) return;
+        this._toastZIndexStyle = document.createElement('style');
+        this._toastZIndexStyle.textContent =
+            '.toastContainer, .slds-notify_container { z-index: 99999 !important; }';
+        document.head.appendChild(this._toastZIndexStyle);
+    }
+
+    _removeToastZIndex() {
+        if (this._toastZIndexStyle) {
+            this._toastZIndexStyle.remove();
+            this._toastZIndexStyle = null;
+        }
+        this._removeToastTop();
+    }
+
+    _applyToastTop() {
+        if (this._toastTopStyle) return;
+        this._toastTopStyle = document.createElement('style');
+        this._toastTopStyle.textContent =
+            '.toastContainer, .slds-notify_container { transform: translateY(calc(-100vh + 5rem)) !important; }';
+        document.head.appendChild(this._toastTopStyle);
+    }
+
+    _removeToastTop() {
+        if (this._toastTopStyle) {
+            this._toastTopStyle.remove();
+            this._toastTopStyle = null;
+        }
+    }
+
+    _setFlexipageWizardLoading(value, message) {
+        this.isFlexipageWizardLoading = value;
+        if (value && message) {
+            this.flexipageWizardLoadingMessage = message;
+        } else if (!value) {
+            this.flexipageWizardLoadingMessage = 'Loading...';
         }
     }
 
