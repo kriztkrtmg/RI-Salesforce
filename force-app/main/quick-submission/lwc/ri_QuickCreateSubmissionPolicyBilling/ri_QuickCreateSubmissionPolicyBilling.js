@@ -475,11 +475,11 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     }
 
     get isAgencyCodeRequired() {
-        return this.billingFormData.billingType === 'Agency';
+        return !this.billingFormData.billedViaBroker;
     }
 
     get isUWContactRequired() {
-        return this.billingFormData.billingType === 'Agency' && this.department === 'Commercial';
+        return this.department === 'Commercial' && this.billingFormData.billedViaBroker === true;
     }
 
     get agencyCodeInputClass() {
