@@ -74,6 +74,18 @@ public class RI_QuoteAssistPipelineExtractorDto {
     public String neededByToFilter { get; set; }
 
     /**
+     * @description Target premium minimum filter value
+     */
+    @AuraEnabled
+    public String targetPremiumMinFilter { get; set; }
+
+    /**
+     * @description Target premium maximum filter value
+     */
+    @AuraEnabled
+    public String targetPremiumMaxFilter { get; set; }
+
+    /**
      * @description Inner class to represent requestor filter data
      */
     public class RequestorFilter {

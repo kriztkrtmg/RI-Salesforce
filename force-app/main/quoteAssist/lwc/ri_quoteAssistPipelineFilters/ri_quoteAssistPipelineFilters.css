@@ -382,6 +382,69 @@
     color: #5a5f70;
 }
 
+/* Premium Label */
+.premium-label {
+    width: 100%;
+    max-width: 299px;
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 550;
+    font-size: 14px;
+    line-height: 20px;
+    display: flex;
+    align-items: center;
+    color: #191919;
+}
+
+/* Premium Range Group */
+.premium-range-group {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+}
+
+.premium-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.premium-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    background: #ffffff;
+    border: 1px solid #d1d6e5;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #191919;
+}
+
+.premium-input:focus {
+    outline: none;
+    border-color: #d1d6e5;
+    box-shadow: none;
+}
+
+.premium-input::placeholder {
+    color: #999999;
+    opacity: 0.7;
+}
+
+/* Border when premium has a value */
+.premium-has-value {
+    border-color: #1589ee;
+}
+
 /* Date Range Group */
 .date-range-group {
     display: flex;
@@ -437,8 +500,8 @@
 
 .date-input:focus {
     outline: none;
-    border-color: #1589ee;
-    box-shadow: 0 0 0 2px rgba(21, 137, 238, 0.1);
+    border-color: #d1d6e5;
+    box-shadow: none;
 }
 
 .date-input::placeholder {
@@ -449,30 +512,39 @@
 /* Webkit date input styling — faded when empty */
 .date-input::-webkit-datetime-edit-fields-wrapper {
     color: #b0b0b0;
+    font-weight: 400;
 }
 
 .date-input::-webkit-datetime-edit-month-field,
 .date-input::-webkit-datetime-edit-day-field,
 .date-input::-webkit-datetime-edit-year-field {
     color: #b0b0b0;
+    font-weight: 400;
 }
 
 .date-input::-webkit-datetime-edit-text {
     color: #b0b0b0;
 }
 
-/* Dark when input has a value */
-.date-input[value]:not([value=""])::-webkit-datetime-edit-fields-wrapper {
-    color: #191919;
+/* Border when date has a value */
+.date-has-value {
+    border-color: #1589ee;
 }
 
-.date-input[value]:not([value=""])::-webkit-datetime-edit-month-field,
-.date-input[value]:not([value=""])::-webkit-datetime-edit-day-field,
-.date-input[value]:not([value=""])::-webkit-datetime-edit-year-field {
+/* Dark and bold when input has a value */
+.date-has-value::-webkit-datetime-edit-fields-wrapper {
     color: #191919;
+    font-weight: 550;
 }
 
-.date-input[value]:not([value=""])::-webkit-datetime-edit-text {
+.date-has-value::-webkit-datetime-edit-month-field,
+.date-has-value::-webkit-datetime-edit-day-field,
+.date-has-value::-webkit-datetime-edit-year-field {
+    color: #191919;
+    font-weight: 550;
+}
+
+.date-has-value::-webkit-datetime-edit-text {
     color: #191919;
 }
 

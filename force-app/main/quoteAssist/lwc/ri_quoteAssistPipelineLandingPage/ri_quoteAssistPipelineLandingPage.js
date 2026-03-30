@@ -29,9 +29,13 @@ const DEFAULT_FILTERS = {
     riskStateFilter: [],
     neededByFromFilter: '',
     neededByToFilter: '',
+    targetPremiumMinFilter: '',
+    targetPremiumMaxFilter: '',
 };
 
-export default class Ri_quoteAssistPipelineLandingPage extends NavigationMixin(LightningElement) {
+export default class Ri_quoteAssistPipelineLandingPage extends NavigationMixin(
+    LightningElement
+) {
     quoteAssists = [];
     error;
     loading = false;
@@ -135,6 +139,22 @@ export default class Ri_quoteAssistPipelineLandingPage extends NavigationMixin(L
             return true;
         }
 
+        // Check premium filters
+        if (
+            filters.targetPremiumMinFilter &&
+            typeof filters.targetPremiumMinFilter === 'string' &&
+            filters.targetPremiumMinFilter.trim() !== ''
+        ) {
+            return true;
+        }
+        if (
+            filters.targetPremiumMaxFilter &&
+            typeof filters.targetPremiumMaxFilter === 'string' &&
+            filters.targetPremiumMaxFilter.trim() !== ''
+        ) {
+            return true;
+        }
+
         return false;
     }
 
@@ -209,6 +229,8 @@ export default class Ri_quoteAssistPipelineLandingPage extends NavigationMixin(L
             riskStateFilter: filters?.riskStateFilter || [],
             neededByFromFilter: filters?.neededByFromFilter || '',
             neededByToFilter: filters?.neededByToFilter || '',
+            targetPremiumMinFilter: filters?.targetPremiumMinFilter || '',
+            targetPremiumMaxFilter: filters?.targetPremiumMaxFilter || '',
             ...additionalParams,
         };
 
@@ -405,7 +427,8 @@ export default class Ri_quoteAssistPipelineLandingPage extends NavigationMixin(L
 
     async handleClaimConfirm(event) {
         const quoteAssistId = event.detail.quoteAssistId;
-        const typeLabel = this.claimRecord?.Quote_Assist_Type__c || 'Quote Assist';
+        const typeLabel =
+            this.claimRecord?.Quote_Assist_Type__c || 'Quote Assist';
         try {
             const policyId = this.claimRecord?.Policy__c;
             await claimQuoteAssist({ quoteAssistId });
