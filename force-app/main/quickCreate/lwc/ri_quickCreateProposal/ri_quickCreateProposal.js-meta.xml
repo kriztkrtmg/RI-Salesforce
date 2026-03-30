@@ -8,4 +8,12 @@
         <target>lightning__RecordPage</target>
         <target>lightning__Tab</target>
     </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="source" type="String" label="Component Mode" default="flexipage" description="Operating mode: quickCreate (wizard flow) or flexipage (record page embedded)" />
+            <objects>
+                <object>VRNA__Policy__c</object>
+            </objects>
+        </targetConfig>
+    </targetConfigs>
 </LightningComponentBundle>
