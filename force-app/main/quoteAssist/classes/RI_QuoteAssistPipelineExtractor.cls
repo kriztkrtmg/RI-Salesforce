@@ -104,7 +104,7 @@ public with sharing class RI_QuoteAssistPipelineExtractor {
             ];
         } catch (QueryException e) {
             throw new AuraHandledException(
-                'This request is currently being processed by another user. Please try again in a moment.'
+                'This request is currently being processed by another user. You cannot claim the request which is already being processed.'
             );
         }
 
