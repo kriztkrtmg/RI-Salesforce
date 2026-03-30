@@ -1,0 +1,248 @@
+/**
+ * Policy Information modal 
+ */
+
+/* ── Overlay & container ──────────────────────────── */
+
+.policy-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 7000;
+    padding: 1rem;
+    overflow-y: auto;
+}
+
+.policy-modal-container {
+    overflow: visible;
+}
+
+.policy-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    overflow: visible;
+}
+
+/* ── Close button (Figma: 24px bordered circle) ───── */
+
+.policy-modal-close-row {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.policy-modal-close-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 24px;
+    height: 24px;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+}
+
+.policy-modal-close-btn:hover {
+    background: #f3f3f3;
+}
+
+/* ── Card (Figma: 20px radius, shadow) ────────────── */
+
+.policy-modal-card {
+    display: flex;
+    flex-direction: column;
+    width: 680px;
+    max-width: calc(100vw - 2rem);
+    background: #ffffff;
+    box-shadow:
+        0 -1px 1.7px rgba(0, 0, 0, 0.03),
+        0 5.7px 5.9px rgba(0, 0, 0, 0.07),
+        0 0 5.9px rgba(0, 0, 0, 0.07);
+    border-radius: 20px;
+}
+
+/* ── Header ───────────────────────────────────────── */
+
+.policy-modal-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    min-height: 60px;
+    background: #ffffff;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 1px solid #c9c9c9;
+}
+
+.policy-modal-title {
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 28px;
+    text-align: center;
+    color: #03234d;
+    margin: 0;
+}
+
+/* ── Tabs ─────────────────────────────────────────── */
+
+.policy-modal-tabs {
+    display: flex;
+    padding: 0;
+}
+
+.policy-info-tab {
+    position: relative;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #5c5c5c;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #c9c9c9;
+    cursor: pointer;
+    font-family: inherit;
+    z-index: 0;
+}
+
+.policy-info-tab:hover {
+    color: #232a40;
+}
+
+.policy-info-tab--active {
+    color: #232a40;
+    border-bottom: 3px solid #232a40;
+    z-index: 1;
+}
+
+.policy-modal-tab-spacer {
+    flex: 1;
+    border-bottom: 1px solid #c9c9c9;
+}
+
+/* ── Body ─────────────────────────────────────────── */
+
+.policy-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+}
+
+.policy-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.policy-modal-form--two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.policy-modal-form--hidden {
+    visibility: hidden;
+    position: absolute;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* ── Fields ───────────────────────────────────────── */
+
+.policy-modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.policy-modal-input {
+    --slds-c-input-radius-border: 8px;
+}
+
+.policy-modal-field lightning-record-picker {
+    width: 100%;
+}
+
+/* ── Footer ───────────────────────────────────────── */
+
+.policy-modal-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 12px;
+    min-height: 64px;
+    background: #ffffff;
+    border-top: 1px solid #c9c9c9;
+    border-radius: 0 0 20px 20px;
+}
+
+.policy-modal-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.policy-modal-error {
+    font-size: 13px;
+    color: #b60554;
+    margin: 0;
+}
+
+.policy-modal-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 32px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 9999px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.policy-modal-btn--neutral {
+    background: #fff;
+    border: 1px solid #5c5c5c;
+    color: #232a40;
+}
+
+.policy-modal-btn--neutral:hover {
+    background: #f3f3f3;
+}
+
+.policy-modal-btn--brand {
+    background: #232a40;
+    border: none;
+    color: #fff;
+}
+
+.policy-modal-btn--brand:hover {
+    background: #1a2030;
+}
+
+.policy-modal-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ── Responsive ───────────────────────────────────── */
+
+@media (max-width: 480px) {
+    .policy-modal-card {
+        width: auto;
+    }
+
+    .policy-modal-form--two-col {
+        grid-template-columns: 1fr;
+    }
+}

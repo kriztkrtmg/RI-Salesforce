@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsLastDayOfMonth__c</fullName>
+    <externalId>false</externalId>
+    <formula>Snapshot_Date__c = IF(
+MONTH(Snapshot_Date__c) = 12,
+DATE(YEAR(Snapshot_Date__c) + 1, 1, 1) - 1,
+DATE(YEAR(Snapshot_Date__c), MONTH(Snapshot_Date__c) + 1, 1) - 1
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>IsLastDayOfMonth</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

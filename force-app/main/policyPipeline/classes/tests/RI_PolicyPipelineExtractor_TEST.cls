@@ -516,9 +516,9 @@ public class RI_PolicyPipelineExtractor_TEST {
      */
     @isTest
     static void testMarkAsLostNegative() {
-        // Setup - Get policy ID from test data
+        // Setup - Use test policy with null policyId to force an exception
         RI_MarkAsLostDto markAsLostDto = new RI_MarkAsLostDto();
-        markAsLostDto.policyId = '001' + String.valueOf(Math.random()).substring(2, 17); // Generate random invalid ID
+        markAsLostDto.policyId = null;
         markAsLostDto.lostReason = 'Agents Licensing Issue';
         markAsLostDto.nextXDate = String.valueOf(Date.today().addDays(5));
         markAsLostDto.detailedLostReason = null;

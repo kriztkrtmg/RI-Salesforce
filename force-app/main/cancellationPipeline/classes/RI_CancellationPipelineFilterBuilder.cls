@@ -45,6 +45,12 @@ public class RI_CancellationPipelineFilterBuilder {
         // Add notice received date range filter
         addNoticeReceivedDateRangeCondition(params, conditions);
 
+        // Add due bucket filter (follow-up date buckets)
+        addDueBucketCondition(params.dueBucketFilter, conditions);
+
+        // Add follow-up date range filter
+        addFollowUpDateConditions(params, conditions);
+
         return conditions;
     }
 
@@ -259,6 +265,56 @@ public class RI_CancellationPipelineFilterBuilder {
                     Logger.error('Invalid notice received date to filter: ' + params.noticeReceivedDateToFilter);
                     Logger.saveLog();
                 }
+            }
+        }
+    }
+
+    /**
+     * @description Adds due bucket filter condition based on follow-up date buckets
+     * @param dueBuckets List of selected bucket values ('today', 'overdue', 'future')
+     * @param conditions List to add the condition to
+     */
+    private static void addDueBucketCondition(List<String> dueBuckets, List<String> conditions) {
+        if (dueBuckets == null || dueBuckets.isEmpty()) {
+            return;
+        }
+        List<String> orParts = new List<String>();
+        for (String bucket : dueBuckets) {
+            if (bucket == 'today') {
+                orParts.add('Cancellation_Policy_Follow_Up_Date__c = TODAY');
+            } else if (bucket == 'overdue') {
+                orParts.add('Cancellation_Policy_Follow_Up_Date__c < TODAY');
+            } else if (bucket == 'future') {
+                orParts.add('Cancellation_Policy_Follow_Up_Date__c > TODAY');
+            }
+        }
+        if (!orParts.isEmpty()) {
+            conditions.add('(' + String.join(orParts, ' OR ') + ')');
+        }
+    }
+
+    /**
+     * @description Adds follow-up date range filter conditions against Cancellation_Policy_Follow_Up_Date__c
+     * @param params RI_CancellationPipelineExtractorDto containing follow-up date filter parameters
+     * @param conditions List to add the condition to
+     */
+    private static void addFollowUpDateConditions(RI_CancellationPipelineExtractorDto params, List<String> conditions) {
+        if (String.isNotBlank(params.followUpDateFromFilter)) {
+            try {
+                Date dateFrom = Date.valueOf(params.followUpDateFromFilter);
+                conditions.add('Cancellation_Policy_Follow_Up_Date__c >= ' + formatDateForSOQL(dateFrom));
+            } catch (TypeException e) {
+                Logger.error('Invalid follow-up date from filter: ' + params.followUpDateFromFilter);
+                Logger.saveLog();
+            }
+        }
+        if (String.isNotBlank(params.followUpDateToFilter)) {
+            try {
+                Date dateTo = Date.valueOf(params.followUpDateToFilter);
+                conditions.add('Cancellation_Policy_Follow_Up_Date__c <= ' + formatDateForSOQL(dateTo));
+            } catch (TypeException e) {
+                Logger.error('Invalid follow-up date to filter: ' + params.followUpDateToFilter);
+                Logger.saveLog();
             }
         }
     }

@@ -4,6 +4,7 @@
     <active>true</active>
     <description>Only policy owner, account manager, system admin and agency staff can change policy number.</description>
     <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
     NOT(ISNEW()), 
     ISCHANGED(VRNA__Policy_Number__c),
     NOT(OR(

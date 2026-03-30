@@ -1,0 +1,349 @@
+/* ──────────────────────────────────────────────────── */
+/* Page Container                                      */
+/* ──────────────────────────────────────────────────── */
+.page-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px;
+    min-height: calc(100vh - 140px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Status Pending Warning (when Written (Sold) failed)  */
+/* ──────────────────────────────────────────────────── */
+.status-pending-warning {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #FFF8E6;
+    border: 1px solid #E65100;
+    border-radius: 8px;
+    color: #E65100;
+    font-size: 14px;
+    font-weight: 500;
+    box-sizing: border-box;
+}
+
+.status-pending-warning-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.status-pending-warning .warning-icon {
+    --slds-c-icon-color-foreground-default: #E65100;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.status-pending-error-detail {
+    font-size: 13px;
+    font-weight: 400;
+    color: #B45300;
+    padding-left: 20px;
+    border-left: 2px solid #E65100;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Success Card                                        */
+/* ──────────────────────────────────────────────────── */
+.success-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    width: 973px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 40px;
+    gap: 32px;
+    overflow: hidden;
+    box-shadow: 0 0 1.49px rgba(0, 0, 0, 0.09),
+                0 1.4px 1.5px rgba(0, 0, 0, 0.09),
+                0 -1px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Illustration Area                                   */
+/* ──────────────────────────────────────────────────── */
+.illustration-area {
+    width: 100%;
+    height: 300px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #F5F7FC 0%, #FFFFFF 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Confetti                                            */
+/* ──────────────────────────────────────────────────── */
+.confetti {
+    position: absolute;
+    border-radius: 2px;
+}
+
+.confetti-1 {
+    width: 8px; height: 8px;
+    background: #6B5CE7;
+    top: 60px; left: 15%;
+    transform: rotate(45deg);
+}
+.confetti-2 {
+    width: 12px; height: 4px;
+    background: #E84FA5;
+    top: 100px; left: 20%;
+    transform: rotate(-20deg);
+}
+.confetti-3 {
+    width: 6px; height: 6px;
+    background: #6B5CE7;
+    top: 40px; left: 30%;
+    transform: rotate(15deg);
+}
+.confetti-4 {
+    width: 10px; height: 4px;
+    background: #E84FA5;
+    top: 130px; left: 12%;
+    transform: rotate(60deg);
+}
+.confetti-5 {
+    width: 8px; height: 8px;
+    background: #6B5CE7;
+    top: 50px; right: 18%;
+    transform: rotate(-30deg);
+}
+.confetti-6 {
+    width: 12px; height: 4px;
+    background: #E84FA5;
+    top: 110px; right: 15%;
+    transform: rotate(25deg);
+}
+.confetti-7 {
+    width: 6px; height: 6px;
+    background: #6B5CE7;
+    top: 80px; right: 25%;
+    transform: rotate(-60deg);
+}
+.confetti-8 {
+    width: 10px; height: 4px;
+    background: #E84FA5;
+    top: 140px; right: 22%;
+    transform: rotate(45deg);
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Document Stack                                      */
+/* ──────────────────────────────────────────────────── */
+.doc-stack {
+    position: relative;
+    width: 164px;
+    height: 224px;
+}
+
+.doc-card {
+    position: absolute;
+    width: 141px;
+    height: 193px;
+    background: #FFFFFF;
+    border: 1.2px solid #D1D6E5;
+    border-radius: 12px;
+    padding: 19px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+}
+
+.doc-left {
+    top: 16px;
+    left: -30px;
+    transform: rotate(-15deg);
+    z-index: 1;
+}
+
+.doc-center {
+    top: 0;
+    left: 12px;
+    z-index: 3;
+    width: 164px;
+    height: 224px;
+    border-width: 1.4px;
+    border-radius: 14px;
+    padding: 22px 18px;
+}
+
+.doc-right {
+    top: 16px;
+    right: -30px;
+    transform: rotate(15deg);
+    z-index: 2;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Document Bars (placeholder content)                 */
+/* ──────────────────────────────────────────────────── */
+.doc-bar {
+    background: #E6E9F0;
+    border-radius: 24px;
+    flex-shrink: 0;
+}
+
+.bar-title {
+    width: 61px;
+    height: 25px;
+}
+
+.doc-center .bar-title {
+    width: 71px;
+    height: 29px;
+}
+
+.bar-subtitle {
+    width: 78px;
+    height: 15px;
+}
+
+.doc-center .bar-subtitle {
+    width: 91px;
+    height: 17px;
+}
+
+.doc-row {
+    display: flex;
+    gap: 10px;
+}
+
+.bar-cell {
+    width: 29px;
+    height: 15px;
+}
+
+.doc-center .bar-cell {
+    width: 34px;
+    height: 17px;
+}
+
+.bar-long {
+    width: 79px;
+    height: 14px;
+}
+
+.doc-center .bar-long {
+    width: 92px;
+    height: 16px;
+}
+
+.bar-full {
+    width: 107px;
+    height: 15px;
+}
+
+.doc-center .bar-full {
+    width: 124px;
+    height: 17px;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Check Badge                                         */
+/* ──────────────────────────────────────────────────── */
+.doc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.check-badge {
+    width: 28px;
+    height: 28px;
+    background: #4AA46E;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.check-icon {
+    --slds-c-icon-color-foreground-default: #FFFFFF;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Text                                                */
+/* ──────────────────────────────────────────────────── */
+.success-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: center;
+}
+
+.success-heading {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 40px;
+    color: #232A40;
+    margin: 0;
+}
+
+.success-subtitle {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 16px;
+    color: #191919;
+    margin: 0;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Button (aligned with ri_quickCreateProposal)        */
+/* ──────────────────────────────────────────────────── */
+.save-exit-button {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #232a40;
+    background-color: #e6e9f0;
+    border: none;
+    border-radius: 8px;
+    height: 40px;
+    min-width: 280px;
+    padding: 0 1rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.save-exit-button:hover {
+    background-color: #d8dce5;
+}
+
+.save-exit-button:focus {
+    outline: 2px solid #88BAD9;
+    outline-offset: 2px;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Responsive                                          */
+/* ──────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .success-card {
+        width: 100%;
+    }
+
+    .illustration-area {
+        height: 220px;
+    }
+}

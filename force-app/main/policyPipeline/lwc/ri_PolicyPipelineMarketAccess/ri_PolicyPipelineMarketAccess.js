@@ -26,12 +26,14 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     }
 
     get shouldShowUnderwriterSubmission() {
-        // return this.actionRow.VRNA__Department__c === 'Trucking' && this.source === 'policyPipeline';
+        // return this.actionRow?.VRNA__Department__c === 'Trucking' && this.source === 'policyPipeline';
         return false; // currently disabled in production
     }
 
     get isBrizaAvailable() {
-        return this.actionRow.VRNA__Department__c === 'Commercial' && this._POLICY_TYPE && Object.values(this._POLICY_TYPE).includes(this.actionRow.VRNA__Policy_Type__c);
+        const row = this.actionRow;
+        if (!row) return false;
+        return row.VRNA__Department__c === 'Commercial' && this._POLICY_TYPE && Object.values(this._POLICY_TYPE).includes(row.VRNA__Policy_Type__c);
     }
 
     get isRaterAvailable() {
@@ -39,11 +41,13 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     }
 
     get isRiskStateAvailable() {
-        return !!this.actionRow.VRNA__Policy_Issuing_State_picklist__c;
+        return !!(this.actionRow && this.actionRow.VRNA__Policy_Issuing_State_picklist__c);
     }
 
     get isQuoteViaQuoteRushAvailable() {
-        return this.actionRow.VRNA__Policy_Issuing_State_picklist__c === 'FL' && this.actionRow.VRNA__Department__c === 'Personal' && quoteRushVisibility;
+        const row = this.actionRow;
+        if (!row) return false;
+        return row.VRNA__Policy_Issuing_State_picklist__c === 'FL' && row.VRNA__Department__c === 'Personal' && quoteRushVisibility;
     }
 
     get isQuoteOnSalesforceAvailable() {
@@ -63,7 +67,13 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     get showTableByDefault() {
         return true;
     }
-    
+
+    /** Called by policy header when landing with openQuoting state (e.g. from cross-sell Start Quoting). */
+    @api
+    autoLaunchQuotingTool() {
+        this.handleQuoteOnSalesforce();
+    }
+
     handleQuoteOnSalesforce() {
         const quotingTool = this.template.querySelector('c-ri_quoting-tool-side-pane');
         if (quotingTool) {

@@ -6,6 +6,11 @@
  * @last modified by  : Renegade AI
  **/
 public class RI_PolicyPipelineFilterBuilder {
+    /** Picklist API value on VRNA__Policy__c.Policy_Identifier_Tag__c for cross-sell tagging in the pipeline UI. */
+    private static final String POLICY_IDENTIFIER_TAG_CROSSSELL = 'CrossSell';
+    /** Global value set API value on VRNA__Policy__c.Creation_Source__c when policy is created from cross-sell flows. */
+    private static final String CREATION_SOURCE_CROSS_SELL = 'Cross-sell';
+
     /**
      * @description Builds all filter conditions from the DTO parameters
      * @param params RI_PolicyPipelineExtractorDto Parameters containing all filter values
@@ -22,6 +27,9 @@ public class RI_PolicyPipelineFilterBuilder {
 
         //Add house filter condition
         addHouseCondition(params.houseFilter, conditions);
+
+        //Add policy identifier tag filter (CrossSell also matches Creation_Source__c = Cross-sell)
+        addPolicyIdentifierTagCondition(params.policyIdentifierTagFilter, conditions);
 
         //Add branch filter condition
         addPicklistCondition(extractBranchValues(params.branchFilter), 'VRNA__Branch__c', conditions);
@@ -44,7 +52,37 @@ public class RI_PolicyPipelineFilterBuilder {
         //Add referral partner filter condition
         addLookupCondition(extractPartnerIds(params.referralPartnerFilter), 'VRNA__Account__r.Partner__c', conditions);
 
+        //Add due bucket filter condition
+        addDueBucketCondition(params.dueBucketFilter, conditions);
+
+        //Add follow-up date range filter condition
+        addFollowUpDateConditions(params, conditions);
+
         return conditions;
+    }
+
+    /**
+     * @description Adds due bucket filter conditions against NB_Policy_Follow_Up_Date__c
+     * @param dueBucketFilters List of selected due bucket values ('Due Today', 'Overdue', 'Future Due')
+     * @param conditions List to add the condition to
+     */
+    private static void addDueBucketCondition(List<String> dueBucketFilters, List<String> conditions) {
+        if (dueBucketFilters == null || dueBucketFilters.isEmpty()) {
+            return;
+        }
+        List<String> dateConditions = new List<String>();
+        if (dueBucketFilters.contains('Due Today')) {
+            dateConditions.add('NB_Policy_Follow_Up_Date__c = TODAY');
+        }
+        if (dueBucketFilters.contains('Overdue')) {
+            dateConditions.add('NB_Policy_Follow_Up_Date__c < TODAY');
+        }
+        if (dueBucketFilters.contains('Future Due')) {
+            dateConditions.add('NB_Policy_Follow_Up_Date__c > TODAY');
+        }
+        if (!dateConditions.isEmpty()) {
+            conditions.add('(' + String.join(dateConditions, ' OR ') + ')');
+        }
     }
 
     /**
@@ -79,6 +117,51 @@ public class RI_PolicyPipelineFilterBuilder {
             quoted.add('\'' + String.escapeSingleQuotes(val) + '\'');
         }
         conditions.add(fieldName + ' IN (' + String.join(quoted, ', ') + ')');
+    }
+
+    /**
+     * @description Identifier tag filter: CrossSell includes policies tagged CrossSell OR created with Creation_Source__c Cross-sell.
+     * @param values Selected tag API values from the pipeline UI
+     * @param conditions SOQL WHERE fragments to append
+     */
+    private static void addPolicyIdentifierTagCondition(List<String> values, List<String> conditions) {
+        if (values == null || values.isEmpty()) {
+            return;
+        }
+        List<String> otherTags = new List<String>();
+        Boolean includeCrossSellSlice = false;
+        for (String val : values) {
+            if (val == POLICY_IDENTIFIER_TAG_CROSSSELL) {
+                includeCrossSellSlice = true;
+            } else if (String.isNotBlank(val)) {
+                otherTags.add(val);
+            }
+        }
+        List<String> orParts = new List<String>();
+        if (!otherTags.isEmpty()) {
+            List<String> quoted = new List<String>();
+            for (String v : otherTags) {
+                quoted.add('\'' + String.escapeSingleQuotes(v) + '\'');
+            }
+            orParts.add('Policy_Identifier_Tag__c IN (' + String.join(quoted, ', ') + ')');
+        }
+        if (includeCrossSellSlice) {
+            orParts.add(
+                '(Policy_Identifier_Tag__c = \'' +
+                    String.escapeSingleQuotes(POLICY_IDENTIFIER_TAG_CROSSSELL) +
+                    '\' OR Creation_Source__c = \'' +
+                    String.escapeSingleQuotes(CREATION_SOURCE_CROSS_SELL) +
+                    '\')'
+            );
+        }
+        if (orParts.isEmpty()) {
+            return;
+        }
+        if (orParts.size() == 1) {
+            conditions.add(orParts[0]);
+        } else {
+            conditions.add('(' + String.join(orParts, ' OR ') + ')');
+        }
     }
 
     /**
@@ -174,6 +257,32 @@ public class RI_PolicyPipelineFilterBuilder {
             values.add(d.value);
         }
         return values;
+    }
+
+    /**
+     * @description Adds follow-up date range filter conditions against NB_Policy_Follow_Up_Date__c
+     * @param params RI_PolicyPipelineExtractorDto containing follow-up date filter parameters
+     * @param conditions List to add the condition to
+     */
+    private static void addFollowUpDateConditions(RI_PolicyPipelineExtractorDto params, List<String> conditions) {
+        if (String.isNotBlank(params.followUpDateFromFilter)) {
+            try {
+                Date dateFrom = Date.valueOf(params.followUpDateFromFilter);
+                conditions.add('NB_Policy_Follow_Up_Date__c >= ' + String.valueOf(dateFrom));
+            } catch (TypeException e) {
+                Logger.error('Invalid follow-up date from filter: ' + params.followUpDateFromFilter);
+                Logger.saveLog();
+            }
+        }
+        if (String.isNotBlank(params.followUpDateToFilter)) {
+            try {
+                Date dateTo = Date.valueOf(params.followUpDateToFilter);
+                conditions.add('NB_Policy_Follow_Up_Date__c <= ' + String.valueOf(dateTo));
+            } catch (TypeException e) {
+                Logger.error('Invalid follow-up date to filter: ' + params.followUpDateToFilter);
+                Logger.saveLog();
+            }
+        }
     }
 
     /**

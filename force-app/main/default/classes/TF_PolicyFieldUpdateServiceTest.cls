@@ -2,8 +2,8 @@
  * @description       : Test class for TF_PolicyFieldUpdateService
  * @author            : Kishan Ghimire
  * @group             : Trigger Framework
- * @last modified on  : 02-03-2026
- * @last modified by  : Ranjan Koirala
+ * @last modified on  : 03-26-2026
+ * @last modified by  : Christopher
  **/
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveRunAs')
 @IsTest
@@ -384,6 +384,251 @@ private class TF_PolicyFieldUpdateServiceTest {
             1,
             policy1.Policy_Follow_Up_Count__c,
             'Follow-up count should increment from 0 to 1 when date changes'
+        );
+    }
+
+    @IsTest
+    static void testClearFollowUpFieldsOnStatusChange() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        policy.NB_Policy_Follow_Up_Date__c = Date.today();
+        policy.NB_Policy_Follow_Up_Reason__c = 'In-take Follow-Up';
+        policy.Policy_Follow_Up_Date__c = Date.today().addDays(5);
+        policy.Policy_Follow_Up_Reason__c = 'Quote Follow-Up';
+        policy.Cancellation_Policy_Follow_Up_Date__c = Date.today().addDays(10);
+        policy.Cancellation_Policy_Follow_Up_Reason__c = 'Outreach Follow-Up';
+        insert policy;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy = policy.clone(true);
+        oldPolicy.VRNA__Status__c = 'Pre-Qualification';
+        oldPolicyMap.put(policy.Id, oldPolicy);
+
+        policy.VRNA__Status__c = 'Quoting';
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateServiceSecond.clearFollowUpFieldsOnStatusChange(policies, oldPolicyMap);
+        Test.stopTest();
+
+        System.assertEquals(null, policy.NB_Policy_Follow_Up_Date__c, 'NB follow-up date should be cleared');
+        System.assertEquals(null, policy.NB_Policy_Follow_Up_Reason__c, 'NB follow-up reason should be cleared');
+        System.assertEquals(null, policy.Policy_Follow_Up_Date__c, 'Policy follow-up date should be cleared');
+        System.assertEquals(null, policy.Policy_Follow_Up_Reason__c, 'Policy follow-up reason should be cleared');
+        System.assertEquals(
+            null,
+            policy.Cancellation_Policy_Follow_Up_Date__c,
+            'Cancellation follow-up date should be cleared'
+        );
+        System.assertEquals(
+            null,
+            policy.Cancellation_Policy_Follow_Up_Reason__c,
+            'Cancellation follow-up reason should be cleared'
+        );
+    }
+
+    @IsTest
+    static void testClearFollowUpFieldsNoStatusChange() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        policy.NB_Policy_Follow_Up_Date__c = Date.today();
+        policy.NB_Policy_Follow_Up_Reason__c = 'In-take Follow-Up';
+        policy.Policy_Follow_Up_Date__c = Date.today().addDays(5);
+        policy.Policy_Follow_Up_Reason__c = 'Quote Follow-Up';
+        policy.Cancellation_Policy_Follow_Up_Date__c = Date.today().addDays(10);
+        policy.Cancellation_Policy_Follow_Up_Reason__c = 'Outreach Follow-Up';
+        insert policy;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy = policy.clone(true);
+        oldPolicy.VRNA__Status__c = 'Pre-Qualification';
+        oldPolicyMap.put(policy.Id, oldPolicy);
+
+        // Status remains the same
+        policy.VRNA__Status__c = 'Pre-Qualification';
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateServiceSecond.clearFollowUpFieldsOnStatusChange(policies, oldPolicyMap);
+        Test.stopTest();
+
+        System.assertEquals(Date.today(), policy.NB_Policy_Follow_Up_Date__c, 'NB follow-up date should be preserved');
+        System.assertEquals(
+            'In-take Follow-Up',
+            policy.NB_Policy_Follow_Up_Reason__c,
+            'NB follow-up reason should be preserved'
+        );
+        System.assertEquals(
+            Date.today().addDays(5),
+            policy.Policy_Follow_Up_Date__c,
+            'Policy follow-up date should be preserved'
+        );
+        System.assertEquals(
+            'Quote Follow-Up',
+            policy.Policy_Follow_Up_Reason__c,
+            'Policy follow-up reason should be preserved'
+        );
+        System.assertEquals(
+            Date.today().addDays(10),
+            policy.Cancellation_Policy_Follow_Up_Date__c,
+            'Cancellation follow-up date should be preserved'
+        );
+        System.assertEquals(
+            'Outreach Follow-Up',
+            policy.Cancellation_Policy_Follow_Up_Reason__c,
+            'Cancellation follow-up reason should be preserved'
+        );
+    }
+
+    @IsTest
+    static void testClearFollowUpFieldsNullHistoryMap() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        policy.NB_Policy_Follow_Up_Date__c = Date.today();
+        policy.NB_Policy_Follow_Up_Reason__c = 'In-take Follow-Up';
+        insert policy;
+
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateServiceSecond.clearFollowUpFieldsOnStatusChange(policies, null);
+        Test.stopTest();
+
+        System.assertEquals(
+            Date.today(),
+            policy.NB_Policy_Follow_Up_Date__c,
+            'Fields should not be cleared when historyMap is null'
+        );
+    }
+
+    @IsTest
+    static void testClearFollowUpFieldsPartiallyPopulated() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        policy.NB_Policy_Follow_Up_Date__c = Date.today();
+        policy.NB_Policy_Follow_Up_Reason__c = 'In-take Follow-Up';
+        // Other follow-up fields left null
+        insert policy;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy = policy.clone(true);
+        oldPolicy.VRNA__Status__c = 'Pre-Qualification';
+        oldPolicyMap.put(policy.Id, oldPolicy);
+
+        policy.VRNA__Status__c = 'Quoting';
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateServiceSecond.clearFollowUpFieldsOnStatusChange(policies, oldPolicyMap);
+        Test.stopTest();
+
+        System.assertEquals(null, policy.NB_Policy_Follow_Up_Date__c, 'NB follow-up date should be cleared');
+        System.assertEquals(null, policy.NB_Policy_Follow_Up_Reason__c, 'NB follow-up reason should be cleared');
+        System.assertEquals(null, policy.Policy_Follow_Up_Date__c, 'Null follow-up date should remain null');
+        System.assertEquals(null, policy.Policy_Follow_Up_Reason__c, 'Null follow-up reason should remain null');
+    }
+
+    @IsTest
+    static void testClearFollowUpFieldsSkippedForWinbackPreQualification() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Quoting', false);
+        policy.NB_Policy_Follow_Up_Date__c = Date.today();
+        policy.NB_Policy_Follow_Up_Reason__c = 'Win-Back Follow-Up';
+        policy.Policy_Follow_Up_Date__c = Date.today().addDays(5);
+        policy.Policy_Follow_Up_Reason__c = 'Quote Follow-Up';
+        policy.Cancellation_Policy_Follow_Up_Date__c = Date.today().addDays(10);
+        policy.Cancellation_Policy_Follow_Up_Reason__c = 'Outreach Follow-Up';
+        policy.Policy_Identifier_Tag__c = 'Winback';
+        insert policy;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy = policy.clone(true);
+        oldPolicy.VRNA__Status__c = 'Quoting';
+        oldPolicyMap.put(policy.Id, oldPolicy);
+
+        policy.VRNA__Status__c = 'Pre-Qualification';
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateServiceSecond.clearFollowUpFieldsOnStatusChange(policies, oldPolicyMap);
+        Test.stopTest();
+
+        System.assertEquals(
+            Date.today(),
+            policy.NB_Policy_Follow_Up_Date__c,
+            'NB follow-up date should be preserved for Winback Pre-Qualification'
+        );
+        System.assertEquals(
+            'Win-Back Follow-Up',
+            policy.NB_Policy_Follow_Up_Reason__c,
+            'NB follow-up reason should be preserved for Winback Pre-Qualification'
+        );
+        System.assertEquals(
+            Date.today().addDays(5),
+            policy.Policy_Follow_Up_Date__c,
+            'Policy follow-up date should be preserved for Winback Pre-Qualification'
+        );
+        System.assertEquals(
+            'Quote Follow-Up',
+            policy.Policy_Follow_Up_Reason__c,
+            'Policy follow-up reason should be preserved for Winback Pre-Qualification'
+        );
+        System.assertEquals(
+            Date.today().addDays(10),
+            policy.Cancellation_Policy_Follow_Up_Date__c,
+            'Cancellation follow-up date should be preserved for Winback Pre-Qualification'
+        );
+        System.assertEquals(
+            'Outreach Follow-Up',
+            policy.Cancellation_Policy_Follow_Up_Reason__c,
+            'Cancellation follow-up reason should be preserved for Winback Pre-Qualification'
+        );
+    }
+
+    @IsTest
+    static void testClearFollowUpFieldsPreservesCancellationWhenPCHSet() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        policy.NB_Policy_Follow_Up_Date__c = Date.today();
+        policy.NB_Policy_Follow_Up_Reason__c = 'In-take Follow-Up';
+        policy.Policy_Follow_Up_Date__c = Date.today().addDays(5);
+        policy.Policy_Follow_Up_Reason__c = 'Quote Follow-Up';
+        policy.Cancellation_Notice_Received_Date__c = Date.today().addDays(-2);
+        policy.Cancellation_Policy_Follow_Up_Date__c = Date.today().addDays(-2);
+        policy.Cancellation_Policy_Follow_Up_Reason__c = 'Outreach Follow-Up';
+        insert policy;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        VRNA__Policy__c oldPolicy = policy.clone(true);
+        oldPolicy.VRNA__Status__c = 'New';
+        oldPolicyMap.put(policy.Id, oldPolicy);
+
+        policy.VRNA__Status__c = 'Cancelled';
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
+
+        Test.startTest();
+        TF_PolicyFieldUpdateServiceSecond.clearFollowUpFieldsOnStatusChange(policies, oldPolicyMap);
+        Test.stopTest();
+
+        System.assertEquals(null, policy.NB_Policy_Follow_Up_Date__c, 'NB follow-up date should be cleared');
+        System.assertEquals(null, policy.NB_Policy_Follow_Up_Reason__c, 'NB follow-up reason should be cleared');
+        System.assertEquals(null, policy.Policy_Follow_Up_Date__c, 'Policy follow-up date should be cleared');
+        System.assertEquals(null, policy.Policy_Follow_Up_Reason__c, 'Policy follow-up reason should be cleared');
+        System.assertEquals(
+            Date.today().addDays(-2),
+            policy.Cancellation_Policy_Follow_Up_Date__c,
+            'Cancellation follow-up date should be preserved when PCH set Cancellation Notice Received Date'
+        );
+        System.assertEquals(
+            'Outreach Follow-Up',
+            policy.Cancellation_Policy_Follow_Up_Reason__c,
+            'Cancellation follow-up reason should be preserved when PCH set Cancellation Notice Received Date'
         );
     }
 }

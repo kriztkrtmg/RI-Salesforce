@@ -1,0 +1,627 @@
+/* ============================================================
+   SLDS Design Token Overrides
+   ============================================================ */
+
+:host {
+    /* Input / Combobox */
+    --slds-c-input-text-color: #1a202c;
+    --slds-c-input-label-text-color: #4a5568;
+    --lwc-colorBorderInput: #cbd5e0;
+    --lwc-colorBorderInputActive: #667eea;
+    --lwc-borderRadiusMedium: 6px;
+    --lwc-shadowFocus: 0 0 0 3px rgba(102, 126, 234, 0.15);
+
+    /* Textarea */
+    --slds-c-textarea-color-border: #cbd5e0;
+
+    /* Brand button → dark navy (kept for any remaining lightning-buttons) */
+    --sds-c-button-brand-color-background: #232a40;
+    --sds-c-button-brand-color-background-hover: #232a40;
+    --sds-c-button-brand-color-border: #232a40;
+    --sds-c-button-brand-color-border-hover: #232a40;
+
+    /* Neutral button */
+    --sds-c-button-neutral-color-border: #cbd5e0;
+    --sds-c-button-neutral-color-border-hover: #a0aec0;
+    --sds-c-button-neutral-text-color: #4a5568;
+}
+
+/* ============================================================
+   Container
+   ============================================================ */
+
+.quote-form-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-family: 'Inter', 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #ffffff;
+    color: #1a202c;
+}
+
+/* ============================================================
+   Header
+   ============================================================ */
+
+.form-header {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #edf2f7;
+    margin-bottom: 1.5rem;
+}
+
+.form-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0;
+    letter-spacing: -0.01em;
+    text-align: center;
+}
+
+/* ============================================================
+   Loading Overlay
+   ============================================================ */
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(2px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    border-radius: 8px;
+}
+
+.loading-text {
+    margin-top: 0.875rem;
+    font-size: 0.8125rem;
+    color: #718096;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+/* ============================================================
+   Error Banner
+   ============================================================ */
+
+.error-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.75rem 1rem;
+    background-color: #fff5f5;
+    border: 1px solid #fed7d7;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+}
+
+.error-text {
+    color: #c53030;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+/* ============================================================
+   Form Body
+   ============================================================ */
+
+.form-body {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding-right: 2px; /* room for scrollbar */
+}
+
+/* Scrollbar styling */
+.form-body::-webkit-scrollbar {
+    width: 4px;
+}
+.form-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+.form-body::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 2px;
+}
+.form-body::-webkit-scrollbar-thumb:hover {
+    background: #cbd5e0;
+}
+
+/* ============================================================
+   File Upload Area
+   ============================================================ */
+
+.upload-area {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border: 1.5px dashed #cbd5e0;
+    border-radius: 8px;
+    background: #fafbfc;
+    margin-bottom: 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    min-height: 2.75rem;
+}
+
+.upload-area:hover,
+.upload-area--dragover {
+    border-color: #667eea;
+    background-color: #f0f0ff;
+}
+
+/* Hidden native input */
+.upload-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+.upload-area-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 20px;
+    background: #ffffff;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #2d3748;
+    white-space: nowrap;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.upload-area-label:hover {
+    border-color: #667eea;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.12);
+}
+
+.upload-icon {
+    --sds-c-icon-color-foreground-default: #4a5568;
+    flex-shrink: 0;
+}
+
+.upload-btn-text {
+    font-size: 0.8125rem;
+}
+
+.upload-drop-hint {
+    font-size: 0.8125rem;
+    color: #a0aec0;
+}
+
+/* File selected / uploaded state */
+.upload-area-file {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.upload-file-icon {
+    flex-shrink: 0;
+    --sds-c-icon-color-foreground-default: #4a5568;
+}
+
+.upload-file-name {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #2d3748;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+}
+
+.upload-file-badge {
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #276749;
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+}
+
+.upload-change-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background-color 0.12s ease;
+}
+
+.upload-change-btn:hover {
+    background-color: #fed7d7;
+}
+
+.upload-change-btn lightning-icon {
+    --sds-c-icon-color-foreground-default: #718096;
+}
+
+/* ============================================================
+   Two-column Grid
+   ============================================================ */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1.75rem;
+}
+
+/* ============================================================
+   Form Fields
+   ============================================================ */
+
+.form-field {
+    margin-bottom: 1.125rem;
+}
+
+/* Spans both grid columns */
+.form-field-full {
+    grid-column: 1 / -1;
+}
+
+/* Additional Notes hint text */
+.field-hint {
+    margin: 0.375rem 0 0;
+    font-size: 0.75rem;
+    color: #718096;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+
+.form-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.625rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #edf2f7;
+    margin-top: 1.5rem;
+}
+
+.cancel-btn {
+    height: 2rem;
+    padding: 0 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #232a40;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.save-btn {
+    height: 2rem;
+    padding: 0 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #232a40;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.save-btn:disabled {
+    background-color: #c9c9c9;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* ============================================================
+   Coverage Section
+   ============================================================ */
+
+.coverage-section {
+    margin-top: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header — borderless, no background */
+.coverage-section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    transition: opacity 0.12s ease;
+}
+
+.coverage-section-header:hover {
+    opacity: 0.8;
+}
+
+.coverage-section-header-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.coverage-section-header-disabled:hover {
+    opacity: 0.4;
+}
+
+.coverage-toggle-icon {
+    flex-shrink: 0;
+    --sds-c-icon-color-foreground-default: #4a5568;
+}
+
+.coverage-section-title {
+    flex: 1;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #1a202c;
+    letter-spacing: -0.01em;
+}
+
+.coverage-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.375rem;
+    background-color: #667eea;
+    color: white;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    border-radius: 999px;
+    letter-spacing: 0;
+}
+
+/* Content area */
+.coverage-section-content {
+    padding: 0;
+    background-color: #ffffff;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.5rem;
+}
+
+/* ============================================================
+   Coverage Item Rows
+   ============================================================ */
+
+.coverage-item-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    padding: 1rem 1rem 0.875rem;
+    border-bottom: 1px solid #f0f4f8;
+    transition: background-color 0.1s ease;
+}
+
+.coverage-item-row:hover {
+    background-color: #fafbfc;
+}
+
+.coverage-item-row:last-of-type {
+    border-bottom-color: transparent;
+}
+
+.coverage-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.coverage-field.coverage-option {
+    flex: 1.1;
+}
+
+.coverage-field.coverage-type {
+    flex: 1.6;
+}
+
+.coverage-field.coverage-value {
+    flex: 0.9;
+}
+
+/* Delete action button */
+.coverage-action {
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 4px;
+}
+
+.remove-coverage-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    background: #fff5f5;
+    border: 1.5px solid #fed7d7;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.remove-coverage-button:hover {
+    background-color: #fee2e2;
+    border-color: #fc8181;
+    box-shadow: 0 1px 4px rgba(197, 48, 48, 0.18);
+}
+
+.remove-coverage-button lightning-icon {
+    --sds-c-icon-color-foreground-default: #e53e3e;
+}
+
+/* ============================================================
+   Add Another Item
+   ============================================================ */
+
+.coverage-add-row {
+    padding: 0.75rem 1rem 1rem;
+}
+
+.add-another-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #667eea;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.25rem 0;
+    letter-spacing: 0.005em;
+    transition: color 0.12s ease;
+}
+
+.add-another-button:hover {
+    color: #5a67d8;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.add-another-button lightning-icon {
+    --sds-c-icon-color-foreground-default: #667eea;
+}
+
+.add-another-button:hover lightning-icon {
+    --sds-c-icon-color-foreground-default: #5a67d8;
+}
+
+/* ============================================================
+   Native Select Dropdowns (Coverage Section)
+   ============================================================ */
+
+.native-select-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #4a5568;
+    margin-bottom: 0.25rem;
+    padding-left: 0.125rem;
+}
+
+.native-select-wrapper {
+    position: relative;
+}
+
+.native-select {
+    width: 100%;
+    height: 2.125rem;
+    padding: 0 2rem 0 0.75rem;
+    background: #fff;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-family: inherit;
+    color: #1a202c;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    outline: none;
+}
+
+.native-select:hover {
+    border-color: #a0aec0;
+}
+
+.native-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.native-select--disabled,
+.native-select:disabled {
+    background: #f7fafc;
+    color: #a0aec0;
+    cursor: not-allowed;
+    border-color: #e2e8f0;
+}
+
+.native-select-icon {
+    position: absolute;
+    right: 0.625rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    color: #718096;
+    pointer-events: none;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .form-header {
+        padding-bottom: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-title {
+        font-size: 1rem;
+    }
+
+    .form-footer {
+        padding-top: 1rem;
+        margin-top: 1rem;
+    }
+
+    .coverage-item-row {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .coverage-field.coverage-option,
+    .coverage-field.coverage-type,
+    .coverage-field.coverage-value {
+        flex: 1 1 100%;
+    }
+
+    .coverage-action {
+        flex: 0 0 100%;
+        padding-top: 0.25rem;
+    }
+}

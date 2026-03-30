@@ -365,14 +365,22 @@ public with sharing class RI_OnboardingSequenceHelper {
             // that will match in the future are shown as upcoming automations.
             // e.g. "Expiration_Date = TODAY_PLUS_30" becomes ">=" so a policy expiring
             // May 23 shows up today (March 23) with execution date April 23.
+            // Also handles past-anchor dates (e.g. Created_Date = TODAY_PLUS_3) where the
+            // intent is to fire N days AFTER the anchor event (execution = anchor + N).
             RI_CommunicationAutomationDateUtils.DateExpressionInfo dateInfo = RI_CommunicationAutomationDateUtils.extractDateExpression(
                 whereClause
             );
-            if (dateInfo != null && dateInfo.offset > 0) {
-                whereClause = whereClause.replace(
-                    dateInfo.fullMatch,
-                    dateInfo.fieldName + ' >= TODAY_PLUS_' + dateInfo.offset
-                );
+            // Show automation if anchorDate +/- N is today or a future date:
+            // anchorDate + offset >= today → anchorDate >= today - offset
+            if (dateInfo != null) {
+                Integer reverseOffset = -dateInfo.offset;
+                String expandedExpr;
+                if (reverseOffset >= 0) {
+                    expandedExpr = dateInfo.fieldName + ' >= TODAY_PLUS_' + reverseOffset;
+                } else {
+                    expandedExpr = dateInfo.fieldName + ' >= TODAY_MINUS_' + Math.abs(reverseOffset);
+                }
+                whereClause = whereClause.replace(dateInfo.fullMatch, expandedExpr);
             }
 
             // Process dynamic date expressions
@@ -591,23 +599,46 @@ public with sharing class RI_OnboardingSequenceHelper {
                 return null;
             }
 
-            // Query the record's date field value
-            String dateQuery =
-                'SELECT ' +
-                dateInfo.fieldName +
-                ' FROM ' +
-                automation.Target_Object__c +
-                ' WHERE Id = \'' +
-                String.escapeSingleQuotes((String) record.get('Id')) +
-                '\' LIMIT 1';
+            // Query the target record's date field value.
+            // For Policy Change automations viewed from a Policy page, the target object
+            // is VRNA__Change_Request_Endorsement__c but the record is a Policy — query
+            // the endorsement linked to the policy instead.
+            String recordId = String.escapeSingleQuotes((String) record.get('Id'));
+            String targetObject = automation.Target_Object__c;
+            String recordObjectType = record.getSObjectType().getDescribe().getName();
+            String dateQuery;
+            if (targetObject == 'VRNA__Change_Request_Endorsement__c' && recordObjectType == 'VRNA__Policy__c') {
+                dateQuery =
+                    'SELECT ' +
+                    dateInfo.fieldName +
+                    ' FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = \'' +
+                    recordId +
+                    '\' ORDER BY CreatedDate DESC LIMIT 1';
+            } else {
+                dateQuery =
+                    'SELECT ' +
+                    dateInfo.fieldName +
+                    ' FROM ' +
+                    targetObject +
+                    ' WHERE Id = \'' +
+                    recordId +
+                    '\' LIMIT 1';
+            }
             List<SObject> dateRecords = Database.query(dateQuery);
 
             if (!dateRecords.isEmpty()) {
                 Object dateValue = dateRecords[0].get(dateInfo.fieldName);
+                Date anchorDate = null;
                 if (dateValue instanceof Date) {
-                    return ((Date) dateValue).addDays(-dateInfo.offset);
+                    anchorDate = (Date) dateValue;
                 } else if (dateValue instanceof DateTime) {
-                    return ((DateTime) dateValue).date().addDays(-dateInfo.offset);
+                    anchorDate = ((DateTime) dateValue).date();
+                }
+                if (anchorDate != null) {
+                    // PLUS adds, MINUS subtracts — offset sign already reflects direction
+                    // e.g. TODAY_PLUS_3 (offset=3): anchor + 3
+                    // e.g. TODAY_MINUS_30 (offset=-30): anchor - 30
+                    return anchorDate.addDays(dateInfo.offset);
                 }
             }
         } catch (Exception e) {

@@ -41,4 +41,18 @@ public class RI_MarkAsLostDto {
      */
     @AuraEnabled
     public String pipelineType { get; set; }
+
+    /**
+     * @description The effort made to save the policy before marking as lost
+     * @type String
+     */
+    @AuraEnabled
+    public String saveEffort { get; set; }
+
+    /**
+     * @description Whether to create a new Winback prospective policy
+     * @type Boolean
+     */
+    @AuraEnabled
+    public Boolean winback { get; set; }
 }

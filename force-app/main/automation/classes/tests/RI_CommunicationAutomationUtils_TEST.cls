@@ -506,14 +506,15 @@ private class RI_CommunicationAutomationUtils_TEST {
         insert testPolicy;
 
         Test.startTest();
+        // TODAY_MINUS_30: execution = expiration - 30 (fire 30 days before expiration)
         List<String> result = RI_CommunicationAutomationDateUtils.calculateExecutionDates(
             'VRNA__Policy__c',
-            'VRNA__Expiration_Date__c = TODAY_PLUS_30'
+            'VRNA__Expiration_Date__c = TODAY_MINUS_30'
         );
         Test.stopTest();
 
         System.assert(!result.isEmpty(), 'Should return at least one date');
-        // Policy expires at today+35, offset is 30 → execution = (today+35) - 30 = today+5
+        // Policy expires at today+35, MINUS_30 → execution = (today+35) - 30 = today+5
         Date expectedDate = Date.today().addDays(5);
         String expectedISO = RI_CommunicationAutomationDateUtils.formatDateToISO(expectedDate);
         System.assert(result.contains(expectedISO), 'Should contain execution date for matching policy');
@@ -533,9 +534,10 @@ private class RI_CommunicationAutomationUtils_TEST {
         insert new List<VRNA__Policy__c>{ policy1, policy2 };
 
         Test.startTest();
+        // TODAY_MINUS_30: execution = expiration - 30
         List<String> result = RI_CommunicationAutomationDateUtils.calculateExecutionDates(
             'VRNA__Policy__c',
-            'VRNA__Expiration_Date__c = TODAY_PLUS_30'
+            'VRNA__Expiration_Date__c = TODAY_MINUS_30'
         );
         Test.stopTest();
 
@@ -588,5 +590,30 @@ private class RI_CommunicationAutomationUtils_TEST {
         Date expectedDate = Date.today().addDays(30);
         String expectedISO = RI_CommunicationAutomationDateUtils.formatDateToISO(expectedDate);
         System.assertEquals(expectedISO, result[0], 'Should fallback to today + offset');
+    }
+
+    @IsTest
+    static void testCalculateExecutionDatesWithPastAnchorPlusOffset() {
+        Account testAccount = RI_TestUtility.createAccount('Past Anchor Test Account');
+        insert testAccount;
+
+        // Policy with expiration date in the past (e.g. 2 days ago); effective must be <= expiration (org validation)
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        testPolicy.VRNA__Effective_Date__c = Date.today().addDays(-30);
+        testPolicy.VRNA__Expiration_Date__c = Date.today().addDays(-2);
+        insert testPolicy;
+
+        Test.startTest();
+        List<String> result = RI_CommunicationAutomationDateUtils.calculateExecutionDates(
+            'VRNA__Policy__c',
+            'VRNA__Expiration_Date__c = TODAY_PLUS_5'
+        );
+        Test.stopTest();
+
+        System.assert(!result.isEmpty(), 'Should return at least one date for past anchor');
+        // Past anchor: execution = anchorDate + offset = (today-2) + 5 = today+3
+        Date expectedDate = Date.today().addDays(3);
+        String expectedISO = RI_CommunicationAutomationDateUtils.formatDateToISO(expectedDate);
+        System.assert(result.contains(expectedISO), 'Past anchor should use anchorDate + offset');
     }
 }

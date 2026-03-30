@@ -127,7 +127,7 @@
                 <div class="filter-group">
                     <label class="filter-label">Customer Tier</label>
                     <div class="dropdown-container">
-                        <select 
+                        <select
                             name="customerTierFilter"
                             onchange={handleCustomerTierChange}
                             value={selectedCustomerTierValue}
@@ -145,6 +145,41 @@
                             class="slds-m-top_x-small">
                         </lightning-pill-container>
                     </template>
+                </div>
+
+                <!-- Due Bucket Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Due Bucket</label>
+                    <div class="checkbox-group due-bucket-grid">
+                        <div class="due-bucket-column">
+                            <label class="checkbox-label">
+                                <input
+                                    type="checkbox"
+                                    class="checkbox-input"
+                                    checked={isDueTodayChecked}
+                                    onchange={handleDueTodayChange} />
+                                <span class="checkbox-text">Today</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input
+                                    type="checkbox"
+                                    class="checkbox-input"
+                                    checked={isOverdueChecked}
+                                    onchange={handleOverdueChange} />
+                                <span class="checkbox-text">Overdue</span>
+                            </label>
+                        </div>
+                        <div class="due-bucket-column">
+                            <label class="checkbox-label">
+                                <input
+                                    type="checkbox"
+                                    class="checkbox-input"
+                                    checked={isFutureDueChecked}
+                                    onchange={handleFutureDueChange} />
+                                <span class="checkbox-text">Future</span>
+                            </label>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -218,6 +253,35 @@
                                         name="cancellationDateToFilter" data-id="cancellationDateToFilter"
                                         value={localFilters.cancellationDateToFilter}
                                         onchange={handleCancellationDateToChange}
+                                        class="date-input"
+                                        placeholder="dd/mm/yyyy" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Follow-Up Date Range -->
+                    <div class="filter-group">
+                        <label class="filter-label">Follow-Up Date</label>
+                        <div class="date-range-group">
+                            <div class="date-inputs-row">
+                                <div class="date-input-wrapper">
+                                    <label class="date-input-label">From</label>
+                                    <input
+                                        type="date"
+                                        name="followUpDateFromFilter" data-id="followUpDateFromFilter"
+                                        value={localFilters.followUpDateFromFilter}
+                                        onchange={handleFollowUpDateFromChange}
+                                        class="date-input"
+                                        placeholder="dd/mm/yyyy" />
+                                </div>
+                                <div class="date-input-wrapper">
+                                    <label class="date-input-label">To</label>
+                                    <input
+                                        type="date"
+                                        name="followUpDateToFilter" data-id="followUpDateToFilter"
+                                        value={localFilters.followUpDateToFilter}
+                                        onchange={handleFollowUpDateToChange}
                                         class="date-input"
                                         placeholder="dd/mm/yyyy" />
                                 </div>
