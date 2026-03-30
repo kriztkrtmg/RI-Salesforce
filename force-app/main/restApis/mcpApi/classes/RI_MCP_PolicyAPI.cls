@@ -1,7 +1,11 @@
+/**
+ * @description REST endpoint for policy retrieval and search in the MCP API.
+ */
 @RESTResource(urlMapping='/api/v2/mcp/policies/*')
 global with sharing class RI_MCP_PolicyAPI {
     private static final String BASE_PATH = '/api/v2/mcp/policies/';
 
+    /** @description Request body for policy search operations. */
     public class SearchRequest {
         public String searchType;
         public String phone;
@@ -13,6 +17,7 @@ global with sharing class RI_MCP_PolicyAPI {
         public String vin;
     }
 
+    /** @description Handles GET requests to retrieve a policy by ID. */
     @HttpGet
     global static void doGet() {
         try {
@@ -33,6 +38,7 @@ global with sharing class RI_MCP_PolicyAPI {
         }
     }
 
+    /** @description Handles POST requests for policy search operations. */
     @HttpPost
     global static void doPost() {
         try {

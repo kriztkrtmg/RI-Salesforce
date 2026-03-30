@@ -17,12 +17,14 @@ global with sharing class RI_MCP_LeadAPI {
     private static final String RESOURCE_ASSIGN = 'assign';
     private static final String RESOURCE_CLAIM = 'claim';
 
+    /** @description Request body for lead pipeline data retrieval. */
     public class PipelineRequestBody {
         public RI_LeadBankPipelineExtractorDto params;
         public String category;
         public Boolean leadAdmin;
     }
 
+    /** @description Request body for assigning a lead to a user. */
     public class AssignLeadBody {
         public String policyId;
         public String assignedToUserId;
@@ -30,6 +32,7 @@ global with sharing class RI_MCP_LeadAPI {
         public String assignType;
     }
 
+    /** @description Request body for claiming a lead bank record. */
     public class ClaimLeadBody {
         public String leadId;
     }

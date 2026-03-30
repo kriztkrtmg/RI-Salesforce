@@ -1,7 +1,11 @@
+/**
+ * @description REST endpoint for account operations in the MCP API.
+ */
 @RESTResource(urlMapping='/api/v2/mcp/accounts/*')
 global with sharing class RI_MCP_AccountAPI {
     private static final String BASE_PATH = '/api/v2/mcp/accounts/';
 
+    /** @description Request body for account search operations. */
     public class SearchRequest {
         public String searchType;
         public String phone;
@@ -13,6 +17,7 @@ global with sharing class RI_MCP_AccountAPI {
         public String vin;
     }
 
+    /** @description Handles GET requests for account retrieval and sub-resources. */
     @HttpGet
     global static void doGet() {
         try {
@@ -41,6 +46,7 @@ global with sharing class RI_MCP_AccountAPI {
         }
     }
 
+    /** @description Handles POST requests for account search operations. */
     @HttpPost
     global static void doPost() {
         try {

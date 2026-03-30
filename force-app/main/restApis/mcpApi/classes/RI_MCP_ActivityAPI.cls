@@ -23,6 +23,7 @@ global with sharing class RI_MCP_ActivityAPI {
     // GET
     // ─────────────────────────────────────────────────────────────────────────
 
+    /** @description Routes GET requests to activity timeline or notes retrieval. */
     @HttpGet
     global static void doGet() {
         try {
@@ -70,6 +71,7 @@ global with sharing class RI_MCP_ActivityAPI {
     // POST
     // ─────────────────────────────────────────────────────────────────────────
 
+    /** @description Routes POST requests to task or note creation. */
     @HttpPost
     global static void doPost() {
         try {

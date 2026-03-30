@@ -1,7 +1,11 @@
+/**
+ * @description REST endpoint that serves the MCP OpenAPI specification from a static resource.
+ */
 @RESTResource(urlMapping='/api/v2/mcp/openapi')
 global with sharing class RI_MCP_OpenAPISpecAPI {
     private static final String STATIC_RESOURCE_NAME = 'MCP_OpenAPI_Spec';
 
+    /** @description Returns the OpenAPI spec JSON from the MCP_OpenAPI_Spec static resource. */
     @HttpGet
     global static void doGet() {
         try {

@@ -17,6 +17,7 @@ global with sharing class RI_MCP_CommunicationAPI {
     private static final String RESOURCE_TEMPLATES = 'templates';
     private static final String RESOURCE_SMS = 'sms';
 
+    /** @description Request body for sending an SMS message. */
     public class SMSRequest {
         public String toNumber;
         public String messageBody;

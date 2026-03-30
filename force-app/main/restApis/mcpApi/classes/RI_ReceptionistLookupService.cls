@@ -11,6 +11,7 @@ public with sharing class RI_ReceptionistLookupService {
     // Inner classes — request / response DTOs
     // -------------------------------------------------------------------------
 
+    /** @description Inbound request DTO for the receptionist caller-lookup flow. */
     public class LookupRequest {
         public String phone; // REQUIRED — raw phone number in any format
         public String firstName; // optional — narrows multi-match
@@ -25,6 +26,7 @@ public with sharing class RI_ReceptionistLookupService {
         public String callPurpose; // optional — "sales"|"service"|"claims"|"billing"|"unknown"
     }
 
+    /** @description Response DTO returned by the receptionist lookup. */
     public class LookupResponse {
         public Integer matchCount;
         public List<AccountMatch> matches;
@@ -32,12 +34,14 @@ public with sharing class RI_ReceptionistLookupService {
         public String disambiguationHint;
     }
 
+    /** @description Represents a single matched account with its policies and transfer targets. */
     public class AccountMatch {
         public Map<String, Object> account;
         public List<Map<String, Object>> policies;
         public Map<String, Object> transferTargets;
     }
 
+    /** @description Lightweight representation of an insurance representative. */
     public class RepInfo {
         public String id;
         public String name;

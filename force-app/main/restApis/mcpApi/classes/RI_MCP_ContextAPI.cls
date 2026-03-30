@@ -1,7 +1,11 @@
+/**
+ * @description REST endpoint that returns contextual data for a given record.
+ */
 @RESTResource(urlMapping='/api/v2/mcp/context/*')
 global with sharing class RI_MCP_ContextAPI {
     private static final String BASE_PATH = '/api/v2/mcp/context/';
 
+    /** @description Handles GET requests to retrieve context for a record ID. */
     @HttpGet
     global static void doGet() {
         try {

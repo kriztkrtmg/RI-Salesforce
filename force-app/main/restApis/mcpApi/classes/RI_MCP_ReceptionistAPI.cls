@@ -13,6 +13,7 @@
 global with sharing class RI_MCP_ReceptionistAPI {
     private static final String BASE_PATH = '/api/v2/mcp/receptionist/';
 
+    /** @description Routes POST requests to the receptionist lookup service. */
     @HttpPost
     global static void doPost() {
         try {

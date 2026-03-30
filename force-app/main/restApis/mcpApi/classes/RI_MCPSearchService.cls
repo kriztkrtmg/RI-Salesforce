@@ -1,10 +1,15 @@
+/**
+ * @description Service class providing search operations for MCP API consumers.
+ */
 public with sharing class RI_MCPSearchService {
+    /** @description Wrapper that holds the search type and matching accounts/policies. */
     public class SearchResult {
         public String searchType;
         public List<Account> accounts;
         public RI_PolicyDetailsResponse policyResults;
     }
 
+    /** @description Searches accounts and policies by phone number. */
     public static SearchResult searchByPhone(String phone) {
         SearchResult result = new SearchResult();
         result.searchType = 'phone';
@@ -25,6 +30,7 @@ public with sharing class RI_MCPSearchService {
         return result;
     }
 
+    /** @description Searches accounts by email address. */
     public static SearchResult searchByEmail(String email) {
         SearchResult result = new SearchResult();
         result.searchType = 'email';
@@ -32,6 +38,7 @@ public with sharing class RI_MCPSearchService {
         return result;
     }
 
+    /** @description Searches policies by last name, first name, and zip code. */
     public static SearchResult searchByNameAndZip(String lastName, String firstName, String zipCode) {
         SearchResult result = new SearchResult();
         result.searchType = 'name_zip';
@@ -51,6 +58,7 @@ public with sharing class RI_MCPSearchService {
         return result;
     }
 
+    /** @description Searches policies by policy number. */
     public static SearchResult searchByPolicyNumber(String policyNumber) {
         SearchResult result = new SearchResult();
         result.searchType = 'policy_number';
@@ -70,6 +78,7 @@ public with sharing class RI_MCPSearchService {
         return result;
     }
 
+    /** @description Searches policies by vehicle VIN number. */
     public static SearchResult searchByVIN(String vin) {
         SearchResult result = new SearchResult();
         result.searchType = 'vin';

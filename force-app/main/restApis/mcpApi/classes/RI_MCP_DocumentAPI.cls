@@ -24,6 +24,7 @@ global with sharing class RI_MCP_DocumentAPI {
 
     private static final String DEFAULT_PARENT_TYPE = 'Policy';
 
+    /** @description Request body for creating document items from gen-codes. */
     public class DocumentRequestBody {
         public String parentId;
         public String parentType;
@@ -32,6 +33,7 @@ global with sharing class RI_MCP_DocumentAPI {
         public String source;
     }
 
+    /** @description Request body for updating a document item status. */
     public class UpdateStatusBody {
         public String itemId;
         public String action;
