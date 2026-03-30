@@ -12,6 +12,8 @@ public with sharing class RI_ProposalEmailHelper {
     private static final String QUOTES_PLACEHOLDER = 'proposed-quotes';
     private static final String INTRO_PLACEHOLDER = 'introductory-placeholder-text';
     private static final String RECOMMENDATION_PLACEHOLDER = 'recommendation-placeholder-text';
+    /** Visualforce template literal; replaced after render (button + fallback anchor). */
+    private static final String PROPOSAL_CTA_PLACEHOLDER = 'proposal-cta-href';
     private static final String RECOMMENDATION_HEADER = '<p><b>Recommendation Summary</b></p>';
     private static final String COMMENT_HEADER = '<b>Comment:</b>';
     private static final String DEFAULT_INTRO_TEXT =
@@ -295,11 +297,12 @@ public with sharing class RI_ProposalEmailHelper {
             return null;
         }
 
-        // Determine the oldest policy (by CreatedDate) for email template merge
-        Id primaryPolicyId = getOldestPolicyId(policiesAndProposals.keySet());
-        if (primaryPolicyId == null) {
+        VRNA__Policy__c primaryPolicy = getOldestPolicyForProposalEmail(policiesAndProposals.keySet());
+        if (primaryPolicy == null) {
             return null;
         }
+        Id primaryPolicyId = primaryPolicy.Id;
+        String proposalCtaUrl = resolveProposalPortalCtaFromPolicy(primaryPolicy);
 
         EmailMessage emailMessage = new EmailMessage();
         try {
@@ -316,19 +319,23 @@ public with sharing class RI_ProposalEmailHelper {
                     selectedProposals,
                     additionalParams,
                     policiesAndProposals,
-                    docIds
+                    docIds,
+                    proposalCtaUrl
                 );
             }
 
             EmailTemplate defaultPlainTemplate = fetchEmailTemplate(DEFAULT_PLAIN_TEXT_TEMPLATE_NAME);
 
             if (defaultPlainTemplate != null) {
-                Messaging.SingleEmailMessage plainRemplateResult = Messaging.renderStoredEmailTemplate(
+                Messaging.SingleEmailMessage plainTemplateResult = Messaging.renderStoredEmailTemplate(
                     defaultPlainTemplate.Id,
                     contactId,
                     primaryPolicyId
                 );
-                emailMessage.plainBody = plainRemplateResult.getPlainTextBody();
+                emailMessage.plainBody = plainTemplateResult.getPlainTextBody();
+                if (String.isNotBlank(proposalCtaUrl)) {
+                    emailMessage.plainBody += '\n\nView your proposal: ' + proposalCtaUrl;
+                }
             }
 
             return emailMessage;
@@ -338,22 +345,47 @@ public with sharing class RI_ProposalEmailHelper {
     }
 
     /**
-     * Returns the oldest policy ID (by CreatedDate) from a set of policy IDs.
-     * @param policyIds Set of policy IDs
-     * @return Id of the oldest policy
+     * Oldest policy (by CreatedDate) used for template merge, with account insured link for CTA (same row as merge field relatedTo.VRNA__Account__r.Insured_App_Link__c).
      */
-    private static Id getOldestPolicyId(Set<String> policyIds) {
+    private static VRNA__Policy__c getOldestPolicyForProposalEmail(Set<String> policyIds) {
         if (policyIds == null || policyIds.isEmpty()) {
             return null;
         }
         List<VRNA__Policy__c> policies = [
-            SELECT Id
+            SELECT Id, VRNA__Account__r.Insured_App_Link__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds
             ORDER BY CreatedDate ASC
             LIMIT 1
         ];
-        return policies.isEmpty() ? null : policies[0].Id;
+        return policies.isEmpty() ? null : policies[0];
+    }
+
+    /** Insured portal base from Label.Insured_App_Base_URL (trailing slashes stripped). Fallback when account link is blank. */
+    private static String normalizedInsuredAppBaseUrl() {
+        String base = Label.Insured_App_Base_URL;
+        return String.isNotBlank(base) ? base.replaceAll('/+$', '') : '';
+    }
+
+    /**
+     * CTA href: VRNA__Account__r.Insured_App_Link__c when set; otherwise normalized Insured_App_Base_URL label.
+     */
+    private static String resolveProposalPortalCtaFromPolicy(VRNA__Policy__c policy) {
+        String labelBase = normalizedInsuredAppBaseUrl();
+        if (policy == null) {
+            return labelBase;
+        }
+        if (policy.VRNA__Account__r != null && String.isNotBlank(policy.VRNA__Account__r.Insured_App_Link__c)) {
+            return policy.VRNA__Account__r.Insured_App_Link__c;
+        }
+        return labelBase;
+    }
+
+    private static String escapeHrefAttribute(String url) {
+        if (String.isBlank(url)) {
+            return '';
+        }
+        return url.replace('&', '&amp;');
     }
 
     /**
@@ -545,6 +577,7 @@ public with sharing class RI_ProposalEmailHelper {
      * @param additionalParams Map containing intro/recommendation text
      * @param policiesAndProposals Map of policyId -> list of proposalIds for grouping
      * @param docIds Map of proposalId -> list of document IDs
+     * @param proposalCtaUrl Insured portal href (stored link, computed from label, or label base)
      * @return Prepared EmailMessage
      */
     private static EmailMessage prepareEmailMessage(
@@ -552,7 +585,8 @@ public with sharing class RI_ProposalEmailHelper {
         List<Map<String, String>> selectedProposals,
         List<Map<String, String>> additionalParams,
         Map<String, List<String>> policiesAndProposals,
-        Map<String, List<String>> docIds
+        Map<String, List<String>> docIds,
+        String proposalCtaUrl
     ) {
         EmailMessage emailMessage = new EmailMessage();
 
@@ -566,11 +600,16 @@ public with sharing class RI_ProposalEmailHelper {
         String introText = getIntroText(additionalParams);
         String recommendationText = getRecommendationText(additionalParams);
 
+        String hrefForAttribute = escapeHrefAttribute(
+            String.isNotBlank(proposalCtaUrl) ? proposalCtaUrl : normalizedInsuredAppBaseUrl()
+        );
+
         // Replace placeholders
         formattedEmail = formattedEmail
             .replace(QUOTES_PLACEHOLDER, quoteTable)
             .replace(INTRO_PLACEHOLDER, introText)
-            .replace(RECOMMENDATION_PLACEHOLDER, recommendationText);
+            .replace(RECOMMENDATION_PLACEHOLDER, recommendationText)
+            .replace(PROPOSAL_CTA_PLACEHOLDER, hrefForAttribute);
 
         // Set email message properties
         emailMessage.body = formattedEmail;

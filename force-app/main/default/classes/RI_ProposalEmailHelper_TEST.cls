@@ -8,6 +8,7 @@
  *  - generateEmailPreview: null selectedProposals with valid map returns null (guard clause)
  *  - generateEmailPreview: null contactId with valid map and proposals returns null (guard clause)
  *  - getDocumentDownloadUrl: valid docId with org settings returns non-null URL with expected base
+ *  - proposal CTA: VRNA__Account__r.Insured_App_Link__c when set; else Label.Insured_App_Base_URL (normalized)
  */
 @IsTest
 private class RI_ProposalEmailHelper_TEST {
@@ -147,6 +148,77 @@ private class RI_ProposalEmailHelper_TEST {
             );
             System.assert(result.body.contains('M12.6441 12.0531'), 'Email body should include document-link SVG path');
             System.assert(result.body.contains('M2.06055 5.48961'), 'Email body should include notes SVG path');
+            System.assert(
+                !result.body.contains('proposal-cta-href'),
+                'Insured portal CTA placeholder must be replaced (stored link or Label.Insured_App_Base_URL)'
+            );
+            System.assert(
+                result.body.contains(Label.Insured_App_Base_URL.replaceAll('/+$', '')),
+                'When no Insured_App_Link__c, CTA should use Label.Insured_App_Base_URL'
+            );
+        }
+        if (result.plainBody != null) {
+            System.assert(
+                result.plainBody.contains('View your proposal:'),
+                'Plain body should include portal link line'
+            );
+        }
+    }
+
+    /**
+     * @description When Insured_App_Link__c is set, CTA must use that URL only (not a generic login path).
+     */
+    @IsTest
+    static void testProposalCtaUsesAccountInsuredAppLink() {
+        Account account = [SELECT Id FROM Account LIMIT 1];
+        account.Insured_App_Link__c = 'https://insured-portal.test/proposal-cta-path';
+        update account;
+
+        Contact testContact = [SELECT Id FROM Contact LIMIT 1];
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        Proposed_Carrier__c testProposal = [
+            SELECT Id, Carrier_Name__r.Name, Premium__c, Comments__c
+            FROM Proposed_Carrier__c
+            LIMIT 1
+        ];
+
+        List<Map<String, String>> selectedProposals = new List<Map<String, String>>{
+            new Map<String, String>{
+                'CarrierName' => testProposal.Carrier_Name__r.Name,
+                'CarrierShortName' => testProposal.Carrier_Name__r.Name,
+                'Premium__c' => String.valueOf(1000),
+                'Policy_Term__c' => '12',
+                'Comments__c' => testProposal.Comments__c,
+                'Id' => testProposal.Id
+            }
+        };
+        Map<String, List<String>> policiesAndProposals = new Map<String, List<String>>{
+            testPolicy.Id => new List<String>{ testProposal.Id }
+        };
+
+        Test.startTest();
+        RI_ProposalEmailHelper.EmailMessage result = RI_ProposalEmailHelper.generateEmailPreview(
+            selectedProposals,
+            null,
+            policiesAndProposals,
+            testContact.Id,
+            new Map<String, List<String>>()
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result);
+        if (result.body != null) {
+            System.assert(
+                result.body.contains('https://insured-portal.test/proposal-cta-path'),
+                'CTA should use Insured_App_Link__c from the policy account'
+            );
+            System.assert(!result.body.contains('proposal-cta-href'), 'Placeholder must not remain in HTML');
+        }
+        if (result.plainBody != null) {
+            System.assert(
+                result.plainBody.contains('https://insured-portal.test/proposal-cta-path'),
+                'Plain body should use the same insured app URL'
+            );
         }
     }
 
