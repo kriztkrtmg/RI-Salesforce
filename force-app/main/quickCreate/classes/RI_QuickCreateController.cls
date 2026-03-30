@@ -398,11 +398,13 @@ public with sharing class RI_QuickCreateController {
         String accountId,
         String policyType,
         String effectiveDate,
+        String expirationDate,
         Decimal targetPremium,
         String primaryProducerId,
         String accountManagerId,
         Boolean house,
-        Boolean isCommercial
+        Boolean isCommercial,
+        String riskState
     ) {
         if (String.isBlank(accountId)) {
             RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
@@ -430,6 +432,9 @@ public with sharing class RI_QuickCreateController {
             if (String.isNotBlank(effectiveDate)) {
                 policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
             }
+            if (String.isNotBlank(expirationDate)) {
+                policy.VRNA__Expiration_Date__c = Date.valueOf(expirationDate);
+            }
             if (String.isNotBlank(primaryProducerId)) {
                 policy.VRNA__Primary_Producer__c = primaryProducerId;
             }
@@ -438,6 +443,9 @@ public with sharing class RI_QuickCreateController {
             }
             if (house == true) {
                 policy.VRNA__House__c = true;
+            }
+            if (String.isNotBlank(riskState)) {
+                policy.VRNA__Policy_Issuing_State_picklist__c = riskState;
             }
 
             insert as user policy;
@@ -478,7 +486,8 @@ public with sharing class RI_QuickCreateController {
         String primaryProducerId,
         String accountManagerId,
         Boolean house,
-        Boolean isCommercial
+        Boolean isCommercial,
+        String riskState
     ) {
         if (String.isBlank(accountId)) {
             RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
@@ -526,6 +535,9 @@ public with sharing class RI_QuickCreateController {
             }
             if (house == true) {
                 policy.VRNA__House__c = true;
+            }
+            if (String.isNotBlank(riskState)) {
+                policy.VRNA__Policy_Issuing_State_picklist__c = riskState;
             }
 
             insert as user policy;

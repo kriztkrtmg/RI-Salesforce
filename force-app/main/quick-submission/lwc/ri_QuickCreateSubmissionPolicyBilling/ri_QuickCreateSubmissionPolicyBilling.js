@@ -257,7 +257,9 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
         if (name === 'paymentMethod') {
             this.filterPayModeOptions();
-            if (!this.payModeOptions.some(opt => opt.value === this.billingFormData.payMode)) {
+            if (this.payModeOptions.length === 1) {
+                this.billingFormData = { ...this.billingFormData, payMode: this.payModeOptions[0].value };
+            } else if (!this.payModeOptions.some(opt => opt.value === this.billingFormData.payMode)) {
                 this.billingFormData = { ...this.billingFormData, payMode: '' };
             }
         }
