@@ -1150,6 +1150,282 @@ button.footer-btn.footer-btn-delete:hover {
 }
 
 /* ============================================================
+   Flexipage Mode
+   ============================================================ */
+
+.flexipage-wrapper {
+    min-height: auto;
+    background-color: transparent;
+}
+
+.flexipage-container {
+    position: relative;
+    padding: 0.75rem 1rem;
+    font-family: 'Archivo', 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.flexipage-description {
+    font-size: 0.8125rem;
+    color: #5a5f70;
+    margin: 0.25rem 0 0 0;
+    font-weight: 400;
+}
+
+.flexipage-table-container {
+    max-height: none;
+}
+
+.flexipage-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0 0.25rem;
+}
+
+.flexipage-add-quote-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 36px;
+    padding: 0 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #232a40;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    font-family: 'Archivo', 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.flexipage-add-quote-btn:hover {
+    background-color: #1a1f30;
+}
+
+.flexipage-preview-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #232a40;
+    background-color: #e6e9f0;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    font-family: 'Archivo', 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.flexipage-preview-btn:hover:not(:disabled) {
+    background-color: #d8dce5;
+}
+
+.flexipage-preview-btn:disabled {
+    background-color: #c9c9c9;
+    color: #ffffff;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Wizard Modal Content
+   popup-modal "medium" and "large" use display:flex with flex:1 on .modal-content,
+   so height:100% fills the available space correctly.
+*/
+.flexipage-wizard-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+/* ============================================================
+   Flexipage Preview Overlay (custom, no popup-modal)
+   No transform on container so child position:fixed works
+   for the slide full-page preview.
+   ============================================================ */
+
+.flexipage-preview-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9000;
+    animation: backdropFadeIn 0.2s ease;
+}
+
+@keyframes backdropFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.flexipage-preview-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.flexipage-preview-overlay > .flexipage-wizard-content {
+    pointer-events: auto;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+    width: 90vw;
+    max-width: 1400px;
+    max-height: calc(100vh - 4rem);
+    overflow: hidden;
+    animation: modalSlideIn 0.25s ease;
+}
+
+@keyframes modalSlideIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.flexipage-preview-close-x {
+    position: absolute;
+    top: 0.75rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #706e6b;
+    cursor: pointer;
+    z-index: 1;
+    line-height: 1;
+    padding: 0.25rem;
+}
+
+.flexipage-preview-close-x:hover {
+    color: #232a40;
+}
+
+/* Fit-content variant: modal wraps content instead of stretching to full height */
+.flexipage-wizard-content--fit {
+    height: auto;
+    min-width: 80vw;
+    max-width: 1400px;
+}
+
+.flexipage-wizard-content--fit .flexipage-wizard-body {
+    flex: none;
+}
+
+.flexipage-wizard-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1.5rem 2rem;
+}
+
+.flexipage-wizard-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    border-top: 1px solid #e6e9f0;
+    background-color: #ffffff;
+    flex-shrink: 0;
+}
+
+.flexipage-wizard-footer .footer-btn {
+    min-width: 160px;
+}
+
+/* Error banner inside wizard modal */
+.flexipage-wizard-error {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background-color: #c23934;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.flexipage-wizard-error-text {
+    flex: 1;
+    color: #fff;
+    font-size: 0.875rem;
+}
+
+.flexipage-wizard-error-dismiss {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+/* Loading overlay scoped to the wizard modal */
+.flexipage-wizard-loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    background: rgba(255, 255, 255, 0.95);
+    z-index: 10;
+}
+
+.flexipage-wizard-loading lightning-spinner {
+    position: relative;
+    height: 2rem;
+    width: 2rem;
+}
+
+/* Success step inside its own medium popup modal */
+.flexipage-success {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(160deg, #f0f4ff 0%, #ffffff 60%, #f9fdf4 100%);
+    border-radius: 8px;
+}
+
+.flexipage-success .confetti-particle {
+    z-index: 0;
+}
+
+.flexipage-success .success-content {
+    z-index: 1;
+}
+
+/* Loading overlay for flexipage — absolute instead of fixed */
+.loading-overlay--flexipage {
+    position: absolute;
+}
+
+/* ============================================================
    Lightning Component Overrides
    ============================================================ */
 
