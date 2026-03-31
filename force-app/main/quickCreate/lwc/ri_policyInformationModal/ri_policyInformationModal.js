@@ -49,8 +49,7 @@ export default class Ri_policyInformationModal extends LightningElement {
         expirationDate: '',
         targetPremium: '',
         primaryProducerId: '',
-        accountManagerId: '',
-        house: false
+        accountManagerId: ''
     };
     @track wonPolicy = {
         policyCoverageType: '',
@@ -61,8 +60,7 @@ export default class Ri_policyInformationModal extends LightningElement {
         policyNumber: '',
         policyBoundDate: '',
         primaryProducerId: '',
-        accountManagerId: '',
-        house: false
+        accountManagerId: ''
     };
 
     _accountType;
@@ -245,10 +243,6 @@ export default class Ri_policyInformationModal extends LightningElement {
         this.wonPolicy = { ...this.wonPolicy, accountManagerId: recordId };
     }
 
-    handleWonPolicyToggleChange(event) {
-        this.wonPolicy = { ...this.wonPolicy, house: event.target.checked };
-    }
-
     handleWonPolicyFieldChange(event) {
         const name = event.target.name;
         const value = event.target.value || '';
@@ -323,7 +317,6 @@ export default class Ri_policyInformationModal extends LightningElement {
                 targetPremium: targetPremiumNum,
                 primaryProducerId: this.newPolicy.primaryProducerId || this.primaryProducerId || null,
                 accountManagerId: this.newPolicy.accountManagerId || this.accountManagerId || null,
-                house: this.newPolicy.house === true,
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null
             });
@@ -390,7 +383,6 @@ export default class Ri_policyInformationModal extends LightningElement {
                 policyBoundDate: this.wonPolicy.policyBoundDate || null,
                 primaryProducerId: this.wonPolicy.primaryProducerId || this.primaryProducerId || null,
                 accountManagerId: this.wonPolicy.accountManagerId || this.accountManagerId || null,
-                house: this.wonPolicy.house === true,
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null
             });

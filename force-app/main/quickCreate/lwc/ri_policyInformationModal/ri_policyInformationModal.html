@@ -110,18 +110,6 @@
                                             data-id="accountManagerPicker"
                                         ></lightning-record-picker>
                                     </div>
-                                    <!-- Row 4: House -->
-                                    <div class="policy-modal-field">
-                                        <lightning-input
-                                            type="toggle"
-                                            name="house"
-                                            label="House"
-                                            checked={newPolicy.house}
-                                            onchange={handleNewPolicyFieldChange}
-                                            message-toggle-active=""
-                                            message-toggle-inactive=""
-                                        ></lightning-input>
-                                    </div>
                                 </div>
 
                             <!-- Won Policy tab -->
@@ -199,24 +187,12 @@
                                             data-id="wonAccountManagerPicker"
                                         ></lightning-record-picker>
                                     </div>
-                                    <!-- Row 4: House | Issuing Carrier -->
-                                    <div class="policy-modal-field">
-                                        <lightning-input
-                                            type="toggle"
-                                            name="wonHouse"
-                                            label="House"
-                                            checked={wonPolicy.house}
-                                            onchange={handleWonPolicyToggleChange}
-                                            message-toggle-active=""
-                                            message-toggle-inactive=""
-                                        ></lightning-input>
-                                    </div>
+                                    <!-- Row 4: Issuing Carrier -->
                                     <div class="policy-modal-field slds-form-element">
                                         <lightning-record-picker
                                             label="Issuing Carrier"
                                             object-api-name="Account"
                                             value={wonPolicy.carrierId}
-                                            placeholder="Type and search carrier here..."
                                             onchange={handleCarrierChange}
                                             filter={carrierFilter}
                                             display-info={carrierDisplayInfo}
@@ -245,7 +221,6 @@
                                             name="policyNumber"
                                             label="Policy Number"
                                             value={wonPolicy.policyNumber}
-                                            placeholder="Placeholder text..."
                                             onchange={handleWonPolicyFieldChange}
                                             class="policy-modal-input"
                                         ></lightning-input>
