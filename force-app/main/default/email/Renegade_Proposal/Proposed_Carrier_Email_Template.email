@@ -16,7 +16,7 @@
 
                 body {
                     margin: 0;
-                    x padding: 0;
+                    padding: 0;
                     -webkit-text-size-adjust: 100%;
                     -ms-text-size-adjust: 100%;
                 }
@@ -36,248 +36,136 @@
                     text-decoration: none;
                     -ms-interpolation-mode: bicubic;
                 }
-
-                p {
-                    display: block;
-                    margin: 13px 0;
-                }
             </style>
-            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"> </link>
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"></link>
             <style type="text/css">
                 @import url(https://customer.renegadeinsurance.com/fonts/index.css);
-            </style>
-            <!--<![endif]-->
-            <style type="text/css">
-                @media only screen and (min-width:480px) {
-                    .mj-column-per-35 {
-                        width: 35% !important;
-                        max-width: 35%;
-                    }
-
-                    .mj-column-per-100 {
-                        width: 100% !important;
-                        max-width: 100%;
-                    }
-
-                    .mj-column-per-20 {
-                        width: 20% !important;
-                        max-width: 20%;
-                    }
-
-                    .mj-column-per-80 {
-                        width: 80% !important;
-                        max-width: 80%;
-                    }
-                }
-            </style>
-            <style media="screen and (min-width:480px)">
-                .moz-text-html .mj-column-per-35 {
-                    width: 35% !important;
-                    max-width: 35%;
-                }
-
-                .moz-text-html .mj-column-per-100 {
-                    width: 100% !important;
-                    max-width: 100%;
-                }
-
-                .moz-text-html .mj-column-per-20 {
-                    width: 20% !important;
-                    max-width: 20%;
-                }
-
-                .moz-text-html .mj-column-per-80 {
-                    width: 80% !important;
-                    max-width: 80%;
-                }
-            </style>
-            <style type="text/css">
-                @media only screen and (max-width:480px) {
-                    table.mj-full-width-mobile {
-                        width: 100% !important;
-                    }
-
-                    td.mj-full-width-mobile {
-                        width: auto !important;
-                    }
-                }
             </style>
             <style type="text/css">
                 @font-face {
                     font-family: "NoirNo1";
                     src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
-                    url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
-                    url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
-                    font-weight: 400;
+                        url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+                        url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
+                    font-weight: 400 600 700;
                     font-style: normal;
                     font-display: swap;
                 }
 
-                .content {
-                    padding: 0 0 10px 0;
-                }
-
-                .header {
-                    margin-bottom: -15px;
-                }
-
                 @media only screen and (max-width:480px) {
-                    .content {
-                        padding: 0 0 10px 0;
+                    .proposal-shell {
+                        width: 100% !important;
+                    }
+
+                    .proposal-card-pad {
+                        padding: 24px 20px !important;
                     }
                 }
             </style>
         </head>
 
-        <body style="word-spacing:normal;background-color:#d7dde5;">
-            <div style="background-color:#d7dde5;">
-                <div style="background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;">
-                    <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;background-color:#ffffff;width:100%;">
-                        <tbody>
-                            <tr>
-                                <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:left;">
-                                    <div class="mj-column-per-35 mj-outlook-group-fix header" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                                            <tbody>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0px;">
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td style="width:160px;">
-                                                                        <img alt="Renegade" height="auto" src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="160" />
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div style="background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;">
+        <body style="margin:0;padding:0;word-spacing:normal;background-color:#F5F7FC;">
+            <div style="background-color:#F5F7FC;padding:32px 16px 40px 16px;">
 
-                    <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;background-color:#ffffff;width:100%;">
-                        <tbody>
-                            <tr>
-                                <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:center;">
-                                    <div class="mj-column-per-100 mj-outlook-group-fix content" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                                            <tbody>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Hi {!recipient.FirstName},</div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">introductory-placeholder-text
-                                                        </div>
-                                                    </td>
-                                                </tr>
+                <table role="presentation" align="center" class="proposal-shell" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:488px;margin:0 auto;">
+                    <tbody>
+                        <tr>
+                            <td align="center" style="padding:0 0 24px 0;text-align:center;">
+                                <img alt="Renegade" height="auto" src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;max-width:160px;width:160px;margin:0 auto;" width="160" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="proposal-card-pad" style="background:#FFFFFF;border-radius:12px;padding:32px;border-collapse:separate;border:1px solid #E6E9F0;">
 
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:NoirNo1,Helvetica,Arial,sans-serif;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="font-size:16px;font-weight:600;line-height:20px;color:#191919;padding:0 0 24px 0;">
+                                                Hi {!recipient.FirstName},
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-size:14px;font-weight:400;line-height:20px;color:#232A40;padding:0 0 8px 0;">
+                                                introductory-placeholder-text
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-size:14px;font-weight:400;line-height:20px;color:#232A40;padding:0 0 24px 0;">
+                                                Below is a summary of quote(s) for your consideration:
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:0 0 24px 0;">
+                                                proposed-quotes
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:0 0 24px 0;">
+                                                recommendation-placeholder-text
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-size:12px;font-weight:400;line-height:20px;color:#191919;padding:0 0 16px 0;">
+                                                Please review the quote(s) and let me know if it works for you. Feel free to reach out with questions or adjustments.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:0 0 10px 0;">
+                                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td align="center" style="background:#232A40;border-radius:32px;text-align:center;">
+                                                                <a href="proposal-cta-href" target="_blank" style="display:inline-block;padding:12px 28px;font-family:NoirNo1,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:24px;color:#FFFFFF;text-decoration:none;border-radius:32px;">
+                                                                    View proposal&nbsp;&#8594;
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-size:12px;font-weight:400;line-height:20px;color:#5A5F70;padding:0 0 24px 0;">
+                                                If the button isn&apos;t loading, use this link:
+                                                <a href="proposal-cta-href" target="_blank" style="color:#232A40;text-decoration:underline;">open your proposal</a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border-top:1px solid #E6E9F0;padding:24px 0 0 0;">
+                                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="font-size:12px;font-weight:400;line-height:20px;color:#5A5F70;padding:0 0 16px 0;">
+                                                                Looking forward to hearing from you!
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:14px;font-weight:400;line-height:20px;color:#191919;">
+                                                                Best,<br />
+                                                                <b>{!relatedTo.VRNA__Primary_Producer__r.Name}</b>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
 
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            Below is a summary of quote(s) for your consideration:
+                            </td>
+                        </tr>
+                        <tr>
+                            <td align="center" style="padding:28px 16px 0 16px;text-align:center;">
+                                <img alt="Renegade" height="auto" src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;max-width:48px;width:48px;margin:0 auto 12px auto;" width="48" />
+                                <div style="font-family:NoirNo1,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#232A40;text-align:center;">
+                                    Renegade Insurance, LLC, 189 S, Orange Ave.,<br />
+                                    Suite 1650 Orlando, FL 32801
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
 
-                                                        </div>
-                                                    </td>
-                                                </tr>
-
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            proposed-quotes
-                                                        </div>
-                                                    </td>
-                                                </tr>
-
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                        recommendation-placeholder-text
-                                                        </div>
-                                                    </td>
-                                                </tr>
-
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            Please review the quote(s) and let me know if it works for you. Feel free to reach out with questions or adjustments.</div>
-                                                    </td>
-                                                </tr>
-<tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            Looking forward to hearing from you.</div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Best regards,</div>
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Primary_Producer__r.Name}</div>
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Primary_Producer__r.Email}</div>
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">Renegade Insurance CA License #6002454</div>  
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;"><a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a></div><br/>
-
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div style="background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;">
-                    <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#CBEBFB;background-color:#CBEBFB;width:100%;">
-                        <tbody>
-                            <tr>
-                                <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:center;">
-                                    <div class="mj-column-per-20 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                                            <tbody>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:8px 25px 0 30px;word-break:break-word;">
-                                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0px;">
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td style="width:65px;">
-                                                                        <img alt="Renegade" height="auto" src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="65" />
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="mj-column-per-80 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                                            <tbody>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:#646977;">9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 <br /> Renegade Insurance LLC</div>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
             </div>
         </body>
 

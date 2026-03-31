@@ -210,4 +210,17 @@ public class RI_EmailController_TEST {
         System.assertEquals(emails[0].CcAddress, recentEmails[0].CcAddress, 'Cc addresses should match');
         System.assertEquals(emails[0].BccAddress, recentEmails[0].BccAddress, 'Bcc addresses should match');
     }
+
+    /**
+     * @description mergeTemplate must not wrap full HTML documents in Renegade_Email_Template
+     *              (which strips <img> tags and swaps header/footer for the Beaverton banner).
+     */
+    @IsTest
+    public static void testMergeTemplateFullHtmlUnchanged() {
+        String fullHtml = '<html><body><img src="https://example.com/logo.png"/><p>Proposal content</p></body></html>';
+        Test.startTest();
+        String result = RI_EmailControllerHelper.mergeTemplate(fullHtml, 'Subject');
+        Test.stopTest();
+        System.assertEquals(fullHtml, result, 'Full HTML emails must be sent as-is');
+    }
 }
