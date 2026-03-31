@@ -441,8 +441,12 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
     handleUWContactSearch(event) {
         this.uwContactSearchKey = event.target.value;
+        if (!this.billingFormData.billingCompanyId) {
+            this.showUWContactDropdown = false;
+            return;
+        }
         this.filterUWContactOptions();
-        this.showUWContactDropdown = this.filteredUWContactOptions.length > 0;
+        this.showUWContactDropdown = true;
     }
 
     filterUWContactOptions() {
@@ -458,12 +462,13 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     }
 
     handleUWContactFocus() {
-        if (this.uwContactOptions.length > 0) {
-            if (!this.uwContactSearchKey) {
-                this.filteredUWContactOptions = [...this.uwContactOptions];
-            }
-            this.showUWContactDropdown = this.filteredUWContactOptions.length > 0;
+        if (!this.billingFormData.billingCompanyId) {
+            return;
         }
+        if (!this.uwContactSearchKey) {
+            this.filteredUWContactOptions = [...this.uwContactOptions];
+        }
+        this.showUWContactDropdown = true;
     }
 
     handleUWContactBlur() {
