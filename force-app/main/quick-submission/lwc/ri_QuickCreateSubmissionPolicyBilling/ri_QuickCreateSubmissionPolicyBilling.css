@@ -93,7 +93,26 @@
     --slds-c-input-color-border: #D1D6E5;
 }
 
-/* Input Labels */
+/* Input Labels – force bold on all form labels (including shadow DOM) */
+.billing-card .field-wrapper,
+.billing-card .field-wrapper lightning-input,
+.billing-card .field-wrapper lightning-combobox,
+.billing-card .field-wrapper lightning-record-picker,
+.billing-card .field-wrapper lightning-textarea,
+.billing-card .field-wrapper-full lightning-input,
+.billing-card .field-wrapper-full lightning-combobox,
+.billing-card .field-wrapper-full lightning-record-picker,
+.billing-card .field-wrapper-full lightning-textarea {
+    --slds-c-form-element-label-font-weight: 700;
+}
+
+.policy-card .field-wrapper,
+.policy-card .field-wrapper lightning-input,
+.policy-card .field-wrapper lightning-combobox,
+.policy-card .field-wrapper lightning-record-picker {
+    --slds-c-form-element-label-font-weight: 700;
+}
+
 .field-wrapper lightning-input label,
 .field-wrapper lightning-combobox label,
 .field-wrapper lightning-record-picker label,
@@ -102,7 +121,7 @@
 .field-wrapper-full lightning-record-picker label {
     font-family: 'Archivo', Arial, sans-serif;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 700;
     line-height: 16px;
     color: #212121;
 }
@@ -186,6 +205,10 @@
     gap: 9px;
 }
 
+.toggle-row lightning-input {
+    --slds-c-form-element-label-font-weight: 700;
+}
+
 /* Toggle switch colors: ON = Ebony Clay, OFF = Ebony Clay/300 */
 lightning-input[type="toggle"] {
     --slds-c-checkbox-toggle-color-background-checked: #232A40;
@@ -230,7 +253,7 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
 .lookup-label {
     font-family: 'Archivo', Arial, sans-serif;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 700;
     line-height: 16px;
     color: #212121;
     display: block;

@@ -398,6 +398,27 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Description of Operations (Commercial/Trucking only) -->
+                <template if:true={isCommercialOrTrucking}>
+                    <div class="field-wrapper full-width">
+                        <div>
+                            <lightning-textarea
+                                label="Description of Operations"
+                                name="detailedOperationsDescription"
+                                value={billingFormData.detailedOperationsDescription}
+                                onchange={handleBillingFieldChange}
+                                data-id="detailedOperationsDescription"
+                                rows="4"
+                                required
+                                message-when-value-missing="Description of Operations is required">
+                            </lightning-textarea>
+                            <lightning-helptext
+                                content="A quick narrative snapshot of the business: – Core activity first – &quot;Manufacturer of…&quot; or &quot;Provides on-site HVAC install…&quot; – Key exposures – flammables, heavy vehicle use, data-storage, etc. – Scale indicators – # employees, annual payroll or units (if known). – Unique/atypical factors – 24-hour ops, multi-state work, overseas vendors. – Risk controls – sprinklers, formal cybersecurity plan, driver telematics. Write in present tense, avoid jargon and uncommon abbreviations. Target 30–50 words.">
+                            </lightning-helptext>
+                        </div>
+                    </div>
+                </template>
             </div>
 
         </div>
