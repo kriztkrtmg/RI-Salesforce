@@ -1,12 +1,37 @@
+/* Center proposal shell in preview; SLDS can zero table margins */
+.email-preview table.proposal-shell {
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
 .loading-overlay {
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	z-index: 1000;
-	backdrop-filter: blur(5px);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+/* Beat SLDS app.css on td; revert still resolves to left — use align= + !important in preview */
+.email-preview td[align="center"],
+.email-preview th[align="center"],
+.email-preview caption[align="center"] {
+    text-align: center !important;
+}
+
+.email-preview td[align="right"],
+.email-preview th[align="right"],
+.email-preview caption[align="right"] {
+    text-align: right !important;
+}
+
+.email-preview td[align="left"],
+.email-preview th[align="left"],
+.email-preview caption[align="left"] {
+    text-align: left !important;
 }

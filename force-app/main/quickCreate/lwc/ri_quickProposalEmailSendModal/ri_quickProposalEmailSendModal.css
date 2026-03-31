@@ -127,3 +127,26 @@
     color: #181818;
     line-height: 1.6;
 }
+
+.email-preview table.proposal-shell {
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+.email-preview td[align="center"],
+.email-preview th[align="center"],
+.email-preview caption[align="center"] {
+    text-align: center !important;
+}
+
+.email-preview td[align="right"],
+.email-preview th[align="right"],
+.email-preview caption[align="right"] {
+    text-align: right !important;
+}
+
+.email-preview td[align="left"],
+.email-preview th[align="left"],
+.email-preview caption[align="left"] {
+    text-align: left !important;
+}

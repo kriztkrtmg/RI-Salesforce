@@ -13,23 +13,25 @@ import getSynergyVDocsBaseUrl from '@salesforce/apex/RI_SynergyHttpService.getSy
  * Policy icon mapping based on policy type
  */
 const POLICY_TYPE_ICONS = {
-    'Homeowners': 'custom:custom25',
+    Homeowners: 'custom:custom25',
     'Personal Auto': 'custom:custom32',
     'Commercial Auto': 'custom:custom32',
-    'Umbrella': 'standard:shield',
+    Umbrella: 'standard:shield',
     'Personal Umbrella': 'standard:shield',
-    'Commercial': 'standard:business_hours',
-    'default': 'standard:policy'
+    Commercial: 'standard:business_hours',
+    default: 'standard:policy',
 };
 
 /**
  * @description Quick Create Proposal component - displays policies with their related quotes
  */
-export default class Ri_quickCreateProposal extends NavigationMixin(LightningElement) {
+export default class Ri_quickCreateProposal extends NavigationMixin(
+    LightningElement
+) {
     // ============================================================
     // API Properties
     // ============================================================
-    
+
     _policies = [];
     _expandedPolicies = new Set();
     _selectedProposals = new Map(); // Map<policyId, Set<proposalId>>
@@ -68,7 +70,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     // ============================================================
     // Tracked Properties
     // ============================================================
-    
+
     @track policyCards = [];
     @track isLoading = false;
     @track loadingMessage = 'Loading...';
@@ -113,7 +115,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     // ============================================================
     // Lifecycle Hooks
     // ============================================================
-    
+
     connectedCallback() {
         if (this._policies.length > 0) {
             this.initializePolicies();
@@ -141,7 +143,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     // ============================================================
     // Getters
     // ============================================================
-    
+
     get hasPolicies() {
         return this.policyCards && this.policyCards.length > 0;
     }
@@ -150,7 +152,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Gets the Anchor policy ID (first policy, oldest created)
      */
     get anchorPolicyId() {
-        const anchorPolicy = this.policyCards?.find(p => p.isAnchor);
+        const anchorPolicy = this.policyCards?.find((p) => p.isAnchor);
         return anchorPolicy?.policyId || null;
     }
 
@@ -158,7 +160,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Gets the anchor policy name (for PDF template naming)
      */
     get anchorPolicyName() {
-        const anchorPolicy = this.policyCards?.find(p => p.isAnchor);
+        const anchorPolicy = this.policyCards?.find((p) => p.isAnchor);
         return anchorPolicy?.policyName || 'Proposal';
     }
 
@@ -166,28 +168,39 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Gets the account ID from the anchor policy
      */
     get anchorAccountId() {
-        const anchorPolicy = this.policyCards?.find(p => p.isAnchor);
+        const anchorPolicy = this.policyCards?.find((p) => p.isAnchor);
         return anchorPolicy?.accountId || null;
     }
 
     /**
      * Builds flat list of selected proposal rows in the format expected by Apex.
-     * Each entry is { Id, CarrierName, Premium__c, Comments__c, Policy__c }.
+     * Each entry is { Id, CarrierName, Premium__c, Policy_Term__c, Comments__c, Policy__c }.
      */
     get selectedProposalRows() {
         const rows = [];
         this._selectedProposals.forEach((proposalIds, policyId) => {
-            const policyCard = this.policyCards.find(p => p.policyId === policyId);
+            const policyCard = this.policyCards.find(
+                (p) => p.policyId === policyId
+            );
             if (!policyCard) return;
             for (const proposal of policyCard.proposals) {
                 if (proposalIds.has(proposal.id)) {
+                    const term =
+                        proposal.policyTerm && proposal.policyTerm !== '-'
+                            ? String(proposal.policyTerm)
+                            : '';
                     rows.push({
                         Id: proposal.id,
                         CarrierName: proposal.carrierName,
                         CarrierShortName: proposal.carrierName,
-                        Premium__c: String(proposal.premium || ''),
+                        CarrierLogoUrl: proposal.carrierLogoUrl || '',
+                        Premium__c: String(proposal.premium ?? ''),
+                        Policy_Term__c: term,
                         Comments__c: proposal.comments || '',
-                        Policy__c: policyId
+                        Policy__c: policyId,
+                        Competitive_Quote_Flag__c: proposal.competitiveQuoteFlag
+                            ? 'true'
+                            : 'false',
                     });
                 }
             }
@@ -274,36 +287,41 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         return !hasSelection;
     }
 
-
     // ============================================================
     // Initialization
     // ============================================================
-    
+
     async initializePolicies() {
         this._setLoading(true, 'Loading your policies and quotes...');
         this.errorMessage = '';
-        
+
         try {
             // Extract policy IDs (handle both string IDs and objects)
-            const policyIds = this._policies.map(p => 
-                typeof p === 'string' ? p : (p.Id || p.policyId)
+            const policyIds = this._policies.map((p) =>
+                typeof p === 'string' ? p : p.Id || p.policyId
             );
-            
+
             // Fetch policy details and proposals in parallel
             const [policyRecords, proposalsMap] = await Promise.all([
                 getPolicyDetails({ policyIds }),
-                getProposalsForPolicies({ policyIds })
+                getProposalsForPolicies({ policyIds }),
             ]);
-            
+
             // Expand all policies and store raw records
-            policyRecords.forEach(policy => {
+            policyRecords.forEach((policy) => {
                 this._expandedPolicies.add(policy.Id);
                 this._policyRecordsMap.set(policy.Id, policy);
             });
 
             // Load file info for all proposals (non-blocking — updates cards when ready)
-            const allProposalIds = Object.values(proposalsMap).flat().map(p => p.Id);
-            this.loadFilesForProposals(allProposalIds, policyRecords, proposalsMap);
+            const allProposalIds = Object.values(proposalsMap)
+                .flat()
+                .map((p) => p.Id);
+            this.loadFilesForProposals(
+                allProposalIds,
+                policyRecords,
+                proposalsMap
+            );
 
             // Use policyRecords order (sorted by CreatedDate ASC - oldest first)
             // The first policy (oldest) will be the Anchor
@@ -317,7 +335,6 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
 
                 return this.buildPolicyCard(policy, proposals, index === 0);
             });
-            
         } catch (error) {
             console.error('Error initializing policies:', error);
             this.errorMessage = this.extractErrorMessage(error);
@@ -331,29 +348,40 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      */
     buildPolicyCard(policy, proposals, isFirst) {
         const policyId = policy.Id || policy.policyId;
-        const policyType = policy.VRNA__Policy_Type__c || policy.policyType || '';
+        const policyType =
+            policy.VRNA__Policy_Type__c || policy.policyType || '';
         const isExpanded = this._expandedPolicies.has(policyId);
         const selectedSet = this._selectedProposals.get(policyId) || new Set();
-        
-        const formattedProposals = proposals.map(prop => this.formatProposal(prop, selectedSet));
-        const allSelected = formattedProposals.length > 0 && 
-                           formattedProposals.every(p => p.selected);
-        
+
+        const formattedProposals = proposals.map((prop) =>
+            this.formatProposal(prop, selectedSet)
+        );
+        const allSelected =
+            formattedProposals.length > 0 &&
+            formattedProposals.every((p) => p.selected);
+
         return {
             policyId,
             policyName: policyType || policy.Name || 'Unknown Policy',
             policyType,
             policyIcon: this.getPolicyIcon(policyType),
-            effectiveDateFormatted: this.formatDate(policy.VRNA__Effective_Date__c || policy.effectiveDate),
+            effectiveDateFormatted: this.formatDate(
+                policy.VRNA__Effective_Date__c || policy.effectiveDate
+            ),
             accountId: policy.VRNA__Account__c || null,
             accountName: policy.VRNA__Account__r?.Name || '',
             isAnchor: isFirst,
             isExpanded,
-            toggleIcon: isExpanded ? 'utility:chevronup' : 'utility:chevrondown',
+            toggleIcon: isExpanded
+                ? 'utility:chevronup'
+                : 'utility:chevrondown',
             proposals: formattedProposals,
             hasProposals: formattedProposals.length > 0,
-            addQuoteLabel: formattedProposals.length > 0 ? 'Add Another Quote' : 'Add Quote',
-            allSelected
+            addQuoteLabel:
+                formattedProposals.length > 0
+                    ? 'Add Another Quote'
+                    : 'Add Quote',
+            allSelected,
         };
     }
 
@@ -368,17 +396,22 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         if (!proposalIds || proposalIds.length === 0) return;
 
         const results = await Promise.allSettled(
-            proposalIds.map(id =>
-                getQuoteDocuments({ quoteId: id })
-                    .then(docs => ({ id, docs }))
+            proposalIds.map((id) =>
+                getQuoteDocuments({ quoteId: id }).then((docs) => ({
+                    id,
+                    docs,
+                }))
             )
         );
 
-        results.forEach(result => {
+        results.forEach((result) => {
             if (result.status === 'fulfilled') {
                 const { id, docs } = result.value;
                 if (docs?.length > 0) {
-                    this._proposalFilesMap.set(id, { fileName: docs[0].fileName, docId: docs[0].docId });
+                    this._proposalFilesMap.set(id, {
+                        fileName: docs[0].fileName,
+                        docId: docs[0].docId,
+                    });
                 } else {
                     // No file on server — always trust the non-cacheable response
                     this._proposalFilesMap.set(id, { fileName: '', docId: '' });
@@ -404,7 +437,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         try {
             const [baseUrl, token] = await Promise.all([
                 getSynergyVDocsBaseUrl(),
-                getSynergyToken()
+                getSynergyToken(),
             ]);
 
             // Use the same download-multiple endpoint with a single docId
@@ -413,9 +446,9 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 method: 'POST',
                 headers: {
                     Authorization: 'Bearer ' + token,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ docIds: [docId] })
+                body: JSON.stringify({ docIds: [docId] }),
             });
 
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -432,7 +465,13 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             URL.revokeObjectURL(objectUrl);
         } catch (error) {
             console.error('Error downloading file:', error);
-            this.dispatchEvent(new ShowToastEvent({ title: 'Error', message: 'File download failed: ' + error.message, variant: 'error' }));
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: 'File download failed: ' + error.message,
+                    variant: 'error',
+                })
+            );
         }
     }
 
@@ -441,21 +480,27 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         const fileInfo = this._proposalFilesMap.get(proposalId);
         return {
             id: proposalId,
-            carrierName: proposal.Carrier_Name__r?.Name || proposal.carrierName || '-',
+            carrierName:
+                proposal.Carrier_Name__r?.Name || proposal.carrierName || '-',
+            carrierLogoUrl:
+                proposal.Carrier_Name__r?.VRNA__Company_Logo_URL__c || '',
             carrierId: proposal.Carrier_Name__c || '',
             billingCompanyId: proposal.Billing_Company__c || '',
             billingCompanyName: proposal.Billing_Company__r?.Name || '',
             premium: proposal.Premium__c || proposal.premium || 0,
-            premiumFormatted: this.formatCurrency(proposal.Premium__c || proposal.premium),
+            premiumFormatted: this.formatCurrency(
+                proposal.Premium__c || proposal.premium
+            ),
             policyTerm: proposal.Policy_Term__c || proposal.policyTerm || '-',
             comments: proposal.Comments__c || proposal.comments || '',
             commentsDisplay: proposal.Comments__c || proposal.comments || '-',
+            competitiveQuoteFlag: !!proposal.Competitive_Quote_Flag__c,
             status: proposal.Status__c || '',
             policyId: proposal.Policy__c || '',
             selected: selectedSet.has(proposalId),
-            hasFile: !!(fileInfo?.fileName),
+            hasFile: !!fileInfo?.fileName,
             fileName: fileInfo?.fileName || '',
-            docId: fileInfo?.docId || ''
+            docId: fileInfo?.docId || '',
         };
     }
 
@@ -464,7 +509,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      */
     getPolicyIcon(policyType) {
         if (!policyType) return POLICY_TYPE_ICONS.default;
-        
+
         // Check for partial matches
         for (const [key, icon] of Object.entries(POLICY_TYPE_ICONS)) {
             if (policyType.toLowerCase().includes(key.toLowerCase())) {
@@ -484,7 +529,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             return date.toLocaleDateString('en-US', {
                 month: '2-digit',
                 day: '2-digit',
-                year: 'numeric'
+                year: 'numeric',
             });
         } catch (e) {
             return dateValue;
@@ -500,7 +545,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             style: 'currency',
             currency: 'USD',
             minimumFractionDigits: 0,
-            maximumFractionDigits: 0
+            maximumFractionDigits: 0,
         }).format(value);
     }
 
@@ -517,19 +562,19 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     // ============================================================
     // Event Handlers
     // ============================================================
-    
+
     /**
      * Toggles policy expansion
      */
     handleTogglePolicy(event) {
         const policyId = event.currentTarget.dataset.policyId;
-        
+
         if (this._expandedPolicies.has(policyId)) {
             this._expandedPolicies.delete(policyId);
         } else {
             this._expandedPolicies.add(policyId);
         }
-        
+
         this.refreshPolicyCards();
     }
 
@@ -539,19 +584,19 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     handleProposalToggle(event) {
         const { policyId, proposalId } = event.currentTarget.dataset;
         const isChecked = event.target.checked;
-        
+
         let selectedSet = this._selectedProposals.get(policyId);
         if (!selectedSet) {
             selectedSet = new Set();
             this._selectedProposals.set(policyId, selectedSet);
         }
-        
+
         if (isChecked) {
             selectedSet.add(proposalId);
         } else {
             selectedSet.delete(proposalId);
         }
-        
+
         this.refreshPolicyCards();
     }
 
@@ -561,24 +606,26 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     handleSelectAllProposals(event) {
         const policyId = event.currentTarget.dataset.policyId;
         const isChecked = event.target.checked;
-        
-        const policyCard = this.policyCards.find(p => p.policyId === policyId);
+
+        const policyCard = this.policyCards.find(
+            (p) => p.policyId === policyId
+        );
         if (!policyCard) return;
-        
+
         let selectedSet = this._selectedProposals.get(policyId);
         if (!selectedSet) {
             selectedSet = new Set();
             this._selectedProposals.set(policyId, selectedSet);
         }
-        
+
         if (isChecked) {
             // Select all proposals for this policy
-            policyCard.proposals.forEach(p => selectedSet.add(p.id));
+            policyCard.proposals.forEach((p) => selectedSet.add(p.id));
         } else {
             // Deselect all proposals for this policy
             selectedSet.clear();
         }
-        
+
         this.refreshPolicyCards();
     }
 
@@ -608,15 +655,17 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      */
     handleAddQuote(event) {
         const policyId = event.currentTarget.dataset.policyId;
-        
+
         // Find the policy card to get the policy name
-        const policyCard = this.policyCards.find(p => p.policyId === policyId);
-        
+        const policyCard = this.policyCards.find(
+            (p) => p.policyId === policyId
+        );
+
         this.selectedPolicyForQuote = {
             policyId: policyId,
-            policyName: policyCard?.policyName || ''
+            policyName: policyCard?.policyName || '',
         };
-        
+
         this.isAddQuoteModalOpen = true;
     }
 
@@ -634,12 +683,12 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         this._proposalFilesMap.set(quoteId, { fileName: '', docId: '' });
 
         // Patch the affected proposal row in-place so the table updates immediately
-        this.policyCards = this.policyCards.map(card => ({
+        this.policyCards = this.policyCards.map((card) => ({
             ...card,
-            proposals: card.proposals.map(p => {
+            proposals: card.proposals.map((p) => {
                 if (p.id !== quoteId) return p;
                 return { ...p, hasFile: false, fileName: '', docId: '' };
-            })
+            }),
         }));
     }
 
@@ -648,9 +697,11 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         this.selectedPolicyForQuote = null;
         this.isEditMode = false;
         this.proposalToEdit = null;
-        
+
         // Reset the quote form
-        const quoteForm = this.template.querySelector('c-ri_quick-create-quote');
+        const quoteForm = this.template.querySelector(
+            'c-ri_quick-create-quote'
+        );
         if (quoteForm) {
             quoteForm.reset();
         }
@@ -667,7 +718,10 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         // Always update the file map from the event — this clears stale entries when a file
         // was deleted (fileName will be ''), and pre-populates when a file was uploaded.
         if (quoteId) {
-            this._proposalFilesMap.set(quoteId, { fileName: fileName || '', docId: docId || '' });
+            this._proposalFilesMap.set(quoteId, {
+                fileName: fileName || '',
+                docId: docId || '',
+            });
         }
 
         // Close the modal
@@ -686,11 +740,13 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     handleEditProposal(event) {
         const proposalId = event.currentTarget.dataset.proposalId;
         const policyId = event.currentTarget.dataset.policyId;
-        
+
         // Find the proposal data
-        const policyCard = this.policyCards.find(p => p.policyId === policyId);
-        const proposal = policyCard?.proposals.find(p => p.id === proposalId);
-        
+        const policyCard = this.policyCards.find(
+            (p) => p.policyId === policyId
+        );
+        const proposal = policyCard?.proposals.find((p) => p.id === proposalId);
+
         if (proposal) {
             this.proposalToEdit = {
                 id: proposal.id,
@@ -700,14 +756,14 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 premium: proposal.premium,
                 policyTerm: proposal.policyTerm,
                 status: proposal.status,
-                comments: proposal.comments
+                comments: proposal.comments,
             };
-            
+
             this.selectedPolicyForQuote = {
                 policyId: policyId,
-                policyName: policyCard?.policyName || ''
+                policyName: policyCard?.policyName || '',
             };
-            
+
             this.isEditMode = true;
             this.isAddQuoteModalOpen = true;
         }
@@ -736,20 +792,24 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
         try {
             await deleteProposal({ proposalId: this._proposalIdToDelete });
 
-            this.dispatchEvent(new ShowToastEvent({
-                title: 'Success',
-                message: 'Quote deleted successfully',
-                variant: 'success'
-            }));
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Success',
+                    message: 'Quote deleted successfully',
+                    variant: 'success',
+                })
+            );
 
             await this.initializePolicies();
         } catch (error) {
             console.error('Error deleting proposal:', error);
-            this.dispatchEvent(new ShowToastEvent({
-                title: 'Error',
-                message: error?.body?.message || 'Failed to delete quote',
-                variant: 'error'
-            }));
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: error?.body?.message || 'Failed to delete quote',
+                    variant: 'error',
+                })
+            );
         } finally {
             this._proposalIdToDelete = null;
             this._setLoading(false);
@@ -771,15 +831,15 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 attributes: {
                     recordId: this.anchorPolicyId,
                     objectApiName: 'VRNA__Policy__c',
-                    actionName: 'view'
-                }
+                    actionName: 'view',
+                },
             });
         } else {
             this[NavigationMixin.Navigate]({
                 type: 'standard__namedPage',
                 attributes: {
-                    pageName: 'home'
-                }
+                    pageName: 'home',
+                },
             });
         }
     }
@@ -808,8 +868,12 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      */
     handleCreateProposal() {
         if (this.showPreviewStep) {
-            const previewModal = this.template.querySelector('c-ri_quick-proposal-preview-modal');
-            this._lastSelectedSlides = previewModal ? previewModal.getSelectedSlides() : [];
+            const previewModal = this.template.querySelector(
+                'c-ri_quick-proposal-preview-modal'
+            );
+            this._lastSelectedSlides = previewModal
+                ? previewModal.getSelectedSlides()
+                : [];
             this._setLoading(true, 'Creating proposal...');
             this.emailSendPoliciesAndProposals = this.getSelectedProposals();
             this.showPreviewStep = false;
@@ -837,7 +901,9 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Triggered by the "Send Proposal" footer button on the Email step.
      */
     handleSendProposal() {
-        const emailModal = this.template.querySelector('c-ri_quick-proposal-email-send-modal');
+        const emailModal = this.template.querySelector(
+            'c-ri_quick-proposal-email-send-modal'
+        );
         if (emailModal) {
             emailModal.send();
         }
@@ -847,7 +913,10 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Handles loading state changes fired by ri_quickProposalPreviewModal.
      */
     handlePreviewLoadingChange(event) {
-        this._setLoading(event.detail.isLoading, 'Generating proposal preview...');
+        this._setLoading(
+            event.detail.isLoading,
+            'Generating proposal preview...'
+        );
     }
 
     /**
@@ -877,19 +946,27 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
                 attributes: {
                     recordId: this.anchorPolicyId,
                     objectApiName: 'VRNA__Policy__c',
-                    actionName: 'view'
-                }
+                    actionName: 'view',
+                },
             });
         } else {
             this[NavigationMixin.Navigate]({
                 type: 'standard__namedPage',
-                attributes: { pageName: 'home' }
+                attributes: { pageName: 'home' },
             });
         }
     }
 
     _generateConfettiParticles() {
-        const colors = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff9a3c', '#c77dff', '#ff6bcd'];
+        const colors = [
+            '#ff6b6b',
+            '#ffd93d',
+            '#6bcb77',
+            '#4d96ff',
+            '#ff9a3c',
+            '#c77dff',
+            '#ff6bcd',
+        ];
         const particles = [];
         for (let i = 0; i < 90; i++) {
             const left = Math.random() * 100;
@@ -900,7 +977,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
             const drift = ((Math.random() - 0.5) * 160).toFixed(1);
             particles.push({
                 id: `cp-${i}`,
-                styleString: `left:${left.toFixed(1)}%;width:${size}px;height:${size}px;background-color:${color};animation-duration:${duration}s;animation-delay:${delay}s;--drift:${drift}px`
+                styleString: `left:${left.toFixed(1)}%;width:${size}px;height:${size}px;background-color:${color};animation-duration:${duration}s;animation-delay:${delay}s;--drift:${drift}px`,
             });
         }
         this.confettiParticles = particles;
@@ -1138,23 +1215,27 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
      * Refreshes the policy cards UI
      */
     refreshPolicyCards() {
-        this.policyCards = this.policyCards.map(card => {
+        this.policyCards = this.policyCards.map((card) => {
             const isExpanded = this._expandedPolicies.has(card.policyId);
-            const selectedSet = this._selectedProposals.get(card.policyId) || new Set();
-            
-            const proposals = card.proposals.map(p => ({
+            const selectedSet =
+                this._selectedProposals.get(card.policyId) || new Set();
+
+            const proposals = card.proposals.map((p) => ({
                 ...p,
-                selected: selectedSet.has(p.id)
+                selected: selectedSet.has(p.id),
             }));
-            
-            const allSelected = proposals.length > 0 && proposals.every(p => p.selected);
-            
+
+            const allSelected =
+                proposals.length > 0 && proposals.every((p) => p.selected);
+
             return {
                 ...card,
                 isExpanded,
-                toggleIcon: isExpanded ? 'utility:chevronup' : 'utility:chevrondown',
+                toggleIcon: isExpanded
+                    ? 'utility:chevronup'
+                    : 'utility:chevrondown',
                 proposals,
-                allSelected
+                allSelected,
             };
         });
     }
@@ -1162,7 +1243,7 @@ export default class Ri_quickCreateProposal extends NavigationMixin(LightningEle
     // ============================================================
     // Public Methods
     // ============================================================
-    
+
     /**
      * Gets all selected proposals grouped by policy
      */
