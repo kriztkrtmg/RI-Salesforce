@@ -52,6 +52,7 @@ export default class RiQuickCreateQuote extends LightningElement {
     
     @track isLoading = false;
     @track errorMessage = '';
+    @track validationErrors = [];
 
     // Form fields
     @track selectedCarrierId = '';
@@ -211,6 +212,10 @@ export default class RiQuickCreateQuote extends LightningElement {
 
     get saveButtonLabel() {
         return this.isEditMode ? 'Update Information' : 'Save Information';
+    }
+
+    get hasValidationErrors() {
+        return this.validationErrors && this.validationErrors.length > 0;
     }
 
     get coverageSectionIcon() {
@@ -723,6 +728,7 @@ export default class RiQuickCreateQuote extends LightningElement {
         } catch (error) {
             console.error('Error saving quote:', error);
             const message = error?.body?.message || error?.message || 'An unexpected error occurred';
+            this.validationErrors = [];
             this.errorMessage = message;
             this.showToast('Error', message, 'error');
         } finally {
@@ -796,11 +802,40 @@ export default class RiQuickCreateQuote extends LightningElement {
             isValid = false;
         }
 
-        if (!isValid) {
-            this.errorMessage = errors.join('. ');
+        const coverageErrors = this.getCoverageValidationErrors();
+        if (coverageErrors.length > 0) {
+            errors.push(...coverageErrors);
+            isValid = false;
         }
 
+        this.validationErrors = isValid ? [] : errors;
+        this.errorMessage = isValid ? '' : 'Please fix the following before saving:';
+
         return isValid;
+    }
+
+    /**
+     * Validates coverage rows to prevent saving partial entries.
+     * If any of Option/Type/Value is entered, all three are required.
+     */
+    getCoverageValidationErrors() {
+        const errors = [];
+        (this.coverageList || []).forEach((coverage, idx) => {
+            const option = (coverage.Option__c || '').trim();
+            const type = (coverage.Coverage_Type__c || '').trim();
+            const value = (coverage.Coverage_Value__c || '').trim();
+            const hasAnyField = !!(option || type || value);
+            const isComplete = !!(option && type && value);
+
+            if (hasAnyField && !isComplete) {
+                const missingFields = [];
+                if (!option) missingFields.push('Option');
+                if (!type) missingFields.push('Type');
+                if (!value) missingFields.push('Value');
+                errors.push(`Coverage row ${idx + 1}: ${missingFields.join(', ')} ${missingFields.length > 1 ? 'are' : 'is'} required`);
+            }
+        });
+        return errors;
     }
 
     resetForm() {
@@ -810,6 +845,7 @@ export default class RiQuickCreateQuote extends LightningElement {
         this.term = '';
         this.comments = '';
         this.errorMessage = '';
+        this.validationErrors = [];
 
         // Reset coverage fields
         this.isCoverageSectionExpanded = false;

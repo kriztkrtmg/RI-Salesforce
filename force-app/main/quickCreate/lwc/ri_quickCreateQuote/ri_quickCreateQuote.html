@@ -17,7 +17,16 @@
         <template lwc:if={errorMessage}>
             <div class="error-banner">
                 <lightning-icon icon-name="utility:error" size="x-small" variant="inverse"></lightning-icon>
-                <span class="error-text">{errorMessage}</span>
+                <div class="error-content">
+                    <p class="error-text">{errorMessage}</p>
+                    <template lwc:if={hasValidationErrors}>
+                        <ul class="error-list">
+                            <template for:each={validationErrors} for:item="error">
+                                <li key={error}>{error}</li>
+                            </template>
+                        </ul>
+                    </template>
+                </div>
             </div>
         </template>
 
