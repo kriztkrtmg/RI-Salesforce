@@ -53,6 +53,7 @@
         {
             "files": "*.js",
             "options": {
+                "parser": "babel",
                 "singleQuote": true,
                 "trailingComma": "es5"
             }

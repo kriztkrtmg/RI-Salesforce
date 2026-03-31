@@ -3,41 +3,30 @@
  * @author Ranjan Koirala
  * @date 2025-11-25
  */
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_QuoteAssistController {
     // Constants
-    private static final String QUOTE_ASSIST_TYPE = 'Quote Assist';
-    private static final String QUOTE_HANDOFF_TYPE = 'Quote Hand-off';
-    private static final String QUOTE_ASSIST_QUEUE_DEV_NAME = 'Quote_Assist_Queue';
-    private static final String DEFAULT_STATUS = 'Not Started';
-    private static final Set<String> COMPLETED_STATUSES = new Set<String>{
-        'Completed - Won',
-        'Completed - Back to Agent',
-        'Completed - Lost'
-    };
+    private static final String QUOTE_ASSIST_QUEUE_DEV_NAME = RI_QuoteAssistPipelineConstants.QUOTE_ASSIST_QUEUE_DEV_NAME;
+    private static final String FEATURE_NAME_QUOTE_ASSIST = 'Quote Assist';
 
-    // Error Messages
-    private static final String ERROR_POLICY_ACCESS = 'User does not have access to Policy records.';
-    private static final String ERROR_GROUP_ACCESS = 'User does not have access to Group records.';
-    private static final String ERROR_QUOTE_ASSIST_ACCESS = 'User does not have access to Quote Assist records.';
-    private static final String ERROR_QUEUE_NOT_FOUND = 'Quote Assist Queue not found.';
-    private static final String MSG_CONTACT_ACCOUNT_MANAGER = 'Please reach out to the account manager to update the status of the existing request.';
-    private static final String MSG_CONTACT_QUOTE_ASSIST_TEAM = 'Please reach out to the quote assist team to update the status of the existing request.';
+    private static final String MSG_REQUEST_UNCLAIMED = 'The request has not been claimed yet and is pending in the Quote Assist queue.';
+    private static final String MSG_REQUEST_ASSIGNED = 'The request is currently assigned to {0}.';
 
     /**
      * @description Validates user has access to Policy records
      */
     private static void validatePolicyAccess() {
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            RI_ExceptionUtils.throwAuraHandledException(ERROR_POLICY_ACCESS);
+            RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_POLICY_ACCESS);
         }
     }
 
     /**
-     * @description Gets policy information to determine if it's a cancellation policy
+     * @description Gets policy information including prospective status and existing Quote Assist details
      * @param policyId The ID of the policy
      * @return PolicyWrapper containing policy details
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static PolicyWrapper getPolicyInfo(String policyId) {
         try {
             // Validate input
@@ -48,33 +37,14 @@ public with sharing class RI_QuoteAssistController {
 
             validatePolicyAccess();
 
-            // First, try to verify the record exists and is accessible
-            // Query just the Id first to check record-level access
-            List<VRNA__Policy__c> recordCheck = [
-                SELECT Id
-                FROM VRNA__Policy__c
-                WHERE Id = :policyId
-                LIMIT 1
-            ];
-
-            if (recordCheck.isEmpty()) {
-                RI_ExceptionUtils.throwAuraHandledException(
-                    'Policy not found or you do not have access to this policy.'
-                );
-                return null;
-            }
-
-            // Now query with all required fields using
-            // This will throw QueryException if user doesn't have access to any queried field
             List<VRNA__Policy__c> policies = [
                 SELECT
                     Id,
-                    VRNA__Status__c,
                     RecordType.DeveloperName,
-                    VRNA__Account_Manager__c,
                     On_Quote_Assist__c,
-                    VRNA__Superseded_By__c,
-                    VRNA__Superseded_By__r.RecordType.DeveloperName
+                    VRNA__Policy_Issuing_State_picklist__c,
+                    VRNA__Department__c,
+                    VRNA__Policy_Type__c
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
                 WITH SYSTEM_MODE
@@ -83,86 +53,51 @@ public with sharing class RI_QuoteAssistController {
 
             if (policies.isEmpty()) {
                 RI_ExceptionUtils.throwAuraHandledException(
-                    'Unable to access required policy fields. Please contact your administrator.'
+                    'Policy not found or you do not have access to this policy.'
                 );
                 return null;
             }
 
             VRNA__Policy__c policy = policies[0];
             PolicyWrapper wrapper = new PolicyWrapper();
-            wrapper.accountManagerId = policy.VRNA__Account_Manager__c;
-            wrapper.isCancellationPolicy = RI_QuoteAssistHelper.isCancellationPolicy(policy);
+            wrapper.isProspectivePolicy = RI_QuoteAssistHelper.isProspectivePolicy(policy);
             wrapper.isOnQuoteAssist = policy.On_Quote_Assist__c == true;
+            wrapper.policyState = policy.VRNA__Policy_Issuing_State_picklist__c;
+            wrapper.departmentType = policy.VRNA__Department__c;
+            wrapper.lobType = policy.VRNA__Policy_Type__c;
 
-            // Check for existing remarket shell
-            Id existingRemarketShellId = RI_QuoteAssistHelper.getExistingRemarketShell(policy);
-            if (existingRemarketShellId != null) {
-                wrapper.existingRemarketShellId = existingRemarketShellId;
+            // Check if Quote Assist is enabled for this policy's state, department, and LOB
+            wrapper.isEnabledForState = RI_FeatureConfigService.isFeatureEnabledForState(
+                FEATURE_NAME_QUOTE_ASSIST,
+                wrapper.departmentType,
+                wrapper.lobType,
+                wrapper.policyState
+            );
+
+            // If not enabled, provide availability info so the UI can show supported configurations
+            if (!wrapper.isEnabledForState && wrapper.isProspectivePolicy) {
+                wrapper.availableConfigs = RI_FeatureConfigService.getFeatureAvailability(FEATURE_NAME_QUOTE_ASSIST);
             }
 
-            // If policy is on Quote Assist, get the existing Quote Assist type
+            // If policy already has an active Quote Assist request, get details for banner messaging
             if (wrapper.isOnQuoteAssist) {
                 validateQuoteAssistAccess();
                 Quote_Assist__c existingQuoteAssist = queryIncompleteQuoteAssist(policyId);
                 if (existingQuoteAssist != null) {
                     wrapper.existingQuoteAssistType = existingQuoteAssist.Quote_Assist_Type__c;
+                    wrapper.existingQuoteAssistOwnerName = existingQuoteAssist.Owner?.Name;
+                    wrapper.isExistingQuoteAssistClaimed =
+                        existingQuoteAssist.OwnerId != null &&
+                        existingQuoteAssist.OwnerId.getSObjectType() != Group.SObjectType;
                 }
             }
 
             return wrapper;
-        } catch (System.QueryException qe) {
-            // Handle field-level security violations
-            RI_ExceptionUtils.throwAuraHandledException(
-                'Unable to access policy information due to field-level security restrictions. Please contact your administrator.'
-            );
-            return null;
+        } catch (AuraHandledException e) {
+            throw e;
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error retrieving policy information: ' + e.getMessage());
             return null;
-        }
-    }
-
-    /**
-     * @description Gets or creates a remarket shell for cancellation policies
-     * @param policyId The ID of the policy
-     * @return The ID of the remarket shell (existing or newly created)
-     */
-    @AuraEnabled
-    public static String getOrCreateRemarketShell(String policyId) {
-        try {
-            validatePolicyAccess();
-
-            List<VRNA__Policy__c> policies = [
-                SELECT Id, VRNA__Superseded_By__c, VRNA__Superseded_By__r.RecordType.DeveloperName
-                FROM VRNA__Policy__c
-                WHERE Id = :policyId
-                WITH SYSTEM_MODE
-                LIMIT 1
-            ];
-
-            if (policies.isEmpty()) {
-                RI_ExceptionUtils.throwAuraHandledException(
-                    'Policy not found or you do not have access to this policy.'
-                );
-                return null; // Unreachable, but required by compiler
-            }
-
-            VRNA__Policy__c policy = policies[0];
-            Id existingShellId = RI_QuoteAssistHelper.getExistingRemarketShell(policy);
-            if (existingShellId != null) {
-                return existingShellId;
-            }
-
-            return RI_RemarketController.createRemarketingShell(policyId);
-        } catch (System.QueryException qe) {
-            // Handle field-level security or sharing rule violations
-            RI_ExceptionUtils.throwAuraHandledException(
-                'Unable to access policy information. Please ensure you have access to all required fields and the policy record.'
-            );
-            return null; // Unreachable, but required by compiler
-        } catch (Exception e) {
-            RI_ExceptionUtils.throwAuraHandledException('Error getting or creating remarket shell: ' + e.getMessage());
-            return null; // Unreachable, but required by compiler
         }
     }
 
@@ -174,17 +109,45 @@ public with sharing class RI_QuoteAssistController {
     public static String getQuoteAssistQueueId() {
         try {
             validateGroupAccess();
-            Group queue = queryQuoteAssistQueue();
+            Id queueId = RI_QuoteAssistPipelineConstants.getQuoteAssistQueueId();
 
-            if (queue == null) {
-                RI_ExceptionUtils.throwAuraHandledException(ERROR_QUEUE_NOT_FOUND);
-                return null; // Unreachable, but required by compiler
+            if (queueId == null) {
+                RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_QUEUE_NOT_FOUND);
             }
 
-            return queue.Id;
+            return queueId;
+        } catch (AuraHandledException e) {
+            throw e;
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error retrieving Quote Assist Queue: ' + e.getMessage());
-            return null; // Unreachable, but required by compiler
+            return null;
+        }
+    }
+
+    /**
+     * @description Gets available issuing carriers for the carrier multi-select
+     * @return List of carrier options with Id and Name
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<CarrierOption> getIssuingCarriers() {
+        try {
+            if (!Schema.sObjectType.Account.isAccessible()) {
+                RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_ACCOUNT_ACCESS);
+                return null;
+            }
+
+            List<Account> carriers = RI_QuoteAssistQueryHelper.queryIssuingCarriers();
+
+            List<CarrierOption> options = new List<CarrierOption>();
+            for (Account carrier : carriers) {
+                options.add(new CarrierOption(carrier.Id, carrier.Name));
+            }
+            return options;
+        } catch (AuraHandledException e) {
+            throw e;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error retrieving issuing carriers: ' + e.getMessage());
+            return null;
         }
     }
 
@@ -193,22 +156,8 @@ public with sharing class RI_QuoteAssistController {
      */
     private static void validateGroupAccess() {
         if (!Schema.sObjectType.Group.isAccessible()) {
-            RI_ExceptionUtils.throwAuraHandledException(ERROR_GROUP_ACCESS);
+            RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_GROUP_ACCESS);
         }
-    }
-
-    /**
-     * @description Queries for Quote Assist Queue
-     * @return Group The queue record or null if not found
-     */
-    private static Group queryQuoteAssistQueue() {
-        List<Group> queues = [
-            SELECT Id
-            FROM Group
-            WHERE DeveloperName = :QUOTE_ASSIST_QUEUE_DEV_NAME AND Type = 'Queue'
-            LIMIT 1
-        ];
-        return queues.isEmpty() ? null : queues[0];
     }
 
     /**
@@ -224,15 +173,14 @@ public with sharing class RI_QuoteAssistController {
             // Validate no duplicate incomplete quote assist of same type exists
             validateNoDuplicateIncompleteQuoteAssist(data.policyId, data.quoteAssistType);
 
-            return RI_QuoteAssistHelper.createQuoteAssistRecord(
-                data.policyId,
-                data.quoteAssistType,
-                data.assigneeId,
-                data.reason,
-                data.neededInDays,
-                data.carriersRequested,
-                data.requestedById
-            );
+            Id quoteAssistId = RI_QuoteAssistHelper.createQuoteAssistRecord(data);
+
+            // Always create a high-priority Activity Note for the Quote Assist request
+            RI_QuoteAssistHelper.createActivityNote(data.policyId, data.quoteAssistType, data.additionalNotes);
+
+            return quoteAssistId;
+        } catch (AuraHandledException e) {
+            throw e;
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error creating Quote Assist: ' + e.getMessage());
             return null; // Unreachable, but required by compiler
@@ -263,7 +211,7 @@ public with sharing class RI_QuoteAssistController {
      */
     private static void validateQuoteAssistAccess() {
         if (!Schema.sObjectType.Quote_Assist__c.isAccessible()) {
-            RI_ExceptionUtils.throwAuraHandledException(ERROR_QUOTE_ASSIST_ACCESS);
+            RI_ExceptionUtils.throwAuraHandledException(RI_QuoteAssistPipelineConstants.ERROR_QUOTE_ASSIST_ACCESS);
         }
     }
 
@@ -273,56 +221,35 @@ public with sharing class RI_QuoteAssistController {
      * @return Quote_Assist__c The existing quote assist or null
      */
     private static Quote_Assist__c queryIncompleteQuoteAssist(String policyId) {
-        QuoteAssistQueryHelper helper = new QuoteAssistQueryHelper();
-        return helper.queryIncompleteQuoteAssist(policyId);
+        return RI_QuoteAssistQueryHelper.queryIncompleteQuoteAssist(policyId);
     }
 
     /**
-     * @description Inner class for Quote Assist queries without sharing
-     * This is needed because Quote Assist object is now private
-     */
-    private without sharing class QuoteAssistQueryHelper {
-        /**
-         * @description Queries for incomplete quote assist (irrespective of type)
-         * @param policyId The policy ID
-         * @return Quote_Assist__c The existing quote assist or null
-         */
-        @SuppressWarnings('PMD.ApexCRUDViolation')
-        private Quote_Assist__c queryIncompleteQuoteAssist(String policyId) {
-            List<Quote_Assist__c> existingQuoteAssists = [
-                SELECT Id, Name, Status__c, Quote_Assist_Type__c
-                FROM Quote_Assist__c
-                WHERE Policy__c = :policyId AND Status__c NOT IN :RI_QuoteAssistController.COMPLETED_STATUSES
-                LIMIT 1
-            ];
-            return existingQuoteAssists.isEmpty() ? null : existingQuoteAssists[0];
-        }
-    }
-
-    /**
-     * @description Throws exception for duplicate quote assist
-     * @param existingQuoteAssist The existing quote assist record
+     * @description Throws exception for duplicate quote assist with owner-aware messaging
+     * @param existingQuoteAssist The existing quote assist record (with OwnerId and Owner.Name)
      * @param quoteAssistType The quote assist type (used for fallback if existing record type is blank)
      */
     private static void throwDuplicateQuoteAssistException(
         Quote_Assist__c existingQuoteAssist,
         String quoteAssistType
     ) {
-        String existingStatus = String.isNotBlank(existingQuoteAssist.Status__c)
-            ? existingQuoteAssist.Status__c
-            : DEFAULT_STATUS;
-
         String existingType = String.isNotBlank(existingQuoteAssist.Quote_Assist_Type__c)
             ? existingQuoteAssist.Quote_Assist_Type__c
             : (String.isNotBlank(quoteAssistType) ? quoteAssistType : 'Unknown');
 
-        String contactMessage = (existingType == QUOTE_HANDOFF_TYPE)
-            ? MSG_CONTACT_ACCOUNT_MANAGER
-            : MSG_CONTACT_QUOTE_ASSIST_TEAM;
+        String ownerMessage;
+        if (existingQuoteAssist.OwnerId == null || existingQuoteAssist.OwnerId.getSObjectType() == Group.SObjectType) {
+            ownerMessage = MSG_REQUEST_UNCLAIMED;
+        } else {
+            String ownerName = existingQuoteAssist.Owner?.Name;
+            ownerMessage = String.isNotBlank(ownerName)
+                ? String.format(MSG_REQUEST_ASSIGNED, new List<String>{ ownerName })
+                : MSG_REQUEST_UNCLAIMED;
+        }
 
         String errorMessage = String.format(
-            'A Quote Assist request of type "{0}" already exists for this policy with status "{1}". {2}',
-            new List<String>{ existingType, existingStatus, contactMessage }
+            'A {0} request already exists for this policy. {1}',
+            new List<String>{ existingType, ownerMessage }
         );
 
         RI_ExceptionUtils.throwAuraHandledException(errorMessage);
@@ -338,27 +265,27 @@ public with sharing class RI_QuoteAssistController {
         data.policyId = (String) quoteAssistData.get('policyId');
         data.quoteAssistType = (String) quoteAssistData.get('quoteAssistType');
         data.assigneeId = (String) quoteAssistData.get('assigneeId');
-        data.reason = (String) quoteAssistData.get('reason');
 
-        Object neededInDaysValue = quoteAssistData.get('neededInDays');
-        data.neededInDays = neededInDaysValue != null ? Decimal.valueOf(String.valueOf(neededInDaysValue)) : null;
+        String turnaroundDateStr = (String) quoteAssistData.get('turnaroundDate');
+        data.turnaroundDate = String.isNotBlank(turnaroundDateStr) ? Date.valueOf(turnaroundDateStr) : null;
 
         data.carriersRequested = (String) quoteAssistData.get('carriersRequested');
         data.requestedById = (String) quoteAssistData.get('requestedById');
+        data.additionalNotes = (String) quoteAssistData.get('additionalNotes');
         return data;
     }
 
     /**
-     * @description Internal data class for Quote Assist creation
+     * @description Data class for Quote Assist creation
      */
-    private class QuoteAssistData {
-        String policyId;
-        String quoteAssistType;
-        String assigneeId;
-        String reason;
-        Decimal neededInDays;
-        String carriersRequested;
-        String requestedById;
+    public class QuoteAssistData {
+        public String policyId;
+        public String quoteAssistType;
+        public String assigneeId;
+        public Date turnaroundDate;
+        public String carriersRequested;
+        public String requestedById;
+        public String additionalNotes;
     }
 
     /**
@@ -366,14 +293,44 @@ public with sharing class RI_QuoteAssistController {
      */
     public class PolicyWrapper {
         @AuraEnabled
-        public String accountManagerId;
-        @AuraEnabled
-        public Boolean isCancellationPolicy;
+        public Boolean isProspectivePolicy;
         @AuraEnabled
         public Boolean isOnQuoteAssist;
         @AuraEnabled
+        public Boolean isEnabledForState;
+        @AuraEnabled
+        public String policyState;
+        @AuraEnabled
+        public String departmentType;
+        @AuraEnabled
+        public String lobType;
+        @AuraEnabled
         public String existingQuoteAssistType;
         @AuraEnabled
-        public String existingRemarketShellId;
+        public String existingQuoteAssistOwnerName;
+        @AuraEnabled
+        public Boolean isExistingQuoteAssistClaimed;
+        @AuraEnabled
+        public List<RI_FeatureConfigService.FeatureAvailabilityRow> availableConfigs;
+    }
+
+    /**
+     * @description Wrapper class for carrier select options
+     */
+    public class CarrierOption {
+        @AuraEnabled
+        public String value;
+        @AuraEnabled
+        public String label;
+
+        /**
+         * @description Constructor for CarrierOption
+         * @param value The value of the option (Account Id)
+         * @param label The label of the option (Account Name)
+         */
+        public CarrierOption(String value, String label) {
+            this.value = value;
+            this.label = label;
+        }
     }
 }

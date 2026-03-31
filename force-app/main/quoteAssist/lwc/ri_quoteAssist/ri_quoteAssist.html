@@ -1,300 +1,375 @@
 <!--
-  @description Quote Assist Modal Component
+  @description Quote Assist Modal - Allows agents to submit Quote Assist or Referral Handoff
+               requests with expected turnaround, carrier selection, document uploads, and notes.
+               Uses standard lightning base components (SLDS1/SLDS2 compatible).
   @author      Ranjan Koirala
   @date        2025-11-25
 -->
 <template>
-    <div class="quote-assist-container">
-        <!-- Custom Header with Gradient -->
-        <header class="custom-header">
-            <div class="header-content">
-                <lightning-icon
-                    icon-name="standard:quotes"
-                    size="large"
-                    class="header-icon"
-                    aria-hidden="true"
-                ></lightning-icon>
-                <div class="header-text">
-                    <h1 class="header-title">Quote Assist</h1>
-                    <p class="header-subtitle">
-                        Submit a request for quote assistance.
-                    </p>
-                </div>
-            </div>
-        </header>
+    <template lwc:if={show}>
+        <div class="qa-backdrop" onclick={handleBackdropClick} onkeydown={handleKeydown}>
+            <div class="qa-wrapper" onclick={handleWrapperClick}>
+                <!-- Close button (above modal card, right-aligned) -->
+                <lightning-button-icon
+                    class="qa-close"
+                    icon-name="utility:close"
+                    alternative-text="Close"
+                    variant="border-filled"
+                    size="small"
+                    onclick={handleCancel}
+                ></lightning-button-icon>
 
-        <!-- Main Content -->
-        <main class="content-wrapper">
-            <!-- Loading State -->
-            <template if:true={isLoading}>
-                <div class="loading-container" role="status" aria-live="polite">
-                    <lightning-spinner
-                        alternative-text="Loading quote assist form"
-                        size="small"
-                    ></lightning-spinner>
-                </div>
-            </template>
-
-            <!-- Form Content -->
-            <template if:false={isLoading}>
-                <!-- Banner: Existing Remarket Shell -->
-                <template if:true={hasExistingRemarketShell}>
-                    <div
-                        class="banner-container"
-                        role="alert"
-                        aria-live="assertive"
-                        id="remarket-shell-banner"
-                    >
-                        <div class="banner-box banner-warning">
-                            <div class="slds-media">
-                                <div class="slds-media__body">
-                                    <div class="banner-title"><lightning-icon
-                                        icon-name="utility:warning"
-                                        size="small"
-                                        variant="warning"
-                                        aria-hidden="true"
-                                    ></lightning-icon> Remarket Shell Already Exists</div>
-                                    <div class="banner-message">
-                                        A remarket shell already exists for this policy. Quote Assist requests for written policies with existing remarket shell should be created on the <a 
-                                            href="javascript:void(0);" 
-                                            class="banner-link"
-                                            onclick={handleNavigateToRemarketShell}
-                                            role="button"
-                                            tabindex="0"
+                <!-- Modal card -->
+                <div class="qa-container">
+                    <!-- Submission Loading Overlay -->
+                    <template lwc:if={isSubmitting}>
+                        <div class="submitting-overlay">
+                            <div class="step-anim">
+                                <template lwc:if={isUploading}>
+                                    <!-- Upload step -->
+                                    <div class="step-icon">
+                                        <svg
+                                            width="32"
+                                            height="32"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
                                         >
-                                            remarket shell
-                                        </a>
-                                        . 
-                                        <template if:true={redirectCountdown}>
-                                            <strong> You will be redirected automatically in {redirectCountdown} second<template if:false={redirectCountdownIsOne}>s</template>.</strong>
-                                        </template>
+                                            <path
+                                                class="arrow-path"
+                                                d="M12 16V4M12 4L8 8M12 4L16 8"
+                                                stroke="#232a40"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
+                                            <path
+                                                d="M4 14V18C4 19.1 4.9 20 6 20H18C19.1 20 20 19.1 20 18V14"
+                                                stroke="#232a40"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
+                                        </svg>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Cancel Button for Banner -->
-                    <div class="banner-buttons">
-                        <button
-                            type="button"
-                            class="slds-button slds-button_neutral"
-                            onclick={handleCancel}
-                            aria-label="Close quote assist modal"
-                        >
-                            Close
-                        </button>
-                    </div>
-                </template>
-
-                <!-- Banner: Policy is on Quote Assist -->
-                <template if:true={isOnQuoteAssist}>
-                    <div
-                        class="banner-container"
-                        role="alert"
-                        aria-live="assertive"
-                        id="quote-assist-banner"
-                    >
-                        <div class="banner-box banner-warning">
-                            <div class="slds-media">
-                                <div class="slds-media__body">
-                                    <div class="banner-title"><lightning-icon
-                                        icon-name="utility:warning"
-                                        size="small"
-                                        variant="warning"
-                                        aria-hidden="true"
-                                    ></lightning-icon> Policy Currently on Quote Assist</div>
-                                    <div class="banner-message">
-                                        {bannerMessage}
+                                    <span class="step-label">Uploading documents</span>
+                                </template>
+                                <template lwc:else>
+                                    <!-- Submit step -->
+                                    <div class="step-icon">
+                                        <svg
+                                            width="32"
+                                            height="32"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                            <path
+                                                class="send-path"
+                                                d="M22 2L11 13"
+                                                stroke="#232a40"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
+                                            <path
+                                                class="send-path"
+                                                d="M22 2L15 22L11 13L2 9L22 2Z"
+                                                stroke="#232a40"
+                                                stroke-width="1.8"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
+                                        </svg>
                                     </div>
+                                    <span class="step-label">Submitting request</span>
+                                </template>
+                                <div class="step-bar">
+                                    <div class="step-bar-fill"></div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Cancel Button for Banner -->
-                    <div class="banner-buttons">
-                        <button
-                            type="button"
-                            class="slds-button slds-button_neutral"
-                            onclick={handleCancel}
-                            aria-label="Close quote assist modal"
-                        >
-                            Close
-                        </button>
-                    </div>
-                </template>
-
-                <!-- Form (only shown when policy is not on Quote Assist) -->
-                <template if:true={showForm}>
-                    <form
-                        onsubmit={handleFormSubmit}
-                        class={formContentClass}
-                        aria-label="Quote Assist Request Form"
-                        novalidate
-                    >
-                        <!-- Error Message -->
-                        <template if:true={errorMessage}>
-                            <div
-                                class="message-container"
-                                role="alert"
-                                aria-live="assertive"
-                                id="error-message"
-                            >
-                                <div class="message-box message-error">
-                                    <div class="slds-media">
-                                        <div class="slds-media__figure">
-                                            <lightning-icon
-                                                icon-name="utility:error"
-                                                size="small"
-                                                variant="error"
-                                                aria-hidden="true"
-                                            ></lightning-icon>
-                                        </div>
-                                        <div class="slds-media__body">
-                                            <div class="slds-text-body_small">{errorMessage}</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </template>
-
-                        <!-- Success Message -->
-                        <template if:true={successMessage}>
-                            <div
-                                class="message-container"
-                                role="status"
-                                aria-live="polite"
-                                id="success-message"
-                            >
-                                <div class="message-box message-success">
-                                    <div class="slds-media">
-                                        <div class="slds-media__figure">
-                                            <lightning-icon
-                                                icon-name="utility:success"
-                                                size="small"
-                                                variant="success"
-                                                aria-hidden="true"
-                                            ></lightning-icon>
-                                        </div>
-                                        <div class="slds-media__body">
-                                            <div class="slds-text-body_small">{successMessage}</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </template>
-
-                        <!-- Quote Assist Type -->
-                        <div class="form-field">
-                            <lightning-combobox
-                                label="Quote Assist Type"
-                                value={quoteAssistType}
-                                placeholder="Select Type"
-                                options={quoteAssistTypeOptions}
-                                onchange={handleQuoteAssistTypeChange}
-                                required
-                                aria-required="true"
-                            ></lightning-combobox>
-                        </div>
-
-                        <!-- Assignee Field (Dynamic based on type) -->
-                        <template if:true={showAssigneeDisplay}>
-                            <div class="form-field">
-                                <div class="queue-display" role="status" aria-live="polite">
-                                    <strong>Assigned To: </strong>
-                                    {assigneeDisplayName}
-                                </div>
-                            </div>
-                        </template>
-
-                        <!-- Quote Assist Reason -->
-                        <div class="form-field">
-                            <lightning-textarea
-                                label="Quote Assist Reason"
-                                value={quoteAssistReason}
-                                placeholder="Enter reason for quote assist request"
-                                onchange={handleReasonChange}
-                                max-length="1000"
-                                required
-                                aria-required="true"
-                            ></lightning-textarea>
-                        </div>
-
-                        <!-- Needed In Days -->
-                        <div class="form-field">
-                            <lightning-input
-                                type="number"
-                                label="Needed In (Business Days)"
-                                value={neededInDays}
-                                min="1"
-                                placeholder="Enter number of days"
-                                onchange={handleNeededInDaysChange}
-                                required
-                                aria-required="true"
-                                message-when-value-missing="Needed In (Days) is required."
-                            ></lightning-input>
-                            <template if:true={neededInDaysError}>
-                                <div class="slds-form-element__help slds-text-color_error" role="alert">
-                                    {neededInDaysError}
-                                </div>
-                            </template>
-                        </div>
-
-                        <!-- Carriers Requested -->
-                        <div class="form-field">
-                            <lightning-textarea
-                                label="Carriers Requested"
-                                value={carriersRequested}
-                                placeholder="Enter carriers requested (separate multiple carriers with semicolons)"
-                                onchange={handleCarriersRequestedChange}
-                                max-length="1000"
-                            ></lightning-textarea>
-                        </div>
-
-                        <!-- Action Buttons -->
-                        <div class="form-buttons">
-                            <button
-                                type="button"
-                                class="slds-button slds-button_neutral"
-                                onclick={handleCancel}
-                                aria-label="Cancel quote assist request"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="submit"
-                                class="slds-button slds-button_brand"
-                                disabled={isSubmittingDisabled}
-                                aria-label="Submit quote assist request"
-                                aria-busy={isSubmitting}
-                            >
-                                Submit Request
-                            </button>
-                        </div>
-                    </form>
-
-                    <!-- Submission Overlay with Blur (Form Only) -->
-                    <template if:true={isSubmitting}>
-                        <div
-                            class="submission-overlay"
-                            role="status"
-                            aria-live="polite"
-                            aria-busy="true"
-                        >
-                            <div class="submission-spinner-container">
-                                <div class="submission-spinner-wrapper">
-                                    <lightning-spinner
-                                        alternative-text="Submitting quote assist request"
-                                        size="medium"
-                                        variant="brand"
-                                        aria-hidden="true"
-                                    ></lightning-spinner>
-                                </div>
-                                <p class="submission-message">Submitting quote assist request...</p>
                             </div>
                         </div>
                     </template>
-                </template>
-            </template>
-        </main>
-    </div>
+
+                    <!-- Header -->
+                    <div class="qa-header">
+                        <p class="qa-title">Quote Assist</p>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="qa-body">
+                        <!-- Initial Loading -->
+                        <template lwc:if={isLoading}>
+                            <div class="loading-container">
+                                <lightning-spinner
+                                    alternative-text="Loading"
+                                    size="small"
+                                ></lightning-spinner>
+                            </div>
+                        </template>
+
+                        <template lwc:else>
+                            <!-- Banner: Quote Assist Not Available -->
+                            <template lwc:if={showNotEnabledBanner}>
+                                <div class="banner-box banner-warning" role="alert">
+                                    <div class="banner-title">
+                                        <lightning-icon
+                                            icon-name="utility:warning"
+                                            size="small"
+                                            variant="warning"
+                                            aria-hidden="true"
+                                        ></lightning-icon>
+                                        Quote Assist Unavailable
+                                    </div>
+                                    <div class="banner-message">
+                                        {notEnabledMessage}
+                                        <template lwc:if={showUpdateDetailsLink}>
+                                            &nbsp;
+                                            <a href={policyUrl} class="policy-link" target="_blank">
+                                                Update Details Here
+                                            </a>
+                                        </template>
+                                    </div>
+                                    <template lwc:if={availabilityRows.length}>
+                                        <div class="banner-availability">
+                                            <div class="availability-heading">Currently available for:</div>
+                                            <div class="availability-grid">
+                                                <span class="availability-dept availability-col-header">Department</span>
+                                                <span class="availability-sep availability-col-header">&rsaquo;</span>
+                                                <span class="availability-lob availability-col-header">Line of Business</span>
+                                                <span class="availability-sep availability-col-header">&rsaquo;</span>
+                                                <span class="availability-states availability-col-header">States</span>
+                                                <template for:each={availabilityRows} for:item="row">
+                                                    <span key={row.deptKey} class="availability-dept">{row.department}</span>
+                                                    <span key={row.sep1Key} class="availability-sep">&rsaquo;</span>
+                                                    <span key={row.lobKey} class="availability-lob">{row.lob}</span>
+                                                    <span key={row.sep2Key} class="availability-sep">&rsaquo;</span>
+                                                    <span key={row.statesKey} class="availability-states">{row.states}</span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <!-- Banner: Policy Already Has Active Quote Assist -->
+                            <template lwc:if={isOnQuoteAssist}>
+                                <div class="banner-box banner-warning" role="alert">
+                                    <div class="banner-title">
+                                        <lightning-icon
+                                            icon-name="utility:warning"
+                                            size="small"
+                                            variant="warning"
+                                            aria-hidden="true"
+                                        ></lightning-icon>
+                                        Policy Currently on Quote Assist
+                                    </div>
+                                    <div class="banner-message">{bannerMessage}</div>
+                                </div>
+                            </template>
+
+                            <!-- Form -->
+                            <template lwc:if={showForm}>
+                                <!-- Error Message -->
+                                <template lwc:if={errorMessage}>
+                                    <div class="message-box message-error" role="alert">
+                                        <lightning-icon
+                                            icon-name="utility:error"
+                                            size="x-small"
+                                            variant="error"
+                                            aria-hidden="true"
+                                        ></lightning-icon>
+                                        <span>{errorMessage}</span>
+                                    </div>
+                                </template>
+
+                                <!-- Success Message -->
+                                <template lwc:if={successMessage}>
+                                    <div class="message-box message-success" role="status">
+                                        <lightning-icon
+                                            icon-name="utility:success"
+                                            size="x-small"
+                                            variant="success"
+                                            aria-hidden="true"
+                                        ></lightning-icon>
+                                        <span>{successMessage}</span>
+                                    </div>
+                                </template>
+
+                                <div class="qa-form">
+                                    <!-- Support Type -->
+                                    <div class="form-field">
+                                        <label class="field-label">
+                                            <span class="required-marker">*</span>
+                                            Support Type
+                                        </label>
+                                        <div
+                                            class="support-type-cards"
+                                            role="radiogroup"
+                                            aria-label="Support Type"
+                                        >
+                                            <!-- Quote Assist-->
+                                            <div
+                                                class={quoteAssistCardClass}
+                                                data-value="Quote Assist"
+                                                onclick={handleSupportTypeSelect}
+                                                role="radio"
+                                                aria-checked={isQuoteAssistSelected}
+                                                tabindex="0"
+                                                onkeydown={handleCardKeydown}
+                                            >
+                                                <div class="card-radio">
+                                                    <div class={quoteAssistRadioClass}>
+                                                        <template lwc:if={isQuoteAssistSelected}>
+                                                            <div class="radio-dot"></div>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                                <div class="card-icon">
+                                                    <lightning-icon
+                                                        icon-name="utility:change_owner"
+                                                        size="small"
+                                                        aria-hidden="true"
+                                                    ></lightning-icon>
+                                                </div>
+                                                <div class="card-text">
+                                                    <div class="card-title">Quote Assist</div>
+                                                    <div class="card-description">
+                                                        Partial transfer. You retain ownership for
+                                                        proposal and binding decisions.
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Referral Handoff -->
+                                            <div
+                                                class={referralHandoffCardClass}
+                                                data-value="Referral Handoff"
+                                                onclick={handleSupportTypeSelect}
+                                                role="radio"
+                                                aria-checked={isReferralHandoffSelected}
+                                                tabindex="0"
+                                                onkeydown={handleCardKeydown}
+                                            >
+                                                <div class="card-radio">
+                                                    <div class={referralHandoffRadioClass}>
+                                                        <template
+                                                            lwc:if={isReferralHandoffSelected}
+                                                        >
+                                                            <div class="radio-dot"></div>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                                <div class="card-icon card-icon-lg">
+                                                    <lightning-icon
+                                                        icon-name="utility:co_insurance"
+                                                        size="small"
+                                                        aria-hidden="true"
+                                                    ></lightning-icon>
+                                                </div>
+                                                <div class="card-text">
+                                                    <div class="card-title">Referral Handoff</div>
+                                                    <div class="card-description">
+                                                        Full ownership transfer. Specialists will
+                                                        handle quoting, proposal, and binding.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Expected Turnaround -->
+                                    <div class="form-field">
+                                        <lightning-input
+                                            type="date"
+                                            label="Expected Turnaround"
+                                            required
+                                            value={turnaroundDate}
+                                            min={minTurnaroundDate}
+                                            onchange={handleTurnaroundDateChange}
+                                            variant="standard"
+                                            placeholder="Select a date..."
+                                        ></lightning-input>
+                                        <template lwc:if={businessDaysDisplay}>
+                                            <div class="helper-text">
+                                                <lightning-icon
+                                                    icon-name="utility:fallback"
+                                                    size="xx-small"
+                                                    aria-hidden="true"
+                                                ></lightning-icon>
+                                                <span>{businessDaysDisplay}</span>
+                                            </div>
+                                        </template>
+                                    </div>
+
+                                    <!-- Desired Carriers -->
+                                    <div class="form-field">
+                                        <c-ri_combox-with-auto-complete
+                                            label="Desired carriers (optional)"
+                                            placeholder="Search carriers..."
+                                            options={availableCarrierOptions}
+                                            onselectoption={handleCarrierSelect}
+                                        ></c-ri_combox-with-auto-complete>
+                                        <template lwc:if={hasSelectedCarriers}>
+                                            <lightning-pill-container
+                                                items={selectedCarrierPills}
+                                                onitemremove={handleRemoveCarrier}
+                                                class="carrier-pills slds-m-top_x-small"
+                                            ></lightning-pill-container>
+                                        </template>
+                                    </div>
+
+                                    <!-- Supporting Documents -->
+                                    <div class="form-field">
+                                        <label class="field-label">
+                                            Supporting Documents (optional)
+                                        </label>
+                                        <c-ri_document-uploader
+                                            is-multiple
+                                            is-error-and-omission-checked
+                                            suppress-toasts
+                                            document-type="OTH"
+                                            note-prefix={documentUploadLabel}
+                                            comments={documentUploadLabel}
+                                        ></c-ri_document-uploader>
+                                    </div>
+
+                                    <!-- Additional Notes (if any) -->
+                                    <div class="form-field">
+                                        <lightning-input
+                                            type="text"
+                                            label="Additional Notes (if any)"
+                                            value={additionalNotes}
+                                            placeholder="Enter additional notes..."
+                                            onchange={handleAdditionalNotesChange}
+                                            variant="standard"
+                                        ></lightning-input>
+                                    </div>
+                                </div>
+                            </template>
+                        </template>
+                    </div>
+
+                    <!-- Footer -->
+                    <template lwc:if={showForm}>
+                        <div class="qa-footer">
+                            <div class="footer-actions">
+                                <lightning-button
+                                    label="Cancel"
+                                    variant="neutral"
+                                    onclick={handleCancel}
+                                ></lightning-button>
+                                <lightning-button
+                                    label={submitButtonLabel}
+                                    variant="brand"
+                                    disabled={isSubmittingDisabled}
+                                    onclick={handleSubmit}
+                                ></lightning-button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </template>
 </template>

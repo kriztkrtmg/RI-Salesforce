@@ -187,6 +187,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isChangeRecordTypeLoading = false;
     selectedRecordTypeId = null;
     policyRecordTypes = [];
+    isQuoteAssistModalOpen = false;
     isAddOpportunityModalOpen = false;
     addOpportunityFlowInputVariables = [];
     isUpdateFollowUpModalOpen = false;
@@ -1561,7 +1562,11 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleQuoteAssist() {
         if (this.isDropdownOpen) this.isDropdownOpen = false;
-        this.invokeQuickAction('Quote_Assist');
+        this.isQuoteAssistModalOpen = true;
+    }
+
+    handleCloseQuoteAssistModal() {
+        this.isQuoteAssistModalOpen = false;
     }
 
     handleSendProposal() {
