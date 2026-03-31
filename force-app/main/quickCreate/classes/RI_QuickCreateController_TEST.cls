@@ -2,7 +2,7 @@
  * @description Test class for RI_QuickCreateController
  *              Tests account search and retrieval functionality
  * @author Sumee
- * @date 2026-02-02
+ * @date 2026-03-31
  */
 @IsTest
 private class RI_QuickCreateController_TEST {
@@ -139,6 +139,36 @@ private class RI_QuickCreateController_TEST {
             System.assertEquals('Business', results[0].accountType, 'Account type should be Business');
             System.assertEquals(false, results[0].isPersonal, 'isPersonal should be false');
             System.assertEquals(true, results[0].isCommercial, 'isCommercial should be true');
+        }
+    }
+
+    @IsTest
+    static void testSearchAccountsNameRelevanceRanking() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account startsWithJohn = RI_TestUtility.createAccount('John Carter');
+            startsWithJohn.Phone = '5551110000';
+            startsWithJohn.VRNA__Email__c = 'john.carter@test.com';
+            insert startsWithJohn;
+
+            Account containsJohn = RI_TestUtility.createAccount('Ana Johnson');
+            containsJohn.Phone = '5552220000';
+            containsJohn.VRNA__Email__c = 'ana.johnson@test.com';
+            insert containsJohn;
+
+            // Include both IDs to simulate broad SOSL match set
+            Test.setFixedSearchResults(new List<Id>{ startsWithJohn.Id, containsJohn.Id });
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts('John', 0);
+            Test.stopTest();
+
+            System.assert(results.size() >= 2, 'Expected at least two matching accounts');
+            System.assertEquals(
+                'John Carter',
+                results[0].name,
+                'Name starting with the search term should rank above later name contains matches'
+            );
         }
     }
 
