@@ -131,21 +131,7 @@ export default class RiQuickCreateQuote extends LightningElement {
     // Lifecycle
     // ============================================================
 
-    renderedCallback() {
-        // Sync native <select> elements with coverage data values
-        if (this.isCoverageSectionExpanded && this.coverageList.length > 0) {
-            this.coverageList.forEach(coverage => {
-                const optionSelect = this.template.querySelector(`select[data-id="${coverage.id}"][data-field="coverageOption"]`);
-                if (optionSelect && optionSelect.value !== coverage.Option__c) {
-                    optionSelect.value = coverage.Option__c;
-                }
-                const typeSelect = this.template.querySelector(`select[data-id="${coverage.id}"][data-field="coverageType"]`);
-                if (typeSelect && typeSelect.value !== coverage.Coverage_Type__c) {
-                    typeSelect.value = coverage.Coverage_Type__c;
-                }
-            });
-        }
-    }
+    renderedCallback() {}
 
     // ============================================================
     // Wire Adapters
@@ -398,12 +384,12 @@ export default class RiQuickCreateQuote extends LightningElement {
     }
 
     /**
-     * Handles native <select> change for Option and Type fields.
+     * Handles combobox change for Option and Type fields.
      */
     handleNativeSelectChange(event) {
         const rowId = String(event.target.dataset.id);
         const field = event.target.dataset.field;
-        const value = event.target.value;
+        const value = event.detail?.value ?? event.target.value;
 
         this.coverageList = this.coverageList.map(coverage => {
             if (String(coverage.id) !== rowId) return coverage;
