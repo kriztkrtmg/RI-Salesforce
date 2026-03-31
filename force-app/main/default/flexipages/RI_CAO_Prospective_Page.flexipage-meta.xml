@@ -4594,24 +4594,23 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_quickProposal</componentName>
-                <identifier>c_ri_quickProposal</identifier>
+                <componentInstanceProperties>
+                    <name>source</name>
+                    <value>flexipage</value>
+                </componentInstanceProperties>
+                <componentName>ri_quickCreateProposal</componentName>
+                <identifier>c_ri_quickCreateProposal</identifier>
                 <visibilityRule>
                     <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Proposal</rightValue>
+                        <rightValue>Pre-Qualification</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Quoting</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pre-Qualification</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -4622,6 +4621,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Submission to Underwriters</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Proposal</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
