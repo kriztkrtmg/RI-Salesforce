@@ -5059,8 +5059,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_quickProposal</componentName>
-                <identifier>c_ri_quickProposal</identifier>
+                <componentInstanceProperties>
+                    <name>source</name>
+                    <value>flexipage</value>
+                </componentInstanceProperties>
+                <componentName>ri_quickCreateProposal</componentName>
+                <identifier>c_ri_quickCreateProposal</identifier>
                 <visibilityRule>
                     <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
@@ -5081,17 +5085,17 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
+                        <rightValue>Submission to Underwriters</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
                         <rightValue>Submission to Carrier(s)</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Proposal</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Submission to Underwriters</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
