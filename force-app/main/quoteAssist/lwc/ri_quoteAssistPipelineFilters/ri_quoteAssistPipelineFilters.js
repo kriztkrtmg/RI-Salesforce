@@ -658,7 +658,7 @@ export default class Ri_quoteAssistPipelineFilters extends LightningElement {
         }
     }
 
-    handleDateFocus(event) {
+    handleDateClick(event) {
         if (typeof event.target.showPicker === 'function') {
             event.target.showPicker();
         }

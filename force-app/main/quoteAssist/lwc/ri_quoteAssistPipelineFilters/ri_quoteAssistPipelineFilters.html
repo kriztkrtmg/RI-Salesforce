@@ -220,10 +220,12 @@
                     <div class="more-filters-content">
                         <!-- Requestor -->
                         <div class="filter-group">
+                            <label class="filter-label">Requestor</label>
                             <lightning-record-picker
                                 data-id="requestorPicker"
                                 name="requestorFilter"
                                 label="Requestor"
+                                variant="label-hidden"
                                 placeholder="Search Requestors..."
                                 object-api-name="User"
                                 onchange={handleRequestorChange}
@@ -243,10 +245,12 @@
 
                         <!-- Assignee -->
                         <div class="filter-group">
+                            <label class="filter-label">Assignee</label>
                             <lightning-record-picker
                                 data-id="assigneePicker"
                                 name="assigneeFilter"
                                 label="Assignee"
+                                variant="label-hidden"
                                 placeholder="Search Assignees..."
                                 object-api-name="User"
                                 onchange={handleAssigneeChange}
@@ -309,7 +313,7 @@
                                             value={localFilters.neededByFromFilter}
                                             onchange={handleNeededByFromChange}
                                             onkeydown={handleDateKeydown}
-                                            onfocus={handleDateFocus}
+                                            onclick={handleDateClick}
                                             class={neededByFromInputClass}
                                         />
                                     </div>
@@ -322,7 +326,7 @@
                                             value={localFilters.neededByToFilter}
                                             onchange={handleNeededByToChange}
                                             onkeydown={handleDateKeydown}
-                                            onfocus={handleDateFocus}
+                                            onclick={handleDateClick}
                                             class={neededByToInputClass}
                                         />
                                     </div>
