@@ -7,7 +7,7 @@
  * @date 2025-06-02
  */
 @IsTest
-public class RI_RenewPolicyScheduler_TEST {
+public class \RI_RenewPolicyScheduler_TEST {
     // ========================================
     // CONSTANTS AND TEST DATA
     // ========================================
