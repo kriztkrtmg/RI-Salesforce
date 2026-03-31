@@ -28,14 +28,8 @@ private class RI_PolicyPipelineConstants_TEST {
 
         System.assertNotEquals(null, recordTypes, 'VALID_RECORD_TYPES should not be null');
         System.assert(recordTypes.size() > 0, 'VALID_RECORD_TYPES should contain at least one entry');
-        System.assert(
-            recordTypes.contains('Prospective_PL'),
-            'VALID_RECORD_TYPES should contain Prospective_PL'
-        );
-        System.assert(
-            recordTypes.contains('Prospective_P_C'),
-            'VALID_RECORD_TYPES should contain Prospective_P_C'
-        );
+        System.assert(recordTypes.contains('Prospective_PL'), 'VALID_RECORD_TYPES should contain Prospective_PL');
+        System.assert(recordTypes.contains('Prospective_P_C'), 'VALID_RECORD_TYPES should contain Prospective_P_C');
         System.assert(
             recordTypes.contains('Prospective_Basic_Benefits'),
             'VALID_RECORD_TYPES should contain Prospective_Basic_Benefits'

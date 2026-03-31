@@ -1,9 +1,8 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <decisions>
-        <description
-		>We want to check for the Task Type, so that we can give the right instructions and create the right corresponding task.</description>
+        <description>We want to check for the Task Type, so that we can give the right instructions and create the right corresponding task.</description>
         <name>What_is_the_Task_Type</name>
         <label>What is the Task Type?</label>
         <locationX>314</locationX>
@@ -68,8 +67,7 @@
             <label>Audit Task</label>
         </rules>
     </decisions>
-    <description
-	>This flow is designed to run based on changes to the Outcome field on the task during the submission process.</description>
+    <description>This flow is designed to run based on changes to the Outcome field on the task during the submission process.</description>
     <environments>Default</environments>
     <formulas>
         <name>Today_Plus_3</name>
@@ -283,15 +281,13 @@
     <textTemplates>
         <name>Audit_Body</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text
-		>&lt;p&gt;Please review the related Policy(#{!$Record.Policy__r.VRNA__Policy_Number__c}) for details and/or comments on why the submission was flagged for correction during an audit .&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Initial Reason: {!$Record.Outcome_Reason__c}&lt;/p&gt;</text>
+        <text>&lt;p&gt;Please review the related Policy(#{!$Record.Policy__r.VRNA__Policy_Number__c}) for details and/or comments on why the submission was flagged for correction during an audit .&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Initial Reason: {!$Record.Outcome_Reason__c}&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <description>This is used to describe why the task was unsuccessful and how it can be corrected.</description>
         <name>UnsuccessfulDetails</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-		>Please review the related Policy(#{!$Record.Policy__r.VRNA__Policy_Number__c}) for details and/or comments on why the submission was rejected. 
+        <text>Please review the related Policy(#{!$Record.Policy__r.VRNA__Policy_Number__c}) for details and/or comments on why the submission was rejected. 
 
 Initial Reason: {!$Record.Outcome_Reason__c}</text>
     </textTemplates>

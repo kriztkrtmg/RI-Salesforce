@@ -1,158 +1,195 @@
 /**
- * @description Quote Assist Modal Component
- * @author      Renegade
- * @date        2025
+ * @description Quote Assist Modal - Allows agents to submit Quote Assist or Referral Handoff
+ *              requests from the Policy Header. Includes support type selection, expected turnaround,
+ *              carrier search with autocomplete, document uploads, and additional notes.
+ * @author      Ranjan Koirala
+ * @date        2025-11-25
  */
-import { LightningElement, api, wire } from 'lwc';
-import { CloseActionScreenEvent } from 'lightning/actions';
-import { getRecord } from 'lightning/uiRecordApi';
-import { CurrentPageReference, NavigationMixin } from 'lightning/navigation';
-import USER_NAME_FIELD from '@salesforce/schema/User.Name';
+import { LightningElement, api } from 'lwc';
+
 import USER_ID from '@salesforce/user/Id';
 import getPolicyInfo from '@salesforce/apex/RI_QuoteAssistController.getPolicyInfo';
-import getOrCreateRemarketShell from '@salesforce/apex/RI_QuoteAssistController.getOrCreateRemarketShell';
 import getQuoteAssistQueueId from '@salesforce/apex/RI_QuoteAssistController.getQuoteAssistQueueId';
+import getIssuingCarriers from '@salesforce/apex/RI_QuoteAssistController.getIssuingCarriers';
 import createQuoteAssist from '@salesforce/apex/RI_QuoteAssistController.createQuoteAssist';
 
-// Constants
 const QUOTE_ASSIST_TYPE = 'Quote Assist';
-const QUOTE_HANDOFF_TYPE = 'Quote Hand-off';
+const REFERRAL_HANDOFF_TYPE = 'Referral Handoff';
 const MODAL_CLOSE_DELAY = 2000;
-const REMARKET_SHELL_REDIRECT_DELAY = 20000; // 20 seconds to read the message
-const MIN_DAYS = 1;
-const MAX_DAYS = 100;
-const UNKNOWN_USER = 'Unknown User';
-const LOADING_TEXT = 'Loading...';
-const SUCCESS_MESSAGE = 'Quote Assist request created successfully';
+const SUCCESS_MESSAGE_TEMPLATE = '{0} request submitted successfully';
+const SUCCESS_WITH_DOCS_MESSAGE_TEMPLATE =
+    'Documents uploaded and {0} request submitted successfully';
 const DEFAULT_ERROR_MESSAGE = 'An unexpected error occurred';
+const MS_PER_DAY = 86400000;
 
-export default class Ri_QuoteAssist extends NavigationMixin(LightningElement) {
+const US_STATE_NAMES = {
+    AL: 'Alabama',
+    AK: 'Alaska',
+    AZ: 'Arizona',
+    AR: 'Arkansas',
+    CA: 'California',
+    CO: 'Colorado',
+    CT: 'Connecticut',
+    DE: 'Delaware',
+    FL: 'Florida',
+    GA: 'Georgia',
+    HI: 'Hawaii',
+    ID: 'Idaho',
+    IL: 'Illinois',
+    IN: 'Indiana',
+    IA: 'Iowa',
+    KS: 'Kansas',
+    KY: 'Kentucky',
+    LA: 'Louisiana',
+    ME: 'Maine',
+    MD: 'Maryland',
+    MA: 'Massachusetts',
+    MI: 'Michigan',
+    MN: 'Minnesota',
+    MS: 'Mississippi',
+    MO: 'Missouri',
+    MT: 'Montana',
+    NE: 'Nebraska',
+    NV: 'Nevada',
+    NH: 'New Hampshire',
+    NJ: 'New Jersey',
+    NM: 'New Mexico',
+    NY: 'New York',
+    NC: 'North Carolina',
+    ND: 'North Dakota',
+    OH: 'Ohio',
+    OK: 'Oklahoma',
+    OR: 'Oregon',
+    PA: 'Pennsylvania',
+    RI: 'Rhode Island',
+    SC: 'South Carolina',
+    SD: 'South Dakota',
+    TN: 'Tennessee',
+    TX: 'Texas',
+    UT: 'Utah',
+    VT: 'Vermont',
+    VA: 'Virginia',
+    WA: 'Washington',
+    WV: 'West Virginia',
+    WI: 'Wisconsin',
+    WY: 'Wyoming',
+    DC: 'District of Columbia',
+};
+
+function formatJoinList(items) {
+    if (items.length === 0) return '';
+    if (items.length === 1) return items[0];
+    return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+function computeBusinessDays(startDate, endDate) {
+    if (!startDate || !endDate || endDate <= startDate) return 0;
+
+    const start = new Date(startDate);
+    start.setDate(start.getDate() + 1);
+
+    const totalDays = Math.floor((endDate - start) / MS_PER_DAY) + 1;
+    if (totalDays <= 0) return 0;
+
+    const fullWeeks = Math.floor(totalDays / 7);
+    const remainder = totalDays % 7;
+    let bizDays = fullWeeks * 5;
+    let dow = start.getDay();
+
+    for (let i = 0; i < remainder; i++) {
+        if (dow !== 0 && dow !== 6) bizDays++;
+        dow = (dow + 1) % 7;
+    }
+
+    return bizDays;
+}
+
+export default class Ri_QuoteAssist extends LightningElement {
     @api recordId;
+    @api show = false;
+
+    // State
+    isLoading = true;
+    isSubmitting = false;
+    isUploading = false;
+    _initialized = false;
+
+    // Form Fields
+    supportType = QUOTE_ASSIST_TYPE;
+    turnaroundDate = '';
+    additionalNotes = '';
+
+    // Carrier Multi-select
+    allCarrierOptions = [];
+    selectedCarrierPills = [];
+
+    // Internal State
+    queueId = '';
+    errorMessage = '';
+    successMessage = '';
+    closeTimeoutId = null;
+    isProspectivePolicy = false;
+    isEnabledForState = false;
+    policyState = '';
+    departmentType = '';
+    lobType = '';
+    isOnQuoteAssist = false;
+    existingQuoteAssistType = '';
+    existingQuoteAssistOwnerName = '';
+    isExistingQuoteAssistClaimed = false;
+    availableConfigs = [];
 
     // ============================================
-    // Page Reference for ScreenAction context
+    // Lifecycle
     // ============================================
-    pageRef;
 
-    @wire(CurrentPageReference)
-    wiredPageRef({ data, error }) {
-        this.pageRef = data;
-        if (data && !this.recordId && !this.policyInfo && this.computedRecordId) {
-            // If recordId becomes available via page reference and we haven't initialized yet
-            // Initialize the component
+    renderedCallback() {
+        if (this.show && !this._initialized) {
+            this._initialized = true;
             this.initializeComponent();
         }
     }
 
-    // ============================================
-    // State Management
-    // ============================================
-    isLoading = true;
-    isSubmitting = false;
-
-    // Form Fields
-    quoteAssistType = '';
-    accountManagerId = '';
-    accountManagerName = '';
-    quoteAssistReason = '';
-    neededInDays = '';
-    carriersRequested = '';
-
-    // UI State
-    showAccountManagerLookup = false;
-    showQueueDisplay = false;
-    queueName = 'Quote Assist Queue';
-    queueId = '';
-
-    // Messages
-    errorMessage = '';
-    successMessage = '';
-
-    // Data
-    policyInfo = null;
-    currentUserId = USER_ID;
-    closeTimeoutId = null;
-    redirectTimeoutId = null;
-    isOnQuoteAssist = false;
-    existingQuoteAssistType = '';
-    existingRemarketShellId = '';
-    redirectCountdown = 0;
-
-    // ============================================
-    // Constants & Options
-    // ============================================
-    quoteAssistTypeOptions = [
-        { label: QUOTE_ASSIST_TYPE, value: QUOTE_ASSIST_TYPE },
-        // { label: QUOTE_HANDOFF_TYPE, value: QUOTE_HANDOFF_TYPE } // TODO: This should be removed once we release quote hand-off feature to the users
-    ];
-
-    // ============================================
-    // Computed Properties
-    // ============================================
-    /**
-     * @description Gets the recordId from @api or page reference (for ScreenAction quick actions)
-     * @return {String} The policy record ID
-     */
-    get computedRecordId() {
-        // Try @api recordId first (for embedded components)
-        // Then try page reference state (for ScreenAction quick actions)
-        return (
-            this.recordId ||
-            this.pageRef?.state?.recordId ||
-            this.pageRef?.state?.c__recordId
-        );
-    }
-
-    // ============================================
-    // Lifecycle Hooks
-    // ============================================
-    connectedCallback() {
-        // Delay initialization to allow pageRef to be populated
-        // Use setTimeout to ensure wire adapter has time to populate
-        setTimeout(() => {
-            this.initializeComponent();
-        }, 0);
-    }
-
     disconnectedCallback() {
-        this.clearTimeout();
-        this.clearRedirectTimeout();
+        this.clearCloseTimeout();
     }
 
-    // ============================================
-    // Initialization
-    // ============================================
     async initializeComponent() {
         try {
             this.isLoading = true;
             this.clearMessages();
 
-            const policyId = this.computedRecordId;
-
-            // Validate recordId is present
-            if (!policyId) {
-                this.showError('Policy record ID is required. Please ensure you are accessing this from a valid policy record.');
+            if (!this.recordId) {
+                this.showError('Policy record ID is required.');
                 return;
             }
 
-            this.policyInfo = await getPolicyInfo({ policyId: policyId });
-            this.queueId = await getQuoteAssistQueueId();
+            const [policyInfo, queueIdResult, carriersResult] =
+                await Promise.all([
+                    getPolicyInfo({ policyId: this.recordId }),
+                    getQuoteAssistQueueId(),
+                    getIssuingCarriers(),
+                ]);
 
-            if (this.policyInfo?.accountManagerId) {
-                this.accountManagerId = this.policyInfo.accountManagerId;
-            }
+            this.queueId = queueIdResult;
+            this.allCarrierOptions = (carriersResult || []).map((c) => ({
+                value: c.value,
+                label: c.label,
+            }));
 
-            // Track if policy is currently on Quote Assist
-            this.isOnQuoteAssist = this.policyInfo?.isOnQuoteAssist === true;
-            this.existingQuoteAssistType = this.policyInfo?.existingQuoteAssistType || '';
-            
-            // Track existing remarket shell if present
-            this.existingRemarketShellId = this.policyInfo?.existingRemarketShellId || '';
-            
-            // If remarket shell exists, start redirect countdown
-            if (this.existingRemarketShellId) {
-                this.startRedirectCountdown();
-            }
+            this.isProspectivePolicy = policyInfo?.isProspectivePolicy === true;
+            this.isEnabledForState = policyInfo?.isEnabledForState === true;
+            this.policyState = policyInfo?.policyState || '';
+            this.departmentType = policyInfo?.departmentType || '';
+            this.lobType = policyInfo?.lobType || '';
+            this.isOnQuoteAssist = policyInfo?.isOnQuoteAssist === true;
+            this.existingQuoteAssistType =
+                policyInfo?.existingQuoteAssistType || '';
+            this.existingQuoteAssistOwnerName =
+                policyInfo?.existingQuoteAssistOwnerName || '';
+            this.isExistingQuoteAssistClaimed =
+                policyInfo?.isExistingQuoteAssistClaimed === true;
+            this.availableConfigs = policyInfo?.availableConfigs || [];
         } catch (error) {
             this.showError(this.getErrorMessage(error));
         } finally {
@@ -161,339 +198,365 @@ export default class Ri_QuoteAssist extends NavigationMixin(LightningElement) {
     }
 
     // ============================================
-    // Wire Services
+    // Modal Close / Backdrop
     // ============================================
-    @wire(getRecord, { recordId: '$accountManagerId', fields: [USER_NAME_FIELD] })
-    wiredAccountManager({ error, data }) {
-        if (data && this.accountManagerId) {
-            this.accountManagerName = data.fields?.Name?.value || data.fields?.Name?.displayValue || UNKNOWN_USER;
-        } else if (error) {
-            console.error('Error fetching account manager name:', error);
-            this.accountManagerName = UNKNOWN_USER;
+
+    handleBackdropClick() {
+        if (!this.isSubmitting) {
+            this.dispatchClose();
         }
     }
 
-    // ============================================
-    // Quote Assist Type Handlers
-    // ============================================
-    handleQuoteAssistTypeChange(event) {
-        this.quoteAssistType = event.detail.value;
-        this.updateAssigneeFieldVisibility();
-    }
-
-    updateAssigneeFieldVisibility() {
-        const isQuoteAssist = this.quoteAssistType === QUOTE_ASSIST_TYPE;
-        const isQuoteHandoff = this.quoteAssistType === QUOTE_HANDOFF_TYPE;
-
-        // Quote Assist -> Queue, Quote Hand-off -> Account Manager
-        this.showQueueDisplay = isQuoteAssist;
-        this.showAccountManagerLookup = isQuoteHandoff;
-
-        // Reset assignee fields when switching types
-        if (isQuoteAssist) {
-            this.accountManagerId = '';
-            this.accountManagerName = '';
-        } else if (isQuoteHandoff && this.policyInfo?.accountManagerId) {
-            this.accountManagerId = this.policyInfo.accountManagerId;
-        }
-    }
-
-    // ============================================
-    // Form Field Handlers
-    // ============================================
-    handleReasonChange(event) {
-        this.quoteAssistReason = event.detail.value || '';
-    }
-
-    handleNeededInDaysChange(event) {
-        this.neededInDays = event.detail.value || '';
-    }
-
-    handleCarriersRequestedChange(event) {
-        this.carriersRequested = event.detail.value || '';
-    }
-
-    // Generic handler for form field updates
-    updateField(fieldName, value) {
-        this[fieldName] = value || '';
-    }
-
-    // ============================================
-    // Getters
-    // ============================================
-    get showAssigneeDisplay() {
-        return this.showAccountManagerLookup || this.showQueueDisplay;
-    }
-
-    get assigneeDisplayName() {
-        if (this.showAccountManagerLookup) {
-            return this.accountManagerName || LOADING_TEXT;
-        }
-        if (this.showQueueDisplay) {
-            return this.queueName;
-        }
-        return '';
-    }
-
-    get isSubmittingDisabled() {
-        return this.isSubmitting || !this.validateForm();
-    }
-
-    get formContentClass() {
-        return this.isSubmitting
-            ? 'form-content-wrapper submitting'
-            : 'form-content-wrapper';
-    }
-
-    get showForm() {
-        return !this.isOnQuoteAssist && !this.hasExistingRemarketShell;
-    }
-
-    get hasExistingRemarketShell() {
-        return !!this.existingRemarketShellId;
-    }
-
-    get redirectCountdownIsOne() {
-        return this.redirectCountdown === 1;
-    }
-
-    get neededInDaysError() {
-        if (!this.neededInDays) {
-            return '';
-        }
-        
-        const days = Number.parseInt(this.neededInDays, 10);
-        if (!Number.isInteger(days)) {
-            return `Needed In (Days) must be a valid number.`;
-        }
-        if (days < MIN_DAYS) {
-            return `Needed In (Days) must be at least ${MIN_DAYS}.`;
-        }
-        if (days > MAX_DAYS) {
-            return `Needed In (Days) must be at most ${MAX_DAYS}.`;
-        }
-        return '';
-    }
-
-    get bannerMessage() {
-        if (!this.isOnQuoteAssist) {
-            return '';
-        }
-
-        const isQuoteHandoff = this.existingQuoteAssistType === QUOTE_HANDOFF_TYPE;
-        
-        if (isQuoteHandoff) {
-            return 'This policy already has an active Quote Assist request. Please reach out to the account manager to update the status of the existing request before creating a new one.';
-        } else {
-            return 'This policy already has an active Quote Assist request. Please reach out to the quote assist team to update the status of the existing request before creating a new one.';
-        }
-    }
-
-    // ============================================
-    // Validation
-    // ============================================
-    validateForm() {
-        // Check required fields
-        if (!this.quoteAssistType) {
-            return false;
-        }
-        if (!this.quoteAssistReason?.trim()) {
-            return false;
-        }
-        if (!this.neededInDays) {
-            return false;
-        }
-
-        // Validate assignee based on type
-        if (this.quoteAssistType === QUOTE_HANDOFF_TYPE && !this.accountManagerId) {
-            return false;
-        }
-
-        // Validate days is a positive number within range
-        const days = Number.parseInt(this.neededInDays, 10);
-        return Number.isInteger(days) && days >= MIN_DAYS && days <= MAX_DAYS;
-    }
-
-    getValidationErrors() {
-        const errors = [];
-
-        if (!this.quoteAssistType) {
-            errors.push('Quote Assist Type is required.');
-        }
-
-        if (this.quoteAssistType === QUOTE_HANDOFF_TYPE && !this.accountManagerId) {
-            errors.push('Quote Assist Assigned To (Account Manager) is required.');
-        }
-
-        if (!this.quoteAssistReason?.trim()) {
-            errors.push('Quote Assist Reason is required.');
-        }
-
-        if (!this.neededInDays) {
-            errors.push('Needed In (Days) is required.');
-        } else {
-            const days = Number.parseInt(this.neededInDays, 10);
-            if (!Number.isInteger(days) || days < MIN_DAYS) {
-                errors.push(`Needed In (Days) must be at least ${MIN_DAYS}.`);
-            } else if (days > MAX_DAYS) {
-                errors.push(`Needed In (Days) must be at most ${MAX_DAYS}.`);
-            }
-        }
-
-        return errors;
-    }
-
-    // ============================================
-    // Submission
-    // ============================================
-    handleFormSubmit(event) {
-        event.preventDefault();
+    handleWrapperClick(event) {
         event.stopPropagation();
-        this.handleSubmit();
     }
 
-    async handleSubmit() {
-        this.clearMessages();
-
-        const validationErrors = this.getValidationErrors();
-        if (validationErrors.length > 0) {
-            this.showError(validationErrors.join(' '));
-            return;
-        }
-
-        try {
-            this.isSubmitting = true;
-
-            const { targetPolicyId, remarketShellCreated } = await this.getTargetPolicyId();
-            const assigneeId = this.getAssigneeId();
-
-            const quoteAssistData = {
-                policyId: targetPolicyId,
-                quoteAssistType: this.quoteAssistType,
-                assigneeId: assigneeId,
-                reason: this.quoteAssistReason.trim(),
-                neededInDays: Number.parseInt(this.neededInDays, 10),
-                carriersRequested: this.carriersRequested?.trim() || '',
-                requestedById: this.currentUserId
-            };
-
-            await createQuoteAssist({ quoteAssistData });
-
-            // Build success message with remarket shell information if applicable
-            let successMsg = SUCCESS_MESSAGE;
-            if (remarketShellCreated) {
-                successMsg += ' A remarket shell policy has been created for this policy.';
-            }
-
-            this.showSuccess(successMsg);
-
-            // Reset form fields but keep success message visible
-            this.resetFormFields();
-
-            this.closeTimeoutId = setTimeout(() => {
-                this.closeModal();
-                this.closeTimeoutId = null;
-            }, MODAL_CLOSE_DELAY);
-
-        } catch (error) {
-            this.showError(this.getErrorMessage(error));
-        } finally {
-            this.isSubmitting = false;
-        }
-    }
-
-    async getTargetPolicyId() {
-        const policyId = this.computedRecordId;
-        if (this.policyInfo?.isCancellationPolicy) {
-            const remarketShellId = await getOrCreateRemarketShell({ policyId: policyId });
-            
-            // Validate that remarket shell was created successfully
-            if (!remarketShellId || remarketShellId.trim() === '') {
-                throw new Error('Failed to create remarket shell. The quote assist request cannot be created without a valid remarket shell policy.');
-            }
-            
-            return {
-                targetPolicyId: remarketShellId,
-                remarketShellCreated: true
-            };
-        }
-        return {
-            targetPolicyId: policyId,
-            remarketShellCreated: false
-        };
-    }
-
-    getAssigneeId() {
-        const assigneeMap = {
-            [QUOTE_ASSIST_TYPE]: this.queueId,
-            [QUOTE_HANDOFF_TYPE]: this.accountManagerId
-        };
-        return assigneeMap[this.quoteAssistType] || '';
-    }
-
-    // ============================================
-    // Utility Methods
-    // ============================================
     handleCancel() {
-        this.closeModal();
+        if (!this.isSubmitting) {
+            this.dispatchClose();
+        }
     }
 
-    resetFormFields() {
-        // Clear form fields
-        this.quoteAssistType = '';
-        this.accountManagerId = '';
-        this.accountManagerName = '';
-        this.quoteAssistReason = '';
-        this.neededInDays = '';
-        this.carriersRequested = '';
-
-        // Reset UI state
-        this.showAccountManagerLookup = false;
-        this.showQueueDisplay = false;
+    handleKeydown(event) {
+        if (event.key === 'Escape' && !this.isSubmitting) {
+            this.dispatchClose();
+        }
     }
 
-    clearTimeout() {
+    dispatchClose() {
+        this.clearCloseTimeout();
+        this._initialized = false;
+        this.resetFormFields();
+        this.dispatchEvent(new CustomEvent('close'));
+    }
+
+    clearCloseTimeout() {
         if (this.closeTimeoutId) {
             clearTimeout(this.closeTimeoutId);
             this.closeTimeoutId = null;
         }
     }
 
-    clearRedirectTimeout() {
-        if (this.redirectTimeoutId) {
-            clearInterval(this.redirectTimeoutId);
-            this.redirectTimeoutId = null;
+    // ============================================
+    // Support Type (Radio Cards)
+    // ============================================
+
+    handleSupportTypeSelect(event) {
+        const value = event.currentTarget.dataset.value;
+        if (value) {
+            this.supportType = value;
         }
-        this.redirectCountdown = 0;
     }
 
-    resetForm() {
-        this.resetFormFields();
-        this.clearMessages();
-        this.clearTimeout();
-        this.clearRedirectTimeout();
+    handleCardKeydown(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            this.handleSupportTypeSelect(event);
+        }
     }
 
-    closeModal() {
-        // Dispatch CloseActionScreenEvent for ScreenAction context
-        this.dispatchEvent(new CloseActionScreenEvent());
+    get isQuoteAssistSelected() {
+        return this.supportType === QUOTE_ASSIST_TYPE;
+    }
 
-        // Dispatch custom 'close' event for embedded component contexts
-        const closeEvent = new CustomEvent('close', {
-            bubbles: true,
-            composed: true
+    get isReferralHandoffSelected() {
+        return this.supportType === REFERRAL_HANDOFF_TYPE;
+    }
+
+    get quoteAssistCardClass() {
+        return `support-type-card${this.isQuoteAssistSelected ? ' selected' : ''}`;
+    }
+
+    get referralHandoffCardClass() {
+        return `support-type-card${this.isReferralHandoffSelected ? ' selected' : ''}`;
+    }
+
+    get quoteAssistRadioClass() {
+        return `radio-outer${this.isQuoteAssistSelected ? ' selected' : ''}`;
+    }
+
+    get referralHandoffRadioClass() {
+        return `radio-outer${this.isReferralHandoffSelected ? ' selected' : ''}`;
+    }
+
+    get documentUploadLabel() {
+        const typeLabel = this.supportType || QUOTE_ASSIST_TYPE;
+        return `Uploaded on ${typeLabel.toLowerCase()} request`;
+    }
+
+    // ============================================
+    // Form Field Handlers
+    // ============================================
+
+    handleTurnaroundDateChange(event) {
+        this.turnaroundDate = event.detail.value || '';
+    }
+
+    handleCarrierSelect(event) {
+        const { value, label } = event.detail;
+        if (
+            !value ||
+            this.selectedCarrierPills.some((pill) => pill.name === value)
+        ) {
+            return;
+        }
+
+        this.selectedCarrierPills = [
+            ...this.selectedCarrierPills,
+            { label, name: value },
+        ];
+    }
+
+    handleRemoveCarrier(event) {
+        const carrierValue = event.detail.item.name;
+        this.selectedCarrierPills = this.selectedCarrierPills.filter(
+            (pill) => pill.name !== carrierValue
+        );
+    }
+
+    handleAdditionalNotesChange(event) {
+        this.additionalNotes = event.detail.value || '';
+    }
+
+    // ============================================
+    // Getters - Carrier Selection
+    // ============================================
+
+    get availableCarrierOptions() {
+        const selectedValues = new Set(
+            this.selectedCarrierPills.map((p) => p.name)
+        );
+        return this.allCarrierOptions.filter(
+            (opt) => !selectedValues.has(opt.value)
+        );
+    }
+
+    get hasSelectedCarriers() {
+        return this.selectedCarrierPills.length > 0;
+    }
+
+    get carriersRequestedString() {
+        return this.selectedCarrierPills.map((pill) => pill.label).join('; ');
+    }
+
+    // ============================================
+    // Getters - Expected Turnaround
+    // ============================================
+
+    get minTurnaroundDate() {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        return tomorrow.toISOString().split('T')[0];
+    }
+
+    get businessDaysDisplay() {
+        if (!this.turnaroundDate) return '';
+
+        const days = computeBusinessDays(
+            new Date(),
+            new Date(this.turnaroundDate + 'T00:00:00')
+        );
+
+        if (days <= 0) return '';
+        return `${days} Business Day${days !== 1 ? 's' : ''}`;
+    }
+
+    // ============================================
+    // Getters - Form State & Banners
+    // ============================================
+
+    get isSubmittingDisabled() {
+        return this.isSubmitting || !this.supportType || !this.turnaroundDate;
+    }
+
+    get submitButtonLabel() {
+        return this.isSubmitting ? 'Submitting...' : 'Send Request';
+    }
+
+    get showForm() {
+        return this.isFeatureEnabled && !this.isOnQuoteAssist;
+    }
+
+    get isFeatureEnabled() {
+        return this.isProspectivePolicy && this.isEnabledForState;
+    }
+
+    get showNotEnabledBanner() {
+        return !this.isFeatureEnabled;
+    }
+
+    get hasMissingFields() {
+        return this.isProspectivePolicy && (!this.policyState || !this.departmentType || !this.lobType);
+    }
+
+    get notEnabledMessage() {
+        if (!this.isProspectivePolicy) {
+            return 'Quote Assist is only available for prospective policies. This policy is not eligible for a Quote Assist request.';
+        }
+
+        const missing = [];
+        if (!this.policyState) missing.push('a risk address');
+        if (!this.departmentType) missing.push('a department');
+        if (!this.lobType) missing.push('a line of business');
+
+        if (missing.length > 0) {
+            return `Quote Assist cannot determine eligibility. Please ensure the policy has ${formatJoinList(missing)} configured.`;
+        }
+
+        const code = this.policyState || '';
+        const state =
+            US_STATE_NAMES[code.toUpperCase()] || code || 'this state';
+        return `Quote Assist is currently unavailable for ${this.lobType || ''} policies under the ${this.departmentType || ''} department in ${state}.`;
+    }
+
+    get availabilityRows() {
+        if (
+            this.hasMissingFields ||
+            !this.isProspectivePolicy ||
+            !this.availableConfigs?.length
+        ) {
+            return [];
+        }
+        return this.availableConfigs.map((config, idx) => {
+            const base = `${config.department}-${config.lob}-${idx}`;
+            return {
+                department: config.department || '',
+                lob: config.lob || '',
+                states: config.states || '',
+                deptKey: `${base}-dept`,
+                sep1Key: `${base}-sep1`,
+                lobKey: `${base}-lob`,
+                sep2Key: `${base}-sep2`,
+                statesKey: `${base}-states`,
+            };
         });
-        this.dispatchEvent(closeEvent);
+    }
+
+    get showUpdateDetailsLink() {
+        return this.hasMissingFields && !this.isOnPolicyPage;
+    }
+
+    get isOnPolicyPage() {
+        try {
+            return window.location.pathname.includes(this.recordId);
+        } catch (e) {
+            return false;
+        }
+    }
+
+    get policyUrl() {
+        return this.recordId ? `/${this.recordId}` : '';
+    }
+
+    get bannerMessage() {
+        if (!this.isOnQuoteAssist) return '';
+
+        const typeLabel = this.existingQuoteAssistType || 'Quote Assist';
+        const prefix = `This policy already has an active ${typeLabel} request.`;
+
+        if (!this.isExistingQuoteAssistClaimed) {
+            return `${prefix} The request has not been claimed yet and is pending in the Quote Assist queue.`;
+        }
+
+        return `${prefix} The request is currently assigned to ${this.existingQuoteAssistOwnerName}.`;
+    }
+
+    // ============================================
+    // Submission & Quote Assist Creation
+    // ============================================
+
+    async handleSubmit() {
+        this.clearMessages();
+
+        try {
+            this.isSubmitting = true;
+            const hasDocuments = await this.hasSelectedDocuments();
+
+            // Step 1 — Create the Quote Assist request
+            await createQuoteAssist({
+                quoteAssistData: {
+                    policyId: this.recordId,
+                    quoteAssistType: this.supportType,
+                    assigneeId: this.queueId,
+                    turnaroundDate: this.turnaroundDate,
+                    carriersRequested: this.carriersRequestedString,
+                    requestedById: USER_ID,
+                    additionalNotes: this.additionalNotes?.trim() || '',
+                },
+            });
+
+            // Step 2 — Upload documents (if any)
+            if (hasDocuments) {
+                this.isUploading = true;
+                await this.uploadSupportingDocuments(this.recordId);
+                this.isUploading = false;
+            }
+
+            const typeLabel = this.supportType || QUOTE_ASSIST_TYPE;
+            const template = hasDocuments ? SUCCESS_WITH_DOCS_MESSAGE_TEMPLATE : SUCCESS_MESSAGE_TEMPLATE;
+            this.showSuccess(template.replace('{0}', typeLabel));
+            this.resetFormFields();
+
+            this.closeTimeoutId = setTimeout(() => {
+                this.dispatchClose();
+            }, MODAL_CLOSE_DELAY);
+        } catch (error) {
+            this.showError(this.getErrorMessage(error));
+        } finally {
+            this.isUploading = false;
+            this.isSubmitting = false;
+        }
+    }
+
+    // ============================================
+    // Supporting Document Upload (via ri_documentUploader)
+    // ============================================
+
+    hasSelectedDocuments() {
+        const uploader = this.template.querySelector('c-ri_document-uploader');
+        return uploader ? uploader.checkIfHasFiles() : false;
+    }
+
+    async uploadSupportingDocuments(targetPolicyId) {
+        const uploader = this.template.querySelector('c-ri_document-uploader');
+        if (!uploader) return;
+
+        uploader.recordId = targetPolicyId;
+        uploader.objectApiName = 'VRNA__Policy__c';
+        await uploader.uploadAllFiles();
+    }
+
+    // ============================================
+    // Utility - Form Reset & Messaging
+    // ============================================
+
+    resetFormFields() {
+        this.supportType = QUOTE_ASSIST_TYPE;
+        this.turnaroundDate = '';
+        this.selectedCarrierPills = [];
+        this.additionalNotes = '';
     }
 
     showError(message) {
         this.errorMessage = message;
         this.successMessage = '';
+        this.scrollToMessage();
     }
 
     showSuccess(message) {
         this.successMessage = message;
         this.errorMessage = '';
+        this.scrollToMessage();
+    }
+
+    scrollToMessage() {
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => {
+            const msgEl = this.template.querySelector('.message-box');
+            if (msgEl) {
+                msgEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }, 0);
     }
 
     clearMessages() {
@@ -502,71 +565,7 @@ export default class Ri_QuoteAssist extends NavigationMixin(LightningElement) {
     }
 
     getErrorMessage(error) {
-        if (!error) {
-            return DEFAULT_ERROR_MESSAGE;
-        }
-
-        // Handle Apex errors
-        if (error.body?.message) {
-            return error.body.message;
-        }
-
-        // Handle JavaScript errors
-        if (error.message) {
-            return error.message;
-        }
-
-        // Handle field validation errors
-        if (error.body?.fieldErrors && typeof error.body.fieldErrors === 'object') {
-            const fieldErrors = Object.values(error.body.fieldErrors)
-                .flat()
-                .filter(Boolean)
-                .map(err => err.message)
-                .filter(Boolean)
-                .join(' ');
-            if (fieldErrors) {
-                return fieldErrors;
-            }
-        }
-
-        return DEFAULT_ERROR_MESSAGE;
-    }
-
-    // ============================================
-    // Navigation
-    // ============================================
-    startRedirectCountdown() {
-        this.redirectCountdown = REMARKET_SHELL_REDIRECT_DELAY / 1000; // Convert to seconds
-        
-        // Update countdown every second
-        this.redirectTimeoutId = setInterval(() => {
-            this.redirectCountdown -= 1;
-            
-            if (this.redirectCountdown <= 0) {
-                this.clearRedirectTimeout();
-                this.navigateToRemarketShell();
-            }
-        }, 1000);
-    }
-
-    handleNavigateToRemarketShell() {
-        // Clear the countdown if user clicks manually
-        this.clearRedirectTimeout();
-        this.navigateToRemarketShell();
-    }
-
-    navigateToRemarketShell() {
-        if (!this.existingRemarketShellId) {
-            return;
-        }
-
-        this[NavigationMixin.Navigate]({
-            type: 'standard__recordPage',
-            attributes: {
-                recordId: this.existingRemarketShellId,
-                objectApiName: 'VRNA__Policy__c',
-                actionName: 'view'
-            }
-        });
+        if (!error) return DEFAULT_ERROR_MESSAGE;
+        return error.body?.message || error.message || DEFAULT_ERROR_MESSAGE;
     }
 }

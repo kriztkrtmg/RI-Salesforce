@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Submit_Policy_for_Approval</name>
@@ -34,7 +34,6 @@
         </inputParameters>
         <nameSegment>submit</nameSegment>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Submit_Policy_for_Approval_Platform</name>
@@ -70,7 +69,6 @@
         </inputParameters>
         <nameSegment>submit</nameSegment>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -220,8 +218,7 @@
     <formulas>
         <name>Compliance_Audit_Task_Subject</name>
         <dataType>String</dataType>
-        <expression
-		>&apos;Compliance Audit Task - Unclaimed - &apos; &amp; TEXT({!Get_Policy_Record.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!Get_Policy_Record.VRNA__First_Named_Insured__c} &amp; &apos; - &apos; &amp; TEXT({!Get_Policy_Record.VRNA__Policy_Type__c})</expression>
+        <expression>&apos;Compliance Audit Task - Unclaimed - &apos; &amp; TEXT({!Get_Policy_Record.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!Get_Policy_Record.VRNA__First_Named_Insured__c} &amp; &apos; - &apos; &amp; TEXT({!Get_Policy_Record.VRNA__Policy_Type__c})</expression>
     </formulas>
     <formulas>
         <name>Document_Collection_Task_Title</name>

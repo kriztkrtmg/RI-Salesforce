@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -114,8 +114,7 @@
             <label>If policy is not null</label>
         </rules>
     </decisions>
-    <description
-	>This flow will trigger to Update New Policy and close all tasks. Agency Business Type - Rewrite Carrier Business Type &amp; Status - Renewal</description>
+    <description>This flow will trigger to Update New Policy and close all tasks. Agency Business Type - Rewrite Carrier Business Type &amp; Status - Renewal</description>
     <environments>Default</environments>
     <interviewLabel>Task - Close payment due task and update policy {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - Close payment due task and update policy</label>

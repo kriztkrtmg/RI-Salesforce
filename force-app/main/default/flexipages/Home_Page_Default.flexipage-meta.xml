@@ -50,19 +50,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>myGoals</componentName>
-                <identifier>c_myGoals</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!$User.VRNA__Producer__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentName>runtime_sales_activities:todayTaskContainer</componentName>
                 <identifier>runtime_sales_activities_todayTaskContainer</identifier>
             </componentInstance>

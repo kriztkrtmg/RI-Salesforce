@@ -40,7 +40,6 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Set_Insured_Url</name>
@@ -60,7 +59,6 @@
             </value>
         </inputParameters>
         <nameSegment>RI_Account_SetInsuredUrl</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>61.0</apiVersion>
     <decisions>

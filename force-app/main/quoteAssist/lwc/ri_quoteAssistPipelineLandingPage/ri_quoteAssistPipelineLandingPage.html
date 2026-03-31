@@ -1,0 +1,96 @@
+<!--
+   @description       : Landing page for Quote Assist pipeline with sidebar filters and data table
+   @author            : Renegade
+   @group             : Quote Assist Pipeline
+   @last modified on  : 03-18-2026
+   @last modified by  : Ranjan Koirala
+   -->
+<template>
+    <div class="pipeline-container">
+        <!-- Left Sidebar Filter -->
+        <template lwc:if={isSidebarVisible}>
+            <div class="sidebar-filter">
+                <c-ri_quote-assist-pipeline-filters
+                    filters={filters}
+                    onfilterchange={handleFilterChange}
+                    onresetfilters={handleResetFilters}
+                ></c-ri_quote-assist-pipeline-filters>
+            </div>
+        </template>
+
+        <!-- Main Content Area -->
+        <div class={mainContentClass}>
+            <!-- Header Section Container -->
+            <div class="header-container">
+                <div class="filter-container">
+                    <div class="search-filter-group">
+                        <button class="filter-toggle-button" onclick={handleToggleFilters}>
+                            <lightning-icon
+                                icon-name="utility:filterList"
+                                size="x-small"
+                                class="filter-icon"
+                            ></lightning-icon>
+                            <template lwc:if={hasActiveFilters}>
+                                <span class="filter-badge"></span>
+                            </template>
+                        </button>
+                        <c-ri_quote-assist-pipeline-search-bar
+                            search-term={filters.searchTerm}
+                            onsearch={handleSearch}
+                            class="search-bar"
+                        ></c-ri_quote-assist-pipeline-search-bar>
+                        <button class="refresh-button" onclick={handleRefresh} title="Refresh">
+                            <lightning-icon
+                                icon-name="utility:refresh"
+                                size="x-small"
+                                class="refresh-icon"
+                            ></lightning-icon>
+                        </button>
+                    </div>
+                </div>
+                <!-- Counter Bar -->
+                <c-ri_quote-assist-pipeline-counter-bar
+                    counter-data={counterData}
+                    approximate={isApproximateCount}
+                ></c-ri_quote-assist-pipeline-counter-bar>
+            </div>
+
+            <!-- Custom Quote Assist Table -->
+            <div class="table-container-wrapper">
+                <c-ri_custom-quote-assist-table
+                    data={quoteAssists}
+                    loading={loading}
+                    total-records={totalRecords}
+                    page-size={pageSize}
+                    page-number={pageNumber}
+                    is-admin={isAdmin}
+                    onclaim={handleClaim}
+                    onactions={handleActions}
+                    onsort={handleSort}
+                    onpagechange={handlePageChange}
+                ></c-ri_custom-quote-assist-table>
+            </div>
+
+            <!-- Error Handling -->
+            <template lwc:if={error}>
+                <div class="slds-text-color_error slds-p-around_medium">
+                    Error loading quote assists: {errorMessage}
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Policy Drawer -->
+    <c-ri_superseded-policy-drawer
+        policy-id={drawerPolicyId}
+        onclose={handleCloseDrawer}
+    ></c-ri_superseded-policy-drawer>
+
+    <!-- Claim Confirmation Modal -->
+    <c-ri_quote-assist-claim-modal
+        show={showClaimModal}
+        record={claimRecord}
+        onconfirm={handleClaimConfirm}
+        onclose={handleClaimCancel}
+    ></c-ri_quote-assist-claim-modal>
+</template>

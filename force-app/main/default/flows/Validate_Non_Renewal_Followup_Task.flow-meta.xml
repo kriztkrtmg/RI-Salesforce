@@ -7,8 +7,7 @@
         <locationX>182</locationX>
         <locationY>611</locationY>
         <customErrorMessages>
-            <errorMessage
-			>The task can only be closed if the renewal policy is in Written (Sold) or Not Written (Not Sold) stage.</errorMessage>
+            <errorMessage>The task can only be closed if the renewal policy is in Written (Sold) or Not Written (Not Sold) stage.</errorMessage>
             <fieldSelection>Status</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -19,8 +18,7 @@
         <locationX>710</locationX>
         <locationY>611</locationY>
         <customErrorMessages>
-            <errorMessage
-			>The task can only be closed if the &quot;Received Non-Renewal on Current Term&quot; is checked.</errorMessage>
+            <errorMessage>The task can only be closed if the &quot;Received Non-Renewal on Current Term&quot; is checked.</errorMessage>
             <fieldSelection>Status</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -115,8 +113,7 @@
             <label>Valid</label>
         </rules>
     </decisions>
-    <description
-	>Non-Renewal Followup Task should be completed automatically whenever the status of the renewal shell of the related policy is changed to Written (Sold) or Not Written (Not Sold). Therefore, we should not allow user to complete the task unless the status of the related policy is otherwise.</description>
+    <description>Non-Renewal Followup Task should be completed automatically whenever the status of the renewal shell of the related policy is changed to Written (Sold) or Not Written (Not Sold). Therefore, we should not allow user to complete the task unless the status of the related policy is otherwise.</description>
     <environments>Default</environments>
     <interviewLabel>Validate Non-Renewal Followup Task {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - Validate Non-Renewal Followup Task</label>
