@@ -220,13 +220,18 @@
                     <div class="more-filters-content">
                         <!-- Requestor -->
                         <div class="filter-group">
+                            <label class="filter-label">Requestor</label>
                             <lightning-record-picker
                                 data-id="requestorPicker"
                                 name="requestorFilter"
                                 label="Requestor"
+                                variant="label-hidden"
                                 placeholder="Search Requestors..."
                                 object-api-name="User"
                                 onchange={handleRequestorChange}
+                                display-info={userDisplayInfo}
+                                matching-info={userMatchingInfo}
+                                filter={activeUserFilter}
                                 multiple
                             ></lightning-record-picker>
                             <template lwc:if={selectedRequestors.length}>
@@ -240,13 +245,18 @@
 
                         <!-- Assignee -->
                         <div class="filter-group">
+                            <label class="filter-label">Assignee</label>
                             <lightning-record-picker
                                 data-id="assigneePicker"
                                 name="assigneeFilter"
                                 label="Assignee"
+                                variant="label-hidden"
                                 placeholder="Search Assignees..."
                                 object-api-name="User"
                                 onchange={handleAssigneeChange}
+                                display-info={userDisplayInfo}
+                                matching-info={userMatchingInfo}
+                                filter={activeUserFilter}
                                 multiple
                             ></lightning-record-picker>
                             <template lwc:if={selectedAssignees.length}>
@@ -256,6 +266,37 @@
                                     class="slds-m-top_x-small"
                                 ></lightning-pill-container>
                             </template>
+                        </div>
+
+                        <!-- Target Premium Range -->
+                        <div class="filter-group">
+                            <label class="premium-label">Target Premium</label>
+                            <div class="premium-range-group">
+                                <div class="premium-input-wrapper">
+                                    <input
+                                        type="number"
+                                        name="targetPremiumMinFilter"
+                                        data-id="targetPremiumMinFilter"
+                                        value={localFilters.targetPremiumMinFilter}
+                                        onchange={handlePremiumMinChange}
+                                        onkeyup={handlePremiumMinKeyUp}
+                                        class={premiumMinInputClass}
+                                        placeholder="Min."
+                                    />
+                                </div>
+                                <div class="premium-input-wrapper">
+                                    <input
+                                        type="number"
+                                        name="targetPremiumMaxFilter"
+                                        data-id="targetPremiumMaxFilter"
+                                        value={localFilters.targetPremiumMaxFilter}
+                                        onchange={handlePremiumMaxChange}
+                                        onkeyup={handlePremiumMaxKeyUp}
+                                        class={premiumMaxInputClass}
+                                        placeholder="Max."
+                                    />
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Needed By Date Range -->
@@ -271,7 +312,9 @@
                                             data-id="neededByFromFilter"
                                             value={localFilters.neededByFromFilter}
                                             onchange={handleNeededByFromChange}
-                                            class="date-input"
+                                            onkeydown={handleDateKeydown}
+                                            onclick={handleDateClick}
+                                            class={neededByFromInputClass}
                                         />
                                     </div>
                                     <div class="date-input-wrapper">
@@ -282,7 +325,9 @@
                                             data-id="neededByToFilter"
                                             value={localFilters.neededByToFilter}
                                             onchange={handleNeededByToChange}
-                                            class="date-input"
+                                            onkeydown={handleDateKeydown}
+                                            onclick={handleDateClick}
+                                            class={neededByToInputClass}
                                         />
                                     </div>
                                 </div>

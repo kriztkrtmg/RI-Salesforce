@@ -27,6 +27,9 @@ public with sharing class RI_QuoteAssistPipelineFilterBuilder {
         // Add needed by date filter
         addNeededByDateCondition(params, conditions);
 
+        // Add target premium filter
+        addTargetPremiumCondition(params, conditions);
+
         return conditions;
     }
 
@@ -98,6 +101,32 @@ public with sharing class RI_QuoteAssistPipelineFilterBuilder {
                 conditions.add('Turnaround_Date__c <= ' + String.valueOf(toDate));
             } catch (TypeException e) {
                 Logger.error('Invalid needed by to date filter: ' + params.neededByToFilter);
+                Logger.saveLog();
+            }
+        }
+    }
+
+    /**
+     * @description Adds target premium range filter conditions (min/max)
+     * @param params RI_QuoteAssistPipelineExtractorDto containing target premium filters
+     * @param conditions List to add the conditions to
+     */
+    private static void addTargetPremiumCondition(RI_QuoteAssistPipelineExtractorDto params, List<String> conditions) {
+        if (String.isNotBlank(params.targetPremiumMinFilter)) {
+            try {
+                Decimal premiumMin = Decimal.valueOf(params.targetPremiumMinFilter);
+                conditions.add('Policy__r.VRNA__Target_Premium__c >= ' + String.valueOf(premiumMin));
+            } catch (TypeException e) {
+                Logger.error('Invalid target premium min filter: ' + params.targetPremiumMinFilter);
+                Logger.saveLog();
+            }
+        }
+        if (String.isNotBlank(params.targetPremiumMaxFilter)) {
+            try {
+                Decimal premiumMax = Decimal.valueOf(params.targetPremiumMaxFilter);
+                conditions.add('Policy__r.VRNA__Target_Premium__c <= ' + String.valueOf(premiumMax));
+            } catch (TypeException e) {
+                Logger.error('Invalid target premium max filter: ' + params.targetPremiumMaxFilter);
                 Logger.saveLog();
             }
         }

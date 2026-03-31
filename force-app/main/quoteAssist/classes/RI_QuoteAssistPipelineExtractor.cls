@@ -92,13 +92,21 @@ public with sharing class RI_QuoteAssistPipelineExtractor {
             throw new AuraHandledException('Quote Assist Queue not found.');
         }
 
-        List<Quote_Assist__c> records = [
-            SELECT Id, OwnerId, Policy__c, Quote_Assist_Type__c
-            FROM Quote_Assist__c
-            WHERE Id = :quoteAssistId
-            WITH SYSTEM_MODE
-            LIMIT 1
-        ];
+        List<Quote_Assist__c> records;
+        try {
+            records = [
+                SELECT Id, OwnerId, Policy__c, Quote_Assist_Type__c
+                FROM Quote_Assist__c
+                WHERE Id = :quoteAssistId
+                WITH SYSTEM_MODE
+                LIMIT 1
+                FOR UPDATE
+            ];
+        } catch (QueryException e) {
+            throw new AuraHandledException(
+                'This request is currently being processed by another user. You cannot claim the request which is already being processed.'
+            );
+        }
 
         if (records.isEmpty()) {
             throw new AuraHandledException('Quote Assist record not found.');

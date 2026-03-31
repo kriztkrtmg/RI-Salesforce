@@ -80,6 +80,8 @@ const CLAIM_STATUS_OPTIONS = [
 
 export default class Ri_quoteAssistPipelineFilters extends LightningElement {
     localFilters = {};
+    premiumMinError = '';
+    premiumMaxError = '';
 
     _filters = {};
     _initialFilterState = null;
@@ -100,6 +102,24 @@ export default class Ri_quoteAssistPipelineFilters extends LightningElement {
     claimStatusOptions = [...CLAIM_STATUS_OPTIONS];
     policyStatusOptions = [...POLICY_STATUS_OPTIONS];
     moreFiltersExpanded = false;
+
+    userDisplayInfo = {
+        additionalFields: ['Email', 'Title'],
+    };
+
+    userMatchingInfo = {
+        additionalFields: [{ fieldPath: 'Email' }],
+    };
+
+    activeUserFilter = {
+        criteria: [
+            {
+                fieldPath: 'IsActive',
+                operator: 'eq',
+                value: true,
+            },
+        ],
+    };
 
     // Selected items for lookup fields
     selectedRequestors = [];
@@ -207,6 +227,10 @@ export default class Ri_quoteAssistPipelineFilters extends LightningElement {
                 [];
             const neededByFromFilter = this._filters.neededByFromFilter || '';
             const neededByToFilter = this._filters.neededByToFilter || '';
+            const targetPremiumMinFilter =
+                this._filters.targetPremiumMinFilter || '';
+            const targetPremiumMaxFilter =
+                this._filters.targetPremiumMaxFilter || '';
 
             this.localFilters = {
                 claimStatusFilter: Array.isArray(claimStatusFilter)
@@ -238,6 +262,8 @@ export default class Ri_quoteAssistPipelineFilters extends LightningElement {
                 assigneeFilter: this._filters.assigneeFilter || [],
                 neededByFromFilter: neededByFromFilter,
                 neededByToFilter: neededByToFilter,
+                targetPremiumMinFilter: targetPremiumMinFilter,
+                targetPremiumMaxFilter: targetPremiumMaxFilter,
             };
 
             // Initialize selected arrays for lookup fields
@@ -283,6 +309,8 @@ export default class Ri_quoteAssistPipelineFilters extends LightningElement {
                 assigneeFilter: [],
                 neededByFromFilter: '',
                 neededByToFilter: '',
+                targetPremiumMinFilter: '',
+                targetPremiumMaxFilter: '',
             };
         }
     }
@@ -611,11 +639,153 @@ export default class Ri_quoteAssistPipelineFilters extends LightningElement {
     }
 
     handleNeededByFromChange(event) {
-        this.localFilters.neededByFromFilter = event.target.value;
+        this.localFilters = {
+            ...this.localFilters,
+            neededByFromFilter: event.target.value,
+        };
     }
 
     handleNeededByToChange(event) {
-        this.localFilters.neededByToFilter = event.target.value;
+        this.localFilters = {
+            ...this.localFilters,
+            neededByToFilter: event.target.value,
+        };
+    }
+
+    handleDateKeydown(event) {
+        if (event.key !== 'Tab') {
+            event.preventDefault();
+        }
+    }
+
+    handleDateClick(event) {
+        if (typeof event.target.showPicker === 'function') {
+            event.target.showPicker();
+        }
+    }
+
+    get neededByFromInputClass() {
+        return this.localFilters.neededByFromFilter
+            ? 'date-input date-has-value'
+            : 'date-input';
+    }
+
+    get neededByToInputClass() {
+        return this.localFilters.neededByToFilter
+            ? 'date-input date-has-value'
+            : 'date-input';
+    }
+
+    get premiumMinInputClass() {
+        return this.localFilters.targetPremiumMinFilter
+            ? 'premium-input premium-has-value'
+            : 'premium-input';
+    }
+
+    get premiumMaxInputClass() {
+        return this.localFilters.targetPremiumMaxFilter
+            ? 'premium-input premium-has-value'
+            : 'premium-input';
+    }
+
+    validatePremiumMin(value, targetElement) {
+        this.premiumMinError = '';
+        targetElement.setCustomValidity('');
+
+        if (
+            value !== '' &&
+            value !== null &&
+            this.localFilters.targetPremiumMaxFilter !== '' &&
+            this.localFilters.targetPremiumMaxFilter !== null
+        ) {
+            const minValue = parseFloat(value);
+            const maxValue = parseFloat(
+                this.localFilters.targetPremiumMaxFilter
+            );
+
+            if (!isNaN(minValue) && !isNaN(maxValue) && minValue > maxValue) {
+                this.premiumMinError = 'Minimum cannot be greater than Maximum';
+                targetElement.setCustomValidity(this.premiumMinError);
+                targetElement.reportValidity();
+            } else {
+                this.premiumMaxError = '';
+                const maxInput = this.template.querySelector(
+                    '[data-id="targetPremiumMaxFilter"]'
+                );
+                if (maxInput) {
+                    maxInput.setCustomValidity('');
+                    maxInput.reportValidity();
+                }
+            }
+        }
+    }
+
+    validatePremiumMax(value, targetElement) {
+        this.premiumMaxError = '';
+        targetElement.setCustomValidity('');
+
+        if (
+            value !== '' &&
+            value !== null &&
+            this.localFilters.targetPremiumMinFilter !== '' &&
+            this.localFilters.targetPremiumMinFilter !== null
+        ) {
+            const minValue = parseFloat(
+                this.localFilters.targetPremiumMinFilter
+            );
+            const maxValue = parseFloat(value);
+
+            if (!isNaN(minValue) && !isNaN(maxValue) && maxValue < minValue) {
+                this.premiumMaxError = 'Maximum cannot be less than Minimum';
+                targetElement.setCustomValidity(this.premiumMaxError);
+                targetElement.reportValidity();
+            } else {
+                this.premiumMinError = '';
+                const minInput = this.template.querySelector(
+                    '[data-id="targetPremiumMinFilter"]'
+                );
+                if (minInput) {
+                    minInput.setCustomValidity('');
+                    minInput.reportValidity();
+                }
+            }
+        }
+    }
+
+    handlePremiumMinChange(event) {
+        const value = event.target.value;
+        this.localFilters = {
+            ...this.localFilters,
+            targetPremiumMinFilter: value,
+        };
+        this.validatePremiumMin(value, event.target);
+    }
+
+    handlePremiumMinKeyUp(event) {
+        const value = event.target.value;
+        this.localFilters = {
+            ...this.localFilters,
+            targetPremiumMinFilter: value,
+        };
+        this.validatePremiumMin(value, event.target);
+    }
+
+    handlePremiumMaxChange(event) {
+        const value = event.target.value;
+        this.localFilters = {
+            ...this.localFilters,
+            targetPremiumMaxFilter: value,
+        };
+        this.validatePremiumMax(value, event.target);
+    }
+
+    handlePremiumMaxKeyUp(event) {
+        const value = event.target.value;
+        this.localFilters = {
+            ...this.localFilters,
+            targetPremiumMaxFilter: value,
+        };
+        this.validatePremiumMax(value, event.target);
     }
 
     handleMoreFiltersKeydown(event) {
@@ -652,6 +822,10 @@ export default class Ri_quoteAssistPipelineFilters extends LightningElement {
     }
 
     handleApplyFilters() {
+        if (this.premiumMinError || this.premiumMaxError) {
+            return;
+        }
+
         // Build quickFilters object from localFilters
         const quickFilters = {};
 
@@ -739,6 +913,10 @@ export default class Ri_quoteAssistPipelineFilters extends LightningElement {
             assigneeFilter: assigneeFilter,
             neededByFromFilter: this.localFilters.neededByFromFilter || '',
             neededByToFilter: this.localFilters.neededByToFilter || '',
+            targetPremiumMinFilter:
+                this.localFilters.targetPremiumMinFilter || '',
+            targetPremiumMaxFilter:
+                this.localFilters.targetPremiumMaxFilter || '',
         };
 
         // Dispatch the filterchange event
@@ -762,6 +940,8 @@ export default class Ri_quoteAssistPipelineFilters extends LightningElement {
             assigneeFilter: [],
             neededByFromFilter: '',
             neededByToFilter: '',
+            targetPremiumMinFilter: '',
+            targetPremiumMaxFilter: '',
         };
 
         // Clear date input value attributes
@@ -776,6 +956,24 @@ export default class Ri_quoteAssistPipelineFilters extends LightningElement {
         );
         if (neededByToInput) {
             neededByToInput.removeAttribute('value');
+        }
+
+        // Clear premium validation errors
+        this.premiumMinError = '';
+        this.premiumMaxError = '';
+        const premiumMinInput = this.template.querySelector(
+            '[data-id="targetPremiumMinFilter"]'
+        );
+        if (premiumMinInput) {
+            premiumMinInput.setCustomValidity('');
+            premiumMinInput.reportValidity();
+        }
+        const premiumMaxInput = this.template.querySelector(
+            '[data-id="targetPremiumMaxFilter"]'
+        );
+        if (premiumMaxInput) {
+            premiumMaxInput.setCustomValidity('');
+            premiumMaxInput.reportValidity();
         }
 
         this.selectedRequestors = [];
