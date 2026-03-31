@@ -25,6 +25,7 @@ import {
     validateConditionalFields,
     validateFileFormat,
     formatPhone,
+    getPhoneCursorPosition,
     formatFein,
     transformDuplicateAccount,
     scrollToFirstError,
@@ -377,6 +378,14 @@ export default class Ri_commercialAccountForm extends LightningElement {
     // FORM FIELD HANDLERS
     // =========================================================================
 
+    handleDateClick(event) {
+        event.target.showPicker();
+    }
+
+    handleDateKeydown(event) {
+        event.preventDefault();
+    }
+
     handleInputChange(event) {
         const field = event.target.dataset.field;
         const value = event.target.value;
@@ -387,8 +396,13 @@ export default class Ri_commercialAccountForm extends LightningElement {
     }
 
     handlePhoneInput(event) {
-        const formatted = formatPhone(event.target.value);
-        event.target.value = formatted;
+        const input = event.target;
+        const cursorPos = input.selectionStart;
+        const prevValue = input.value;
+        const formatted = formatPhone(prevValue);
+        input.value = formatted;
+        const newPos = getPhoneCursorPosition(prevValue, formatted, cursorPos);
+        input.setSelectionRange(newPos, newPos);
         this.formData = { ...this.formData, phone: formatted };
         if (this.errors.phone) {
             this.errors = { ...this.errors, phone: '' };
@@ -396,8 +410,13 @@ export default class Ri_commercialAccountForm extends LightningElement {
     }
 
     handleBusinessPhoneInput(event) {
-        const formatted = formatPhone(event.target.value);
-        event.target.value = formatted;
+        const input = event.target;
+        const cursorPos = input.selectionStart;
+        const prevValue = input.value;
+        const formatted = formatPhone(prevValue);
+        input.value = formatted;
+        const newPos = getPhoneCursorPosition(prevValue, formatted, cursorPos);
+        input.setSelectionRange(newPos, newPos);
         this.formData = { ...this.formData, businessPhone: formatted };
         if (this.errors.businessPhone) {
             this.errors = { ...this.errors, businessPhone: '' };
@@ -468,8 +487,14 @@ export default class Ri_commercialAccountForm extends LightningElement {
     }
 
     handleFEINChange(event) {
-        const value = formatFein(event.target.value);
-        this.formData = { ...this.formData, fein: value };
+        const input = event.target;
+        const cursorPos = input.selectionStart;
+        const prevValue = input.value;
+        const formatted = formatFein(prevValue);
+        input.value = formatted;
+        const newPos = getPhoneCursorPosition(prevValue, formatted, cursorPos);
+        input.setSelectionRange(newPos, newPos);
+        this.formData = { ...this.formData, fein: formatted };
         if (this.errors.fein) {
             this.errors = { ...this.errors, fein: '' };
         }

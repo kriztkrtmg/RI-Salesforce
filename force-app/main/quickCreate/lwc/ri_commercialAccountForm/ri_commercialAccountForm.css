@@ -387,6 +387,7 @@
 /* Date input specific styles */
 .form-input[type="date"] {
     padding-right: 8px;
+    cursor: pointer;
 }
 
 .form-input[type="date"]::-webkit-calendar-picker-indicator {

@@ -23,6 +23,7 @@ import {
     validateConditionalFields,
     validateFileFormat,
     formatPhone,
+    getPhoneCursorPosition,
     transformDuplicateAccount,
     scrollToFirstError,
     scrollToSuccessBanner,
@@ -314,8 +315,13 @@ export default class Ri_personalAccountForm extends LightningElement {
     }
 
     handlePhoneInput(event) {
-        const formatted = formatPhone(event.target.value);
-        event.target.value = formatted;
+        const input = event.target;
+        const cursorPos = input.selectionStart;
+        const prevValue = input.value;
+        const formatted = formatPhone(prevValue);
+        input.value = formatted;
+        const newPos = getPhoneCursorPosition(prevValue, formatted, cursorPos);
+        input.setSelectionRange(newPos, newPos);
         this.formData = { ...this.formData, phone: formatted };
         if (this.errors.phone) {
             this.errors = { ...this.errors, phone: '' };

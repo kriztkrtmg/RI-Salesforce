@@ -256,6 +256,8 @@
                             value={formData.dateBusinessStarted}
                             max={todayDate}
                             onchange={handleInputChange}
+                            onclick={handleDateClick}
+                            onkeydown={handleDateKeydown}
                             aria-required="true"
                         />
                         <span class="input-icon date-icon">
