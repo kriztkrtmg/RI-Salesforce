@@ -307,14 +307,21 @@ public class RI_RenewPolicyScheduler_TEST {
             Database.executeBatch(policyRenewalBatch);
             Test.stopTest();
 
-            // Verify that new policies are created
-            Integer renewalPolicies = [
+            // Verify that parent policy was cloned
+            Integer parentCloneCount = [
                 SELECT COUNT()
                 FROM VRNA__Policy__c
-                WHERE VRNA__Prior_Expired_Policy__c IN :expiringPolicyIds
+                WHERE VRNA__Prior_Expired_Policy__c = :packagePolicy.Id
             ];
+            System.assertEquals(1, parentCloneCount, 'Parent policy should be cloned.');
 
-            System.assertEquals(2, renewalPolicies, 'Both parent and child policies should be cloned.');
+            // Verify that child LOB policy was cloned
+            Integer childCloneCount = [
+                SELECT COUNT()
+                FROM VRNA__Policy__c
+                WHERE VRNA__Prior_Expired_Policy__c = :childPolicyEarthquake.Id
+            ];
+            System.assertEquals(1, childCloneCount, 'Child LOB policy should be cloned.');
         }
     }
 

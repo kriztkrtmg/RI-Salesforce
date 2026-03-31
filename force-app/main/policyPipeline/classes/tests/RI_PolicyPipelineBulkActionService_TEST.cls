@@ -441,8 +441,8 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         try {
             RI_PolicyPipelineBulkActionService.updateXDate('invalidId', String.valueOf(Date.today()), false);
             System.assert(false, 'Should have thrown an exception');
-        } catch (AuraHandledException e) {
-            System.assertNotEquals(null, e.getMessage(), 'Should throw AuraHandledException for invalid policy ID');
+        } catch (RI_ServiceException e) {
+            System.assertNotEquals(null, e.getMessage(), 'Should throw RI_ServiceException for invalid policy ID');
         }
         Test.stopTest();
     }
@@ -774,7 +774,7 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         Map<String, Object> data = new Map<String, Object>();
         data.put('policyId', policy.Id);
         data.put('newFollowUpDate', String.valueOf(Date.today().addDays(5)));
-        data.put('newFollowUpReason', 'New Business Follow-Up');
+        data.put('newFollowUpReason', 'In-take Follow-Up');
         data.put('fieldContext', 'new_business');
         data.put('newFollowUpNote', 'Sent initial quote package');
         data.put('currentFollowUpNote', 'Old NB note');
@@ -784,7 +784,7 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         Boolean didThrow = false;
         try {
             RI_PolicyPipelineBulkActionService.updateFollowUp(updateData);
-        } catch (AuraHandledException e) {
+        } catch (RI_ServiceException e) {
             didThrow = true;
         }
         Test.stopTest();
@@ -802,12 +802,12 @@ private class RI_PolicyPipelineBulkActionService_TEST {
                 'NB follow-up date should match'
             );
             System.assertEquals(
-                'New Business Follow-Up',
+                'In-take Follow-Up',
                 updated.NB_Policy_Follow_Up_Reason__c,
                 'NB follow-up reason should match'
             );
         } else {
-            System.assert(didThrow, 'AuraHandledException thrown due to org-specific validation');
+            System.assert(didThrow, 'RI_ServiceException thrown due to org-specific validation');
         }
     }
 
@@ -819,7 +819,7 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         Map<String, Object> data = new Map<String, Object>();
         data.put('policyId', policy.Id);
         data.put('newFollowUpDate', String.valueOf(Date.today().addDays(7)));
-        data.put('newFollowUpReason', 'Cancellation Follow-Up');
+        data.put('newFollowUpReason', 'Outreach Follow-Up');
         data.put('fieldContext', 'cancellation');
         data.put('newFollowUpNote', 'Customer requested cancellation review');
         data.put('currentFollowUpNote', 'Prior cancellation note');
@@ -829,7 +829,7 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         Boolean didThrow = false;
         try {
             RI_PolicyPipelineBulkActionService.updateFollowUp(updateData);
-        } catch (AuraHandledException e) {
+        } catch (RI_ServiceException e) {
             didThrow = true;
         }
         Test.stopTest();
@@ -847,12 +847,12 @@ private class RI_PolicyPipelineBulkActionService_TEST {
                 'Cancellation follow-up date should match'
             );
             System.assertEquals(
-                'Cancellation Follow-Up',
+                'Outreach Follow-Up',
                 updated.Cancellation_Policy_Follow_Up_Reason__c,
                 'Cancellation follow-up reason should match'
             );
         } else {
-            System.assert(didThrow, 'AuraHandledException thrown due to org-specific validation');
+            System.assert(didThrow, 'RI_ServiceException thrown due to org-specific validation');
         }
     }
 }
