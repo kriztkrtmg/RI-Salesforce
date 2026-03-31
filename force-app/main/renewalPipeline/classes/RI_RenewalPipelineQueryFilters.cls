@@ -82,6 +82,9 @@ public class RI_RenewalPipelineQueryFilters {
 
             List<String> supersedingConditions = new List<String>{ supersedingCondition };
 
+            // CCV shells belong in the "CCV Renewal Shell" stage, not in any status-based stage
+            supersedingConditions.add('VRNA__Superseded_By__r.CCV_Policy__c = false');
+
             // Filter on Superseding Policy status, but current policy record type
             if (!recordTypesList.isEmpty()) {
                 supersedingConditions.add(
