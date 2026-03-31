@@ -180,6 +180,7 @@ public with sharing class RI_QuickCreateController {
      * @description Queries and transforms the accounts
      * @param matchingAccountIds The set of account IDs to query
      * @param offset The pagination offset
+     * @param searchTerm The user-entered search term used for relevance ranking
      * @return The list of AccountWrapper records
      */
     private static List<AccountWrapper> queryAndTransformAccounts(
@@ -255,6 +256,11 @@ public with sharing class RI_QuickCreateController {
             this.rankBucket = calculateRankBucket(acc, this.nameSortValue, term, termDigits, this.nameMatchIndex);
         }
 
+        /**
+         * @description Compares two ranked account entries for relevance sorting.
+         * @param other The other AccountSearchRankItem to compare against.
+         * @return Negative if this should sort first, positive if after, zero if equal.
+         */
         public Integer compareTo(Object other) {
             AccountSearchRankItem that = (AccountSearchRankItem) other;
             if (this.rankBucket != that.rankBucket) {
@@ -490,11 +496,13 @@ public with sharing class RI_QuickCreateController {
      * @param accountId  The Account to link the policy to
      * @param policyType VRNA__Policy_Type__c picklist value (required)
      * @param effectiveDate ISO date string for VRNA__Effective_Date__c (optional)
+     * @param expirationDate ISO date string for VRNA__Expiration_Date__c (optional)
      * @param targetPremium Decimal value for VRNA__Target_Premium__c (required)
      * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
      * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
      * @param house Whether policy is House (VRNA__House__c) (optional)
      * @param isCommercial Whether this is a commercial policy
+     * @param riskState Policy issuing state picklist value (optional)
      * @return Id of the newly created policy
      */
     @AuraEnabled
@@ -575,6 +583,7 @@ public with sharing class RI_QuickCreateController {
      * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
      * @param house Whether policy is House (VRNA__House__c) (optional)
      * @param isCommercial Whether this is a commercial policy
+     * @param riskState Policy issuing state picklist value (optional)
      * @return Id of the newly created policy
      */
     @AuraEnabled
