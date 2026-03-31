@@ -62,8 +62,8 @@ private class RI_UnderwriterPipelineUtil_TEST {
         Test.startTest();
         try {
             RI_UnderwriterPipelineUtil.checkFLS();
-            // If we reach here, no exception was thrown
-            System.assert(true, 'FLS check should pass for accessible fields');
+            // If we reach here, no exception was thrown — verify no DML occurred during FLS check
+            System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during FLS check');
         } catch (AuraHandledException e) {
             System.assert(false, 'FLS check should not throw exception: ' + e.getMessage());
         }
@@ -76,8 +76,8 @@ private class RI_UnderwriterPipelineUtil_TEST {
         Test.startTest();
         try {
             RI_UnderwriterPipelineUtil.checkUpdateFLS();
-            // If we reach here, no exception was thrown
-            System.assert(true, 'Update FLS check should pass for updateable fields');
+            // If we reach here, no exception was thrown — verify no DML occurred during FLS check
+            System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during update FLS check');
         } catch (AuraHandledException e) {
             System.assert(false, 'Update FLS check should not throw exception: ' + e.getMessage());
         }

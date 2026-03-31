@@ -20,7 +20,8 @@ private class RI_SubmissionValidator_TEST {
         Test.startTest();
         try {
             RI_SubmissionValidator.validateSubmitParameters(policyId, submissionId, response);
-            System.assert(true, 'Should not throw exception with valid parameters');
+            // Validation passed — verify no DML occurred during validation
+            System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during parameter validation');
         } catch (Exception e) {
             System.assert(false, 'Should not throw exception with valid parameters: ' + e.getMessage());
         }
@@ -132,7 +133,8 @@ private class RI_SubmissionValidator_TEST {
         Test.startTest();
         try {
             RI_SubmissionValidator.validateUpdateParameters(submissionId, response);
-            System.assert(true, 'Should not throw exception with valid parameters');
+            // Validation passed — verify no DML occurred during validation
+            System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during parameter validation');
         } catch (Exception e) {
             System.assert(false, 'Should not throw exception with valid parameters: ' + e.getMessage());
         }
@@ -195,7 +197,12 @@ private class RI_SubmissionValidator_TEST {
         Test.startTest();
         try {
             RI_SubmissionValidator.validateRiskLocationParameters(submissionId);
-            System.assert(true, 'Should not throw exception with valid submission ID');
+            // Validation passed — verify no DML occurred during validation
+            System.assertEquals(
+                0,
+                Limits.getDmlStatements(),
+                'No DML should occur during risk location parameter validation'
+            );
         } catch (Exception e) {
             System.assert(false, 'Should not throw exception with valid submission ID: ' + e.getMessage());
         }

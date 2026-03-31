@@ -1,7 +1,6 @@
 /**
  * @description This class provides methods to filter and retrieve Carrier Attribute records.
  */
-@SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_CarrierAttributeController {
     // Processor map - declared at class level as per style guide
     private static final Map<Type, FilterProcessor> FILTER_PROCESSORS = new Map<Type, FilterProcessor>{
@@ -14,15 +13,6 @@ public with sharing class RI_CarrierAttributeController {
         RaterFilterProcessor.class => new RaterFilterProcessor(),
         AppetiteFilterProcessor.class => new AppetiteFilterProcessor(),
         DepartmentFilterProcessor.class => new DepartmentFilterProcessor()
-    };
-
-    /**
-     * @description Map of query names to their corresponding queries
-     */
-    public static final Map<String, String> QUERY_MAP = new Map<String, String>{
-        'baseQuery' => getBaseQuery(),
-        'simpleQuery' => getSimpleQuery(),
-        'enigmaQuery' => getEnigmaQuery()
     };
 
     /**
@@ -41,8 +31,7 @@ public with sharing class RI_CarrierAttributeController {
      * @description Method to prepare the simple query that can be used over multiple filter methods
      * @return query string
      */
-    @AuraEnabled(cacheable=true)
-    public static String getSimpleQuery() {
+    private static String getSimpleQuery() {
         return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c , Carrier__r.Carrier_Portal_URL__c , Rating__c, Sub_LOBs__c' +
             ' FROM Carrier_Attribute__c ' +
             ' WHERE Carrier__c != \'\'';
@@ -52,12 +41,11 @@ public with sharing class RI_CarrierAttributeController {
      * @description Method to prepare the enigma query that can be used over multiple filter methods
      * @return query string
      */
-    @AuraEnabled(cacheable=true)
-    public static String getEnigmaQuery() {
+    private static String getEnigmaQuery() {
         return 'SELECT Id, Carrier_Name__c, Quoting_Carrier_Code__c, Carrier__r.VRNA__Company_Logo_URL__c, ' +
-                           'Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Appointed_LOBs__c, State__c ' +
-                           'FROM Carrier_Attribute__c ' +
-                           'WHERE Carrier__c != \'\'';
+            'Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Appointed_LOBs__c, State__c ' +
+            'FROM Carrier_Attribute__c ' +
+            'WHERE Carrier__c != \'\'';
     }
 
     /**
@@ -302,18 +290,22 @@ public with sharing class RI_CarrierAttributeController {
     }
 
     /**
-     * @description Method to provide filtered objects from Carrier_Attribute__c with custom query
+     * @description Method to provide filtered objects from Carrier_Attribute__c with a named query type
      * @param filter The filter criteria
-     * @param query The base query to use
+     * @param queryType The query type to use ('simple' or 'enigma')
      * @return List of filtered Carrier_Attribute__c records
      */
     @AuraEnabled
-    public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_CarrierAttributeFilter filter, String query) {
+    public static List<Carrier_Attribute__c> fetchCarrierAttributes(
+        RI_CarrierAttributeFilter filter,
+        String queryType
+    ) {
         if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
             throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
         }
 
-        if (filter != null && String.isNotBlank(query)) {
+        String query = queryType == 'enigma' ? getEnigmaQuery() : getSimpleQuery();
+        if (filter != null) {
             query += getFilterClauses(filter);
         }
 

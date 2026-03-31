@@ -9,7 +9,11 @@
  * @last modified on 2025-01-27
  */
 public with sharing class RI_PolicyActiveFlaggingHelper {
-    private static final Set<String> VALID_STATUSES = new Set<String>{
+    public class PolicyAccessException extends Exception {
+    }
+
+    @TestVisible
+    public static final Set<String> VALID_STATUSES = new Set<String>{
         'New',
         'Renewal',
         'Pending Cancellation',
@@ -87,7 +91,7 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
      */
     private static void updateActiveFlags(List<Id> policyIds) {
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            throw new AuraHandledException('User does not have permission to read policy records.');
+            throw new PolicyAccessException('User does not have permission to read policy records.');
         }
 
         List<VRNA__Policy__c> policies = [
@@ -113,7 +117,7 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
 
         if (!toUpdate.isEmpty()) {
             if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-                throw new AuraHandledException('User does not have permission to update policy records.');
+                throw new PolicyAccessException('User does not have permission to update policy records.');
             }
             update toUpdate;
         }

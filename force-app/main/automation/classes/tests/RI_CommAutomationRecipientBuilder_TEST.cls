@@ -7,24 +7,16 @@
 private class RI_CommAutomationRecipientBuilder_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
-            // Create test account
-            Account testAccount = RI_TestUtility.createAccount('Test Account');
-            insert testAccount;
+            Map<String, SObject> data = RI_TestUtility.createFullAutomationTestData();
 
-            // Create test policy
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
-            insert testPolicy;
-
-            // Create test contact using RI_TestUtility
-            Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
-            testContact.Email = 'test@example.com';
+            // Add phone to contact
+            Contact testContact = (Contact) data.get('contact');
             testContact.Phone = '555-1234';
-            insert testContact;
+            update testContact;
 
-            // Create second user for testing user-based recipients
+            // Create producer user for testing user-based recipients
             Profile producerProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
             User producerUser = new User(
                 ProfileId = producerProfile.Id,
@@ -44,6 +36,7 @@ private class RI_CommAutomationRecipientBuilder_TEST {
             insert producerUser;
 
             // Update policy with producer
+            VRNA__Policy__c testPolicy = (VRNA__Policy__c) data.get('policy');
             testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
             update testPolicy;
         }

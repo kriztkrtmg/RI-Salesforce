@@ -140,7 +140,7 @@ private class RI_VoiceAICallQueueProcessor_TEST {
         System.enqueueJob(new RI_VoiceAICallQueueProcessor(new List<EmailMessage>()));
         Test.stopTest();
 
-        System.assert(true, 'No errors should occur with empty list');
-        // No assertions needed as we're just verifying no errors occur with empty list
+        // Verify no DML occurred when processing empty email list
+        System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur when processing an empty email list');
     }
 }

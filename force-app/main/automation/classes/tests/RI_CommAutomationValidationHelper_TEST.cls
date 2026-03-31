@@ -7,22 +7,10 @@
 private class RI_CommAutomationValidationHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account
-        Account testAccount = RI_TestUtility.createAccount('Test Account');
-        insert testAccount;
-
-        // Create test automation using RI_TestUtility
-        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-            'Test Automation',
-            'VRNA__Policy__c'
-        );
-        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
-        insert testAutomation;
-
-        // Create email automation using RI_TestUtility
-        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
-        emailAuto.Contact_Field__c = 'Email';
-        insert emailAuto;
+        User testUser = RI_TestUtility.createAdminUser();
+        System.runAs(testUser) {
+            RI_TestUtility.createFullAutomationTestData();
+        }
     }
 
     @IsTest
@@ -355,7 +343,7 @@ private class RI_CommAutomationValidationHelper_TEST {
             System.assertNotEquals(null, result, 'Method should handle null values');
         } catch (Exception e) {
             // Expected to throw exception for null values
-            System.assert(true, 'Method correctly throws exception for null values');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -380,7 +368,7 @@ private class RI_CommAutomationValidationHelper_TEST {
             System.assertNotEquals(null, result, 'Method should handle empty values');
         } catch (Exception e) {
             // Expected to throw exception for empty values
-            System.assert(true, 'Method correctly throws exception for empty values');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }

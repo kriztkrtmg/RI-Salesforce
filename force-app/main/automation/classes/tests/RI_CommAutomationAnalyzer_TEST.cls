@@ -7,35 +7,24 @@
 private class RI_CommAutomationAnalyzer_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
-            // Create test account first
-            Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            insert testAccount;
+            Map<String, SObject> data = RI_TestUtility.createFullAutomationTestData();
 
-            // Create test policy
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
-            insert testPolicy;
-
-            // Create test automation using RI_TestUtility
-            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-                'Test Analyzer Automation',
-                'VRNA__Policy__c'
-            );
+            // Apply analyzer-specific customizations to the automation and email
+            VRNA__Policy__c testPolicy = (VRNA__Policy__c) data.get('policy');
+            Communication_Automation__c testAutomation = (Communication_Automation__c) data.get('automation');
+            testAutomation.Name = 'Test Analyzer Automation';
             testAutomation.Where_Clause__c = 'Id = \'' + testPolicy.Id + '\'';
-            insert testAutomation;
+            update testAutomation;
 
-            // Create email automation using RI_TestUtility
-            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
+            Email_Automation__c emailAuto = (Email_Automation__c) data.get('emailAutomation');
             emailAuto.Email_Template__c = 'test-template-id';
             emailAuto.Sender_Type__c = 'PrimaryProducer';
             emailAuto.Contact_Field__c = 'Primary_Contact__c';
-            insert emailAuto;
+            update emailAuto;
 
-            // Skip SMS automation creation for analyzer tests - not needed for testing analysis logic
-
-            // Create task automation using RI_TestUtility
+            // Task automation is required for analyzer tests
             Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
             taskAuto.Assignee_Type__c = 'Primary Producer';
             taskAuto.Assignee_Queue__c = null;

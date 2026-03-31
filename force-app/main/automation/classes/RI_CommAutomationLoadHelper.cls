@@ -244,7 +244,6 @@ public with sharing class RI_CommAutomationLoadHelper {
 
             if (
                 !Schema.sObjectType.Communication_Automation__c.isAccessible() ||
-                !Schema.sObjectType.Communication_Automation__c.isAccessible() ||
                 !Schema.sObjectType.Email_Automation__c.isAccessible() ||
                 !Schema.sObjectType.SMS_Automation__c.isAccessible() ||
                 !Schema.sObjectType.Task_Automation__c.isAccessible()

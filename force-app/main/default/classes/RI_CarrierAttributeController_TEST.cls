@@ -74,17 +74,6 @@ private class RI_CarrierAttributeController_TEST {
     }
 
     @IsTest
-    static void testGetSimpleQuery() {
-        Test.startTest();
-        String query = RI_CarrierAttributeController.getSimpleQuery();
-        Test.stopTest();
-
-        System.assert(query.contains('SELECT'), 'Query should contain SELECT statement');
-        System.assert(query.contains('FROM Carrier_Attribute__c'), 'Query should select from Carrier_Attribute__c');
-        System.assert(query.contains('WHERE Carrier__c != \'\''), 'Query should have base filter');
-    }
-
-    @IsTest
     static void testGetCarrierAttributesWithMultipleFilters() {
         RI_CarrierAttributeFilter filter = new RI_CarrierAttributeFilter();
         filter.state = 'GA';
@@ -116,35 +105,40 @@ private class RI_CarrierAttributeController_TEST {
         System.runAs(restrictedUser) {
             Test.startTest();
             try {
-                RI_CarrierAttributeController.fetchCarrierAttributes(
-                    new RI_CarrierAttributeFilter(),
-                    'SELECT Id FROM Carrier_Attribute__c'
-                );
+                RI_CarrierAttributeController.fetchCarrierAttributes(new RI_CarrierAttributeFilter(), 'simple');
                 System.assert(false, 'Expected AuraHandledException was not thrown');
             } catch (AuraHandledException e) {
-                System.assert(true, e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected AuraHandledException was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }
     }
 
     @IsTest
-    static void testFetchCarrierAttributesWithFilter() {
+    static void testFetchCarrierAttributesWithSimpleQuery() {
         RI_CarrierAttributeFilter filter = new RI_CarrierAttributeFilter();
         filter.state = 'GA';
         filter.lob = 'Personal Auto';
         filter.raterAvailable = 'true';
 
-        String baseQuery = 'SELECT Id, State__c, Appointed_LOBs__c, Rater_Available__c, Commission_Percent__c FROM Carrier_Attribute__c WHERE Carrier__c != \'\'';
+        Test.startTest();
+        List<Carrier_Attribute__c> results = RI_CarrierAttributeController.fetchCarrierAttributes(filter, 'simple');
+        Test.stopTest();
+
+        System.assertEquals(1, results.size(), 'Should return one carrier attribute matching the filter');
+        System.assertEquals('Accepting', results[0].Rating__c, 'Rating should match test data');
+    }
+
+    @IsTest
+    static void testFetchCarrierAttributesWithEnigmaQuery() {
+        RI_CarrierAttributeFilter filter = new RI_CarrierAttributeFilter();
+        filter.state = 'GA';
 
         Test.startTest();
-        List<Carrier_Attribute__c> results = RI_CarrierAttributeController.fetchCarrierAttributes(filter, baseQuery);
+        List<Carrier_Attribute__c> results = RI_CarrierAttributeController.fetchCarrierAttributes(filter, 'enigma');
         Test.stopTest();
 
         System.assertEquals(1, results.size(), 'Should return one carrier attribute matching the filter');
         System.assertEquals('GA', results[0].State__c, 'State should match filter');
-        System.assertEquals('Personal Auto', results[0].Appointed_LOBs__c, 'LOB should match filter');
-        System.assertEquals(true, results[0].Rater_Available__c, 'Rater Available should match filter');
-        System.assertEquals('15%', results[0].Commission_Percent__c, 'Commission percent should match test data');
     }
 }

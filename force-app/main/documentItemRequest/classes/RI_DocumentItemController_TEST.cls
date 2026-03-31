@@ -512,7 +512,7 @@ private class RI_DocumentItemController_TEST {
                 );
                 System.assert(false, 'Should have thrown exception');
             } catch (Exception ex) {
-                System.assert(true, 'Should throw exception for invalid ID');
+                System.assert(ex.getMessage() != null, 'Expected exception was thrown: ' + ex.getMessage());
             }
             Test.stopTest();
         }
@@ -623,7 +623,7 @@ private class RI_DocumentItemController_TEST {
                 RI_DocumentItemController.markAsCancelled(RI_TestUtility.getFakeId(Document_Item__c.SObjectType));
                 System.assert(false, 'Should have thrown exception for invalid ID');
             } catch (Exception ex) {
-                System.assert(true, 'Should throw exception for invalid ID');
+                System.assert(ex.getMessage() != null, 'Expected exception was thrown: ' + ex.getMessage());
             }
             Test.stopTest();
         }

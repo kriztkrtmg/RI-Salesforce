@@ -291,7 +291,7 @@ private class RI_DocuSealService_TEST {
                 RI_DocuSealService.updateSubmissionStatus('INVALID-ID', 'test');
                 System.assert(false, 'Exception should have been thrown');
             } catch (RI_DocuSealService.RI_DocuSealException e) {
-                System.assert(true, 'Correct exception thrown');
+                System.assert(e.getMessage() != null, 'Expected RI_DocuSealException was thrown: ' + e.getMessage());
             }
 
             // Test invalid JSON for createSubmissions
@@ -299,7 +299,7 @@ private class RI_DocuSealService_TEST {
                 RI_DocuSealService.createSubmissions('TEST-ID', 'Template', '001Test', 'Type', 'Invalid JSON');
                 System.assert(false, 'Exception should have been thrown');
             } catch (Exception e) {
-                System.assert(true, 'Exception correctly handled');
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
         }
     }

@@ -102,125 +102,29 @@ definitions:
             deployment: QA Stage A
             script:
                 - |
-                  # Check if deployment is needed
-                  if [ -f "manifest/no-deployment-flag.txt" ]; then
-                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
-                    exit 0
-                  else
-                    # Only run this if no-deployment-flag.txt doesn't exist
-                    # Determine deployment method based on manifest and repo variable
-                    if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
-                      DEPLOY_SOURCE="manifest/changed-components.xml"
-                      DEPLOY=(--manifest $DEPLOY_SOURCE)
-                      echo "📦 Deploying specific components from manifest file"
-                    else
-                      DEPLOY_SOURCE="force-app/main"
-                      DEPLOY=(-d $DEPLOY_SOURCE)
-                      echo "📦 Deploying all files (DEPLOY_ALL_FILES_QA=true or no manifest)"
-                    fi
-
-                    echo "✅ Skipping tests for QA branch deployment."
-                    # Extract server key
-                    base64 -d <<< $SERVER_KEY > server.key
-                    chmod 600 server.key
-                    # JWT Authentication to QA Environment
-                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_A --jwt-key-file server.key --username $USERNAME_QA_STAGE_A --alias qastagea
-                    # Deploy changes in QA org without tests
-                    sf project deploy start --target-org qastagea --ignore-conflicts ${DEPLOY[@]} -w 180
-                  fi
+                  chmod +x ./scripts/pipeline/deployToQA.sh
+                  ./scripts/pipeline/deployToQA.sh qastagea "$CONSUMERKEY_QA_STAGE_A" "$USERNAME_QA_STAGE_A" "$DEPLOY_ALL_FILES_QA"
         - step: &deploy-qa-stage-b
             name: Deploy to QA (qastageb)
             deployment: QA Stage B
             script:
                 - |
-                  # Check if deployment is needed
-                  if [ -f "manifest/no-deployment-flag.txt" ]; then
-                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
-                    exit 0
-                  else
-                    # Only run this if no-deployment-flag.txt doesn't exist
-                    # Determine deployment method based on manifest and repo variable
-                    if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
-                      DEPLOY_SOURCE="manifest/changed-components.xml"
-                      DEPLOY=(--manifest $DEPLOY_SOURCE)
-                      echo "📦 Deploying specific components from manifest file"
-                    else
-                      DEPLOY_SOURCE="force-app/main"
-                      DEPLOY=(-d $DEPLOY_SOURCE)
-                      echo "📦 Deploying all files (DEPLOY_ALL_FILES_QA=true or no manifest)"
-                    fi
-
-                    echo "✅ Skipping tests for QA branch deployment."
-                    # Extract server key
-                    base64 -d <<< $SERVER_KEY > server.key
-                    chmod 600 server.key
-                    # JWT Authentication to QA Environment
-                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_B --jwt-key-file server.key --username $USERNAME_QA_STAGE_B --alias qastageb
-                    # Deploy changes in QA org without tests
-                    sf project deploy start --target-org qastageb --ignore-conflicts ${DEPLOY[@]} -w 180
-                  fi
+                  chmod +x ./scripts/pipeline/deployToQA.sh
+                  ./scripts/pipeline/deployToQA.sh qastageb "$CONSUMERKEY_QA_STAGE_B" "$USERNAME_QA_STAGE_B" "$DEPLOY_ALL_FILES_QA"
         - step: &deploy-qa-stage-d
             name: Deploy to QA (qastaged)
             deployment: QA Stage D
             script:
                 - |
-                  # Check if deployment is needed
-                  if [ -f "manifest/no-deployment-flag.txt" ]; then
-                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
-                    exit 0
-                  else
-                    # Only run this if no-deployment-flag.txt doesn't exist
-                    # Determine deployment method based on manifest and repo variable
-                    if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
-                      DEPLOY_SOURCE="manifest/changed-components.xml"
-                      DEPLOY=(--manifest $DEPLOY_SOURCE)
-                      echo "📦 Deploying specific components from manifest file"
-                    else
-                      DEPLOY_SOURCE="force-app/main"
-                      DEPLOY=(-d $DEPLOY_SOURCE)
-                      echo "📦 Deploying all files (DEPLOY_ALL_FILES_QA=true or no manifest)"
-                    fi
-
-                    echo "✅ Skipping tests for QA branch deployment."
-                    # Extract server key
-                    base64 -d <<< $SERVER_KEY > server.key
-                    chmod 600 server.key
-                    # JWT Authentication to QA Environment
-                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_D --jwt-key-file server.key --username $USERNAME_QA_STAGE_D --alias qastaged
-                    # Deploy changes in QA org without tests
-                    sf project deploy start --target-org qastaged --ignore-conflicts ${DEPLOY[@]} -w 180
-                  fi
+                  chmod +x ./scripts/pipeline/deployToQA.sh
+                  ./scripts/pipeline/deployToQA.sh qastaged "$CONSUMERKEY_QA_STAGE_D" "$USERNAME_QA_STAGE_D" "$DEPLOY_ALL_FILES_QA"
         - step: &deploy-qa-stage-m
             name: Deploy to QA (qastagem)
             deployment: QA Stage M
             script:
                 - |
-                  # Check if deployment is needed
-                  if [ -f "manifest/no-deployment-flag.txt" ]; then
-                    echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
-                    exit 0
-                  else
-                    # Only run this if no-deployment-flag.txt doesn't exist
-                    # Determine deployment method based on manifest and repo variable
-                    if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
-                      DEPLOY_SOURCE="manifest/changed-components.xml"
-                      DEPLOY=(--manifest $DEPLOY_SOURCE)
-                      echo "📦 Deploying specific components from manifest file"
-                    else
-                      DEPLOY_SOURCE="force-app/main"
-                      DEPLOY=(-d $DEPLOY_SOURCE)
-                      echo "📦 Deploying all files (DEPLOY_ALL_FILES_QA=true or no manifest)"
-                    fi
-
-                    echo "✅ Skipping tests for QA branch deployment."
-                    # Extract server key
-                    base64 -d <<< $SERVER_KEY > server.key
-                    chmod 600 server.key
-                    # JWT Authentication to QA Environment
-                    sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_M --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias qastagem
-                    # Deploy changes in QA org without tests
-                    sf project deploy start --target-org qastagem --ignore-conflicts ${DEPLOY[@]} -w 180
-                  fi
+                  chmod +x ./scripts/pipeline/deployToQA.sh
+                  ./scripts/pipeline/deployToQA.sh qastagem "$CONSUMERKEY_QA_STAGE_M" "$USERNAME_QA_STAGE_M" "$DEPLOY_ALL_FILES_QA"
         - step: &deploy-uat
             name: Deploy to UAT
             deployment: UAT
@@ -338,8 +242,15 @@ pipelines:
                           TEST_FLAG=""
                           echo "✅ No tests needed for pull request validation."
                         else
-                          TEST_FLAG="-l RunLocalTests"
-                          echo "🧪 Running tests for pull request validation."
+                          chmod +x ./scripts/pipeline/generateTestList.sh
+                          TEST_LIST=$(./scripts/pipeline/generateTestList.sh)
+                          if [ -z "$TEST_LIST" ]; then
+                            TEST_FLAG="-l RunLocalTests"
+                            echo "No specific tests found, falling back to RunLocalTests"
+                          else
+                            TEST_FLAG="-l RunSpecifiedTests --tests $TEST_LIST"
+                            echo "🧪 Running targeted tests: $TEST_LIST"
+                          fi
                         fi
                         # Still need to check if org is busy
                         echo "Deploying with ${DEPLOY[@]}"

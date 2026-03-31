@@ -649,8 +649,8 @@ private class RI_SubmitToUnderwriterHelper_TEST {
             Test.stopTest();
 
             // Then - Method should complete without errors (graceful failure)
-            // The null check should log and return early
-            System.assert(true, 'Method should handle null ownerId gracefully');
+            // The null check should log and return early — verify no DML occurred
+            System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur when ownerId is null');
         }
     }
 
@@ -676,8 +676,12 @@ private class RI_SubmitToUnderwriterHelper_TEST {
             );
             Test.stopTest();
 
-            // Then - Method should handle exception gracefully
-            System.assert(true, 'Method should handle exceptions gracefully');
+            // Then - Method should handle exception gracefully — verify no DML occurred from exception path
+            System.assertEquals(
+                0,
+                Limits.getDmlStatements(),
+                'No DML should occur when handling exceptions gracefully'
+            );
         }
     }
 
@@ -701,8 +705,12 @@ private class RI_SubmitToUnderwriterHelper_TEST {
             );
             Test.stopTest();
 
-            // Then - Should return early due to null ownerId before reaching exception
-            System.assert(true, 'Method should return early on null ownerId');
+            // Then - Should return early due to null ownerId before reaching exception — verify no DML occurred
+            System.assertEquals(
+                0,
+                Limits.getDmlStatements(),
+                'No DML should occur when returning early on null ownerId'
+            );
         }
     }
 
@@ -728,8 +736,17 @@ private class RI_SubmitToUnderwriterHelper_TEST {
             );
             Test.stopTest();
 
-            // Then - Method should execute successfully
-            System.assert(true, 'Notification should be sent successfully');
+            // Then - Method should execute successfully — verify submission record is still intact
+            Underwriting_Submission__c verifySubmission = [
+                SELECT Id, OwnerId
+                FROM Underwriting_Submission__c
+                WHERE Id = :submission.Id
+            ];
+            System.assertNotEquals(
+                null,
+                verifySubmission,
+                'Submission record should exist after notification was sent'
+            );
         }
     }
 }

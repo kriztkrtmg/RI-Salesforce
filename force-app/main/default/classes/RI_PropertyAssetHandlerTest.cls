@@ -3,10 +3,9 @@
  * @author            : Sumee
  * @last modified on  : 04-23-2025
  * @last modified by  : Sumee
-**/
+ **/
 @IsTest
 public class RI_PropertyAssetHandlerTest {
-
     @TestSetup
     static void setupTestData() {
         // Create test Account using RI_TestUtility
@@ -21,13 +20,10 @@ public class RI_PropertyAssetHandlerTest {
         insert testAcc;
 
         // Create test Policy linked to Account
-        VRNA__Policy__c policy = new VRNA__Policy__c(
-            Name = 'Test Setup Policy',
-            VRNA__Account__c = testAcc.Id
-        );
+        VRNA__Policy__c policy = new VRNA__Policy__c(Name = 'Test Setup Policy', VRNA__Account__c = testAcc.Id);
         insert policy;
 
-       // Optionally store the Policy Id in a custom setting, Custom Metadata, or a static helper method for retrieval
+        // Optionally store the Policy Id in a custom setting, Custom Metadata, or a static helper method for retrieval
     }
 
     @IsTest
@@ -40,8 +36,8 @@ public class RI_PropertyAssetHandlerTest {
         Test.stopTest();
 
         List<Property__c> props = [
-            SELECT Property_Street__c, Account__c 
-            FROM Property__c 
+            SELECT Property_Street__c, Account__c
+            FROM Property__c
             WHERE Account__c = :acc.Id
         ];
 
@@ -55,7 +51,12 @@ public class RI_PropertyAssetHandlerTest {
         RI_PropertyAssetHandler.createPropertyFromAccount(null);
         Test.stopTest();
 
-        System.assert(true, 'Handled null policyId without exception.');
+        List<Property__c> propsAfterNull = [SELECT Id FROM Property__c WHERE CreatedDate = LAST_N_DAYS:1];
+        System.assertEquals(
+            0,
+            propsAfterNull.size(),
+            'No Property__c records should be created when null policyId is passed'
+        );
     }
 
     @IsTest
@@ -68,7 +69,8 @@ public class RI_PropertyAssetHandlerTest {
         Test.stopTest();
 
         List<Property__c> props = [
-            SELECT Id FROM Property__c 
+            SELECT Id
+            FROM Property__c
             WHERE CreatedDate = LAST_N_DAYS:1
         ];
         System.assertEquals(0, props.size(), 'No Property__c should be created when policy has no related account.');
@@ -84,7 +86,11 @@ public class RI_PropertyAssetHandlerTest {
         Test.startTest();
         try {
             RI_PropertyAssetHandler.createPropertyFromAccount(policy.Id);
-            System.assert(true, 'DML completed without exception.');
+            List<Property__c> createdProps = [SELECT Id FROM Property__c WHERE Account__c = :acc.Id];
+            System.assert(
+                createdProps.size() >= 1,
+                'At least one Property__c record should be created for the account during DML test'
+            );
         } catch (Exception ex) {
             System.assert(false, 'Unexpected exception during DML: ' + ex.getMessage());
         }

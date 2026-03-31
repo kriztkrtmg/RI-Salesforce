@@ -34,7 +34,7 @@ global with sharing class RI_WholesaleController {
 
     private static void createCommercialSubmission() {
         try {
-            Logger.info('Received commercial submission with payload: ' + request.requestBody.toString());
+            Logger.info('Received commercial submission, payload size: ' + request.requestBody.size() + ' bytes');
             RI_WholesaleDTO.CommercialDTO commercialDTO;
             try {
                 commercialDTO = (RI_WholesaleDTO.CommercialDTO) JSON.deserialize(
@@ -42,10 +42,7 @@ global with sharing class RI_WholesaleController {
                     RI_WholesaleDTO.CommercialDTO.class
                 );
                 if (commercialDTO == null) {
-                    sendError(
-                        RI_ResponseCode.BAD_REQUEST,
-                        'Invalid request payload: ' + request.requestBody.toString()
-                    );
+                    sendError(RI_ResponseCode.BAD_REQUEST, 'Invalid request payload: deserialization returned null');
                     return;
                 }
             } catch (Exception e) {

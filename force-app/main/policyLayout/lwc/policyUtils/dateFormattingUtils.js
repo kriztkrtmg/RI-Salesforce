@@ -70,22 +70,12 @@ export function getCancellationText(cancellationDate) {
 }
 
 /**
- * Gets pending cancellation text
+ * Gets pending cancellation text (delegates to getCancellationText — identical logic)
  * @param {string} cancellationDate - ISO date string
  * @returns {string} Formatted pending cancellation text
  */
 export function getPendingCancellationText(cancellationDate) {
-    if (!cancellationDate) return '';
-    const cancelDate = new Date(cancellationDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    cancelDate.setHours(0, 0, 0, 0);
-    
-    if (cancelDate > today) {
-        return `Cancels on ${formatDate(cancellationDate)}`;
-    } else {
-        return `Cancelled on ${formatDate(cancellationDate)}`;
-    }
+    return getCancellationText(cancellationDate);
 }
 
 /**
@@ -105,22 +95,3 @@ export function compareDatesAsc(date1, date2) {
     const d2 = new Date(date2);
     return d1 < d2 ? -1 : (d1 > d2 ? 1 : 0);
 }
-
-/**
- * Compares two dates for DESC sorting (newest first)
- * @param {string} date1 - ISO date string
- * @param {string} date2 - ISO date string
- * @returns {number} Comparison result (-1, 0, 1)
- */
-export function compareDatesDesc(date1, date2) {
-    if (!date1) {
-        return date2 ? 1 : 0;
-    }
-    if (!date2) {
-        return -1;
-    }
-    const d1 = new Date(date1);
-    const d2 = new Date(date2);
-    return d2 > d1 ? -1 : (d2 < d1 ? 1 : 0);
-}
-

@@ -55,8 +55,18 @@ public class RI_UnderwriterStatusService_TEST {
         Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
         Test.stopTest();
 
-        // Queue ID might be null if the queue doesn't exist, which is acceptable
-        System.assert(queueId == null || queueId != null, 'Queue ID should be either null or a valid ID');
+        // Queue ID might be null if the queue doesn't exist in the test org, which is acceptable
+        // Verify the method returned without error — result is either a valid ID or null
+        Integer queueCount = [
+            SELECT COUNT()
+            FROM Group
+            WHERE Type = 'Queue' AND DeveloperName = 'RNG_Underwriter_Queue'
+        ];
+        if (queueCount > 0) {
+            System.assertNotEquals(null, queueId, 'Queue ID should be non-null when the queue exists');
+        } else {
+            System.assertEquals(null, queueId, 'Queue ID should be null when the queue does not exist');
+        }
     }
 
     /**
@@ -70,8 +80,8 @@ public class RI_UnderwriterStatusService_TEST {
         RI_UnderwriterStatusService.validateCRUDAccess();
         Test.stopTest();
 
-        // If we get here, the test passed
-        System.assert(true, 'CRUD access validation should pass');
+        // If we get here, CRUD validation passed without exception — verify no DML occurred
+        System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during CRUD access validation');
     }
 
     /**
@@ -272,11 +282,11 @@ public class RI_UnderwriterStatusService_TEST {
         try {
             // This should handle null gracefully or throw a controlled exception
             RI_UnderwriterStatusService.updateStatusCounts('Reviewing', 1, null);
-            // If no exception is thrown, that's also acceptable
-            System.assert(true, 'Should handle null counts gracefully');
+            // If no exception is thrown, null was handled gracefully — verify no DML occurred
+            System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur when handling null counts map');
         } catch (Exception e) {
-            // If an exception is thrown, that's also acceptable for null input
-            System.assert(true, 'Exception handling null counts is acceptable');
+            // If an exception is thrown, that is the expected controlled behavior for null input
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }

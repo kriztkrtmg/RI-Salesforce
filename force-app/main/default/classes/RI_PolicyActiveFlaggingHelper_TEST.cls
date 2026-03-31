@@ -425,8 +425,13 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, new List<VRNA__Policy__c>());
         Test.stopTest();
 
-        // Should complete without errors
-        System.assert(true, 'Method should handle empty list without errors');
+        // Should complete without errors — verify no policies were inadvertently modified
+        List<VRNA__Policy__c> modifiedPolicies = [SELECT Id FROM VRNA__Policy__c WHERE Active_Policy__c = TRUE];
+        System.assertEquals(
+            0,
+            modifiedPolicies.size(),
+            'No policy records should be flagged as active when an empty list is passed'
+        );
     }
 
     /**
@@ -438,8 +443,13 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, null);
         Test.stopTest();
 
-        // Should complete without errors
-        System.assert(true, 'Method should handle null list without errors');
+        // Should complete without errors — verify no policies were inadvertently modified
+        List<VRNA__Policy__c> modifiedPoliciesNull = [SELECT Id FROM VRNA__Policy__c WHERE Active_Policy__c = TRUE];
+        System.assertEquals(
+            0,
+            modifiedPoliciesNull.size(),
+            'No policy records should be flagged as active when null is passed'
+        );
     }
 
     /**

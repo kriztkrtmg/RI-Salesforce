@@ -503,7 +503,7 @@ private class RI_UnderwriterPipelineController_TEST {
             RI_UnderwriterPipelineController.claimSubmission(fakeId);
             System.assert(false, 'Should have thrown exception for invalid submission ID');
         } catch (Exception e) {
-            System.assert(true, 'Should throw exception for invalid ID');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
 
         Test.stopTest();

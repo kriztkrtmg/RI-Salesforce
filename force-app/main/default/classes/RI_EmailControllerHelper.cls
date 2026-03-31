@@ -32,37 +32,21 @@ public with sharing class RI_EmailControllerHelper {
         if (String.isBlank(fromAddress)) {
             return;
         }
-        // Check if the address is an org-wide email
-        if (isOrgWideEmailAddress(fromAddress)) {
-            setOrgWideEmailAddress(mail, fromAddress);
-        } else {
+        // Try to set as org-wide email; fall back to reply-to
+        if (!trySetOrgWideEmailAddress(mail, fromAddress)) {
             mail.setReplyTo(fromAddress);
         }
     }
 
     /**
-     * @description Checks if the given email address is an org-wide email address.
-     * @param emailAddress The email address to check.
-     * @return Boolean True if the email is an org-wide address.
-     */
-    private static Boolean isOrgWideEmailAddress(String emailAddress) {
-        Set<String> orgWideEmailAddresses = new Set<String>{
-            'donotreply@renegadeinsurance.com',
-            'renewals@renegadeinsurance.com',
-            'plchanges@renegadeinsurance.com',
-            'cancellations@renegadeinsurance.com'
-        };
-        return orgWideEmailAddresses.contains(emailAddress);
-    }
-
-    /**
-     * @description Sets the org-wide email address on the email message.
+     * @description Looks up the org-wide email address and sets it on the email message if found.
      * @param mail The email message.
-     * @param emailAddress The org-wide email address.
+     * @param emailAddress The email address to look up.
+     * @return Boolean True if the email was an org-wide address and was set.
      * Suppresses PMD.ApexCRUDViolation rule as OrgWideEmailAddress doesn't come under Object settings.
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
-    private static void setOrgWideEmailAddress(Messaging.SingleEmailMessage mail, String emailAddress) {
+    private static Boolean trySetOrgWideEmailAddress(Messaging.SingleEmailMessage mail, String emailAddress) {
         List<OrgWideEmailAddress> orgWideEmails = [
             SELECT Id
             FROM OrgWideEmailAddress
@@ -72,7 +56,9 @@ public with sharing class RI_EmailControllerHelper {
 
         if (!orgWideEmails.isEmpty()) {
             mail.setOrgWideEmailAddressId(orgWideEmails[0].Id);
+            return true;
         }
+        return false;
     }
 
     /**

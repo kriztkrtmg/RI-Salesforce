@@ -25,6 +25,8 @@ public with sharing class RI_QuoteRushController {
             }
         } catch (Exception e) {
             Logger.error('Error processing account ' + accountId + ': ' + e.getMessage());
+            Logger.saveLog();
+            RI_ExceptionUtils.throwAuraHandledException(e.getMessage());
         }
         return null;
     }
@@ -89,6 +91,7 @@ public with sharing class RI_QuoteRushController {
         } catch (Exception e) {
             Logger.error('Error in syncQuoteRushLeadInfo method: ' + e.getMessage());
             Logger.saveLog();
+            RI_ExceptionUtils.throwAuraHandledException(e.getMessage());
             return false;
         }
     }

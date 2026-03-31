@@ -7,28 +7,27 @@
 private class RI_CommAutoUserActivationController_TEST {
     @TestSetup
     static void setupData() {
-        // Basic account + policy + automation with an active user activation
-        Account acct = RI_TestUtility.createAccount('Controller Test Account');
-        insert acct;
+        User testUser = RI_TestUtility.createAdminUser();
+        System.runAs(testUser) {
+            Map<String, SObject> data = RI_TestUtility.createFullAutomationTestData();
 
-        VRNA__Policy__c pol = RI_TestUtility.createPolicy(acct.Id, 'Active', false);
-        insert pol;
+            VRNA__Policy__c pol = (VRNA__Policy__c) data.get('policy');
+            Communication_Automation__c automation = (Communication_Automation__c) data.get('automation');
 
-        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
-            'Controller Test Automation',
-            'VRNA__Policy__c'
-        );
-        automation.Type__c = 'Custom';
-        automation.Where_Clause__c = 'Id = \'' + pol.Id + '\'';
-        insert automation;
+            // Apply controller-test-specific customizations
+            automation.Name = 'Controller Test Automation';
+            automation.Type__c = 'Custom';
+            automation.Where_Clause__c = 'Id = \'' + pol.Id + '\'';
+            update automation;
 
-        // One active subscriber on the automation for the current user
-        Communication_Automation_User_Activation__c activation = new Communication_Automation_User_Activation__c(
-            Communication_Automation__c = automation.Id,
-            User__c = UserInfo.getUserId(),
-            Is_Active__c = true
-        );
-        insert activation;
+            // Active user activation required for toggle and subscriber tests
+            Communication_Automation_User_Activation__c activation = new Communication_Automation_User_Activation__c(
+                Communication_Automation__c = automation.Id,
+                User__c = UserInfo.getUserId(),
+                Is_Active__c = true
+            );
+            insert activation;
+        }
     }
 
     @IsTest

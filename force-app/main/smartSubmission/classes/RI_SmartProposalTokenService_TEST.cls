@@ -15,7 +15,7 @@ private class RI_SmartProposalTokenService_TEST {
             System.assert(false, 'Should have thrown an exception for missing settings');
         } catch (Exception e) {
             // Any exception is acceptable for missing settings
-            System.assert(true, 'Exception thrown as expected');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -36,7 +36,7 @@ private class RI_SmartProposalTokenService_TEST {
             System.assert(false, 'Should have thrown an exception for missing URL');
         } catch (Exception e) {
             // Any exception is acceptable for missing URL
-            System.assert(true, 'Exception thrown as expected');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }

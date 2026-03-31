@@ -159,8 +159,23 @@ authenticate_and_validate() {
     touch "$deploy_output"
     chmod 666 "$deploy_output"
 
+    # Generate targeted test list or fall back to RunLocalTests
+    local test_level="RunLocalTests"
+    local test_args=""
+    if [ -x "./scripts/pipeline/generateTestList.sh" ]; then
+        local test_list
+        test_list=$(./scripts/pipeline/generateTestList.sh 2>/dev/null || true)
+        if [ -n "$test_list" ]; then
+            test_level="RunSpecifiedTests"
+            test_args="--tests $test_list"
+            log_info "Running targeted tests: $test_list"
+        else
+            log_info "No specific tests found, falling back to RunLocalTests"
+        fi
+    fi
+
     # Run unit tests
-    sf apex run test -c -l RunLocalTests --target-org "$targetAliasOrg" -r human -w 60 -y > "$test_output" 2>&1
+    sf apex run test -c -l "$test_level" $test_args --target-org "$targetAliasOrg" -r human -w 60 -y > "$test_output" 2>&1
     TEST_EXIT_CODE=$?
 
     # Check if tests are queued

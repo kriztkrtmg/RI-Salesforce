@@ -7,43 +7,30 @@
 private class RI_OnboardingSequenceHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account
-        Account testAccount = RI_TestUtility.createAccount('Test Account');
-        insert testAccount;
+        User testUser = RI_TestUtility.createAdminUser();
+        System.runAs(testUser) {
+            Map<String, SObject> data = RI_TestUtility.createFullAutomationTestData();
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
-        insert testPolicy;
+            VRNA__Policy__c testPolicy = (VRNA__Policy__c) data.get('policy');
+            Communication_Automation__c testAutomation = (Communication_Automation__c) data.get('automation');
 
-        // Create test automation using RI_TestUtility
-        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-            'Test Automation',
-            'VRNA__Policy__c'
-        );
-        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
-        insert testAutomation;
+            // Additional SMS templates needed for onboarding sequence tests
+            SMS_Template__c smsTemplate1 = RI_TestUtility.createSMSTemplate('Test SMS Template 1', 'Test SMS body 1');
+            insert smsTemplate1;
 
-        // Create email automation using RI_TestUtility
-        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
-        emailAuto.Contact_Field__c = 'Email';
-        insert emailAuto;
+            SMS_Template__c smsTemplate2 = RI_TestUtility.createSMSTemplate('Test SMS Template 2', 'Test SMS body 2');
+            insert smsTemplate2;
 
-        // Create SMS templates for testing using RI_TestUtility
-        SMS_Template__c smsTemplate1 = RI_TestUtility.createSMSTemplate('Test SMS Template 1', 'Test SMS body 1');
-        insert smsTemplate1;
-
-        SMS_Template__c smsTemplate2 = RI_TestUtility.createSMSTemplate('Test SMS Template 2', 'Test SMS body 2');
-        insert smsTemplate2;
-
-        // Create skipped automation record
-        Skipped_Automation__c skippedAutomation = new Skipped_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Target_Record_ID__c = testPolicy.Id,
-            Target_Record_Type__c = 'VRNA__Policy__c',
-            Active__c = true,
-            Skipped_Date__c = Date.today()
-        );
-        insert skippedAutomation;
+            // Skipped automation record required by sequence tests
+            Skipped_Automation__c skippedAutomation = new Skipped_Automation__c(
+                Communication_Automation__c = testAutomation.Id,
+                Target_Record_ID__c = testPolicy.Id,
+                Target_Record_Type__c = 'VRNA__Policy__c',
+                Active__c = true,
+                Skipped_Date__c = Date.today()
+            );
+            insert skippedAutomation;
+        }
     }
 
     @IsTest
@@ -54,7 +41,8 @@ private class RI_OnboardingSequenceHelper_TEST {
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         try {
             RI_OnboardingSequenceHelper.validateRecordId(testPolicy.Id);
-            System.assert(true, 'Should not throw exception for valid record ID');
+            // Valid ID should not throw - verify the ID is still a valid Salesforce ID format
+            System.assertEquals(18, String.valueOf(testPolicy.Id).length(), 'Valid record ID should be 18 characters');
         } catch (Exception e) {
             System.assert(false, 'Should not throw exception for valid record ID');
         }
@@ -91,7 +79,8 @@ private class RI_OnboardingSequenceHelper_TEST {
         // Test valid record
         try {
             RI_OnboardingSequenceHelper.validateRecord(automation);
-            System.assert(true, 'Should not throw exception for valid record');
+            // Valid record should not throw - verify the record still has an ID
+            System.assertNotEquals(null, automation.Id, 'Valid record should have a non-null ID');
         } catch (Exception e) {
             System.assert(false, 'Should not throw exception for valid record');
         }

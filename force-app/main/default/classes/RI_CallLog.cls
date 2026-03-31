@@ -102,12 +102,41 @@ public with sharing class RI_CallLog {
     }
 
     /**
+     * @description Processes call logs for communication sending (email/SMS).
+     * Extracted from AfterUpdate handler for use by TF_CallLogTriggerHandler.
+     *
+     * @param newLogs Updated list of Call_Log__c records.
+     */
+    public static void processCallLogCommunications(List<Call_Log__c> newLogs) {
+        List<Call_Log__c> callLogsToProcess = new List<Call_Log__c>();
+        for (Call_Log__c callLog : newLogs) {
+            Integer roundedHourDifference = Math.round(
+                (callLog.LastModifiedDate.getTime() - callLog.CreatedDate.getTime()) / (1000 * 60 * 60)
+            );
+
+            if (
+                callLog.Is_Communication_Triggered__c == false &&
+                callLog.Email_Subject__c != null &&
+                callLog.Email_Body__c != null &&
+                callLog.SMS_Body__c != null &&
+                callLog.Customer_Number__c != null &&
+                roundedHourDifference <= 4
+            ) {
+                callLogsToProcess.add(callLog);
+            }
+        }
+        if (!callLogsToProcess.isEmpty()) {
+            RI_CallLogCommunication.sendCommunication(callLogsToProcess);
+        }
+    }
+
+    /**
      * @description Updates VRNA__Policy__c outcomes if Call_Log__c status is changed to "Answered - ...".
      *
      * @param newLogs Updated list of Call_Log__c records.
      * @param oldLogs Previous list of Call_Log__c records before update.
      */
-    private static void updatePolicyCallLogOutcomes(List<Call_Log__c> newLogs, List<Call_Log__c> oldLogs) {
+    public static void updatePolicyCallLogOutcomes(List<Call_Log__c> newLogs, List<Call_Log__c> oldLogs) {
         if (newLogs.isEmpty()) {
             return;
         }

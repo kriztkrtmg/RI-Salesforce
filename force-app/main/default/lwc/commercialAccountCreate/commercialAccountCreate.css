@@ -1,0 +1,438 @@
+/* Commercial Account Create - Custom Styling per Design */
+
+/* Main Container */
+.form-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+    gap: 24px;
+    width: 100%;
+    max-width: 973px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+/* Section Title */
+.section-title {
+    font-family: 'Archivo', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 20px;
+    color: #000000;
+    margin: 0;
+    padding: 0;
+}
+
+/* Section Subtitle */
+.section-subtitle {
+    font-family: 'Archivo', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 24px;
+    color: #191919;
+    margin: 0 0 16px 0;
+}
+
+/* Tab Container */
+.custom-tabs {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    width: 100%;
+    background: #FFFFFF;
+    border-bottom: 1px solid #C9C9C9;
+}
+
+.custom-tab {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s ease;
+}
+
+.custom-tab:hover {
+    background: #F7F7F7;
+}
+
+.custom-tab.active {
+    border-bottom: 2px solid #0176D3;
+}
+
+.custom-tab-label {
+    font-family: 'SF Pro', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    color: #5C5C5C;
+}
+
+.custom-tab.active .custom-tab-label {
+    color: #0176D3;
+}
+
+/* Form Content */
+.form-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+/* Form Row - Two Column Layout */
+.form-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 20px;
+    width: 100%;
+}
+
+.form-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.form-field-full {
+    width: 100%;
+}
+
+/* Custom Input Styling */
+.custom-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field-label {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.required-marker {
+    font-family: 'SF Pro', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 590;
+    font-size: 12px;
+    line-height: 17px;
+    color: #B60554;
+}
+
+.label-text {
+    font-family: 'SF Pro', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 590;
+    font-size: 13px;
+    line-height: 18px;
+    color: #2E2E2E;
+}
+
+/* Custom Label */
+.custom-label {
+    font-family: 'SF Pro', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 590;
+    font-size: 13px;
+    line-height: 18px;
+    color: #2E2E2E;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.custom-label .slds-required {
+    color: #B60554;
+    margin-right: 2px;
+}
+
+/* Document Upload Section */
+.upload-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+.upload-label {
+    font-family: 'Archivo', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+}
+
+.upload-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px;
+    gap: 20px;
+    background: #FFFFFF;
+    border: 1px dashed #D1D6E5;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.upload-area.drag-over {
+    border-color: #0176D3;
+    background: #EAF5FE;
+}
+
+.upload-text {
+    font-family: 'Archivo', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 24px;
+    text-align: center;
+    color: #191919;
+}
+
+.upload-hint {
+    font-family: 'Archivo', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    color: #5A5F70;
+}
+
+.upload-button {
+    padding: 6px 24px;
+    background: #E6E9F0;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'SF Pro', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    color: #232A40;
+}
+
+.upload-button:hover {
+    background: #D1D6E5;
+}
+
+.file-input {
+    display: none;
+}
+
+/* Override SLDS Input Styles */
+lightning-input,
+lightning-combobox,
+lightning-textarea {
+    --slds-c-input-radius-border: 8px;
+}
+
+/* Address Section */
+.address-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    padding-top: 24px;
+    margin-top: 8px;
+}
+
+/* Address Lookup Container */
+.address-lookup-container {
+    position: relative;
+}
+
+.lookup-input-container {
+    position: relative;
+}
+
+.address-search-input {
+    border-radius: 8px !important;
+}
+
+.address-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: #FFFFFF;
+    border: 1px solid #D1D6E5;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.address-results .slds-listbox__option {
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.address-results .slds-listbox__option:hover {
+    background: #F7F7F7;
+}
+
+/* Contact Section */
+.contact-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    padding-top: 24px;
+    border-top: 1px solid #E6E9F0;
+    margin-top: 8px;
+}
+
+/* Button Styling */
+.button-container {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    width: 100%;
+    padding-top: 24px;
+    border-top: 1px solid #E6E9F0;
+}
+
+.btn-cancel {
+    padding: 8px 24px;
+    background: #FFFFFF;
+    border: 1px solid #C9C9C9;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'SF Pro', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    color: #232A40;
+}
+
+.btn-cancel:hover {
+    background: #F7F7F7;
+}
+
+.btn-primary {
+    padding: 8px 24px;
+    background: #181C24;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'SF Pro', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    color: #FFFFFF;
+}
+
+.btn-primary:hover {
+    background: #2E3340;
+}
+
+.btn-primary:disabled {
+    background: #C9C9C9;
+    cursor: not-allowed;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border-radius: 12px;
+}
+
+/* Duplicate Warning */
+.duplicate-warning {
+    background: #FFF8E6;
+    border: 1px solid #FFB75D;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+    width: 100%;
+}
+
+.duplicate-warning-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.duplicate-warning-text {
+    font-family: 'SF Pro', 'Salesforce Sans', Arial, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    color: #8C4B02;
+}
+
+.duplicate-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.duplicate-item {
+    padding: 12px;
+    background: #FFFFFF;
+    border: 1px solid #E6E9F0;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.duplicate-item:hover {
+    background: #F7F7F7;
+    border-color: #0176D3;
+}
+
+.duplicate-name {
+    font-weight: 600;
+    color: #191919;
+}
+
+.duplicate-info {
+    font-size: 12px;
+    color: #5A5F70;
+    margin-top: 4px;
+}
+
+/* Info Box */
+.info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #EAF5FE;
+    border-radius: 8px;
+    margin-top: 16px;
+}
+
+.info-text {
+    font-family: 'SF Pro', 'Salesforce Sans', Arial, sans-serif;
+    font-size: 13px;
+    color: #014486;
+}
+
+/* Modal backdrop override (when used in modal mode) */
+.slds-modal__container {
+    max-width: 1000px !important;
+}
+
+.slds-modal__content {
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+/* Hide modal chrome when embedded */
+:host(.embedded-mode) .slds-modal__header,
+:host(.embedded-mode) .slds-modal__footer,
+:host(.embedded-mode) .slds-backdrop {
+    display: none;
+}

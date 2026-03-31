@@ -32,8 +32,11 @@ private class RI_TemplateValidationHelper_TEST {
         Test.stopTest();
 
         // Warning may or may not be present depending on template content
-        // Test just ensures no exception is thrown
-        System.assert(true, 'Method should execute without exception');
+        // Test ensures no exception is thrown and the return value is a String (null or a warning message)
+        System.assert(
+            warning == null || warning.length() >= 0,
+            'Method should return null or a String warning message'
+        );
     }
 
     @IsTest

@@ -2,13 +2,6 @@
 private class RI_Account_ChangeOwnerScheduler_TEST {
     @IsTest
     static void testExecute() {
-        // Create a test data
-        User adminUser;
-        User producerUser;
-
-        User verunaAdminUser = [SELECT Id FROM User WHERE Name = 'Veruna Admin'];
-        User unclaimedAccountUser = [SELECT Id FROM User WHERE Name = 'Unclaimed Account'];
-
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 
         User someProducerUser = RI_TestUtility.createUser('New', 'Producer', profileId);
@@ -17,21 +10,8 @@ private class RI_Account_ChangeOwnerScheduler_TEST {
         someProducerUser.Email = 'someproducer@yopmail.com';
         insert someProducerUser;
 
-        if (unclaimedAccountUser != null) {
-            producerUser = unclaimedAccountUser;
-        } else {
-            producerUser = RI_TestUtility.createUser('Unclaimed', 'Account', profileId);
-            insert producerUser;
-        }
-
-        if (verunaAdminUser != null) {
-            adminUser = verunaAdminUser;
-        } else {
-            adminUser = RI_TestUtility.createAdminUser();
-            adminUser.FirstName = 'Veruna';
-            adminUser.LastName = 'Admin';
-            update adminUser;
-        }
+        User producerUser = RI_TestUtility.getOrCreateUnclaimedAccountUser(profileId);
+        User adminUser = RI_TestUtility.getOrCreateVerunaAdmin();
 
         List<Account> testAccounts = new List<Account>();
         List<VRNA__Policy__c> testPolicies = new List<VRNA__Policy__c>();

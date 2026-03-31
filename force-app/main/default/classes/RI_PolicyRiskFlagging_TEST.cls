@@ -123,7 +123,12 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
 
             Test.stopTest();
 
-            System.assert(true, 'Scheduler executed without errors for empty input.');
+            List<VRNA__Policy__c> allPolicies = [SELECT Id FROM VRNA__Policy__c];
+            System.assertEquals(
+                0,
+                allPolicies.size(),
+                'No policy records should exist or be affected when scheduler runs against empty dataset'
+            );
         }
     }
 

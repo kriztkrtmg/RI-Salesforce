@@ -7,23 +7,10 @@
 private class RI_SkippedAutomationHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account using RI_TestUtility
-        Account testAccount = RI_TestUtility.createAccount('Test Account');
-        insert testAccount;
-
-        // Create test policy using RI_TestUtility
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
-        testPolicy.Name = 'Test Policy';
-        insert testPolicy;
-
-        // Create test automation using RI_TestUtility
-        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
-            'Test Automation',
-            'VRNA__Policy__c'
-        );
-        automation.Where_Clause__c = 'Id != null';
-        automation.Execution_Time__c = DateTime.now();
-        insert automation;
+        User testUser = RI_TestUtility.createAdminUser();
+        System.runAs(testUser) {
+            RI_TestUtility.createFullAutomationTestData();
+        }
     }
 
     @IsTest

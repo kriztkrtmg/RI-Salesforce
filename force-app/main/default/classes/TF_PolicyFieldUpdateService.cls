@@ -218,7 +218,9 @@ public with sharing class TF_PolicyFieldUpdateService {
      * @return True if submission is late
      */
     private static Boolean isLateSubmission(VRNA__Policy__c policy) {
-        return policy.Days_Between_Bind_Submit__c > LATE_SUBMISSION_THRESHOLD && !isMidTermOrRenewalAOR(policy);
+        return policy.Days_Between_Bind_Submit__c != null &&
+            policy.Days_Between_Bind_Submit__c > LATE_SUBMISSION_THRESHOLD &&
+            !isMidTermOrRenewalAOR(policy);
     }
 
     /**
@@ -246,5 +248,24 @@ public with sharing class TF_PolicyFieldUpdateService {
             : Integer.valueOf(policyTerm);
 
         return effectiveDate.addMonths(monthsToAdd);
+    }
+
+    /**
+     * @description Updates Follow Up Count when Follow Up Date is updated
+     * @param current List of Policy records
+     * @param historyMap Map of old Policy records by ID (optional - null for before insert)
+     */
+    public static void updateFollowUpCount(List<SObject> current, Map<Id, SObject> historyMap) {
+        List<VRNA__Policy__c> scope = (List<VRNA__Policy__c>) TF_TriggerScopeUtils.getScopeRecords(
+            current,
+            historyMap,
+            new List<String>{ 'Policy_Follow_Up_Date__c' },
+            TF_TriggerScopeUtils.FieldChangeMode.ANY_CHANGE
+        );
+
+        for (VRNA__Policy__c policy : scope) {
+            policy.Policy_Follow_Up_Count__c =
+                (policy.Policy_Follow_Up_Count__c == null ? 0 : policy.Policy_Follow_Up_Count__c) + 1;
+        }
     }
 }

@@ -124,9 +124,9 @@ private class RI_LeadClaimController_TEST {
                 System.assert(false, 'Exception expected');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for null Lead ID
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }
@@ -159,9 +159,9 @@ private class RI_LeadClaimController_TEST {
                 System.assert(false, 'Should throw exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for permission issues
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }
@@ -186,9 +186,9 @@ private class RI_LeadClaimController_TEST {
                 System.assert(false, 'Should throw exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for not found
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }

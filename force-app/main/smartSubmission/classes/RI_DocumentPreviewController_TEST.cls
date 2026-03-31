@@ -50,7 +50,7 @@ private class RI_DocumentPreviewController_TEST {
             RI_DocumentPreviewController.getFileContentFromContentVersion(nullDocumentId);
             System.assert(false, 'Should have thrown an exception for null ContentDocument ID');
         } catch (Exception e) {
-            System.assert(true, 'Exception thrown as expected for null ContentDocument ID: ' + e.getMessage());
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }

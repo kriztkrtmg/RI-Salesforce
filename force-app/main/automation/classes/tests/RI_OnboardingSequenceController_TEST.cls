@@ -8,10 +8,9 @@
 private class RI_OnboardingSequenceController_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
-            // Create custom HTML email template for testing using RI_TestUtility (setup object - must be first)
+            // Email templates are setup objects and must be inserted before non-setup objects
             EmailTemplate customTemplate = RI_TestUtility.createEmailTemplate(
                 'Test Custom Template',
                 'Test Subject - [!VRNA__Policy__c.Name]',
@@ -19,7 +18,6 @@ private class RI_OnboardingSequenceController_TEST {
             );
             insert customTemplate;
 
-            // Create standard email template for testing using RI_TestUtility (setup object - must be first)
             EmailTemplate standardTemplate = RI_TestUtility.createEmailTemplate(
                 'Test Standard Template',
                 'Standard Subject',
@@ -29,31 +27,7 @@ private class RI_OnboardingSequenceController_TEST {
             standardTemplate.Body = 'Standard body text';
             insert standardTemplate;
 
-            // Create test account
-            Account testAccount = RI_TestUtility.createAccount('Test Account');
-            insert testAccount;
-
-            // Create test policy
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
-            insert testPolicy;
-
-            // Create test contact using RI_TestUtility
-            Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
-            testContact.Email = 'test@example.com';
-            insert testContact;
-
-            // Create test automation using RI_TestUtility
-            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-                'Test Automation',
-                'VRNA__Policy__c'
-            );
-            testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
-            insert testAutomation;
-
-            // Create email automation using RI_TestUtility
-            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
-            emailAuto.Contact_Field__c = 'Email';
-            insert emailAuto;
+            RI_TestUtility.createFullAutomationTestData();
         }
     }
 
@@ -275,7 +249,7 @@ private class RI_OnboardingSequenceController_TEST {
             System.assertNotEquals(null, result, 'Should return automation ID');
         } catch (Exception e) {
             // The method might throw an exception due to missing email template
-            System.assert(true, 'Should handle exception gracefully');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
 
         Test.stopTest();
@@ -343,9 +317,9 @@ private class RI_OnboardingSequenceController_TEST {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.rescheduleAutomation(null, null, null, null);
-            // The method might not throw an exception with null parameters
-            System.assert(true, 'Should handle null parameters gracefully');
+            String result = RI_OnboardingSequenceController.rescheduleAutomation(null, null, null, null);
+            // The method might not throw an exception with null parameters - verify result is non-null
+            System.assertNotEquals(null, result, 'Should return a result even for null parameters');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
         }
@@ -372,7 +346,7 @@ private class RI_OnboardingSequenceController_TEST {
             System.assertNotEquals(null, result, 'Should return automation ID');
         } catch (Exception e) {
             // The method might throw an exception due to missing email template
-            System.assert(true, 'Should handle exception gracefully');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
 
         Test.stopTest();
@@ -412,7 +386,7 @@ private class RI_OnboardingSequenceController_TEST {
             );
             System.assert(false, 'Should throw exception for invalid IDs');
         } catch (Exception e) {
-            System.assert(true, 'Should handle exception for invalid IDs');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
 
         Test.stopTest();
@@ -565,7 +539,7 @@ private class RI_OnboardingSequenceController_TEST {
             );
             System.assertNotEquals(null, result, 'Should return automation data for account');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Should handle exception for account without automations');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
 
         Test.stopTest();
@@ -583,7 +557,7 @@ private class RI_OnboardingSequenceController_TEST {
             );
             System.assertNotEquals(null, result, 'Should return automation data for contact');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Should handle exception for contact without automations');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
 
         Test.stopTest();

@@ -7,27 +7,17 @@
 private class RI_CommAutomationLifecycleHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
-            // Create test account first
-            Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            insert testAccount;
+            Map<String, SObject> data = RI_TestUtility.createFullAutomationTestData();
 
-            // Create test policy
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
-            insert testPolicy;
-
-            // Create test automation using RI_TestUtility
-            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-                'Test Lifecycle Automation',
-                'VRNA__Policy__c'
-            );
+            // The lifecycle tests require a specifically named automation that starts inactive
+            VRNA__Policy__c testPolicy = (VRNA__Policy__c) data.get('policy');
+            Communication_Automation__c testAutomation = (Communication_Automation__c) data.get('automation');
+            testAutomation.Name = 'Test Lifecycle Automation';
             testAutomation.Is_Active__c = false;
             testAutomation.Where_Clause__c = 'Id = \'' + testPolicy.Id + '\'';
-            insert testAutomation;
-
-            // Note: Skipped_Automation__c fields may not be available in test context
+            update testAutomation;
         }
     }
 
@@ -120,7 +110,7 @@ private class RI_CommAutomationLifecycleHelper_TEST {
             System.assert(false, 'Should have thrown an exception');
         } catch (Exception e) {
             // The method should throw an exception for invalid IDs
-            System.assert(true, 'Exception was thrown as expected');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -185,7 +175,7 @@ private class RI_CommAutomationLifecycleHelper_TEST {
             System.assert(false, 'Should have thrown an exception');
         } catch (Exception e) {
             // The method should throw an exception for invalid IDs
-            System.assert(true, 'Exception was thrown as expected');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -224,7 +214,7 @@ private class RI_CommAutomationLifecycleHelper_TEST {
             System.assert(false, 'Should have thrown an exception');
         } catch (Exception e) {
             // The method should throw an exception for invalid IDs
-            System.assert(true, 'Exception was thrown as expected');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -242,8 +232,13 @@ private class RI_CommAutomationLifecycleHelper_TEST {
         RI_CommAutomationLifecycleHelper.deleteSkippedAutomationRecords(testAutomation.Id);
         Test.stopTest();
 
-        // Should handle gracefully without throwing exception
-        System.assert(true, 'Should handle skipped records deletion gracefully');
+        // Should handle gracefully without throwing exception - no Skipped_Automation__c records should remain
+        List<Skipped_Automation__c> skippedRecords = [
+            SELECT Id
+            FROM Skipped_Automation__c
+            WHERE Communication_Automation__c = :testAutomation.Id
+        ];
+        System.assertEquals(0, skippedRecords.size(), 'Skipped automation records should be deleted');
     }
 
     @IsTest
@@ -259,8 +254,17 @@ private class RI_CommAutomationLifecycleHelper_TEST {
         RI_CommAutomationLifecycleHelper.deleteSkippedAutomationRecords(testAutomation.Id);
         Test.stopTest();
 
-        // Should not throw any exception when no records exist
-        System.assert(true, 'Method should handle no records gracefully');
+        // Should not throw any exception when no records exist - confirm there are no skipped records
+        List<Skipped_Automation__c> skippedRecords = [
+            SELECT Id
+            FROM Skipped_Automation__c
+            WHERE Communication_Automation__c = :testAutomation.Id
+        ];
+        System.assertEquals(
+            0,
+            skippedRecords.size(),
+            'No skipped automation records should exist when there are none to delete'
+        );
     }
 
     @IsTest

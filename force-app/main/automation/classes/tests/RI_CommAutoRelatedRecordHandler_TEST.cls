@@ -7,21 +7,14 @@
 private class RI_CommAutoRelatedRecordHandler_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account
-        Account testAccount = RI_TestUtility.createAccount('Test Account');
-        insert testAccount;
+        User testUser = RI_TestUtility.createAdminUser();
+        System.runAs(testUser) {
+            RI_TestUtility.createFullAutomationTestData();
 
-        // Create test automation using RI_TestUtility
-        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-            'Test Automation',
-            'VRNA__Policy__c'
-        );
-        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
-        insert testAutomation;
-
-        // Create SMS template using RI_TestUtility
-        SMS_Template__c smsTemplate = RI_TestUtility.createSMSTemplate('Test SMS Template', 'Test SMS message');
-        insert smsTemplate;
+            // SMS template required for SMS-related handler tests
+            SMS_Template__c smsTemplate = RI_TestUtility.createSMSTemplate('Test SMS Template', 'Test SMS message');
+            insert smsTemplate;
+        }
     }
 
     @IsTest

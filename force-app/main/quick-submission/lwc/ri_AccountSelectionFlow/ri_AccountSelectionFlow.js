@@ -3,7 +3,7 @@ import { getRecord } from "lightning/uiRecordApi";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import submitPolicyDetails from '@salesforce/apex/RI_QuickSubmissionService.submitPolicyDetails';
-import getPoliciesByAccountId from '@salesforce/apex/RI_PolicySelector.getPoliciesByAccountId';
+import getPoliciesByAccountId from '@salesforce/apex/RI_PolicyLookupController.getPoliciesByAccountId';
 import updateAccountNaics from '@salesforce/apex/RI_NaicsLookupController.updateAccountNaics';
 import getAccountAndPolicyForSubmission from '@salesforce/apex/RI_QuickSubmissionService.getAccountAndPolicyForSubmission';
 

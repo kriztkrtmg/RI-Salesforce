@@ -12,8 +12,7 @@ trigger AccountTrigger on Account(
     after insert,
     after update,
     before delete,
-    after delete,
-    after undelete
+    after delete
 ) {
     TF_TriggerHandlerFactory.execute(new TF_AccountTriggerHandler());
 }

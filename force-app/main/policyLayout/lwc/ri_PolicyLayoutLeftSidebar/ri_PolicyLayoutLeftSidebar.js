@@ -170,7 +170,7 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
                     display.status = originalStatus;
                 } else {
                     // Set status based on expiration date for other policies
-                    this.setPolicyStatus(display, policy, today, recordTypeDevName);
+                    setPolicyStatus(display, policy, today);
                 }
                 policies.push(display);
             }
@@ -352,19 +352,6 @@ export default class RiPolicyLayoutLeftSidebar extends LightningElement {
         return recordTypeDevName && recordTypeDevName.startsWith('Prospective');
     }
 
-    /**
-     * Sets the status for a policy display (Expired, Expiring, or Active)
-     * Note: Expired Written policies are filtered out before this method is called
-     */
-    setPolicyStatus(display, policy, today, recordTypeDevName) {
-        if (isPolicyExpired(policy, today)) {
-            display.status = STATUS_EXPIRED;
-        } else if (isPolicyExpiring(policy, today)) {
-            display.status = STATUS_EXPIRING;
-        } else {
-            display.status = STATUS_ACTIVE;
-        }
-    }
     /**
      * Refreshes the wired data
      */

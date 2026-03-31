@@ -474,12 +474,12 @@ public with sharing class RI_PolicySelector {
      * @param accountId The ID of the account to get
      * @return The policies
      */
-    @AuraEnabled(cacheable=true)
     public static List<VRNA__Policy__c> getPoliciesByAccountId(Id accountId) {
         accountId = String.escapeSingleQuotes(accountId);
 
         String query = 'SELECT ' + String.join(fieldListForPolicy, ',') + ' FROM VRNA__Policy__c';
         query += ' WHERE VRNA__Account__c = \'' + accountId + '\'';
+        query += ' ORDER BY VRNA__Effective_Date__c DESC LIMIT 200';
         return RI_PolicySelectorHelper.queryData(query);
     }
 

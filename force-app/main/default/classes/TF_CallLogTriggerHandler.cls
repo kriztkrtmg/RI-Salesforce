@@ -2,61 +2,35 @@
  * @description       : Concrete Implementation for Call_Log__c Trigger Handler.
  * 						Handles trigger events and validation logic specific to
  * 						the Call Logs object.
+ *                      Migrated from RI_CallLog legacy trigger handler.
  * @author            : Ranjan Koirala
  * @group             : Trigger Framework
- * @last modified on  : 07-17-2025
- * @last modified by  : Ranjan Koirala
+ * @last modified on  : 03-04-2026
+ * @last modified by  : Renegade Engineering
  **/
 
 public class TF_CallLogTriggerHandler extends TF_TriggerHandlerBase {
     /**
-     * @description Handles before-insert logic, such as triggering other actions.
+     * @description Handles post-insert logic — creates junction and event records.
+     * Migrated from RI_CallLog.AfterInsert.
      * @param newCallLogs List of newly inserted Call_Log__c records.
      */
-    // public override void beforeInsert(List<SObject> newCallLogs) {
-    // }
+    public override void afterInsert(List<SObject> newCallLogs) {
+        RI_CallLogJunctionHelper.createCallLogJunctionAndEvents((List<Call_Log__c>) newCallLogs);
+    }
 
     /**
-     * @description Handles before-update logic, such as triggering other actions.
+     * @description Handles post-update logic — updates policy outcomes and sends communications.
+     * Migrated from RI_CallLog.AfterUpdate.
      * @param newCallLogs List of newly updated Call_Log__c records.
      * @param oldCallLogsMap Map of old Call_Log__c records by ID.
      */
-    // public override void beforeUpdate(List<SObject> newCallLogs, Map<Id, SObject> oldCallLogsMap) {
-    // }
-
-    /**
-     * @description Handles before-delete logic, such as triggering other actions.
-     * @param oldCallLogs List of deleted Call_Log__c records.
-     */
-    // public override void beforeDelete(List<SObject> oldCallLogs) {
-    // }
-
-    /**
-     * @description Handles post-insert logic, such as triggering other actions.
-     * @param newCallLogs List of newly inserted Call_Log__c records.
-     */
-    // public override void afterInsert(List<SObject> newCallLogs) {
-    // }
-
-    /**
-     * @description Handles post-update logic, such as triggering other actions.
-     * @param newCallLogs List of newly updated Call_Log__c records.
-     * @param oldCallLogsMap Map of old Call_Log__c records by ID.
-     */
-    // public override void afterUpdate(List<SObject> newCallLogs, Map<Id, SObject> oldCallLogsMap) {
-    // }
-
-    /**
-     * @description Handles post-delete logic, such as triggering other actions.
-     * @param oldCallLogs List of deleted Call_Log__c records.
-     */
-    // public override void afterDelete(List<SObject> oldCallLogs) {
-    // }
-
-    /**
-     * @description Handles post-undelete logic, such as triggering other actions.
-     * @param restoredCallLogs List of restored Call_Log__c records.
-     */
-    // public override void afterUndelete(List<SObject> restoredCallLogs) {
-    // }
+    public override void afterUpdate(List<SObject> newCallLogs, Map<Id, SObject> oldCallLogsMap) {
+        List<Call_Log__c> newLogs = (List<Call_Log__c>) newCallLogs;
+        List<Call_Log__c> oldLogs = oldCallLogsMap != null
+            ? (List<Call_Log__c>) oldCallLogsMap.values()
+            : new List<Call_Log__c>();
+        RI_CallLog.updatePolicyCallLogOutcomes(newLogs, oldLogs);
+        RI_CallLog.processCallLogCommunications(newLogs);
+    }
 }

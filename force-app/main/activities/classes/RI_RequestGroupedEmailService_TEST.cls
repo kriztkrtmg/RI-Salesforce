@@ -50,7 +50,8 @@ private class RI_RequestGroupedEmailService_TEST {
         Test.startTest();
         RI_RequestGroupedEmailService.sendGroupedEmails(new List<List<Id>>());
         Test.stopTest();
-        System.assert(true, 'Empty list should be handled gracefully');
+        // Empty list should be handled gracefully — verify no DML occurred
+        System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur when processing an empty request list');
     }
 
     @isTest

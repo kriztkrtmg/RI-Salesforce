@@ -7,34 +7,18 @@
 private class RI_CommAutomationDataHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
-            // Create test account first
-            Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            insert testAccount;
+            Map<String, SObject> data = RI_TestUtility.createFullAutomationTestData();
 
-            // Create test policy
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
-            insert testPolicy;
-
-            // Create test automation using RI_TestUtility
-            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-                'Test Data Helper Automation',
-                'VRNA__Policy__c'
-            );
+            // Customize automation name and where clause for this test
+            Communication_Automation__c testAutomation = (Communication_Automation__c) data.get('automation');
+            VRNA__Policy__c testPolicy = (VRNA__Policy__c) data.get('policy');
+            testAutomation.Name = 'Test Data Helper Automation';
             testAutomation.Where_Clause__c = 'Id = \'' + testPolicy.Id + '\'';
-            insert testAutomation;
+            update testAutomation;
 
-            // Create existing related records using RI_TestUtility
-            Email_Automation__c existingEmail = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
-            existingEmail.Email_Template__c = 'old-template-id';
-            existingEmail.Contact_Field__c = 'Primary_Contact__c';
-            insert existingEmail;
-
-            // SMS automation requires SMS_Template__c which we can't create in tests
-            // Skipping SMS automation creation for now
-
+            // Add task automation (not in base factory)
             Task_Automation__c existingTask = RI_TestUtility.createTaskAutomation(testAutomation.Id);
             existingTask.Task_Subject__c = 'Old Task';
             existingTask.Task_Description__c = 'Old task description';
@@ -191,8 +175,13 @@ private class RI_CommAutomationDataHelper_TEST {
         System.assertEquals(0, emails.size(), 'Should delete existing email automation when disabled');
 
         // SMS automation creation depends on SMS_Template__c which we can't provide in tests
-        // The method should handle this gracefully without throwing exceptions
-        System.assert(true, 'SMS automation creation should be handled gracefully');
+        // Verify no SMS automation was created (since SMS template was not provided)
+        List<SMS_Automation__c> smsRecords = [
+            SELECT Id
+            FROM SMS_Automation__c
+            WHERE Communication_Automation__c = :testAutomation.Id
+        ];
+        System.assertEquals(0, smsRecords.size(), 'No SMS automation should be created without a valid SMS template');
 
         List<Task_Automation__c> tasks = [
             SELECT Id
@@ -305,8 +294,13 @@ private class RI_CommAutomationDataHelper_TEST {
         RI_CommunicationAutomationDataHelper.updateRelatedAutomations(testAutomation.Id, null);
         Test.stopTest();
 
-        // Should handle null data gracefully without throwing exception
-        System.assert(true, 'Should handle null data gracefully');
+        // Should handle null data gracefully without throwing exception - existing records should be unmodified
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after null data update call');
     }
 
     @IsTest

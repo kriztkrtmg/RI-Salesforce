@@ -1,0 +1,82 @@
+<template>
+    <div class="cross-sell-widget">
+        <div class="widget-header">
+            <lightning-icon icon-name="custom:custom18" size="small"></lightning-icon>
+            <span class="header-title">Policy Recommendations</span>
+        </div>
+
+        <template lwc:if={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner
+                    alternative-text="Loading recommendations"
+                    size="small"
+                ></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:if={hasError}>
+            <div class="empty-state">
+                <p class="empty-text">Unable to load recommendations.</p>
+            </div>
+        </template>
+
+        <template lwc:if={showEmptyState}>
+            <div class="empty-state">
+                <p class="empty-text">No cross-sell opportunities identified at this time.</p>
+            </div>
+        </template>
+
+        <template lwc:if={hasRecommendations}>
+            <template for:each={formattedRecommendations} for:item="rec">
+                <div key={rec.key} class="rec-card">
+                    <div class="card-header">
+                        <div class="card-icon-container">
+                            <lightning-icon
+                                icon-name={rec.policyIcon}
+                                size="small"
+                            ></lightning-icon>
+                        </div>
+                        <div class="card-title">
+                            <span class="coverage-type">{rec.displayCoverageType}</span>
+                            <span class="timing">{rec.bestTimeToActLabel}</span>
+                        </div>
+                        <span class={rec.priorityClass}>{rec.priorityLabel}</span>
+                    </div>
+
+                    <div class="likelihood-section">
+                        <div class="likelihood-row">
+                            <span class="likelihood-label">Likelihood to convert</span>
+                            <span class="likelihood-pct">{rec.likelihood_to_convert}%</span>
+                        </div>
+                        <div class="likelihood-bar">
+                            <div class="bar-fill" style={rec.likelihoodBarStyle}></div>
+                        </div>
+                    </div>
+
+                    <div class="premium-row">
+                        <span class="est-premium">est. {rec.estMonthlyPremiumFormatted}/mo</span>
+                        <span class="est-savings">Saves {rec.estSavingsFormatted}/mo</span>
+                    </div>
+
+                    <button
+                        class="view-details-btn"
+                        onclick={handleViewDetails}
+                        data-rec={rec.coverage_type}
+                    >
+                        View Details
+                    </button>
+                </div>
+            </template>
+        </template>
+    </div>
+
+    <template lwc:if={showDetailModal}>
+        <c-ri_cross-sell-detail-modal
+            recommendation={selectedRecommendation}
+            account-id={effectiveAccountId}
+            show-start-quoting={shouldShowStartQuoting}
+            onclose={handleModalClose}
+            onstartquoting={handleStartQuoting}
+        ></c-ri_cross-sell-detail-modal>
+    </template>
+</template>

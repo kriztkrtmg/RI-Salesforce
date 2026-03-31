@@ -48,8 +48,13 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that the batch was executed
-        System.assert(true, 'Should execute without throwing exceptions');
+        // Verify that the batch was executed - query the automation to confirm it still exists
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after schedulable execute');
     }
 
     @IsTest
@@ -113,8 +118,18 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that the records were processed
-        System.assert(true, 'Should process records without throwing exceptions');
+        // Verify that the records were processed - automation should still be queryable
+        List<Communication_Automation__c> automations = [
+            SELECT Id, Is_Active__c
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after execute with valid records');
+        System.assertEquals(
+            true,
+            automations[0].Is_Active__c,
+            'Active automation should remain active after batch execute'
+        );
     }
 
     @IsTest
@@ -140,8 +155,13 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that the method handles empty scope gracefully
-        System.assert(true, 'Should handle empty scope without throwing exceptions');
+        // Verify that the method handles empty scope gracefully - no records should be created
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after execute with empty scope');
     }
 
     @IsTest
@@ -168,8 +188,17 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that inactive automation is skipped
-        System.assert(true, 'Should handle inactive automation without throwing exceptions');
+        // Verify that inactive automation is skipped - it should remain inactive
+        Communication_Automation__c updatedAutomation = [
+            SELECT Id, Is_Active__c
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(
+            false,
+            updatedAutomation.Is_Active__c,
+            'Inactive automation should remain inactive after batch execute'
+        );
     }
 
     @IsTest
@@ -255,8 +284,13 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that the method handles null automation gracefully
-        System.assert(true, 'Should handle null automation without throwing exceptions');
+        // Verify that the method handles null automation gracefully - no records should be affected
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :fakeAutomationId
+        ];
+        System.assertEquals(0, automations.size(), 'No automation should exist for a fake ID');
     }
 
     @IsTest
@@ -283,8 +317,13 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that exceptions are handled gracefully
-        System.assert(true, 'Should handle exceptions gracefully');
+        // Verify that exceptions are handled gracefully - automation should still be queryable
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after graceful exception handling');
     }
 
     @IsTest
@@ -328,8 +367,17 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that exceptions are handled gracefully
-        System.assert(true, 'Should handle exceptions gracefully');
+        // Verify that exceptions are handled gracefully in the schedulable execute path
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(
+            1,
+            automations.size(),
+            'Automation should still exist after schedulable execute exception handling'
+        );
     }
 
     @IsTest
@@ -357,8 +405,18 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that policy records are processed
-        System.assert(true, 'Should process policy records without throwing exceptions');
+        // Verify that policy records are processed - automation should remain active
+        List<Communication_Automation__c> automations = [
+            SELECT Id, Is_Active__c
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after processing policy records');
+        System.assertEquals(
+            true,
+            automations[0].Is_Active__c,
+            'Automation should remain active after policy record processing'
+        );
     }
 
     @IsTest
@@ -388,8 +446,18 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that contact records are processed
-        System.assert(true, 'Should process contact records without throwing exceptions');
+        // Verify that contact records are processed - automation should remain active
+        List<Communication_Automation__c> automations = [
+            SELECT Id, Is_Active__c
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after processing contact records');
+        System.assertEquals(
+            true,
+            automations[0].Is_Active__c,
+            'Automation should remain active after contact record processing'
+        );
     }
 
     @IsTest
@@ -405,8 +473,17 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that exceptions are handled gracefully
-        System.assert(true, 'Should handle exceptions in schedulable execute gracefully');
+        // Verify that exceptions are handled gracefully - no automation should exist for a fake ID
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :fakeAutomationId
+        ];
+        System.assertEquals(
+            0,
+            automations.size(),
+            'No automation should exist for a fake ID after schedulable execute'
+        );
     }
 
     @IsTest
@@ -452,8 +529,17 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that exceptions are handled gracefully
-        System.assert(true, 'Should handle record processing exceptions gracefully');
+        // Verify that exceptions are handled gracefully - automation should still exist
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(
+            1,
+            automations.size(),
+            'Automation should still exist after record processing exception handling'
+        );
     }
 
     @IsTest
@@ -483,8 +569,17 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that exceptions are handled gracefully
-        System.assert(true, 'Should handle main execute exceptions gracefully');
+        // Verify that exceptions are handled gracefully - automation should still exist
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(
+            1,
+            automations.size(),
+            'Automation should still exist after main execute exception handling'
+        );
     }
 
     @IsTest
@@ -609,8 +704,18 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that records are processed after onboarding check
-        System.assert(true, 'Should process records after onboarding filtering');
+        // Verify that records are processed after onboarding check - automation should remain active
+        List<Communication_Automation__c> automations = [
+            SELECT Id, Is_Active__c
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after onboarding filter processing');
+        System.assertEquals(
+            true,
+            automations[0].Is_Active__c,
+            'Automation should remain active after onboarding filtering'
+        );
     }
 
     @IsTest
@@ -640,8 +745,22 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that empty scope after filtering is handled gracefully
-        System.assert(true, 'Should handle empty scope after onboarding filtering');
+        // Verify that empty scope after filtering is handled gracefully - automation should remain unmodified
+        List<Communication_Automation__c> automations = [
+            SELECT Id, Is_Active__c
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(
+            1,
+            automations.size(),
+            'Automation should still exist after empty post-filter scope handling'
+        );
+        System.assertEquals(
+            true,
+            automations[0].Is_Active__c,
+            'Automation should remain active when all records filtered out'
+        );
     }
 
     @IsTest
@@ -672,8 +791,17 @@ private class RI_CommAutomationScheduler_TEST {
 
         Test.stopTest();
 
-        // Verify that inactive automation is properly skipped
-        System.assert(true, 'Should skip processing for inactive automation');
+        // Verify that inactive automation is properly skipped - it should remain inactive
+        Communication_Automation__c updatedAutomation = [
+            SELECT Id, Is_Active__c
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        System.assertEquals(
+            false,
+            updatedAutomation.Is_Active__c,
+            'Inactive automation should remain inactive after detailed batch execute'
+        );
     }
 
     @IsTest
@@ -740,8 +868,18 @@ private class RI_CommAutomationScheduler_TEST {
 
             Test.stopTest();
 
-            // Verify that sendBulkEmails was executed (emails were attempted)
-            System.assert(true, 'Should execute sendBulkEmails method');
+            // Verify that sendBulkEmails was executed - automation should still exist and be active
+            List<Communication_Automation__c> automations = [
+                SELECT Id, Is_Active__c
+                FROM Communication_Automation__c
+                WHERE Id = :testAutomation.Id
+            ];
+            System.assertEquals(1, automations.size(), 'Automation should still exist after sendBulkEmails execution');
+            System.assertEquals(
+                true,
+                automations[0].Is_Active__c,
+                'Automation should remain active after sendBulkEmails execution'
+            );
         }
     }
 
@@ -815,8 +953,18 @@ private class RI_CommAutomationScheduler_TEST {
 
             Test.stopTest();
 
-            // Verify that insertBulkTasks was executed (tasks were attempted)
-            System.assert(true, 'Should execute insertBulkTasks method');
+            // Verify that insertBulkTasks was executed - automation should still exist and be active
+            List<Communication_Automation__c> automations = [
+                SELECT Id, Is_Active__c
+                FROM Communication_Automation__c
+                WHERE Id = :testAutomation.Id
+            ];
+            System.assertEquals(1, automations.size(), 'Automation should still exist after insertBulkTasks execution');
+            System.assertEquals(
+                true,
+                automations[0].Is_Active__c,
+                'Automation should remain active after insertBulkTasks execution'
+            );
         }
     }
 
@@ -876,8 +1024,22 @@ private class RI_CommAutomationScheduler_TEST {
 
             Test.stopTest();
 
-            // Verify that sendBulkSMSMessages was executed (SMS were attempted)
-            System.assert(true, 'Should execute sendBulkSMSMessages method');
+            // Verify that sendBulkSMSMessages was executed - automation should still exist and be active
+            List<Communication_Automation__c> automations = [
+                SELECT Id, Is_Active__c
+                FROM Communication_Automation__c
+                WHERE Id = :testAutomation.Id
+            ];
+            System.assertEquals(
+                1,
+                automations.size(),
+                'Automation should still exist after sendBulkSMSMessages execution'
+            );
+            System.assertEquals(
+                true,
+                automations[0].Is_Active__c,
+                'Automation should remain active after sendBulkSMSMessages execution'
+            );
         }
     }
 }

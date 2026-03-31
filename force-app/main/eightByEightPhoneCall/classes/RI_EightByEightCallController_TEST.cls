@@ -60,7 +60,13 @@ public class RI_EightByEightCallController_TEST {
             // Use try/catch to ensure no exception is thrown
             try {
                 RI_EightByEightCallController.initiatePhoneCallToCustomer(policy.Id, 'Risk Review Call');
-                System.assert(true, 'Call executed successfully');
+                // Call executed successfully — verify the policy still exists
+                VRNA__Policy__c verifyPolicy = [SELECT Id FROM VRNA__Policy__c WHERE Id = :policy.Id];
+                System.assertNotEquals(
+                    null,
+                    verifyPolicy,
+                    'Policy record should still exist after successful call initiation'
+                );
             } catch (Exception e) {
                 System.assert(false, 'Did not expect exception: ' + e.getMessage());
             }

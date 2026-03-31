@@ -88,8 +88,9 @@ private class RI_PolicyPipelineBulkActionService_TEST {
         Test.startTest();
         try {
             RI_PolicyPipelineBulkActionService.createFollowUpTasks(requestDto);
-            // Empty policy IDs should not throw an exception, just create no tasks
-            System.assert(true, 'Empty policy IDs should be handled gracefully');
+            // Empty policy IDs should not throw an exception — verify no tasks were created
+            List<Task> createdTasks = [SELECT Id FROM Task];
+            System.assertEquals(0, createdTasks.size(), 'No tasks should be created for empty policy IDs list');
         } catch (Exception e) {
             System.assert(false, 'Should not throw exception for empty policy IDs: ' + e.getMessage());
         }

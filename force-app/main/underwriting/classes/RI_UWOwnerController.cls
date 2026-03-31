@@ -131,7 +131,8 @@ public with sharing class RI_UWOwnerController {
             return RI_UWOwnerHelper.performSyncIfNeeded(recordId);
         } catch (Exception e) {
             Logger.error('Error syncing current owner: ' + e.getMessage());
-            return false;
+            Logger.saveLog();
+            throw new AuraHandledException('Failed to sync UW Owner: ' + e.getMessage());
         }
     }
 }

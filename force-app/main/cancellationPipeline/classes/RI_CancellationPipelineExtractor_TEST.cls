@@ -274,8 +274,8 @@ public class RI_CancellationPipelineExtractor_TEST {
         Test.startTest();
         try {
             RI_CancellationPipelineExtractor.getCancellationPipelineData(params);
-            // If no exception is thrown, that's also valid - the service handles invalid params gracefully
-            System.assert(true, 'Service handles invalid params gracefully');
+            // If no exception is thrown, the service handled invalid params gracefully — verify no DML occurred
+            System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur when handling invalid params');
         } catch (AuraHandledException e) {
             // If exception is thrown, verify it has a message
             System.assert(String.isNotBlank(e.getMessage()), 'Should have an error message');
@@ -296,8 +296,8 @@ public class RI_CancellationPipelineExtractor_TEST {
         Test.startTest();
         try {
             RI_CancellationPipelineExtractor.getCancellationPipelineCount(params);
-            // If no exception is thrown, that's also valid - the service handles invalid params gracefully
-            System.assert(true, 'Service handles invalid params gracefully');
+            // If no exception is thrown, the service handled invalid params gracefully — verify no DML occurred
+            System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur when handling invalid params');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage().contains('Error counting policies'), 'Should contain expected error message');
         }
@@ -317,8 +317,8 @@ public class RI_CancellationPipelineExtractor_TEST {
         Test.startTest();
         try {
             RI_CancellationPipelineExtractor.getCancellationPipelineCounterData(params);
-            // If no exception is thrown, that's also valid - the service handles invalid params gracefully
-            System.assert(true, 'Service handles invalid params gracefully');
+            // If no exception is thrown, the service handled invalid params gracefully — verify no DML occurred
+            System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur when handling invalid params');
         } catch (AuraHandledException e) {
             System.assert(
                 e.getMessage().contains('Error loading counter data'),

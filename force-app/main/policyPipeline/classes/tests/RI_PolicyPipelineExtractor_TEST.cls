@@ -198,8 +198,8 @@ public class RI_PolicyPipelineExtractor_TEST {
             RI_PolicyPipelineExtractor.getPolicyPipelineData(invalidParams);
             System.assert(false, 'Should have thrown an exception');
         } catch (AuraHandledException e) {
-            // Just check that an exception was thrown, without checking the specific message
-            System.assert(true, 'Exception was thrown as expected');
+            // Verify an exception was thrown with a message
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -235,8 +235,8 @@ public class RI_PolicyPipelineExtractor_TEST {
             RI_PolicyPipelineExtractor.getPolicyPipelineCount(invalidParams);
             System.assert(false, 'Should have thrown an exception');
         } catch (AuraHandledException e) {
-            // Just check that an exception was thrown, without checking the specific message
-            System.assert(true, 'Exception was thrown as expected');
+            // Verify an exception was thrown with a message
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -253,8 +253,8 @@ public class RI_PolicyPipelineExtractor_TEST {
         );
         Test.stopTest();
 
-        // Assert - should return policies (tag filtering may not work in test context)
-        System.assert(policies.size() >= 0, 'Should return policies');
+        // Assert - list is returned without error; size may be 0 if no matching tag data exists in test context
+        System.assertNotEquals(null, policies, 'getPolicyPipelineData should return a non-null list');
     }
 
     /**
@@ -309,7 +309,7 @@ public class RI_PolicyPipelineExtractor_TEST {
             RI_PolicyPipelineBulkActionService.createFollowUpTasks(followUpDto);
             System.assert(false, 'Should have thrown an exception for invalid Policy Id');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Exception was thrown as expected');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
 
@@ -341,7 +341,7 @@ public class RI_PolicyPipelineExtractor_TEST {
             RI_PolicyPipelineExtractor.createFollowUp(noSubject);
             System.assert(false, 'Should have thrown an exception for missing subject');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Exception was thrown as expected for missing subject');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
 
         // Test 2: Missing follow up date
@@ -356,7 +356,7 @@ public class RI_PolicyPipelineExtractor_TEST {
             RI_PolicyPipelineBulkActionService.createFollowUpTasks(noDate);
             System.assert(false, 'Should have thrown an exception for missing date');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Exception was thrown as expected for missing date');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
 
         // Test 3: Missing priority
@@ -371,7 +371,7 @@ public class RI_PolicyPipelineExtractor_TEST {
             RI_PolicyPipelineBulkActionService.createFollowUpTasks(noPriority);
             System.assert(false, 'Should have thrown an exception for missing priority');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Exception was thrown as expected for missing priority');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
 
         // Test 4: Missing policy IDs
@@ -386,7 +386,7 @@ public class RI_PolicyPipelineExtractor_TEST {
             RI_PolicyPipelineBulkActionService.createFollowUpTasks(noPolicyIds);
             System.assert(false, 'Should have thrown an exception for missing policy IDs');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Exception was thrown as expected for missing policy IDs');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
 
         Test.stopTest();
@@ -415,7 +415,13 @@ public class RI_PolicyPipelineExtractor_TEST {
         Test.startTest();
         try {
             RI_PolicyPipelineExtractor.createFollowUp(validDto);
-            System.assert(true, 'Valid DTO should pass validation without exceptions');
+            // Valid DTO passed validation — verify tasks were created
+            List<Task> createdTasks = [SELECT Id FROM Task WHERE WhatId = :testPolicy.Id];
+            System.assertNotEquals(
+                0,
+                createdTasks.size(),
+                'At least one follow-up task should be created for valid DTO'
+            );
         } catch (Exception e) {
             System.assert(false, 'Valid DTO should not throw any exception: ' + e.getMessage());
         }
@@ -529,7 +535,7 @@ public class RI_PolicyPipelineExtractor_TEST {
             RI_PolicyPipelineExtractor.markAsLost(new List<RI_MarkAsLostDto>{ markAsLostDto });
             System.assert(false, 'Should have thrown an exception for invalid policy ID');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Exception was thrown as expected');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -625,8 +631,12 @@ public class RI_PolicyPipelineExtractor_TEST {
         );
         Test.stopTest();
 
-        // Assert - should return policies with Personal department
-        System.assert(policies.size() >= 0, 'Should return policies with Personal department');
+        // Assert - list is returned without error; size may be 0 if no Personal department data exists in test context
+        System.assertNotEquals(
+            null,
+            policies,
+            'getPolicyPipelineData should return a non-null list for department filter'
+        );
     }
 
     /**
@@ -668,8 +678,8 @@ public class RI_PolicyPipelineExtractor_TEST {
         );
         Test.stopTest();
 
-        // Assert - should return policies with Main branch (if any exist)
-        System.assert(policies.size() >= 0, 'Should return policies with Main branch');
+        // Assert - list is returned without error; size may be 0 if no Main branch data exists in test context
+        System.assertNotEquals(null, policies, 'getPolicyPipelineData should return a non-null list for branch filter');
     }
 
     /**

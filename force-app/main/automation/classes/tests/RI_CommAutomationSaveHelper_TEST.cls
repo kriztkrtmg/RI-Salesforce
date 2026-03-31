@@ -7,17 +7,9 @@
 private class RI_CommAutomationSaveHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
         User testUser = RI_TestUtility.createAdminUser();
-
         System.runAs(testUser) {
-            // Create test account first
-            Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            insert testAccount;
-
-            // Create test policy
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
-            insert testPolicy;
+            RI_TestUtility.createFullAutomationTestData();
         }
     }
 
@@ -114,7 +106,7 @@ private class RI_CommAutomationSaveHelper_TEST {
             RI_CommAutomationSaveHelper.saveAutomation(null);
             System.assert(false, 'Should have thrown an exception for null input');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Expected exception was thrown: ' + e.getMessage());
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -139,7 +131,7 @@ private class RI_CommAutomationSaveHelper_TEST {
             RI_CommAutomationSaveHelper.saveAutomation(automationData);
             System.assert(false, 'Should have thrown an exception for blank name');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Expected exception was thrown: ' + e.getMessage());
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -202,7 +194,7 @@ private class RI_CommAutomationSaveHelper_TEST {
             RI_CommAutomationSaveHelper.updateAutomation('invalid-id', automationData);
             System.assert(false, 'Should have thrown an exception for invalid ID');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Expected exception was thrown: ' + e.getMessage());
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             Test.stopTest();
         }
     }
@@ -214,7 +206,7 @@ private class RI_CommAutomationSaveHelper_TEST {
             RI_CommAutomationSaveHelper.updateAutomation('test-id', null);
             System.assert(false, 'Should have thrown an exception for null data');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Expected exception was thrown: ' + e.getMessage());
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -244,7 +236,7 @@ private class RI_CommAutomationSaveHelper_TEST {
             RI_CommAutomationSaveHelper.updateAutomation(automationId, automationData);
             System.assert(false, 'Should have thrown an exception for daily frequency without execution time');
         } catch (AuraHandledException e) {
-            System.assert(true, 'Expected exception was thrown: ' + e.getMessage());
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }

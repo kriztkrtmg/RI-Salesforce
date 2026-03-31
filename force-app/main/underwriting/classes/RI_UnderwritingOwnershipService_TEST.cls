@@ -194,7 +194,17 @@ private class RI_UnderwritingOwnershipService_TEST {
             RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
             Test.stopTest();
 
-            System.assert(true, 'Notifications should be sent without errors');
+            // Verify no exceptions occurred — submission record still exists after notification
+            List<Underwriting_Submission__c> verifySubmissions = [
+                SELECT Id
+                FROM Underwriting_Submission__c
+                WHERE Id = :oldSubmission.Id
+            ];
+            System.assertNotEquals(
+                0,
+                verifySubmissions.size(),
+                'Submission should still exist after sending notifications'
+            );
         }
     }
 
@@ -218,7 +228,12 @@ private class RI_UnderwritingOwnershipService_TEST {
         RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
         Test.stopTest();
 
-        System.assert(true, 'Method should handle null policy gracefully');
+        // Method completed without exception — verify no DML occurred when handling null policy
+        System.assertEquals(
+            0,
+            Limits.getDmlStatements(),
+            'No DML should occur when handling null policy in notification'
+        );
     }
 
     /**

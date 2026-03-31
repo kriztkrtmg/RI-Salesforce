@@ -248,6 +248,8 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
             );
             handleInsertUpdateErrors(updateResults, 'Line of Authority Update');
         }
+
+        Logger.saveLog();
     }
 
     private static void setLicenseDetails(NIPR_License__c license, RI_AgentSyncLicense licenseDetails) {
@@ -413,7 +415,6 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
                 Logger.info('Success: ' + operation + ' ' + result.getId());
             }
         }
-        Logger.saveLog();
     }
 
     private static Integer generateKeyHash(Id accountId, String name, String loa, String status, String state) {

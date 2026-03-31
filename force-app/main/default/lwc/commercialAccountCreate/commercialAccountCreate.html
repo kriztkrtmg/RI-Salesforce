@@ -1,0 +1,335 @@
+<template>
+    <!-- Page/Card Layout (Design Mode) -->
+    <div class="form-container">
+        <!-- Loading Overlay -->
+        <template lwc:if={isLoading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Section Title -->
+        <h1 class="section-title">Account Information</h1>
+
+        <!-- Personal/Commercial Tabs -->
+        <div class="custom-tabs">
+            <div class="custom-tab" data-tab="personal" onclick={handleTabClick}>
+                <span class="custom-tab-label">Personal</span>
+            </div>
+            <div class="custom-tab active" data-tab="commercial">
+                <span class="custom-tab-label">Commercial</span>
+            </div>
+        </div>
+
+        <!-- Duplicate Warning -->
+        <template lwc:if={duplicateWarning}>
+            <div class="duplicate-warning">
+                <div class="duplicate-warning-header">
+                    <lightning-icon icon-name="utility:warning" size="small" variant="warning"></lightning-icon>
+                    <span class="duplicate-warning-text">Potential duplicate accounts found. Please review before continuing.</span>
+                </div>
+                <ul class="duplicate-list">
+                    <template for:each={duplicateAccounts} for:item="account">
+                        <li key={account.Id} class="duplicate-item" data-id={account.Id} onclick={handleSelectDuplicate}>
+                            <div class="duplicate-name">{account.Name}</div>
+                            <div class="duplicate-info">{account.displayInfo}</div>
+                        </li>
+                    </template>
+                </ul>
+                <div class="button-container" style="border-top: none; padding-top: 12px;">
+                    <button class="btn-cancel" onclick={handleCancelDuplicateWarning}>Cancel</button>
+                    <button class="btn-primary" onclick={handleForceSave}>Create Anyway</button>
+                </div>
+            </div>
+        </template>
+
+        <!-- Form Content -->
+        <template lwc:if={showForm}>
+            <!-- Document Upload Section -->
+            <div class="upload-section">
+                <span class="upload-label">Pre-fill your application with existing policy documents</span>
+                <div class="upload-area" ondragover={handleDragOver} ondragleave={handleDragLeave} ondrop={handleFileDrop}>
+                    <div>
+                        <div class="upload-text">Drag & drop your file here (dec-page, binders, etc.)</div>
+                        <div class="upload-hint">PDF, JPEG, JPG formats, up to 50MB</div>
+                    </div>
+                    <button class="upload-button" onclick={handleBrowseFiles}>Browse Files</button>
+                    <input type="file" class="file-input" accept=".pdf,.jpeg,.jpg" onchange={handleFileChange} />
+                </div>
+            </div>
+
+            <!-- Main Form Content (Single Page Layout) -->
+            <div class="form-content">
+                <!-- Row 1: Lead Source, Partner Name -->
+                <div class="form-row">
+                    <div class="form-field">
+                        <lightning-combobox
+                            label="Lead Source"
+                            value={formData.leadSource}
+                            options={leadSourceOptions}
+                            data-field="leadSource"
+                            onchange={handleFieldChange}
+                            placeholder="Select Lead Source"
+                            required>
+                        </lightning-combobox>
+                    </div>
+                    <div class="form-field">
+                        <lightning-input 
+                            label="Partner Name" 
+                            value={formData.partnerName}
+                            data-field="partnerName"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing="Partner Name is required">
+                        </lightning-input>
+                    </div>
+                </div>
+
+                <!-- Row 2: Business Name (Full Width) -->
+                <div class="form-row">
+                    <div class="form-field-full">
+                        <lightning-input 
+                            label="Business Name" 
+                            value={formData.businessName}
+                            data-field="businessName"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing="Business Name is required">
+                        </lightning-input>
+                    </div>
+                </div>
+                
+                <!-- Row 3: Date Business Started, Business Phone -->
+                <div class="form-row">
+                    <div class="form-field">
+                        <lightning-input 
+                            type="date"
+                            label="Date Business Started" 
+                            value={formData.dateBusinessStarted}
+                            data-field="dateBusinessStarted"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing="Date Business Started is required">
+                        </lightning-input>
+                    </div>
+                    <div class="form-field">
+                        <lightning-input 
+                            type="tel"
+                            label="Business Phone" 
+                            value={formData.businessPhone}
+                            data-field="businessPhone"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing="Business Phone is required">
+                        </lightning-input>
+                    </div>
+                </div>
+
+                <!-- Row 4: NAICS Code (Full Width) -->
+                <div class="form-row">
+                    <div class="form-field-full">
+                        <c-ri_-naics-input
+                            label="NAICS Code"
+                            name="naicsCode"
+                            placeholder="Search for NAICS code..."
+                            required
+                            onnaicsselected={handleNaicsSelected}
+                            onclearsearch={handleNaicsClear}>
+                        </c-ri_-naics-input>
+                    </div>
+                </div>
+
+                <!-- Row 5: FEIN (Full Width) -->
+                <div class="form-row">
+                    <div class="form-field-full">
+                        <lightning-input 
+                            label="FEIN" 
+                            value={formData.fein}
+                            data-field="fein"
+                            onchange={handleFEINChange}
+                            placeholder="XX-XXXXXXX"
+                            pattern="[0-9]{2}-[0-9]{7}"
+                            message-when-pattern-mismatch="FEIN must be in format XX-XXXXXXX">
+                        </lightning-input>
+                    </div>
+                </div>
+
+                <!-- Business Physical Address Section -->
+                <div class="address-section">
+                    <h2 class="section-subtitle">Business Physical Address</h2>
+                    
+                    <!-- Search Address -->
+                    <div class="form-row">
+                        <div class="form-field-full address-lookup-container">
+                            <label class="custom-label">
+                                <abbr class="slds-required" title="required">*</abbr>
+                                Search Address
+                            </label>
+                            <div class={addressLookupContainerClass}>
+                                <div class="slds-input-has-icon slds-input-has-icon_right">
+                                    <input 
+                                        type="text" 
+                                        class="slds-input address-search-input"
+                                        placeholder="Search from address lookup..."
+                                        value={addressSearchKey}
+                                        onkeyup={handleAddressSearch}
+                                        onfocus={handleAddressFocus}
+                                        onblur={handleAddressBlur} />
+                                    <lightning-icon 
+                                        icon-name="utility:search" 
+                                        size="x-small" 
+                                        class="slds-input__icon slds-input__icon_right">
+                                    </lightning-icon>
+                                </div>
+                                <template lwc:if={isAddressSearchLoading}>
+                                    <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                                </template>
+                                <template lwc:if={showAddressResults}>
+                                    <div class="slds-dropdown slds-dropdown_fluid address-results">
+                                        <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+                                            <template for:each={addressResults} for:item="addr">
+                                                <li key={addr.value} class="slds-listbox__item" role="presentation">
+                                                    <div class="slds-listbox__option" role="option" 
+                                                         data-id={addr.value} 
+                                                         onclick={handleAddressSelect}>
+                                                        <span class="slds-listbox__option-text">{addr.label}</span>
+                                                    </div>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Street Address (Full Width) -->
+                    <div class="form-row">
+                        <div class="form-field-full">
+                            <lightning-input
+                                label="Street Address"
+                                value={formData.billingStreet}
+                                data-field="billingStreet"
+                                onchange={handleFieldChange}
+                                placeholder="Enter street address"
+                                required
+                                message-when-value-missing="Street Address is required">
+                            </lightning-input>
+                        </div>
+                    </div>
+                    
+                    <!-- City, State -->
+                    <div class="form-row">
+                        <div class="form-field">
+                            <lightning-input 
+                                label="City" 
+                                value={formData.billingCity}
+                                data-field="billingCity"
+                                onchange={handleFieldChange}
+                                required
+                                message-when-value-missing="City is required">
+                            </lightning-input>
+                        </div>
+                        <div class="form-field">
+                            <lightning-input 
+                                label="State / Province" 
+                                value={formData.billingState}
+                                data-field="billingState"
+                                onchange={handleFieldChange}
+                                required
+                                message-when-value-missing="State is required">
+                            </lightning-input>
+                        </div>
+                    </div>
+                    
+                    <!-- Postal Code, Country -->
+                    <div class="form-row">
+                        <div class="form-field">
+                            <lightning-input 
+                                label="Zip Code / Postal Code" 
+                                value={formData.billingPostalCode}
+                                data-field="billingPostalCode"
+                                onchange={handleFieldChange}
+                                required
+                                message-when-value-missing="Zip Code is required">
+                            </lightning-input>
+                        </div>
+                        <div class="form-field">
+                            <lightning-input 
+                                label="Country" 
+                                value={formData.billingCountry}
+                                data-field="billingCountry"
+                                onchange={handleFieldChange}
+                                required
+                                message-when-value-missing="Country is required">
+                            </lightning-input>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information Section -->
+                <div class="contact-section">
+                    <h2 class="section-subtitle">Contact Information</h2>
+                    
+                    <!-- Row 1: First Name, Last Name -->
+                    <div class="form-row">
+                        <div class="form-field">
+                            <lightning-input 
+                                label="First Name" 
+                                value={formData.contactFirstName}
+                                data-field="contactFirstName"
+                                onchange={handleFieldChange}>
+                            </lightning-input>
+                        </div>
+                        <div class="form-field">
+                            <lightning-input 
+                                label="Last Name" 
+                                value={formData.contactLastName}
+                                data-field="contactLastName"
+                                onchange={handleFieldChange}>
+                            </lightning-input>
+                        </div>
+                    </div>
+                    
+                    <!-- Row 2: Email, Phone Number -->
+                    <div class="form-row">
+                        <div class="form-field">
+                            <lightning-input 
+                                type="email"
+                                label="Email" 
+                                value={formData.contactEmail}
+                                data-field="contactEmail"
+                                onchange={handleFieldChange}
+                                required
+                                message-when-value-missing="Email is required"
+                                message-when-type-mismatch="Please enter a valid email address">
+                            </lightning-input>
+                        </div>
+                        <div class="form-field">
+                            <lightning-input 
+                                type="tel"
+                                label="Phone Number" 
+                                value={formData.contactPhone}
+                                data-field="contactPhone"
+                                onchange={handleFieldChange}
+                                required
+                                message-when-value-missing="Phone Number is required">
+                            </lightning-input>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="button-container">
+                <button class="btn-cancel" onclick={handleClose} disabled={isLoading}>Cancel</button>
+                <button class="btn-primary" onclick={handleSave} disabled={isSaveDisabled}>
+                    <template lwc:if={isLoading}>
+                        <lightning-spinner alternative-text="Saving" size="small"></lightning-spinner>
+                    </template>
+                    Add Account
+                </button>
+            </div>
+        </template>
+    </div>
+</template>

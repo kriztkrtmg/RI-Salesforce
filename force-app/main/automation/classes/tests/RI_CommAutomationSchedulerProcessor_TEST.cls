@@ -7,14 +7,21 @@
 private class RI_CommAutomationSchedulerProcessor_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
-            // Create test account
-            Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            insert testAccount;
+            Map<String, SObject> data = RI_TestUtility.createFullAutomationTestData();
 
-            // Create Employee Account for producer eligibility
+            VRNA__Policy__c testPolicy = (VRNA__Policy__c) data.get('policy');
+            Communication_Automation__c testAutomation = (Communication_Automation__c) data.get('automation');
+
+            // Apply scheduler-processor-specific customizations
+            testAutomation.Name = 'Test Scheduler Automation';
+            testAutomation.Where_Clause__c = 'VRNA__Status__c = \'Pre-Qualification\'';
+            update testAutomation;
+
+            testPolicy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+
+            // Employee account required for producer eligibility checks
             Account employeeAccount = new Account(
                 Name = 'Test Employee Account',
                 Type = 'Employee',
@@ -24,30 +31,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
             );
             insert employeeAccount;
 
-            // Create test policy
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
-            testPolicy.VRNA__Primary_Producer__c = UserInfo.getUserId();
-            insert testPolicy;
-
-            // Create test automation
-            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-                'Test Scheduler Automation',
-                'VRNA__Policy__c'
-            );
-            testAutomation.Where_Clause__c = 'VRNA__Status__c = \'Pre-Qualification\'';
-            testAutomation.Is_Active__c = true;
-            insert testAutomation;
-
-            // Create email automation
-            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
-            emailAuto.Contact_Field__c = 'Email';
-            insert emailAuto;
-
-            // Create SMS template
-            SMS_Template__c smsTemplate = RI_TestUtility.createSMSTemplate('Test SMS Template', 'Test SMS message');
-            insert smsTemplate;
-
-            // Create CSR user
+            // CSR user required for task assignee tests
             Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
             User csrUser = new User(
                 ProfileId = standardProfile.Id,
@@ -65,11 +49,18 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
             );
             insert csrUser;
 
-            // Update policy with CSR
             testPolicy.Customer_Service_Representative__c = csrUser.Id;
             update testPolicy;
 
-            // Create task automation
+            // SMS template and automation required for SMS processing tests
+            SMS_Template__c smsTemplate = RI_TestUtility.createSMSTemplate('Test SMS Template', 'Test SMS message');
+            insert smsTemplate;
+
+            SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(testAutomation.Id, smsTemplate.Id);
+            smsAuto.Custom_Message__c = 'Test SMS message';
+            insert smsAuto;
+
+            // Task automation required for task creation tests
             Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
             taskAuto.Task_Priority__c = 'High';
             taskAuto.Assignee_Type__c = 'CSR';
@@ -77,12 +68,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
             taskAuto.Dynamic_Days__c = 1;
             insert taskAuto;
 
-            // Create SMS automation
-            SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(testAutomation.Id, smsTemplate.Id);
-            smsAuto.Custom_Message__c = 'Test SMS message';
-            insert smsAuto;
-
-            // Create user activation
+            // User activation required for activation-aware processing tests
             Communication_Automation_User_Activation__c userActivation = new Communication_Automation_User_Activation__c(
                 Communication_Automation__c = testAutomation.Id,
                 User__c = UserInfo.getUserId(),

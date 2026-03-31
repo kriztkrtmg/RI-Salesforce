@@ -322,8 +322,12 @@ private class RI_PremiumCategoryScheduler_TEST {
 
         Test.stopTest();
 
-        // No assertions needed - just verify no exceptions are thrown
-        System.assert(true, 'Error handling test completed successfully');
+        // Verify no exceptions were thrown — no DML should occur for null/empty scope inputs
+        System.assertEquals(
+            0,
+            Limits.getDmlStatements(),
+            'No DML should occur when executing with null or empty scope'
+        );
     }
 
     /**

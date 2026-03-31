@@ -142,6 +142,43 @@ public class RI_TestUtility {
     }
 
     /**
+     * @description Finds the existing 'Veruna Admin' user or creates one via createAdminUser().
+     *              The created user has FirstName='Veruna', LastName='Admin' to match production naming.
+     * @return User The Veruna Admin user
+     */
+    @TestVisible
+    static User getOrCreateVerunaAdmin() {
+        List<User> existing = [SELECT Id FROM User WHERE Name = 'Veruna Admin' AND IsActive = TRUE LIMIT 1];
+        if (!existing.isEmpty()) {
+            return existing[0];
+        }
+        // createAdminUser() inserts the user and assigns permission sets.
+        // We update FirstName separately since createAdminUser() doesn't accept name params.
+        User adminUser = createAdminUser();
+        adminUser.FirstName = 'Veruna';
+        update adminUser;
+        return adminUser;
+    }
+
+    /**
+     * @description Finds the existing 'Unclaimed Account' user or creates one with the given profile.
+     * @param profileId The profile to use if the user must be created
+     * @return User The Unclaimed Account user
+     */
+    @TestVisible
+    static User getOrCreateUnclaimedAccountUser(Id profileId) {
+        List<User> existing = [SELECT Id FROM User WHERE Name = 'Unclaimed Account' AND IsActive = TRUE LIMIT 1];
+        if (!existing.isEmpty()) {
+            return existing[0];
+        }
+        // createUser() assigns a fake Id for in-memory use; nullify it before DML insert
+        User u = createUser('Unclaimed', 'Account', profileId);
+        u.Id = null;
+        insert u;
+        return u;
+    }
+
+    /**
      * @description Creates a test user with specified parameters
      * @param firstName The first name of the user
      * @param lastName The last name of the user
@@ -159,7 +196,6 @@ public class RI_TestUtility {
         u.Alias = u.Username.substring(0, 8);
         u.TimeZoneSidKey = 'America/New_York';
         u.LocaleSidKey = 'en_US';
-        u.Alias = 'standt';
         u.EmailEncodingKey = 'UTF-8';
         u.ProfileId = profileId; //Sys Admin
         u.LanguageLocaleKey = 'en_US';
@@ -2073,5 +2109,46 @@ public class RI_TestUtility {
         taskAuto.Task_Priority__c = 'Normal';
         taskAuto.Assignee_Type__c = 'Primary Producer';
         return taskAuto;
+    }
+
+    /**
+     * @description Creates a complete set of test data for communication automation tests.
+     *              Reduces duplication across 70+ automation test @TestSetup methods.
+     * @return Map<String, SObject> containing:
+     *   - 'account' => Account
+     *   - 'policy' => VRNA__Policy__c
+     *   - 'contact' => Contact
+     *   - 'automation' => Communication_Automation__c
+     *   - 'emailAutomation' => Email_Automation__c
+     */
+    @TestVisible
+    static Map<String, SObject> createFullAutomationTestData() {
+        Map<String, SObject> data = new Map<String, SObject>();
+
+        Account testAccount = createAccount(BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
+        insert testAccount;
+        data.put('account', testAccount);
+
+        VRNA__Policy__c testPolicy = createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        insert testPolicy;
+        data.put('policy', testPolicy);
+
+        Contact testContact = createContactFromAccount(testAccount);
+        testContact.Email = 'automation.test@example.com';
+        insert testContact;
+        data.put('contact', testContact);
+
+        Communication_Automation__c testAutomation = createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
+        );
+        insert testAutomation;
+        data.put('automation', testAutomation);
+
+        Email_Automation__c emailAuto = createEmailAutomation(testAutomation.Id, null);
+        insert emailAuto;
+        data.put('emailAutomation', emailAuto);
+
+        return data;
     }
 }

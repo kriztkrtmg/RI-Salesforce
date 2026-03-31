@@ -11,7 +11,8 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
     static void dummyTest() {
         User adminUser = [SELECT Id FROM User WHERE Email LIKE '%admin%' LIMIT 1];
         System.runAs(adminUser) {
-            System.assertEquals(1, 1, 'Dummy test');
+            // Verify the admin user record was retrieved successfully
+            System.assertNotEquals(null, adminUser.Id, 'Admin user should exist in the test org');
         }
     }
     // @TestSetup

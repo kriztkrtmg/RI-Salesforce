@@ -7,42 +7,24 @@
 private class RI_CommAutomationDashboard_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account
-        Account testAccount = RI_TestUtility.createAccount('Test Account');
-        insert testAccount;
+        User testUser = RI_TestUtility.createAdminUser();
+        System.runAs(testUser) {
+            Map<String, SObject> data = RI_TestUtility.createFullAutomationTestData();
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
-        insert testPolicy;
+            VRNA__Policy__c testPolicy = (VRNA__Policy__c) data.get('policy');
+            Communication_Automation__c testAutomation = (Communication_Automation__c) data.get('automation');
 
-        // Create test contact using RI_TestUtility
-        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
-        testContact.Email = 'test@example.com';
-        insert testContact;
-
-        // Create test automation using RI_TestUtility
-        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-            'Test Automation',
-            'VRNA__Policy__c'
-        );
-        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'Active\'';
-        insert testAutomation;
-
-        // Create email automation using RI_TestUtility
-        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
-        emailAuto.Contact_Field__c = 'Email';
-        insert emailAuto;
-
-        // Create skipped automation record
-        Skipped_Automation__c skippedRecord = new Skipped_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Target_Record_ID__c = testPolicy.Id,
-            Target_Record_Type__c = 'VRNA__Policy__c',
-            Skipped_Date__c = Date.today(),
-            Next_Execution_Date__c = Date.today().addDays(1),
-            Active__c = true
-        );
-        insert skippedRecord;
+            // Skipped automation record required by dashboard tests
+            Skipped_Automation__c skippedRecord = new Skipped_Automation__c(
+                Communication_Automation__c = testAutomation.Id,
+                Target_Record_ID__c = testPolicy.Id,
+                Target_Record_Type__c = 'VRNA__Policy__c',
+                Skipped_Date__c = Date.today(),
+                Next_Execution_Date__c = Date.today().addDays(1),
+                Active__c = true
+            );
+            insert skippedRecord;
+        }
     }
 
     @IsTest

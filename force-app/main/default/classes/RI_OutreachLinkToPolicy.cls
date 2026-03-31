@@ -31,7 +31,8 @@ public with sharing class RI_OutreachLinkToPolicy {
 
             if (
                 policyIds.isEmpty() ||
-                !Schema.sObjectType.VRNA__Policy__c.isAccessible() && Schema.sObjectType.VRNA__Policy__c.isUpdateable()
+                !Schema.sObjectType.VRNA__Policy__c.isAccessible() ||
+                !Schema.sObjectType.VRNA__Policy__c.isUpdateable()
             ) {
                 return;
             }

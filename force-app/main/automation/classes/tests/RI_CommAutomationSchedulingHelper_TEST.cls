@@ -7,29 +7,9 @@
 private class RI_CommAutomationSchedulingHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
-            // Create test account first
-            Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            insert testAccount;
-
-            // Create test policy
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
-            insert testPolicy;
-
-            // Create test automation using RI_TestUtility
-            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-                'Test Scheduling Automation',
-                'VRNA__Policy__c'
-            );
-            testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
-            insert testAutomation;
-
-            // Create email automation using RI_TestUtility
-            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
-            emailAuto.Contact_Field__c = 'Email';
-            insert emailAuto;
+            RI_TestUtility.createFullAutomationTestData();
         }
     }
 
@@ -339,14 +319,25 @@ private class RI_CommAutomationSchedulingHelper_TEST {
         automationData.isActive = true;
 
         Test.startTest();
+        Boolean exceptionThrown = false;
         try {
             RI_CommAutomationSchedulingHelper.handleSchedulingUpdate(automation, automationData);
         } catch (Exception e) {
-            System.assert(true, 'Exception should be thrown');
+            exceptionThrown = true;
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
 
-        // The method should handle exceptions gracefully
-        System.assert(true, 'Exception handling should work correctly');
+        // The method should handle exceptions gracefully - either succeed or catch an exception
+        Communication_Automation__c updatedAutomation = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertNotEquals(
+            null,
+            updatedAutomation.Id,
+            'Automation should still exist after exception handling test'
+        );
     }
 }

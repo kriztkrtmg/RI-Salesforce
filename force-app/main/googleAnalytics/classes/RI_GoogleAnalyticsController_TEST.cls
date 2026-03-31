@@ -4,10 +4,9 @@
  * @group             : Google Analytics
  * @last modified on  : 11-24-2025
  * @last modified by  : Arijeet
-**/
+ **/
 @IsTest
 private class RI_GoogleAnalyticsController_TEST {
-
     @testSetup
     static void setup() {
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
@@ -71,15 +70,17 @@ private class RI_GoogleAnalyticsController_TEST {
             data.pageLocation = 'https://example.com/test';
             data.pagePath = '/test';
             data.contentGroup = 'Home';
-            data.additionalParams = new Map<String, String>{
-                'custom_param' => 'test_value'
-            };
+            data.additionalParams = new Map<String, String>{ 'custom_param' => 'test_value' };
 
+            Integer futureCallsBefore = Limits.getFutureCalls();
             RI_GoogleAnalyticsController.trackPageView(data);
+            // Verify the @future call was enqueued
+            System.assertEquals(
+                futureCallsBefore + 1,
+                Limits.getFutureCalls(),
+                'One @future call should be enqueued for trackPageView'
+            );
             Test.stopTest();
-
-            // Since it's @future, we just verify it didn't throw an exception
-            System.assert(true, 'trackPageView should complete without error');
         }
     }
 
@@ -94,13 +95,18 @@ private class RI_GoogleAnalyticsController_TEST {
             Test.setMock(HttpCalloutMock.class, new GA_MockHttpResponseGenerator());
 
             Test.startTest();
+            Integer futureCallsBefore = Limits.getFutureCalls();
             RI_GoogleAnalyticsController.trackEvent(
                 'button_click',
                 new Map<String, Object>{ 'button_name' => 'submit' }
             );
+            // Verify the @future call was enqueued
+            System.assertEquals(
+                futureCallsBefore + 1,
+                Limits.getFutureCalls(),
+                'One @future call should be enqueued for trackEvent'
+            );
             Test.stopTest();
-
-            System.assert(true, 'trackEvent should complete without error');
         }
     }
 
@@ -115,13 +121,18 @@ private class RI_GoogleAnalyticsController_TEST {
             Test.setMock(HttpCalloutMock.class, new GA_MockHttpResponseGenerator());
 
             Test.startTest();
+            Integer futureCallsBefore = Limits.getFutureCalls();
             RI_GoogleAnalyticsController.trackEventDebug(
                 'test_event',
                 new Map<String, Object>{ 'test_param' => 'test_value' }
             );
+            // Verify the @future call was enqueued
+            System.assertEquals(
+                futureCallsBefore + 1,
+                Limits.getFutureCalls(),
+                'One @future call should be enqueued for trackEventDebug'
+            );
             Test.stopTest();
-
-            System.assert(true, 'trackEventDebug should complete without error');
         }
     }
 
@@ -162,5 +173,3 @@ private class RI_GoogleAnalyticsController_TEST {
         }
     }
 }
-
-

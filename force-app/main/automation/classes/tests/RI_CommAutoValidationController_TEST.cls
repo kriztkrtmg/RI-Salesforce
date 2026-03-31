@@ -269,7 +269,7 @@ private class RI_CommAutoValidationController_TEST {
             System.assert(false, 'Should have thrown an exception for null parameters');
         } catch (AuraHandledException e) {
             // Exception was thrown as expected
-            System.assert(true, 'Exception was thrown for null parameters');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -293,7 +293,7 @@ private class RI_CommAutoValidationController_TEST {
             System.assert(false, 'Should have thrown an exception for empty parameters');
         } catch (AuraHandledException e) {
             // Exception was thrown as expected
-            System.assert(true, 'Exception was thrown for empty parameters');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }

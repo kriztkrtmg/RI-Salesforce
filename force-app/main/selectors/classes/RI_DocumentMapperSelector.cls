@@ -111,10 +111,10 @@ public with sharing class RI_DocumentMapperSelector {
 
         // Complete query
         baseQuery += sObjectCondition + departmentCondition + policyTypeCondition + ' ORDER BY Document_Label__c ASC';
-        System.debug('baseQuery: ' + baseQuery);
-        System.debug('sObjectCondition: ' + sObjectCondition);
-        System.debug('departmentCondition: ' + departmentCondition);
-        System.debug('policyTypeCondition: ' + policyTypeCondition);
+        Logger.info('baseQuery: ' + baseQuery);
+        Logger.info('sObjectCondition: ' + sObjectCondition);
+        Logger.info('departmentCondition: ' + departmentCondition);
+        Logger.info('policyTypeCondition: ' + policyTypeCondition);
         return queryData(baseQuery);
     }
 

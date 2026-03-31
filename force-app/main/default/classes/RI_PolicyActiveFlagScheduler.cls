@@ -8,15 +8,7 @@
  * @since 2025-01-27
  */
 public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>, Schedulable {
-    /**
-     * The set of valid statuses for which a policy can be activated.
-     */
-    private static final Set<String> VALID_STATUSES = new Set<String>{
-        'New',
-        'Renewal',
-        'Pending Cancellation',
-        'Non-Renewed'
-    };
+    private static final Set<String> VALID_STATUSES = RI_PolicyActiveFlaggingHelper.VALID_STATUSES;
 
     /**
      * @description Starts the batch process by creating a QueryLocator for policies that meet the activation or deactivation criteria.
@@ -32,6 +24,7 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
         Logger.info('RI_PolicyActiveFlagScheduler batch started', batchableContext?.getJobId());
 
         Date today = System.today();
+        Set<String> validStatuses = VALID_STATUSES;
         String query =
             'SELECT Id, VRNA__Status__c, Active_Policy__c, CCV_Policy__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c ' +
             'FROM VRNA__Policy__c ' +
@@ -40,13 +33,13 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
             '  (VRNA__Effective_Date__c <= :today ' +
             '   AND VRNA__Expiration_Date__c >= :today ' +
             '   AND CCV_Policy__c = false ' +
-            '   AND VRNA__Status__c IN (\'New\', \'Renewal\', \'Pending Cancellation\', \'Non-Renewed\') ' +
+            '   AND VRNA__Status__c IN :validStatuses ' +
             '   AND Active_Policy__c = false)' +
             ' OR ' +
             '  (Active_Policy__c = true AND (' +
             '    ((VRNA__Effective_Date__c < :today AND VRNA__Expiration_Date__c < :today) ' +
             '     OR CCV_Policy__c = true ' +
-            '     OR (NOT (VRNA__Status__c IN (\'New\', \'Renewal\', \'Pending Cancellation\', \'Non-Renewed\'))))' +
+            '     OR (NOT (VRNA__Status__c IN :validStatuses)))' +
             '  ))' +
             ')';
         return Database.getQueryLocator(query);

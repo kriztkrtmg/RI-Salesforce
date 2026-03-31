@@ -99,7 +99,7 @@ public without sharing class RI_Account_SetInsuredUrl {
                 accountsToUpdate.add(acc);
                 logs.add(setRILog(acc.Id, fullUrl, 'Success', acc.VRNA__Email__c));
             } else {
-                System.debug('Base URL or encrypted string is null, skipping update.');
+                Logger.warn('Base URL or encrypted string is null, skipping update.');
                 logs.add(setRILog(acc.Id, fullUrl, 'Failed', acc.VRNA__Email__c));
             }
         }
@@ -107,9 +107,9 @@ public without sharing class RI_Account_SetInsuredUrl {
         if (!accountsToUpdate.isEmpty()) {
             try {
                 update accountsToUpdate;
-                System.debug('Accounts updated with Insured URLs.');
+                Logger.info('Accounts updated with Insured URLs.');
             } catch (DmlException e) {
-                System.debug('Error updating Accounts: ' + e.getMessage());
+                Logger.error('Error updating Accounts: ' + e.getMessage());
             }
             if (!logs.isEmpty()) {
                 insert logs;

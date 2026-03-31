@@ -7,34 +7,22 @@
 private class RI_CommAutomationSchedulerHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account
-        Account testAccount = RI_TestUtility.createAccount('Test Account');
-        testAccount.Automated_Insured_Communication__c = true;
-        insert testAccount;
+        User testUser = RI_TestUtility.createAdminUser();
+        System.runAs(testUser) {
+            Map<String, SObject> data = RI_TestUtility.createFullAutomationTestData();
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
-        insert testPolicy;
+            Communication_Automation__c testAutomation = (Communication_Automation__c) data.get('automation');
 
-        // Create test automation using RI_TestUtility
-        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-            'Test Automation',
-            'VRNA__Policy__c'
-        );
-        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'Active\'';
-        insert testAutomation;
+            Email_Automation__c emailAuto = (Email_Automation__c) data.get('emailAutomation');
+            emailAuto.Email_Template__c = 'test-template-id';
+            update emailAuto;
 
-        // Create email automation using RI_TestUtility
-        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
-        emailAuto.Email_Template__c = 'test-template-id';
-        emailAuto.Contact_Field__c = 'Email';
-        insert emailAuto;
-
-        // Create task automation using RI_TestUtility
-        Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
-        taskAuto.Task_Description__c = 'Test Description';
-        taskAuto.Assignee_Type__c = 'CSR';
-        insert taskAuto;
+            // Task automation is required for scheduler helper tests
+            Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
+            taskAuto.Task_Description__c = 'Test Description';
+            taskAuto.Assignee_Type__c = 'CSR';
+            insert taskAuto;
+        }
     }
 
     @IsTest

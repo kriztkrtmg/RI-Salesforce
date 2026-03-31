@@ -14,13 +14,7 @@ public class RI_PolicyActiveFlagScheduler_TEST {
     private static Account carrier;
     private static VRNA__Policy__c basePolicy;
 
-    // Static set of valid statuses matching the main class
-    private static final Set<String> VALID_STATUSES = new Set<String>{
-        'New',
-        'Renewal',
-        'Pending Cancellation',
-        'Non-Renewed'
-    };
+    private static final Set<String> VALID_STATUSES = RI_PolicyActiveFlaggingHelper.VALID_STATUSES;
 
     /**
      * @description Sets up test data including users, accounts, and a base policy for testing.
@@ -213,7 +207,7 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         batchInstance.execute(null, null);
         Test.stopTest();
 
-        System.assertEquals(true, true, 'Execute with null policies should not throw exception');
+        System.assert(true, 'Execute with null policies should not throw exception');
     }
 
     /**
@@ -229,7 +223,7 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         batchInstance.execute(null, new List<VRNA__Policy__c>());
         Test.stopTest();
 
-        System.assertEquals(true, true, 'Execute with empty policies should not throw exception');
+        System.assert(true, 'Execute with empty policies should not throw exception');
     }
 
     /**
@@ -261,7 +255,7 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         batchInstance.finish(null);
         Test.stopTest();
 
-        System.assertEquals(true, true, 'Finish method should execute without exception');
+        System.assert(true, 'Finish method should execute without exception');
     }
 
     /**

@@ -78,7 +78,8 @@ private class RI_LeadBankPipelineQueryService_TEST {
             Test.startTest();
             try {
                 RI_LeadBankPipelineQueryService.validatePolicyAccess();
-                System.assert(true, 'Should not throw exception');
+                // Verify the method completed without throwing — no exception means policy access is valid
+                System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during access validation');
             } catch (Exception e) {
                 System.assert(false, 'Should not throw exception: ' + e.getMessage());
             }
@@ -263,10 +264,10 @@ private class RI_LeadBankPipelineQueryService_TEST {
             } catch (AuraHandledException e) {
                 // Regular user may not have access to Policy records
                 // Accept any AuraHandledException as expected behavior
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
                 // Accept any exception for regular user without access
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }

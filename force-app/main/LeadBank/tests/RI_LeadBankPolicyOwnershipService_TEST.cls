@@ -240,9 +240,9 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
                 System.assert(false, 'Should have thrown exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for missing Employee Account
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }
@@ -366,9 +366,9 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
                 System.assert(false, 'Should have thrown exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for missing Employee Account
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }
@@ -407,14 +407,15 @@ private class RI_LeadBankPolicyOwnershipService_TEST {
             Test.startTest();
             try {
                 RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(policyId, restrictedUser.Id);
-                // If no exception, that's okay - test context may grant access
-                System.assert(true, 'Method executed');
+                // If no exception, verify the policy still exists (method completed without error)
+                VRNA__Policy__c verifyPolicy = [SELECT Id FROM VRNA__Policy__c WHERE Id = :policyId];
+                System.assertNotEquals(null, verifyPolicy, 'Policy record should still exist after method execution');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for permission issues
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
                 // In test context, users may have access, so no exception is also valid
-                System.assert(true, 'Test completed: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }

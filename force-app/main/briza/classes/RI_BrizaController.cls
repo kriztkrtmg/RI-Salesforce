@@ -140,6 +140,7 @@ public class RI_BrizaController {
         } catch (Exception e) {
             Logger.error('Error in createProposedCarriers method: ' + e.getMessage());
             Logger.saveLog();
+            RI_ExceptionUtils.throwAuraHandledException(e.getMessage());
             return false;
         }
     }

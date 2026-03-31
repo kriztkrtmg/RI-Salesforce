@@ -156,7 +156,7 @@ public with sharing class RI_DocumentItemTriggerHandler {
                 update policiesToUpdate.values();
             } catch (Exception e) {
                 // Log error but don't fail the transaction
-                System.debug(LoggingLevel.ERROR, 'Error updating Policy compliance fields: ' + e.getMessage());
+                Logger.error('Error updating Policy compliance fields: ' + e.getMessage());
             }
         }
     }

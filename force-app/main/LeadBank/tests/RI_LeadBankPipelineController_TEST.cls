@@ -136,9 +136,9 @@ private class RI_LeadBankPipelineController_TEST {
                 System.assert(false, 'Should have thrown exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for null params
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }
@@ -230,9 +230,9 @@ private class RI_LeadBankPipelineController_TEST {
                 System.assert(false, 'Should have thrown exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for null params
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }
@@ -262,9 +262,9 @@ private class RI_LeadBankPipelineController_TEST {
                 System.assert(false, 'Should have thrown exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for permission/assignment errors
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }
@@ -294,9 +294,9 @@ private class RI_LeadBankPipelineController_TEST {
                 System.assert(false, 'Should have thrown exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for non-Lead Bank policy
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }
@@ -379,9 +379,9 @@ private class RI_LeadBankPipelineController_TEST {
                 System.assert(false, 'Should have thrown exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for error handling
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }
@@ -412,9 +412,9 @@ private class RI_LeadBankPipelineController_TEST {
                 System.assert(false, 'Should have thrown exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for error handling
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }

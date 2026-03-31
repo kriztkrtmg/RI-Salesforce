@@ -5097,6 +5097,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_crossSellWidget</componentName>
+                <identifier>c_ri_crossSellWidget</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>VRNA:Veruna_NewPackageLOB</componentName>
                 <identifier>Veruna_NewPackageLOB</identifier>
             </componentInstance>

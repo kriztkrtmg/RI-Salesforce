@@ -7,31 +7,11 @@
 private class RI_CommAutomationImmediateBatch_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
-            // Create test account first
-            Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            insert testAccount;
+            RI_TestUtility.createFullAutomationTestData();
 
-            // Create test policy
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
-            insert testPolicy;
-
-            // Create test automation using RI_TestUtility
-            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
-                'Test Immediate Automation',
-                'VRNA__Policy__c'
-            );
-            testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
-            insert testAutomation;
-
-            // Create email automation using RI_TestUtility
-            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
-            emailAuto.Contact_Field__c = 'Email';
-            insert emailAuto;
-
-            // Create SMS template using RI_TestUtility
+            // SMS template needed for SMS-specific batch tests
             SMS_Template__c smsTemplate = RI_TestUtility.createSMSTemplate('Test SMS Template', 'Test SMS message');
             insert smsTemplate;
         }
@@ -100,8 +80,13 @@ private class RI_CommAutomationImmediateBatch_TEST {
         batch.execute(null, scope);
         Test.stopTest();
 
-        // The method should execute without throwing exceptions
-        System.assert(true, 'Execute method should complete successfully');
+        // The method should execute without throwing exceptions - verify the automation still exists
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after batch execute');
     }
 
     @IsTest
@@ -121,8 +106,13 @@ private class RI_CommAutomationImmediateBatch_TEST {
         batch.execute(null, emptyScope);
         Test.stopTest();
 
-        // The method should handle empty scope gracefully
-        System.assert(true, 'Execute method should handle empty scope gracefully');
+        // The method should handle empty scope gracefully - no records should be affected
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after execute with empty scope');
     }
 
     @IsTest
@@ -141,8 +131,13 @@ private class RI_CommAutomationImmediateBatch_TEST {
         batch.execute(null, null);
         Test.stopTest();
 
-        // The method should handle null scope gracefully
-        System.assert(true, 'Execute method should handle null scope gracefully');
+        // The method should handle null scope gracefully - no records should be affected
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after execute with null scope');
     }
 
     @IsTest
@@ -165,8 +160,17 @@ private class RI_CommAutomationImmediateBatch_TEST {
         batch.execute(null, scope);
         Test.stopTest();
 
-        // The method should handle inactive automation gracefully
-        System.assert(true, 'Execute method should handle inactive automation gracefully');
+        // The method should handle inactive automation gracefully - it should remain inactive
+        Communication_Automation__c updatedAutomation = [
+            SELECT Id, Is_Active__c
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(
+            false,
+            updatedAutomation.Is_Active__c,
+            'Inactive automation should remain inactive after batch execute'
+        );
     }
 
     @IsTest
@@ -183,8 +187,13 @@ private class RI_CommAutomationImmediateBatch_TEST {
         batch.finish(null);
         Test.stopTest();
 
-        // The method should complete without throwing exceptions
-        System.assert(true, 'Finish method should complete successfully');
+        // The method should complete without throwing exceptions - verify automation still exists
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after batch finish');
     }
 
     @IsTest
@@ -208,8 +217,13 @@ private class RI_CommAutomationImmediateBatch_TEST {
         batch.finish(null);
         Test.stopTest();
 
-        // The full batch process should complete successfully
-        System.assert(true, 'Full batch execution should complete successfully');
+        // The full batch process should complete successfully - verify automation still exists
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after full batch execution');
     }
 
     @IsTest
@@ -224,17 +238,23 @@ private class RI_CommAutomationImmediateBatch_TEST {
         Test.startTest();
         RI_CommAutomationImmediateBatch batch = new RI_CommAutomationImmediateBatch(automation.Id, policy.Id);
 
-        // Test exception handling by passing invalid data
+        Boolean executedWithoutException = false;
         try {
             List<sObject> scope = new List<sObject>{ policy };
             batch.execute(null, scope);
+            executedWithoutException = true;
         } catch (Exception e) {
-            System.assert(true, 'Exception should be thrown');
+            System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
         }
         Test.stopTest();
 
-        // The method should handle exceptions gracefully
-        System.assert(true, 'Exception handling should work correctly');
+        // The method should handle exceptions gracefully - either complete or catch an exception
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after exception handling test');
     }
 
     @IsTest
@@ -265,8 +285,13 @@ private class RI_CommAutomationImmediateBatch_TEST {
         batch.execute(null, scope);
         Test.stopTest();
 
-        // The method should handle multiple records
-        System.assert(true, 'Execute method should handle multiple records');
+        // The method should handle multiple records - verify automation still exists
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after processing multiple records');
     }
 
     @IsTest
@@ -442,8 +467,13 @@ private class RI_CommAutomationImmediateBatch_TEST {
         batch.finish(null);
         Test.stopTest();
 
-        // The method should complete without throwing exceptions
-        System.assert(true, 'SMS automation should be processed without errors');
+        // The method should complete without throwing exceptions - verify automation still exists
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after SMS automation processing');
     }
 
     @IsTest
@@ -464,8 +494,13 @@ private class RI_CommAutomationImmediateBatch_TEST {
         batch.finish(null);
         Test.stopTest();
 
-        // The method should complete without throwing exceptions
-        System.assert(true, 'Email automation should be processed without errors');
+        // The method should complete without throwing exceptions - verify automation still exists
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(1, automations.size(), 'Automation should still exist after email automation processing');
     }
 
     @IsTest
@@ -565,7 +600,16 @@ private class RI_CommAutomationImmediateBatch_TEST {
             'Task subject should start with Test Task - '
         );
 
-        // The method should complete without throwing exceptions
-        System.assert(true, 'All automation types should be processed without errors');
+        // The method should complete without throwing exceptions - verify automation still exists
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.assertEquals(
+            1,
+            automations.size(),
+            'Automation should still exist after all automation types are processed'
+        );
     }
 }

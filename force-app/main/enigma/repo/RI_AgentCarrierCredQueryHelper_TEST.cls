@@ -270,7 +270,8 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
         // For now, we'll just verify the method exists and can be called
         try {
             RI_AgentCarrierCredentialQueryHelper.validateAccess();
-            System.assert(true, 'Method should execute without error when user has access');
+            // Validation passed — verify no DML occurred during access check
+            System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during access validation');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage().contains('permission'), 'Should throw appropriate permission error');
         }

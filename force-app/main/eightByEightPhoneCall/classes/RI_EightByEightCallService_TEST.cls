@@ -85,7 +85,8 @@ private class RI_EightByEightCallService_TEST {
         Test.stopTest();
 
         // Since it's not a DB test, we don't verify actual inserts here
-        System.assert(true, 'Callout completed successfully');
+        // Verify no exception was thrown by confirming Limits.getCallouts() > 0
+        System.assert(Limits.getCallouts() > 0, 'At least one callout should have been made during makeCallout');
     }
 
     @IsTest

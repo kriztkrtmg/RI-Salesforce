@@ -166,6 +166,17 @@ private class TFS_PriorPolicyTaskClosureService_TEST {
         TFS_PriorPolicyTaskClosureService.closePriorPolicyTasks(new List<SObject>{ rrTask });
         Test.stopTest();
 
-        System.assert(true, 'Catch block executed due to missing prior policy');
+        // Verify the NR task on the deleted prior policy was not closed (prior no longer exists)
+        List<Task> nrTasksOnDeletedPrior = [SELECT Id, Status FROM Task WHERE Id = :nrTask.Id];
+        System.assertEquals(
+            1,
+            nrTasksOnDeletedPrior.size(),
+            'NR task record should still exist even though prior policy was deleted'
+        );
+        System.assertNotEquals(
+            'Completed',
+            nrTasksOnDeletedPrior[0].Status,
+            'NR task should not be closed when the prior policy no longer exists'
+        );
     }
 }

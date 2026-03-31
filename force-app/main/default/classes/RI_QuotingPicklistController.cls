@@ -227,9 +227,7 @@ public without sharing class RI_QuotingPicklistController {
             filter.lob = carrierAttributeLob;
             filter.raterAvailable = 'false';
 
-            String baseQuery = RI_CarrierAttributeController.getSimpleQuery();
-
-            return RI_CarrierAttributeController.fetchCarrierAttributes(filter, baseQuery);
+            return RI_CarrierAttributeController.fetchCarrierAttributes(filter, 'simple');
         } catch (Exception e) {
             Logger.error(
                 'Exception while Fetching Appetite Appointed carriers for quoteRequestId = ' +
@@ -271,9 +269,7 @@ public without sharing class RI_QuotingPicklistController {
             filter.appetites = appetites;
             filter.raterAvailable = 'false';
 
-            String baseQuery = RI_CarrierAttributeController.getSimpleQuery();
-
-            return RI_CarrierAttributeController.fetchCarrierAttributes(filter, baseQuery);
+            return RI_CarrierAttributeController.fetchCarrierAttributes(filter, 'simple');
         } catch (Exception e) {
             Logger.error(
                 'Exception while Fetching Appetite Appointed carriers for policyId = ' +

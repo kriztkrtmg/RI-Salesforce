@@ -1,0 +1,202 @@
+<template>
+    <section
+        role="dialog"
+        tabindex="-1"
+        class="slds-modal slds-fade-in-open slds-modal_large"
+        aria-modal="true"
+    >
+        <div class="slds-modal__container modal-container">
+            <div class="modal-header">
+                <h2 class="modal-title">Policy Recommendation</h2>
+                <button class="close-btn" onclick={handleClose} aria-label="Close">
+                    <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Coverage Header -->
+                <div class="coverage-header">
+                    <h3 class="coverage-title">{displayCoverageType}</h3>
+                    <div class="coverage-subtitle">
+                        <span class={priorityClass}>{priorityLabel}</span>
+                        <template lwc:if={hasHouseholdInfo}>
+                            <span class="household-info">{householdLabel}</span>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="metrics-row">
+                    <div class="metric-card">
+                        <span class="metric-value">{recommendation.likelihood_to_convert}%</span>
+                        <span class="metric-label">{likelihoodLabel}</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value">{estAnnualPremiumFormatted}</span>
+                        <span class="metric-label">Est. Annual Premium</span>
+                    </div>
+                    <div class="metric-card metric-card-savings">
+                        <span class="metric-value savings-value">{estAnnualSavingsFormatted}</span>
+                        <span class="metric-label">Est. Annual Savings</span>
+                    </div>
+                </div>
+
+                <!-- Why This Recommendation -->
+                <div class="reasoning-section">
+                    <h4 class="section-label">WHY THIS RECOMMENDATION?</h4>
+                    <p class="reasoning-text">{recommendation.reasoning}</p>
+                    <span class="best-time-badge">{bestTimeLabel}</span>
+                </div>
+
+                <!-- Vehicles Section (Auto coverage) -->
+                <template lwc:if={hasVehicles}>
+                    <div class="detail-section">
+                        <h4 class="section-label">VEHICLES</h4>
+                        <template for:each={vehiclesWithState} for:item="vehicle">
+                            <div key={vehicle.vin} class="item-row">
+                                <div class="item-icon">
+                                    <lightning-icon
+                                        icon-name="standard:vehicle"
+                                        size="small"
+                                    ></lightning-icon>
+                                </div>
+                                <div class="item-info">
+                                    <span class="item-name">{vehicle.displayName}</span>
+                                    <div class="item-meta">
+                                        <span class={vehicle.confidenceClass}>
+                                            &sim; {vehicle.confidenceLabel}
+                                        </span>
+                                        <span class="item-detail">VIN: {vehicle.vin}</span>
+                                        <template lwc:if={vehicle.ownership_type}>
+                                            <span class="item-detail">
+                                                &bull; {vehicle.ownership_type}
+                                            </span>
+                                        </template>
+                                    </div>
+                                </div>
+                                <template lwc:if={vehicle.isAdded}>
+                                    <button class="action-btn action-btn-added" disabled>
+                                        Vehicle Added
+                                        <lightning-icon
+                                            icon-name="utility:check"
+                                            size="xx-small"
+                                        ></lightning-icon>
+                                    </button>
+                                </template>
+                                <template lwc:else>
+                                    <button
+                                        class="action-btn action-btn-add"
+                                        onclick={handleAddVehicle}
+                                        data-vin={vehicle.vin}
+                                    >
+                                        Add Vehicle
+                                        <lightning-icon
+                                            icon-name="utility:add"
+                                            size="xx-small"
+                                        ></lightning-icon>
+                                    </button>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <!-- Drivers Section (Auto coverage) -->
+                <template lwc:if={hasDrivers}>
+                    <div class="detail-section">
+                        <h4 class="section-label">DRIVERS</h4>
+                        <template for:each={driversWithState} for:item="driver">
+                            <div key={driver.key} class="item-row">
+                                <div class="item-icon">
+                                    <lightning-icon
+                                        icon-name="standard:people"
+                                        size="small"
+                                    ></lightning-icon>
+                                </div>
+                                <div class="item-info">
+                                    <span class="item-name">{driver.displayName}</span>
+                                    <div class="item-meta">
+                                        <span class="item-detail">{driver.detailLine}</span>
+                                    </div>
+                                </div>
+                                <template lwc:if={driver.isAdded}>
+                                    <button class="action-btn action-btn-added" disabled>
+                                        Driver Added
+                                        <lightning-icon
+                                            icon-name="utility:check"
+                                            size="xx-small"
+                                        ></lightning-icon>
+                                    </button>
+                                </template>
+                                <template lwc:else>
+                                    <button
+                                        class="action-btn action-btn-add"
+                                        onclick={handleAddDriver}
+                                        data-license={driver.license_number}
+                                    >
+                                        Add Driver
+                                        <lightning-icon
+                                            icon-name="utility:add"
+                                            size="xx-small"
+                                        ></lightning-icon>
+                                    </button>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <!-- Home Details Section -->
+                <template lwc:if={hasHomeDetails}>
+                    <div class="detail-section">
+                        <h4 class="section-label">HOME DETAILS</h4>
+                        <div class="home-details-grid">
+                            <div class="home-detail-item">
+                                <span class="home-detail-label">Est. Value</span>
+                                <span class="home-detail-value">
+                                    {recommendation.home_details.estimated_value}
+                                </span>
+                            </div>
+                            <div class="home-detail-item">
+                                <span class="home-detail-label">Area (Sq. Ft.)</span>
+                                <span class="home-detail-value">
+                                    {recommendation.home_details.area_sq_ft}
+                                </span>
+                            </div>
+                            <div class="home-detail-item">
+                                <span class="home-detail-label">Year Built</span>
+                                <span class="home-detail-value">
+                                    {recommendation.home_details.year_built}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Bundle Discount Banner -->
+                <template lwc:if={hasBundleDiscount}>
+                    <div class="bundle-banner">
+                        <lightning-icon icon-name="utility:moneybag" size="small"></lightning-icon>
+                        <div class="bundle-text">
+                            <span class="bundle-title">{recommendation.bundle_discount.title}</span>
+                            <span class="bundle-description">
+                                {recommendation.bundle_discount.description}
+                            </span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer">
+                <button class="footer-btn footer-btn-cancel" onclick={handleClose}>Cancel</button>
+                <template lwc:if={shouldShowStartQuoting}>
+                    <button class="footer-btn footer-btn-primary" onclick={handleStartQuoting}>
+                        Start Quoting
+                    </button>
+                </template>
+            </div>
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open" onclick={handleClose}></div>
+</template>

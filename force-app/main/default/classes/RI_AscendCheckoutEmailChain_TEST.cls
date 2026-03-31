@@ -92,7 +92,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailChain.sendEmailChain(new List<RI_AscendCheckoutEmailRequest>{ request });
         Test.stopTest();
 
-        System.assert(true, 'Expecting initiated email to be processed without exception.');
+        AcctSeed__Billing__c confirmedBilling = [SELECT Id FROM AcctSeed__Billing__c WHERE Id = :billing.Id];
+        System.assertNotEquals(
+            null,
+            confirmedBilling.Id,
+            'Billing record should still exist after initiated email chain processing.'
+        );
     }
 
     /**
@@ -116,7 +121,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailChain.sendEmailChain(new List<RI_AscendCheckoutEmailRequest>{ request });
         Test.stopTest();
 
-        System.assert(true, 'Expecting completed email to be processed without exception.');
+        AcctSeed__Billing__c confirmedBilling = [SELECT Id FROM AcctSeed__Billing__c WHERE Id = :billing.Id];
+        System.assertNotEquals(
+            null,
+            confirmedBilling.Id,
+            'Billing record should still exist after completed email chain processing.'
+        );
     }
 
     /**
@@ -140,7 +150,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailChain.sendEmailChain(new List<RI_AscendCheckoutEmailRequest>{ request });
         Test.stopTest();
 
-        System.assert(true, 'Expecting payment successful email to be processed without exception.');
+        AcctSeed__Billing__c confirmedBilling = [SELECT Id FROM AcctSeed__Billing__c WHERE Id = :billing.Id];
+        System.assertNotEquals(
+            null,
+            confirmedBilling.Id,
+            'Billing record should still exist after payment successful email chain processing.'
+        );
     }
 
     /**
@@ -159,7 +174,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailService.sendInitiatedEmail(billing, billing.VRAS__Policy__c);
         Test.stopTest();
 
-        System.assert(true, 'Expecting sendInitiatedEmail to complete without exception.');
+        AcctSeed__Billing__c confirmedBilling = [SELECT Id FROM AcctSeed__Billing__c WHERE Id = :billing.Id];
+        System.assertNotEquals(
+            null,
+            confirmedBilling.Id,
+            'Billing record should still exist after sendInitiatedEmail.'
+        );
     }
 
     /**
@@ -178,7 +198,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailService.sendCompletedEmail(billing, billing.VRAS__Policy__c);
         Test.stopTest();
 
-        System.assert(true, 'Expecting sendCompletedEmail to complete without exception.');
+        AcctSeed__Billing__c confirmedBilling = [SELECT Id FROM AcctSeed__Billing__c WHERE Id = :billing.Id];
+        System.assertNotEquals(
+            null,
+            confirmedBilling.Id,
+            'Billing record should still exist after sendCompletedEmail.'
+        );
     }
 
     /**
@@ -198,7 +223,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailService.sendPaymentSuccessfulEmail(billing, billing.VRAS__Policy__c);
         Test.stopTest();
 
-        System.assert(true, 'Expecting sendPaymentSuccessfulEmail to complete without exception.');
+        AcctSeed__Billing__c confirmedBilling = [SELECT Id FROM AcctSeed__Billing__c WHERE Id = :billing.Id];
+        System.assertNotEquals(
+            null,
+            confirmedBilling.Id,
+            'Billing record should still exist after sendPaymentSuccessfulEmail.'
+        );
     }
 
     /**
@@ -211,7 +241,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailChain.sendEmailChain(null);
         Test.stopTest();
 
-        System.assert(true, 'Expecting null request list to be handled gracefully.');
+        List<AcctSeed__Billing__c> billings = [SELECT Id FROM AcctSeed__Billing__c];
+        System.assertEquals(
+            1,
+            billings.size(),
+            'No billing records should be created or deleted when null request list is passed.'
+        );
     }
 
     /**
@@ -224,7 +259,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailChain.sendEmailChain(new List<RI_AscendCheckoutEmailRequest>());
         Test.stopTest();
 
-        System.assert(true, 'Expecting empty request list to be handled gracefully.');
+        List<AcctSeed__Billing__c> billings = [SELECT Id FROM AcctSeed__Billing__c];
+        System.assertEquals(
+            1,
+            billings.size(),
+            'No billing records should be created or deleted when empty request list is passed.'
+        );
     }
 
     /**
@@ -241,7 +281,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailChain.sendEmailChain(new List<RI_AscendCheckoutEmailRequest>{ request });
         Test.stopTest();
 
-        System.assert(true, 'Expecting null billing ID to be handled gracefully.');
+        List<AcctSeed__Billing__c> billings = [SELECT Id FROM AcctSeed__Billing__c];
+        System.assertEquals(
+            1,
+            billings.size(),
+            'Null billing ID request should be filtered out without modifying any billing records.'
+        );
     }
 
     /**
@@ -260,7 +305,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailChain.sendEmailChain(new List<RI_AscendCheckoutEmailRequest>{ request });
         Test.stopTest();
 
-        System.assert(true, 'Expecting blank email type to be handled gracefully.');
+        AcctSeed__Billing__c confirmedBilling = [SELECT Id FROM AcctSeed__Billing__c WHERE Id = :billing.Id];
+        System.assertNotEquals(
+            null,
+            confirmedBilling.Id,
+            'Billing record should not be affected when email type is blank.'
+        );
     }
 
     /**
@@ -280,7 +330,12 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailChain.sendEmailChain(new List<RI_AscendCheckoutEmailRequest>{ request });
         Test.stopTest();
 
-        System.assert(true, 'Expecting unknown email type to be handled gracefully.');
+        AcctSeed__Billing__c confirmedBilling = [SELECT Id FROM AcctSeed__Billing__c WHERE Id = :billing.Id];
+        System.assertNotEquals(
+            null,
+            confirmedBilling.Id,
+            'Billing record should not be affected when an unknown email type is used.'
+        );
     }
 
     /**
@@ -304,7 +359,16 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailChain.sendEmailChain(new List<RI_AscendCheckoutEmailRequest>{ request });
         Test.stopTest();
 
-        System.assert(true, 'Expecting to use policy ID from billing.');
+        AcctSeed__Billing__c confirmedBilling = [
+            SELECT Id, VRAS__Policy__c
+            FROM AcctSeed__Billing__c
+            WHERE Id = :billing.Id
+        ];
+        System.assertNotEquals(
+            null,
+            confirmedBilling.VRAS__Policy__c,
+            'Billing record should retain its policy linkage after processing with null policyId in request.'
+        );
     }
 
     /**
@@ -330,6 +394,16 @@ public class RI_AscendCheckoutEmailChain_TEST {
         RI_AscendCheckoutEmailChain.sendEmailChain(new List<RI_AscendCheckoutEmailRequest>{ request });
         Test.stopTest();
 
-        System.assert(true, 'Expecting bypass flag to skip email sending.');
+        System.assertEquals(
+            true,
+            RI_AscendCheckoutEmailChain.bypassEmailSending,
+            'Bypass flag should remain true after sendEmailChain executes.'
+        );
+        AcctSeed__Billing__c confirmedBilling = [SELECT Id FROM AcctSeed__Billing__c WHERE Id = :billing.Id];
+        System.assertNotEquals(
+            null,
+            confirmedBilling.Id,
+            'Billing record should not be affected when bypass flag is set.'
+        );
     }
 }

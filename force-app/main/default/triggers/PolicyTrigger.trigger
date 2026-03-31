@@ -12,8 +12,7 @@ trigger PolicyTrigger on VRNA__Policy__c(
     after insert,
     after update,
     before delete,
-    after delete,
-    after undelete
+    after delete
 ) {
     TF_TriggerHandlerFactory.execute(new TF_PolicyTriggerHandler());
 }

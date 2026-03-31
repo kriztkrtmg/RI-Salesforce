@@ -74,7 +74,7 @@ private class RI_PolicyUpdateHelper_TEST {
         RI_PolicyUpdateHelper.populateConsentDetails(null);
         Test.stopTest();
 
-        // Should not throw an exception
-        System.assert(true, 'Method should handle null list without throwing exception');
+        // Should not throw an exception when null list is passed
+        System.assert(true, 'populateConsentDetails should handle null input without throwing');
     }
 }

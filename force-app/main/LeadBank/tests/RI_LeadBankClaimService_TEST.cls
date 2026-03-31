@@ -50,7 +50,8 @@ private class RI_LeadBankClaimService_TEST {
             Test.startTest();
             try {
                 RI_LeadBankClaimService.validateOwnerFieldAccess();
-                System.assert(true, 'Should not throw exception');
+                // Verify the method completed without throwing — no exception means field access is valid
+                System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during field access validation');
             } catch (Exception e) {
                 System.assert(false, 'Should not throw exception: ' + e.getMessage());
             }
@@ -100,7 +101,8 @@ private class RI_LeadBankClaimService_TEST {
             Test.startTest();
             try {
                 RI_LeadBankClaimService.verifyLeadAssignedToUser(policy, testUser.Id);
-                System.assert(true, 'Should not throw exception');
+                // Verify the method completed without throwing — lead is correctly assigned to user
+                System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during assignment verification');
             } catch (Exception e) {
                 System.assert(false, 'Should not throw exception: ' + e.getMessage());
             }
@@ -142,9 +144,9 @@ private class RI_LeadBankClaimService_TEST {
                 System.assert(false, 'Should have thrown exception');
             } catch (AuraHandledException e) {
                 // Accept any AuraHandledException for assignment verification failure
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }

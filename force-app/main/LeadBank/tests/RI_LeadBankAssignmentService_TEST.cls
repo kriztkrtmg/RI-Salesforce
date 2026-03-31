@@ -54,7 +54,8 @@ private class RI_LeadBankAssignmentService_TEST {
             Test.startTest();
             try {
                 RI_LeadBankAssignmentService.validatePolicyUpdateAccess();
-                System.assert(true, 'Should not throw exception');
+                // Verify the method completed without throwing — no exception means update access is valid
+                System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during access validation');
             } catch (Exception e) {
                 System.assert(false, 'Should not throw exception: ' + e.getMessage());
             }
@@ -69,7 +70,8 @@ private class RI_LeadBankAssignmentService_TEST {
             Test.startTest();
             try {
                 RI_LeadBankAssignmentService.validateLeadAssignedToFieldAccess();
-                System.assert(true, 'Should not throw exception');
+                // Verify the method completed without throwing — no exception means field access is valid
+                System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during field access validation');
             } catch (Exception e) {
                 System.assert(false, 'Should not throw exception: ' + e.getMessage());
             }

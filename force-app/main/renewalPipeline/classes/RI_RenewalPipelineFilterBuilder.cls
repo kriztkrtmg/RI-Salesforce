@@ -154,7 +154,7 @@ public class RI_RenewalPipelineFilterBuilder {
                 Date parsedFromDate = Date.valueOf(fromDate);
                 conditions.add('VRNA__Expiration_Date__c >= ' + String.valueOf(parsedFromDate));
             } catch (Exception e) {
-                System.debug('Invalid fromDate format: ' + fromDate);
+                Logger.warn('Invalid fromDate format: ' + fromDate);
             }
         }
         if (String.isNotBlank(toDate)) {
@@ -162,7 +162,7 @@ public class RI_RenewalPipelineFilterBuilder {
                 Date parsedToDate = Date.valueOf(toDate);
                 conditions.add('VRNA__Expiration_Date__c <= ' + String.valueOf(parsedToDate));
             } catch (Exception e) {
-                System.debug('Invalid toDate format: ' + toDate);
+                Logger.warn('Invalid toDate format: ' + toDate);
             }
         }
     }
@@ -184,7 +184,7 @@ public class RI_RenewalPipelineFilterBuilder {
                 Date parsedFromDate = Date.valueOf(fromDate);
                 conditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c >= ' + String.valueOf(parsedFromDate));
             } catch (Exception e) {
-                System.debug('Invalid followUpDateFrom format: ' + fromDate);
+                Logger.warn('Invalid followUpDateFrom format: ' + fromDate);
             }
         }
         if (String.isNotBlank(toDate)) {
@@ -192,7 +192,7 @@ public class RI_RenewalPipelineFilterBuilder {
                 Date parsedToDate = Date.valueOf(toDate);
                 conditions.add('VRNA__Superseded_By__r.Policy_Follow_Up_Date__c <= ' + String.valueOf(parsedToDate));
             } catch (Exception e) {
-                System.debug('Invalid followUpDateTo format: ' + toDate);
+                Logger.warn('Invalid followUpDateTo format: ' + toDate);
             }
         }
     }

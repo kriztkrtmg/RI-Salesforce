@@ -1,0 +1,20 @@
+<aura:documentation>
+    <aura:description>
+        <p>Aura wrapper component for the Commercial Account Quick Create modal.</p>
+        <p>This component wraps the commercialAccountCreate LWC and can be used as a Quick Action or on App/Record pages.</p>
+        
+        <h4>Features</h4>
+        <ul>
+            <li>Creates Commercial Accounts with primary contacts</li>
+            <li>Duplicate detection by name, FEIN, and phone</li>
+            <li>Tabbed interface for business info, address, and contact</li>
+            <li>FEIN auto-formatting (XX-XXXXXXX)</li>
+        </ul>
+        
+        <h4>JIRA</h4>
+        <p>VRNA-9784</p>
+    </aura:description>
+    <aura:example name="example" ref="ri_CommercialAccountQuickCreate" label="Commercial Account Quick Create">
+        <p>This example shows how the component is displayed as a Quick Action.</p>
+    </aura:example>
+</aura:documentation>

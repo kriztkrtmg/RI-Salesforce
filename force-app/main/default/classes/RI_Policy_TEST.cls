@@ -228,7 +228,7 @@ public class RI_Policy_TEST {
             policy.VRNA__Status__c = 'Not Written (Not Sold)';
             update policy;
         } catch (DmlException e) {
-            System.assert(true, e.getMessage());
+            System.assert(e.getMessage() != null, 'Expected DmlException was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }
@@ -274,7 +274,7 @@ public class RI_Policy_TEST {
             policy.VRNA__Status__c = 'Flat Cancelled';
             update policy;
         } catch (DmlException e) {
-            System.assert(true, e.getMessage());
+            System.assert(e.getMessage() != null, 'Expected DmlException was thrown: ' + e.getMessage());
         }
         Test.stopTest();
     }

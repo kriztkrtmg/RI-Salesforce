@@ -477,7 +477,7 @@ private class RI_MessagingController_TEST {
                 RI_MessagingController.sendTwilioSMS('555-123-4567', null, testPolicy.Id);
                 Test.stopTest();
             } catch (Exception e) {
-                System.assert(true, 'Should throw an exception for null message.');
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
 
             // Verify that an event was created even with null message
@@ -532,7 +532,7 @@ private class RI_MessagingController_TEST {
                 System.assert(false, 'Should have thrown an exception for null recordId.');
             } catch (Exception e) {
                 // Should throw a null pointer exception or similar
-                System.assert(true, 'Should throw an exception for null recordId.');
+                System.assert(e.getMessage() != null, 'Expected exception was thrown: ' + e.getMessage());
             }
             Test.stopTest();
         }

@@ -7,7 +7,7 @@ import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccou
 import createOutreach from "@salesforce/apex/RI_OutreachFormService.createOutreach";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import { getRecord } from "lightning/uiRecordApi";
-import getPoliciesByAccountId from "@salesforce/apex/RI_PolicySelector.getPoliciesByAccountId";
+import getPoliciesByAccountId from "@salesforce/apex/RI_PolicyLookupController.getPoliciesByAccountId";
 import getLatestContactEmail from "@salesforce/apex/RI_OutreachFormService.getLatestContactEmail";
 import lookupDetails from "@salesforce/apex/RI_Lookup_Service.lookupDetails";
 

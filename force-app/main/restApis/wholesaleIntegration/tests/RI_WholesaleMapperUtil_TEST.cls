@@ -96,7 +96,8 @@ private class RI_WholesaleMapperUtil_TEST {
             Test.startTest();
             try {
                 RI_WholesaleValidator.validateRequiredPolicyFields(validPolicy);
-                System.assert(true, 'Valid policy should not throw exception');
+                // Validation passed — verify no DML occurred during validation
+                System.assertEquals(0, Limits.getDmlStatements(), 'No DML should occur during policy field validation');
             } catch (Exception e) {
                 System.assert(false, 'Valid policy should not throw exception: ' + e.getMessage());
             }
@@ -159,7 +160,12 @@ private class RI_WholesaleMapperUtil_TEST {
             Test.startTest();
             try {
                 RI_WholesaleValidator.validateRequiredCommercialInsuredFields(validInsured);
-                System.assert(true, 'Valid insured should not throw exception');
+                // Validation passed — verify no DML occurred during validation
+                System.assertEquals(
+                    0,
+                    Limits.getDmlStatements(),
+                    'No DML should occur during commercial insured field validation'
+                );
             } catch (Exception e) {
                 System.assert(false, 'Valid insured should not throw exception: ' + e.getMessage());
             }

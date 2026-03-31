@@ -1,0 +1,21 @@
+<aura:component implements="flexipage:availableForAllPageTypes,force:lightningQuickAction,force:hasRecordId"
+                access="global"
+                description="Quick Create wrapper for Commercial Account creation modal">
+    
+    <!-- Attributes -->
+    <aura:attribute name="showModal" type="Boolean" default="true"/>
+    <aura:attribute name="prefillBusinessName" type="String" default=""/>
+    <aura:attribute name="prefillFirstName" type="String" default=""/>
+    <aura:attribute name="prefillLastName" type="String" default=""/>
+    
+    <!-- LWC Component - showModal defaults to true in Aura attribute -->
+    <c:commercialAccountCreate 
+        showModal="true"
+        prefillBusinessName="{!v.prefillBusinessName}"
+        prefillFirstName="{!v.prefillFirstName}"
+        prefillLastName="{!v.prefillLastName}"
+        onaccountcreated="{!c.handleAccountCreated}"
+        oncancel="{!c.handleCancel}"
+        onselectduplicate="{!c.handleSelectDuplicate}"/>
+    
+</aura:component>

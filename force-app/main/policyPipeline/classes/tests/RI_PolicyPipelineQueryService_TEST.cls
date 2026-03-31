@@ -451,8 +451,8 @@ private class RI_PolicyPipelineQueryService_TEST {
         List<VRNA__Policy__c> policies = RI_PolicyPipelineQueryService.queryPolicies(params);
         Test.stopTest();
 
-        // Assert
-        System.assert(policies.size() >= 0, 'Should return policies with Personal department');
+        // Assert - list is returned without error; size may be 0 if no Personal department data exists in test context
+        System.assertNotEquals(null, policies, 'queryPolicies should return a non-null list for department filter');
     }
 
     /**
@@ -471,8 +471,8 @@ private class RI_PolicyPipelineQueryService_TEST {
         List<VRNA__Policy__c> policies = RI_PolicyPipelineQueryService.queryPolicies(params);
         Test.stopTest();
 
-        // Assert
-        System.assert(policies.size() >= 0, 'Should return house policies');
+        // Assert - list is returned without error; size may be 0 if no house policies exist in test context
+        System.assertNotEquals(null, policies, 'queryPolicies should return a non-null list for house filter');
         for (VRNA__Policy__c policy : policies) {
             System.assertEquals(true, policy.VRNA__House__c, 'All returned policies should be house policies');
         }

@@ -367,9 +367,13 @@ public class RI_RenewPolicyScheduler_TEST {
 
             Test.stopTest();
 
-            // Verify that the batch job was initiated (we can't directly test the batch execution
-            // in this context, but we can verify the method executed without errors)
-            System.assert(true, 'Schedulable execute method should complete without errors');
+            // Verify the commercial policy still exists after schedulable execution
+            List<VRNA__Policy__c> commercialPolicies = [SELECT Id FROM VRNA__Policy__c WHERE Id = :testPolicy.Id];
+            System.assertEquals(
+                1,
+                commercialPolicies.size(),
+                'Commercial policy record should still exist after schedulable execute method runs'
+            );
         }
     }
 }

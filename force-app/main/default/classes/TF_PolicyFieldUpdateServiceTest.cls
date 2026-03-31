@@ -377,7 +377,7 @@ private class TF_PolicyFieldUpdateServiceTest {
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy1 };
 
         Test.startTest();
-        TF_PolicyFieldUpdateServiceSecond.updateFollowUpCount(policies, oldPolicyMap);
+        TF_PolicyFieldUpdateService.updateFollowUpCount(policies, oldPolicyMap);
         Test.stopTest();
 
         System.assertEquals(

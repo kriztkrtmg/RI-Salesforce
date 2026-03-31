@@ -2,7 +2,7 @@
  * @description       : Test class for RI_NaicsLookupController
  * @author            : Arijeet
  * @last modified on  : 05-30-2025
-**/
+ **/
 @isTest
 private class RI_NaicsLookupController_TEST {
     private static final String TEST_ACCOUNT_NAME = 'Test Account for NAICS with Industry Title';
@@ -40,18 +40,18 @@ private class RI_NaicsLookupController_TEST {
         // 2. Assign the permission set (setup object)
         Id permSetId = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Minimal_Access_Permission_Set' LIMIT 1].Id;
         insert new PermissionSetAssignment(AssigneeId = user.Id, PermissionSetId = permSetId);
-        
+
         // 3. Insert non-setup objects as the test user
         System.runAs(user) {
             // Create test Account
             Account testAccount = RI_TestUtility.createAccount(TEST_ACCOUNT_NAME);
             insert testAccount;
-            
+
             // Create test Policy
             vrna__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
             testPolicy.Name = 'Test Policy for NAICS';
             insert testPolicy;
-            
+
             // Create test NAICS code
             Business_NAICS_Code__c testNAICLookup = new Business_NAICS_Code__c(
                 NAICS_Code__c = TEST_NAICS_CODE,
@@ -86,16 +86,24 @@ private class RI_NaicsLookupController_TEST {
     }
 
     private static vrna__Policy__c getTestPolicy() {
-        return [SELECT Id, vrna__Account__c FROM vrna__Policy__c WHERE vrna__Account__r.name =:TEST_ACCOUNT_NAME LIMIT 1];
+        return [
+            SELECT Id, vrna__Account__c
+            FROM vrna__Policy__c
+            WHERE vrna__Account__r.name = :TEST_ACCOUNT_NAME
+            LIMIT 1
+        ];
     }
 
     private static Business_NAICS_Code__c getTestNaics() {
-        return [SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c, Industry_Title__c
-                FROM Business_NAICS_Code__c 
-                WHERE NAICS_Code__c = :TEST_NAICS_CODE 
+        return [
+            SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c, Industry_Title__c
+            FROM Business_NAICS_Code__c
+            WHERE
+                NAICS_Code__c = :TEST_NAICS_CODE
                 AND Industry_Title__c = :TEST_NAICS_INDUSTRY_TITLE
-                AND Is_Active__c = true
-                LIMIT 1];
+                AND Is_Active__c = TRUE
+            LIMIT 1
+        ];
     }
 
     @isTest
@@ -114,16 +122,43 @@ private class RI_NaicsLookupController_TEST {
             RI_NaicsLookupController.updateAccountNaics(request);
             Test.stopTest();
 
-            Account updated = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c, 
-                                Business_NAICS_Code__r.Industry_Title__c , Business_NAICS_Code__r.NAICS_Code__c,
-                                Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.NAICS_SIC__c
-                                FROM Account WHERE Id = :testAccount.Id];
+            Account updated = [
+                SELECT
+                    Business_NAICS_Code__c,
+                    Business_NAICS_Text__c,
+                    Business_NAICS_Code__r.Industry_Title__c,
+                    Business_NAICS_Code__r.NAICS_Code__c,
+                    Business_NAICS_Code__r.NAICS_Description__c,
+                    Business_NAICS_Code__r.NAICS_SIC__c
+                FROM Account
+                WHERE Id = :testAccount.Id
+            ];
             System.assertEquals(testNaics.Id, updated.Business_NAICS_Code__c, 'NAICS code should be set on Account');
-            System.assertEquals(testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c + ' - ' + testNaics.Industry_Title__c, updated.Business_NAICS_Text__c, 'NAICS text should be set on Account');
-            System.assertEquals(testNaics.Industry_Title__c, updated.Business_NAICS_Code__r.Industry_Title__c, 'Industry title should be set on Account');
-            System.assertEquals(testNaics.NAICS_Code__c, updated.Business_NAICS_Code__r.NAICS_Code__c, 'NAICS code should be set on Account');
-            System.assertEquals(testNaics.NAICS_Description__c, updated.Business_NAICS_Code__r.NAICS_Description__c, 'NAICS description should be set on Account');
-            System.assertEquals(testNaics.NAICS_SIC__c, updated.Business_NAICS_Code__r.NAICS_SIC__c, 'NAICS SIC should be set on Account');
+            System.assertEquals(
+                testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c + ' - ' + testNaics.Industry_Title__c,
+                updated.Business_NAICS_Text__c,
+                'NAICS text should be set on Account'
+            );
+            System.assertEquals(
+                testNaics.Industry_Title__c,
+                updated.Business_NAICS_Code__r.Industry_Title__c,
+                'Industry title should be set on Account'
+            );
+            System.assertEquals(
+                testNaics.NAICS_Code__c,
+                updated.Business_NAICS_Code__r.NAICS_Code__c,
+                'NAICS code should be set on Account'
+            );
+            System.assertEquals(
+                testNaics.NAICS_Description__c,
+                updated.Business_NAICS_Code__r.NAICS_Description__c,
+                'NAICS description should be set on Account'
+            );
+            System.assertEquals(
+                testNaics.NAICS_SIC__c,
+                updated.Business_NAICS_Code__r.NAICS_SIC__c,
+                'NAICS SIC should be set on Account'
+            );
         }
     }
 
@@ -143,18 +178,44 @@ private class RI_NaicsLookupController_TEST {
             RI_NaicsLookupController.updateAccountNaics(request);
             Test.stopTest();
 
-            Account updated = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c, 
-            Business_NAICS_Code__r.Industry_Title__c , Business_NAICS_Code__r.NAICS_Code__c,
-            Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.NAICS_SIC__c
-            FROM Account WHERE Id = :testPolicy.vrna__Account__c];
+            Account updated = [
+                SELECT
+                    Business_NAICS_Code__c,
+                    Business_NAICS_Text__c,
+                    Business_NAICS_Code__r.Industry_Title__c,
+                    Business_NAICS_Code__r.NAICS_Code__c,
+                    Business_NAICS_Code__r.NAICS_Description__c,
+                    Business_NAICS_Code__r.NAICS_SIC__c
+                FROM Account
+                WHERE Id = :testPolicy.vrna__Account__c
+            ];
 
             System.assertEquals(testNaics.Id, updated.Business_NAICS_Code__c, 'NAICS code should be set on Account');
-            System.assertEquals(testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c + ' - ' + testNaics.Industry_Title__c, 
-                              updated.Business_NAICS_Text__c, 'NAICS text should be set on Account');
-            System.assertEquals(testNaics.Industry_Title__c, updated.Business_NAICS_Code__r.Industry_Title__c, 'Industry title should be set on Account');
-            System.assertEquals(testNaics.NAICS_Code__c, updated.Business_NAICS_Code__r.NAICS_Code__c, 'NAICS code should be set on Account');
-            System.assertEquals(testNaics.NAICS_Description__c, updated.Business_NAICS_Code__r.NAICS_Description__c, 'NAICS description should be set on Account');
-            System.assertEquals(testNaics.NAICS_SIC__c, updated.Business_NAICS_Code__r.NAICS_SIC__c, 'NAICS SIC should be set on Account');
+            System.assertEquals(
+                testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c + ' - ' + testNaics.Industry_Title__c,
+                updated.Business_NAICS_Text__c,
+                'NAICS text should be set on Account'
+            );
+            System.assertEquals(
+                testNaics.Industry_Title__c,
+                updated.Business_NAICS_Code__r.Industry_Title__c,
+                'Industry title should be set on Account'
+            );
+            System.assertEquals(
+                testNaics.NAICS_Code__c,
+                updated.Business_NAICS_Code__r.NAICS_Code__c,
+                'NAICS code should be set on Account'
+            );
+            System.assertEquals(
+                testNaics.NAICS_Description__c,
+                updated.Business_NAICS_Code__r.NAICS_Description__c,
+                'NAICS description should be set on Account'
+            );
+            System.assertEquals(
+                testNaics.NAICS_SIC__c,
+                updated.Business_NAICS_Code__r.NAICS_SIC__c,
+                'NAICS SIC should be set on Account'
+            );
         }
     }
 
@@ -231,11 +292,12 @@ private class RI_NaicsLookupController_TEST {
         Business_NAICS_Code__c newCode = [
             SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c, Is_Active__c, Industry_Title__c
             FROM Business_NAICS_Code__c
-            WHERE NAICS_Code__c = :TEST_NAICS_CODE_2
-            AND NAICS_Description__c = :TEST_NAICS_DESCRIPTION_2
-            AND NAICS_SIC__c = :TEST_NAICS_SIC_2
-            AND Industry_Title__c = :TEST_NAICS_INDUSTRY_TITLE_2
-            AND Is_Active__c = true
+            WHERE
+                NAICS_Code__c = :TEST_NAICS_CODE_2
+                AND NAICS_Description__c = :TEST_NAICS_DESCRIPTION_2
+                AND NAICS_SIC__c = :TEST_NAICS_SIC_2
+                AND Industry_Title__c = :TEST_NAICS_INDUSTRY_TITLE_2
+                AND Is_Active__c = TRUE
             LIMIT 1
         ];
 
@@ -246,16 +308,47 @@ private class RI_NaicsLookupController_TEST {
         System.assertEquals(true, newCode.Is_Active__c, 'Code should be active');
 
         // Verify the account was updated with the new NAICS code
-        Account updatedAccount = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c, 
-                                    Business_NAICS_Code__r.Industry_Title__c , Business_NAICS_Code__r.NAICS_Code__c,
-                                    Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.NAICS_SIC__c
-                                    FROM Account WHERE Id = :testAccount.Id];
-        System.assertEquals(newCode.Id, updatedAccount.Business_NAICS_Code__c, 'Account should be linked to the new NAICS code');
-        System.assertEquals(newCode.NAICS_Code__c + ' - ' + newCode.NAICS_Description__c + ' - ' + newCode.Industry_Title__c, updatedAccount.Business_NAICS_Text__c, 'NAICS text should be set on Account');
-        System.assertEquals(newCode.Industry_Title__c, updatedAccount.Business_NAICS_Code__r.Industry_Title__c, 'Industry title should be set on Account');
-        System.assertEquals(newCode.NAICS_Code__c, updatedAccount.Business_NAICS_Code__r.NAICS_Code__c, 'NAICS code should be set on Account');
-        System.assertEquals(newCode.NAICS_Description__c, updatedAccount.Business_NAICS_Code__r.NAICS_Description__c, 'NAICS description should be set on Account');
-        System.assertEquals(newCode.NAICS_SIC__c, updatedAccount.Business_NAICS_Code__r.NAICS_SIC__c, 'NAICS SIC should be set on Account');
+        Account updatedAccount = [
+            SELECT
+                Business_NAICS_Code__c,
+                Business_NAICS_Text__c,
+                Business_NAICS_Code__r.Industry_Title__c,
+                Business_NAICS_Code__r.NAICS_Code__c,
+                Business_NAICS_Code__r.NAICS_Description__c,
+                Business_NAICS_Code__r.NAICS_SIC__c
+            FROM Account
+            WHERE Id = :testAccount.Id
+        ];
+        System.assertEquals(
+            newCode.Id,
+            updatedAccount.Business_NAICS_Code__c,
+            'Account should be linked to the new NAICS code'
+        );
+        System.assertEquals(
+            newCode.NAICS_Code__c + ' - ' + newCode.NAICS_Description__c + ' - ' + newCode.Industry_Title__c,
+            updatedAccount.Business_NAICS_Text__c,
+            'NAICS text should be set on Account'
+        );
+        System.assertEquals(
+            newCode.Industry_Title__c,
+            updatedAccount.Business_NAICS_Code__r.Industry_Title__c,
+            'Industry title should be set on Account'
+        );
+        System.assertEquals(
+            newCode.NAICS_Code__c,
+            updatedAccount.Business_NAICS_Code__r.NAICS_Code__c,
+            'NAICS code should be set on Account'
+        );
+        System.assertEquals(
+            newCode.NAICS_Description__c,
+            updatedAccount.Business_NAICS_Code__r.NAICS_Description__c,
+            'NAICS description should be set on Account'
+        );
+        System.assertEquals(
+            newCode.NAICS_SIC__c,
+            updatedAccount.Business_NAICS_Code__r.NAICS_SIC__c,
+            'NAICS SIC should be set on Account'
+        );
     }
 
     @isTest
@@ -296,7 +389,7 @@ private class RI_NaicsLookupController_TEST {
                 RI_NaicsLookupController.updateAccountNaics(request);
                 System.assert(false, 'Should have thrown an exception');
             } catch (Exception ex) {
-                System.assert(true, 'Caught expected exception for DML failure');
+                System.assert(ex.getMessage() != null, 'Expected exception was thrown: ' + ex.getMessage());
             }
             Test.stopTest();
         }

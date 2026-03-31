@@ -3,6 +3,18 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getMergeFields from '@salesforce/apex/RI_EmailTemplateBuilderController.getMergeFields';
 import createEmailTemplate from '@salesforce/apex/RI_EmailTemplateBuilderController.createEmailTemplate';
 import mergeTemplate from '@salesforce/apex/RI_EmailTemplateBuilderController.mergeTemplate';
+import { createPill, destroyPill, destroyAllPills } from 'c/mergeFieldPillService';
+import {
+    categorizeMergeFields,
+    initializeCollapsedCategories as initCollapsedCategories,
+    getCategoryTitle,
+    getCategoryIcon,
+    getCategoryOrder,
+    setFieldErrorByDataId as setFieldError,
+    clearFieldErrorByDataId as clearFieldError,
+    showToast as dispatchToast,
+    buildPlainTextFromHtml
+} from 'c/templateBuilderUtils';
 
 export default class RiEmailTemplateBuilder extends LightningElement {
     @api recordId;
@@ -90,13 +102,19 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     disconnectedCallback() {
         this.connected = false;
-        // Clean up event listeners
+        // Clean up document-level event listeners
         document.removeEventListener('dragover', this.handleGlobalDragOver);
         document.removeEventListener('drop', this.handleGlobalDrop);
+        if (this._keydownHandler) {
+            document.removeEventListener('keydown', this._keydownHandler);
+        }
+        // Clean up all pill listeners
+        const editor = this.template?.querySelector('.rich-text-editor');
+        destroyAllPills(editor);
     }
 
     setupKeyboardShortcuts() {
-        document.addEventListener('keydown', (event) => {
+        this._keydownHandler = (event) => {
             // Only handle shortcuts when the rich text editor is focused
             const editor = this.template?.querySelector('.rich-text-editor');
             if (!editor || !editor.contains(document.activeElement)) {
@@ -131,7 +149,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
                         break;
                 }
             }
-        });
+        };
+        document.addEventListener('keydown', this._keydownHandler);
     }
 
     loadMergeFields() {
@@ -779,106 +798,10 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         }
         
             range.deleteContents();
-            
-        // Create the main pill container
-        const pillContainer = document.createElement('span');
-        pillContainer.className = 'merge-field-pill';
-        pillContainer.style.display = 'inline-flex';
-        pillContainer.style.alignItems = 'center';
-        pillContainer.style.backgroundColor = '#e8f4fd';
-        pillContainer.style.padding = '2px 4px';
-        pillContainer.style.borderRadius = '12px';
-        pillContainer.style.border = '1px solid #1589ee';
-        pillContainer.style.fontWeight = 'bold';
-        pillContainer.style.cursor = 'default';
-        pillContainer.style.userSelect = 'none';
-        pillContainer.style.margin = '0 2px';
-        pillContainer.style.fontSize = '0.875rem';
-        pillContainer.style.fontFamily = 'Salesforce Sans, Arial, sans-serif';
-        pillContainer.setAttribute('data-field', fieldData.value);
-        pillContainer.setAttribute('data-label', fieldData.label);
-        pillContainer.setAttribute('contenteditable', 'false');
-        pillContainer.setAttribute('spellcheck', 'false');
-        
-        // Create the label text
-        const labelSpan = document.createElement('span');
-        labelSpan.textContent = fieldData.label;
-        labelSpan.style.color = '#0176d3';
-        labelSpan.style.marginRight = '4px';
-        
-        // Create the remove button
-        const removeButton = document.createElement('span');
-        removeButton.innerHTML = '×';
-        removeButton.style.color = '#706e6b';
-        removeButton.style.cursor = 'pointer';
-        removeButton.style.fontSize = '14px';
-        removeButton.style.fontWeight = 'bold';
-        removeButton.style.marginLeft = '2px';
-        removeButton.style.padding = '0 2px';
-        removeButton.style.borderRadius = '50%';
-        removeButton.style.width = '16px';
-        removeButton.style.height = '16px';
-        removeButton.style.display = 'flex';
-        removeButton.style.alignItems = 'center';
-        removeButton.style.justifyContent = 'center';
-        removeButton.style.lineHeight = '1';
-        removeButton.title = 'Remove merge field';
-        
-        // Add hover effect to remove button
-        removeButton.addEventListener('mouseenter', () => {
-            removeButton.style.backgroundColor = '#ea001e';
-            removeButton.style.color = '#ffffff';
-        });
-        
-        removeButton.addEventListener('mouseleave', () => {
-            removeButton.style.backgroundColor = 'transparent';
-            removeButton.style.color = '#706e6b';
-        });
-        
-        // Add click handler for remove button
-        removeButton.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            this.removeMergeField(pillContainer);
-        });
-        
-        // Assemble the pill
-        pillContainer.appendChild(labelSpan);
-        pillContainer.appendChild(removeButton);
-            
-            // Make the merge field non-editable
-        pillContainer.addEventListener('keydown', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-            });
-            
-        pillContainer.addEventListener('input', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-            });
-            
-        pillContainer.addEventListener('paste', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-            });
-            
-        pillContainer.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                // Move cursor after the merge field
-                const range = document.createRange();
-            range.setStartAfter(pillContainer);
-            range.setEndAfter(pillContainer);
-                const selection = window.getSelection();
-                selection.removeAllRanges();
-                selection.addRange(range);
-            });
-            
-        pillContainer.addEventListener('mousedown', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-            });
-            
+
+        // Create the pill using shared service
+        const pillContainer = createPill(fieldData, (pill) => this.removeMergeField(pill));
+
         // Insert the pill into the editor
         range.insertNode(pillContainer);
         
@@ -903,13 +826,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     }
 
     removeMergeField(pillElement) {
-        // Remove the pill from the DOM
-        if (pillElement && pillElement.parentNode) {
-            pillElement.parentNode.removeChild(pillElement);
-            
-            // Update the email content
-            this.updateEmailContent();
-        }
+        destroyPill(pillElement);
+        this.updateEmailContent();
     }
 
     handlePaste(event) {
@@ -1089,12 +1007,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     }
 
     showToast(title, message, variant) {
-        const event = new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant
-        });
-        this.dispatchEvent(event);
+        dispatchToast(this, title, message, variant);
     }
 
     // Getters for template validation
@@ -1279,11 +1192,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     // Initialize all categories as collapsed
     initializeCollapsedCategories() {
-        const allCategories = new Set();
-        this.mergeFields.forEach(field => {
-            allCategories.add(field.type);
-        });
-        this.collapsedCategories = allCategories;
+        this.collapsedCategories = initCollapsedCategories(this.mergeFields);
     }
 
     /**

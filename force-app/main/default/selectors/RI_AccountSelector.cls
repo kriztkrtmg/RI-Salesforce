@@ -3,7 +3,6 @@
  * @author            : Binod
  * @last modified on  : 04-04-2025
  **/
-@SuppressWarnings('PMD.ApexSOQLInjection')
 public without sharing class RI_AccountSelector {
     @TestVisible
     static List<Account> mockedData;
@@ -54,9 +53,15 @@ public without sharing class RI_AccountSelector {
      * @return A list of Account records.
      */
     public static List<Account> getAccountsByInboundLeadFormIds(List<Id> inboundLeadFormIds) {
-        String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Account';
-        query += ' WHERE Inbound_Lead_Form__c IN (\'' + String.join(inboundLeadFormIds, '\',\'') + '\')';
-        return queryData(query);
+        if (Test.isRunningTest() && mockedData != null) {
+            return mockedData;
+        }
+        String query =
+            'SELECT ' +
+            String.join(fieldList, ',') +
+            ' FROM Account' +
+            ' WHERE Inbound_Lead_Form__c IN :inboundLeadFormIds';
+        return Database.query(query);
     }
 
     /**
@@ -65,9 +70,11 @@ public without sharing class RI_AccountSelector {
      * @return A list of Account records.
      */
     public static List<Account> getAccountsByAccountIds(List<Id> accountIds) {
-        String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Account';
-        query += ' WHERE Id IN (\'' + String.join(accountIds, '\',\'') + '\')';
-        return queryData(query);
+        if (Test.isRunningTest() && mockedData != null) {
+            return mockedData;
+        }
+        String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Account' + ' WHERE Id IN :accountIds';
+        return Database.query(query);
     }
 
     /**
@@ -104,7 +111,7 @@ public without sharing class RI_AccountSelector {
             String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Account WHERE Id = :accountId';
             return Database.query(query);
         }
-        return null;
+        return new List<Account>();
     }
 
     static List<Account> queryData(String query) {

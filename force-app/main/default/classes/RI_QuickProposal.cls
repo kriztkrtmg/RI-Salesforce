@@ -499,7 +499,7 @@ public with sharing class RI_QuickProposal {
     @AuraEnabled(cacheable=true)
     public static List<Proposed_Coverage__c> getCoverages(String quoteId) {
         // Check if quoteId is not null or empty
-        System.debug('Get coverage requested for quote: ' + quoteId);
+        Logger.info('Get coverage requested for quote: ' + quoteId);
         if (String.isEmpty(quoteId)) {
             return new List<Proposed_Coverage__c>(); // Return an empty list if quoteId is empty
         }
@@ -510,7 +510,7 @@ public with sharing class RI_QuickProposal {
             WHERE Proposed_Carrier__c = :quoteId
             ORDER BY CreatedDate DESC
         ]; // Adjust relationship and filters as needed
-        System.debug('Proposed coverages retrieved for quote: ' + quoteId);
+        Logger.info('Proposed coverages retrieved for quote: ' + quoteId);
         return coverages;
     }
 
@@ -522,7 +522,7 @@ public with sharing class RI_QuickProposal {
      */
     @AuraEnabled
     public static void deleteCoverage(String coverageId) {
-        System.debug('Deleting coverage requested with coverageId: ' + coverageId);
+        Logger.info('Deleting coverage requested with coverageId: ' + coverageId);
         try {
             // Check if the coverage exists before deleting
             Proposed_Coverage__c coverageToDelete = [
@@ -534,9 +534,9 @@ public with sharing class RI_QuickProposal {
 
             // Perform the deletion
             delete coverageToDelete;
-            System.debug('Coverage deleted with coverageId: ' + coverageId);
+            Logger.info('Coverage deleted with coverageId: ' + coverageId);
         } catch (Exception e) {
-            System.debug('Error deleting coverage: ' + coverageId + e.getMessage());
+            Logger.error('Error deleting coverage: ' + coverageId + e.getMessage());
             // Throw a custom exception that can be handled in the LWC
             throw new AuraHandledException('Error deleting coverage: ' + e.getMessage());
         }

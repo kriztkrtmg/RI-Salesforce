@@ -71,7 +71,12 @@ private class RI_PolicyShortLinkUpdateHelper_TEST {
         Test.startTest();
         RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(new List<VRNA__Policy__c>());
         Test.stopTest();
-        System.assert(true, 'Should not throw any error with empty list');
+        List<VRNA__Policy__c> allPolicies = [SELECT Id, Customer_Renewal_Short_Url__c FROM VRNA__Policy__c];
+        System.assertEquals(
+            0,
+            allPolicies.size(),
+            'No policy records should be created or modified when an empty list is passed'
+        );
     }
 
     @isTest

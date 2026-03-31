@@ -105,8 +105,12 @@ private class TF_NoteService_TEST {
             TF_NoteService.processNotes(new List<RI_Notes__c>{ note });
             Test.stopTest();
 
-            // Verify no exception was thrown
-            System.assert(true, 'Method should handle notes without request gracefully');
+            // Verify no exception was thrown and no Request record was modified
+            System.assertEquals(
+                0,
+                [SELECT COUNT() FROM Request__c WHERE Note_Activity_Count__c > 0],
+                'No request count should be incremented for notes without a request link'
+            );
         }
     }
 
@@ -120,8 +124,13 @@ private class TF_NoteService_TEST {
             TF_NoteService.processNotes(new List<RI_Notes__c>());
             Test.stopTest();
 
-            // Verify no exception was thrown
-            System.assert(true, 'Method should handle empty list gracefully');
+            // Verify no exception was thrown and no Request count was modified
+            Request__c unchangedRequest = [SELECT Id, Note_Activity_Count__c FROM Request__c LIMIT 1];
+            System.assertEquals(
+                0,
+                unchangedRequest.Note_Activity_Count__c,
+                'Note activity count should remain 0 when empty list is processed'
+            );
         }
     }
 

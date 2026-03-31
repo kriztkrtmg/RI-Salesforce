@@ -2,7 +2,7 @@
  * @description       : This class handles REST API requests for retrieving policies based on account linked to a phone number.
  * @author            : Arijeet
  * @last modified on  : 11-07-2024
-**/
+ **/
 @RESTResource(urlMapping='/v1/accounts/phone/*')
 global with sharing class RI_AccountRequestAPI {
     /**
@@ -26,7 +26,7 @@ global with sharing class RI_AccountRequestAPI {
             }
 
             String phoneNumber = pathAfterAccounts;
-            Logger.debug('Handling request by phone number: ' + phoneNumber);
+            Logger.debug('Handling request by phone number: [MASKED]');
             handlePolicySearchByPhone(phoneNumber);
         } catch (Exception ex) {
             Logger.error('Exception occurred: ' + ex.getMessage());
@@ -43,7 +43,7 @@ global with sharing class RI_AccountRequestAPI {
      * @return            : void
      */
     private static void handlePolicySearchByPhone(String phoneNumber) {
-        Logger.info('Policy search request for phone number: ' + phoneNumber);
+        Logger.info('Policy search request by phone number: [MASKED]');
         RI_PolicyDetailsResponse policyResponse = RI_PolicySelector.getPoliciesByPhoneNumber(phoneNumber);
         Logger.debug(
             'Number of policies found: ' +
@@ -53,7 +53,7 @@ global with sharing class RI_AccountRequestAPI {
         RI_SuccessResponse resp;
         if (policyResponse == null || policyResponse.policies.isEmpty()) {
             resp = new RI_SuccessResponse(RI_ResponseCode.NOT_FOUND);
-            resp.setMessage('Policies not found for phone number: ' + phoneNumber);
+            resp.setMessage('Policies not found for the provided phone number.');
         } else {
             resp = new RI_SuccessResponse(RI_ResponseCode.OK);
             resp.setMessage(policyResponse.policies.size() + ' policies found.');

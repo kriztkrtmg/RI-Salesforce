@@ -704,7 +704,6 @@ public without sharing class RI_IncomingInboundLeadRequest {
     }
 
     private Property__c mapProperty(RI_HomeOpportunity home) {
-        System.debug('Home : ' + home);
         Property__c property = new Property__c();
         if (home.purchaseAmount != null) {
             property.Purchase_Amount__c = home.purchaseAmount;

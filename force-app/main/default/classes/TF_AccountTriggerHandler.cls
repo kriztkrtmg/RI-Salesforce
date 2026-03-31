@@ -13,11 +13,9 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param newAccounts List of newly inserted Account records.
      */
     public override void beforeInsert(List<SObject> newAccounts) {
-        if (Test.isRunningTest()) {
-            return;
-        }
         TF_AccountFieldUpdateService.updateAccountFields(newAccounts, null);
         RI_AccountCustomerTierHandler.processRecords((List<Account>) newAccounts, null);
+        RI_Account.populateNormalizedPhoneField(null, (List<Account>) newAccounts);
     }
 
     /**
@@ -26,11 +24,9 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param oldAccountsMap Map of old Account records by ID.
      */
     public override void beforeUpdate(List<SObject> newAccounts, Map<Id, SObject> oldAccountsMap) {
-        if (Test.isRunningTest()) {
-            return;
-        }
         TF_AccountFieldUpdateService.updateAccountFields(newAccounts, oldAccountsMap);
         RI_AccountCustomerTierHandler.processRecords((List<Account>) newAccounts, (Map<Id, Account>) oldAccountsMap);
+        RI_Account.populateNormalizedPhoneField((Map<Id, Account>) oldAccountsMap, (List<Account>) newAccounts);
     }
 
     /**
@@ -45,9 +41,6 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param newAccounts List of newly inserted Account records.
      */
     public override void afterInsert(List<SObject> newAccounts) {
-        if (Test.isRunningTest()) {
-            return;
-        }
         AS_ObjectSharingService.shareAccountsWithAgencyMembers(newAccounts, null);
         TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, null);
         TF_AccountFieldUpdateService.syncNIPR(newAccounts, null);
@@ -59,13 +52,10 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param oldAccountsMap Map of old Account records by ID.
      */
     public override void afterUpdate(List<SObject> newAccounts, Map<Id, SObject> oldAccountsMap) {
-        if (Test.isRunningTest()) {
-            return;
-        }
         AS_ObjectSharingService.shareAccountsWithAgencyMembers(newAccounts, oldAccountsMap);
         TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, oldAccountsMap);
         TF_AccountFieldUpdateService.syncNIPR(newAccounts, oldAccountsMap);
-        
+
         // Sync Account to Primary Contact
         RI_AccountContactSyncHandler.syncAccountToPrimaryContact(newAccounts, oldAccountsMap);
     }
