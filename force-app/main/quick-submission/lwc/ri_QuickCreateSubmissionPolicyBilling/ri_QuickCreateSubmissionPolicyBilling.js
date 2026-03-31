@@ -14,6 +14,7 @@ import UW_CONTACT_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact
 
 import getAgencyCodesForCarrier from '@salesforce/apex/RI_AgencyCodeLookupController.getAgencyCodesForCarrier';
 import getUWContacts from '@salesforce/apex/RI_UWContactLookupController.getUWContacts';
+import createUWContact from '@salesforce/apex/RI_UWContactLookupController.createUWContact';
 
 const BLUR_DELAY = 300;
 const MAX_STATE_DISPLAY = 10;
@@ -48,6 +49,11 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     @track uwContactSearchKey = '';
     @track showUWContactDropdown = false;
     @track selectedUWContact = null;
+
+    // Create new UW Contact form
+    @track showCreateUWContactForm = false;
+    @track isCreatingUWContact = false;
+    @track newUWContact = { firstName: '', lastName: '', email: '', phone: '' };
 
     @track recordTypeId;
     @track department;
@@ -454,7 +460,66 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         this.selectedUWContact = null;
         this.uwContactSearchKey = '';
         this.showUWContactDropdown = false;
+        this.showCreateUWContactForm = false;
         this.billingFormData = { ...this.billingFormData, uwContactId: null, uwContactName: '' };
+    }
+
+    // ── Create New UW Contact ─────────────────────────
+
+    handleToggleCreateUWContactForm() {
+        clearTimeout(this._uwContactBlurTimeout);
+        this.showUWContactDropdown = false;
+        this.showCreateUWContactForm = true;
+        this.newUWContact = { firstName: '', lastName: '', email: '', phone: '' };
+    }
+
+    handleNewUWContactFieldChange(event) {
+        const field = event.target.dataset.field;
+        this.newUWContact = { ...this.newUWContact, [field]: event.target.value };
+    }
+
+    handleCancelCreateUWContact() {
+        this.showCreateUWContactForm = false;
+        this.newUWContact = { firstName: '', lastName: '', email: '', phone: '' };
+    }
+
+    get isCreateUWContactSaveDisabled() {
+        return !this.newUWContact.firstName || !this.newUWContact.lastName || !this.newUWContact.email || this.isCreatingUWContact;
+    }
+
+    async handleSaveNewUWContact() {
+        this.isCreatingUWContact = true;
+        try {
+            const contactId = await createUWContact({
+                policyId: this.policy.Id,
+                billingCompanyId: this.billingFormData.billingCompanyId || null,
+                firstName: this.newUWContact.firstName,
+                lastName: this.newUWContact.lastName,
+                email: this.newUWContact.email,
+                phone: this.newUWContact.phone || null
+            });
+
+            const contactName = `${this.newUWContact.firstName} ${this.newUWContact.lastName}`;
+            this.selectedUWContact = { id: contactId, name: contactName };
+            this.billingFormData = {
+                ...this.billingFormData,
+                uwContactId: contactId,
+                uwContactName: contactName
+            };
+            this.showCreateUWContactForm = false;
+            this.newUWContact = { firstName: '', lastName: '', email: '', phone: '' };
+
+            // Refresh the contacts list
+            if (this.billingFormData.billingCompanyId) {
+                this.loadUWContactsForBillingCompany(this.billingFormData.billingCompanyId);
+            }
+        } catch (error) {
+            this.dispatchEvent(new CustomEvent('showerror', {
+                detail: { title: 'Error', message: 'Failed to create contact: ' + this.extractErrorMessage(error) }
+            }));
+        } finally {
+            this.isCreatingUWContact = false;
+        }
     }
 
     // ── Utility ────────────────────────────────────────

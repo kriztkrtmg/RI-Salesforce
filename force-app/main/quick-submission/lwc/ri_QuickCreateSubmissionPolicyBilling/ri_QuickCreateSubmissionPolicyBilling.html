@@ -334,13 +334,58 @@
                         </template>
 
                         <template if:true={showUWContactDropdown}>
-                            <div class="lookup-dropdown" role="listbox">
+                            <div class="lookup-dropdown lookup-dropdown-above" role="listbox">
                                 <template for:each={filteredUWContactOptions} for:item="contact">
-                                    <div key={contact.id} class="lookup-dropdown-item" data-id={contact.id} onclick={handleUWContactSelect} role="option">
-                                        <span class="dropdown-item-primary">{contact.name}</span>
-                                        <span class="dropdown-item-secondary">{contact.email}</span>
+                                    <div key={contact.id} class="lookup-dropdown-item uw-contact-item" data-id={contact.id} onclick={handleUWContactSelect} role="option">
+                                        <div class="uw-contact-avatar">
+                                            <lightning-icon icon-name="standard:contact" size="small"></lightning-icon>
+                                        </div>
+                                        <div class="uw-contact-info">
+                                            <span class="dropdown-item-primary">{contact.name}</span>
+                                            <span class="dropdown-item-secondary">
+                                                <template if:true={contact.title}><strong>{contact.title}</strong> | </template>
+                                                <template if:true={contact.phone}>{contact.phone} | </template>
+                                                {contact.email}
+                                            </span>
+                                        </div>
                                     </div>
                                 </template>
+                                <div class="lookup-dropdown-divider"></div>
+                                <div class="lookup-dropdown-item uw-contact-add-new" onclick={handleToggleCreateUWContactForm} role="option">
+                                    <div class="uw-contact-add-icon">
+                                        <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
+                                    </div>
+                                    <span class="dropdown-item-primary">Add new underwriting contact</span>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template if:true={showCreateUWContactForm}>
+                            <div class="create-uw-contact-form">
+                                <template if:true={isCreatingUWContact}>
+                                    <div class="create-form-spinner">
+                                        <lightning-spinner alternative-text="Creating contact..." size="small"></lightning-spinner>
+                                    </div>
+                                </template>
+                                <h4 class="create-form-title">Create New Underwriting Contact</h4>
+                                <div class="create-form-fields">
+                                    <lightning-input label="First Name" value={newUWContact.firstName}
+                                        onchange={handleNewUWContactFieldChange} data-field="firstName"
+                                        required disabled={isCreatingUWContact} class="create-form-field"></lightning-input>
+                                    <lightning-input label="Last Name" value={newUWContact.lastName}
+                                        onchange={handleNewUWContactFieldChange} data-field="lastName"
+                                        required disabled={isCreatingUWContact} class="create-form-field"></lightning-input>
+                                    <lightning-input type="email" label="Email" value={newUWContact.email}
+                                        onchange={handleNewUWContactFieldChange} data-field="email"
+                                        required disabled={isCreatingUWContact} class="create-form-field"></lightning-input>
+                                    <lightning-input type="tel" label="Phone" value={newUWContact.phone}
+                                        onchange={handleNewUWContactFieldChange} data-field="phone"
+                                        disabled={isCreatingUWContact} class="create-form-field" max-length="10"></lightning-input>
+                                </div>
+                                <div class="create-form-actions">
+                                    <button type="button" class="create-form-cancel" onclick={handleCancelCreateUWContact} disabled={isCreatingUWContact}>Cancel</button>
+                                    <button type="button" class="create-form-save" onclick={handleSaveNewUWContact} disabled={isCreateUWContactSaveDisabled}>Create</button>
+                                </div>
                             </div>
                         </template>
                     </div>
