@@ -6,13 +6,12 @@
         <label>Current Record Qualifies As Insert Billing?</label>
         <locationX>176</locationX>
         <locationY>215</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
         <defaultConnector>
             <targetReference>Get_Remaining_Insert_Billings</targetReference>
         </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Qualifies_As_Insert_Billing</name>
-            <label>Yes</label>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRAS__Billing_Type__c</leftValueReference>
@@ -31,6 +30,7 @@
             <connector>
                 <targetReference>Get_Policy_For_Update_True</targetReference>
             </connector>
+            <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
@@ -38,13 +38,12 @@
         <label>Has Remaining Insert Billings?</label>
         <locationX>176</locationX>
         <locationY>431</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
         <defaultConnector>
             <targetReference>Get_Policy_For_Update_False</targetReference>
         </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Has_Remaining</name>
-            <label>Yes</label>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Get_Remaining_Insert_Billings</leftValueReference>
@@ -56,9 +55,10 @@
             <connector>
                 <targetReference>Get_Policy_For_Update_True</targetReference>
             </connector>
+            <label>Yes</label>
         </rules>
     </decisions>
-    <description>When an Insert Billing (Agency + Direct Bill Statement null) is created or updated, sets the related Policy&#39;s Billing Seed Available for Consent checkbox. When a Billing no longer qualifies or is the last one, clears the checkbox.</description>
+    <description>When an Insert Billing (Agency + Direct Bill Statement null) is created or updated, sets the related Policy&apos;s Billing Seed Available for Consent checkbox. When a Billing no longer qualifies or is the last one, clears the checkbox.</description>
     <environments>Default</environments>
     <interviewLabel>Billing - Set Policy Billing Seed Flag On Create Or Update {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Billing - Set Policy Billing Seed Flag On Create Or Update</label>
@@ -82,13 +82,13 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <name>Get_Policy_For_Update_True</name>
-        <label>Get Policy (to set true)</label>
-        <locationX>50</locationX>
-        <locationY>323</locationY>
+        <name>Get_Policy_For_Update_False</name>
+        <label>Get Policy (to set false)</label>
+        <locationX>314</locationX>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Policy_True</targetReference>
+            <targetReference>Update_Policy_False</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -103,13 +103,13 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Policy_For_Update_False</name>
-        <label>Get Policy (to set false)</label>
-        <locationX>314</locationX>
-        <locationY>539</locationY>
+        <name>Get_Policy_For_Update_True</name>
+        <label>Get Policy (to set true)</label>
+        <locationX>50</locationX>
+        <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Policy_False</targetReference>
+            <targetReference>Update_Policy_True</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -159,27 +159,6 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
-        <name>Update_Policy_True</name>
-        <label>Update Policy - Billing Seed Available True</label>
-        <locationX>50</locationX>
-        <locationY>539</locationY>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Policy_For_Update_True.Id</elementReference>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>Billing_Seed_Available_For_Consent__c</field>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </inputAssignments>
-        <object>VRNA__Policy__c</object>
-    </recordUpdates>
-    <recordUpdates>
         <name>Update_Policy_False</name>
         <label>Update Policy - Billing Seed Available False</label>
         <locationX>314</locationX>
@@ -196,6 +175,27 @@
             <field>Billing_Seed_Available_For_Consent__c</field>
             <value>
                 <booleanValue>false</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>VRNA__Policy__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Policy_True</name>
+        <label>Update Policy - Billing Seed Available True</label>
+        <locationX>50</locationX>
+        <locationY>539</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Policy_For_Update_True.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Billing_Seed_Available_For_Consent__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </inputAssignments>
         <object>VRNA__Policy__c</object>

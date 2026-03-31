@@ -345,7 +345,13 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             
             // No superseded policy exists at all - renewal is needed
             const needsRenewal = !hasSupersededId;
-            
+
+            const renewalPaymentConfirmed = policy?.VRNA__Superseded_By__r?.Renewal_Payment_Confirmed__c === true;
+            const carrierDownloadEnabled =
+                policy?.VRNA__Superseded_By__r?.VRNA__Issuing_Carrier__r?.Download_Enabled__c === true;
+            const showPaymentConfirmationPill =
+                hasSupersededPolicy && !renewalPaymentConfirmed && carrierDownloadEnabled;
+
             return {
                 ...policy,
                 // Use the already transformed data from landing page
@@ -378,6 +384,7 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
                 hasSupersededPolicy: hasSupersededPolicy,
                 hasMissingAccess: hasMissingAccess,
                 needsRenewal: needsRenewal,
+                showPaymentConfirmationPill,
                 // Links
                 policyLink: policyLink,
                 accountLink: accountLink || policy.accountLink || '',
@@ -402,12 +409,14 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
         'Non-Renewed': { background: '#E6E9F0', color: '#191919' },
         'Renewal': { background: '#C8F4E8', color: '#006B54' },
         'Written (Sold)': { background: '#D4FAD4', color: '#0A5E0E' },
-        'Not Written (Not Sold)': { background: '#FEE2E2', color: '#991B1B' },
+        'Not Written (Not Sold)': { background: '#FFE5E5', color: '#B91C1C' },
         'Flat Cancelled': { background: '#edb09c', color: '#923c0a' },
         'Expired': { background: '#FEE2E2', color: '#991B1B' },
         'Submission to Carrier(s)': { background: '#EAF5FE', color: '#107CAD' },
         'Submission To Carrier': { background: '#EAF5FE', color: '#107CAD' },
-        'New': { background: '#D0F5E8', color: '#218C5A' },
+        'New': { background: '#D4FAD4', color: '#0A5E0E' },
+        'Payment Confirmed?': { background: '#FEF1ED', color: '#D83A00' },
+        'Renewal Payment Confirmed?': { background: '#FEF1ED', color: '#D83A00' },
     };
 
     getStageClass(status) {
@@ -434,6 +443,8 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
             'Cancelled': 'stage-badge stage-cancelled',
             'New': 'stage-badge stage-new',
             'Submission to Carrier(s)': 'stage-badge stage-submission',
+            'Payment Confirmed?': 'stage-badge stage-pending',
+            'Renewal Payment Confirmed?': 'stage-badge stage-pending',
         };
         
         return statusMap[status] || 'stage-badge stage-default';
@@ -580,6 +591,11 @@ export default class Ri_customRenewalTable extends NavigationMixin(LightningElem
 
     handleCloseDrawer() {
         this.drawerPolicyId = '';
+        this.dispatchEvent(new CustomEvent('pipelinedatareload', { bubbles: true, composed: true }));
+    }
+
+    handleFollowUpUpdated() {
+        this.dispatchEvent(new CustomEvent('followupupdated'));
     }
 
     handleRenew(event) {

@@ -1,0 +1,510 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 03-10-2026
+  @last modified by  : Ranjan Koirala
+-->
+<template>
+    <div class="form-container">
+        <!-- Parsing Animation (full-screen replacement while parsing) -->
+        <template lwc:if={isParsing}>
+            <div class="parsing-overlay">
+                <div class="parsing-icon">
+                    <svg
+                        width="44"
+                        height="52"
+                        viewBox="0 0 44 52"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <rect
+                            x="2"
+                            y="2"
+                            width="32"
+                            height="42"
+                            rx="3"
+                            fill="#f5f7fc"
+                            stroke="#232a40"
+                            stroke-width="2"
+                        />
+                        <path
+                            d="M24 2V12H34"
+                            fill="#e6e9f0"
+                            stroke="#232a40"
+                            stroke-width="1.5"
+                            stroke-linejoin="round"
+                        />
+                        <path d="M8 20H28" stroke="#232a40" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M8 27H28" stroke="#232a40" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M8 34H18" stroke="#232a40" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div class="parsing-dots" aria-label="Analyzing document">
+                    <span class="parsing-dot"></span>
+                    <span class="parsing-dot"></span>
+                    <span class="parsing-dot"></span>
+                </div>
+                <p class="parsing-label">Analyzing document...</p>
+            </div>
+        </template>
+
+        <template lwc:else>
+            <!-- Submit Error Banner -->
+            <template lwc:if={submitError}>
+                <div class="submit-banner submit-banner-error" role="alert">
+                    <lightning-icon
+                        icon-name="utility:error"
+                        size="x-small"
+                        variant="error"
+                        alternative-text="Error"
+                    ></lightning-icon>
+                    <span class="submit-banner-text">{submitError}</span>
+                </div>
+            </template>
+
+            <!-- Submit Success Banner -->
+            <template lwc:if={submitSuccess}>
+                <div class="submit-banner submit-banner-success" role="status">
+                    <lightning-icon
+                        icon-name="utility:success"
+                        size="x-small"
+                        variant="success"
+                        alternative-text="Success"
+                    ></lightning-icon>
+                    <span class="submit-banner-text">{submitSuccess}</span>
+                </div>
+            </template>
+
+            <!-- Document Upload Section -->
+            <section class="document-upload-section">
+                <p class="prefill-text">Pre-fill your application with existing policy documents</p>
+
+                <template lwc:if={parsingError}>
+                    <div class="submit-banner submit-banner-error" role="alert">
+                        <lightning-icon
+                            icon-name="utility:error"
+                            size="x-small"
+                            variant="error"
+                            alternative-text="Error"
+                        ></lightning-icon>
+                        <span class="submit-banner-text">{parsingError}</span>
+                    </div>
+                </template>
+
+                <template lwc:if={showUploadDropzone}>
+                    <div
+                        class={dropzoneClass}
+                        ondragover={handleDragOver}
+                        ondragleave={handleDragLeave}
+                        ondrop={handleFileDrop}
+                    >
+                        <div class="upload-content">
+                            <h3 class="upload-heading">
+                                Drag & drop your file here (dec-page, binders, etc.)
+                            </h3>
+                            <p class="upload-subtext">PDF, JPEG, JPG formats, up to 50MB</p>
+                        </div>
+                        <button class="browse-button" onclick={handleBrowseClick}>Browse Files</button>
+                        <input
+                            type="file"
+                            class="file-input"
+                            accept=".pdf,.jpeg,.jpg"
+                            onchange={handleFileUpload}
+                            aria-hidden="true"
+                        />
+                    </div>
+                </template>
+            </section>
+
+        <!-- Business Account Information Form -->
+        <section class="form-section">
+            <!-- Row 1: Lead Source & Dependent Field -->
+            <div class={leadSourceRowClass}>
+                <div class="form-field">
+                    <label class="field-label">
+                        <span class="required-asterisk">*</span>
+                        <span class="label-text">Lead Source</span>
+                    </label>
+                    <div class="select-wrapper">
+                        <select
+                            class={leadSourceInputClass}
+                            data-field="leadSource"
+                            value={formData.leadSource}
+                            onchange={handleLeadSourceChange}
+                            aria-required="true"
+                        >
+                            <option value="">Select Lead Source...</option>
+                            <template for:each={leadSourceOptions} for:item="option">
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            </template>
+                        </select>
+                        <span class="select-icon">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 14 14"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M3.5 5.25L7 8.75L10.5 5.25"
+                                    stroke="#5C5C5C"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                        </span>
+                    </div>
+                    <template lwc:if={errors.leadSource}>
+                        <span class="error-message">{errors.leadSource}</span>
+                    </template>
+                </div>
+
+                <!-- Customer Name - Lookup to Customer Account (when Referral Customer) -->
+                <template lwc:if={showCustomerLookup}>
+                    <div class="form-field record-picker-field">
+                        <label class="field-label">
+                            <span class="required-asterisk">*</span>
+                            <span class="label-text">Customer Name</span>
+                        </label>
+                        <lightning-record-picker
+                            label="Customer Name"
+                            placeholder="Search customer name..."
+                            object-api-name="Account"
+                            value={formData.customerAccountId}
+                            filter={customerAccountFilter}
+                            onchange={handleCustomerSelected}
+                            required
+                            variant="label-hidden"
+                            data-id="customerAccountId"
+                            message-when-value-missing="Customer Name is required"
+                        ></lightning-record-picker>
+                        <template lwc:if={errors.customerAccountId}>
+                            <span class="error-message">
+                                {errors.customerAccountId}
+                            </span>
+                        </template>
+                    </div>
+                </template>
+
+                <!-- Partner Name - Lookup to Partner Account (when Referral Partner) -->
+                <template lwc:if={showPartnerLookup}>
+                    <div class="form-field record-picker-field">
+                        <label class="field-label">
+                            <span class="required-asterisk">*</span>
+                            <span class="label-text">Partner Name</span>
+                        </label>
+                        <lightning-record-picker
+                            label="Partner Name"
+                            placeholder="Search referral partner..."
+                            object-api-name="Partner__c"
+                            value={formData.partnerAccountId}
+                            filter={partnerAccountFilter}
+                            onchange={handlePartnerSelected}
+                            required
+                            variant="label-hidden"
+                            data-id="partnerAccountId"
+                            message-when-value-missing="Referral Partner is required"
+                        ></lightning-record-picker>
+                        <template lwc:if={errors.partnerAccountId}>
+                            <span class="error-message">
+                                {errors.partnerAccountId}
+                            </span>
+                        </template>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Row 2: Business Name -->
+            <div class="form-row full-width">
+                <div class="form-field">
+                    <label class="field-label">
+                        <span class="required-asterisk">*</span>
+                        <span class="label-text">Business Name</span>
+                    </label>
+                    <input
+                        type="text"
+                        class={businessNameInputClass}
+                        data-field="businessName"
+                        placeholder="Enter business name..."
+                        value={formData.businessName}
+                        onchange={handleInputChange}
+                        aria-required="true"
+                    />
+                    <template lwc:if={errors.businessName}>
+                        <span class="error-message">{errors.businessName}</span>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Row 3: Date Business Started & Business Phone -->
+            <div class="form-row two-columns">
+                <div class="form-field">
+                    <label class="field-label">
+                        <span class="required-asterisk">*</span>
+                        <span class="label-text">Date Business Started</span>
+                    </label>
+                    <div class="input-with-icon">
+                        <input
+                            type="date"
+                            class={dateBusinessStartedInputClass}
+                            data-field="dateBusinessStarted"
+                            value={formData.dateBusinessStarted}
+                            max={todayDate}
+                            onchange={handleInputChange}
+                            aria-required="true"
+                        />
+                        <span class="input-icon date-icon">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 14 14"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <rect
+                                    x="1"
+                                    y="2"
+                                    width="12"
+                                    height="11"
+                                    rx="1"
+                                    stroke="#5C5C5C"
+                                    stroke-width="1.2"
+                                />
+                                <path d="M1 5H13" stroke="#5C5C5C" stroke-width="1.2" />
+                                <path
+                                    d="M4 1V3"
+                                    stroke="#5C5C5C"
+                                    stroke-width="1.2"
+                                    stroke-linecap="round"
+                                />
+                                <path
+                                    d="M10 1V3"
+                                    stroke="#5C5C5C"
+                                    stroke-width="1.2"
+                                    stroke-linecap="round"
+                                />
+                                <rect x="3" y="7" width="2" height="2" fill="#5C5C5C" />
+                                <rect x="6" y="7" width="2" height="2" fill="#5C5C5C" />
+                                <rect x="9" y="7" width="2" height="2" fill="#5C5C5C" />
+                                <rect x="3" y="10" width="2" height="2" fill="#5C5C5C" />
+                                <rect x="6" y="10" width="2" height="2" fill="#5C5C5C" />
+                            </svg>
+                        </span>
+                    </div>
+                    <template lwc:if={errors.dateBusinessStarted}>
+                        <span class="error-message">{errors.dateBusinessStarted}</span>
+                    </template>
+                </div>
+
+                <div class="form-field">
+                    <label class="field-label">
+                        <span class="required-asterisk">*</span>
+                        <span class="label-text">Business Phone</span>
+                    </label>
+                    <input
+                        type="tel"
+                        class={businessPhoneInputClass}
+                        data-field="businessPhone"
+                        placeholder="Enter phone number (NXX-NXX-XXXX)..."
+                        value={formData.businessPhone}
+                        oninput={handleBusinessPhoneInput}
+                        maxlength="12"
+                        aria-required="true"
+                    />
+                    <template lwc:if={errors.businessPhone}>
+                        <span class="error-message">{errors.businessPhone}</span>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Row 4: NAICS Code & FEIN -->
+            <div class="form-row two-columns">
+                <div class="form-field naics-field">
+                    <c-ri_-naics-input
+                        label="NAICS Code"
+                        placeholder="Search NAICS code..."
+                        name="naicsCode"
+                        required
+                        initial-value={naicsInitialValue}
+                        onnaicsselected={handleNaicsSelected}
+                        onclearsearch={handleNaicsCleared}
+                    ></c-ri_-naics-input>
+                    <template lwc:if={errors.naicsCode}>
+                        <span class="error-message">{errors.naicsCode}</span>
+                    </template>
+                </div>
+
+                <div class="form-field">
+                    <label class="field-label">
+                        <span class="required-asterisk">*</span>
+                        <span class="label-text">FEIN</span>
+                    </label>
+                    <input
+                        type="text"
+                        class={feinInputClass}
+                        data-field="fein"
+                        placeholder="Enter FEIN (XX-XXXXXXX)..."
+                        value={formData.fein}
+                        oninput={handleFEINChange}
+                        maxlength="10"
+                        aria-required="true"
+                    />
+                    <template lwc:if={errors.fein}>
+                        <span class="error-message">{errors.fein}</span>
+                    </template>
+                </div>
+            </div>
+        </section>
+
+        <!-- Business Physical Address Section -->
+        <section class="form-section">
+            <h2 class="section-header">Business Physical Address</h2>
+            <div class="address-container" data-error-anchor="address">
+                <lightning-input-address
+                    address-label="Address"
+                    street-label="Street"
+                    city-label="City"
+                    province-label="State/Province"
+                    country-label="Country"
+                    postal-code-label="ZIP Code"
+                    street={formData.streetAddress}
+                    city={formData.city}
+                    province={formData.state}
+                    country={formData.country}
+                    postal-code={formData.zipCode}
+                    onchange={handleAddressChange}
+                    show-address-lookup
+                    required
+                    message-when-value-missing="Address is required"
+                ></lightning-input-address>
+            </div>
+        </section>
+
+        <!-- Contact Information Section -->
+        <section class="form-section">
+            <h2 class="section-header-large">Contact Information</h2>
+
+            <!-- First Name & Last Name -->
+            <div class="form-row two-columns">
+                <div class="form-field">
+                    <label class="field-label">
+                        <span class="required-asterisk">*</span>
+                        <span class="label-text">First Name</span>
+                    </label>
+                    <input
+                        type="text"
+                        class="form-input"
+                        data-field="firstName"
+                        placeholder="Enter first name..."
+                        value={formData.firstName}
+                        onchange={handleInputChange}
+                        aria-required="true"
+                    />
+                    <template lwc:if={errors.firstName}>
+                        <span class="error-message">{errors.firstName}</span>
+                    </template>
+                </div>
+
+                <div class="form-field">
+                    <label class="field-label">
+                        <span class="required-asterisk">*</span>
+                        <span class="label-text">Last Name</span>
+                    </label>
+                    <input
+                        type="text"
+                        class="form-input"
+                        data-field="lastName"
+                        placeholder="Enter last name..."
+                        value={formData.lastName}
+                        onchange={handleInputChange}
+                        aria-required="true"
+                    />
+                    <template lwc:if={errors.lastName}>
+                        <span class="error-message">{errors.lastName}</span>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Email & Phone Number -->
+            <div class="form-row two-columns">
+                <div class="form-field">
+                    <label class="field-label">
+                        <span class="required-asterisk">*</span>
+                        <span class="label-text">Email</span>
+                    </label>
+                    <input
+                        type="email"
+                        class={emailInputClass}
+                        data-field="email"
+                        placeholder="Enter email address..."
+                        value={formData.email}
+                        onchange={handleInputChange}
+                        aria-required="true"
+                    />
+                    <template lwc:if={errors.email}>
+                        <span class="error-message">{errors.email}</span>
+                    </template>
+                </div>
+
+                <div class="form-field">
+                    <label class="field-label">
+                        <span class="required-asterisk">*</span>
+                        <span class="label-text">Phone Number</span>
+                    </label>
+                    <input
+                        type="tel"
+                        class={phoneInputClass}
+                        data-field="phone"
+                        placeholder="Enter phone number (NXX-NXX-XXXX)..."
+                        value={formData.phone}
+                        oninput={handlePhoneInput}
+                        maxlength="12"
+                        aria-required="true"
+                    />
+                    <template lwc:if={errors.phone}>
+                        <span class="error-message">{errors.phone}</span>
+                    </template>
+                </div>
+            </div>
+        </section>
+
+            <!-- Modal Footer -->
+            <template lwc:if={showFooter}>
+                <footer class="modal-footer">
+                    <div class="footer-actions">
+                        <button class="btn-cancel" onclick={handleCancel} type="button">Cancel</button>
+                        <button
+                            class="btn-primary"
+                            onclick={handleAddAccount}
+                            type="button"
+                            disabled={isProcessing}
+                        >
+                            <template lwc:if={isProcessing}>
+                                <lightning-spinner
+                                    alternative-text="Saving"
+                                    size="small"
+                                    class="btn-spinner"
+                                ></lightning-spinner>
+                                Saving...
+                            </template>
+                            <template lwc:else>Add Account</template>
+                        </button>
+                    </div>
+                </footer>
+            </template>
+        </template>
+    </div>
+
+    <!-- Duplicate Account Modal -->
+    <c-ri_duplicate-account-modal
+        show={showDuplicateWarning}
+        accounts={duplicateAccounts}
+        onclose={handleDuplicateModalClose}
+        onselectaccount={handleDuplicateSelected}
+    ></c-ri_duplicate-account-modal>
+</template>

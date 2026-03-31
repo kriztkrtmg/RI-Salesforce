@@ -12,7 +12,7 @@ This document describes the comprehensive CI/CD pipeline for Salesforce deployme
 2. **Code Scanner** - Performs code quality analysis
 3. **Manifest Generator** - Creates deployment manifests for changed metadata
 4. **Test Map Generator** - Auto-maps source classes to their test classes
-5. **Test List Generator** - Builds targeted test lists from changed components
+5. **Test List Generator** - Builds targeted test lists from changed components (used for UAT partial deploy; production validate/deploy uses `RunLocalTests` only)
 6. **Manifest Splitter** - Splits large deployments into batches
 7. **Flow Cleanup** - Manages flow version limits
 8. **Deployment Logic** - Handles conditional deployments and testing
@@ -29,7 +29,7 @@ This document describes the comprehensive CI/CD pipeline for Salesforce deployme
 ### Key Design Decisions
 
 1. **UAT and Production are independent** — triggered via separate custom pipelines, not chained stages
-2. **Production uses Validate + Quick Deploy** — validates with `RunSpecifiedTests`, then quick deploys without re-running tests
+2. **Production uses Validate + Quick Deploy** — validates with `RunLocalTests` (all local tests) **only in production**; UAT and other deploy paths use targeted `RunSpecifiedTests` when a test list is provided, then quick deploys without re-running tests
 3. **Deploy only changed metadata** — master branch no longer forces full deployment
 4. **Auto-generated test map** — scans the codebase to find class→test relationships
 5. **Large deployment splitting** — manifests exceeding a threshold are split into Apex and metadata batches
@@ -123,22 +123,22 @@ cat scripts/pipeline/test-map.json
 
 ### Step 5: Test List Generator (`generateTestList.sh`)
 
-**Purpose**: Builds a comma-separated list of test classes for `RunSpecifiedTests`.
+**Purpose**: Builds a comma-separated list of test classes for **`RunSpecifiedTests`** on **non-production** deploys (e.g. UAT custom pipeline). **Production** validate (`bitbucket-pipelines.yml`) and production deploy (`deployToOrg.sh` with org `PROD`) use **`RunLocalTests`** only and do not use this list.
 
 **Sources** (in priority order):
 1. Explicit mappings in `scripts/pipeline/test-map.json` (auto-generated)
 2. Naming conventions: `{Name}Test`, `{Name}_Test`, `Test{Name}`, `{Name}Tests`, `{Name}_Tests`
 3. Changed Apex files that contain `@isTest`
 
-If no matching tests are found, production falls back to `RunLocalTests`.
+If no matching tests are found for a non-prod deploy, `deployToOrg.sh` falls back to `RunLocalTests`.
 
 ### Step 6: Manifest Splitter (`splitManifest.sh`)
 
 **Purpose**: Splits large manifests into batches for safer production deployments.
 
 **Split Strategy**:
-- **Batch 1 (batch-apex.xml)**: ApexClass + ApexTrigger types — runs full specified tests
-- **Batch 2 (batch-metadata.xml)**: All other metadata types — runs minimal tests
+- **Batch 1 (batch-apex.xml)**: ApexClass + ApexTrigger types — validate with tests
+- **Batch 2 (batch-metadata.xml)**: All other metadata types — validate with tests (test level depends on pipeline: production uses `RunLocalTests`; others may use `RunSpecifiedTests`)
 
 **Threshold**: Configurable via `SPLIT_THRESHOLD` repo variable (default: 5000 components)
 
@@ -158,7 +158,7 @@ If no matching tests are found, production falls back to `RunLocalTests`.
 
 Production deployments use a two-phase approach:
 
-1. **Validate** (`sf project deploy validate`): Uploads metadata and runs `RunSpecifiedTests` in check-only mode. Nothing is deployed yet.
+1. **Validate** (`sf project deploy validate`): Uploads metadata and runs tests in check-only mode. **Production** uses `RunLocalTests`; other flows may use `RunSpecifiedTests` with a generated list.
 2. **Quick Deploy** (`sf project deploy quick`): Uses the validated deployment ID to apply changes instantly without re-running tests.
 
 **Benefits**:
@@ -168,9 +168,10 @@ Production deployments use a two-phase approach:
 
 ```bash
 # Phase 1: Validate with tests
+# Production example — all local tests
 VALIDATE_RESULT=$(sf project deploy validate --target-org PROD \
   --manifest manifest/changed-components.xml \
-  -l RunSpecifiedTests --tests TestA,TestB \
+  -l RunLocalTests \
   -w 180 --json)
 
 VALIDATION_ID=$(echo "$VALIDATE_RESULT" | python3 -c "...")
@@ -184,7 +185,7 @@ sf project deploy quick --job-id "$VALIDATION_ID" --target-org PROD -w 60
 When the manifest exceeds `SPLIT_THRESHOLD` components:
 1. Split into `batch-apex.xml` (ApexClass + ApexTrigger) and `batch-metadata.xml` (everything else)
 2. Validate + Quick Deploy each batch sequentially
-3. First batch runs full specified tests; subsequent batches run minimal tests
+3. Each batch uses the pipeline’s test level (e.g. `RunLocalTests` for production)
 
 ## Environment-Specific Deployments
 
@@ -235,7 +236,7 @@ This validates the build on every push. Actual deployments to UAT and Production
 3. Authenticate to UAT
 4. Cleanup old flow versions in UAT
 5. Auto-generate test map and test list
-6. Deploy with `RunSpecifiedTests` (or `NoTestRun` if no Apex changes)
+6. Deploy with tests when required — production: `RunLocalTests`; UAT/other: `RunSpecifiedTests` when `TESTS_TO_RUN` is set, else `RunLocalTests` (or `NoTestRun` if no Apex changes, where applicable)
 
 ### Custom Pipeline: deploy-prod
 
@@ -248,7 +249,7 @@ This validates the build on every push. Actual deployments to UAT and Production
 4. Auto-generate test map from codebase
 5. Auto-generate test list from changed components
 6. Check if manifest should be split (threshold-based)
-7. **Validate** with `RunSpecifiedTests` (or `RunLocalTests` as fallback)
+7. **Validate** with `RunLocalTests` (production) or specified tests (UAT / other, when configured)
 8. **Quick Deploy** using the validated deployment ID
 9. If split: validate + quick deploy each batch sequentially
 
@@ -263,8 +264,7 @@ This validates the build on every push. Actual deployments to UAT and Production
 | `DEPLOY_ALL_FILES_PR` | Deploy all files for PR validation | `false` |
 | `DEPLOY_ALL_FILES_QA` | Deploy all files to QA | `false` |
 | `DEPLOY_ALL_FILES_DEV` | Deploy all files to Dev | `false` |
-| `PROD_TESTS` | Override: comma-separated test classes for prod | auto-generated |
-| `UAT_TESTS` | Override: comma-separated test classes for UAT | auto-generated |
+| `UAT_TESTS` | Override: comma-separated test classes for UAT partial deploy | auto-generated from manifest |
 | `SPLIT_THRESHOLD` | Component count to trigger manifest splitting | `5000` |
 
 ### Org Credentials
@@ -375,7 +375,7 @@ cat scripts/pipeline/test-map.json
 1. **Follow naming conventions**: `{ClassName}Test` or `{ClassName}_Test` for auto-detection
 2. **Keep tests focused**: One test class per source class for clear mapping
 3. **Review test map**: Periodically run `generateTestMap.sh` locally to verify mappings
-4. **Use PROD_TESTS override**: Set manually for critical deployments requiring specific tests
+4. **Production vs UAT**: Production always runs all local tests on validate/deploy; UAT uses a generated specified-test list when present
 
 ### Deployment Strategy
 
@@ -391,7 +391,7 @@ cat scripts/pipeline/test-map.json
 | "No files changed" in custom pipeline | HEAD~1 fallback not finding changes | Ensure the latest merge to master contains SF files |
 | Validation fails in Production | Test failures or metadata errors | Fix the issue and re-run `deploy-prod` |
 | Quick deploy fails | Validation expired (10 days max) | Re-run the full `deploy-prod` pipeline |
-| `NoTestRun` error in Production | Salesforce rejects NoTestRun | Pipeline now always uses RunSpecifiedTests/RunLocalTests |
+| `NoTestRun` error in Production | Salesforce rejects NoTestRun | Production uses `RunLocalTests` when tests are required |
 | Stage trigger error | `trigger: manual` on steps inside stages | Fixed: manual triggers are on stages, not steps |
 | Large deployment timeout | Too many components | Set `SPLIT_THRESHOLD` lower to split into batches |
 | Test map misses tests | Non-standard naming | Add entries to `test-map.json` manually or fix naming |

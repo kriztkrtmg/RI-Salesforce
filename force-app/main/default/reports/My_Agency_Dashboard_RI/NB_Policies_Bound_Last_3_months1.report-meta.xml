@@ -25,7 +25,7 @@
     </columns>
     <description>NB Policies Bound - Last 3 months</description>
     <filter>
-        <booleanFilter>1 AND 2 AND 3 AND 4 AND 5 AND 6 AND 7 AND 8 AND 9</booleanFilter>
+        <booleanFilter>1 AND 2 AND 3 AND 4 AND 5 AND 6 AND 7 AND 8</booleanFilter>
         <criteriaItems>
             <column>Account.VRNA__Policies1__r$CCV_Policy__c</column>
             <columnToColumn>false</columnToColumn>
@@ -67,13 +67,6 @@
             <isUnlocked>false</isUnlocked>
             <operator>notContain</operator>
             <value>demo,sandace,arpit,amol</value>
-        </criteriaItems>
-        <criteriaItems>
-            <column>Account.VRNA__Policies1__r$Approval_Status__c</column>
-            <columnToColumn>false</columnToColumn>
-            <isUnlocked>false</isUnlocked>
-            <operator>equals</operator>
-            <value>Approved,Submitted</value>
         </criteriaItems>
         <criteriaItems>
             <column>Account.VRNA__Policies1__r$VRNA__Effective_Date__c</column>

@@ -53,7 +53,7 @@
         {
             "files": "*.js",
             "options": {
-                "parser": "lwc",
+                "parser": "babel",
                 "singleQuote": true,
                 "trailingComma": "es5"
             }

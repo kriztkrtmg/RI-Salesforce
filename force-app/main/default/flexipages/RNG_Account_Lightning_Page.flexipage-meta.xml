@@ -4473,12 +4473,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_ShowProductOfferings</componentName>
-                <identifier>c_ri_ShowProductOfferings</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
                     <value>Facet-7418aa0a-59a5-43ac-a2be-46556c3d4eda</value>

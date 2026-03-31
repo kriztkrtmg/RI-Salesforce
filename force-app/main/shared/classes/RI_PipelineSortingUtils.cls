@@ -11,7 +11,8 @@ public class RI_PipelineSortingUtils {
     public enum PipelineType {
         CANCELLATION,
         RENEWAL,
-        POLICY
+        POLICY,
+        QUOTE_ASSIST
     }
 
     /**
@@ -33,6 +34,10 @@ public class RI_PipelineSortingUtils {
             }
             when POLICY {
                 defaultConfig.put('sortBy', 'Tag_Priority__c');
+                defaultConfig.put('sortDirection', 'ASC');
+            }
+            when QUOTE_ASSIST {
+                defaultConfig.put('sortBy', 'Turnaround_Date__c');
                 defaultConfig.put('sortDirection', 'ASC');
             }
         }
@@ -71,7 +76,8 @@ public class RI_PipelineSortingUtils {
                         'VRNA__Policy_Type__c',
                         'VRNA__Primary_Producer__r.Name',
                         'VRNA__Account_Manager__r.Name',
-                        'VRNA__Superseded_By__r.VRNA__Status__c'
+                        'VRNA__Superseded_By__r.VRNA__Status__c',
+                        'Cancellation_Policy_Follow_Up_Date__c'
                     }
                 );
             }
@@ -106,7 +112,21 @@ public class RI_PipelineSortingUtils {
                         'VRNA__Policy_Type__c',
                         'VRNA__Target_Premium__c',
                         'VRNA__Primary_Producer__r.Name',
-                        'VRNA__Account_Manager__r.Name'
+                        'VRNA__Account_Manager__r.Name',
+                        'NB_Policy_Follow_Up_Date__c'
+                    }
+                );
+            }
+            when QUOTE_ASSIST {
+                pipelineSpecificFields.addAll(
+                    new Set<String>{
+                        'Turnaround_Date__c',
+                        'Quote_Assist_Type__c',
+                        'Policy__r.VRNA__Policy_Type__c',
+                        'Policy__r.VRNA__Target_Premium__c',
+                        'Policy__r.VRNA__Account__r.Name',
+                        'Quote_Assist_Requested_By__r.Name',
+                        'Owner.Name'
                     }
                 );
             }

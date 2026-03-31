@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_email_to_admin_on_onboarding_form_submission</name>
@@ -191,14 +191,12 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description
-	>The goal is to notify the agent, compliance and audit team upon successful submission of the Agent Onboarding Form.</description>
+    <description>The goal is to notify the agent, compliance and audit team upon successful submission of the Agent Onboarding Form.</description>
     <environments>Default</environments>
     <formulas>
         <name>Notificationbody</name>
         <dataType>String</dataType>
-        <expression
-		>&quot;Name: &quot; &amp; {!$Record.Account__r.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!$Record.Account__r.VRNA__Last_Name__c} 
+        <expression>&quot;Name: &quot; &amp; {!$Record.Account__r.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!$Record.Account__r.VRNA__Last_Name__c} 
 &amp; &quot; Outreach Name: &quot; &amp; {!$Record.Name} 
 &amp; IF(
     NOT(ISBLANK({!$Record.Account__r.Effective_Date__c})),

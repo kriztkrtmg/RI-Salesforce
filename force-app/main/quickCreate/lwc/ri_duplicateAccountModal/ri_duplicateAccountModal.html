@@ -1,0 +1,151 @@
+<template>
+    <template lwc:if={show}>
+        <div class="dup-modal-backdrop" onclick={handleBackdropClick}>
+            <div class="dup-modal-wrapper" onclick={handleWrapperClick}>
+                <!-- Close button -->
+                <button
+                    class="dup-modal-close"
+                    onclick={handleClose}
+                    type="button"
+                    aria-label="Close"
+                >
+                    <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            fill-rule="evenodd"
+                            clip-rule="evenodd"
+                            d="M8.246 6.838L11.746 3.311C11.908 3.15 11.908 2.907 11.746 2.746L11.208 2.18C11.046 2.019 10.804 2.019 10.642 2.18L7.115 5.707C7.008 5.815 6.846 5.815 6.739 5.707L3.212 2.153C3.05 1.992 2.808 1.992 2.646 2.153L2.081 2.719C1.919 2.88 1.919 3.123 2.081 3.284L5.608 6.811C5.715 6.919 5.715 7.08 5.608 7.188L2.054 10.742C1.892 10.903 1.892 11.146 2.054 11.307L2.619 11.873C2.781 12.034 3.023 12.034 3.185 11.873L6.712 8.346C6.819 8.238 6.981 8.238 7.089 8.346L10.615 11.873C10.777 12.034 11.019 12.034 11.181 11.873L11.746 11.307C11.908 11.146 11.908 10.903 11.746 10.742L8.246 7.215C8.139 7.107 8.139 6.946 8.246 6.838Z"
+                            fill="#232A40"
+                        />
+                    </svg>
+                </button>
+
+                <!-- Modal card -->
+                <div class="dup-modal-container">
+                    <div class="dup-modal-header">
+                        <h3 class="dup-alert-title">Potential Duplicate Account Found!</h3>
+                        <p class="dup-alert-message">
+                            This account already exists and may belong to another user. Update
+                            fields if necessary.
+                        </p>
+                    </div>
+
+                    <div class="dup-modal-body">
+                        <template for:each={accounts} for:item="account">
+                            <div key={account.id} class="dup-account-section">
+                                <h5 class="dup-details-title">
+                                    <svg
+                                        class="dup-warn-icon"
+                                        width="24"
+                                        height="24"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M12 2L22 20H2L12 2Z"
+                                            fill="#EB9B37"
+                                            stroke="#EB9B37"
+                                            stroke-width="1"
+                                            stroke-linejoin="round"
+                                        />
+                                        <path
+                                            d="M12 9.5V14"
+                                            stroke="#ffffff"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                        />
+                                        <circle cx="12" cy="16.5" r="0.75" fill="#ffffff" />
+                                    </svg>
+                                    Existing Account Details
+                                </h5>
+                                <div class="dup-account-card">
+                                    <!-- Account info header row -->
+                                    <div class="dup-account-info-row">
+                                        <div class="dup-account-avatar">
+                                            <svg
+                                                width="32"
+                                                height="32"
+                                                viewBox="0 0 32 32"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <circle cx="16" cy="16" r="16" fill="#E8E8E8" />
+                                                <path
+                                                    d="M16 17C18.2091 17 20 15.2091 20 13C20 10.7909 18.2091 9 16 9C13.7909 9 12 10.7909 12 13C12 15.2091 13.7909 17 16 17Z"
+                                                    fill="#AFAFAF"
+                                                />
+                                                <path
+                                                    d="M16 18.5C12.134 18.5 9 20.462 9 22.875V24H23V22.875C23 20.462 19.866 18.5 16 18.5Z"
+                                                    fill="#AFAFAF"
+                                                />
+                                            </svg>
+                                        </div>
+                                        <div class="dup-account-name-block">
+                                            <span class="dup-account-name">
+                                                {account.name} - {account.lineOfBusiness}
+                                            </span>
+                                            <span class="dup-account-subtype">
+                                                {account.recordType}
+                                            </span>
+                                        </div>
+                                        <button
+                                            class="dup-use-account-pill"
+                                            onclick={handleSelectAccount}
+                                            data-id={account.id}
+                                            type="button"
+                                        >
+                                            Use This Account
+                                        </button>
+                                    </div>
+
+                                    <!-- Separator -->
+                                    <div class="dup-separator"></div>
+
+                                    <!-- Account details grid -->
+                                    <div class="dup-details-grid">
+                                        <div class="dup-detail-item">
+                                            <span class="dup-detail-label">Email</span>
+                                            <span class="dup-detail-value">{account.email}</span>
+                                        </div>
+                                        <div class="dup-detail-item">
+                                            <span class="dup-detail-label">Phone</span>
+                                            <span class="dup-detail-value">{account.phone}</span>
+                                        </div>
+                                        <div class="dup-detail-item">
+                                            <span class="dup-detail-label">Address</span>
+                                            <span class="dup-detail-value">
+                                                {account.formattedAddress}
+                                            </span>
+                                        </div>
+                                        <div class="dup-detail-item">
+                                            <span class="dup-detail-label">Account Manager</span>
+                                            <span class="dup-detail-value">
+                                                {account.accountManager}
+                                            </span>
+                                        </div>
+                                        <div class="dup-detail-item">
+                                            <span class="dup-detail-label">Producer</span>
+                                            <span class="dup-detail-value">{account.producer}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="dup-modal-footer">
+                        <button class="btn-cancel" onclick={handleClose} type="button">
+                            Edit Details Instead
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+</template>

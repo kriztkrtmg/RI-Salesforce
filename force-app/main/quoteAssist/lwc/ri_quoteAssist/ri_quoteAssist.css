@@ -1,426 +1,470 @@
-/**
- * Quote Assist Modal Component Styles
- * Clean & Professional Design
- */
-
 /* ============================================
-   CSS Variables & Theme Colors
+   Quote Assist Modal - Self-contained modal with
+   standard lightning base components (SLDS1/SLDS2).
+   Custom styles for modal shell, radio cards,
+   banners, messages, and submission overlay.
    ============================================ */
-:host {
-    --primary-color: #0176d3;
-    --success-color: #04844b;
-    --error-color: #c23934;
-    --text-primary: #181818;
-    --text-tertiary: #3e3e3c;
-    --bg-primary: #ffffff;
-    --bg-secondary: #f3f2f2;
-    --bg-secondary-gradient-start: #f3f2f2;
-    --bg-secondary-gradient-end: #e8e6e5;
-    --border-color: #dddbda;
-    --border-radius: 0.5rem;
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.12);
-    
-    /* Header gradient colors */
-    --header-gradient-start: #a8c8e8;
-    --header-gradient-end: #7ba3d3;
-    --header-text-color: #ffffff;
-    
-    /* Message colors */
-    --error-bg-start: #fef7f7;
-    --error-bg-end: #fdeeee;
-    --success-bg-start: #f0f8f0;
-    --success-bg-end: #e6f5eb;
-    --warning-color: #ff9a3c;
-    --warning-bg-start: #fff8f0;
-    --warning-bg-end: #fff0e0;
-    
-    /* Focus ring */
-    --focus-ring-color: rgba(1, 118, 211, 0.1);
+
+/* Backdrop */
+.qa-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-/* ============================================
-   Main Container
-   ============================================ */
-.quote-assist-container {
-    background: var(--bg-primary);
-    border-radius: var(--border-radius);
-    box-shadow: var(--shadow-lg);
+/* Wrapper: column layout with close button above card */
+.qa-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    width: 90%;
+    max-width: 640px;
+}
+
+/* Close button - above the card */
+.qa-close {
+    flex-shrink: 0;
+}
+
+/* Modal card container */
+.qa-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-radius: 20px;
+    width: 100%;
+    max-height: 82vh;
     overflow: hidden;
-    border: 1px solid var(--border-color);
-    position: relative;
+    box-shadow:
+        0px -1px 1.7px 0px rgba(0, 0, 0, 0.03),
+        0px 5.7px 5.9px 0px rgba(0, 0, 0, 0.07),
+        0px 0px 5.9px 0px rgba(0, 0, 0, 0.07);
 }
 
-/* ============================================
-   Custom Header with Gradient
-   ============================================ */
-.custom-header {
-    background: linear-gradient(135deg, var(--header-gradient-start) 0%, var(--header-gradient-end) 100%);
-    padding: 1.5rem 1.25rem;
-    border-radius: var(--border-radius) var(--border-radius) 0 0;
-}
-
-.header-content {
+/* Header */
+.qa-header {
+    padding: 16px;
+    border-bottom: 1px solid #c9c9c9;
+    background: #ffffff;
+    border-radius: 20px 20px 0 0;
     display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.header-icon {
-    --slds-c-icon-color-foreground-default: var(--header-text-color);
-    flex-shrink: 0;
-}
-
-.header-text {
-    flex: 1;
-}
-
-.header-title {
-    margin: 0;
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--header-text-color);
-    line-height: 1.2;
-}
-
-.header-subtitle {
-    margin: 0.25rem 0 0 0;
-    font-size: 0.875rem;
-    color: var(--header-text-color);
-    opacity: 0.95;
-    line-height: 1.4;
-}
-
-/* ============================================
-   Content Wrapper
-   ============================================ */
-.content-wrapper {
-    padding: 1rem 1.25rem 1.25rem;
-    background: var(--bg-primary);
-    position: relative;
-}
-
-.form-content-wrapper {
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    padding: 1.25rem;
-    position: relative;
-}
-
-.form-content-wrapper.submitting {
-    filter: blur(2px);
-    pointer-events: none;
-}
-
-.form-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
-    padding-top: 1rem;
-}
-
-.form-buttons button {
     align-items: center;
     justify-content: center;
 }
 
-/* ============================================
-   Loading State
-   ============================================ */
+.qa-title {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 28px;
+    color: #03234d;
+    text-align: center;
+    margin: 0;
+}
+
+/* Body */
+.qa-body {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+}
+
 .loading-container {
-    min-height: 4rem;
-    padding: 2rem 0;
     display: flex;
     justify-content: center;
     align-items: center;
+    min-height: 200px;
 }
 
-/* ============================================
-   Form Fields
-   ============================================ */
-.form-field {
-    margin-bottom: 1.25rem;
-}
-
-.form-field:last-of-type {
-    margin-bottom: 0;
-}
-
-/* Input styling - Consolidated */
-lightning-input,
-lightning-textarea,
-lightning-combobox {
-    --slds-c-input-spacing-block-start: 0.625rem;
-    --slds-c-input-spacing-block-end: 0.625rem;
-    --slds-c-input-radius-border: var(--border-radius);
-    --slds-c-input-color-background: var(--bg-primary);
-}
-
-/* Combobox specific fixes */
-lightning-combobox {
-    display: block;
-}
-
-lightning-combobox .slds-combobox__input {
-    border-radius: var(--border-radius);
-    padding: 0.625rem 0.75rem;
-}
-
-lightning-combobox .slds-combobox__input-value {
-    padding: 0;
-}
-
-/* Ensure input fields have rounded corners */
-lightning-input .slds-input,
-lightning-textarea .slds-textarea {
-    border-radius: var(--border-radius);
-}
-
-/* ============================================
-   Queue Display
-   ============================================ */
-.queue-display {
-    padding: 0.875rem 1rem;
-    background: linear-gradient(135deg, var(--bg-secondary-gradient-start) 0%, var(--bg-secondary-gradient-end) 100%);
-    border-radius: var(--border-radius);
-    font-size: 0.8125rem;
-    color: var(--text-tertiary);
-    line-height: 1.5;
-    border: 1px solid var(--border-color);
-    box-shadow: var(--shadow-sm);
-}
-
-.queue-display strong {
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-/* ============================================
-   Messages (Error/Success)
-   ============================================ */
-.message-container {
-    margin-bottom: 1rem;
-}
-
-.message-box {
-    padding: 0.875rem 1rem;
-    border-radius: var(--border-radius);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    box-shadow: var(--shadow-md);
-}
-
-.message-box .slds-media {
-    display: flex;
-    align-items: center;
-}
-
-.message-box .slds-media__figure {
-    margin-right: 0.75rem;
-    flex-shrink: 0;
-}
-
-.message-box .slds-media__body {
-    flex: 1;
-    color: inherit;
-    font-weight: 500;
-}
-
-.message-box .slds-text-body_small {
-    color: inherit;
-    margin: 0;
-    padding: 0;
-}
-
-.message-error {
-    background: linear-gradient(135deg, var(--error-bg-start) 0%, var(--error-bg-end) 100%);
-    border-left: 4px solid var(--error-color);
-    color: var(--error-color);
-}
-
-.message-success {
-    background: linear-gradient(135deg, var(--success-bg-start) 0%, var(--success-bg-end) 100%);
-    border-left: 4px solid var(--success-color);
-    color: var(--success-color);
-}
-
-/* ============================================
-   Banner (Quote Assist Status)
-   ============================================ */
-.banner-container {
-    margin-bottom: 1.5rem;
-}
-
-.banner-box {
-    padding: 1.25rem 1.5rem;
-    border-radius: var(--border-radius);
-    font-size: 0.875rem;
-    line-height: 1.6;
-    box-shadow: var(--shadow-md);
-}
-
-.banner-box .slds-media {
-    display: flex;
-    align-items: flex-start;
-}
-
-.banner-box .slds-media__figure {
-    margin-right: 1rem;
-    flex-shrink: 0;
-    margin-top: 0.125rem;
-}
-
-.banner-box .slds-media__body {
-    flex: 1;
-    color: inherit;
-}
-
-.banner-title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: inherit;
-    margin-bottom: 0.5rem;
-    line-height: 1.4;
-}
-
-.banner-message {
-    font-size: 0.875rem;
-    color: inherit;
-    line-height: 1.6;
-    margin: 0;
-}
-
-.banner-link {
-    color: var(--primary-color);
-    text-decoration: underline;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.banner-link:hover {
-    color: #005fb2;
-    text-decoration: underline;
-}
-
-.banner-link:focus {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
-    border-radius: 2px;
-}
-
-.banner-warning {
-    background: linear-gradient(135deg, var(--warning-bg-start) 0%, var(--warning-bg-end) 100%);
-    border-left: 4px solid var(--warning-color);
-    color: #8b4513;
-}
-
-.banner-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    margin-top: 1rem;
-}
-
-.banner-buttons button {
-    align-items: center;
-    justify-content: center;
-}
-
-/* ============================================
-   Submission Overlay
-   ============================================ */
-.submission-overlay {
+.submitting-overlay {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.85);
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
+    background: rgba(255, 255, 255, 0.88);
     display: flex;
-    align-items: center;
     justify-content: center;
-    z-index: 1000;
-    border-radius: var(--border-radius);
+    align-items: center;
+    z-index: 10;
+    border-radius: 20px;
 }
 
-.submission-spinner-container {
+/* ============================================
+   Step Animation — minimal icon + label + bar
+   ============================================ */
+.step-anim {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
+    gap: 14px;
+    animation: step-fade-in 0.3s ease-out;
 }
 
-.submission-spinner-wrapper {
+@keyframes step-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Icon container */
+.step-icon {
+    width: 52px;
+    height: 52px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0;
-    padding: 0;
+    background: #f5f7fc;
+    border-radius: 14px;
+    animation: step-breathe 2s ease-in-out infinite;
+}
+
+@keyframes step-breathe {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.06);
+    }
+}
+
+/* Upload arrow bounce */
+.arrow-path {
+    animation: arrow-bounce 1.2s ease-in-out infinite;
+}
+
+@keyframes arrow-bounce {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-2px);
+    }
+}
+
+/* Send icon pulse */
+.send-path {
+    animation: send-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes send-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* Label */
+.step-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #232a40;
+    letter-spacing: 0.01em;
+}
+
+/* Progress bar */
+.step-bar {
+    width: 120px;
+    height: 3px;
+    background: #e6e9f0;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.step-bar-fill {
+    height: 100%;
+    width: 40%;
+    background: #232a40;
+    border-radius: 3px;
+    animation: bar-slide 1.4s ease-in-out infinite;
+}
+
+@keyframes bar-slide {
+    0% {
+        width: 0%;
+        margin-left: 0;
+    }
+    50% {
+        width: 50%;
+        margin-left: 25%;
+    }
+    100% {
+        width: 0%;
+        margin-left: 100%;
+    }
+}
+
+/* Footer */
+.qa-footer {
+    display: flex;
+    align-items: center;
+    padding: 16px 12px;
+    border-top: 1px solid #c9c9c9;
+    background: #ffffff;
+    border-radius: 0 0 20px 20px;
+    min-height: 64px;
+}
+
+.footer-actions {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* ============================================
+   Form
+   ============================================ */
+.qa-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field-label {
+    font-size: 13px;
+    font-weight: 590;
+    color: #2e2e2e;
+    line-height: 18px;
+}
+
+.required-marker {
+    color: #b60554;
+    font-size: 12px;
+}
+
+/* ============================================
+   Support Type Radio Cards
+   ============================================ */
+.support-type-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.support-type-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e6e9f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+    background: white;
+}
+
+.support-type-card:hover {
+    border-color: #8f9fc5;
+}
+
+.support-type-card.selected {
+    border-color: #232a40;
+}
+
+.support-type-card:focus-visible {
+    outline: 2px solid #1589ee;
+    outline-offset: 2px;
+}
+
+.card-radio {
     flex-shrink: 0;
-    min-height: 3rem;
 }
 
-.submission-spinner-wrapper lightning-spinner {
-    display: block;
-    margin: 0;
-    padding: 0;
+.radio-outer {
+    width: 20px;
+    height: 20px;
+    border: 1.6px solid #8f9fc5;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.submission-message {
-    margin: 0;
-    margin-top: 0;
-    font-size: 1rem;
+.radio-outer.selected {
+    border-color: #232a40;
+}
+
+.radio-dot {
+    width: 10px;
+    height: 10px;
+    background: #232a40;
+    border-radius: 50%;
+}
+
+.card-icon {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f7fc;
+    border-radius: 4px;
+}
+
+.card-icon-lg {
+    width: 44px;
+    height: 44px;
+}
+
+.card-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.card-title {
+    font-family: Archivo, sans-serif;
+    font-size: 14px;
     font-weight: 600;
-    color: var(--text-primary);
+    color: #232a40;
+    line-height: 20px;
+}
+
+.card-description {
+    font-size: 12px;
+    font-weight: 400;
+    color: #5a5f70;
+    line-height: 17px;
+}
+
+/* ============================================
+   Carrier Pills
+   ============================================ */
+.carrier-pills {
+    --slds-c-pill-color-background: #eef1f8;
+    --slds-c-pill-color-border: #8f9fc5;
+    --slds-c-pill-text-color: #232a40;
+    --slds-c-pill-sizing-border-radius: 9999px;
+}
+
+/* ============================================
+   Helper Text
+   ============================================ */
+.helper-text {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #5a5f70;
+    line-height: 17px;
+    margin-top: 4px;
+}
+
+/* ============================================
+   Banners
+   ============================================ */
+.banner-box {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.banner-warning {
+    background: #fffbe5;
+    border: 1px solid #f0e68c;
+}
+
+.banner-title {
+    font-weight: 600;
+    color: #2e2e2e;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.banner-message {
+    font-size: 13px;
+    color: #5a5f70;
+    line-height: 18px;
+}
+
+.policy-link {
+    text-decoration: underline;
+}
+
+.banner-availability {
+    font-size: 12px;
+    color: #706e6b;
+    line-height: 16px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.availability-heading {
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #5a5f70;
+}
+
+.availability-grid {
+    display: grid;
+    grid-template-columns: auto auto auto auto auto;
+    gap: 2px 6px;
+    align-items: center;
+}
+
+.availability-sep {
+    color: #c9c7c5;
     text-align: center;
-    display: block;
-    flex-shrink: 0;
 }
+
+.availability-col-header {
+    font-weight: 600;
+    color: #5a5f70;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
 
 /* ============================================
-   Focus States
+   Messages
    ============================================ */
-lightning-input:focus-within,
-lightning-textarea:focus-within,
-lightning-combobox:focus-within {
-    border-radius: var(--border-radius);
+.message-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 13px;
 }
 
-lightning-input:focus-within .slds-input,
-lightning-textarea:focus-within .slds-textarea,
-lightning-combobox:focus-within .slds-combobox__input {
-    border-radius: var(--border-radius);
-    box-shadow: 0 0 0 3px var(--focus-ring-color);
-    outline: none;
+.message-error {
+    background: #fef0ef;
+    border: 1px solid #ea001e;
+    color: #2e2e2e;
 }
 
-/* ============================================
-   Responsive Enhancements
-   ============================================ */
-@media (max-width: 768px) {
-    .content-wrapper {
-        padding: 0.75rem 1rem;
-    }
-    
-    .custom-header {
-        padding: 1.25rem 1rem;
-    }
-    
-    .header-title {
-        font-size: 1.5rem;
-    }
-    
-    .header-subtitle {
-        font-size: 0.8125rem;
-    }
-    
-    .form-content-wrapper {
-        padding: 1rem;
-    }
+.message-success {
+    background: #eaf5e6;
+    border: 1px solid #2e844a;
+    color: #2e2e2e;
 }

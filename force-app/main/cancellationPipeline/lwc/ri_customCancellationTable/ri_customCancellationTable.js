@@ -11,11 +11,12 @@ const COLUMN_WIDTHS_STORAGE_KEY = 'ri_cancellationPipelineColumnWidths';
 const DEFAULT_COLUMN_WIDTHS = {
     policyType: 200,
     policyNumber: 180,
-    noticeReceivedDate: 150,
-    status: 150,
-    cancellationDate: 190,
+    noticeReceivedDate: 185,
+    status: 185,
     cancelledPremium: 160,
     producer: 160,
+    followUp: 185,
+    lostReason: 160,
     remarketStatus: 150,
     actions: 130
 };
@@ -23,11 +24,12 @@ const DEFAULT_COLUMN_WIDTHS = {
 const MIN_COLUMN_WIDTHS = {
     policyType: 180,
     policyNumber: 170,
-    noticeReceivedDate: 130,
-    status: 130,
-    cancellationDate: 190,
+    noticeReceivedDate: 185,
+    status: 185,
     cancelledPremium: 160,
     producer: 140,
+    followUp: 185,
+    lostReason: 130,
     remarketStatus: 130,
     actions: 120
 };
@@ -44,6 +46,7 @@ export default class Ri_customCancellationTable extends LightningElement {
     @track supersededPolicyId = '';
     @track drawerContext = '';
     @track drawerOriginalPolicyName = '';
+    @track followUpPolicyId = '';
     @track openDropdownId = null;
 
     // Sorting state — default matches parent's initial sort (notice received date ascending)
@@ -77,6 +80,7 @@ export default class Ri_customCancellationTable extends LightningElement {
         'producer': 'VRNA__Primary_Producer__r.Name',
         'accountManager': 'VRNA__Account_Manager__r.Name',
         'remarketStatus': 'VRNA__Superseded_By__r.VRNA__Status__c',
+        'followUpDate': 'Cancellation_Policy_Follow_Up_Date__c',
     };
 
     // Sortable columns configuration
@@ -85,7 +89,8 @@ export default class Ri_customCancellationTable extends LightningElement {
         'noticeReceivedDate',
         'cancellationDate',
         'cancelledPremium',
-        'producer'
+        'producer',
+        'followUpDate'
     ]);
 
     connectedCallback() {
@@ -147,9 +152,9 @@ export default class Ri_customCancellationTable extends LightningElement {
         'Written (Sold)': { color: '#0A5E0E' },
         'Not Written (Not Sold)': { color: '#B91C1C' },
         'Flat Cancelled': { color: '#923c0a' },
-        'New': { color: '#218C5A' },
+        'New': { color: '#0A5E0E' },
         'Expired': { color: '#991B1B' },
-        'Pre-Qualification': { color: '#0B827C' }
+        'Pre-Qualification': { color: '#D1412A' }
     };
 
     // ==========================================
@@ -168,9 +173,6 @@ export default class Ri_customCancellationTable extends LightningElement {
     get statusColumnStyle() {
         return `width: ${this.columnWidths.status}px; min-width: ${MIN_COLUMN_WIDTHS.status}px; flex: none;`;
     }
-    get cancellationDateColumnStyle() {
-        return `width: ${this.columnWidths.cancellationDate}px; min-width: ${MIN_COLUMN_WIDTHS.cancellationDate}px; flex: none;`;
-    }
     get remarketStatusColumnStyle() {
         return `width: ${this.columnWidths.remarketStatus}px; min-width: ${MIN_COLUMN_WIDTHS.remarketStatus}px; flex: none;`;
     }
@@ -179,6 +181,12 @@ export default class Ri_customCancellationTable extends LightningElement {
     }
     get producerColumnStyle() {
         return `width: ${this.columnWidths.producer}px; min-width: ${MIN_COLUMN_WIDTHS.producer}px; flex: none;`;
+    }
+    get followUpColumnStyle() {
+        return `width: ${this.columnWidths.followUp}px; min-width: ${MIN_COLUMN_WIDTHS.followUp}px; flex: none;`;
+    }
+    get lostReasonColumnStyle() {
+        return `width: ${this.columnWidths.lostReason}px; min-width: ${MIN_COLUMN_WIDTHS.lostReason}px; flex: none;`;
     }
     get actionsColumnStyle() {
         return `width: ${this.columnWidths.actions}px; min-width: ${MIN_COLUMN_WIDTHS.actions}px; flex: none;`;
@@ -448,6 +456,7 @@ export default class Ri_customCancellationTable extends LightningElement {
                 accountManagerLink: policy.VRNA__Account_Manager__c ? `/lightning/r/User/${policy.VRNA__Account_Manager__c}/view` : '',
                 statusClass: this.getStatusClass(status),
                 statusTimeIndicator: this.getStatusTimeIndicator(status, rawCancellationDate),
+                statusDateLine: this.getStatusDateLine(cancellationDateDisplay, this.getStatusTimeIndicator(status, rawCancellationDate)),
                 statusColor: this.getStatusColor(status),
                 policyLink: policy.policyLink || policyLink,
                 accountLink: policy.accountLink || accountLink,
@@ -459,6 +468,11 @@ export default class Ri_customCancellationTable extends LightningElement {
                 displayRemarketStatus: displayRemarketStatus,
                 displayRemarketEffectiveDate: remarketEffectiveDate,
                 remarketStatusColor: this.getRemarketStatusColor(displayRemarketStatus),
+                displayFollowUpDate: policy.Cancellation_Policy_Follow_Up_Date__c
+                    ? this.formatDate(policy.Cancellation_Policy_Follow_Up_Date__c)
+                    : '',
+                displayFollowUpReason: policy.Cancellation_Policy_Follow_Up_Reason__c || '',
+                displayLostReason: policy.Lost_Reason__c || '',
                 showDropdown: this.openDropdownId === policy.Id
             };
         });
@@ -547,6 +561,12 @@ export default class Ri_customCancellationTable extends LightningElement {
             console.error('Error calculating status time indicator:', error);
             return '';
         }
+    }
+
+    getStatusDateLine(cancellationDate, timeIndicator) {
+        if (!cancellationDate && !timeIndicator) return '';
+        if (cancellationDate && timeIndicator) return `${cancellationDate} | ${timeIndicator}`;
+        return cancellationDate || timeIndicator;
     }
 
     formatCurrency(value) {
@@ -727,10 +747,14 @@ export default class Ri_customCancellationTable extends LightningElement {
             this.supersededPolicyId = policy.VRNA__Superseded_By__c;
             this.drawerContext = 'remarket';
             this.drawerOriginalPolicyName = policy.VRNA__Policy_Number__c || '';
+            // Follow-up always targets the original cancelled policy
+            this.followUpPolicyId = policy.Id;
         } else {
             this.supersededPolicyId = policyId;
             this.drawerContext = 'cancelled-no-remarket';
             this.drawerOriginalPolicyName = '';
+            // Follow-up targets the cancelled policy itself
+            this.followUpPolicyId = policy.Id;
         }
     }
 
@@ -738,6 +762,12 @@ export default class Ri_customCancellationTable extends LightningElement {
         this.supersededPolicyId = '';
         this.drawerContext = '';
         this.drawerOriginalPolicyName = '';
+        this.followUpPolicyId = '';
+        this.dispatchEvent(new CustomEvent('pipelinedatareload', { bubbles: true, composed: true }));
+    }
+
+    handleFollowUpUpdated() {
+        this.dispatchEvent(new CustomEvent('followupupdated'));
     }
 
     handleReinstate(event) {
@@ -828,11 +858,7 @@ export default class Ri_customCancellationTable extends LightningElement {
     }
 
     get statusHeaderClass() {
-        return this.sortableColumns.has('status') ? 'header-cell status-cell sortable' : 'header-cell status-cell';
-    }
-
-    get cancellationDateHeaderClass() {
-        return this.sortableColumns.has('cancellationDate') ? 'header-cell cancellation-cell sortable' : 'header-cell cancellation-cell';
+        return this.sortableColumns.has('cancellationDate') ? 'header-cell status-cell sortable' : 'header-cell status-cell';
     }
 
     get remarketStatusHeaderClass() {
@@ -845,6 +871,14 @@ export default class Ri_customCancellationTable extends LightningElement {
 
     get producerHeaderClass() {
         return this.sortableColumns.has('producer') ? 'header-cell producer-cell sortable' : 'header-cell producer-cell';
+    }
+
+    get followUpHeaderClass() {
+        return this.sortableColumns.has('followUpDate') ? 'header-cell followup-cell sortable' : 'header-cell followup-cell';
+    }
+
+    get lostReasonHeaderClass() {
+        return 'header-cell lost-reason-cell';
     }
 
     // Getters for sort icons visibility
@@ -861,10 +895,6 @@ export default class Ri_customCancellationTable extends LightningElement {
     }
 
     get showStatusSortIcon() {
-        return this.sortableColumns.has('status');
-    }
-
-    get showCancellationDateSortIcon() {
         return this.sortableColumns.has('cancellationDate');
     }
 
@@ -874,6 +904,14 @@ export default class Ri_customCancellationTable extends LightningElement {
 
     get showProducerSortIcon() {
         return this.sortableColumns.has('producer');
+    }
+
+    get showRemarketStatusSortIcon() {
+        return this.sortableColumns.has('remarketStatus');
+    }
+
+    get showFollowUpSortIcon() {
+        return this.sortableColumns.has('followUpDate');
     }
 
     // Sort direction getters for each column
@@ -890,10 +928,6 @@ export default class Ri_customCancellationTable extends LightningElement {
     }
 
     get statusSortDirection() {
-        return this.sortedBy === 'status' ? this.sortDirection : 'NONE';
-    }
-
-    get cancellationDateSortDirection() {
         return this.sortedBy === 'cancellationDate' ? this.sortDirection : 'NONE';
     }
 
@@ -907,6 +941,10 @@ export default class Ri_customCancellationTable extends LightningElement {
 
     get producerSortDirection() {
         return this.sortedBy === 'producer' ? this.sortDirection : 'NONE';
+    }
+
+    get followUpSortDirection() {
+        return this.sortedBy === 'followUpDate' ? this.sortDirection : 'NONE';
     }
 
     /**

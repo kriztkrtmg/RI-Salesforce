@@ -19,7 +19,6 @@
         </inputParameters>
         <nameSegment>RI_RecordLockStatus</nameSegment>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Lock_record</name>
@@ -37,7 +36,6 @@
         </inputParameters>
         <nameSegment>RI_LockRecord</nameSegment>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Unlock_record</name>
@@ -55,7 +53,6 @@
         </inputParameters>
         <nameSegment>RI_UnlockRecord</nameSegment>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>60.0</apiVersion>
     <decisions>

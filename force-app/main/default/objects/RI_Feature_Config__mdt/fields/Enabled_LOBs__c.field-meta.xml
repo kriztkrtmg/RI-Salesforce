@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Enabled_LOBs__c</fullName>
+    <description>Comma-separated list of LOBs / policy coverage types this feature config applies to (e.g., "Homeowners", "Homeowners,Personal Auto"). Used when Enabled_For_All_LOBs__c is unchecked.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Enabled LOBs</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

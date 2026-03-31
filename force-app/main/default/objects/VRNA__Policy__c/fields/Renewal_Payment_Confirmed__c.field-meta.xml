@@ -3,8 +3,8 @@
     <fullName>Renewal_Payment_Confirmed__c</fullName>
     <defaultValue>false</defaultValue>
     <externalId>false</externalId>
-    <inlineHelpText>Check if the payment has been received from the insured</inlineHelpText>
-    <label>Renewal Payment Confirmed</label>
+    <inlineHelpText>Manual field indicating renewal payment status. Available for all statuses including Written (Sold). Check when payment has been received from the insured.</inlineHelpText>
+    <label>Payment Confirmed</label>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>

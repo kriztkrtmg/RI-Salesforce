@@ -1,0 +1,685 @@
+/**
+ * @description Controller class for Quick Create LWC component.
+ *              Handles account search and retrieval operations.
+ *
+ * @author Sumee
+ * @since 2026-01-28
+ */
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity, PMD.NcssMethodCount')
+public with sharing class RI_QuickCreateController {
+    private static final Integer SEARCH_PAGE_SIZE = 10;
+    private static final Integer MIN_SEARCH_LENGTH = 3;
+
+    private static final Set<String> ELIGIBLE_RECORD_TYPES = new Set<String>{
+        'Individual_Account_Customer',
+        'Individual_Account_Suspect_Prospect',
+        'Business_Account_Customer',
+        'Business_Account_Suspect_Prospect'
+    };
+
+    /**
+     * @description Searches for accounts matching the search term.
+     *              Also searches related contacts (first name, last name, email, phone)
+     * @param searchTerm The search term to search for
+     * @param offset The offset for pagination (reserved for future use)
+     * @return List of AccountWrapper records
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<AccountWrapper> searchAccounts(String searchTerm, Integer offset) {
+        if (!isValidSearchTerm(searchTerm)) {
+            return new List<AccountWrapper>();
+        }
+
+        try {
+            Set<Id> matchingAccountIds = findMatchingAccountIds(searchTerm.trim());
+
+            if (matchingAccountIds.isEmpty()) {
+                return new List<AccountWrapper>();
+            }
+
+            return queryAndTransformAccounts(matchingAccountIds, offset != null ? offset : 0);
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error searching accounts: ' + e.getMessage());
+            return new List<AccountWrapper>();
+        }
+    }
+
+    /**
+     * @description Gets an account by ID
+     * @param accountId The ID of the account to retrieve
+     * @return The AccountWrapper record or null if not found
+     */
+    @AuraEnabled(cacheable=true)
+    public static AccountWrapper getAccountById(String accountId) {
+        if (String.isBlank(accountId)) {
+            return null;
+        }
+
+        try {
+            List<Account> accounts = [
+                SELECT
+                    Id,
+                    Name,
+                    RecordType.DeveloperName,
+                    Phone,
+                    VRNA__Email__c,
+                    BillingStreet,
+                    BillingCity,
+                    BillingState,
+                    BillingStateCode,
+                    BillingPostalCode
+                FROM Account
+                WHERE Id = :accountId
+                WITH USER_MODE
+                LIMIT 1
+            ];
+
+            return accounts.isEmpty() ? null : createAccountWrapper(accounts[0]);
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error retrieving account: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Validates if the search term is valid
+     * @param searchTerm The search term to validate
+     * @return True if the search term is valid, false otherwise
+     */
+
+    private static Boolean isValidSearchTerm(String searchTerm) {
+        return String.isNotBlank(searchTerm) && searchTerm.length() >= MIN_SEARCH_LENGTH;
+    }
+
+    private static Set<Id> findMatchingAccountIds(String searchTerm) {
+        Set<Id> matchingIds = new Set<Id>();
+        String sanitizedTerm = String.escapeSingleQuotes(searchTerm);
+
+        // Search 1: Name fields (Account.Name, Contact.FirstName, Contact.LastName)
+        searchInNameFields(sanitizedTerm, matchingIds);
+
+        // Search 2: Email fields (Contact.Email)
+        searchInEmailFields(sanitizedTerm, matchingIds);
+
+        // Search 3: Phone fields (Contact.Phone, Contact.MobilePhone)
+        searchInPhoneFields(sanitizedTerm, matchingIds);
+
+        return matchingIds;
+    }
+
+    private static void searchInNameFields(String sanitizedTerm, Set<Id> matchingIds) {
+        String searchQuery =
+            'FIND \'' +
+            sanitizedTerm +
+            '*\' IN NAME FIELDS ' +
+            'RETURNING ' +
+            'Account(Id WHERE RecordType.DeveloperName IN (\'' +
+            String.join(ELIGIBLE_RECORD_TYPES, '\',\'') +
+            '\')), ' +
+            'Contact(AccountId WHERE AccountId != null)';
+
+        List<List<SObject>> searchResults = Search.query(searchQuery);
+        collectAccountIds(searchResults, matchingIds);
+        collectContactAccountIds(searchResults, 1, matchingIds);
+    }
+
+    private static void searchInEmailFields(String sanitizedTerm, Set<Id> matchingIds) {
+        String searchQuery =
+            'FIND \'' +
+            sanitizedTerm +
+            '*\' IN EMAIL FIELDS ' +
+            'RETURNING Contact(AccountId WHERE AccountId != null)';
+
+        List<List<SObject>> searchResults = Search.query(searchQuery);
+        collectContactAccountIds(searchResults, 0, matchingIds);
+    }
+
+    private static void searchInPhoneFields(String sanitizedTerm, Set<Id> matchingIds) {
+        String normalizedPhone = RI_PhoneUtility.stripFormatting(sanitizedTerm);
+
+        if (String.isBlank(normalizedPhone) || normalizedPhone.length() < 3) {
+            return;
+        }
+
+        String searchQuery =
+            'FIND \'' +
+            normalizedPhone +
+            '*\' IN PHONE FIELDS ' +
+            'RETURNING Contact(AccountId WHERE AccountId != null)';
+
+        List<List<SObject>> searchResults = Search.query(searchQuery);
+        collectContactAccountIds(searchResults, 0, matchingIds);
+    }
+
+    private static void collectAccountIds(List<List<SObject>> searchResults, Set<Id> matchingIds) {
+        if (searchResults.isEmpty() || searchResults[0] == null) {
+            return;
+        }
+        for (SObject sobj : searchResults[0]) {
+            matchingIds.add(sobj.Id);
+        }
+    }
+
+    private static void collectContactAccountIds(
+        List<List<SObject>> searchResults,
+        Integer resultIndex,
+        Set<Id> matchingIds
+    ) {
+        if (searchResults.size() <= resultIndex || searchResults[resultIndex] == null) {
+            return;
+        }
+        for (SObject sobj : searchResults[resultIndex]) {
+            Contact con = (Contact) sobj;
+            if (con.AccountId != null) {
+                matchingIds.add(con.AccountId);
+            }
+        }
+    }
+
+    /**
+     * @description Queries and transforms the accounts
+     * @param matchingAccountIds The set of account IDs to query
+     * @param offset The pagination offset
+     * @return The list of AccountWrapper records
+     */
+    private static List<AccountWrapper> queryAndTransformAccounts(Set<Id> matchingAccountIds, Integer offset) {
+        List<AccountWrapper> results = new List<AccountWrapper>();
+
+        // Use static SOQL with bind variables
+        List<Account> accounts = [
+            SELECT
+                Id,
+                Name,
+                RecordType.DeveloperName,
+                Phone,
+                VRNA__Email__c,
+                BillingStreet,
+                BillingCity,
+                BillingState,
+                BillingStateCode,
+                BillingPostalCode
+            FROM Account
+            WHERE Id IN :matchingAccountIds AND RecordType.DeveloperName IN :ELIGIBLE_RECORD_TYPES
+            WITH USER_MODE
+            ORDER BY Name ASC
+            LIMIT :SEARCH_PAGE_SIZE
+            OFFSET :offset
+        ];
+
+        for (Account acc : accounts) {
+            results.add(createAccountWrapper(acc));
+        }
+
+        return results;
+    }
+
+    /**
+     * @description Creates an AccountWrapper record for the given Account
+     * @param acc The Account record to create the wrapper from
+     * @return The AccountWrapper record with the account information
+     */
+
+    private static AccountWrapper createAccountWrapper(Account acc) {
+        AccountWrapper wrapper = new AccountWrapper();
+        wrapper.id = acc.Id;
+        wrapper.name = acc.Name;
+        wrapper.phone = acc.Phone;
+        wrapper.email = acc.VRNA__Email__c;
+        wrapper.formattedAddress = buildFormattedAddress(acc);
+
+        setAccountTypeInfo(wrapper, acc);
+
+        return wrapper;
+    }
+
+    /**
+     * @description Sets the account type information for the given Account
+     * @param wrapper The AccountWrapper record to set the account type information to
+     * @param acc The Account record to get the account type information from
+     */
+    private static void setAccountTypeInfo(AccountWrapper wrapper, Account acc) {
+        String recordTypeName = acc.RecordType != null ? acc.RecordType.DeveloperName : null;
+
+        if (String.isBlank(recordTypeName)) {
+            wrapper.isPersonal = false;
+            wrapper.isCommercial = false;
+            return;
+        }
+
+        String rtLower = recordTypeName.toLowerCase();
+
+        if (rtLower.contains('individual') || rtLower.contains('personal')) {
+            wrapper.accountType = 'Personal';
+            wrapper.isPersonal = true;
+            wrapper.isCommercial = false;
+        } else if (rtLower.contains('business') || rtLower.contains('commercial')) {
+            wrapper.accountType = 'Business';
+            wrapper.isPersonal = false;
+            wrapper.isCommercial = true;
+        }
+    }
+
+    private static String buildFormattedAddress(Account acc) {
+        List<String> parts = new List<String>();
+
+        if (String.isNotBlank(acc.BillingStreet)) {
+            parts.add(acc.BillingStreet.split('\n')[0].trim());
+        }
+
+        String cityStateZip = buildCityStateZip(acc);
+        if (String.isNotBlank(cityStateZip)) {
+            parts.add(cityStateZip);
+        }
+
+        return String.join(parts, ', ');
+    }
+
+    private static String buildCityStateZip(Account acc) {
+        List<String> components = new List<String>();
+
+        if (String.isNotBlank(acc.BillingCity)) {
+            components.add(acc.BillingCity);
+        }
+        if (String.isNotBlank(acc.BillingStateCode)) {
+            components.add(acc.BillingStateCode);
+        } else if (String.isNotBlank(acc.BillingState)) {
+            components.add(acc.BillingState);
+        }
+        if (String.isNotBlank(acc.BillingPostalCode)) {
+            components.add(acc.BillingPostalCode);
+        }
+
+        return String.join(components, ', ');
+    }
+
+    /**
+     * @description Creates a Personal Account with associated Primary Contact.
+     *              Delegates to RI_QuickCreateAccountHelper for field mapping.
+     * @param payload RI_QuickCreatePayload containing account and contact data
+     * @return AccountCreationResult with the created account and contact IDs
+     */
+    @AuraEnabled
+    public static AccountCreationResult createPersonalAccount(RI_QuickCreatePayload payload) {
+        return createAccountInternal(payload, 'Personal');
+    }
+
+    /**
+     * @description Creates a Commercial Account with associated Primary Contact.
+     *              Delegates to RI_QuickCreateAccountHelper for field mapping.
+     * @param payload RI_QuickCreatePayload containing account and contact data
+     * @return AccountCreationResult with the created account and contact IDs
+     */
+    @AuraEnabled
+    public static AccountCreationResult createCommercialAccount(RI_QuickCreatePayload payload) {
+        return createAccountInternal(payload, 'Commercial');
+    }
+
+    /**
+     * @description Internal method that handles account creation for both Personal and Commercial types.
+     * @param payload RI_QuickCreatePayload containing account and contact data
+     * @param department The department type ('Personal' or 'Commercial')
+     * @return AccountCreationResult with the created account and contact IDs
+     */
+    private static AccountCreationResult createAccountInternal(RI_QuickCreatePayload payload, String department) {
+        if (payload == null || payload.accountDetails == null) {
+            RI_ExceptionUtils.throwAuraHandledException('Account data is required');
+        }
+
+        try {
+            payload.department = department;
+            Account newAccount = RI_QuickCreateAccountHelper.createAccount(payload);
+            Contact primaryContact = RI_QuickCreateAccountHelper.createPrimaryContact(payload, newAccount.Id);
+
+            AccountCreationResult result = new AccountCreationResult();
+            result.accountId = newAccount.Id;
+            result.contactId = primaryContact.Id;
+            result.accountName = newAccount.Name;
+            result.isSuccess = true;
+            return result;
+        } catch (RI_QuickCreateAccountHelper.DuplicateDetectedException dupEx) {
+            return buildDuplicateResult(dupEx.matchedAccountId);
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException(
+                'Error creating ' + department.toLowerCase() + ' account: ' + e.getMessage()
+            );
+            return null;
+        }
+    }
+
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static AccountCreationResult buildDuplicateResult(Id matchedAccountId) {
+        AccountCreationResult result = new AccountCreationResult();
+        result.isSuccess = false;
+        result.hasDuplicate = true;
+
+        if (matchedAccountId != null) {
+            List<Account> dupes = [
+                SELECT
+                    Id,
+                    Name,
+                    RecordType.Name,
+                    RecordType.DeveloperName,
+                    Phone,
+                    VRNA__Email__c,
+                    ShippingStreet,
+                    ShippingCity,
+                    ShippingStateCode,
+                    ShippingPostalCode,
+                    VRNA__Account_Manager__r.Name,
+                    VRNA__Primary_Producer__r.Name
+                FROM Account
+                WHERE Id = :matchedAccountId
+                WITH USER_MODE
+                LIMIT 1
+            ];
+            if (!dupes.isEmpty()) {
+                result.duplicateAccount = dupes[0];
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * @description Creates a new Policy record with Pre-Qualification status for the given account.
+     * @param accountId  The Account to link the policy to
+     * @param policyType VRNA__Policy_Type__c picklist value (required)
+     * @param effectiveDate ISO date string for VRNA__Effective_Date__c (optional)
+     * @param targetPremium Decimal value for VRNA__Target_Premium__c (required)
+     * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
+     * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
+     * @param house Whether policy is House (VRNA__House__c) (optional)
+     * @param isCommercial Whether this is a commercial policy
+     * @return Id of the newly created policy
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static String createPolicy(
+        String accountId,
+        String policyType,
+        String effectiveDate,
+        Decimal targetPremium,
+        String primaryProducerId,
+        String accountManagerId,
+        Boolean house,
+        Boolean isCommercial
+    ) {
+        if (String.isBlank(accountId)) {
+            RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
+        }
+        if (String.isBlank(policyType)) {
+            RI_ExceptionUtils.throwAuraHandledException('Policy Coverage Type is required');
+        }
+        if (targetPremium == null) {
+            RI_ExceptionUtils.throwAuraHandledException('Target Premium is required');
+        }
+
+        try {
+            String rtDevName = (isCommercial == true) ? 'Prospective_P_C' : 'Prospective_PL';
+            Id recordTypeId = UTILS_RecordTypeCache.getRecordTypeId('VRNA__Policy__c', rtDevName);
+
+            VRNA__Policy__c policy = new VRNA__Policy__c();
+            policy.VRNA__Account__c = accountId;
+            policy.VRNA__Policy_Type__c = policyType;
+            policy.VRNA__Department__c = (isCommercial == true) ? 'Commercial' : 'Personal';
+            policy.VRNA__Status__c = 'Pre-Qualification';
+            policy.VRNA__Target_Premium__c = targetPremium;
+            policy.RecordTypeId = recordTypeId;
+            policy.VRNA__NAICS_Code__c = getAccountNaicsCode(accountId);
+
+            if (String.isNotBlank(effectiveDate)) {
+                policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
+            }
+            if (String.isNotBlank(primaryProducerId)) {
+                policy.VRNA__Primary_Producer__c = primaryProducerId;
+            }
+            if (String.isNotBlank(accountManagerId)) {
+                policy.VRNA__Account_Manager__c = accountManagerId;
+            }
+            if (house == true) {
+                policy.VRNA__House__c = true;
+            }
+
+            insert as user policy;
+            return policy.Id;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error creating policy: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Creates a Won (bound) policy record from the Policy Information modal.
+     * @param accountId    The Account to link the policy to (required)
+     * @param policyType   VRNA__Policy_Type__c picklist value (required)
+     * @param effectiveDate    ISO date string for VRNA__Effective_Date__c (optional)
+     * @param expirationDate   ISO date string for VRNA__Expiration_Date__c (optional)
+     * @param carrierId        Account Id for VRNA__Issuing_Carrier__c (optional)
+     * @param premiumAmount    Decimal for VRNA__Initial_Premium_Amount__c (optional)
+     * @param policyNumber     VRNA__Policy_Number__c value (optional)
+     * @param policyBoundDate  ISO date string for Date_Bound__c (optional)
+     * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
+     * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
+     * @param house Whether policy is House (VRNA__House__c) (optional)
+     * @param isCommercial Whether this is a commercial policy
+     * @return Id of the newly created policy
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static String createWonPolicy(
+        String accountId,
+        String policyType,
+        String effectiveDate,
+        String expirationDate,
+        String carrierId,
+        Decimal premiumAmount,
+        String policyNumber,
+        String policyBoundDate,
+        String primaryProducerId,
+        String accountManagerId,
+        Boolean house,
+        Boolean isCommercial
+    ) {
+        if (String.isBlank(accountId)) {
+            RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
+        }
+        if (String.isBlank(policyType)) {
+            RI_ExceptionUtils.throwAuraHandledException('Policy Coverage Type is required');
+        }
+
+        try {
+            String rtDevName = (isCommercial == true) ? 'Prospective_P_C' : 'Prospective_PL';
+            Id recordTypeId = UTILS_RecordTypeCache.getRecordTypeId('VRNA__Policy__c', rtDevName);
+
+            VRNA__Policy__c policy = new VRNA__Policy__c();
+            policy.VRNA__Account__c = accountId;
+            policy.VRNA__Policy_Type__c = policyType;
+            policy.VRNA__Department__c = (isCommercial == true) ? 'Commercial' : 'Personal';
+            policy.VRNA__Status__c = 'Proposal';
+            policy.RecordTypeId = recordTypeId;
+            policy.VRNA__NAICS_Code__c = getAccountNaicsCode(accountId);
+            // policy.Creation_Source__c = 'Quick_Create';
+
+            if (String.isNotBlank(effectiveDate)) {
+                policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
+            }
+            if (String.isNotBlank(expirationDate)) {
+                policy.VRNA__Expiration_Date__c = Date.valueOf(expirationDate);
+            }
+            if (String.isNotBlank(carrierId)) {
+                policy.VRNA__Issuing_Carrier__c = carrierId;
+            }
+            if (premiumAmount != null) {
+                policy.VRNA__Initial_Premium_Amount__c = premiumAmount;
+            }
+            if (String.isNotBlank(policyNumber)) {
+                policy.VRNA__Policy_Number__c = policyNumber;
+            }
+            if (String.isNotBlank(policyBoundDate)) {
+                policy.Date_Bound__c = Date.valueOf(policyBoundDate);
+            }
+            if (String.isNotBlank(primaryProducerId)) {
+                policy.VRNA__Primary_Producer__c = primaryProducerId;
+            }
+            if (String.isNotBlank(accountManagerId)) {
+                policy.VRNA__Account_Manager__c = accountManagerId;
+            }
+            if (house == true) {
+                policy.VRNA__House__c = true;
+            }
+
+            insert as user policy;
+            return policy.Id;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error creating won policy: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Checks for duplicate accounts using the same fuzzy matching logic
+     *              as Quick Submission. Delegates to RI_QuickSubmissionDuplicateAccountHelper.
+     * @param firstName First name (Personal accounts)
+     * @param lastName Last name (Personal accounts)
+     * @param companyName Company name (Commercial accounts)
+     * @param email Email to check
+     * @param phone Phone to check
+     * @param department Department (Personal/Commercial)
+     * @return RI_QuickSubmissionService.DuplicateAccountResult with duplicate details
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static RI_QuickSubmissionService.DuplicateAccountResult checkDuplicateAccount(
+        String firstName,
+        String lastName,
+        String companyName,
+        String email,
+        String phone,
+        String department
+    ) {
+        try {
+            return RI_QuickSubmissionDuplicateAccountHelper.checkDuplicateAccount(
+                firstName,
+                lastName,
+                companyName,
+                email,
+                phone,
+                department
+            );
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error checking for duplicates: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Retrieves the Primary Producer and Account Manager for prefill.
+     *              Primary Producer = logged-in User Id (if user is a producer).
+     *              Account Manager  = VRNA__Account_Manager__c for Personal accounts,
+     *                                 CL_Account_Manager__c for Commercial accounts,
+     *                                 from the logged-in user's Employee Account record.
+     *              Mirrors the logic in Veruna_Personal_Track flow.
+     * @param isCommercial True for commercial (Business) accounts, false for personal
+     * @return Map with keys 'primaryProducerId' and 'accountManagerId'
+     */
+    @AuraEnabled(cacheable=true)
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static Map<String, String> getLoggedInUserEmployeeInfo(Boolean isCommercial) {
+        Map<String, String> result = new Map<String, String>();
+        try {
+            Id currentUserId = UserInfo.getUserId();
+
+            // Primary Producer = current user if they are flagged as a producer
+            User currentUser = [
+                SELECT Id, VRNA__Producer__c
+                FROM User
+                WHERE Id = :currentUserId
+                LIMIT 1
+            ];
+            if (currentUser.VRNA__Producer__c == true) {
+                result.put('primaryProducerId', String.valueOf(currentUserId));
+            }
+
+            // Account Manager field differs by line of business
+            List<Account> employeeAccounts = [
+                SELECT Id, VRNA__Account_Manager__c, CL_Account_Manager__c
+                FROM Account
+                WHERE VRNA__Producers_User_Record__c = :currentUserId AND VRNA__Account_Manager__c != NULL
+                ORDER BY CreatedDate DESC
+                LIMIT 1
+            ];
+            if (!employeeAccounts.isEmpty()) {
+                Account emp = employeeAccounts[0];
+                Id accountManagerId = (isCommercial == true) ? emp.CL_Account_Manager__c : emp.VRNA__Account_Manager__c;
+                if (accountManagerId != null) {
+                    result.put('accountManagerId', String.valueOf(accountManagerId));
+                }
+            }
+        } catch (Exception e) {
+            //NOPMD - EmptyCatchBlock: intentionally swallowed; return empty map on failure
+            // Fields remain unpopulated — non-critical prefill data
+        }
+        return result;
+    }
+
+    /**
+     * @description Wrapper class for Account data displayed in the UI
+     */
+    public class AccountWrapper {
+        @AuraEnabled
+        public String id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String accountType;
+        @AuraEnabled
+        public Boolean isPersonal;
+        @AuraEnabled
+        public Boolean isCommercial;
+        @AuraEnabled
+        public String formattedAddress;
+        @AuraEnabled
+        public String phone;
+        @AuraEnabled
+        public String email;
+    }
+
+    /**
+     * @description Wrapper class for Account creation results
+     */
+    public class AccountCreationResult {
+        @AuraEnabled
+        public String accountId;
+        @AuraEnabled
+        public String contactId;
+        @AuraEnabled
+        public String accountName;
+        @AuraEnabled
+        public Boolean isSuccess;
+        @AuraEnabled
+        public Boolean hasDuplicate;
+        @AuraEnabled
+        public Account duplicateAccount;
+    }
+
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static String getAccountNaicsCode(String accountId) {
+        if (String.isBlank(accountId)) {
+            return null;
+        }
+
+        List<Account> accounts = [
+            SELECT Business_NAICS_Code__r.NAICS_Code__c
+            FROM Account
+            WHERE Id = :accountId
+            WITH USER_MODE
+            LIMIT 1
+        ];
+
+        if (accounts.isEmpty()) {
+            return null;
+        }
+
+        return accounts[0].Business_NAICS_Code__r != null ? accounts[0].Business_NAICS_Code__r.NAICS_Code__c : null;
+    }
+}

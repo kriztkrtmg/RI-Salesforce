@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cancellation_Policy_Follow_Up_Date__c</fullName>
+    <description>Follow-up date for Cancellation Pipeline. Auto-populated with Cancellation_Notice_Received_Date__c when that field is first set on a Written policy.</description>
+    <externalId>false</externalId>
+    <label>Cancellation Policy Follow Up Date</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>
