@@ -1,14 +1,14 @@
 /**
  * @description Service class for calling the Athena cross-sell recommendations API.
  *              Uses RI_FenrisAuthService for the Bearer token and Fenris_API_Settings__c for the base URL.
- *              POSTs the request body to /api/v1/cross-sell/recommendations and returns the response body as JSON string.
+ *              POSTs the request body to /api/v2/cross-sell/recommendations and returns the response body as JSON string.
  * @group Athena
  * @author Sumee
  * @last modified on  : 03-09-2026
  * @last modified by  : Sumee
  */
 public with sharing class RI_AthenaRecommendationService {
-    private static final String RECOMMENDATIONS_PATH = '/api/v1/cross-sell/recommendations';
+    private static final String RECOMMENDATIONS_PATH = '/api/v2/cross-sell/recommendations';
     private static final Integer REQUEST_TIMEOUT_MS = 120000;
 
     /**
