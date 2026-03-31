@@ -315,7 +315,9 @@ public class RI_RenewalPipelineQueryFilters {
                 quotedRenewedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
             }
             statusConditions.add(
-                'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedRenewedStatuses, ',') + ')'
+                '(VRNA__Superseded_By__r.VRNA__Status__c IN (' +
+                    String.join(quotedRenewedStatuses, ',') +
+                    ') AND VRNA__Superseded_By__r.CCV_Policy__c = false)'
             );
         }
 

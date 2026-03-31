@@ -116,7 +116,7 @@ public class RI_RenewalPipelineConstants {
         'Submission to Carrier(s)' => new List<String>{ 'Submission to Carrier(s)' },
         'Proposal' => new List<String>{ 'Proposal' },
         'Pending' => new List<String>{ 'Pending' },
-        'Renewed' => new List<String>{ 'Renewal' },
+        'Renewed' => new List<String>{ 'Renewal', 'New', 'Rewritten' },
         'Lost' => new List<String>{ 'Not Written (Not Sold)', 'Flat Cancelled' },
         'Non-Renewed' => new List<String>{ 'Non-Renewed' }
     };
