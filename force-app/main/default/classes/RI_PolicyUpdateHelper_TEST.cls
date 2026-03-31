@@ -159,4 +159,34 @@ private class RI_PolicyUpdateHelper_TEST {
 
         System.assert(true, 'Method should handle null/empty inputs without throwing exception');
     }
+
+    /**
+     * @description Test that Lost_Date__c remains null when a Prospective (never-sold) policy
+     * is marked as Lost without winback (status changes to Not Written (Not Sold))
+     */
+    @IsTest
+    static void testLostDateNullForProspectivePolicyMarkedAsLost() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(365);
+        insert policy;
+
+        Test.startTest();
+        policy.VRNA__Status__c = 'Not Written (Not Sold)';
+        update policy;
+        Test.stopTest();
+
+        VRNA__Policy__c updatedPolicy = [
+            SELECT Lost_Date__c, VRNA__Expiration_Date__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        System.assertEquals(
+            null,
+            updatedPolicy.Lost_Date__c,
+            'Lost_Date__c should remain null for a Prospective policy marked as Lost'
+        );
+    }
 }
