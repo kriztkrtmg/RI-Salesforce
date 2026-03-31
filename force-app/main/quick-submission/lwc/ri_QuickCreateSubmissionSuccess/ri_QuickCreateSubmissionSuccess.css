@@ -5,56 +5,56 @@
     max-width: 1000px;
     margin: 0 auto;
     padding: 0 24px;
-    min-height: calc(100vh - 140px);
+    /* min-height: calc(100vh - 140px); */
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
     gap: 16px;
+    position: relative;
+    overflow: hidden;
 }
 
 /* ──────────────────────────────────────────────────── */
-/* Status Pending Warning (when Written (Sold) failed)  */
+/* Falling Confetti Particles                          */
 /* ──────────────────────────────────────────────────── */
-.status-pending-warning {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px 16px;
-    background: #FFF8E6;
-    border: 1px solid #E65100;
-    border-radius: 8px;
-    color: #E65100;
-    font-size: 14px;
-    font-weight: 500;
-    box-sizing: border-box;
+.confetti-particle {
+    position: absolute;
+    top: -20px;
+    z-index: 10;
+    border-radius: 3px;
+    animation: confettiFall linear infinite;
+    pointer-events: none;
+    opacity: 1;
 }
 
-.status-pending-warning-content {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
+.confetti-particle:nth-child(odd) {
+    border-radius: 50%;
 }
 
-.status-pending-warning .warning-icon {
-    --slds-c-icon-color-foreground-default: #E65100;
-    flex-shrink: 0;
-    margin-top: 2px;
+.confetti-particle:nth-child(3n) {
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
 }
 
-.status-pending-error-detail {
-    font-size: 13px;
-    font-weight: 400;
-    color: #B45300;
-    padding-left: 20px;
-    border-left: 2px solid #E65100;
+@keyframes confettiFall {
+    0% {
+        transform: translateY(0) rotate(0deg) translateX(0);
+        opacity: 1;
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(110vh) rotate(720deg) translateX(var(--drift, 0px));
+        opacity: 0;
+    }
 }
 
 /* ──────────────────────────────────────────────────── */
-/* Success Card                                        */
+/* Shared Card Styles                                  */
 /* ──────────────────────────────────────────────────── */
-.success-card {
+.success-card,
+.error-card {
     background: #FFFFFF;
     border-radius: 12px;
     width: 973px;
@@ -82,6 +82,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.error-illustration {
+    background: radial-gradient(circle at 50% -30%, #FCC003 0%, #FDF5E5 40%, #FFFFFF 70%);
 }
 
 /* ──────────────────────────────────────────────────── */
@@ -189,6 +193,15 @@
     z-index: 2;
 }
 
+/* Error variant doc cards */
+.error-doc-card {
+    border-color: #CA8501;
+}
+
+.error-doc-faded {
+    opacity: 0.4;
+}
+
 /* ──────────────────────────────────────────────────── */
 /* Document Bars (placeholder content)                 */
 /* ──────────────────────────────────────────────────── */
@@ -254,7 +267,7 @@
 }
 
 /* ──────────────────────────────────────────────────── */
-/* Check Badge                                         */
+/* Check Badge (Success)                               */
 /* ──────────────────────────────────────────────────── */
 .doc-header {
     display: flex;
@@ -278,7 +291,25 @@
 }
 
 /* ──────────────────────────────────────────────────── */
-/* Text                                                */
+/* Warning Badge (Error)                               */
+/* ──────────────────────────────────────────────────── */
+.warning-badge {
+    width: 28px;
+    height: 28px;
+    background: #EB9B37;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.warning-badge-icon {
+    --slds-c-icon-color-foreground-default: #FFFFFF;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Success Text                                        */
 /* ──────────────────────────────────────────────────── */
 .success-text {
     display: flex;
@@ -308,7 +339,109 @@
 }
 
 /* ──────────────────────────────────────────────────── */
-/* Button (aligned with ri_quickCreateProposal)        */
+/* Error Text                                          */
+/* ──────────────────────────────────────────────────── */
+.error-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 678px;
+    text-align: center;
+}
+
+.error-heading {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 35px;
+    color: #232A40;
+    margin: 0;
+}
+
+.error-subtitle {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 22px;
+    color: #191919;
+    margin: 0;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Failure Reasons Box                                 */
+/* ──────────────────────────────────────────────────── */
+.failure-reasons-box {
+    width: 684px;
+    background: #FBF3E0;
+    border: 1px solid #FCC003;
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.failure-reasons-title {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 19px;
+    color: #6F3400;
+    margin: 0;
+}
+
+.failure-reasons-list {
+    margin: 0;
+    padding-left: 21px;
+    list-style-type: disc;
+}
+
+.failure-reasons-list li {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 19px;
+    color: #6F3400;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Error Buttons                                       */
+/* ──────────────────────────────────────────────────── */
+.error-buttons {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.save-exit-outlined-button {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 19px;
+    color: #232A40;
+    background-color: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 9999px;
+    height: 32px;
+    padding: 0 16px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.save-exit-outlined-button:hover {
+    background-color: #F5F5F5;
+}
+
+.save-exit-outlined-button:focus {
+    outline: 2px solid #88BAD9;
+    outline-offset: 2px;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Success Button (aligned with ri_quickCreateProposal)*/
 /* ──────────────────────────────────────────────────── */
 .save-exit-button {
     font-family: 'Archivo', Arial, sans-serif;
@@ -339,11 +472,22 @@
 /* Responsive                                          */
 /* ──────────────────────────────────────────────────── */
 @media (max-width: 768px) {
-    .success-card {
+    .success-card,
+    .error-card {
         width: 100%;
     }
 
     .illustration-area {
         height: 220px;
+    }
+
+    .error-text {
+        width: 100%;
+        padding: 0 16px;
+        box-sizing: border-box;
+    }
+
+    .failure-reasons-box {
+        width: calc(100% - 32px);
     }
 }

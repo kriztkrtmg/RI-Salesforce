@@ -11,9 +11,11 @@ import PAY_MODE_FIELD from '@salesforce/schema/VRNA__Policy__c.Pay_Mode__c';
 import VRNA__AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
 import UW_CONTACT_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__c';
 import UW_CONTACT_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__r.Name';
+import DETAILED_OPERATION_DESCRIPTIONS_FIELD from '@salesforce/schema/VRNA__Policy__c.Detailed_Operation_Descriptions__c';
 
 import getAgencyCodesForCarrier from '@salesforce/apex/RI_AgencyCodeLookupController.getAgencyCodesForCarrier';
 import getUWContacts from '@salesforce/apex/RI_UWContactLookupController.getUWContacts';
+import createUWContact from '@salesforce/apex/RI_UWContactLookupController.createUWContact';
 
 const BLUR_DELAY = 300;
 const MAX_STATE_DISPLAY = 10;
@@ -35,6 +37,7 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     @track payModeControllerValues = {};
 
     @track initialPremiumOptions = [];
+    @track billingCompanyErrorMessage = '';
 
     // Agency Code lookup
     @track agencyCodeOptions = [];
@@ -48,6 +51,11 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     @track uwContactSearchKey = '';
     @track showUWContactDropdown = false;
     @track selectedUWContact = null;
+
+    // Create new UW Contact form
+    @track showCreateUWContactForm = false;
+    @track isCreatingUWContact = false;
+    @track newUWContact = { firstName: '', lastName: '', email: '', phone: '' };
 
     @track recordTypeId;
     @track department;
@@ -171,7 +179,8 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             agencyCode: this.policy.VRNA__Agency_Code__c || '',
             uwContactId: this.policy.UW_Contact__c || null,
             uwContactName: this.policy.UW_Contact__r?.Name || '',
-            postBindInspectionRequired: this.policy.Post_Bind_Inspection_Required__c === 'Yes'
+            postBindInspectionRequired: this.policy.Post_Bind_Inspection_Required__c === 'Yes',
+            detailedOperationsDescription: this.policy.Detailed_Operation_Descriptions__c || ''
         };
 
         this.agencyCodeSearchKey = this.billingFormData.agencyCode || '';
@@ -213,6 +222,8 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     handleBillingCompanyChange(event) {
         const recordId = event.detail.recordId || '';
         this.billingFormData = { ...this.billingFormData, billingCompanyId: recordId };
+        this.billingCompanyErrorMessage = '';
+        this.clearFieldError('billingCompany');
         this.onBillingCompanyChanged(recordId);
     }
 
@@ -237,6 +248,7 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     handleCarrierChange(event) {
         const recordId = event.detail.recordId;
         this.policyFormData = { ...this.policyFormData, carrier: recordId || '' };
+        this.clearFieldError('carrier');
     }
 
     // ── Field Change Handlers ──────────────────────────
@@ -244,11 +256,28 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     handlePolicyFieldChange(event) {
         const { name, value } = event.target;
         this.policyFormData = { ...this.policyFormData, [name]: value };
+        this.clearFieldError(name);
+
+        // Real-time date validation - show errors immediately when invalid values are entered
+        if (name === 'effectiveDate' || name === 'expirationDate' || name === 'policyBoundDate') {
+            this.validateDateField(name, true);
+
+            // When effective date changes, re-validate dependent fields
+            if (name === 'effectiveDate') {
+                if (this.policyFormData.expirationDate) {
+                    this.validateDateField('expirationDate', true);
+                }
+                if (this.policyFormData.policyBoundDate) {
+                    this.validateDateField('policyBoundDate', true);
+                }
+            }
+        }
     }
 
     handleBillingFieldChange(event) {
         const { name, value } = event.target;
         this.billingFormData = { ...this.billingFormData, [name]: value };
+        this.clearFieldError(name);
 
         if (name === 'billingType' && value !== 'Agency') {
             this.clearAgencyCodeSelection();
@@ -257,7 +286,9 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
         if (name === 'paymentMethod') {
             this.filterPayModeOptions();
-            if (!this.payModeOptions.some(opt => opt.value === this.billingFormData.payMode)) {
+            if (this.payModeOptions.length === 1) {
+                this.billingFormData = { ...this.billingFormData, payMode: this.payModeOptions[0].value };
+            } else if (!this.payModeOptions.some(opt => opt.value === this.billingFormData.payMode)) {
                 this.billingFormData = { ...this.billingFormData, payMode: '' };
             }
         }
@@ -296,6 +327,14 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
     handleBilledViaBrokerChange(event) {
         this.billingFormData = { ...this.billingFormData, billedViaBroker: event.target.checked };
+
+        if (!this.isAgencyCodeRequired) {
+            this.clearFieldError('agencyCodeSearch');
+        }
+        if (!this.isUWContactRequired) {
+            this.clearFieldError('uwContactSearch');
+        }
+        this.billingCompanyErrorMessage = '';
     }
 
     handlePostBindInspectionChange(event) {
@@ -452,7 +491,66 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         this.selectedUWContact = null;
         this.uwContactSearchKey = '';
         this.showUWContactDropdown = false;
+        this.showCreateUWContactForm = false;
         this.billingFormData = { ...this.billingFormData, uwContactId: null, uwContactName: '' };
+    }
+
+    // ── Create New UW Contact ─────────────────────────
+
+    handleToggleCreateUWContactForm() {
+        clearTimeout(this._uwContactBlurTimeout);
+        this.showUWContactDropdown = false;
+        this.showCreateUWContactForm = true;
+        this.newUWContact = { firstName: '', lastName: '', email: '', phone: '' };
+    }
+
+    handleNewUWContactFieldChange(event) {
+        const field = event.target.dataset.field;
+        this.newUWContact = { ...this.newUWContact, [field]: event.target.value };
+    }
+
+    handleCancelCreateUWContact() {
+        this.showCreateUWContactForm = false;
+        this.newUWContact = { firstName: '', lastName: '', email: '', phone: '' };
+    }
+
+    get isCreateUWContactSaveDisabled() {
+        return !this.newUWContact.firstName || !this.newUWContact.lastName || !this.newUWContact.email || this.isCreatingUWContact;
+    }
+
+    async handleSaveNewUWContact() {
+        this.isCreatingUWContact = true;
+        try {
+            const contactId = await createUWContact({
+                policyId: this.policy.Id,
+                billingCompanyId: this.billingFormData.billingCompanyId || null,
+                firstName: this.newUWContact.firstName,
+                lastName: this.newUWContact.lastName,
+                email: this.newUWContact.email,
+                phone: this.newUWContact.phone || null
+            });
+
+            const contactName = `${this.newUWContact.firstName} ${this.newUWContact.lastName}`;
+            this.selectedUWContact = { id: contactId, name: contactName };
+            this.billingFormData = {
+                ...this.billingFormData,
+                uwContactId: contactId,
+                uwContactName: contactName
+            };
+            this.showCreateUWContactForm = false;
+            this.newUWContact = { firstName: '', lastName: '', email: '', phone: '' };
+
+            // Refresh the contacts list
+            if (this.billingFormData.billingCompanyId) {
+                this.loadUWContactsForBillingCompany(this.billingFormData.billingCompanyId);
+            }
+        } catch (error) {
+            this.dispatchEvent(new CustomEvent('showerror', {
+                detail: { title: 'Error', message: 'Failed to create contact: ' + this.extractErrorMessage(error) }
+            }));
+        } finally {
+            this.isCreatingUWContact = false;
+        }
     }
 
     // ── Utility ────────────────────────────────────────
@@ -473,11 +571,15 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     }
 
     get isAgencyCodeRequired() {
-        return this.billingFormData.billingType === 'Agency';
+        return !this.billingFormData.billedViaBroker;
     }
 
     get isUWContactRequired() {
-        return this.billingFormData.billingType === 'Agency' && this.department === 'Commercial';
+        return this.department === 'Commercial' && this.billingFormData.billedViaBroker === true;
+    }
+
+    get isCommercialOrTrucking() {
+        return this.department === 'Commercial' || this.department === 'Trucking';
     }
 
     get agencyCodeInputClass() {
@@ -512,34 +614,222 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         return this.policyFormData.policyNumber ? 'prefilled' : '';
     }
 
-    // ── Validation ─────────────────────────────────────
+    // ── Inline Error Helpers ──────────────────────────────
 
-    validatePolicyFields() {
-        let isValid = true;
-        const policyFields = this.template.querySelectorAll(
-            '[data-section="policy"] lightning-input, [data-section="policy"] lightning-combobox'
-        );
+    showErrorMessage(fieldName, message) {
+        const field = this.template.querySelector(`[data-id="${fieldName}"]`);
+        if (field) {
+            field.setCustomValidity(message);
+            field.reportValidity();
+        }
+    }
 
-        policyFields.forEach(field => {
-            if (field.reportValidity && !field.reportValidity()) {
-                isValid = false;
+    clearFieldError(fieldName) {
+        const field = this.template.querySelector(`[data-id="${fieldName}"]`);
+        if (field) {
+            field.setCustomValidity('');
+            field.reportValidity();
+        }
+
+        if (fieldName === 'billingCompany') {
+            this.billingCompanyErrorMessage = '';
+        }
+    }
+
+    validateDateField(fieldName, showError) {
+        const { effectiveDate, expirationDate, policyBoundDate } = this.policyFormData;
+
+        if (fieldName === 'effectiveDate' && effectiveDate && expirationDate) {
+            if (new Date(effectiveDate) >= new Date(expirationDate)) {
+                if (showError) {
+                    this.showErrorMessage('effectiveDate', 'Effective Date must be before Expiration Date');
+                }
+                return false;
+            }
+            this.clearFieldError('effectiveDate');
+        }
+
+        if (fieldName === 'expirationDate' && effectiveDate && expirationDate) {
+            if (new Date(effectiveDate) >= new Date(expirationDate)) {
+                if (showError) {
+                    this.showErrorMessage('expirationDate', 'Expiration Date must be after Effective Date');
+                }
+                return false;
+            }
+            this.clearFieldError('expirationDate');
+        }
+
+        if (fieldName === 'policyBoundDate' && policyBoundDate && effectiveDate) {
+            if (new Date(policyBoundDate) > new Date(effectiveDate)) {
+                if (showError) {
+                    this.showErrorMessage('policyBoundDate', 'Policy Bound Date cannot be after Effective Date');
+                }
+                return false;
+            }
+            this.clearFieldError('policyBoundDate');
+        }
+
+        return true;
+    }
+
+    resetFieldErrors() {
+        const allFields = this.template.querySelectorAll('[data-id]');
+        allFields.forEach(field => {
+            if (field.setCustomValidity) {
+                field.setCustomValidity('');
+                field.reportValidity();
             }
         });
+        this.billingCompanyErrorMessage = '';
+    }
 
+    scrollToFirstError() {
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => {
+            const firstErrorField = this.template.querySelector('[data-id].slds-has-error, [data-id][aria-invalid="true"]');
+            if (firstErrorField) {
+                firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstErrorField.focus();
+            }
+        }, 100);
+    }
+
+    // ── Validation ─────────────────────────────────────
+
+    validatePolicyFields(missingFields) {
+        let isValid = true;
+
+        if (!this.policyFormData.policyCoverageType) {
+            isValid = false;
+            missingFields.push('Policy/Coverage Type');
+            this.showErrorMessage('policyCoverageType', 'Policy/Coverage Type is required');
+        }
+
+        if (!this.policyFormData.carrier) {
+            isValid = false;
+            missingFields.push('Issuing Carrier');
+            this.showErrorMessage('carrier', 'Issuing Carrier is required');
+        }
+
+        if (!this.policyFormData.effectiveDate) {
+            isValid = false;
+            missingFields.push('Effective Date');
+            this.showErrorMessage('effectiveDate', 'Effective Date is required');
+        }
+
+        if (!this.policyFormData.expirationDate) {
+            isValid = false;
+            missingFields.push('Expiration Date');
+            this.showErrorMessage('expirationDate', 'Expiration Date is required');
+        }
+
+        if (!this.policyFormData.policyBoundDate) {
+            isValid = false;
+            missingFields.push('Policy Bound Date');
+            this.showErrorMessage('policyBoundDate', 'Policy Bound Date is required');
+        }
+
+        if (!this.policyFormData.policyNumber) {
+            isValid = false;
+            missingFields.push('Policy Number');
+            this.showErrorMessage('policyNumber', 'Policy Number is required');
+        }
+
+        // Cross-field date validations
         if (this.policyFormData.effectiveDate && this.policyFormData.expirationDate) {
             if (new Date(this.policyFormData.effectiveDate) >= new Date(this.policyFormData.expirationDate)) {
-                this.dispatchEvent(new CustomEvent('showerror', {
-                    detail: { title: 'Validation Error', message: 'Effective Date must be before Expiration Date' }
-                }));
                 isValid = false;
+                this.showErrorMessage('effectiveDate', 'Effective Date must be before Expiration Date');
+                this.showErrorMessage('expirationDate', 'Expiration Date must be after Effective Date');
             }
         }
 
         if (this.policyFormData.policyBoundDate && this.policyFormData.effectiveDate) {
             if (new Date(this.policyFormData.policyBoundDate) > new Date(this.policyFormData.effectiveDate)) {
-                this.dispatchEvent(new CustomEvent('showerror', {
-                    detail: { title: 'Validation Error', message: 'Policy Bound Date cannot be after Effective Date' }
-                }));
+                isValid = false;
+                this.showErrorMessage('policyBoundDate', 'Policy Bound Date cannot be after Effective Date');
+            }
+        }
+
+        return isValid;
+    }
+
+    validateBillingFields(missingFields) {
+        let isValid = true;
+
+        if (!this.billingFormData.billingType) {
+            isValid = false;
+            missingFields.push('Billing Type');
+            this.showErrorMessage('billingType', 'Billing Type is required');
+        }
+
+        if (!this.billingFormData.billingFrequency) {
+            isValid = false;
+            missingFields.push('Billing Frequency');
+            this.showErrorMessage('billingFrequency', 'Billing Frequency is required');
+        }
+
+        if (!this.billingFormData.paymentMethod) {
+            isValid = false;
+            missingFields.push('Payment Method');
+            this.showErrorMessage('paymentMethod', 'Payment Method is required');
+        }
+
+        if (!this.billingFormData.payMode) {
+            isValid = false;
+            missingFields.push('Pay Mode');
+            this.showErrorMessage('payMode', 'Pay Mode is required');
+        }
+
+        if (this.billingFormData.initialPremiumAmount === '' || this.billingFormData.initialPremiumAmount === undefined) {
+            isValid = false;
+            missingFields.push('Initial Premium Amount');
+            this.showErrorMessage('initialPremiumAmount', 'Initial Premium Amount is required');
+        }
+
+        if (this.billingFormData.initialAmountCollected === '' || this.billingFormData.initialAmountCollected === undefined) {
+            isValid = false;
+            missingFields.push('Initial Amount Collected');
+            this.showErrorMessage('initialAmountCollected', 'Initial Amount Collected is required');
+        }
+
+        if (!this.billingFormData.billingCompanyId) {
+            isValid = false;
+            missingFields.push('Billing Company');
+            this.billingCompanyErrorMessage = 'Billing Company is required';
+        }
+
+        if (this.isAgencyCodeRequired && !this.billingFormData.agencyCode) {
+            isValid = false;
+            missingFields.push('Agency Code');
+            this.showErrorMessage('agencyCodeSearch', 'Agency Code is required for Agency billing');
+        }
+
+        if (this.isUWContactRequired && !this.billingFormData.uwContactId) {
+            isValid = false;
+            missingFields.push('Underwriting Contact');
+            this.showErrorMessage('uwContactSearch', 'Underwriting Contact is required for Commercial policies when "Billed via Broker" is checked');
+        }
+
+        if (this.isCommercialOrTrucking && !this.billingFormData.detailedOperationsDescription) {
+            isValid = false;
+            missingFields.push('Description of Operations');
+            this.showErrorMessage('detailedOperationsDescription', 'Description of Operations is required');
+        }
+
+        // Validate min length for detailed operations description
+        if (this.isCommercialOrTrucking) {
+            const descValue = this.billingFormData.detailedOperationsDescription || '';
+            if (descValue.length > 0 && descValue.length <= 30) {
+                isValid = false;
+                this.showErrorMessage('detailedOperationsDescription', 'Description of Operations must be more than 30 characters for Commercial or Trucking policies.');
+            }
+        }
+
+        // Premium amount cross-validation
+        if (isValid) {
+            const premiumValid = this.validatePremiumAmounts();
+            if (!premiumValid) {
                 isValid = false;
             }
         }
@@ -547,39 +837,74 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         return isValid;
     }
 
-    validateBillingFields() {
-        let isValid = true;
+    validatePremiumAmounts() {
+        const initialPremium = parseFloat(this.billingFormData.initialPremiumAmount) || 0;
+        const initialCollected = parseFloat(this.billingFormData.initialAmountCollected) || 0;
+        const billingFreq = this.billingFormData.billingFrequency;
 
-        const billingFields = this.template.querySelectorAll(
-            '.billing-card lightning-input:not([type="toggle"]), .billing-card lightning-combobox'
-        );
-        billingFields.forEach(field => {
-            if (field.reportValidity && !field.reportValidity()) {
-                isValid = false;
+        if (this.billingFormData.initialPremiumAmount && initialPremium === 0) {
+            this.showErrorMessage('initialPremiumAmount', 'Initial Premium Amount cannot be 0. Please enter a value greater than 0.');
+            return false;
+        }
+
+        if (this.billingFormData.initialAmountCollected && initialCollected === 0) {
+            this.showErrorMessage('initialAmountCollected', 'Initial Amount Collected cannot be 0. Please enter a value greater than 0.');
+            return false;
+        }
+
+        if (billingFreq && billingFreq !== 'Full Payment') {
+            if (initialPremium === initialCollected && initialPremium !== 0) {
+                const errorMessage = 'When the Initial Amount Collected equals the Initial Premium Amount, the Billing Frequency should be set to Full Payment.';
+                this.showErrorMessage('initialPremiumAmount', errorMessage);
+                this.showErrorMessage('initialAmountCollected', errorMessage);
+                return false;
             }
-        });
-
-        if (this.isAgencyCodeRequired && !this.billingFormData.agencyCode) {
-            this.dispatchEvent(new CustomEvent('showerror', {
-                detail: { title: 'Validation Error', message: 'Agency Code is required for Agency billing' }
-            }));
-            isValid = false;
         }
 
-        if (this.isUWContactRequired && !this.billingFormData.uwContactId) {
-            this.dispatchEvent(new CustomEvent('showerror', {
-                detail: { title: 'Validation Error', message: 'Underwriting Contact is required for Agency-billed Commercial policies' }
-            }));
-            isValid = false;
+        return true;
+    }
+
+    validateFields() {
+        this.resetFieldErrors();
+        const missingFields = [];
+
+        const policyValid = this.validatePolicyFields(missingFields);
+        const billingValid = this.validateBillingFields(missingFields);
+
+        if (!policyValid || !billingValid) {
+            if (missingFields.length > 0) {
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    detail: {
+                        title: 'Validation Error',
+                        message: `Please fill in the following required fields: ${missingFields.join(', ')}`
+                    }
+                }));
+            } else {
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    detail: {
+                        title: 'Validation Error',
+                        message: 'Please correct the errors in the form before continuing.'
+                    }
+                }));
+            }
+            this.scrollToFirstError();
+            return false;
         }
 
-        return isValid;
+        return true;
     }
 
     // ── Save & Navigation ──────────────────────────────
 
     async handleSaveAndContinue() {
-        if (!this.validatePolicyFields() || !this.validateBillingFields()) {
+        if (!this.policy || !this.policy.Id) {
+            this.dispatchEvent(new CustomEvent('showerror', {
+                detail: { title: 'Error', message: 'Policy information is not available' }
+            }));
+            return false;
+        }
+
+        if (!this.validateFields()) {
             return false;
         }
 
@@ -605,7 +930,8 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
                 Post_Bind_Inspection_Required__c: this.billingFormData.postBindInspectionRequired ? 'Yes' : 'No',
                 VRNA__Agency_Code__c: this.billingFormData.agencyCode || null,
                 UW_Contact__c: this.selectedUWContact?.id || this.billingFormData.uwContactId || null,
-                VRNA__Billing_Company__c: this.billingFormData.billingCompanyId || null
+                VRNA__Billing_Company__c: this.billingFormData.billingCompanyId || null,
+                [DETAILED_OPERATION_DESCRIPTIONS_FIELD.fieldApiName]: this.billingFormData.detailedOperationsDescription || null
             };
 
             await updateRecord({ fields });
@@ -647,6 +973,15 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         }
         if (error.body?.output?.errors?.length > 0) {
             return error.body.output.errors.map(e => e.message).join(' ');
+        }
+        if (error.body?.output?.fieldErrors) {
+            const fieldErrorMessages = [];
+            Object.values(error.body.output.fieldErrors).forEach(fieldErrors => {
+                fieldErrors.forEach(err => fieldErrorMessages.push(err.message));
+            });
+            if (fieldErrorMessages.length > 0) {
+                return fieldErrorMessages.join(' ');
+            }
         }
         if (error.body?.message) return error.body.message;
         if (error.message) return error.message;
