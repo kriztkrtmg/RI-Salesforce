@@ -500,7 +500,6 @@ public with sharing class RI_QuickCreateController {
      * @param targetPremium Decimal value for VRNA__Target_Premium__c (required)
      * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
      * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
-     * @param house Whether policy is House (VRNA__House__c) (optional)
      * @param isCommercial Whether this is a commercial policy
      * @param riskState Policy issuing state picklist value (optional)
      * @return Id of the newly created policy
@@ -515,7 +514,6 @@ public with sharing class RI_QuickCreateController {
         Decimal targetPremium,
         String primaryProducerId,
         String accountManagerId,
-        Boolean house,
         Boolean isCommercial,
         String riskState
     ) {
@@ -538,6 +536,7 @@ public with sharing class RI_QuickCreateController {
             policy.VRNA__Policy_Type__c = policyType;
             policy.VRNA__Department__c = (isCommercial == true) ? 'Commercial' : 'Personal';
             policy.VRNA__Status__c = 'Pre-Qualification';
+            policy.Creation_Source__c = 'QuickCreate';
             policy.VRNA__Target_Premium__c = targetPremium;
             policy.RecordTypeId = recordTypeId;
             policy.VRNA__NAICS_Code__c = getAccountNaicsCode(accountId);
@@ -553,9 +552,6 @@ public with sharing class RI_QuickCreateController {
             }
             if (String.isNotBlank(accountManagerId)) {
                 policy.VRNA__Account_Manager__c = accountManagerId;
-            }
-            if (house == true) {
-                policy.VRNA__House__c = true;
             }
             if (String.isNotBlank(riskState)) {
                 policy.VRNA__Policy_Issuing_State_picklist__c = riskState;
@@ -581,7 +577,6 @@ public with sharing class RI_QuickCreateController {
      * @param policyBoundDate  ISO date string for Date_Bound__c (optional)
      * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
      * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
-     * @param house Whether policy is House (VRNA__House__c) (optional)
      * @param isCommercial Whether this is a commercial policy
      * @param riskState Policy issuing state picklist value (optional)
      * @return Id of the newly created policy
@@ -599,7 +594,6 @@ public with sharing class RI_QuickCreateController {
         String policyBoundDate,
         String primaryProducerId,
         String accountManagerId,
-        Boolean house,
         Boolean isCommercial,
         String riskState
     ) {
@@ -621,7 +615,7 @@ public with sharing class RI_QuickCreateController {
             policy.VRNA__Status__c = 'Proposal';
             policy.RecordTypeId = recordTypeId;
             policy.VRNA__NAICS_Code__c = getAccountNaicsCode(accountId);
-            // policy.Creation_Source__c = 'Quick_Create';
+            policy.Creation_Source__c = 'QuickCreate';
 
             if (String.isNotBlank(effectiveDate)) {
                 policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
@@ -646,9 +640,6 @@ public with sharing class RI_QuickCreateController {
             }
             if (String.isNotBlank(accountManagerId)) {
                 policy.VRNA__Account_Manager__c = accountManagerId;
-            }
-            if (house == true) {
-                policy.VRNA__House__c = true;
             }
             if (String.isNotBlank(riskState)) {
                 policy.VRNA__Policy_Issuing_State_picklist__c = riskState;
