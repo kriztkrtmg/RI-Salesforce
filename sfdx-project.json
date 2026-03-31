@@ -36,7 +36,7 @@
   "name": "salesforce-veruna",
   "namespace": "",
   "sfdcLoginUrl": "https://login.salesforce.com",
-  "sourceApiVersion": "59.0",
+  "sourceApiVersion": "66.0",
   "packageAliases": {
     "RenegadeVRNA": "0HoHn0000008OJXKA2"
   }

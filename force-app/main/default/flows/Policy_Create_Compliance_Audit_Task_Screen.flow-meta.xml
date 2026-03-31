@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -87,8 +87,7 @@
             <name>Yes</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference
-				>Retrieve_applicable_Policy_types.Compliance_Task_RT_DeveloperName</leftValueReference>
+                <leftValueReference>Retrieve_applicable_Policy_types.Compliance_Task_RT_DeveloperName</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -230,8 +229,7 @@
         <allowPause>true</allowPause>
         <fields>
             <name>ErrorScreen</name>
-            <fieldText
-			>&lt;p&gt;Oops! Creating of compliance task for the policy &lt;strong&gt;{!recordId.VRNA__Policy_Type__c} &lt;/strong&gt;is not yet supported!&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;Oops! Creating of compliance task for the policy &lt;strong&gt;{!recordId.VRNA__Policy_Type__c} &lt;/strong&gt;is not yet supported!&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <showFooter>false</showFooter>
@@ -247,8 +245,7 @@
         <allowPause>true</allowPause>
         <fields>
             <name>info_screen</name>
-            <fieldText
-			>&lt;p&gt;This policy already includes a compliance audit task. Creating an additional compliance audit task is not allowed.&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;This policy already includes a compliance audit task. Creating an additional compliance audit task is not allowed.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <showFooter>false</showFooter>

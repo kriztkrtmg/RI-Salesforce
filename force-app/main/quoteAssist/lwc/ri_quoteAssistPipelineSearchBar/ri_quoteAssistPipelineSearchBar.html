@@ -1,0 +1,33 @@
+<template>
+    <div class="search-container">
+        <div class="search-input-wrapper">
+            <input
+                type="search"
+                class="search-input"
+                placeholder="Search by Name, Email, Phone, Policy Number..."
+                aria-label="Search quote assist requests"
+                value={searchTerm}
+                onkeyup={handleSearch}
+            />
+            <template lwc:if={searchTerm}>
+                <div class="clear-button-wrapper">
+                    <lightning-button
+                        icon-name="utility:clear"
+                        variant="base"
+                        title="Clear search"
+                        aria-label="Clear search"
+                        onclick={handleClearSearch}
+                        class="clear-button"
+                    ></lightning-button>
+                </div>
+            </template>
+            <template lwc:else>
+                <lightning-icon
+                    icon-name="utility:search"
+                    size="x-small"
+                    class="search-icon"
+                ></lightning-icon>
+            </template>
+        </div>
+    </div>
+</template>
