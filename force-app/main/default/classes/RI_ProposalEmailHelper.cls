@@ -604,11 +604,15 @@ public with sharing class RI_ProposalEmailHelper {
             String.isNotBlank(proposalCtaUrl) ? proposalCtaUrl : normalizedInsuredAppBaseUrl()
         );
 
+        String recommendationBlock = String.isNotBlank(recommendationText)
+            ? '<div style="padding:16px 0 24px 0;">' + recommendationText + '</div>'
+            : '';
+
         // Replace placeholders
         formattedEmail = formattedEmail
             .replace(QUOTES_PLACEHOLDER, quoteTable)
             .replace(INTRO_PLACEHOLDER, introText)
-            .replace(RECOMMENDATION_PLACEHOLDER, recommendationText)
+            .replace(RECOMMENDATION_PLACEHOLDER, recommendationBlock)
             .replace(PROPOSAL_CTA_PLACEHOLDER, hrefForAttribute);
 
         // Set email message properties

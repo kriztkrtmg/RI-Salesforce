@@ -95,12 +95,12 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="padding:0 0 24px 0;">
+                                            <td style="padding:0;">
                                                 proposed-quotes
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="padding:0 0 24px 0;">
+                                            <td style="padding:0;">
                                                 recommendation-placeholder-text
                                             </td>
                                         </tr>
