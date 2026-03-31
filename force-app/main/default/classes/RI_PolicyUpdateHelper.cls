@@ -8,6 +8,20 @@ public with sharing class RI_PolicyUpdateHelper {
      */
     public static final String DEFAULT_CONSENT_DETAILS = '<ol><li>Billing has been completed.</li><li>Minimum Earned Premium (25%) requirement has been met.</li><li>All required documents (invoice, proof of payment, and finance agreement if applicable) have been uploaded and verified.</li></ol>';
 
+    private static final Set<Id> PROSPECTIVE_RECORD_TYPE_IDS = buildProspectiveRecordTypeIds();
+
+    private static Set<Id> buildProspectiveRecordTypeIds() {
+        Set<Id> ids = new Set<Id>();
+        for (
+            Schema.RecordTypeInfo rti : Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().values()
+        ) {
+            if (rti.getDeveloperName().startsWithIgnoreCase('Prospective')) {
+                ids.add(rti.getRecordTypeId());
+            }
+        }
+        return ids;
+    }
+
     /**
      * @description Links child policies to their parent package policies based on relation ID.
      *
@@ -242,6 +256,8 @@ public with sharing class RI_PolicyUpdateHelper {
                 lostDateByShellIdFromCancelledInitial.containsKey(policy.Id)
             ) {
                 policy.Lost_Date__c = lostDateByShellIdFromCancelledInitial.get(policy.Id);
+            } else if (PROSPECTIVE_RECORD_TYPE_IDS.contains(policy.RecordTypeId)) {
+                policy.Lost_Date__c = null;
             } else {
                 policy.Lost_Date__c = policy.VRNA__Expiration_Date__c;
             }
