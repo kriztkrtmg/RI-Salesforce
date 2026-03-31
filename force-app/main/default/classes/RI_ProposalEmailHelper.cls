@@ -18,8 +18,8 @@ public with sharing class RI_ProposalEmailHelper {
     private static final String COMMENT_HEADER = '<b>Comment:</b>';
     private static final String DEFAULT_INTRO_TEXT =
         'Thank you for trusting us with your insurance needs. ' +
-        'I`m pleased to share the tailored insurance quote' +
-        '  we`ve prepared for you, offering excellent coverage and value.';
+        'I\'m pleased to share the tailored insurance quote' +
+        '  we\'ve prepared for you, offering excellent coverage and value.';
 
     /** Document icon (#7F5832) for quote download links in email HTML */
     private static final String SVG_DOCUMENT_LINK_ICON =
@@ -228,11 +228,11 @@ public with sharing class RI_ProposalEmailHelper {
 
         String docsHtml = buildDocumentsSectionHtml(proposal, docIds);
         if (String.isNotBlank(docsHtml)) {
-            html += '<div style="margin:12px 0 4px 0;">' + docsHtml + '</div>';
+            html += '<div style="margin:8px 0 0 0;">' + docsHtml + '</div>';
         }
 
         if (proposalHasComments(proposal)) {
-            String notesPad = String.isNotBlank(docsHtml) ? 'padding:8px 0 0 0;' : 'padding:12px 0 0 0;';
+            String notesPad = String.isNotBlank(docsHtml) ? 'padding:4px 0 0 0;' : 'padding:8px 0 0 0;';
             html +=
                 '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="' +
                 notesPad +
@@ -613,7 +613,7 @@ public with sharing class RI_ProposalEmailHelper {
 
         // Set email message properties
         emailMessage.body = formattedEmail;
-        emailMessage.subject = templateResult.getSubject();
+        emailMessage.subject = 'Your Quotes Are Ready - Check Them Now';
 
         return emailMessage;
     }
