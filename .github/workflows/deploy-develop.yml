@@ -1,0 +1,84 @@
+name: Deploy to Dev
+
+on:
+  push:
+    branches: [develop]
+
+concurrency:
+  group: deploy-develop
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy to Dev (DEVORG)
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    environment: Development
+    env:
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_DEV: ${{ secrets.CONSUMERKEY_DEV }}
+      USERNAME_DEV: ${{ secrets.USERNAME_DEV }}
+      DEPLOY_ALL_FILES_DEV: ${{ vars.DEPLOY_ALL_FILES_DEV }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Diff Generator
+        run: |
+          set -e
+          echo "🔍 Generating file diffs..."
+          chmod +x ./scripts/pipeline/diffGenerator.sh
+          ./scripts/pipeline/diffGenerator.sh
+
+      - name: Generate Manifest
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping manifest generation."
+            exit 0
+          fi
+          echo "📝 Generating manifest..."
+          chmod +x ./scripts/pipeline/generateManifest.sh
+          ./scripts/pipeline/generateManifest.sh
+
+      - name: Cleanup Old Flow Versions
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping flow cleanup."
+            exit 0
+          fi
+          echo "🧹 Cleaning up old flow versions..."
+          chmod +x ./scripts/pipeline/cleanupOldFlows.sh
+          ./scripts/pipeline/cleanupOldFlows.sh develop
+
+      - name: Deploy to Dev
+        run: |
+          # Check if deployment is needed
+          if [ -f "manifest/no-deployment-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping deployment."
+            exit 0
+          fi
+
+          # Determine deployment method
+          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_DEV" != "true" ]; then
+            DEPLOY_SOURCE="manifest/changed-components.xml"
+            DEPLOY=(--manifest $DEPLOY_SOURCE)
+            echo "📦 Deploying specific components from manifest file"
+          else
+            DEPLOY_SOURCE="force-app/main"
+            DEPLOY=(-d $DEPLOY_SOURCE)
+            echo "📦 Deploying all files (DEPLOY_ALL_FILES_DEV=true or no manifest)"
+          fi
+
+          # Extract server key
+          echo "$SERVER_KEY" | base64 -d > server.key
+          chmod 600 server.key
+
+          # JWT Authentication to Dev org
+          sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
+
+          # Deploy changes to Dev org
+          sf project deploy start --target-org DEVORG ${DEPLOY[@]} -c -w 180

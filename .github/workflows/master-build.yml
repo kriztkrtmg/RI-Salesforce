@@ -1,0 +1,49 @@
+name: Master Build & Prepare
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  build:
+    name: Build & Prepare
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    env:
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
+      USERNAME_PROD: ${{ secrets.USERNAME_PROD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Diff Generator
+        run: |
+          set -e
+          echo "🔍 Generating file diffs..."
+          chmod +x ./scripts/pipeline/diffGenerator.sh
+          ./scripts/pipeline/diffGenerator.sh
+
+      - name: Generate Manifest
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping manifest generation."
+            exit 0
+          fi
+          echo "📝 Generating manifest..."
+          chmod +x ./scripts/pipeline/generateManifest.sh
+          ./scripts/pipeline/generateManifest.sh
+
+      - name: Cleanup Old Flow Versions
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping flow cleanup."
+            exit 0
+          fi
+          echo "🧹 Cleaning up old flow versions..."
+          chmod +x ./scripts/pipeline/cleanupOldFlows.sh
+          ./scripts/pipeline/cleanupOldFlows.sh master

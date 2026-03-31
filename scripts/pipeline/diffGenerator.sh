@@ -57,27 +57,34 @@ log_error() {
 # Create manifest directory
 mkdir -p manifest
 
+# CI-agnostic variables (GitHub Actions → Bitbucket Pipelines → git fallback)
+# For PRs: GITHUB_BASE_REF / BITBUCKET_PR_DESTINATION_BRANCH = target branch
+# For pushes: GITHUB_REF_NAME / BITBUCKET_BRANCH = current branch
+# GITHUB_HEAD_REF is the PR source branch (empty on push events)
+CI_PR_BASE_BRANCH="${GITHUB_BASE_REF:-$BITBUCKET_PR_DESTINATION_BRANCH}"
+CI_BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-${BITBUCKET_BRANCH:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null)}}}"
+
 # Determine base reference
-if [ -n "$BITBUCKET_PR_DESTINATION_BRANCH" ]; then
+if [ -n "$CI_PR_BASE_BRANCH" ]; then
     # Pull Request: Compare against destination branch
-    BASE_BRANCH="$BITBUCKET_PR_DESTINATION_BRANCH"
+    BASE_BRANCH="$CI_PR_BASE_BRANCH"
     log_info "Detected Pull Request - comparing against: $BASE_BRANCH"
 else
     # Branch deployment: Compare against remote version of current branch
-    BASE_BRANCH="${BITBUCKET_BRANCH:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null)}"
+    BASE_BRANCH="$CI_BRANCH"
     log_info "Detected branch deployment - comparing against: origin/$BASE_BRANCH"
 fi
 
 # Check if this is a branch deployment that should deploy everything (release/qa-*, master)
 IS_BRANCH_DEPLOYMENT=false
 # Debug: Log branch information
-log_info "Debug: BITBUCKET_PR_DESTINATION_BRANCH=${BITBUCKET_PR_DESTINATION_BRANCH:-empty}"
+log_info "Debug: CI_PR_BASE_BRANCH=${CI_PR_BASE_BRANCH:-empty}"
 log_info "Debug: BASE_BRANCH=$BASE_BRANCH"
-log_info "Debug: BITBUCKET_BRANCH=${BITBUCKET_BRANCH:-empty}"
+log_info "Debug: CI_BRANCH=${CI_BRANCH:-empty}"
 
 # Check if branch matches QA deployment branches that need full deployment
 # Note: master is excluded — UAT/Prod deploy only changed metadata via custom pipelines
-if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(release/qa-[^/]+/.*)$ ]]; then
+if [ -z "$CI_PR_BASE_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(release/qa-[^/]+/.*)$ ]]; then
     IS_BRANCH_DEPLOYMENT=true
     log_info "Detected branch deployment ($BASE_BRANCH) - will deploy all files"
     echo "DEPLOY_ALL_FILES" > manifest/deploy-all-flag.txt
@@ -95,7 +102,7 @@ if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(release/q
         log_info "Removed no-deployment-flag.txt (branch deployment requires full deployment)"
     fi
 else
-    log_info "Not a branch deployment: PR_DESTINATION=${BITBUCKET_PR_DESTINATION_BRANCH:-empty}, BASE_BRANCH=$BASE_BRANCH"
+    log_info "Not a branch deployment: CI_PR_BASE_BRANCH=${CI_PR_BASE_BRANCH:-empty}, BASE_BRANCH=$BASE_BRANCH"
 fi
 
 # Fetch the base reference with sufficient depth

@@ -1,0 +1,72 @@
+name: Deploy to UAT
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to deploy from'
+        required: false
+        default: 'master'
+
+concurrency:
+  group: deploy-uat
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to UAT
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    environment: UAT
+    env:
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_QA: ${{ secrets.CONSUMERKEY_QA }}
+      USERNAME_QA: ${{ secrets.USERNAME_QA }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch || 'master' }}
+          fetch-depth: 0
+
+      - name: Diff Generator
+        run: |
+          set -e
+          echo "🔍 Generating file diffs..."
+          chmod +x ./scripts/pipeline/diffGenerator.sh
+          ./scripts/pipeline/diffGenerator.sh
+
+      - name: Generate Manifest
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping manifest generation."
+            exit 0
+          fi
+          echo "📝 Generating manifest..."
+          chmod +x ./scripts/pipeline/generateManifest.sh
+          ./scripts/pipeline/generateManifest.sh
+
+      - name: Deploy to UAT
+        run: |
+          # UAT deployment - never skip
+          # Determine deployment source: manifest (targeted) or full source deploy
+          if [ -f "manifest/changed-components.xml" ]; then
+            DEPLOY=(--manifest "manifest/changed-components.xml")
+            echo "📦 Deploying specific components from manifest file"
+          else
+            DEPLOY=(-d force-app/main)
+            echo "📦 No manifest found. Deploying all source files to UAT."
+          fi
+
+          echo "✅ Skipping tests for UAT deployment."
+
+          # Extract server key
+          echo "$SERVER_KEY" | base64 -d > server.key
+          chmod 600 server.key
+
+          # JWT Authentication to UAT Environment
+          sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias qa
+
+          # Deploy changes to UAT org without tests
+          sf project deploy start --target-org qa --ignore-conflicts ${DEPLOY[@]} -w 180
