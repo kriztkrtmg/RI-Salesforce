@@ -593,9 +593,9 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 			return {
 				id: 'd_' + i,
 				display: `${firstName} ${lastName}`.trim() || 'Driver ' + (i + 1),
-				gender: d.gender || null,
-				age: d.age != null ? String(d.age) : null,
-				marital_status: d.marital_status || d.maritalStatus || null,
+				gender: this._normalizeDisplayValue(d.gender || null),
+				age: this._normalizeDisplayValue(d.age != null ? String(d.age) : null),
+				marital_status: this._normalizeDisplayValue(d.marital_status || d.maritalStatus || null),
 				removed: false,
 				_raw: d
 			};
@@ -606,15 +606,15 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const sd = rec._sd || {};
 		const home = sd.home_details || sd.property || sd.home || {};
 		this.modalHomeDetails = {
-			property_type: home.property_type || home.propertyType || null,
-			year_built: home.year_built || home.yearBuilt || null,
-			square_footage: home.square_footage || home.squareFootage || home.sqft || null,
-			roof_type: home.roof_type || home.roofType || null,
-			construction_type: home.construction_type || home.constructionType || null,
-			estimated_value: home.estimated_value || home.estimatedValue || home.value || null,
-			flood_zone: home.flood_zone || home.floodZone || null,
-			pool: home.pool != null ? String(home.pool) : null,
-			stories: home.stories != null ? String(home.stories) : null
+			property_type: this._normalizeDisplayValue(home.property_type || home.propertyType || null),
+			year_built: this._normalizeDisplayValue(home.year_built || home.yearBuilt || null),
+			square_footage: this._normalizeDisplayValue(home.square_footage || home.squareFootage || home.sqft || null),
+			roof_type: this._normalizeDisplayValue(home.roof_type || home.roofType || null),
+			construction_type: this._normalizeDisplayValue(home.construction_type || home.constructionType || null),
+			estimated_value: this._normalizeDisplayValue(home.estimated_value || home.estimatedValue || home.value || null),
+			flood_zone: this._normalizeDisplayValue(home.flood_zone || home.floodZone || null),
+			pool: this._normalizeDisplayValue(home.pool != null ? String(home.pool) : null),
+			stories: this._normalizeDisplayValue(home.stories != null ? String(home.stories) : null)
 		};
 	}
 
@@ -622,8 +622,8 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const sd = rec._sd || {};
 		const renter = sd.renter_details || sd.rental || sd.renter || {};
 		this.modalRenterDetails = {
-			property_type: renter.property_type || renter.propertyType || null,
-			unit_type: renter.unit_type || renter.unitType || null
+			property_type: this._normalizeDisplayValue(renter.property_type || renter.propertyType || null),
+			unit_type: this._normalizeDisplayValue(renter.unit_type || renter.unitType || null)
 		};
 	}
 
@@ -750,9 +750,9 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const drivers = (sd.drivers || rec.drivers || []).map((d, i) => ({
 			id: 'd_' + i,
 			display: `${d.first_name || d.firstName || ''} ${d.last_name || d.lastName || ''}`.trim() || 'Driver ' + (i + 1),
-			gender: d.gender || null,
-			age: d.age != null ? String(d.age) : null,
-			marital_status: d.marital_status || d.maritalStatus || null,
+			gender: this._normalizeDisplayValue(d.gender || null),
+			age: this._normalizeDisplayValue(d.age != null ? String(d.age) : null),
+			marital_status: this._normalizeDisplayValue(d.marital_status || d.maritalStatus || null),
 			_raw: d
 		}));
 		return { vehicles, drivers };
@@ -762,15 +762,15 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const sd = rec._sd || {};
 		const home = sd.home_details || sd.property || sd.home || {};
 		return {
-			property_type: home.property_type || home.propertyType || null,
-			year_built: home.year_built || home.yearBuilt || null,
-			square_footage: home.square_footage || home.squareFootage || home.sqft || null,
-			roof_type: home.roof_type || home.roofType || null,
-			construction_type: home.construction_type || home.constructionType || null,
-			estimated_value: home.estimated_value || home.estimatedValue || home.value || null,
-			flood_zone: home.flood_zone || home.floodZone || null,
-			pool: home.pool != null ? String(home.pool) : null,
-			stories: home.stories != null ? String(home.stories) : null
+			property_type: this._normalizeDisplayValue(home.property_type || home.propertyType || null),
+			year_built: this._normalizeDisplayValue(home.year_built || home.yearBuilt || null),
+			square_footage: this._normalizeDisplayValue(home.square_footage || home.squareFootage || home.sqft || null),
+			roof_type: this._normalizeDisplayValue(home.roof_type || home.roofType || null),
+			construction_type: this._normalizeDisplayValue(home.construction_type || home.constructionType || null),
+			estimated_value: this._normalizeDisplayValue(home.estimated_value || home.estimatedValue || home.value || null),
+			flood_zone: this._normalizeDisplayValue(home.flood_zone || home.floodZone || null),
+			pool: this._normalizeDisplayValue(home.pool != null ? String(home.pool) : null),
+			stories: this._normalizeDisplayValue(home.stories != null ? String(home.stories) : null)
 		};
 	}
 
@@ -778,8 +778,8 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		const sd = rec._sd || {};
 		const renter = sd.renter_details || sd.rental || sd.renter || {};
 		return {
-			property_type: renter.property_type || renter.propertyType || null,
-			unit_type: renter.unit_type || renter.unitType || null
+			property_type: this._normalizeDisplayValue(renter.property_type || renter.propertyType || null),
+			unit_type: this._normalizeDisplayValue(renter.unit_type || renter.unitType || null)
 		};
 	}
 
@@ -840,14 +840,18 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 
 	_buildMemberSection(key, arr) {
 		const members = arr.map((item, i) => {
-			const firstName = item.first_name || item.firstName || '';
-			const lastName = item.last_name || item.lastName || '';
+			const firstName = this._normalizeDisplayValue(item.first_name || item.firstName || '');
+			const lastName = this._normalizeDisplayValue(item.last_name || item.lastName || '');
 			const name = `${firstName} ${lastName}`.trim() || 'Member ' + (i + 1);
 			const metaParts = [];
-			if (item.date_of_birth || item.dateOfBirth) metaParts.push('DOB: ' + (item.date_of_birth || item.dateOfBirth));
-			if (item.age != null) metaParts.push(item.age + ' yrs');
-			if (item.gender) metaParts.push(item.gender);
-			if (item.relationship) metaParts.push(item.relationship);
+			const dob = this._normalizeDisplayValue(item.date_of_birth || item.dateOfBirth || null);
+			const age = this._normalizeDisplayValue(item.age != null ? item.age + ' yrs' : null);
+			const gender = this._normalizeDisplayValue(item.gender || null);
+			const relationship = this._normalizeDisplayValue(item.relationship || null);
+			if (dob) metaParts.push('DOB: ' + dob);
+			if (age) metaParts.push(age);
+			if (gender) metaParts.push(gender);
+			if (relationship) metaParts.push(relationship);
 			return { key: key + '_' + i, name, meta: metaParts.join(' \u00B7 ') };
 		});
 		return {
@@ -865,10 +869,24 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	}
 
 	_formatValue(val) {
+		val = this._normalizeDisplayValue(val);
 		if (val === true) return 'Yes';
 		if (val === false) return 'No';
 		if (Array.isArray(val)) return val.join(', ');
 		return String(val);
+	}
+
+	/** UI-only normalization: show "-" instead of unknown placeholders. */
+	_normalizeDisplayValue(val) {
+		if (val == null) return val;
+		if (typeof val !== 'string') return val;
+		const trimmed = val.trim();
+		if (!trimmed) return '';
+		const normalized = trimmed.toLowerCase();
+		if (normalized === 'unknown' || normalized === 'n/a' || normalized === 'na' || normalized === 'not available') {
+			return '-';
+		}
+		return trimmed;
 	}
 
 	_confidenceClass(pct) {
