@@ -173,6 +173,30 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
+    static void testSearchAccountsNamePrioritySortsAlphabeticallyWithinBucket() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account accountA = RI_TestUtility.createAccount('Test Account');
+            insert accountA;
+            Account accountB = RI_TestUtility.createAccount('Test Submission Test');
+            insert accountB;
+
+            Test.setFixedSearchResults(new List<Id>{ accountB.Id, accountA.Id });
+
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.searchAccounts('Test', 0);
+            Test.stopTest();
+
+            System.assert(results.size() >= 2, 'Expected at least two matching accounts');
+            System.assertEquals(
+                'Test Account',
+                results[0].name,
+                'Within the same name-priority bucket, results should sort alphabetically by account name'
+            );
+        }
+    }
+
+    @IsTest
     static void testSearchAccountsByContactName() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
